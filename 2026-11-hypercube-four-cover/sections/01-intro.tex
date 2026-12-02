@@ -1,0 +1,108 @@
+\section{Introduction}\label{sec:intro}
+
+Covering high-dimensional discrete grids with the fewest affine hyperplanes while avoiding a single designated point is a classic theme at the intersection of extremal combinatorics, finite geometry, and the polynomial method. In 1993, Alon and F\"uredi~\cite{AF93} answered a question of Komj\'ath~\cite{Kom94} by proving that any collection of real affine hyperplanes in $\RR^n$ that covers every nonzero vertex of the Boolean hypercube $\{0,1\}^n \setminus \{0\}$ while missing the origin $0=(0,\dots,0)$ must consist of at least $n$ hyperplanes; the coordinate hyperplanes $\{x_i = 1\}_{i=1}^n$ show that this bound is sharp. This elegant result remains one of the flagship applications of Alon's Combinatorial Nullstellensatz~\cite{Alo99}.
+
+Extending the Alon--F\"uredi theorem to higher covering multiplicities, Clifton and Huang~\cite{CH20} systematically studied \emph{almost $k$-covers} of the hypercube: for positive integers $n$ and $k$, a multiset of real affine hyperplanes $H_1,\dots,H_m \subset \RR^n$ (counted with multiplicity) is called an \textbf{almost $k$-cover} of $\{0,1\}^n$ if none of the hyperplanes contains the origin $0$ and every nonzero vertex $x \in \{0,1\}^n \setminus \{0\}$ lies in at least $k$ of them. Denote by $f(n,k)$ the minimum size of an almost $k$-cover of $\{0,1\}^n$.
+
+Removing one hyperplane at a time from an almost $k$-cover and invoking the Alon--F\"uredi theorem yields the trivial lower bound $f(n,k) \ge n + k - 1$; for $k=2$, taking $x_1 = 1,\dots,x_n = 1$ together with $\sum_{i=1}^n x_i = 1$ gives $f(n,2) = n+1$. In general, combining all $n$ coordinate hyperplanes $x_i = 1$ ($i=1,\dots,n$) with $k-t$ copies of the layer hyperplane $\sum_{i=1}^n x_i = t$ for each $t=1,\dots,k-1$ establishes the upper bound
+\begin{equation}\label{eq:ch-upper}
+  f(n,k) \le n + \binom{k}{2}
+\end{equation}
+for all $n,k \ge 1$. Indeed, any vertex $x \in \{0,1\}^n \setminus \{0\}$ of Hamming weight $w \ge 1$ lies in $w$ coordinate hyperplanes, and if $w \le k-1$ it additionally lies in $k-w$ copies of $\sum_{i=1}^n x_i = w$, giving total multiplicity at least $k$.
+
+Using Ball and Serra's Punctured Combinatorial Nullstellensatz~\cite{BS09}, Clifton and Huang~\cite{CH20} proved that $f(n,3) = n+3$ for all $n \ge 2$, thereby confirming that~\eqref{eq:ch-upper} is tight for $k \in \{1,2,3\}$. They further proposed the following central conjecture.
+
+\begin{conjecture}[{\cite[Conjecture~4.1]{CH20}}]\label{conj:ch}
+For every fixed positive integer $k \ge 1$, if $n$ is sufficiently large with respect to $k$, then
+\[
+  f(n,k) = n + \binom{k}{2}.
+\]
+\end{conjecture}
+
+In the first open case $k=4$, Clifton and Huang~\cite[Theorem~2.3]{CH20} narrowed the answer down to two consecutive integers: for all $n \ge 3$,
+\begin{equation}\label{eq:ch-four}
+  n + 5 \le f(n,4) \le n + 6,
+\end{equation}
+while observing that the lower endpoint is actually attained in small dimensions: $f(n,4) = n+5$ for $3 \le n \le 5$. Thus the requirement in \Cref{conj:ch} that $n$ be sufficiently large is essential rather than a technical artifact.
+
+\paragraph{The polynomial degree barrier.}
+In the Clifton--Huang framework, the standard algebraic approach to almost $k$-covers considers the product of the defining affine linear forms,
+\[
+  P(x) = \prod_{r=1}^m (1 - a_r \cdot x) \in \RR[x_1,\dots,x_n],
+\]
+where the $r$-th hyperplane is written as $H_r = \{x \in \RR^n : a_r \cdot x = 1\}$. Then $P(0) = 1 \neq 0$, and $P$ has a zero of multiplicity at least $k$ at every vertex $x \in \{0,1\}^n \setminus \{0\}$ (meaning all partial derivatives of order less than $k$ vanish at $x$). This naturally motivates the polynomial degree analogue: let $d(n,k)$ be the minimum possible degree of a polynomial $P \in \RR[x_1,\dots,x_n]$ such that $P(0) \neq 0$ and $P$ vanishes to order at least $k$ at every point of $\{0,1\}^n \setminus \{0\}$. Clearly, $f(n,k) \ge d(n,k)$.
+
+However, Sauermann and Wigderson~\cite[Theorem~1.3]{SW22} determined $d(n,k)$ exactly via symmetric polynomials and Catalan numbers: for every $k \ge 2$ and $n \ge 2k - 3$,
+\begin{equation}\label{eq:sw-exact}
+  d(n,k) = n + 2k - 3.
+\end{equation}
+While~\eqref{eq:sw-exact} immediately raised the hyperplane lower bound for $k \ge 5$ from $n+k+1$ to $n+2k-3$, it simultaneously exposed the exact ceiling of general polynomial-degree arguments: for $k=4$, we have $n+2k-3 = n+5$, matching~\eqref{eq:ch-four}, and there genuinely exist general real polynomials of degree $n+5$ satisfying all the required vanishing conditions. As Sauermann and Wigderson explicitly noted~\cite[Section~4.1]{SW22}, any argument relying solely on high-order vanishing at $\{0,1\}^n \setminus \{0\}$ while ignoring the fact that $P(x)$ \emph{factors completely into real linear polynomials} cannot push the lower bound on $f(n,4)$ to $n+6$. Exploiting the algebraic and geometric rigidity of this linear factorization to surpass $d(n,k)$ is the main challenge behind \Cref{conj:ch}.
+
+\subsection{Our Main Results}\label{sec:main-results}
+
+In this paper, we break through the Sauermann--Wigderson polynomial degree barrier for $k=4$ and resolve the Clifton--Huang conjecture asymptotically in this case.
+
+\begin{restatable}[Main Theorem]{theorem}{thmmain}\label{thm:main}
+There exists a positive integer $n_0$ such that for every integer $n \ge n_0$,
+\[
+  f(n,4) = n + 6.
+\]
+\end{restatable}
+
+Two consequences of \Cref{thm:main} stand out in comparison with previous work:
+
+\begin{itemize}
+\item \textbf{Contrast with small-dimensional exceptions.} Clifton and Huang~\cite[Theorem~2.3]{CH20} constructed explicit almost $4$-covers of size $n+5$ for $3 \le n \le 5$: for $n=3$, taking two copies each of $x_1=1$, $x_2=1$, $x_3=1$, and $x_1+x_2+x_3=1$ gives $8 = 3+5$ hyperplanes (covering vertices of weights $1,2,3$ at least $4,4,6$ times, respectively); for $n=4$, taking $x_i=1$ ($i \le 4$), $x_i+x_4=1$ ($i \le 3$), $x_1+x_2+x_3=1$, and $\sum_{i=1}^4 x_i = 1$ gives $9$ hyperplanes; and for $n=5$, taking $x_i=1$ together with the cyclic hyperplanes $x_i+x_{i+1}+x_{i+2}=1$ ($i \in \ZZ_5$) gives $10$ hyperplanes. Consequently, the threshold $n_0$ in \Cref{thm:main} necessarily satisfies $n_0 \ge 6$.
+\item \textbf{First strict separation between hyperplane covers and general vanishing polynomials.} By~\eqref{eq:sw-exact}, $f(n,k) = d(n,k) = n + \binom{k}{2}$ for $k \in \{1,2,3\}$. \Cref{thm:main} shows that for $k=4$ and sufficiently large $n$, $f(n,4) = n+6 > n+5 = d(n,4)$, giving the first affirmative answer to the separation question posed in~\cite[Section~4.1]{SW22}: requiring a polynomial to factor as a product of real linear forms genuinely forces a strictly larger degree than merely requiring high-order vanishing.
+\end{itemize}
+
+\Cref{tab:comparison} summarizes the state of knowledge for $f(n,k)$, $d(n,k)$, and the fractional relaxation $f^*(n,k)$ in large dimensions.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Comparison in large dimension $n$ between the minimum size $f(n,k)$ of an almost $k$-cover by real affine hyperplanes, the minimum degree $d(n,k)$ of a general polynomial vanishing to order $k$ on $\{0,1\}^n \setminus \{0\}$ with $P(0) \neq 0$, and the fractional optimum $f^*(n,k)$. Here $H_n := \sum_{j=1}^n 1/j$ denotes the harmonic number.}
+\label{tab:comparison}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$k$ & $d(n,k)$ (poly.) & $f(n,k)$ (hyperplanes) & $f^*(n,k)$ (frac.) & References \\
+\midrule
+$k=1$ & $n$ & $n$ ($n \ge 1$) & $H_n$ & \cite{AF93,CH20} \\
+$k=2$ & $n+1$ & $n+1$ ($n \ge 1$) & $2H_n$ & \cite{BS09,CH20} \\
+$k=3$ & $n+3$ & $n+3$ ($n \ge 2$) & $3H_n$ & \cite{CH20} \\
+$k=4$ & $n+5$ ($n \ge 5$) & \textbf{$n+6$ ($n \ge n_0$)} & $4H_n$ & \cite{CH20,SW22}, \textbf{\Cref{thm:main}} \\
+$k \ge 5$ & $n+2k-3$ ($n \ge 2k-3$) & $[n+2k-3,\,n+\binom{k}{2}]$ & $kH_n$ & \cite{CH20,SW22} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Because our structural extraction relies on Ramsey's theorem and a compactness/contradiction argument along an infinite sequence of dimensions, our proof of \Cref{thm:main} does not yield an explicit small numerical bound for $n_0$. Determining the exact threshold $n_0 = 6$ and extending our results to $k \ge 5$ remain compelling open directions discussed in \Cref{sec:concluding}.
+
+\subsection{Related Work}\label{sec:related}
+
+Our work sits at the confluence of affine hyperplane coverings, higher-multiplicity Nullstellens\"atze, and extremal combinatorial rigidity.
+
+\paragraph{Affine hyperplane coverings in finite geometry and on the hypercube.}
+Covering all points of a finite grid except one originated in finite geometry with the Jamison~\cite{Jam77} and Brouwer--Schrijver~\cite{BS78} theorems, which show that covering $\FF_q^n \setminus \{0\}$ while avoiding the origin requires at least $n(q-1)$ affine hyperplanes. Alon and F\"uredi~\cite{AF93} addressed Komj\'ath's real-cube problem~\cite{Kom94} over arbitrary fields and proved $f(n,1) = n$; Blokhuis, Brouwer, and Sz\H{o}nyi~\cite{BBS10} systematically explored ``cover-all-but-one'' phenomena across broader point-line geometries. Recent variants for the Boolean hypercube include exact hyperplane covers of prescribed subsets~\cite{AGGJK21}, hyperplane lower bounds for slicing all edges of the cube~\cite{YY21}, and nondegenerate or essential hyperplane covers~\cite{SX26}.
+
+\paragraph{Higher-multiplicity Combinatorial Nullstellensatz and the method of multiplicities.}
+In finite geometry, Bruen~\cite{Bru92} pioneered polynomial-multiplicity lower bounds for intersection sets. Following Alon's Combinatorial Nullstellensatz~\cite{Alo99}, Ball and Serra~\cite{BS09} proved punctured higher-multiplicity versions (giving $d(n,k) \ge n+k-1$), while K\'os, M\'esz\'aros, and R\'onyai~\cite{KMR11,KR12} and Batzaya and Bayarmagnai~\cite{BB20} developed extensions for multisets. Meanwhile, the method of multiplicities has driven major progress on Kakeya sets and grid zero-counting~\cite{DKSS13,BCPS18}. On the hypercube, Sauermann and Wigderson~\cite{SW22} pinned down $d(n,k) = n+2k-3$ in characteristic $0$ (and discovered smaller minimum degrees in positive characteristic $p$ whenever $p$ divides the Catalan number $C_{k-2}$). Our \Cref{thm:main} marks the first step beyond this general polynomial-degree barrier.
+
+\paragraph{Asymptotics, stability, and generalizations of almost $k$-covers.}
+Beyond proposing \Cref{conj:ch} and settling $k \le 3$ together with $f(n,4) \in \{n+5,n+6\}$, Clifton and Huang~\cite{CH20} proved a subset-sum analogue of the LYM inequality to determine the exact fractional optimum $f^*(n,k) = H_n k$, yielding $f(n,k) = (H_n + o(1))k$ for fixed $n$ and $k \to \infty$; an appendix remark by Noga Alon in~\cite{CH20} also verified via Ramsey's theorem that any almost $k$-cover already containing all $n$ coordinate hyperplanes $x_i=1$ requires at least $\binom{k}{2}$ additional hyperplanes for large $n$. Subsequent developments include subspace coverings with multiplicities by Bishnoi, Boyadzhiyska, Das, and M\'esz\'aros~\cite{BBDM23}, grid coverings with multiplicity by Bishnoi, Boyadzhiyska, Das, and den Bakker~\cite{BBDdB23}, extremal-weight stability and exact values on $Q_6$ by Das, Djaljapayan, Lin, and Yu~\cite{DDLY26}, and extensions to generalized hypercubes $\{0,1,\dots,m\}^n$ by Huang, Wang, and Wang~\cite{HWW26}. None of these methods ruled out $f(n,4) = n+5$ for large $n$, which is now settled by \Cref{thm:main}.
+
+\subsection{Organization}\label{sec:org}
+
+To make the overall architecture transparent before delving into technical details, we adopt a top-down organization:
+\begin{itemize}
+\item \Cref{sec:overview} gives a self-contained technical overview, explaining the extended normalization, the master cubic identity, and our main mechanisms (isolated block barrier, control anchors, laminar private supports, and the compressed multiplication algebra) with two structural figures, and presents the top-level proof of \Cref{thm:main} in \Cref{sec:top-down-proof} modulo two main modules.
+\item \Cref{sec:prelim} collects global notation (summarized in \Cref{tab:notation}), derives the origin-residue constraint and the master cubic identity, and proves four recurring toolbox lemmas.
+\item \Cref{sec:kernel} proves a uniform absolute bound on the augmented kernel dimension (\Cref{thm:B}) and deduces explicit dual product identities for centered columns.
+\item \Cref{sec:isolated-blocks} establishes our main universal engine---the Isolated Block Counting Theorem (\Cref{thm:A})---together with its single-error-column foundation (\Cref{thm:C}).
+\item \Cref{sec:anchors-directions} analyzes the mixed-moment interaction graph, constructs bounded control anchor sets, and proves the Finite Projective Directions Theorem (\Cref{thm:D}) via the first invocation of \Cref{thm:A}.
+\item \Cref{sec:finite-values-laminar} bounds columns with finitely many values (\Cref{thm:E}) and extracts a long anchor-direction class carrying unboundedly many laminar private error supports and a rank-$2$ Gram formula (\Cref{thm:F}).
+\item \Cref{sec:compressed-finale} uses the trace-gap and commutator-rank bounds in the compressed multiplication algebra to simultaneously diagonalize local cubic slices, match eigenaxes to real rows, and extract unboundedly many isolated $1\times 1$ or $2\times 2$ invertible blocks in the original matrix, triggering the second invocation of \Cref{thm:A}.
+\item \Cref{sec:concluding} concludes with open problems. \Cref{app:noether} proves effective Noether normalization and algebraic rank completion, while \Cref{app:aux} collects three self-contained auxiliary algebraic and combinatorial lemmas.
+\end{itemize}

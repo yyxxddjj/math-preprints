@@ -1,0 +1,219 @@
+\section{Uniform Boundedness of the Augmented Kernel Dimension}\label{sec:kernel}
+
+In this section we prove that the dimension of the real kernel (and hence of the left kernel) of the row-sum-$2$ extended matrix $A \in \RR^{(n+5)\times(n+1)}$ of any critical cover is bounded by an absolute constant (\Cref{thm:B}), and deduce the explicit dual representation for entrywise products of centered columns (\Cref{cor:dual-product}) that underpins the rest of the paper.
+
+Following our top-down organization, \Cref{sec:kernel-top} first states \Cref{thm:B}, derives \Cref{cor:dual-product} immediately, summarizes the four structural ingredients characterizing the kernel, and completes the proof of \Cref{thm:B}. Those four ingredients are then proved in \Cref{sec:kernel-decomp,sec:kernel-four-sum,sec:kernel-neg-rank}.
+
+\subsection{\texorpdfstring{\Cref{thm:B}}{Theorem B} and the Explicit Dual Product Identity}\label{sec:kernel-top}
+
+\begin{theorem}[Augmented kernel dimension bound]\label{thm:B}
+There exists an absolute constant $\kappa_0 \in \NN$ such that for all $n \ge 3$ and every row-sum-$2$ extended matrix $A \in \RR^{m \times (n+1)}$ of an almost $4$-cover of size $m = n+5$,
+\[
+  \dim(\ker A \cap \one^\perp) \le \kappa_0.
+\]
+In particular, setting $\kappa := \kappa_0 + 1$, both $\dim\ker A \le \kappa$ and $\dim\ker A^T = 4 + \dim\ker A \le \kappa_0 + 5$ are bounded by absolute constants.
+\end{theorem}
+
+Before proving \Cref{thm:B}, we record its primary algebraic consequence in combination with \Cref{prop:master-cubic}.
+
+\begin{corollary}[Explicit dual representation for centered column products]\label{cor:dual-product}
+In the row-sum-$2$ extended matrix $A \in \RR^{m \times v}$ of a critical cover, write $t_i := a_i - \frac{b_i}{2}\one$, $g_{ij} := G_{ij} + (2 - b_j)b_i$, and $\theta_i := 2(10 - 5b_i + b_i^2 - G_{ii})$. Then there exist vectors $v_0,\dots,v_n \in \RR^m$ and subspaces $W \subseteq \RR^m$, $U \subseteq \RR^v$ of absolutely bounded dimensions
+\[
+  \dim W \le \dim\ker A^T + 2 \le \kappa_0 + 7, \qquad \dim U = \dim\ker A \le \kappa,
+\]
+such that $\one \in W$, $A^T v_i - e_i \in U$, and for all $i \neq j$ and all $i$,
+\begin{equation}\label{eq:dual-product}
+  t_i \had t_j + g_{ji} v_i + g_{ij} v_j \in W, \qquad t_i^{\had 2} + a_i - \theta_i v_i \in W.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+For $i \neq j$, set $z_{ij} := a_i \had a_j - \frac{1}{2}(b_i a_j + b_j a_i) \in \RR^m$. Using~\eqref{eq:coord-ijk} and~\eqref{eq:coord-iij}, we compute $A^T z_{ij}$ coordinatewise:
+\begin{itemize}
+\item for $k \notin \{i,j\}$: $(A^T z_{ij})_k = T_{ijk} - \frac{1}{2}(b_i G_{jk} + b_j G_{ik}) = \frac{1}{2}(G_{ij} - b_i b_j)b_k$;
+\item for $k = i$: $(A^T z_{ij})_i = T_{iij} - \frac{1}{2}(b_i G_{ij} + b_j G_{ii}) = \frac{1}{2}(G_{ij} - b_i b_j)b_i - g_{ji}$, and symmetrically $-g_{ij}$ at $k = j$.
+\end{itemize}
+Thus $A^T z_{ij} = \frac{1}{2}(G_{ij} - b_i b_j)b - g_{ji} e_i - g_{ij} e_j$. Similarly, set $z_i := a_i^{\had 2} + (1 - b_i)a_i$ and $\alpha_i := \frac{1}{2}(G_{ii} - b_i^2 + 2b_i - 4)$. By~\eqref{eq:coord-iij}, $(A^T z_i)_k = T_{iik} + (1 - b_i)G_{ik} = \alpha_i b_k$ for $k \neq i$, while~\eqref{eq:coord-iii} gives
+\[
+  (A^T z_i)_i = T_{iii} + (1 - b_i)G_{ii} = 20 - 12b_i + 3b_i^2 - \tfrac{1}{2}b_i^3 + (\tfrac{1}{2}b_i - 2)G_{ii} = \alpha_i b_i + \theta_i,
+\]
+so $A^T z_i = \alpha_i b + \theta_i e_i$.
+
+Choose a linear right inverse of $A^T$ on $\im A^T$, extend it by zero on a complementary subspace $U \subseteq \RR^v$ of $\im A^T$ ($\dim U = \codim\im A^T = \dim\ker A$), and denote the resulting linear map by $D : \RR^v \to \RR^m$. Set $v_i := D e_i$ and $W := \ker A^T + \Span\{Db, \one\}$. Then $A^T D$ is the projection onto $\im A^T$ along $U$, so $A^T v_i - e_i \in U$ and $z - D A^T z \in \ker A^T \subseteq W$ for every $z \in \RR^m$. Applying this to $z_{ij}$ and $z_i$ and recalling that $t_i \had t_j = z_{ij} + \frac{b_i b_j}{4}\one$ and $t_i^{\had 2} + a_i = z_i + \frac{b_i^2}{4}\one$ yields~\eqref{eq:dual-product}. The dimension bounds follow from \Cref{thm:B}.
+\end{proof}
+
+We now outline the four structural ingredients behind \Cref{thm:B} (proved in the next three subsections) and assemble its proof immediately. Write $V := \ker A \cap \one^\perp$ and $k := \dim V \ge 2$:
+\begin{enumerate}
+\item \textbf{Balanced disjoint decomposition (\Cref{prop:kernel-balance}):} $V$ admits a basis $\one_{P_1} - \one_{N_1},\dots,\one_{P_k} - \one_{N_k}$ where $P_s,N_s$ are nonempty and pairwise disjoint with $|P_s| = |N_s|$, and all columns in the total support $I := \bigcup_{s=1}^k (P_s \cup N_s)$ share a common column-sum deviation $b_*$.
+\item \textbf{Lower bound on block sizes (\Cref{prop:four-col-sum}):} For $n \ge 5$, no four distinct columns satisfy $a_i + a_j = a_k + a_l$; combined with \Cref{lem:two-col-indep}, this forces $|P_s| = |N_s| \ge 3$ for every block, so $I_+ := \bigcup_{s=1}^k P_s$ has size $t := |I_+| \ge 3k$.
+\item \textbf{Unique large negative entry (\Cref{lem:unique-large-neg}):} When $L := |I| = 2t$ is large, $|b_*| \le C/\sqrt{L} \to 0$; every column $a_i$ ($i \in I_+$) has exactly four $1$-entries, a unique entry strictly below $-2.3$ (occurring in pairwise distinct rows across $I_+$), and remaining entries of squared norm less than $0.8$.
+\item \textbf{Rank bound on squared columns (\Cref{lem:sq-col-rank}):} Setting $\bar{a} := t^{-1}\sum_{i \in I_+} a_i$, the matrix $H \in \RR^{m \times t}$ with columns $h_i := a_i^{\had 2} + \big(\one - \frac{2}{t}\one - 2\bar{a}\big) \had a_i$ ($i \in I_+$) satisfies $\rank H \le k + 6$.
+\end{enumerate}
+
+\begin{proof}[Proof of \Cref{thm:B}]
+Suppose for contradiction that there exists a sequence of critical covers with $k = \dim(\ker A \cap \one^\perp) \to \infty$ (hence $n \to \infty$). Consider terms sufficiently far in the sequence with $n \ge 5$, $k \ge 2$, and $L \ge L_0$. By \Cref{prop:kernel-balance,prop:four-col-sum}, $I_+ = \bigcup_{s=1}^k P_s$ has size $t = |I_+| \ge 3k$ and total support $L = 2t \ge 6k \to \infty$.
+
+By \Cref{lem:unique-large-neg}, $b_* \to 0$, and for every $i \in I_+$ the column $a_i$ has four $1$-entries, a unique entry $-d_i < -2.3$ in a row $r_i$ (all $r_i$ distinct), and remaining entries $\{q_a\}$ satisfying $\sum q_a^2 = 6 + o(1)$ and $\sum q_a^3 = -14 + o(1)$ uniformly in $i \in I_+$.
+
+We refine the bounds on $d_i$ to $2.4 \le d_i \le 2.46$ uniformly for all $i \in I_+$, leaving squared sum at most $0.25$ on all other (non-$1$, non-$-d_i$) entries. Indeed, $d_i^2 \le 6 + o(1) < 2.46^2$ gives the upper bound; if along a subsequence some $i$ had $d_i < 2.4$, passing to a sub-subsequence with $d_i \to d \in [2.3,2.4]$ and bounding $|\sum x^3| \le (\sum x^2)^{3/2}$ on the remaining entries yields in the limit $14 \le d^3 + (6 - d^2)^{3/2}$. However, $d \mapsto d^3 + (6 - d^2)^{3/2}$ has derivative $3d(d - \sqrt{6 - d^2}) > 0$ on $(\sqrt{3}, \sqrt{6})$ and takes value $2.4^3 + 0.24^{3/2} < 13.824 + 0.12 < 14$ at $d = 2.4$, a contradiction. Thus $d_i \ge 2.4$ eventually, and the remaining entries have squared sum at most $6 - 2.4^2 + o(1) = 0.24 + o(1) \le 0.25$.
+
+Let $\bar{a} := t^{-1} \sum_{i \in I_+} a_i$. By the Gram formula in \Cref{prop:kernel-balance}, $G_{ij} = b_*^2 - 2b_* + (10 - 3b_*)\one_{i=j}$ for all $i,j \in I_+$, so
+\[
+  \norm{\bar{a}}^2 = b_*^2 - 2b_* + \frac{10 - 3b_*}{t} \longrightarrow 0.
+\]
+Hence the row weights $s_r := 1 - \frac{2}{t} - 2\bar{a}_r$ lie uniformly in $[0.99, 1.01]$ sufficiently far along the sequence. Taking the $t \times t$ principal submatrix $M := (H_{r_i, j})_{i,j \in I_+}$ of the matrix $H$ from \Cref{lem:sq-col-rank} (with entries $H_{rj} = a_{rj}(a_{rj} + s_r)$), we estimate:
+\begin{itemize}
+\item \emph{Lower bound on the trace:} Each diagonal entry $M_{ii} = (-d_i)(-d_i + s_{r_i}) = d_i(d_i - s_{r_i})$ satisfies
+\[
+  3.3 < 2.4(2.4 - 1.01) = 3.336 \le M_{ii} \le 2.46(2.46 - 0.99) = 3.6162 < 3.62,
+\]
+so $\tr M > 3.3\,t$.
+\item \emph{Upper bound on the Frobenius norm:} In each column $j \in I_+$ of $H$, the entry $-d_j$ contributes at most $3.62^2$, the four $1$-entries contribute at most $4 \times (1 + 1.01)^2 = 4 \times 2.01^2$, and the remaining entries satisfy $|a_{rj}| \le \sqrt{0.25} = 0.5$ and hence $|a_{rj} + s_r| \le 1.51$, contributing at most $0.25 \times 1.51^2$. Since the rows $r_i$ are distinct,
+\[
+  \norm{M}_F^2 \le \norm{H}_F^2 \le t\big(3.62^2 + 4 \times 2.01^2 + 0.25 \times 1.51^2\big) < 29.9\,t < 30\,t.
+\]
+\end{itemize}
+
+Let $Q$ be the orthogonal projection onto $\im M$, so $QM = M$ and $\norm{Q}_F^2 = \rank M$. Applying Cauchy--Schwarz to $\tr M = \ip{Q}{M}_F$ together with \Cref{lem:sq-col-rank} and $t \ge 3k$ gives
+\[
+  k + 6 \ge \rank H \ge \rank M \ge \frac{(\tr M)^2}{\norm{M}_F^2} > \frac{3.3^2}{30}\,t \ge \frac{3 \times 3.3^2}{30}\,k = 1.089\,k,
+\]
+contradicting $k \to \infty$. Thus $\kappa_0$ exists; finally, $\ker A \cap \one^\perp$ has codimension at most $1$ in $\ker A$, and $\dim\ker A^T = m - \rank A = (v+4) - (v - \dim\ker A) = 4 + \dim\ker A$.
+\end{proof}
+
+\subsection{Second-Moment Criterion and Balanced Disjoint Decomposition}\label{sec:kernel-decomp}
+
+\begin{lemma}[Column second-moment criterion]\label{lem:kernel-second-moment}
+Let $n \ge 3$, let $A \in \RR^{m \times v}$ ($m = n+5$) be the row-sum-$2$ extended matrix of a critical cover, and set $W_{\mathrm{row}} := \operatorname{row}(A) + \RR\one \subseteq \RR^v$. For every $i \in \{0,\dots,n\}$, if $Q_i \neq b_i^2 - 5b_i + 10$, then the standard basis vector $e_i$ lies in $W_{\mathrm{row}}$.
+\end{lemma}
+
+\begin{proof}
+Set $z_i := a_i^{\had 2} + (1 - b_i)a_i \in \RR^m$ and $c_i := Q_i - b_i^2 + 2b_i - 4$. By~\eqref{eq:coord-iij}, for every $j \neq i$ we have $2\ip{a_j}{z_i} = 2T_{iij} + 2(1 - b_i)G_{ij} = c_i b_j$. Hence $w := 2A^T z_i - c_i b \in \RR^v$ vanishes on all coordinates outside $i$. Since $b = A^T\one - 2\one \in W_{\mathrm{row}}$, we have $w \in W_{\mathrm{row}}$. Using $A\one = 2\one$ and $\one^T b = 8$, its $i$-th entry equals
+\[
+  w_i = \one^T w = 4\one^T z_i - 8c_i = 4\big(Q_i + (1 - b_i)(b_i + 2)\big) - 8(Q_i - b_i^2 + 2b_i - 4) = 4(b_i^2 - 5b_i + 10 - Q_i).
+\]
+Whenever $Q_i \neq b_i^2 - 5b_i + 10$, we have $w_i \neq 0$ and thus $e_i = w / w_i \in W_{\mathrm{row}}$.
+\end{proof}
+
+\begin{proposition}[Balanced disjoint decomposition of the augmented kernel]\label{prop:kernel-balance}
+Under the assumptions of \Cref{lem:kernel-second-moment}, let $V := \ker A \cap \one^\perp = W_{\mathrm{row}}^\perp$. If $k := \dim V \ge 2$, then $V$ has a basis of the form $\one_{P_1} - \one_{N_1},\dots,\one_{P_k} - \one_{N_k}$, where $P_1,N_1,\dots,P_k,N_k$ are nonempty and pairwise disjoint with $|P_s| = |N_s|$ for every $s$; moreover, all columns in $I := \bigcup_{s=1}^k (P_s \cup N_s)$ share a common deviation $b_*$, and for all $i,j \in I$ not in opposite halves of the same block we have $G_{ij} = b_*^2 - 2b_* + (10 - 3b_*)\one_{i=j}$.
+\end{proposition}
+
+\begin{proof}
+For any $z \in V$, we have $Az = 0$ and $\one^T z = 0$, whence $Gz = 0$ and $b^T z = \one^T A z - 2\one^T z = 0$. Fix $i \neq j$; multiplying the right-hand side of~\eqref{eq:coord-ijk} by $z_k$ and summing over all $k \in \{0,\dots,n\}$ yields $0$, while $2\sum_k T_{ijk} z_k = 2\sum_r A_{ri} A_{rj} (Az)_r = 0$. Comparing the two sums at $k \in \{i,j\}$ via~\eqref{eq:coord-iij} leaves the discrepancy $2g_{ji}z_i + 2g_{ij}z_j = 0$, which rearranges to
+\begin{equation}\label{eq:kernel-bilinear}
+  (b_i b_j - G_{ij})(z_i + z_j) = 2(b_j z_i + b_i z_j) \qquad (\forall z \in V).
+\end{equation}
+
+Let $f_i \in V^*$ be the coordinate functional $f_i(z) := z_i$, and set $I := \{i : f_i \neq 0\}$. If $f_i,f_j$ are linearly independent, comparing their coefficients in~\eqref{eq:kernel-bilinear} gives $b_i b_j - G_{ij} = 2b_j = 2b_i$, so $b_i = b_j$ and $G_{ij} = b_i^2 - 2b_i$. Because $\{f_i : i \in I\}$ spans $V^*$ and $\dim V \ge 2$, any two proportional nonzero functionals $f_i,f_j$ admit a third $f_k$ linearly independent from both, so $b_i = b_k = b_j$. Thus $b_i \equiv b_*$ on $I$.
+
+Set $\lambda := b_*^2 - 2b_*$ and $\delta := 10 - 3b_*$. For any distinct $i,j \in I$,~\eqref{eq:kernel-bilinear} simplifies to $(\lambda - G_{ij})(f_i + f_j) = 0$, so $G_{ij} = \lambda$ whenever $f_j \neq -f_i$. On the other hand, every $i \in I$ satisfies $e_i \notin V^\perp = W_{\mathrm{row}}$, so \Cref{lem:kernel-second-moment} gives $Q_i = b_*^2 - 5b_* + 10 = \lambda + \delta$. Picking a linearly independent pair $f_i,f_j$, \Cref{lem:two-col-indep} implies $a_i \neq a_j$, whence $2\delta = \norm{a_i - a_j}^2 > 0$, so $\delta > 0$.
+
+Partition $I$ into equivalence classes under ``$f_i = \pm f_j$''. For each equivalence class $C$ with chosen representative $f$, set $P := \{i \in I : f_i = f\} \neq \varnothing$ and $N := \{i \in I : f_i = -f\}$. Fixing $i \in P$, the identities $\sum_{j \in I} G_{ij} f_j = 0$ (since $Gz = 0$) and $\lambda \sum_{j \in I} f_j = 0$ (since $\one^T z = 0$) in $V^*$ differ only on $\{i\} \cup N$:
+\[
+  \delta f - \sum_{j \in N} (G_{ij} - \lambda) f = 0 \implies \sum_{j \in N} (G_{ij} - \lambda) = \delta > 0.
+\]
+Hence $N \neq \varnothing$; symmetrically, $\sum_{i \in P} (G_{ij} - \lambda) = \delta$ for each $j \in N$. Summing over $i \in P$ and $j \in N$ gives $|P|\delta = |N|\delta$, so $|P| = |N|$.
+
+Define $u := \one_P - \one_N \in \RR^v$; clearly $\one^T u = 0$. For $i \in P$, $((G - \lambda \one\one^T)u)_i = \delta - \sum_{j \in N}(G_{ij} - \lambda) = 0$, and similarly for $j \in N$. Therefore $\norm{Au}^2 = u^T G u = u^T(G - \lambda \one\one^T)u = 0$, so $u \in V$. In particular, for any $k \in I \setminus (P \cup N)$, we have $f_k(u) = u_k = 0$ whereas $f(u) = 1$, showing that $f_k$ cannot be a nonzero scalar multiple of $f$. Thus distinct equivalence classes have disjoint supports and no two representatives are proportional. Finally, for every $z \in V$, subtracting $\sum_C f_C(z) u_C$ (summed over classes) gives a vector vanishing in all coordinates, so these balanced vectors form a basis of $V$, and $G_{ij} = \lambda + \delta \one_{i=j}$ holds outside opposite halves of the same class.
+\end{proof}
+
+\subsection{The Four-Column Sum Inequality and Block Size Lower Bound}\label{sec:kernel-four-sum}
+
+To strengthen the lower bound on block sizes in \Cref{prop:kernel-balance} from $|P_s| \ge 2$ to $|P_s| \ge 3$, we rule out four-column linear relations $a_i + a_j = a_k + a_l$ using B\'ezout's theorem for plane curves~\cite[Section~5.3, Corollary~1]{Ful08} (two plane curves $F,G$ of positive degrees with no common irreducible component satisfy $\sum_P m_P(F)m_P(G) \le \deg F \cdot \deg G$).
+
+\begin{proposition}[Four-column sum inequality and kernel block lower bound]\label{prop:four-col-sum}
+Let $n \ge 4$, $m \le n+5$, and let $A \in \RR^{m \times (n+1)}$ be the row-sum-$2$ extended matrix of an almost $4$-cover. Then $a_i + a_j \neq a_k + a_l$ for all pairwise distinct extended columns $i,j,k,l$. In particular, when $n \ge 5$ and $\dim(\ker A \cap \one^\perp) \ge 2$, every balanced block in \Cref{prop:kernel-balance} satisfies $|P_s| = |N_s| \ge 3$.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that $a_i + a_j = a_k + a_l$. Since $n+1 \ge 5$, choose a fifth coordinate as the $0$-th coordinate and discard it (\Cref{rem:cut-sym}), and relabel the four coordinates as $1,2,3,4$ so that $a_1 + a_2 = a_3 + a_4$. Writing $P(u,w) := \prod_{r=1}^m (1 - (Ax)_r)$ with $u \in \RR^4$ on the first four coordinates and $w \in \RR^{n-4}$ on the remaining coordinates, define the alternating sum
+\[
+  Q(u) := \sum_{w \in \{0,1\}^{n-4}} (-1)^{|w|} P(u,w).
+\]
+Monomials missing any $w$-variable cancel, so $\deg Q \le m - (n-4) \le 9$. Moreover, $Q(0) = P(0,0) = 1$, $Q$ vanishes to order at least $4$ on $\{0,1\}^4 \setminus \{0\}$, and because $a_1 + a_2 = a_3 + a_4$, $Q$ is translation-invariant along $(1,1,-1,-1)$.
+
+Flipping the first two coordinates via $u'_1 = 1 - u_1$, $u'_2 = 1 - u_2$, $u'_3 = u_3$, $u'_4 = u_4$ turns the invariant direction into $(1,1,1,1)$ and sends $u=0$ to $u'=(1,1,0,0)$. Define the linear surjection $\Phi : \RR^4 \to \RR^3$ whose columns are the vertices of a regular tetrahedron:
+\[
+  d_1 = (1,1,1), \quad d_2 = (1,-1,-1), \quad d_3 = (-1,1,-1), \quad d_4 = (-1,-1,1).
+\]
+Since $d_1 + d_2 + d_3 + d_4 = 0$ and $d_1,d_2,d_3$ are linearly independent, $\ker\Phi = \RR(1,1,1,1)$. Hence the flipped polynomial factors uniquely as $F \circ \Phi$ for some $F \in \RR[x,y,z]$ with $\deg F \le 9$. Using a linear right inverse of $\Phi$, we read off the behavior of $F$ on the $15$ image points of $\Phi(\{0,1\}^4)$:
+\begin{itemize}
+\item at $\Phi(1,1,0,0) = d_1 + d_2 = (2,0,0)$, we have $F(2,0,0) = 1$;
+\item at all other $14$ image points---namely the origin $(0,0,0)$, the $8$ cube vertices $(\pm 1, \pm 1, \pm 1)$, and the $5$ axis points $(-2,0,0)$, $(0,\pm 2,0)$, and $(0,0,\pm 2)$---$F$ vanishes to order at least $4$.
+\end{itemize}
+
+We successively factor linear forms out of $F$ to force $F \equiv 0$:
+\begin{enumerate}
+\item \emph{Factoring out $x = \pm y$ and $x = \pm z$.} Consider the plane restriction $F(x,x,z)$ of degree at most $9$, which vanishes to order at least $4$ at the $7$ points $(0,0)$, $(\pm 1,\pm 1)$, and $(0,\pm 2)$. Each of the three lines $x=0$, $z=x$, and $z=-x$ passes through $3$ of these points, giving multiplicity sum $3 \times 4 = 12 > 9$, so $x(z-x)(z+x) \mid F(x,x,z)$. Dividing out these three lines leaves a quotient of degree at most $6$ vanishing to order at least $4 - 3 = 1$ at $(0,0)$ and at least $4 - 1 = 3$ at the $6$ outer points $(\pm 1,\pm 1)$, $(0,\pm 2)$, all of which lie on the irreducible smooth conic $C : 3x^2 + z^2 - 4 = 0$. Applying B\'ezout's theorem~\cite[Section~5.3, Corollary~1]{Ful08} three times ($6 \cdot 3 = 18 > 2 \cdot 6$, $6 \cdot 2 = 12 > 2 \cdot 4$, $6 \cdot 1 = 6 > 2 \cdot 2$) shows that $C^3$ divides this quotient, leaving a constant that vanishes at $(0,0)$ (since $C$ avoids $(0,0)$). Thus $F(x,x,z) \equiv 0$, and by sign and permutation symmetry, $(x^2 - y^2)(x^2 - z^2) \mid F$.
+\item \emph{Factoring out $y = \pm z$.} Let $F_1 := F / [(x^2 - y^2)(x^2 - z^2)]$, so $\deg F_1 \le 5$. Now $(-2,0,0)$ avoids the four removed planes (order $\ge 4$), while the $8$ cube vertices and $4$ points $(0,\pm 2,0)$, $(0,0,\pm 2)$ each lie on $2$ of them (order $\ge 2$). Restricting to $y=z$, in the $(x,y)$-plane $F_1(x,y,y)$ vanishes to order at least $4$ at $(-2,0)$ and at least $2$ at $(\pm 1,\pm 1)$. The four lines joining $(-2,0)$ to $(\pm 1,\pm 1)$ have distinct slopes ($\pm 1, \pm 1/3$) and intersection sums $\ge 4 + 2 = 6 > 5$, so all four lines divide $F_1(x,y,y)$. Dividing them out leaves a polynomial of degree at most $1$ vanishing at the four vertices $(\pm 1,\pm 1)$, hence identically zero. By symmetry, $(y^2 - z^2) \mid F_1$.
+\item \emph{Factoring out $x = 0$ and concluding.} Let $F_2 := F_1 / (y^2 - z^2)$, so $\deg F_2 \le 3$, with order $\ge 2$ at $(-2,0,0)$ and at the four $y,z$-axis points, and order $\ge 1$ at the $8$ cube vertices. Restricting to $x=0$, the $4$ axis points $(0,\pm 2), (\pm 2,0)$ have no three collinear, and each of the $6$ lines joining two of them has multiplicity sum $\ge 2 + 2 = 4 > 3$, forcing $F_2(0,y,z) \equiv 0$, i.e., $x \mid F_2$. Finally, $H := F_2 / x$ has degree at most $2$, vanishes to order $\ge 2$ at $(-2,0,0)$, and vanishes on $\{\pm 1\}^3$ and the $4$ axis points. Reducing $H$ modulo $x^2-1, y^2-1, z^2-1$ yields a multilinear polynomial vanishing on $\{\pm 1\}^3$, hence identically zero, so $H = \alpha(x^2-1) + \beta(y^2-1) + \gamma(z^2-1)$. From $\partial_x H(-2,0,0) = -4\alpha = 0$, $H(-2,0,0) = -\beta - \gamma = 0$, and $H(0,2,0) = 3\beta - \gamma = 0$ we get $\alpha = \beta = \gamma = 0$, so $F \equiv 0$, contradicting $F(2,0,0) = 1$.
+\end{enumerate}
+
+In \Cref{prop:kernel-balance}, $|P_s| = 1$ is excluded by \Cref{lem:two-col-indep} and $|P_s| = 2$ would give a four-column sum equality, excluded above. Hence $|P_s| = |N_s| \ge 3$ for $n \ge 5$.
+\end{proof}
+
+\subsection{Unique Large Negative Entry and Squared-Column Rank Bound}\label{sec:kernel-neg-rank}
+
+\begin{lemma}[Asymptotically vanishing deviation and unique large negative entry]\label{lem:unique-large-neg}
+In the setting of \Cref{prop:kernel-balance} ($k = \dim V \ge 2$), let $L := |I|$ and let $b_*$ be the common deviation. There exist absolute constants $C, L_0 > 0$ such that whenever $L \ge L_0$:
+\begin{enumerate}
+\item $|b_*| \le C/\sqrt{L}$;
+\item for each $i \in I$, column $a_i$ has exactly four $1$-entries, a unique entry strictly less than $-2.3$, and remaining entries $\{q_a\}$ (after removing the four $1$'s) satisfying $\sum q_a^2 = (b_* - 2)(b_* - 3)$ and $\sum q_a^3 = \frac{1}{2}(b_* - 2)^2(2b_* - 7)$, with squared norm less than $0.8$ outside the four $1$'s and the unique entry below $-2.3$;
+\item for any two columns $i \neq j$ either in different blocks or in the same half ($P_s$ or $N_s$) of the same block, their entries strictly less than $-2.3$ lie in different rows.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For any basis vector $z \in V$, we have $Az = 0$ and $B(z) = 0$. Substituting $(z, e_i, e_j)$ ($i \neq j$) into~\eqref{eq:master-A-pol} yields
+\begin{equation}\label{eq:kernel-z-gram}
+  (z_i + z_j) G_{ij} = (b_i - 2)z_i b_j + (b_j - 2)z_j b_i.
+\end{equation}
+Let $S \subset I$ be a union of $s$ balanced blocks and take $j \in I \setminus S$. For each $i \in S$, taking $z$ to be the basis vector of the block containing $i$ ($z_i = \pm 1$, $z_j = 0$) in~\eqref{eq:kernel-z-gram} yields $G_{ij} = (b_* - 2)b_*$, independent of $i \in S$. Thus every vector $u$ supported on $S$ with $\one^T u = 0$ satisfies $B(u) = 0$ and $\ip{Au}{a_j} = 0$. Plugging $(u,u,e_j)$ into~\eqref{eq:master-A-pol} and using $\ip{a_j}{A(u^{\had 2})} = (b_* - 2)b_* \norm{u}^2$ simplifies to
+\[
+  2\sum_{r=1}^m (Au)_r^2 A_{rj} = b_*\norm{Au}^2 - 2\ip{a_j}{A(u^{\had 2})} - 2b_*(2 - b_*)\norm{u}^2 = b_*\norm{Au}^2.
+\]
+Hence the diagonal quadratic form $\diag\big(a_j - \frac{b_*}{2}\one\big)$ vanishes identically on $W := A(\{u \in \RR^S : \one^T u = 0\})$.
+
+Since $\{u \in \RR^S : \one^T u = 0\} \cap \ker A$ is spanned by the $s$ disjoint basis vectors in $S$, we have $D := \dim W = |S| - 1 - s$. A diagonal quadratic form vanishing on a $D$-dimensional subspace must have at least $D$ nonnegative diagonal entries and at least $D$ nonpositive diagonal entries (otherwise its intersection with the strictly definite coordinate subspace would be nontrivial). Picking the side with the same sign as $b_*$ ($A_{rj} \ge b_*/2$ if $b_* > 0$; $A_{rj} \le b_*/2$ if $b_* < 0$) yields $\norm{a_j}^2 \ge D b_*^2 / 4$.
+
+Choose $j$ in a smallest block and let $S$ be the union of the other $k-1$ blocks. Since each block has size at least $2$, we have $2 \le k \le L/2$, so $(k-2)(k - L/2) \le 0 \implies k + L/k \le L/2 + 2$, giving $D = |S| - k \ge L - L/k - k \ge L/2 - 2$. By \Cref{lem:kernel-second-moment}, $\norm{a_j}^2 = b_*^2 - 5b_* + 10$, so
+\[
+  \Big(\frac{L}{2} - 2\Big)b_*^2 \le 4(b_*^2 - 5b_* + 10).
+\]
+Absorbing $5|b_*| \le \frac{5}{2}(b_*^2 + 1)$ gives $|b_*| \le C/\sqrt{L}$ for all sufficiently large $L$.
+
+For any $i \in I$, \Cref{rem:cut-sym} guarantees at least four $1$-entries; deleting four $1$-entries leaves entries $\{q_a\}$ with $\sum q_a = b_* - 2$ and $\sum q_a^2 = (b_*^2 - 5b_* + 10) - 4 = (b_* - 2)(b_* - 3)$. Applying \Cref{lem:origin-residue} with $t = 3e_i$ cancels $(1-x_i)^4$ against $(1-x_i)^{-4}$ and yields $[x_i^3]\prod_a (1 - q_a x_i) = -e_3(q) = 0$. By Newton's identities,
+\[
+  \sum q_a^3 = (b_* - 2)\sum q_a^2 - \frac{(b_* - 2)^2 - \sum q_a^2}{2}(b_* - 2) = \frac{1}{2}(b_* - 2)^2 (2b_* - 7).
+\]
+As $L \to \infty$, $b_* \to 0$, so $\sum q_a^2 \to 6$ and $\sum q_a^3 \to -14$. Since positive $q_a$ contribute $-q_a^3 < 0$, we have $-\sum q_a^3 \le (\max_a(-q_a))\sum q_a^2$, forcing the largest negative magnitude to approach at least $14/6 > 2.3$. Choosing $L_0$ large enough that $\max_a(-q_a) > 2.3$ and $\sum q_a^2 < 6.05$, the remaining squared sum is at most $6.05 - 2.3^2 = 0.76 < 0.8$, precluding any additional $1$-entry or second entry below $-2.3$.
+
+Finally, for any two columns $i,j$ as in item~3, plugging the basis vector of $i$'s block into~\eqref{eq:kernel-z-gram} ($z_i = z_j = \pm 1$ if in the same half-block, $z_i = \pm 1, z_j = 0$ if in distinct blocks) yields $G_{ij} = b_*(b_* - 2) \to 0$. If their entries below $-2.3$ shared a row, Cauchy--Schwarz on the remaining rows would give
+\[
+  G_{ij} \ge 2.3^2 - \sqrt{\norm{a_i}^2 - 2.3^2}\sqrt{\norm{a_j}^2 - 2.3^2} = 2 \cdot 2.3^2 - \norm{a_i}^2 \longrightarrow 10.58 - 10 = 0.58 > 0,
+\]
+contradicting $G_{ij} \to 0$. Increasing $L_0$ rules this out.
+\end{proof}
+
+\begin{lemma}[Rank bound on squared columns of a half-block union]\label{lem:sq-col-rank}
+In the setting of \Cref{prop:kernel-balance} ($k = \dim V \ge 2$), let $I_+ := \bigcup_{s=1}^k P_s$, $t := |I_+|$, and $\bar{a} := t^{-1}\sum_{i \in I_+} a_i$. Then the matrix $H \in \RR^{m \times t}$ with columns
+\[
+  h_i := a_i^{\had 2} + \Big(\one - \frac{2}{t}\one - 2\bar{a}\Big) \had a_i \qquad (i \in I_+)
+\]
+satisfies $\rank H \le k + 6$.
+\end{lemma}
+
+\begin{proof}
+Set $b := b_*$, $c := b^2 - 2b$, and $\lambda := 10 - 3b$. By \Cref{prop:kernel-balance}, $G_{ij} = c + \lambda\one_{i=j}$ for all $i,j \in I_+$. Thus every vector $u$ supported on $I_+$ with $\one^T u = 0$ satisfies $B(u) = 0$, $\norm{Au}^2 = \lambda\norm{u}^2$, and $\ip{Au}{a_i} = \lambda u_i$ for all $i \in I_+$.
+
+Substituting $(u,u,w)$ (for arbitrary $w \in \RR^v$) into~\eqref{eq:master-A-pol}, because $20 - 6b = 2\lambda$, the two terms involving $\sum_{i \in I_+} u_i^2 w_i$ cancel identically: $\sum_i (20 - 6b_i) u_i^2 w_i - 2\ip{Au}{A(u \had w)} = 2\lambda\sum_{i \in I_+} u_i^2 w_i - 2\sum_{i \in I_+} u_i w_i \ip{Au}{a_i} = 0$. Rearranging the remaining terms gives
+\[
+  \ip{(Au)^{\had 2} + A(u^{\had 2})}{Aw} = \big(\tfrac{\lambda}{2} - (2 - b)\big)\norm{u}^2 B(w) \qquad (\forall w \in \RR^v).
+\]
+For each $i \in I_+$, take $u^{(i)} := e_i - \frac{1}{t}\one_{I_+}$. Every $u^{(i)}$ has the same squared norm $1 - \frac{1}{t}$, so the right-hand side is independent of $i$. Consequently, for all $i,j \in I_+$, the difference between $(Au^{(i)})^{\had 2} + A((u^{(i)})^{\had 2})$ and $(Au^{(j)})^{\had 2} + A((u^{(j)})^{\had 2})$ lies in $\ker A^T$. Expanding gives
+\[
+  (Au^{(i)})^{\had 2} + A\big((u^{(i)})^{\had 2}\big) = (a_i - \bar{a})^{\had 2} + \Big(1 - \frac{2}{t}\Big)a_i + \frac{1}{t}\bar{a} = h_i + \Big(\bar{a}^{\had 2} + \frac{1}{t}\bar{a}\Big).
+\]
+Canceling the common constant vector $\bar{a}^{\had 2} + \frac{1}{t}\bar{a}$ shows $h_i - h_j \in \ker A^T$ for all $i,j \in I_+$, whence $\rank H \le \dim\ker A^T + 1$. Since $\binom{A}{\one^T}$ has rank $v - k = n + 1 - k$, we have $\rank A \ge n - k$ and $\dim\ker A^T = m - \rank A \le (n+5) - (n-k) = k + 5$, giving $\rank H \le k + 6$.
+\end{proof}

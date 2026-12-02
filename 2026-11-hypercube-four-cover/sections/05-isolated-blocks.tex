@@ -1,0 +1,274 @@
+\section{Single-Error Columns and the Isolated Block Counting Theorem}\label{sec:isolated-blocks}
+
+This section establishes the core universal engine of the proof---\textbf{the Isolated Block Counting Theorem} (\Cref{thm:A}): regardless of how dense or erratic the remaining error entries may be, any decomposition $A = L + E$ with $\rank L \le d$ can support at most $K_A(d)$ pairwise isolated $1\times 1$ or $2\times 2$ invertible blocks.
+
+Proceeding top-down, \Cref{sec:thmA-top} restates \Cref{thm:A}, introduces its three building blocks---the single-error column bound (\Cref{thm:C}), the local projection lemma (\Cref{lem:local-proj}), and the repeated-block lemma (\Cref{lem:repeated-blocks})---and proves \Cref{thm:A} immediately. \Cref{sec:proj-repeat} proves \Cref{lem:local-proj,lem:repeated-blocks}, and \Cref{sec:thmC} proves \Cref{thm:C}.
+
+\subsection{Top-Level Proof of \texorpdfstring{\Cref{thm:A}}{Theorem A}}\label{sec:thmA-top}
+
+We first restate \Cref{thm:A} from \Cref{sec:top-down-proof}.
+
+\thmA*
+
+Our proof of \Cref{thm:A} rests on three modular ingredients proved in \Cref{sec:proj-repeat,sec:thmC}. The first clears away all $1\times 1$ blocks as well as any $2\times 2$ block containing a zero entry.
+
+\begin{theorem}[Single-error column bound under a bounded-rank background]\label{thm:C}
+For every nonnegative integer $d$, there exist positive integers $K_C(d)$ and $N_C(d)$ depending only on $d$ such that whenever $n \ge N_C(d)$, every row-sum-$2$ extended matrix $A \in \RR^{(n+5) \times (n+1)}$ of a critical cover satisfies the following: if a column subset $I \subseteq \{0,\dots,n\}$ admits a decomposition $A_{*,I} = L + E$ with $\rank L \le d$ in which every column of $E$ has at most one nonzero entry, then $|I| \le K_C(d)$ (with no assumption on columns outside $I$).
+\end{theorem}
+
+The second ingredient restricts the geometry of full background rows on isolated blocks and extracts a common quadratic dual polynomial along any affine line carrying at least three distinct background rows.
+
+\begin{lemma}[Local projection lemma]\label{lem:local-proj}
+For nonnegative integers $d,t$, set $D := 1 + 2d + \binom{d+1}{2}$, $a := 4D$, $p := 2d + 1$, $M := a + 2$, and $C(d,t) := t + d + 1 + p(p+1)M + a$. Let $n \ge 3$, $m \le n+5$, and let $A \in \RR^{m \times (n+1)}$ be the row-sum-$2$ extended matrix of an almost $4$-cover with $A = L + E$ ($\rank L \le d$). Let $\cB$ be any family of pairwise isolated $1\times 1$ or $2\times 2$ invertible blocks in $E$ (satisfying~\eqref{eq:isolated-zero}), and let $T \subseteq \{0,\dots,n\}$ be any forbidden set of coordinates with $|T| \le t$.
+
+Then one can delete at most $C(d,t)$ entire blocks from $\cB$ to obtain a subfamily $\cB'$ such that, setting $R := \bigcup_{\alpha \in \cB'} R_\alpha$, $I := \bigcup_{\alpha \in \cB'} I_\alpha$, $M_0 := E_{R,I}$, $U := \Span\{L_{*,i} : i \in I\}$, $V := U|_R$, $W := \im(L_{*,I}^T)$, and $H := (M_0^T)^{-1} W$, we have $I \cap T = \varnothing$, $M_0$ is invertible, and:
+\begin{enumerate}
+\item $b_I \in W$, $V \subseteq H$, $\dim H = \dim U$, and $0 \le \dim H - \dim V \le 1$;
+\item the set of full background rows $\{L_{r,*} : r \in R\}$ is contained in the union of at most one affine line and at most $d+2$ points;
+\item for every $k \notin I$, the vector $q_k := \big(L_{rk}^2 + (1 - b_k)L_{rk}\big)_{r \in R}$ lies in $H$. Whenever at least three distinct full background rows in $R$ lie on an affine line $\ell$ along which coordinate $k$ is nonconstant, we have $H = V + \RR q_k$, and there exists a polynomial $P_*(X)$ of degree at most $2$ in the full background-row variables $X \in \RR^{n+1}$ such that
+\begin{equation}\label{eq:local-dual-poly}
+  b_i = \sum_{h \in R} E_{hi} P_*(L_{h,*}) \qquad (\forall i \in I).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+The third ingredient limits how many times a fixed full $2\times 2$ block pattern can repeat.
+
+\begin{lemma}[Repeated-block bound]\label{lem:repeated-blocks}
+Let $n \ge 1$, $m \le n+5$, and let $A \in \RR^{m \times (n+1)}$ be the row-sum-$2$ extended matrix of an almost $4$-cover with $A = L + E$. Suppose $E$ contains $q$ pairwise isolated $2\times 2$ invertible blocks (satisfying~\eqref{eq:isolated-zero}) such that, after suitably ordering rows and columns within each block, there exist two fixed full background rows $X_1, X_2 \in \RR^{n+1}$ and a single invertible \textbf{non-permutation} matrix $M = (u\ v) \in \RR^{2 \times 2}$ such that every block has full background rows $X_1, X_2$ (in order), error submatrix $M$, and satisfies
+\[
+  \sum_{h=1}^2 (u_h^2 + u_h) v_h = 0, \qquad \sum_{h=1}^2 (v_h^2 + v_h) u_h = 0.
+\]
+Then $q \le 16$ (with no restriction on $\rank L$ or on errors outside the $q$ blocks).
+\end{lemma}
+
+Combining these three ingredients with \Cref{sec:basic-tools} and the univariate rational involution bound (\Cref{lem:univariate-involution} in \Cref{app:aux}), we prove \Cref{thm:A}.
+
+\begin{proof}[Proof of \Cref{thm:A}]
+Throughout the proof we keep $L$ and $E$ fixed, deleting only entire blocks and never absorbing external errors into $L$. Assume $n \ge \max\{3, N_C(d)\}$. Set $D := 1 + 2d + \binom{d+1}{2}$, $a := 4D$, $c_{\mathrm{blk}}(d) := 4D + d + 1$ (the deletion bound from \Cref{lem:block-local-cubic}), and $F := d + 2$.
+
+\paragraph{Step 1: Clearing single-error blocks and extracting exact moments.}
+Every $1\times 1$ block and every invertible $2\times 2$ block with a zero entry contains a column having only one nonzero error entry in that block; by~\eqref{eq:isolated-zero}, that column has at most one nonzero entry in all of $E$. Selecting one such column per block and applying \Cref{thm:C} shows there are at most $K_C(d)$ such blocks. Deleting them leaves only invertible $2\times 2$ blocks with all four entries nonzero (called \textbf{full $2\times 2$ blocks}, none of which can be a permutation matrix).
+
+Merge all rows and columns outside the surviving full $2\times 2$ blocks into one auxiliary block and apply \Cref{lem:block-local-cubic} ($J = \{0,\dots,n\}$), deleting at most $c_{\mathrm{blk}}(d)$ blocks (ignoring the auxiliary block if deleted). Next, order the two columns inside each remaining block and apply \Cref{lem:single-err-moments} separately to all first columns and all second columns (each collection has disjoint error supports and omits the other columns, hence is a proper subset when nonempty), deleting the entire block of every removed column (at most $2a$ blocks). Finally, apply \Cref{lem:local-proj} with $T = \varnothing$, deleting at most $C(d,0)$ blocks. Writing $O := b^T / 2 \in \RR^{n+1}$, every surviving full $2\times 2$ block with error columns $u,v \in \RR^2$ and full background rows $X_1,X_2 \in \RR^{n+1}$ satisfies:
+\begin{enumerate}
+\item \emph{Local moments (\Cref{lem:block-local-cubic}):} setting $p_h := u_h v_h \neq 0$ ($h=1,2$),
+\begin{equation}\label{eq:thmA-local}
+  p \cdot (\one + u) = p \cdot (\one + v) = 0, \qquad p_1 X_1 + p_2 X_2 = (p_1 + p_2) O;
+\end{equation}
+\item \emph{Columnwise moments (\Cref{lem:single-err-moments}):} for each column $i$ of the block,
+\begin{equation}\label{eq:thmA-col}
+  6b_i = 20 - 3p_{2i} - p_{3i}, \qquad \norm{l_i}^2 + \ip{l_i}{e_i^{\had 2} + 2e_i} = \frac{b_i(8 - p_{3i})}{6};
+\end{equation}
+\item \emph{Background geometry (\Cref{lem:local-proj}):} all full background rows of surviving blocks lie in the union of at most one affine line $\ell$ and a set $F_{\mathrm{out}}$ of at most $F = d+2$ points.
+\end{enumerate}
+
+\paragraph{Step 2: Algebraic rigidity of full $2\times 2$ blocks and two norm exceptions.}
+In~\eqref{eq:thmA-local}, if $p_1 + p_2 = 0$, then $p_1 = -p_2 \neq 0$ forces $u_1 = u_2$ and $v_1 = v_2$, contradicting invertibility of the block. Thus $p_1 + p_2 \neq 0$ always, so $O$ is a nondegenerate affine combination of $X_1$ and $X_2$; in particular, $X_1 = X_2 \implies X_1 = X_2 = O$.
+
+Fix an ordered pair of full background rows $(X_1,X_2)$. By row sum $2$ and isolation, $d_h := 2 + u_h + v_h = 4 - \sum_j (X_h)_j$ ($h=1,2$) is fixed. Because $\one + u$ and $\one + v$ both lie in the $1$-dimensional space $p^\perp$, we distinguish two cases:
+\begin{itemize}
+\item If $d' := (d_1,d_2) \neq 0$, then $\one + u = \lambda d'$ and $\one + v = (1 - \lambda)d'$ for some $\lambda \in \RR$, so $p_h = u_h v_h = 1 - d_h + \lambda(1-\lambda)d_h^2$. Then $p \cdot d' = 0$ becomes
+\[
+  \lambda(1 - \lambda)(d_1^3 + d_2^3) = (d_1^2 - d_1) + (d_2^2 - d_2).
+\]
+If $d_1^3 + d_2^3 = 0$, then realness forces $d_2 = -d_1 \neq 0$, making the right-hand side $2d_1^2 > 0$, impossible. Hence this quadratic yields at most two values of $\lambda$, i.e., at most two ordered error matrices.
+\item If $d' = 0$, write $u = (-1 + x_1, -1 + x_2)^T$, $v = (-1 - x_1, -1 - x_2)^T$, and $S := x_1 + x_2$. Since $p_h = 1 - x_h^2$,~\eqref{eq:thmA-local} reads $x_1^3 + x_2^3 = S$. When $S \neq 0$, dividing by $S$ gives the ellipse $x_1^2 - x_1 x_2 + x_2^2 = 1$; if in addition $X_1 \neq X_2$,~\eqref{eq:thmA-local} fixes the ratio $p_1 : p_2$, and $p_1 x_1 + p_2 x_2 = 0$ places $(x_1,x_2)$ on a line through the origin, intersecting the ellipse in at most two points.
+\end{itemize}
+
+Next we use~\eqref{eq:thmA-col} to eliminate the remaining two exceptional types (at most $6$ blocks in total):
+\begin{itemize}
+\item \emph{Blocks with $d' = 0$ and $S = 0$:} Here $x_1 = w$, $x_2 = -w$, so $p_1 = p_2 = 1 - w^2 \neq 0$ and~\eqref{eq:thmA-local} gives $X_1 + X_2 = 2O = b^T$. Picking column $i$ (first column) with error $(-1+w, -1-w)^T$, we get $p_{2i} = 2 + 2w^2$ and $p_{3i} = -2 - 6w^2$, so~\eqref{eq:thmA-col} yields $b_i = 8/3$. Since $e_i^{\had 2} + 2e_i$ equals $w^2 - 1$ in both rows and the two background entries sum to $b_i$, the second equation of~\eqref{eq:thmA-col} gives
+\[
+  \norm{l_i}^2 + (w^2 - 1)b_i = \frac{b_i(10 + 6w^2)}{6} \implies \norm{l_i}^2 = \frac{64}{9}.
+\]
+In \emph{every} block with $S = 0$, the two rows contribute at least $b_i^2 / 2 = 32/9$ to $\norm{l_i}^2$; by disjointness of block row sets, there are at most $2$ such blocks, which we delete.
+\item \emph{Blocks with $X_1 = X_2$:} Necessarily $X_1 = X_2 = O$, so $d_1 = d_2$, and $p \cdot d' = d_1(p_1 + p_2) = 0$ forces $d' = 0$. Since $S=0$ was deleted, $S \neq 0$ and $x_1^2 - x_1 x_2 + x_2^2 = 1$, whence $(x_1 - x_2)^2 = (4 - S^2)/3 \ge 0$ and $|S| \le 2$. For column $i$ (first column), letting $T_2 := x_1^2 + x_2^2$, we have $p_{2i} = 2 - 2S + T_2$ and $p_{3i} = -2 + 4S - 3T_2$, so~\eqref{eq:thmA-col} gives $b_i = (8 + S)/3 \in [2, 10/3]$. Both background entries in the block equal $b_i/2$, and $e_i^{\had 2} + 2e_i = (x_1^2 - 1, x_2^2 - 1)^T$, so~\eqref{eq:thmA-col} simplifies to
+\[
+  \norm{l_i}^2 = \frac{b_i(10 - 4S + 3T_2)}{6} - \frac{b_i(T_2 - 2)}{2} = \frac{b_i(8 - 2S)}{3} = \frac{64 - 8S - 2S^2}{9} \le 8
+\]
+(maximized at $S = -2$ on $[-2,2]$). Each $(O,O)$ block contributes $2(b_i/2)^2 = b_i^2/2 \ge 2$ to $\norm{l_i}^2$, so at most $4$ such blocks exist; delete them.
+\end{itemize}
+
+Now every surviving block has $X_1 \neq X_2$ and $S \neq 0$, so \emph{each ordered background row pair $(X_1,X_2)$ admits at most $2$ ordered error matrices}. By \Cref{lem:repeated-blocks}, each triple $(X_1,X_2,M)$ occurs at most $16$ times. Thus if the remaining blocks use at most $P$ ordered background pairs, at most $32P$ blocks remain.
+
+\paragraph{Step 3: Line parameters and the univariate rational involution.}
+Let $C_1 := C(d,1)$. If there is no nondegenerate line $\ell$, or if the surviving rows on $\ell$ realize at most $2C_1 + 2$ distinct line parameters, then there are at most $T_0 := F + 2C_1 + 2$ distinct background row types, at most $T_0^2$ ordered pairs, and hence at most $32T_0^2$ remaining blocks.
+
+Otherwise, write $\ell = \{v_0 + s w : s \in \RR\}$ ($w \neq 0$), pick a coordinate $k$ with $w_k \neq 0$, and apply \Cref{lem:local-proj} with forbidden set $T = \{k\}$ (deleting at most $C_1$ blocks and losing at most $2C_1$ line parameters, so at least $3$ distinct parameters remain on $\ell$). By \Cref{lem:local-proj}(3), a single polynomial $P_*$ of degree at most $2$ satisfies~\eqref{eq:local-dual-poly}.
+
+Consider surviving blocks with both rows on $\ell$. If any exists,~\eqref{eq:thmA-local} implies $O \in \ell$, so we may parameterize $\ell = \{O + s w\}$. For such a block with $X_1 = O + x w$ and $X_2 = O + y w$ ($x \neq y$),~\eqref{eq:thmA-local} gives $p_1 x + p_2 y = 0$; hence $(x,y)$ lies in the $1$-dimensional space $p^\perp$ alongside $\one + u$ and $\one + v$, so there exist distinct scalars $P \neq Q$ with
+\[
+  u = (-1 + P x, -1 + P y)^T, \qquad v = (-1 + Q x, -1 + Q y)^T.
+\]
+Along $\ell$, the row sum of background entries is the affine function $4 + s\sum_j w_j$, while at $s = x,y$ row sum $2$ equals $4 - (P+Q)x$ and $4 - (P+Q)y$; by two-point interpolation, $P + Q = A_0 := -\sum_j w_j$ is constant across all such blocks. Setting $S_r := x^r + y^r$, expanding $p_1 x + p_2 y = 0$ yields
+\begin{equation}\label{eq:thmA-line-S}
+  S_1 - A_0 S_2 + PQ S_3 = 0.
+\end{equation}
+Write $P_*(O + sw) = 2(f_0 + f_1 s + f_2 s^2)$. For the column with parameter $z \in \{P,Q\}$, equations~\eqref{eq:local-dual-poly} and~\eqref{eq:thmA-col} give
+\[
+  b_i = 2\big[-2f_0 - f_1 S_1 - f_2 S_2 + z(f_0 S_1 + f_1 S_2 + f_2 S_3)\big], \qquad 6b_i = 16 + 3z S_1 - z^3 S_3.
+\]
+Since $z \in \{P,Q\}$ are the two distinct roots of $z^2 - A_0 z + PQ = 0$, reducing $z^3 = (A_0^2 - PQ)z - A_0 PQ$ and substituting $PQ S_3 = A_0 S_2 - S_1$ from~\eqref{eq:thmA-line-S} produces a linear equation in $z$ vanishing at both $P$ and $Q$. Setting $a_0 := 12f_0 - 2$, $a_1 := 12f_1 - A_0$, $a_2 := 12f_2 + A_0^2$, and $f(X) := a_0 + a_1 X + a_2 X^2$, the vanishing of the constant and linear coefficients in $z$ simplifies cleanly to
+\[
+  f(x) + f(y) = -20, \qquad x f(x) + y f(y) = 0.
+\]
+By \Cref{lem:univariate-involution} (\Cref{app:involution}), unless $f \equiv -10$, at most $J_0 = 16$ distinct parameters appear in these blocks. If $f \equiv -10$, then $x + y = 0$, so $S_1 = S_3 = 0$ and $S_2 > 0$;~\eqref{eq:thmA-line-S} then forces $A_0 = 0$, i.e., $Q = -P$, which is the $S = 0$ case already removed in Step~2. Thus at most $J_0^2$ ordered pairs have both rows on $\ell$.
+
+Finally, blocks with both rows in $F_{\mathrm{out}}$ give at most $F^2$ ordered pairs, while if $X \in F_{\mathrm{out}}$ and $Y \in \ell$,~\eqref{eq:thmA-local} forces $X \neq O$ (otherwise $Y = O \in \ell$, contradiction) and places $Y$ at the unique intersection of the line $XO$ with $\ell$ (at most $2F$ ordered pairs).
+
+Combining both branches and all deletion counts yields
+\[
+  K_A(d) := K_C(d) + c_{\mathrm{blk}}(d) + 2a + C(d,0) + 6 + C_1 + 32\max\big\{(F + 2C_1 + 2)^2,\, J_0^2 + F^2 + 2F\big\}
+\]
+and $N_A(d) := \max\{3, N_C(d)\}$, depending solely on $d$.
+\end{proof}
+
+\subsection{Proofs of the Local Projection and Repeated-Block Lemmas}\label{sec:proj-repeat}
+
+\begin{proof}[Proof of \Cref{lem:local-proj}]
+\textbf{Step 1 (Forbidden coordinates and local product bound).} Choose a column basis $T_0$ of $L$ ($|T_0| \le d$), and augment $T \cup T_0$ with an arbitrary coordinate to form a nonempty set $T'$ with $|T'| \le t + d + 1$. Delete the at most $t + d + 1$ blocks meeting $T'$.
+
+We first verify a general substep: from any remaining block subfamily avoiding $T'$, deleting at most $a = 4D$ entire blocks guarantees
+\begin{equation}\label{eq:proj-substep}
+  \dim\Span\big(V, \{v \had w : v,w \in V\}\big) \le \dim U, \qquad \dim\ker(U \to V) \le 1.
+\end{equation}
+Indeed, mimic \Cref{lem:single-err-moments}: restrict~\eqref{eq:master-A} to vectors $y$ supported on the current block columns, write $u = Ly$ and $w = Ey$, and define the same $F_0(y)$, $H_i(y)$, and feature map $\mathcal{T}(y)$ of dimension at most $D$. For three columns from distinct blocks,~\eqref{eq:master-A} polarizes to $F_0$; for two columns $i,j$ from distinct blocks, the $y_i^2 y_j$-coefficient of~\eqref{eq:master-A} minus $F_0$ equals $H_i(e_j)$. Running four rounds of basis extraction and deleting the \emph{entire blocks} containing those basis columns removes at most $4D = a$ blocks: rounds one through three kill $F_0$ on the remaining variables, and after round four every surviving $i$ lies outside the blocks of the round-four basis, so $H_i$ vanishes identically on all vectors supported on the surviving columns $I$.
+
+For the resulting $I,R$: if $y \in \ker L_{*,I}$, then $F_0(y) = 0 \implies B_0(y) = 0$, and $H_i(y) = 0 \implies Ey \perp U$; moreover, taking the linear coefficient in $s$ of $F_0(y' + sy) = 0$ for arbitrary $y' \in \RR^I$ gives $6\ip{(Ly')^{\had 2}}{Ey} = 0$, so $Ey$ is orthogonal to $u_1 \had u_2$ for all $u_1,u_2 \in U$. Since $M_0 = E_{R,I}$ is invertible and $E$ is supported on $R$, $E(\ker L_{*,I}) \subseteq \RR^R$ has dimension $|I| - \dim U$, so its orthogonal complement has dimension $\dim U$ and contains $V + V \had V$, giving the first part of~\eqref{eq:proj-substep}. Also $Ly = 0 \implies B_0(y) = 0$ gives a functional $\beta : U \to \RR$ with $B_0(y) = \beta(Ly)$. If $u = Ly \in \ker(U \to V)$ ($u|_R = 0$) satisfies $\beta(u) = 0$, then $H_i(y) = 0$ and $\supp(e_i) \subseteq R$ give $\ip{u + Ey}{l_i} = 0$ for all $i \in I$, i.e., $u + Ey \perp U$; pairing with $u$ gives $\norm{u}^2 = 0$. Hence $\beta$ is injective on $\ker(U \to V)$, proving~\eqref{eq:proj-substep}.
+
+\textbf{Step 2 (Stabilizing representatives; item~1).} Among the blocks surviving $T'$, let $U_* := \im L$ and assign to each column the feature $\zeta_i := (l_i, b_i, \operatorname{proj}_{U_*} e_i) \in U_* \oplus \RR \oplus U_*$ (ambient dimension at most $p = 2d+1$). In round $j$, greedily pick linearly independent vectors $\zeta_i$ (at most one column per block) until no block has a column outside their span $W_j$, and temporarily set aside the blocks used in round $j$ (at most $p$ blocks). Since every column in the remaining blocks has $\zeta_i \in W_j$, we get a descending chain $W_1 \supseteq W_2 \supseteq \cdots$ in a space of dimension at most $p$. Strict drops occur at most $p$ times, so within the first $(p+1)M$ rounds there exist $M = a+2$ consecutive rounds with the same subspace $W^\circ$. Permanently discard all blocks from earlier rounds and from the first of these $M$ equal rounds (at most $p(p+1)M$ blocks), and restore the blocks from the remaining $M-1 = a+1$ rounds. Now all remaining columns have $\zeta_i \in W^\circ$, and those $a+1$ rounds form $a+1$ disjoint sets of representative columns each spanning $W^\circ$. Let $U_0$ be the projection of $W^\circ$ onto the first component.
+
+If $W^\circ \neq 0$, applying \Cref{lem:single-err-moments} to the union of the $a+1$ representative sets (disjointly supported errors, avoiding nonempty $T'$) deletes at most $a$ columns and therefore leaves at least one full representative set intact. Thus the linear relations $b_i = \beta(l_i)$ and $\operatorname{proj}_{U_0}(e_i) = S(l_i)$ hold on a spanning set of $W^\circ$, hence on all of $W^\circ$, and thus on every remaining block column (trivially if $W^\circ = 0$). Applying the substep of Step~1 deletes at most $a$ more blocks while still preserving at least one full representative set, so $U = U_0$ at the end. Hence $b_I \in W$, and for every $u \in U$, $(M_0^T(u|_R))_i = \ip{e_i}{u} = \ip{S(l_i)}{u} \in W$, giving $V \subseteq H$. Invertibility of $M_0$ gives $\dim H = \dim W = \dim U$, and~\eqref{eq:proj-substep} gives $0 \le \dim H - \dim V \le 1$, proving item~1 with at most $C(d,t)$ deleted blocks.
+
+\textbf{Step 3 (Quadratic evaluation geometry; item~2).} For basis columns $j,k \in T_0$ (outside $I$), define full row vectors $F_{jk} := a_j \had a_k - (b_j a_k + b_k a_j)/2$ ($j \neq k$) and $F_{jj} := a_j^{\had 2} - (b_j - 1)a_j$. By~\eqref{eq:coord-ijk}--\eqref{eq:coord-iij}, every $i \in I$ satisfies $\ip{a_i}{F_{jk}} = c_{jk} b_i$ (with $c_{jk} = (G_{jk} - b_j b_k)/2$ for $j \neq k$ and $c_{jj} = (G_{jj} - b_j^2 + 2b_j - 4)/2$). Hence
+\begin{equation}\label{eq:proj-Fjk}
+  M_0^T(F_{jk}|_R) = c_{jk} b_I - L_{*,I}^T F_{jk} \in W \implies F_{jk}|_R \in H.
+\end{equation}
+Let $X$ be the set of distinct projections of $\{L_{r,*} : r \in R\}$ onto the basis coordinates $T_0$ (from which each full background row is recovered by a fixed linear map). By $I \cap T_0 = \varnothing$ and~\eqref{eq:isolated-zero}, $a_j|_R = L_{R,j}$ for all $j \in T_0$. Writing $\cF_s$ for the evaluation space of degree-$\le s$ polynomials on $X$, we have $V \subseteq \cF_1$ and, by~\eqref{eq:proj-Fjk}, all degree-$2$ coordinate products lie in $\cF_1 + H$, so
+\[
+  \cF_2 \subseteq \cF_1 + H \implies \dim\cF_2 - \dim\cF_1 \le \dim H - \dim V \le 1.
+\]
+
+If $X \neq \varnothing$, choose an affine basis $v_0,\dots,v_s \in X$ ($s \le d$) with barycentric coordinates $\lambda_0,\dots,\lambda_s$. All cross-products $\lambda_p \lambda_q$ ($p < q$) vanish on the basis points, so their evaluation span intersects $\cF_1$ trivially and has dimension at most $1$. Every non-basis point in $X$ has at least two nonzero barycentric coordinates, hence a nonzero cross-product vector; since all such cross-product vectors are proportional, all non-basis points share the exact same barycentric support $S \subseteq \{0,\dots,s\}$ ($|S| \ge 2$). If $|S| = 2$, every non-basis point lies on the line joining the two corresponding basis points; if $|S| \ge 3$, every ratio $\lambda_p / \lambda_q = (\lambda_p \lambda_r)/(\lambda_q \lambda_r)$ ($p,q,r \in S$) is fixed, which with $\sum \lambda_p = 1$ allows at most one non-basis point. Hence $X$ lies in at most one affine line plus at most $s+2 \le d+2$ points. Lifting back to full background rows proves item~2.
+
+\textbf{Step 4 (Quadratic dual polynomial; item~3).} For any $k \notin I$, isolation gives $e_k|_R = 0$, so $a_k|_R = L_{R,k}$. By~\eqref{eq:coord-iij}, just as in~\eqref{eq:proj-Fjk}, $M_0^T q_k = c_{kk} b_I - L_{*,I}^T (a_k^{\had 2} - (b_k - 1)a_k) \in W$, so $q_k \in H$. If at least three distinct full background rows in $R$ lie on $\ell = \{v_0 + sw\}$ with $w_k \neq 0$, then every vector in $V$ restricts to an affine function of $s$ on $\ell$, whereas $q_k$ restricts to a quadratic polynomial in $s$ with leading coefficient $w_k^2 \neq 0$, which cannot agree with an affine function at three distinct values of $s$; thus $q_k \notin V$ and $H = V + \RR q_k$.
+
+Consequently, every vector in $H$ is the restriction to $R$ of a polynomial of degree at most $2$ in the full background-row variables $X$. Picking one polynomial for each vector in a basis of $H$ and extending linearly gives a linear map $J : H \to \RR[X]_{\le 2}$ with $J(z)|_R = z$. Since $b_I \in W$, setting $P_* := J((M_0^T)^{-1} b_I)$ yields~\eqref{eq:local-dual-poly}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{lem:repeated-blocks}]
+If $n \le 32$, disjointness of column sets already gives $q \le \lfloor (n+1)/2 \rfloor \le 16$. Suppose for contradiction that $q \ge 17$, so $n+1 \ge 2q$ and $n \ge 33$. For a $2\times 2$ matrix, the triple-column condition in \Cref{lem:single-cover-rigidity} (\Cref{app:perm}) holds vacuously; since $M$ is not a permutation matrix, there exists a nonzero binary vector $y = (y_1, y_2)^T \in \{0,1\}^2 \setminus \{0\}$ such that $My = (d_1, d_2)^T$ has $d_1 \neq 1$ and $d_2 \neq 1$.
+
+To handle cleanly the boundary case where the $q$ blocks exhaust all $n+1$ coordinates, choose a coordinate in the first block where $y$ equals $1$ as the $0$-th coordinate and set both coordinates of the first block to $0$; on each block $\alpha = 2,\dots,q$, restrict its two coordinates to $t_\alpha y$ ($t_\alpha \in \{0,1\}$); leave all coordinates outside the $q$ blocks free. This embeds a Boolean hypercube of dimension
+\[
+  n' = (q - 1) + (n + 1 - 2q) = n - q \ge q - 1 \ge 16 \ge 3
+\]
+injectively into $\{0,1\}^n$ (each $t_\alpha$ is recovered from a $1$-coordinate of $y$), mapping nonzero points to nonzero points. Writing $\ell_a(z) := X_a \Phi(z)$ ($a=1,2$) and $t_1 := 0$, block isolation implies that row $a$ of block $\alpha$ becomes $\ell_a(z) + d_a t_\alpha = 1$. Since $t_\alpha \in \{0,1\}$, every hit among these $2q$ rows satisfies one of the four equations
+\[
+  \ell_1 = 1, \qquad \ell_1 = 1 - d_1, \qquad \ell_2 = 1, \qquad \ell_2 = 1 - d_2,
+\]
+each having a nonzero right-hand side as $d_1,d_2 \neq 1$. Replacing all $2q$ block rows by $4$ copies of each nonempty equation among these four (at most $16$ origin-avoiding hyperplanes) and keeping the remaining rows (discarding $0=1$ rows) yields an almost $4$-cover of $\{0,1\}^{n'} \setminus \{0\}$ of size at most
+\[
+  m - 2q + 16 \le n + 5 - 2q + 16 = n' + 21 - q \le n' + 4,
+\]
+contradicting $f(n',4) \ge n' + 5$ (\eqref{eq:ch-four}, \cite[Theorem~2.3]{CH20}). Hence $q \le 16$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:C}}{Theorem C}: Counting Single-Error Columns}\label{sec:thmC}
+
+We prove \Cref{thm:C} in two preliminary steps: first bounding the number of distinct error amplitudes, then bounding the number of background columns for a fixed amplitude, and finally splitting into $z \neq \pm 1$ and $z = \pm 1$.
+
+\begin{lemma}[Bounded number of error amplitudes]\label{lem:single-err-amp}
+Fix a nonnegative integer $d$. Let $n \ge 3$, let $A \in \RR^{(n+5)\times(n+1)}$ be the row-sum-$2$ extended matrix of a critical cover, and let $I$ be any subset of extended columns admitting a decomposition $A_{*,I} = L + E$ with $\rank L \le d$ in which every column of $E$ has at most one nonzero entry. Then the entries of $E$ take at most $O_d(1)$ distinct real values.
+\end{lemma}
+
+\begin{proof}
+By \Cref{thm:B}, $\dim\ker A \le \kappa$, so $\rank E \ge |I| - \kappa - d$. Since each column of $E$ has at most one nonzero entry, $\rank E$ equals the number of rows containing a nonzero error. Keeping one column per error row (and dropping one extra column if needed to make the subset proper) discards at most $\kappa + d + 1$ columns and leaves columns of the form $a_i = l_i + z_i \delta_{r_i}$ with $z_i \neq 0$ and pairwise distinct rows $r_i$. Every subsequent deletion of $O_d(1)$ columns forfeits at most $O_d(1)$ amplitudes.
+
+Applying \Cref{lem:single-err-moments} deletes at most $4D$ columns; let $J$ be the remaining index set, $U := \Span\{l_i : i \in J\}$, and let $\beta(\cdot) = \ip{\beta_0}{\cdot}$ ($\beta_0 \in U$) and $S : U \to U$ be the resulting maps. Defining
+\[
+  b(z) := \frac{20 - 3z^2 - z^3}{6} = \frac{(2 - z)(z^2 + 5z + 10)}{6}, \qquad c(z) := \frac{8 - z^3}{6} = \frac{(2 - z)(z^2 + 2z + 4)}{6},
+\]
+\Cref{lem:single-err-moments} gives, for all $i \in J$,
+\begin{equation}\label{eq:amp-eq1}
+  b_i = \ip{\beta_0}{l_i} = b(z_i), \qquad S l_i = z_i P_U \delta_{r_i}, \qquad \norm{l_i}^2 + (z_i^2 + 2z_i)(l_i)_{r_i} = b(z_i) c(z_i).
+\end{equation}
+
+Set $h_i := l_i - \frac{b_i}{2}\one$, so $t_i = h_i + z_i \delta_{r_i}$. For distinct $i,j \in J$, since $r_i \neq r_j$, we have $t_i \had t_j = h_i \had h_j + z_i (h_j)_{r_i}\delta_{r_i} + z_j (h_i)_{r_j}\delta_{r_j}$. Multiplying $t_i \had t_j + g_{ji} v_i + g_{ij} v_j \in W$ from \Cref{cor:dual-product} on the left by $A_{*,J}^T$ and using $A_{*,J}^T \delta_{r_i} = L_{*,J}^T \delta_{r_i} + z_i e_i$ together with $A_{*,J}^T v_i - e_i \in U_{\mathrm{dual}}|_J$ gives
+\[
+  \big[z_i^2 (h_j)_{r_i} + g_{ji}\big] e_i + \big[z_j^2 (h_i)_{r_j} + g_{ij}\big] e_j \in F,
+\]
+where $F := A_{*,J}^T W + A_{*,J}^T \Span\{h_p \had h_q\} + \im L_{*,J}^T + U_{\mathrm{dual}}|_J$ has dimension $O_d(1)$ (as $h_p \in U + \RR\one$). Choosing $\dim F$ column indices on which coordinate restriction is injective on $F$ and deleting them forces $z_i^2 (h_j)_{r_i} + g_{ji} = 0$ for all distinct surviving $i,j$. Compressing $S$ and $\beta_0$ orthogonally onto the span of the surviving $l_i$ (still denoted $U$) preserves~\eqref{eq:amp-eq1}. Expanding $g_{ji} = \ip{l_i}{l_j} + z_i (l_j)_{r_i} + z_j (l_i)_{r_j} + (2 - b_i)b_j$ and using $z_i (l_j)_{r_i} = \ip{S l_i}{l_j}$, $z_j (l_i)_{r_j} = \ip{S^* l_i}{l_j}$, and $b(z_i) + z_i^2/2 - 2 = c(z_i)$ turns this into
+\[
+  \ip{\big(\mathrm{Id} + (1 + z_i)S + S^*\big)l_i}{l_j} = c(z_i)\ip{\beta_0}{l_j} \qquad (\forall j \neq i).
+\]
+At most $d$ indices $i$ can fail to have $\{l_j : j \neq i\}$ span $U$ (such $l_i$ are linearly independent). Removing those at most $d$ indices (keeping $U,S,\beta_0$ fixed), every surviving index satisfies
+\begin{equation}\label{eq:amp-Mz}
+  M(z_i) l_i = c(z_i) \beta_0, \qquad M(z) := \mathrm{Id} + (1 + z)S + S^*.
+\end{equation}
+
+Notice that $M(-2) = \mathrm{Id} + S^* - S$ has quadratic form $\ip{M(-2)x}{x} = \norm{x}^2$, so $M(-2)$ is invertible and $D(z) := \det M(z)$ is a nonzero polynomial of degree at most $d$. Since a single nonzero entry per column cannot cover singleton cuts four times, $\dim U \ge 1$. For every surviving index with $D(z_i) \neq 0$ and $z_i \neq 2$ (so $c(z_i) \neq 0$),~\eqref{eq:amp-eq1} and~\eqref{eq:amp-Mz} give
+\[
+  Q(z_i) := \ip{\beta_0}{M(z_i)^{-1}\beta_0} = \frac{b(z_i)}{c(z_i)} = \frac{z_i^2 + 5z_i + 10}{z_i^2 + 2z_i + 4}.
+\]
+Multiplying by $D(z_i)(z_i^2 + 2z_i + 4)$ yields a polynomial equation of degree at most $d+2$. If this polynomial is not identically zero, then apart from $z=2$ and the at most $d$ roots of $D(z)$, at most $d+2$ amplitudes can occur.
+
+Otherwise, $Q(z) \equiv \frac{z^2 + 5z + 10}{z^2 + 2z + 4}$ holds identically as a rational function, and evaluating at $z = -2$ gives $Q(-2) = \frac{4 - 10 + 10}{4 - 4 + 4} = 1$. Setting $w := M(-2)^{-*} \beta_0 \in U$, we obtain
+\[
+  \norm{w}^2 = \ip{w}{(\mathrm{Id} + S - S^*)w} = \ip{w}{M(-2)^* w} = \ip{w}{\beta_0} = Q(-2) = 1.
+\]
+Writing~\eqref{eq:amp-Mz} as $M(-2)l_i + (z_i + 2)S l_i = c(z_i)\beta_0$ and taking the inner product with $w$ (valid for all surviving indices, even if $D(z_i)=0$) gives $b(z_i) + (z_i + 2)z_i w_{r_i} = c(z_i)$ via $\ip{w}{M(-2)l_i} = \ip{\beta_0}{l_i} = b(z_i)$ and $\ip{w}{S l_i} = z_i w_{r_i}$. Since $c(z) - b(z) = \frac{(z+2)(z-2)}{2}$, whenever $z_i \neq -2$ we get
+\[
+  w_{r_i} = \frac{z_i - 2}{2z_i}.
+\]
+We count the remaining indices in two cases:
+\begin{itemize}
+\item If $|z_i - 2| \ge 1/10$, then $|z_i| \le |z_i - 2| + 2 \le 21|z_i - 2|$, so $|w_{r_i}| \ge 1/42$. Since $\norm{w}^2 = 1$ and the rows $r_i$ are distinct, at most $42^2$ such indices exist (plus at most one amplitude $-2$).
+\item If $|z_i - 2| < 1/10$, then $z_i \in (1.9, 2.1)$, whence $|b(z_i)c(z_i)| < 1$ and $|z_i^2 + 2z_i| < 9$. Each column has at least four $1$-entries, at most one in $r_i$, so $\norm{l_i} \ge \sqrt{3}$. If $\norm{P_U \delta_{r_i}} \le 1/10$, then $|(l_i)_{r_i}| \le 0.1\norm{l_i}$, and~\eqref{eq:amp-eq1} gives $\norm{l_i}^2 < 1 + 0.9\norm{l_i}$, contradicting $\norm{l_i}(\norm{l_i} - 0.9) \ge \sqrt{3}(\sqrt{3} - 0.9) > 1.4 > 1$. Hence $\norm{P_U \delta_{r_i}}^2 > 1/100$; summing over distinct rows $r_i$ is at most $\dim U \le d$, so at most $100d$ such indices exist.
+\end{itemize}
+Combining all cases yields a bound depending only on $d$.
+\end{proof}
+
+\begin{lemma}[Bounded number of background columns at fixed amplitude]\label{lem:single-err-bg}
+Fix a nonnegative integer $d$. Let $n \ge 3$ and let $A \in \RR^{(n+5)\times(n+1)}$ be the row-sum-$2$ extended matrix of a critical cover. If a column subset $I$ satisfies $a_i = l_i + z\delta_{r_i}$ with a common $z \neq 0$, pairwise distinct rows $r_i$, and $\dim\Span\{l_i : i \in I\} \le d$, then the set $\{l_i : i \in I\}$ contains at most $O_d(1)$ distinct vectors.
+\end{lemma}
+
+\begin{proof}
+Deleting one column if needed to make $I$ proper and applying \Cref{lem:single-err-moments} deletes $O_d(1)$ columns and gives a common deviation $b = (20 - 3z^2 - z^3)/6$ together with $\beta_0 \in U$ and $S : U \to U$ ($U := \Span\{l_i\}$) satisfying $\ip{\beta_0}{l_i} = b$ and $S l_i = z P_U \delta_{r_i}$. Extract two bases from $\{l_i\}$ in turn and remove their indices (at most $2d$ columns). For any two remaining distinct indices $i,j$, expressing $l_i$ in each basis gives vectors $y, y' \in \RR^I$ with $Ly = Ly' = 0$, $y_i = y'_i = 1$, $y_j = y'_j = 0$, $y \had y' = e_i$, and $b^T y = b^T y' = 0$ (from $b_k = \ip{\beta_0}{l_k}$).
+
+Combining~\eqref{eq:coord-ijk} and~\eqref{eq:coord-iij} into $2T_{pqj} = b_p G_{qj} + b_q G_{pj} + b_j G_{pq} - b_p b_q b_j - 2\one_{p=q} g_{jp}$ ($p,q \neq j$), multiplying by $y_p y'_q$, and summing over $p,q$ gives, since $Ay = Ey$ and $Ay' = Ey'$ are simultaneously nonzero only in row $r_i$ (taking value $z$),
+\begin{equation}\label{eq:bg-Arij}
+  2z^2 A_{r_i j} = z^2 b_j - 2g_{ji}.
+\end{equation}
+Compressing $S,\beta_0$ onto the span of the surviving $l_i$ (still called $U$), expanding~\eqref{eq:bg-Arij}, and removing at most $d$ columns as in \Cref{lem:single-err-amp} gives $M l_i = (b + z^2/2 - 2)\beta_0$ on all remaining indices, where $M = \mathrm{Id} + (1+z)S + S^*$. Hence every $v \in V := \Span\{l_i - l_{i'}\}$ satisfies $Mv = 0$, and pairing with $v$ yields
+\begin{equation}\label{eq:bg-Mv0}
+  \norm{v}^2 + (2 + z)\ip{Sv}{v} = 0 \qquad (\forall v \in V).
+\end{equation}
+
+Extract two more bases $J,K$ from the remaining columns, and let $H$ be the surviving index set. For any $j \in J$, $k \in K$, and $i \in H$, since $i \notin J \cup K$, expanding $2T_{ijk} = b_i G_{jk} + b_j G_{ik} + b_k G_{ij} - b_i b_j b_k$ from~\eqref{eq:coord-ijk} gives $2\ip{l_i}{a_j \had a_k} + 2z(l_j)_{r_i}(l_k)_{r_i}$ on the left and an affine function of $l_i$ on the right (since $b_i = b$ is constant and $G_{ij} = \ip{l_i}{a_j} + \ip{S l_i}{l_j}$ is linear in $l_i$). Thus $i \mapsto (l_j)_{r_i}(l_k)_{r_i}$ is an affine function on the finite set $\{l_i : i \in H\}$.
+
+Let $F$ be the space of restrictions of all affine functions to $\{l_i : i \in H\}$, so $\dim F \le d+1$. We claim that $\{1\} \cup \{i \mapsto (l_j)_{r_i} : j \in J\}$ spans $F$: it suffices to verify injectivity of $v \mapsto (\ip{Sv}{l_j})_{j \in J}$ on $V_H := \Span\{l_i - l_{i'} : i,i' \in H\} \subseteq V$. Indeed, if $v \in V_H$ lies in its kernel, then $Sv \perp \Span\{l_j : j \in J\} \supseteq V_H \ni v$, so $\ip{Sv}{v} = 0$, and~\eqref{eq:bg-Mv0} forces $\norm{v}^2 = 0 \implies v = 0$. Similarly, $\{1\} \cup \{i \mapsto (l_k)_{r_i} : k \in K\}$ spans $F$. Expanding any two functions in $F$ via $J$ and $K$ shows that their pointwise product also lies in $F$. Thus $F$ is closed under pointwise multiplication; the indicator functions of distinct points in $\{l_i : i \in H\}$ (obtainable as products of affine functions) lie in $F$ and are linearly independent, so at most $\dim F \le d+1$ distinct background vectors exist in $H$. Adding back the deleted $O_d(1)$ columns completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:C}]
+Suppose for contradiction that there exists a sequence of critical covers with $n \to \infty$ and $|I| \to \infty$. By \Cref{thm:B} and \Cref{lem:single-err-amp,lem:single-err-bg}, passing to distinct error rows, choosing a most frequent nonzero amplitude $z$, then a most frequent background column $u$, and finally applying \Cref{lem:single-err-moments} (background rank at most $1$, deleting $O(1)$ columns) produces, for all sufficiently late terms, a subfamily $J$ of size $|J| \to \infty$ of columns $a_i = u + z\delta_{r_i}$ (distinct rows $r_i$) with common deviation $b = (20 - 3z^2 - z^3)/6$,
+\begin{equation}\label{eq:thmC-u-norm}
+  \norm{u}^2 + (z^2 + 2z) u_{r_i} = \frac{b(8 - z^3)}{6},
+\end{equation}
+and $u_{r_i} \equiv t$ constant across $i \in J$ (since $z P_{\Span\{u\}} \delta_{r_i} = S u$; trivially $t=0$ if $u=0$).
+
+\begin{itemize}
+\item \emph{Case 1: $z \neq \pm 1$.} Assume $|J| \ge 9$. For any $i \in J$ and any extended coordinate $j \neq i$, choose distinct $k,l \in J \setminus \{i,j\}$ and set $y = e_i - e_k$, $y' = e_i - e_l$. Exactly as in~\eqref{eq:bg-Arij}, we obtain $2z^2 A_{r_i j} = z^2 b_j - 2g_{ji}$. Substituting $g_{ji} = \ip{u}{a_j} + z A_{r_i j} + (2 - b)b_j$ and dividing by $2z(z+1) \neq 0$ gives
+\[
+  A_{r_i j} = h_j := \frac{-\ip{u}{a_j} + (b + z^2/2 - 2)b_j}{z(z+1)} \qquad (\forall j \neq i).
+\]
+For $j \in J$, picking $i' \in J \setminus \{j\}$ gives $h_j = A_{r_{i'} j} = t$, so the entire row $r_i$ ($i \in J$) equals $h^T + z e_i^T$. Setting $x_0 = 0$ on Boolean inputs, any hit by a row $r_i$ satisfies $h \cdot x = 1$ or $h \cdot x = 1 - z$ (only $1$ if $i=0$). Since $z \neq 1$, both right-hand sides are nonzero. Replacing all $|J|$ rows by $4$ copies of each of these two equations (discarding empty equations) yields an almost $4$-cover of $\{0,1\}^n \setminus \{0\}$ of size at most $n + 5 - |J| + 8 \le n + 4$, contradicting~\eqref{eq:ch-four} (\cite[Theorem~2.3]{CH20}).
+\item \emph{Case 2: $z = 1$ or $z = -1$.} Since the rows $r_i$ are distinct, $|t| \le \norm{u}/\sqrt{|J|}$, so~\eqref{eq:thmC-u-norm} implies $\norm{u}$ is bounded and $t \to 0$.
+  \begin{itemize}
+  \item If $z = 1$, then $b = 8/3$ and~\eqref{eq:thmC-u-norm} yields $\norm{u}^2 \to 28/9$. Singleton cuts $\{i\}$ require at least $3$ rows outside $r_i$ with $u_r = 1$, and pair cuts $\{i,j\}$ ($i \neq j \in J$) require at least $2$ rows outside $\{r_i, r_j\}$ with $2u_r = 1$ (i.e., $u_r = 1/2$). Hence $\norm{u}^2 \ge 3\cdot 1^2 + 2\cdot (1/2)^2 = 7/2 > 28/9$, a contradiction.
+  \item If $z = -1$, then $b = 3$ and~\eqref{eq:thmC-u-norm} yields $\norm{u}^2 \to 9/2$. On singleton cuts $\{i\}$ and pair cuts $\{i,j\}$, the private rows take values $t - 1 \to -1$ and $2t - 1 \to -1$, neither equal to $1$ eventually. Thus at least $4$ rows have $u_r = 1$ and at least $4$ rows have $u_r = 1/2$, giving $\norm{u}^2 \ge 4 + 4/4 = 5 > 9/2$, again a contradiction.
+  \end{itemize}
+\end{itemize}
+Hence $K_C(d)$ and $N_C(d)$ exist.
+\end{proof}

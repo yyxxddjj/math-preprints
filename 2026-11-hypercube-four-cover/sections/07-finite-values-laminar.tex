@@ -1,0 +1,242 @@
+\section{Boundedness of Finite-Valued Columns and Laminar Private Supports}\label{sec:finite-values-laminar}
+
+\Cref{thm:D} bounds the number of projective directions spanned by any fixed number of anchor columns. A natural next question is whether the row amplitudes $\rho_r$ within each direction class might likewise take only boundedly many values. This degeneracy could occur if most columns of the matrix themselves took only finitely many distinct real values.
+
+This section resolves that obstacle in two steps. First, \Cref{sec:thmE} establishes the \textbf{Finite-Valued Columns Counting Bound} (\Cref{thm:E}): for every fixed positive integer $k$, a high-dimensional critical cover contains at most $M_E(k)$ columns that each take at most $k$ distinct real values. Consequently, along any sequence of critical covers with $n\to\infty$, there exists a column taking arbitrarily many distinct real values. Next, \Cref{sec:thmF} chooses such a column as an initial anchor and invokes \Cref{thm:D} to force a long anchor-direction class accommodating unboundedly many distinct amplitudes, from which we extract $q\to\infty$ pairwise disjoint \textbf{laminar private error supports} $C_1,\dots,C_q$ together with the Gram full-column low-rank formula (\Cref{thm:F}).
+
+\subsection{Counting Bound for Finite-Valued Columns (\texorpdfstring{\Cref{thm:E}}{Theorem E})}\label{sec:thmE}
+
+\begin{theorem}[Finite-Valued Columns Counting Bound]\label{thm:E}
+For every fixed positive integer $k$, there exist positive integers $M_E(k)$ and $N_E(k)$ depending only on $k$ such that whenever $n\ge N_E(k)$, every row-sum-$2$ extended matrix $A\in\RR^{(n+5)\times(n+1)}$ of a critical cover contains at most $M_E(k)$ extended columns that each take at most $k$ distinct real values.
+\end{theorem}
+
+The key intermediate step toward \Cref{thm:E} is the following structural extraction lemma: if a sequence of critical covers with $n\to\infty$ contains unboundedly many $k$-valued columns, then one can extract an arbitrarily large subfamily sharing a common background, disjoint error supports, constant bias, and constant distinct inner product.
+
+\begin{lemma}[Private Unit Columns Force Equal Bias and Equal Inner Products]\label{lem:finite-val-bg}
+Fix a positive integer $k$. Suppose there exists a sequence of critical covers of dimensions $n\to\infty$ in which the number of extended columns taking at most $k$ distinct real values tends to infinity. Then along a subsequence one can select column subsets $I$ of sizes $|I|\to\infty$ satisfying:
+\begin{enumerate}
+\item all $i\in I$ have the same bias $b_i=b\notin\{0,2\}$, a constant pairwise inner product $G_{ij}=G_*$ ($i\neq j$), and $g:=G_*+(2-b)b\neq 0$;
+\item each $i\in I$ decomposes as $a_i=u+e_i$, where the common vector $u$ takes at most $k$ distinct values, the supports $S_i:=\supp(e_i)$ are nonempty and pairwise disjoint, $u_r=\frac{b}{4}(1-(e_i)_r)$ for all $r\in S_i$, and every $S_i$ contains at least one row $r_i$ with $u_{r_i}=0$ and $(e_i)_{r_i}=1$;
+\item $s:=\one^T e_i$ and $p:=\norm{e_i}^2$ are independent of $i\in I$, and
+\begin{equation}\label{eq:finite-val-params}
+\theta':=\frac{4g}{b}=20-6b-2p\neq 0,\qquad \norm{u}^2=\frac{b}{2}(6-b-s).
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+Assuming \Cref{lem:finite-val-bg}, we complete the proof of \Cref{thm:E} top-down.
+
+\begin{proof}[Proof of \Cref{thm:E}]
+Suppose no uniform bound exists for some $k$, and extract along $n\to\infty$ the family $I$ ($|I|\to\infty$) and parameters $b,G_*,g,u,s,p,\theta'$ given by \Cref{lem:finite-val-bg}.
+
+\paragraph{Step 1: Extracting a rank-$2$ background and private invertible blocks.}
+Set $t:=u-\frac{b}{2}\one$. On each $S_i$, $t=-\frac{b}{4}(e_i+\one)$, and direct computation gives $Q_i=\norm{u}^2+\frac{b}{2}(s-p)+p=\frac{b}{2}(6-b-p)+p$. Hence the diagonal coefficient in \Cref{cor:dual-product} is $\theta_i=(1-\frac{b}{2})\theta'\neq 0$, and
+\[
+t_i^{\had 2}+a_i=t^{\had 2}+u+\Big(1-\frac{b}{2}\Big)(e_i^{\had 2}+e_i).
+\]
+Adjoining $t^{\had 2}+u$ to the space $W$ from \Cref{cor:dual-product} produces an absolutely bounded-dimensional space $V$; discarding at most $\dim V$ blocks makes taking quotients modulo $V$ injective on $\bigoplus_{i\in I}\RR^{S_i}$. Because $b\neq 2$, putting $w_i:=(e_i^{\had 2}+e_i)/\theta'\in\RR^{S_i}$ yields $v_i-w_i\in V$.
+
+For each $j\in\{0,\dots,n\}$ and $i\in I\setminus\{j\}$, define $l_{ij}:=e_i\had t_j+g_{ji}w_i\in\RR^{S_i}$, whose image in $\RR^m/V$ is $[l_{ij}]=-[t\had t_j]-g_{ij}[v_j]$, lying on a single affine line. When $j\in I$, $l_{ij}=0$ already holds (since $e_i\had t_j=-\frac{b}{4}(e_i^{\had 2}+e_i)$ and $g_{ji}=g=b\theta'/4$); when $j\notin I$, as in Step~1 of \Cref{prop:indep-bound}, at most one $i$ satisfies $l_{ij}\neq 0$. Assigning each such $j$ to its unique $i$ (which yields $v_j-d_j\in V$ with $\supp d_j\subseteq S_i$) creates pairwise disjoint column blocks $J_i\ni i$. For $j\notin J_i$, $l_{ij}=0$ gives $A_{rj}=\frac{b_j}{2}-\frac{g_{ji}}{\theta'}((e_i)_r+1)$ ($r\in S_i$); pairing with $e_i$ gives $\frac{\Delta}{\theta'}g_{ji}=z_j$, where
+\[
+\Delta:=\theta'+p+s=20-6b+s-p,\qquad z_j:=\ip{u}{a_j}+\Big(2-b+\frac{s}{2}\Big)b_j.
+\]
+If $\Delta=0$, then all $z_j=0\implies 0=\sum_j z_j=20-6b+2s\implies s=3b-10$, which in $\Delta=0$ forces $p=10-3b\implies \theta'=0$, a contradiction. Hence $\Delta\neq 0$, yielding a rank-at-most-$2$ background decomposition $A_{R,*}=L_{R,*}+E_{R,*}$ on $R:=\bigcup_{i\in I}S_i$, where
+\[
+L_{rj}=\frac{b_j}{2}-\frac{(e_i)_r+1}{\Delta}z_j\qquad (r\in S_i).
+\]
+For $j\in I$, testing against another block with $g_{ji}=g$ yields $z_j=\Delta g/\theta'=\Delta b/4\neq 0$, and the predicted value within block $j$ matches $\frac{b}{4}(1-(e_i)_r)=u_r$, so $E_{S_i,i}=e_i|_{S_i}$. As in Step~1 of \Cref{prop:indep-bound}, discarding $O(1)$ row- or column-rank-deficient blocks ensures that every surviving $M_i:=E_{S_i,J_i}$ is an invertible square matrix.
+
+\paragraph{Step 2: Forcing the block orders to at most $2$.}
+Parallel to Step~2 of \Cref{prop:indep-bound}: apply \Cref{lem:support-peeling} on $O:=R^c$ for $J:=\bigcup J_i$ to peel off a bounded-rank row set $O_1$, build an absolutely bounded-rank background on $A_{*,J}$, and apply \Cref{lem:block-local-cubic} (discarding $O(1)$ blocks). Choosing any surviving central column $a\in I$ (for which $z_a=\Delta b/4\neq 0$) in the background identity gives $\sum_{r\in S_i}(M_i)_{rj}(M_i)_{rk}((e_i)_r+1)=0$ ($j\neq k\in J_i$). Subtracting the three-distinct-column identity for distinct non-central columns gives $\ip{m_j}{m_k}=0$, so invertibility of $M_i$ implies that non-central columns have pairwise disjoint supports. If a non-central column occupies only one row, both nonzero error entries in that row equal $-1$ and its full background is $b^T/2$; replacing all such rows by $4$ copies each of $b\cdot x=2,4,6$ shows there are at most $12$ such rows. Removing those at most $12$ blocks leaves every surviving block satisfying $2(|J_i|-1)\le |J_i|\implies |J_i|\le 2$ as well as the local cubic identities~\eqref{eq:block-local-cubic}.
+
+\paragraph{Step 3: Separating order-$1$ and order-$2$ blocks.}
+Because $|I|\to\infty$, either the number of $1\times 1$ blocks tends to infinity along a subsequence or the number of $2\times 2$ blocks does.
+\begin{itemize}
+\item \emph{Case 1: Infinitely many $1\times 1$ blocks.} Keeping only these blocks gives $e_i=\delta_{r_i}$, so $s=p=1$. Applying \Cref{lem:single-err-moments} (background rank at most $1$) and discarding $O(1)$ blocks yields $6b=20-3-1=16\implies b=8/3$, which in~\eqref{eq:finite-val-params} gives $\norm{u}^2=\frac{8}{6}(6-\frac{8}{3}-1)=\frac{28}{9}$. However, single-point and two-point cuts force $u$ to have at least three entries equal to $1$ and at least two entries equal to $1/2$, giving $\norm{u}^2\ge 3+\frac{2}{4}=\frac{7}{2}>\frac{28}{9}$, a contradiction.
+\item \emph{Case 2: Infinitely many $2\times 2$ blocks.} Ordering the central column first and the private unit row $r_i$ first in each $2\times 2$ block, the first error column is $(1,s-1)^T$ ($s-1\neq 0$), and the two full background rows are locked to the fixed ordered pair $X_1:=b^T/2-\frac{2}{\Delta}z^T$ and $X_2:=b^T/2-\frac{s}{\Delta}z^T$. By row sum $2$ and block isolation, the two entries of the second error column are uniquely determined as $2-\sum_l(X_1)_l-1$ and $2-\sum_l(X_2)_l-(s-1)$, independent of the block. Thus all $2\times 2$ blocks share the same ordered background row pair $(X_1,X_2)$ and the same full $2\times 2$ non-permutation error matrix $M$, while satisfying the local moment hypotheses of \Cref{lem:repeated-blocks}. Yet \Cref{lem:repeated-blocks} bounds the number of such blocks by $16$, a contradiction.
+\end{itemize}
+Both cases are excluded, completing the proof of \Cref{thm:E}.
+\end{proof}
+
+The remainder of this subsection proves \Cref{lem:finite-val-bg}. We begin with three clean combinatorial preliminary lemmas: an absolute bound on columns with four $1$'s and zeros elsewhere (\Cref{lem:four-ones-bound}), single-deviation label extraction (\Cref{lem:single-dev}), and extraction of arbitrarily large identity submatrices (\Cref{lem:unit-submatrix}).
+
+\begin{lemma}[Boundedness of Four-$1$'s-and-Zeros Columns]\label{lem:four-ones-bound}
+Let $n\ge 12$ and let $A\in\RR^{(n+5)\times(n+1)}$ be the row-sum-$2$ extended matrix of a critical cover. Then at most $72$ extended columns $a_i$ consist of exactly four entries equal to $1$ and all remaining entries equal to $0$.
+\end{lemma}
+
+\begin{proof}
+Let $T$ be the set of such column indices and suppose for contradiction that $|T|\ge 73$. For each $i\in T$, $a_i=\one_{R_i}$ with $|R_i|=4$ and $b_i=4-2=2$. By \Cref{lem:two-col-indep}, the $4$-element row sets $R_i$ ($i\in T$) are pairwise distinct.
+
+For any three pairwise distinct $i,j,k\in T$, substituting $b_i=b_j=b_k=2$, $G_{pq}=|R_p\cap R_q|$, and $T_{ijk}=|R_i\cap R_j\cap R_k|$ into~\eqref{eq:coord-ijk} yields
+\[
+2|R_i\cap R_j\cap R_k|=2\big(|R_j\cap R_k|+|R_i\cap R_k|+|R_i\cap R_j|-4\big).
+\]
+By inclusion--exclusion, this is equivalent to
+\begin{equation}\label{eq:four-ones-union}
+|R_i\cup R_j\cup R_k|=12-\big(|R_i\cap R_j|+|R_i\cap R_k|+|R_j\cap R_k|\big)+|R_i\cap R_j\cap R_k|=8
+\end{equation}
+for every triple of distinct $i,j,k\in T$. We rule out $|R_i\cap R_j|\in\{0,1,3\}$ one by one:
+\begin{itemize}
+\item If $|R_i\cap R_j|=0$ for some pair, then $|R_i\cup R_j|=8$, and~\eqref{eq:four-ones-union} forces every other $R_k\subseteq R_i\cup R_j$, whence $|T|\le\binom{8}{4}=70<73$, a contradiction.
+\item If $|R_i\cap R_j|=1$ for some pair, then $|R_i\cup R_j|=7$, and~\eqref{eq:four-ones-union} forces every other $R_k$ to take $3$ elements inside $R_i\cup R_j$ and $1$ element outside. Since $|T|-2\ge 71>2\binom{7}{3}=70$, by the pigeonhole principle three distinct $a,b,c\in T\setminus\{i,j\}$ share the same $3$-subset $C_0\subseteq R_i\cup R_j$, whence $|R_a\cup R_b\cup R_c|\le |C_0|+3=6<8$, contradicting~\eqref{eq:four-ones-union}.
+\item If $|R_i\cap R_j|=3$ for some pair, then $|R_i\cup R_j|=5$; for any third $k\in T\setminus\{i,j\}$, \eqref{eq:four-ones-union} gives $|R_k\setminus(R_i\cup R_j)|=3\implies |R_k\cap R_i|\le 1$, already excluded above.
+\end{itemize}
+
+Hence every distinct pair satisfies $|R_i\cap R_j|=2$, and substituting back gives $|R_i\cap R_j\cap R_k|=2=|R_i\cap R_j|$. Thus $\{R_i\}_{i\in T}$ forms a sunflower: all sets share a common $2$-element kernel $C:=R_{i_1}\cap R_{i_2}$ ($|C|=2$), while the petals $P_i:=R_i\setminus C$ ($|P_i|=2$) are pairwise disjoint.
+
+Pick an arbitrary $9$-element subset $T'\subseteq T$. Since $n\ge 12$, $(T')^c$ contains at least $n+1-9\ge 4$ coordinates. For each $j\notin T'$, write $c_j:=\sum_{r\in C}A_{rj}$ and $s_{ij}:=\sum_{r\in P_i}A_{rj}$:
+\begin{enumerate}
+\item For any distinct $i_1,i_2\in T'$, applying~\eqref{eq:coord-ijk} to $(i_1,i_2,j)$ gives $c_j=(c_j+s_{i_1 j})+(c_j+s_{i_2 j})-b_j$, i.e., $s_{i_1 j}+s_{i_2 j}=b_j-c_j$. Since $|T'|=9\ge 3$, $s_{ij}=(b_j-c_j)/2$ is independent of $i\in T'$, and hence $G_{ij}=(b_j+c_j)/2$ is independent of $i$.
+\item For any $i\in T'$ and $j\notin T'$, applying~\eqref{eq:coord-iij} to $(i,j,j)$ shows that the right-hand side is independent of $i$, whence $\sum_{r\in P_i}A_{rj}^2$ is independent of $i$.
+\item For any $i\in T'$ and distinct $j,k\notin T'$, applying~\eqref{eq:coord-ijk} to $(i,j,k)$ shows that the right-hand side is independent of $i$, whence $\sum_{r\in P_i}A_{rj}A_{rk}$ is independent of $i$.
+\end{enumerate}
+
+Let $u_i,v_i\in\RR^{(T')^c}$ be the restrictions of the two rows of $P_i$ to $(T')^c$. The three items above show that both the sum $\alpha:=u_i+v_i$ and the second-moment matrix $\Sigma:=u_iu_i^T+v_iv_i^T$ are independent of $i\in T'$. Hence $(u_i-v_i)(u_i-v_i)^T=2\Sigma-\alpha\alpha^T$ is independent of $i$, forcing $u_i-v_i=\pm\beta$ for a fixed vector $\beta$. Thus the unordered pair of rows $\{u_i,v_i\}=\{u,v\}$ is identical across all $9$ petals $P_i$.
+
+Pick any $q\in(T')^c$ as coordinate $0$ and set all $10$ coordinates in $T'\cup\{q\}$ to $0$, leaving $n':=n-9\ge 3$ free ordinary coordinates. On this $n'$-dimensional subcube, the $18$ petal rows $\bigcup_{i\in T'}P_i$ collapse to $9$ copies of $u'\cdot x'=1$ and $9$ copies of $v'\cdot x'=1$ (where $u',v'$ drop coordinate $q$). Keeping at most $4$ copies of each (and discarding any trivial $0=1$ equations) removes at least $18-8=10$ hyperplanes while preserving a $4$-cover of $\{0,1\}^{n'}\setminus\{0\}$ by at most $(n+5)-10=n'+4$ hyperplanes, contradicting~\eqref{eq:ch-four}.
+\end{proof}
+
+\begin{lemma}[Single-Deviation Label Extraction]\label{lem:single-dev}
+Given positive integers $k,l$, there exists a constant $R(k,l)$ such that whenever $n\ge 3$ and $A$ is the row-sum-$2$ extended matrix of a critical cover having at least $R(k,l)$ extended columns that each take at most $k$ distinct real values, one can select $l$ of these columns and---labeling the distinct values of each column in increasing order---assign to every row a row-dependent default label so that on those $l$ columns the row takes its default label in all but at most one column.
+\end{lemma}
+
+\begin{proof}
+We repeatedly apply Ramsey's theorem for finite edge colorings~\cite{Ram30}, ensuring at each stage that the extracted monochromatic subset can be made arbitrarily large given a large enough initial set. First group columns by their exact number of distinct values and take a largest class (all taking $k'\le k$ values). Color pairs $i<j$ with four colors according to $(\one_{g_{ij}\neq 0},\,\one_{g_{ji}\neq 0})$ and extract a sufficiently long monochromatic subsequence.
+
+\begin{itemize}
+\item \emph{Case 1: $g_{ij}=g_{ji}=0$ for all $i<j$.} By \Cref{lem:indep-bg}, discarding an absolutely bounded number of columns gives $a_i=u+e_i$ with pairwise disjoint supports for $e_i$. Every row equals $u_r$ in all but at most one column, so all distinct values of $u$ lie in the union of the value sets of any two columns, at most $2k'$ values in total. Encoding the label assigned by column $i$ to each of these at most $2k'$ values ($0$ if absent) produces at most $(k'+1)^{2k'}$ encodings. Selecting at least $\max(l,2)$ columns with the same encoding, since each row deviates from $u_r$ at most once and the class has size at least $2$, every $u_r$ shares a single nonzero label across the selected columns.
+\item \emph{Case 2: A nonzero interaction occurs along the ordering (or its reverse).} Reversing if necessary, assume $g_{ij}\neq 0$ for all $i<j$. Fix the first column $p$ as an anchor and put $d_i:=g_{pi}\neq 0$ for the remaining columns. Set $W':=W+\RR v_p$ (of absolutely bounded dimension by \Cref{cor:dual-product}), so $v_i\equiv -t_p\had t_i/d_i\pmod{W'}$, and substituting into the two-column relation gives
+\[
+F_{ij}:=t_i\had t_j-t_p\had\Big(\frac{g_{ji}}{d_i}t_i+\frac{g_{ij}}{d_j}t_j\Big)\in W'\qquad (i<j).
+\]
+Each $F_{ij}$ takes at most $k'^3$ values across rows. Select a basis of $\Span\{F_{ij}\}$ (at most $\dim W'$ functions) and partition the rows according to the joint tuple of values of $t_p$ and these basis functions into at most $k'\cdot(k'^3)^{\dim W'}=O_k(1)$ cells, on each of which $t_p$ and every $F_{ij}$ are constant.
+
+For each pair $i<j$, record for every cell the subset of label pairs actually realized by $(t_i,t_j)$ (centering preserves the increasing ordering of values). The number of colors depends only on $k$, so pass to a sufficiently long monochromatic subsequence of length $s$. Fix any nonempty cell, where $t_p\equiv z$, and let $P\subseteq[k']^2$ be the common set of realized label pairs:
+\begin{enumerate}
+\item \emph{$P$ contains no $2\times 2$ full rectangle.} If $(u,w),(u,w'),(u',w),(u',w')\in P$ with $u\neq u'$ and $w\neq w'$, cross-subtracting the constant identity $F_{ij}(x,y)=xy-z(\alpha x+\beta y)$ at the four pairs yields $(x_{i,u}-x_{i,u'})(x_{j,w}-x_{j,w'})=0$ (where $x_{i,u}$ is the $u$-th value of $t_i$), a contradiction.
+\item \emph{If $s>4$, no $(u,v)\in P$ can connect two distinct repeatable labels $(u,u),(v,v)\in P$ ($u\neq v$).} Otherwise, comparing $F_{ij}$ at $(u,u)$ and $(u,v)$ for every $i<j$ gives $(x_{i,u}-zg_{ij}/d_j)(x_{j,u}-x_{j,v})=0\implies x_{i,u}d_j=zg_{ij}$; comparing $(u,v)$ and $(v,v)$ similarly gives $x_{j,v}d_i=zg_{ji}$. Subtracting via $g_{ij}-g_{ji}=2(b_i-b_j)$ shows that the $s\times s$ matrix
+\[
+H_{ij}:=x_{i,u}d_j-d_i x_{j,v}-2z(b_i-b_j)
+\]
+vanishes strictly above the diagonal. Yet its diagonal entries $H_{ii}=d_i(x_{i,u}-x_{i,v})$ are all nonzero, so $\rank H=s>4$, whereas $H$ is a sum of four rank-$1$ outer products and hence has rank at most $4$, a contradiction.
+\end{enumerate}
+
+Whenever a label occurs at least twice in a given row, it is repeatable. Thus each row uses at most one repeatable label, and every other label appears at most once. Taking $s>2k'+2+l$, a row's unique repeatable label $u$ must appear both in the first $k'+1$ columns and in the last $k'+1$ columns. Deleting the first $k'+1$ and last $k'+1$ columns, if a row contained two non-$u$ labels $v,w$ (in order) in the middle segment, combining them with $u$ from the prefix and suffix would realize $(u,u),(u,w),(v,u),(v,w)\in P$, violating the no-rectangle property. Hence every row deviates from its default label $u$ at most once in the middle segment; truncating to $l$ columns finishes the proof.
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Arbitrarily Large Identity Submatrices]\label{lem:unit-submatrix}
+Given positive integers $k,l$, there exists a constant $N(k,l)$ such that if a critical cover matrix $A$ with $n\ge 3$ has at least $N(k,l)$ extended columns each taking at most $k$ distinct real values, then one can select $l$ columns and $l$ rows that after permutation form an $l\times l$ identity submatrix $I_l$.
+\end{lemma}
+
+\begin{proof}
+First apply \Cref{lem:single-dev} to extract an arbitrarily long sequence of columns, pass to a common alphabet $[k']$ ($k'\le k$), and write $v_{i,a}$ for the $a$-th value of column $i$. For each label $a=1,\dots,k'$ sequentially, apply the Erd\H{o}s--Szekeres pigeonhole principle (any sequence of $s^2$ real numbers contains $s$ equal or $s$ pairwise distinct terms; see~\cite{ES35}) to obtain an arbitrarily long subset $J$ on which each label's values are either constant or pairwise distinct across $J$.
+
+Call $i\in J$ \textbf{privately unit-bearing} if there is a row whose default label $a$ corresponds to the constant value $0$ while that row takes value $1$ in column $i$ (such a row vanishes on $J\setminus\{i\}$, so distinct columns yield distinct rows). Let $U\subseteq J$ be the columns without private unit rows. Choose an integer $t\in\{2,\dots,2k^2+2k+3\}$ avoiding all $tc=1$ (at most $k$ choices) and $(t-1)c+d=1$ (at most $k^2$ choices) as $c\neq 0$ and $d$ range over all constant-label values.
+
+Suppose $|U|>t$. Consider all $|U|(|U|-1)\cdots(|U|-t+1)$ ordered $t$-tuples $(i_1,\dots,i_t)$ in $U$; setting those $t$ coordinates to $1$ and all others to $0$ yields a nonempty proper cut that must hit at least one row. A row with constant default value $0$ cannot hit any such cut (because $U$ has no privately unit-bearing columns: a single deviation equal to $1$ would be a private unit row). On any other row, the sum over the $t$ coordinates takes the form either $\sum_{s=1}^t v_{i_s,u}$ or the same sum with one position $s_0$ replaced by another label $v$. There are at most $k+tk^2$ such expression types (independent of the number of rows):
+\begin{itemize}
+\item if the default label $u$ takes pairwise distinct values, since $t\ge 2$, at least one position is non-deviating; fixing the remaining $t-1$ positions uniquely determines that position for the sum to equal $1$;
+\item if $u$ is a nonzero constant and the deviating label $v$ takes pairwise distinct values, fixing the $t-1$ non-deviating positions similarly determines the deviating position uniquely;
+\item if both $u$ and $v$ are constants, the choice of $t$ ensures the sum never equals $1$.
+\end{itemize}
+Hence at most $(k+tk^2)|U|^{t-1}$ ordered $t$-tuples can be covered, bounding $|U|$ purely in terms of $k$. Taking $|J|\ge |U|+l$ leaves at least $l$ privately unit-bearing columns, which together with their private rows form $I_l$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{lem:finite-val-bg}]
+By \Cref{lem:unit-submatrix}, extract identity submatrices of unbounded order, group by the number of distinct values and the label of $0$, and apply \Cref{lem:single-dev} along a subsequence to obtain a column family $J$ with $|J|\to\infty$ and private unit rows $r_i$. In each row $r$, write $(l_i)_r$ for the value of the default label in column $i$, and put $e_i:=a_i-l_i$. Then the supports $S_i=\supp(e_i)$ are pairwise disjoint, $\dim\Span\{l_i\}\le k$ (each $l_i$ being constant on at most $k$ default-label classes), and once $|J|\ge 3$, every private unit row $r_i$ has default label $0$, so $(l_j)_{r_i}=0$ for all $j\in J$ and $(e_i)_{r_i}=1$.
+
+\paragraph{Step 1: Entrywise equations and ruling out $\theta_i=0$ and $b_i\in\{0,2\}$.}
+Put $z_i:=l_i-\frac{b_i}{2}\one$, and adjoin all $l_i$ and $z_i\had z_j$ to the space $W$ from \Cref{cor:dual-product} to form a subspace $H$ whose dimension is bounded purely in terms of $k$. Expanding $t_i=z_i+e_i$ in~\eqref{eq:dual-product} and using disjointness of supports gives
+\[
+D_i-\theta_i v_i\in H,\qquad e_i\had z_j+e_j\had z_i+g_{ji}v_i+g_{ij}v_j\in H\quad (i\neq j),
+\]
+where $D_i:=e_i\had(e_i+\one+2z_i)$. Repeatedly discard columns whenever $H$ contains a nonzero vector supported on the union of one or two sets $S_i$ (at most $2\dim H$ columns); thereafter $H$ contains no nonzero vector supported on any union of one or two surviving $S_i$.
+
+If a surviving column satisfies $\theta_i=0$, then $D_i\in H\implies D_i=0$; evaluating at $r_i$ gives $1+1-b_i=0\implies b_i=2$, and $0=\theta_i=2(10-5\cdot 2+4-G_{ii})$ gives $G_{ii}=4$. Yet single-point cuts give at least four $1$ entries, so squared norm $4$ forces column $i$ to have exactly four $1$'s and zeros elsewhere. By \Cref{lem:four-ones-bound} ($n\ge 12$), there are at most $72$ such columns; discard them all.
+
+Now every remaining column has $\theta_i\neq 0$. Eliminating $v_i,v_j$ between the two relations yields a vector in $H$ supported on $S_i\cup S_j$, which must vanish identically. Restricting to $r\in S_i$ and dividing by $(e_i)_r\neq 0$ gives
+\begin{equation}\label{eq:fv-entry}
+(l_j)_r-\frac{b_j}{2}+\frac{g_{ji}}{\theta_i}\big((e_i)_r+1+2(l_i)_r-b_i\big)=0\qquad (i\neq j,\ r\in S_i).
+\end{equation}
+Evaluating at $r=r_i$ gives $(g_{ji}/\theta_i)(2-b_i)=b_j/2$.
+
+If infinitely many columns had $b_i=0$ along a subsequence, restricting to them would give $g_{ji}=G_{ij}=0$, so~\eqref{eq:fv-entry} forces $l_j|_{S_i}=0$, whence $\ip{l_i}{l_j}=G_{ij}=0$ ($i\neq j$). A space of dimension at most $k$ contains at most $k$ pairwise orthogonal nonzero vectors; discarding those leaves unboundedly many columns with $l_i=0$ and hence pairwise disjoint supports $a_i=e_i$, contradicting \Cref{prop:disjoint-supp}. Thus after removing $O_k(1)$ columns, every remaining column has $b_i\neq 0$; moreover, no column can have $b_i=2$ (otherwise the relation at $r_i$ would force all $b_j=0$).
+
+\paragraph{Step 2: Forcing $b_i,l_i,s_i,p_i$ to be constant.}
+From $g_{ji}/\theta_i=b_j/[2(2-b_i)]$, expanding $g_{ji}=G_{ij}+(2-b_i)b_j$ and dividing by $b_j\neq 0$ shows that $G_{ij}/(b_ib_j)$ depends only on $i$; by symmetry, $G_{ij}=cb_ib_j$ ($i\neq j$) for some constant $c$.
+
+Set $x_i:=l_i/b_i$. Substituting back into~\eqref{eq:fv-entry} gives, for $r\in S_i$ and $j\neq i$,
+\[
+(x_j)_r=\frac{1-(e_i)_r-2(l_i)_r}{2(2-b_i)},
+\]
+whose right-hand side is independent of $j$. Hence $d_i:=\ip{e_i/b_i}{x_j}$ is also independent of $j\neq i$. Expanding $c=G_{ij}/(b_ib_j)=\ip{x_i}{x_j}+d_i+d_j$ ($i\neq j$), let $X$ be the matrix with columns $x_i$; then $X^T X-c\one\one^T+d\one^T+\one d^T$ is a diagonal matrix of rank at most $k+2$. Discarding at most $k+2$ columns makes this diagonal matrix vanish identically, so $\norm{x_i-x_j}^2=0$ and all $x_i$ equal a single vector $v$. Consequently $d_i\equiv D:=(c-\norm{v}^2)/2$ and $\ip{v}{e_i}=Db_i$. Substituting $l_i=b_i v$ back into the formula for $(x_j)_r$ cancels $-2b_i v_r$ on both sides and leaves $4v_r=1-(e_i)_r$ ($r\in S_i$).
+
+Therefore $s_i=\one^T(a_i-b_i v)=2+(1-\one^T v)b_i$ and $4Db_i=4\ip{v}{e_i}=s_i-p_i\implies p_i=2+(1-\one^T v-4D)b_i$. On the other hand, $G_{ii}=b_i^2(\norm{v}^2+2D)+p_i=cb_i^2+p_i$; combining $\theta_i/2=(2-b_i)(2+(c-1)b_i)$ with $\theta_i/2=10-5b_i+b_i^2-G_{ii}$ solves to $p_i=6-(1+2c)b_i$. Subtracting the two expressions for $p_i$ yields
+\[
+(2+2c-\one^T v-4D)b_i=4.
+\]
+Since $4\neq 0$, $b_i\equiv b$ must be constant. It follows that $u:=bv=l_i$, $s_i\equiv s$, $p_i\equiv p$, and $G_{ij}\equiv G_*=cb^2$ are all constant. Finally, $g/b=2+(c-1)b=\theta_i/[2b(2-b)]\neq 0$, and substituting $p=6-(1+2c)b$ gives the first identity of~\eqref{eq:finite-val-params}; combining $cb^2=\norm{u}^2+2b\ip{v}{e_i}=\norm{u}^2+\frac{b}{2}(s-p)$ with $2cb=6-p-b$ gives the second.
+\end{proof}
+
+\subsection{Long Direction Class, Laminar Private Supports, and Gram Formula (\texorpdfstring{\Cref{thm:F}}{Theorem F})}\label{sec:thmF}
+
+Combining \Cref{thm:D} (finite projective directions) with \Cref{thm:E} (existence of a column with unboundedly many distinct values) produces the direct input for the compressed multiplicative algebra in the next section.
+
+\begin{theorem}[Laminar Private Supports and Gram Full-Column Formula]\label{thm:F}
+Along any sequence of critical covers of dimensions $n\to\infty$, in every instance sufficiently far along the sequence one can select an absolutely bounded controlling anchor set $S$ and an enlarged anchor set $S_*\supseteq S$ ($|S_*|\le C_0$), a nonzero anchor-direction representative $p\in\RR^{S_*}$, a vector $Q\in\RR^v$, a nonzero scalar $\tau$, real coefficients $(x_h)_{h\in S}$, and $q\to\infty$ representative rows $r_1,\dots,r_q$ in that direction class with pairwise distinct nonzero amplitudes $\rho_{r_1},\dots,\rho_{r_q}$, such that:
+\begin{enumerate}
+\item setting $\gamma_j:=\sum_{h\in S}x_h g_{hj}$, one has $\gamma_j\neq 0$ for all $j\notin S$;
+\item each representative row $r_i$ decomposes as
+\[
+A_{r_i,*}=\frac{1}{2}b^T+\rho_{r_i}Q^T+w_i^T,
+\]
+where the private error supports $C_i:=\supp(w_i)$ ($i=1,\dots,q$) are nonempty, pairwise disjoint, and all disjoint from $S$;
+\item \emph{(Gram full-column formula)} for every $i\in\{1,\dots,q\}$, every $j\in C_i$, and every $k\notin C_i\cup S$,
+\begin{equation}\label{eq:gram-full-col}
+g_{kj}=\frac{Q_k\gamma_j}{\tau},\qquad\text{or equivalently}\qquad G_{kj}=\frac{Q_k\gamma_j}{\tau}-(2-b_j)b_k.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Pick a column $i_0$ taking the maximum number of distinct values in the given instance; by \Cref{thm:E}, the number of distinct real values attained by $i_0$ tends to infinity as $n\to\infty$. Apply \Cref{prop:control-anchors} to the full column set and adjoin $i_0$ to obtain a controlling anchor set $S$ ($|S|\le 1+s_0$) such that $(g_{hj})_{h\in S}\neq 0$ for every $j\notin S$.
+
+Choose real coefficients $(x_h)_{h\in S}$ avoiding finitely many proper hyperplanes so that: (i) $\gamma_j:=\sum_{h\in S}x_h g_{hj}\neq 0$ for every $j\notin S$; and (ii) $\sum_{h\in S}x_h t_{rh}\neq 0$ for every row $r$ with $t_{r,S}\neq 0$. Put $z:=\sum_{h\in S}x_h t_h$ and $F:=W+\Span\{v_h:h\in S\}+\RR\one$ (with $W,v_h$ from \Cref{cor:dual-product}, so $\dim F$ is absolutely bounded).
+
+By \Cref{cor:dual-product}, for every $j\notin S$ we have $z\had t_j+\gamma_j v_j\in F$ and $t_j^{\had 2}+t_j-\theta_j v_j\in F$. Eliminating $v_j$ yields, for all $j\notin S$ and all distinct $j,k\notin S$,
+\begin{align*}
+w_j &:= t_j^{\had 2}+t_j+d_j z\had t_j\in F,\qquad d_j:=\theta_j/\gamma_j,\\
+w_{jk} &:= t_j\had t_k+\mu_{jk}z\had t_j+\mu_{kj}z\had t_k\in F,\qquad \mu_{jk}:=-g_{kj}/\gamma_j,\quad \mu_{kj}:=-g_{jk}/\gamma_k.
+\end{align*}
+Choose a basis of $\Span\{w_j,w_{jk}\}$ (at most $\dim F$ vectors) and collect into $S_*$ the set $S$ together with all column indices appearing in the definitions of those basis vectors; then $|S_*|\le |S|+2\dim F$ is absolutely bounded. Each basis vector is a homogeneous-free polynomial of degree at most $2$ in $\{t_h:h\in S_*\}$; expanding every $w_j,w_{jk}$ in this basis expresses it globally as such a polynomial.
+
+By \Cref{thm:D}, the nonzero centered anchor rows $(t_{r,S_*})$ span at most $D(|S_*|)$ lines through the origin, whereas on zero-anchor rows $t_{r,S_*}=0$ the initial anchor $i_0\in S_*$ takes only the value $0$. Because $i_0$ takes unboundedly many distinct values, at least one nonzero direction class (fix a nonzero representative $p\in\RR^{S_*}$ and write $t_{r,S_*}=\rho_r p$, $\rho_r\neq 0$) must accommodate $T\to\infty$ distinct amplitudes $\rho_r$. Put $\tau:=\sum_{h\in S}x_h p_h$, so $z_r=\rho_r\tau$ on this class.
+
+For each $j\notin S$, the basis expansion of $w_j$ on this class has the form $\rho_r^2 P_j+\rho_r Q_j$; for $j\in S$, set $Q_j:=p_j$, and define the error $e_{rj}:=t_{rj}-\rho_r Q_j$ uniformly (so $e_{rj}\equiv 0$ for $j\in S$). Setting $k_{rj}:=t_{rj}/\rho_r$ and dividing the definition of $w_j$ by $\rho_r$ gives
+\begin{equation}\label{eq:thmF-quad}
+\rho_r\big(k_{rj}^2+d_j\tau k_{rj}-P_j\big)+(k_{rj}-Q_j)=0\qquad (j\notin S).
+\end{equation}
+Let $D:=\max_{1\le s'\le |S_*|+1}D(s')$. For any fixed column $j$, adjoining $j$ to $S_*$ maps distinct values of $k_{rj}$ to distinct projective directions $(p,k_{rj})$, so by \Cref{thm:D} at most $D$ distinct values of $k_{rj}$ occur. Whenever $k_{rj}\neq Q_j$ (i.e., $e_{rj}\neq 0$), the constant term in~\eqref{eq:thmF-quad} is nonzero, uniquely determining $\rho_r$ from $k_{rj}$. Hence for each column $j$, $e_{rj}\neq 0$ occurs at most at $D$ distinct amplitudes $\rho_r$.
+
+Once $T>2D+1$ (which holds far enough along the sequence):
+\begin{itemize}
+\item For each $j\notin S$, at least one amplitude has $e_{rj}=0$ ($k_{rj}=Q_j$), and plugging into~\eqref{eq:thmF-quad} gives $P_j=Q_j^2+d_j\tau Q_j$. Thus~\eqref{eq:thmF-quad} factors as $(k_{rj}-Q_j)[1+\rho_r(k_{rj}+Q_j+d_j\tau)]=0$, so $e_{rj}\in\{0,-1-\rho_r(2Q_j+d_j\tau)\}$.
+\item For any distinct $j,k\notin S$, since $T\ge 2D+2$, at least two distinct amplitudes satisfy $e_{rj}=e_{rk}=0$ simultaneously. At both amplitudes, $w_{jk}(r)=\rho_r^2(Q_jQ_k+\mu_{jk}\tau Q_j+\mu_{kj}\tau Q_k)$. Yet the basis expansion of $w_{jk}$ on the direction class is a constant-free quadratic polynomial $c_2\rho_r^2+c_1\rho_r$; dividing by $\rho_r$, agreement at two distinct amplitudes forces exact equality throughout the class. Expanding $t_{rj}=\rho_r Q_j+e_{rj}$ and $t_{rk}=\rho_r Q_k+e_{rk}$ and canceling the background yields
+\begin{equation}\label{eq:thmF-pair}
+e_{rj}e_{rk}+\rho_r\alpha_{jk}e_{rj}+\rho_r\alpha_{kj}e_{rk}=0,\qquad \alpha_{jk}:=Q_k+\mu_{jk}\tau,\quad \alpha_{kj}:=Q_j+\mu_{kj}\tau.
+\end{equation}
+\end{itemize}
+
+Define $U_j:=\{r\text{ in the class}:e_{rj}\neq 0\}$. By~\eqref{eq:thmF-pair}, if $U_j\setminus U_k\neq\varnothing$, evaluating at a row in $U_j\setminus U_k$ forces $\alpha_{jk}=0$. Thus if both $U_j\setminus U_k$ and $U_k\setminus U_j$ are nonempty, then $\alpha_{jk}=\alpha_{kj}=0$, and~\eqref{eq:thmF-pair} reduces to $e_{rj}e_{rk}=0$, i.e., $U_j\cap U_k=\varnothing$. In other words, the family $\{U_j\}$ is \textbf{laminar}: any two sets are either disjoint or nested.
+
+Consequently, all inclusion-maximal nonempty sets $U_j$ are pairwise disjoint, and each maximal set involves at most $D$ distinct amplitudes. Meanwhile, $\sum_{j=0}^n t_{rj}=-2$ implies that a row with zero total error satisfies $\rho_r\sum_j Q_j=-2$, which permits at most $1$ amplitude; hence at least $T-1$ amplitudes possess at least one row with nonempty error support. Form the bipartite graph between these at least $T-1$ amplitudes (on the left) and the maximal nonempty sets $U_j$ (on the right), joining an amplitude to a maximal set if some row of that amplitude lies in it. Take a maximal matching of size $q$: every unmatched left vertex has an edge whose right endpoint is matched, and each matched right vertex has degree at most $D$, so $T-1\le qD\implies q\ge(T-1)/D\to\infty$.
+
+Pick one witness row $r_i$ for each matched edge ($i=1,\dots,q$), and put $w_i^T:=e_{r_i,*}$ and $C_i:=\supp(w_i)$. Each $C_i$ is nonempty and disjoint from $S$; if two witness rows shared an error column $j$, then $U_j$ would lie inside a unique maximal set $U_{j'}$, so both edges would share that right endpoint, contradicting a matching. Thus $C_1,\dots,C_q$ are pairwise disjoint, proving items~1 and~2.
+
+Finally, we verify~\eqref{eq:gram-full-col} and $\tau\neq 0$. For every $j\in C_i$ and $k\notin C_i\cup S$, row $r_i$ has $e_{r_i j}\neq 0$ and $e_{r_i k}=0$, so~\eqref{eq:thmF-pair} gives
+\begin{equation}\label{eq:thmF-alpha}
+\alpha_{jk}=Q_k-\frac{g_{kj}}{\gamma_j}\tau=0.
+\end{equation}
+Suppose $\tau=0$. Because $(x_h)_{h\in S}$ avoided the orthogonal hyperplanes of all nonzero initial anchor rows, we must have $p_h=0$ for all $h\in S$, whence $Q_h=p_h=0$ ($h\in S$). For any $k\notin S$, once $q\ge 2$ at least one $C_i$ omits $k$; picking $j\in C_i$ in~\eqref{eq:thmF-alpha} with $\tau=0$ gives $Q_k=0$. Thus $Q_k=0$ for all $k\in S_*$; evaluating at an amplitude where column $k\in S_*$ has zero error gives $p_k=Q_k=0$, contradicting $p\neq 0$. Hence $\tau\neq 0$, and~\eqref{eq:thmF-alpha} immediately yields~\eqref{eq:gram-full-col}.
+\end{proof}

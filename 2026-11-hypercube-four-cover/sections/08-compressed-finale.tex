@@ -1,0 +1,253 @@
+\section{Compressed Multiplicative Algebra, Eigenaxis Matching, and Isolated Small Blocks}\label{sec:compressed-finale}
+
+This section establishes the remaining top-level pillar from \Cref{sec:top-down-proof}---\Cref{prop:extract-blocks}---thereby completing the proof of \Cref{thm:main}.
+
+Starting from the $q\to\infty$ private coordinate blocks $C_1,\dots,C_q$ and the Gram full-column formula~\eqref{eq:gram-full-col} supplied by \Cref{thm:F}, we pass to the rescaled \textbf{row-sum-$1$ matrix}
+\[
+B:=\frac{1}{2}A\in\RR^{m\times v}\qquad (B\one=\one,\quad m=v+4),
+\]
+preserving the notation of \Cref{tab:notation}: $\wtG:=B^T B=\frac{1}{4}G$, $s:=B^T\one=\wtG\one=\one+\frac{b}{2}$, $p:=s-\one=\frac{b}{2}$, together with the trilinear row moment and its symmetric slices
+\[
+\wtT(x,y,z):=\sum_{r=1}^m(Bx)_r(By)_r(Bz)_r,\qquad \wtT_u:=\wtT(u,\cdot,\cdot)=B^T D_{Bu} B,
+\]
+where $D_a:=\diag(a)$ denotes the diagonal matrix with diagonal $a$. Put $k:=\dim\ker\wtG=\dim\ker A$, $r:=\rank\wtG=v-k$, and $c:=m-r=k+4$. By \Cref{thm:B}, both $k$ and $c$ are absolutely bounded.
+
+The argument proceeds in four stages: \Cref{sec:trace-comm} proves the trace-gap and commutator-rank bounds for the compressed multiplicative algebra (\Cref{lem:trace-commutator}); \Cref{sec:sim-diag} uses the commutator-rank bound to simultaneously orthogonally diagonalize the local cubic slices on almost all private blocks (\Cref{prop:block-sim-diag}); \Cref{sec:cubic-dev} uses the trace-gap bound to control the total deviation of the cubic coefficients globally (\Cref{prop:cubic-dev-bound}); \Cref{sec:axis-match} intersects slice images to match nearly all eigenaxes to pairwise distinct actual rows while locking $\lambda_\alpha\in\{\pm 1\}$ (\Cref{prop:axis-matching}); finally, \Cref{sec:extract-proof} transfers these matched axes back to $A=L+E$ and uses a probabilistic mismatch bound together with local cubic moments to force every surviving good block to have order $1$ or $2$, proving \Cref{prop:extract-blocks}.
+
+\subsection{Trace-Gap and Commutator-Rank Bounds for Compressed Multiplication}\label{sec:trace-comm}
+
+Let $\wtG^\dagger$ denote the Moore--Penrose pseudoinverse of $\wtG$. Then $P:=B\wtG^\dagger B^T\in\RR^{m\times m}$ is the orthogonal projector onto the $r$-dimensional subspace $\im B\subseteq\RR^m$, and $Q:=I_m-P$ satisfies $\rank Q=m-r=c$.
+
+\begin{lemma}[Trace-Gap and Commutator-Rank Bounds]\label{lem:trace-commutator}
+Endow the quotient Euclidean space $\mathcal{V}:=\RR^v/\ker\wtG$ with the inner product $\ip{[x]}{[y]}_{\wtG}:=x^T\wtG y$ (so that $[x]\mapsto Bx$ embeds $\mathcal{V}$ isometrically onto $\im B$). Then:
+\begin{enumerate}
+\item \emph{(Trace-gap bound)} For any $\wtG$-orthonormal basis $\{u_1,\dots,u_r\}$ of $\mathcal{V}$, let $a_i:=\sum_{j,l=1}^r\wtT(u_i,u_j,u_l)^2$. Then $0\le a_i\le 1$ for every $i$, and
+\begin{equation}\label{eq:trace-gap}
+\sum_{i=1}^r(1-a_i)\le 2c.
+\end{equation}
+\item \emph{(Commutator-rank bound)} For all $u,w\in\RR^v$, define the skew-symmetric matrix $\Omega_{\wtG}(u,w):=\wtT_u\wtG^\dagger\wtT_w-\wtT_w\wtG^\dagger\wtT_u$. Then
+\begin{equation}\label{eq:comm-rank}
+\rank\Omega_{\wtG}(u,w)\le 2c.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{Proof of~\eqref{eq:trace-gap}.} Define $\mathcal{M}_{ij}:=\tr(\wtG^\dagger\wtT_{e_i}\wtG^\dagger\wtT_{e_j})$. Using $\wtT_x=B^T D_{Bx}B$, $B\wtG^\dagger B^T=P$, and cyclicity of trace, we have for all $x,y\in\RR^v$
+\[
+x^T\mathcal{M}y=\tr(\wtG^\dagger\wtT_x\wtG^\dagger\wtT_y)=\tr(P D_{Bx} P D_{By})=(Bx)^T(P\had P)(By),
+\]
+i.e., $\mathcal{M}=B^T(P\had P)B$. On the one hand, in the $\wtG$-orthonormal basis $\{u_i\}$, the matrix entries of $\wtT_{u_i}$ are precisely $\wtT(u_i,u_j,u_l)$, so $a_i=\tr(\wtG^\dagger\wtT_{u_i}\wtG^\dagger\wtT_{u_i})=u_i^T\mathcal{M}u_i$ and $\sum_{i=1}^r(1-a_i)=\tr(\wtG^\dagger(\wtG-\mathcal{M}))$. On the other hand, expanding $P=I_m-Q$ with $q_s:=Q_{ss}$ gives
+\[
+I_m-P\had P=2D_q-Q\had Q,\qquad P\had Q=D_q-Q\had Q.
+\]
+By Schur's product theorem (see~\cite{HJ13}), the entrywise product of two positive semidefinite matrices is positive semidefinite, so $0\preceq Q\had Q\preceq D_q$ and hence $0\preceq I_m-P\had P\preceq 2D_q$. Conjugating by $B$ gives $0\preceq\wtG-\mathcal{M}$, whence $0\le a_i=u_i^T\mathcal{M}u_i\le u_i^T\wtG u_i=1$; moreover, using cyclicity of trace and $0\le P_{ss}\le 1$,
+\[
+\sum_{i=1}^r(1-a_i)=\tr\big(P(I_m-P\had P)P\big)\le 2\tr(P D_q P)=2\sum_{s=1}^m P_{ss}q_s\le 2\sum_{s=1}^m q_s=2\tr Q=2c.
+\]
+
+\textbf{Proof of~\eqref{eq:comm-rank}.} Substituting $\wtT_u=B^T D_{Bu}B$ and $P=B\wtG^\dagger B^T=I_m-Q$, and using that the diagonal matrices $D_{Bu},D_{Bw}$ commute, gives
+\[
+\Omega_{\wtG}(u,w)=B^T\big(D_{Bu}P D_{Bw}-D_{Bw}P D_{Bu}\big)B=B^T\big(D_{Bw}Q D_{Bu}-D_{Bu}Q D_{Bw}\big)B.
+\]
+Each term inside the parentheses has rank at most $\rank Q=c$, whence $\rank\Omega_{\wtG}(u,w)\le 2c$.
+\end{proof}
+
+\subsection{Block-Diagonal Low-Rank Decomposition and Simultaneous Diagonalization}\label{sec:sim-diag}
+
+\begin{proposition}[Simultaneous Diagonalization of Private Blocks]\label{prop:block-sim-diag}
+In a large-dimensional critical cover along the sequence from \Cref{thm:F}, take the $q\to\infty$ nonempty, pairwise disjoint private coordinate blocks $C_1,\dots,C_q$. There exists a real symmetric matrix $M\in\RR^{v\times v}$ of rank $d\le d_*$ ($d_*$ an absolute constant) such that $H:=\wtG-M$ is strictly block-diagonal across $C_1,\dots,C_q$ and the complement $X:=\{0,\dots,n\}\setminus\bigcup_{i=1}^q C_i$. Put $H_i:=H_{C_i,C_i}$, and for each $z\in\RR^{C_i}$ define the symmetric local slice
+\[
+S_{i,z}:=D_{(8\one-3s_{C_i})\had z-H_i z}-H_i D_z-D_z H_i.
+\]
+Then, apart from at most $c+10d+3k+6$ private blocks, every remaining block $H_i$ is positive definite and admits an $H_i$-orthonormal basis simultaneously diagonalizing half of its local cubic form into a sum of pure cubes:
+\begin{equation}\label{eq:local-diag-cubic}
+\tfrac{1}{2}\big((8\one-3s_{C_i})^T x^{\had 3}-3\ip{x^{\had 2}}{H_i x}\big)=\sum_{\alpha\text{ in block }i}\lambda_\alpha x_\alpha^3.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Assume $q\ge 2$, and set $J:=\bigcup_{i=1}^q C_i$ (disjoint from the controlling anchor set $S$) and $X:=\{0,\dots,n\}\setminus J$. Formula~\eqref{eq:gram-full-col} from \Cref{thm:F} gives, for all $j\in C_i$ and $k'\notin C_i\cup S$,
+\begin{equation}\label{eq:wtG-offdiag}
+4\wtG_{k'j}=G_{k'j}=\frac{Q_{k'}\gamma_j}{\tau}-(2-b_j)b_{k'}.
+\end{equation}
+Write $U$ for the right-hand side on $J\times J$; clearly $\rank U\le 2$, and $U=4\wtG$ on all off-diagonal blocks between distinct private blocks. Since $\wtG$ is symmetric, define the symmetric matrix $M$ by
+\[
+M_{J,J}:=\frac{U+U^T}{8},\qquad M_{X,J}:=\wtG_{X,J},\qquad M_{J,X}:=\wtG_{J,X},\qquad M_{X,X}:=0.
+\]
+Because~\eqref{eq:wtG-offdiag} holds on all rows of $X\setminus S$, $\rank\wtG_{X,J}\le 2+|S|$, so $d:=\rank M\le 4+2(2+|S|)$ is bounded by an absolute constant $d_*$. Moreover, $H:=\wtG-M$ cancels all off-diagonal blocks and is strictly block-diagonal across $C_1,\dots,C_q$ and $X$.
+
+Since $\wtG\succeq 0$, $H$ has at most $d$ negative eigenvalues (any negative-definite subspace of dimension $>d$ meets $\ker M$ nontrivially, where $H=\wtG\succeq 0$), and $\dim\ker H\le\dim\ker\wtG+d=k+d$. Hence at most $k+2d$ blocks $H_i$ fail to be positive definite.
+
+Extend $S_{i,z}$ to $\RR^v$ by replacing $H_i$ with $H$: $S_z:=D_{(8\one-3s)\had z-Hz}-H D_z-D_z H$; by block-diagonality of $H$, $S_z$ restricts to $S_{i,z}$ on each block. Put $N:=\wtG^\dagger$ and $N_0:=H^\dagger$ (the direct sum of the block pseudoinverses). From the identity
+\[
+N-N_0=N(H-\wtG)N_0+N(I-H N_0)+(N\wtG-I)N_0,
+\]
+the three terms have ranks at most $d$, $\dim\ker H\le k+d$, and $\dim\ker\wtG=k$, respectively, whence $\rank(N-N_0)\le 2d+2k$.
+
+Take any direction $z\in\RR^v$ with $Mz=0$ and $p^T z=0$ (so $\wtG z=Hz$). Substituting $y\mapsto y+hz$ into the $B$-form master cubic identity~\eqref{eq:master-B} of \Cref{prop:master-cubic}, extracting the linear coefficient in $h$, and dividing by $3$ yields the symmetric slice matrix
+\[
+2\wtT_z=D_{(8\one-3s)\had z-\wtG z}-\wtG D_z-D_z\wtG+p w_z^T+w_z p^T,\qquad w_z:=\wtG z-D_{2\one-s}z.
+\]
+Subtracting $S_z$ leaves $2\wtT_z-S_z=-M D_z-D_z M+p w_z^T+w_z p^T$, of rank at most $2d+2$. Consequently, for any two directions $u,w$ with $Mu=Mw=0$ and $p^T u=p^T w=0$, telescoping $(2\wtT_u)N(2\wtT_w)-S_u N_0 S_w$ and subtracting its transpose gives
+\begin{equation}\label{eq:comm-approx}
+\rank\big[4\Omega_{\wtG}(u,w)-(S_u N_0 S_w-S_w N_0 S_u)\big]\le 2\big((2d+2)+(2d+2k)+(2d+2)\big)=12d+4k+8.
+\end{equation}
+
+Suppose $b$ private blocks each admit vectors $u_i,w_i\in\RR^{C_i}$ with $S_{i,u_i}H_i^\dagger S_{i,w_i}-S_{i,w_i}H_i^\dagger S_{i,u_i}\neq 0$ (any nonzero real skew-symmetric matrix has rank at least $2$). Combine them into $u=(a_i u_i)_i$ and $w=(b_i w_i)_i$ (zero outside these $b$ blocks), and impose $Mu=0$, $p^T u=0$ and $Mw=0$, $p^T w=0$ on the scalars $(a_i),(b_i)\in\RR^b$---at most $d+1$ linear equations on each side. In a subspace of codimension at most $d+1$, at most $d+1$ coordinates can vanish identically; choosing vectors outside the remaining coordinate hyperplanes ensures at least $b-(d+1)$ nonzero $a_i$ and at least $b-(d+1)$ nonzero $b_i$, so $a_i b_i\neq 0$ on at least $b-2(d+1)$ blocks. Those blocks contribute rank at least $2$ each, whence $\rank(S_u N_0 S_w-S_w N_0 S_u)\ge 2(b-2d-2)$. Combining~\eqref{eq:comm-approx} with~\eqref{eq:comm-rank} of \Cref{lem:trace-commutator} gives
+\[
+2(b-2d-2)\le 2c+12d+4k+8\implies b\le c+8d+2k+6.
+\]
+Together with the at most $k+2d$ non-positive-definite blocks, at most $c+10d+3k+6$ blocks are excluded.
+
+For every surviving good block $C_i$, $H_i\succ 0$ and the whitened symmetric matrices $\{H_i^{-1/2}S_{i,z}H_i^{-1/2}:z\in\RR^{C_i}\}$ commute pairwise, so they can be simultaneously diagonalized in an orthonormal basis. Pulling back to $H_i$-orthonormal coordinates makes every pairing of distinct basis vectors vanish; by full symmetry of the trilinear form, every mixed triple vanishes, reducing half of the local cubic form to the pure sum~\eqref{eq:local-diag-cubic}.
+\end{proof}
+
+\subsection{Global Bound on Cubic-Coefficient Deviations}\label{sec:cubic-dev}
+
+\begin{proposition}[Global Bound on Cubic-Coefficient Deviations]\label{prop:cubic-dev-bound}
+Continuing in the notation of \Cref{prop:block-sim-diag}, collect all $H_i$-orthonormal eigenaxis indices $\alpha$ across all positive-definite, simultaneously diagonalizable good blocks, let $\lambda_\alpha$ be the cubic coefficients in~\eqref{eq:local-diag-cubic}, and put $g:=d+1$. Then
+\begin{equation}\label{eq:cubic-dev}
+\sum_\alpha (1-\lambda_\alpha^2)_+\le 2c+5g,\qquad \#\{\alpha:|\lambda_\alpha|>2\}\le 5g,\qquad \sum_{1<|\lambda_\alpha|\le 2}(\lambda_\alpha^2-1)\le 12g.
+\end{equation}
+In particular, at most $2c+5g$ eigenaxes have cubic coefficient $\lambda_\alpha=0$.
+\end{proposition}
+
+\begin{proof}
+Define the core subspace $V_0:=\ker M\cap p^\perp$, of codimension at most $g=d+1$ in $\RR^v$. For any subset $I$ of eigenaxis indices, let $U:=\Span\{e_\alpha:\alpha\in I\}$ (where $e_\alpha$ denotes the $H_i$-orthonormal basis vector in its good block), and let $U'$ be the direct sum of all remaining eigenaxes and all unselected coordinate blocks (including $X$). Then $\RR^v=U\oplus U'$ is orthogonal with respect to $H$, and $H|_U$ is the standard Euclidean inner product. Set $Y:=U\cap V_0$ and $Z:=U'\cap V_0$, so $\codim_U Y\le g$ and $\codim_{U'} Z\le g$.
+
+On $V_0$, $\wtG=H$ as bilinear forms, so $Y$ embeds isometrically into $\mathcal{V}=\RR^v/\ker\wtG$, the images of $Y$ and $Z$ in $\mathcal{V}$ are orthogonal, and the image of $Y+Z$ has codimension at most $2g$ in $\mathcal{V}$. Moreover, on $V_0$ we have $p^T x=0$ and $\wtG x=Hx$; by~\eqref{eq:master-B}, block-diagonality of $H$, and diagonalization of the local cubic form on $U$, $\wtT(x,x,x)$ splits on $Y\oplus Z$ as $\sum_{\alpha\in I}\lambda_\alpha x_\alpha^3$ plus a cubic form depending solely on $Z$, with all mixed $(Y,Z)$ components vanishing identically.
+
+Choose a $\wtG$-orthonormal basis $\{u_i\}$ of $\mathcal{V}$ adapted to the orthogonal decomposition $Y\oplus Z\oplus C$ ($\dim C\le 2g$). By~\eqref{eq:trace-gap}, $0\le a_i\le 1$ and $\sum_{i\in Y}a_i\ge\dim Y-2c\ge |I|-g-2c$. Expanding $\sum_{i\in Y}a_i=\sum_{i\in Y}\sum_{j,l}\wtT(u_i,u_j,u_l)^2$, any pair $(j,l)$ not lying wholly in $Y$ cannot meet $Z$ (as mixed $(Y,Z)$ terms vanish) and must therefore contain an index in $C$; by symmetry, all such terms contribute at most $2\sum_{j\in C}a_j\le 2\dim C\le 4g$. Letting $P$ be the orthogonal projector of $U\cong\RR^I$ onto $Y$ and $D_I:=\sum_{\alpha\in I}\lambda_\alpha e_\alpha^{\otimes 3}$, the sum over $(i,j,l)\in Y^3$ is precisely $\norm{P^{\otimes 3}D_I}_F^2$, giving
+\begin{equation}\label{eq:proj-tensor-sandwich}
+|I|-2c-5g\le \norm{P^{\otimes 3}D_I}_F^2\le \sum_{i\in Y}a_i\le\dim Y\le |I|.
+\end{equation}
+
+We now choose three index sets $I$ in turn:
+\begin{enumerate}
+\item For $I=\{\alpha:\lambda_\alpha^2<1\}$: since orthogonal projections do not increase norm, $\sum_{\alpha\in I}\lambda_\alpha^2=\norm{D_I}_F^2\ge\norm{P^{\otimes 3}D_I}_F^2\ge |I|-2c-5g$, proving the first inequality in~\eqref{eq:cubic-dev}.
+\item For $I=\{\alpha:1<|\lambda_\alpha|\le 2\}$: set $q_\alpha:=1-P_{\alpha\alpha}=\norm{(1-P)e_\alpha}^2$, so $\sum_{\alpha\in I}q_\alpha=\tr(I-P)\le g$. Applying Pythagoras across the three tensor factors and contractivity of projections gives
+\[
+\norm{D_I}_F^2-\norm{P^{\otimes 3}D_I}_F^2\le 3\norm{((1-P)\otimes 1\otimes 1)D_I}_F^2=3\sum_{\alpha\in I}q_\alpha\lambda_\alpha^2\le 12g;
+\]
+combining with $\norm{P^{\otimes 3}D_I}_F^2\le |I|$ from~\eqref{eq:proj-tensor-sandwich} proves the third inequality in~\eqref{eq:cubic-dev}.
+\item For $I=\{\alpha:|\lambda_\alpha|>2\}$, redefine $P$ and $q_\alpha$ accordingly: from $\sum q_\alpha\le g$, at most $4g$ indices have $q_\alpha>1/4$. If $|I|>5g$, then $\codim_U Y\le g$ allows choosing a nonzero vector $x\in Y$ supported on the more than $g$ coordinates with $q_\alpha\le 1/4$. The diagonal operator $D:=\diag(\lambda_\alpha x_\alpha)$ compresses to $Y$ as $\wtT(x,\cdot,\cdot)|_{Y\times Y}$; completing $x/\norm{x}$ to an orthonormal basis of $\mathcal{V}$ and using $a_i\le 1$ from~\eqref{eq:trace-gap} gives $\norm{PDP}_F^2\le\norm{x}^2$. Yet projecting on both sides yields
+\[
+\norm{PDP}_F^2\ge\norm{D}_F^2-2\norm{(1-P)D}_F^2=\sum_{\alpha\in I}(1-2q_\alpha)\lambda_\alpha^2 x_\alpha^2>\sum_{\alpha\in I}\tfrac{1}{2}\cdot 4x_\alpha^2=2\norm{x}^2,
+\]
+a contradiction. Thus $|I|\le 5g$, proving the second inequality in~\eqref{eq:cubic-dev}. In particular, each $\lambda_\alpha=0$ contributes $1$ to the first inequality, so at most $2c+5g$ eigenaxes have $\lambda_\alpha=0$.
+\end{enumerate}
+\end{proof}
+
+\subsection{Exact Eigenaxis-to-Row Matching and \texorpdfstring{$\lambda_\alpha\in\{\pm 1\}$}{Plus-Minus One} Rigidity}\label{sec:axis-match}
+
+\begin{proposition}[Exact Eigenaxis-to-Row Matching]\label{prop:axis-matching}
+In the notation of \Cref{prop:block-sim-diag,prop:cubic-dev-bound}, let $U$ be the direct sum of the coordinate spaces of all good blocks and $W$ be the direct sum of all remaining coordinate blocks (so $\RR^v=U\oplus W$ as a coordinate direct sum), with $N:=\dim U$. Write $h_\alpha(x)$ for the $\alpha$-th eigenaxis coordinate of the $U$-component of $x$ (so $h_\alpha|_W\equiv 0$), and put $V_0:=\ker M\cap p^\perp$.
+
+There exists a constant $L_{\mathrm{ax}}=L_{\mathrm{ax}}(c,g)$ depending only on $c,g$ such that, apart from at most $L_{\mathrm{ax}}$ eigenaxes, every remaining eigenaxis $\alpha$ satisfies $\lambda_\alpha\in\{-1,1\}$ and can be assigned pairwise distinct actual row indices $j(\alpha)\in\{1,\dots,m\}$ satisfying
+\begin{equation}\label{eq:axis-match}
+(Bx)_{j(\alpha)}=\lambda_\alpha h_\alpha(x)\qquad (\forall x\in V_0).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $Y:=U\cap V_0$ and $Z:=W\cap V_0$, so $\codim_U Y\le g$ and $\codim_W Z\le g$. On $V_0$ we have $H=\wtG$, so for all $y\in Y$ and $z\in Z$, $\ip{By}{Bz}=y^T H z=0$ and $\norm{By}^2=\sum_\alpha h_\alpha(y)^2$ (in particular $B|_Y$ is injective).
+
+\paragraph{Step 1: Diagonal form of slices on all of $V_0$.}
+For any $x=x_U+x_W\in V_0$ (note $x_U$ itself need not lie in $V_0$), because $U$ and $W$ are disjoint coordinate subspaces and $H$ is block-diagonal between them, the cubic and inner-product terms in~\eqref{eq:master-B} split cleanly:
+\[
+\wtT(x,x,x)=\tfrac{1}{2}\big((8\one-3s)^T x^{\had 3}-3\ip{x^{\had 2}}{Hx}\big)=\sum_\alpha\lambda_\alpha h_\alpha(x)^3+Q_W(x_W),
+\]
+where $Q_W$ depends only on $x_W$. Polarizing across $V_0$ and fixing $y\in Y\subseteq U$ (so $y_W=0$), the polarization of $Q_W$ vanishes identically. Hence as symmetric bilinear forms on $V_0\times V_0$, for every $y\in Y$,
+\begin{equation}\label{eq:slice-diag}
+\wtT_y=\sum_\alpha\lambda_\alpha h_\alpha(y)\,h_\alpha|_{V_0}\otimes h_\alpha|_{V_0}.
+\end{equation}
+
+\paragraph{Step 2: Matching actual rows by finite-dimensional elimination.}
+Recall a simple general observation: if a family of covectors $\{v_i\}$ has cardinality minus span dimension at most $a$, then for any integer $d'\ge 1$ there is an index subset $J$ with $|J|\le ad'$ such that every $d'$ remaining covectors are linearly independent modulo $E_J:=\Span\{v_j:j\in J\}$. (Indeed, starting from $J=\varnothing$, whenever at most $d'$ remaining vectors are linearly dependent modulo $E_J$, adjoin them to $J$; each step increases $|J|-\dim E_J$ by at least $1$, and this quantity never exceeds $a$, so the process terminates in at most $a$ steps.)
+
+\begin{enumerate}
+\item Apply this observation in $Y^*$ to $\{h_\alpha|_Y\}$ (of size $N$ and span dimension $\dim Y\ge N-g$) with $a=g$ and $d'=2g+1$ to obtain $J$ ($|J|\le g(2g+1)$). For every $\alpha\notin J$ with $\lambda_\alpha\neq 0$:
+  \begin{itemize}
+  \item Choose a basis of $E_J$, adjoin $h_\alpha|_Y$, and extend by further $h_\beta|_Y$ to a basis of $Y^*$; let $y\in Y$ be the dual basis vector (taking $1$ on $h_\alpha$ and $0$ on the remaining basis elements). Then the coordinate support $F$ of $y$ avoids $J$, contains $\alpha$, and satisfies $|F|\le g+1$.
+  \item Because $|F|\le 2g+1$, the functionals in $F$ are linearly independent modulo $E_J$; hence starting from a basis of $E_J+\Span\{h_\beta|_Y:\beta\in F\setminus\{\alpha\}\}$ we may still adjoin $h_\alpha|_Y$ and extend to a basis of $Y^*$. Its dual basis vector $w\in Y$ has support $F'$ avoiding $J$ with $|F'|\le g+1$ and $F\cap F'=\{\alpha\}$.
+  \item Since $|F\cup F'|\le 2g+1$, $\{h_\beta|_Y:\beta\in F\cup F'\}$ are linearly independent on $Y$ and therefore on $V_0$. By~\eqref{eq:slice-diag},
+  \begin{equation}\label{eq:slice-inter}
+  \rank\wtT_y,\ \rank\wtT_w\le g+1,\qquad \im\wtT_y\cap\im\wtT_w=\RR h_\alpha|_{V_0},\qquad \wtT(y,w,\cdot)=\lambda_\alpha h_\alpha|_{V_0}.
+  \end{equation}
+  \end{itemize}
+\item Apply the same observation in $V_0^*$ to all actual rows $\ell_j:x\mapsto(Bx)_j$ ($j=1,\dots,m$): restricting to $V_0$ lowers row rank by at most $g$, so the relation dimension is at most $b':=c+g$. With $a=b'$ and $d'=D:=g+1+2b'$, we obtain a subspace $E\subseteq V_0^*$ spanned by at most $b'D$ rows such that every $D$ remaining rows are linearly independent modulo $E$.
+\end{enumerate}
+
+For any $u\in V_0$, let $P:=\{j:\ell_j(u)\neq 0\}$ and $t:=|P|$. The restricted matrix $B_P$ has $\rank B_P\ge t-b'$, so $\wtT_u=B_P^T\diag(\ell_j(u))B_P$ satisfies $\rank\wtT_u\ge 2\rank B_P-t\ge t-2b'$. Combining with~\eqref{eq:slice-inter}, both $y$ and $w$ have actual row support of size at most $(g+1)+2b'=D$.
+
+If $\alpha\notin J$, $\lambda_\alpha\neq 0$, and $h_\alpha|_{V_0}\notin E$, then $\lambda_\alpha h_\alpha|_{V_0}=\wtT(y,w,\cdot)=\sum_j\ell_j(y)\ell_j(w)\ell_j|_{V_0}$ ensures that some actual row $j\notin E$ lies in the actual supports of both $y$ and $w$. Since the actual support of $y$ has size at most $D$, the remaining rows in $\supp(By)$ cannot span $\ell_j|_{V_0}$ modulo $E$, so there exists a vector in $V_0$ taking $1$ on $\ell_j$ and $0$ on all other rows in $\supp(By)$; plugging this vector into $\wtT_y$ shows $\ell_j|_{V_0}\in\im\wtT_y$, and similarly $\ell_j|_{V_0}\in\im\wtT_w$. By~\eqref{eq:slice-inter},
+\[
+\ell_j|_{V_0}=t_\alpha h_\alpha|_{V_0}\qquad (t_\alpha\neq 0).
+\]
+Because $h_\alpha|_Y$ are pairwise linearly independent for distinct $\alpha\notin J$ ($2\le 2g+1$), the matched row indices $j(\alpha)$ are pairwise distinct.
+
+\paragraph{Step 3: Locking $t_\alpha=\lambda_\alpha\in\{\pm 1\}$.}
+Count the unmatched axes: $|J|\le g(2g+1)$; at most $2c+5g$ axes have $\lambda_\alpha=0$ by \Cref{prop:cubic-dev-bound}; and at most $\dim E+g\le b'D+g$ axes satisfy $h_\alpha|_{V_0}\in E$ (any $t$ functionals $h_\alpha$ have rank at least $t-g$ on $Y$). Thus at most $e:=g(2g+1)+b'D+2c+6g$ axes are missed. Let $I$ be the set of matched axes ($|I|\ge N-e$), and set $t_\alpha=0$ for $\alpha\notin I$.
+
+Deleting all matched rows from $B$ leaves a residual matrix $B'$. Because every matched row vanishes on $Z$ ($h_\alpha|_W\equiv 0$), we have $\rank(B'|_Z)=\dim(BZ)$ and $B'Y\perp B'Z$. Using $\codim(Y\oplus Z)\le 2g$ and $BY\perp BZ$, we have $\dim(BZ)\ge\rank B-2g-\dim Y$, whence
+\[
+\dim(B'Y)\le (m-|I|)-\dim(BZ)\le c+2g+\dim Y-|I|\le c+2g+e=:h.
+\]
+\begin{itemize}
+\item \emph{Quadratic gap.} Consider the diagonal quadratic form $\sum_\alpha(1-t_\alpha^2)h_\alpha^2$ on $U$. Restricting to $Y$ gives $\norm{B'y}^2$, of rank at most $h$. Restricting any symmetric bilinear form from $U$ to a subspace $Y$ of codimension at most $g$ lowers rank by at most $2g$, so at most $h+2g$ indices $\alpha$ satisfy $1-t_\alpha^2\neq 0$.
+\item \emph{Cubic gap.} Since $h_\alpha|_Y\neq 0$ for every $\alpha\in I$, choose $y\in Y$ such that $h_\alpha(y)\neq 0$ for all $\alpha\in I$. The diagonal bilinear form $\sum_\alpha(\lambda_\alpha-t_\alpha^3)h_\alpha(y)\,h_\alpha\otimes h_\alpha$ on $U$ restricts on $Y\times Y$ to the residual slice $(B'|_Y)^T\diag(B'y)(B'|_Y)$ of rank at most $h$. By the same $2g$ rank-loss bound, at most $h+2g$ indices $\alpha\in I$ satisfy $\lambda_\alpha-t_\alpha^3\neq 0$.
+\end{itemize}
+Removing these two exceptional sets leaves all remaining eigenaxes satisfying $t_\alpha^2=1$ ($t_\alpha=\pm 1$) and $\lambda_\alpha=t_\alpha^3=t_\alpha\in\{\pm 1\}$, with~\eqref{eq:axis-match} holding on all of $V_0$. At most $L_{\mathrm{ax}}:=e+2(h+2g)$ axes are excluded, depending solely on $c$ and $g$.
+\end{proof}
+
+\subsection{Back to the Original Matrix: Proof of \texorpdfstring{\Cref{prop:extract-blocks}}{the Core Extraction Proposition}}\label{sec:extract-proof}
+
+We now restate and prove \Cref{prop:extract-blocks} from \Cref{sec:top-down-proof}, closing the entire proof of the Main Theorem.
+
+\propextract*
+
+\begin{proof}
+Apply \Cref{thm:F} and \Cref{prop:block-sim-diag,prop:cubic-dev-bound,prop:axis-matching} to the sequence $\{A^{(\ell)}\}$, and fix an instance sufficiently far along the sequence (suppressing $\ell$). Among the $q\to\infty$ private blocks of \Cref{prop:block-sim-diag}, discard every non-positive-definite block, every non-commuting block, and every block containing any of the at most $L_{\mathrm{ax}}$ exceptional eigenaxes from \Cref{prop:axis-matching} (only an absolutely bounded number of blocks in total). Let $X_0\subseteq\RR^v$ be the coordinate subspace spanned by the union of the surviving good blocks, let $R$ be the set of all their matched rows ($|R|=\dim X_0$), and let $R_i$ be the matched rows of the $i$-th surviving good block ($|R_i|=|C_i|$). Arrange the signed eigenaxis functionals $\lambda_\alpha h_\alpha$ in block rows to form a square matrix $F:X_0\to\RR^R$; then $F$ is blockwise invertible (with blocks $F_i$), and $H_i$-orthonormality gives $F^T F=H|_{X_0}$.
+
+\paragraph{Step 1: Reconstructing a bounded-rank background $L$.}
+Put $W_0:=X_0\cap V_0$, so $t:=\codim_{X_0}W_0\le g$. For every $w\in W_0$, \Cref{prop:axis-matching} gives $(Bw)_R=Fw$, while $\norm{Bw}^2=w^T\wtG w=w^T Hw=\norm{Fw}^2$, forcing $(Bw)_{R^c}=0$. For any $y\in X_0^\perp$, block-diagonality of $H$ between $X_0$ and $X_0^\perp$ together with $w\in\ker M$ yields
+\[
+0=w^T H y+w^T M y=\ip{Bw}{By}=\ip{Fw}{(By)_R}.
+\]
+Thus $(By)_R\perp F(W_0)$. Since $F$ is invertible, $\codim_{\RR^R}F(W_0)=t$, whence $\rank B_{R,X_0^\perp}\le t$.
+
+Define $E/2$ to equal $F$ on $R\times X_0$, $B_{R^c,X_0^\perp}$ on $R^c\times X_0^\perp$, and $0$ on both off-diagonal rectangles, and set $L:=A-E$. Then $(L/2)|_{X_0}$ vanishes on $W_0$ and hence has rank at most $t$, while $(L/2)|_{X_0^\perp}$ is supported on $R$ where it equals $B_{R,X_0^\perp}$ and hence also has rank at most $t$. Thus
+\[
+\rank L\le 2t\le 2g=:d_0
+\]
+is bounded by an absolute constant, and $E$ restricts on each surviving good block $R_i\times C_i$ to an invertible square block $2F_i$ completely isolated from the rest of the matrix (outside the blocks lies only the complementary rectangle $R^c\times X_0^\perp$).
+
+\paragraph{Step 2: Probabilistic verification that representative rows map into their own blocks.}
+For each surviving good block $i$, the representative row $r_i$ from \Cref{thm:F} satisfies $A_{r_i,*}=P_i+w_i^T$, where $P_i:=\frac{1}{2}b^T+\rho_{r_i}Q^T$ and $\supp(w_i)=C_i$. Because the rows $P_i$ form a matrix of rank at most $2$, the row differences $(L_{r_i,*}-P_i)_i$ form a matrix of rank at most $D_0:=d_0+2$.
+
+Define the \textbf{target} $\target(i)$ of each surviving good block $i$ to be $j$ if $r_i\in R_j$, and $*$ if $r_i\notin R$. Place each surviving good block independently into a random subset $\cI$ with probability $1/2$. Whenever $i\in\cI$ and $\target(i)\notin\cI$ (with the convention $*\notin\cI$), the error row $E_{r_i,*}$ vanishes identically on $\bigcup_{j\in\cI}C_j$, so the row difference $L_{r_i,*}-P_i=A_{r_i,*}-P_i-E_{r_i,*}$ restricted to $\bigcup_{j\in\cI}C_j$ equals $w_i^T|_{\bigcup_{j\in\cI}C_j}$, whose nonempty support lies strictly inside $C_i$. Across such blocks $i$, these supports are pairwise disjoint and hence linearly independent, so at most $D_0$ such blocks can appear in any draw. Every mismatched block ($\target(i)\neq i$) satisfies $i\in\cI$ and $\target(i)\notin\cI$ with probability at least $1/4$; taking expectations bounds the number of mismatched blocks by $4D_0$.
+
+For every self-matched block $i$ ($r_i\in R_i$), $L_{r_i,*}-P_i=w_i^T-E_{r_i,*}$ is supported on $C_i$, so the nonzero differences among them are again pairwise disjoint and linearly independent, numbering at most $D_0$. Removing these at most $5D_0$ blocks leaves every surviving block $i$ with representative row $r_i\in R_i$, $L_{r_i,*}=\frac{1}{2}b^T+\rho_{r_i}Q^T$, and $E_{r_i,*}=w_i^T$ (nonzero on every column of $C_i$). Note also that $Q\neq 0$: choosing $p_j\neq 0$ in the nonzero representative $p\in\RR^{S_*}$ from \Cref{thm:F} and taking any of the at least two disjoint blocks $C_\ell$ avoiding $j$ gives $\rho_{r_\ell}p_j=t_{r_\ell j}=\rho_{r_\ell}Q_j\implies Q_j=p_j\neq 0$.
+
+\paragraph{Step 3: Local cubic moments lock block orders to $1$ or $2$.}
+Applying \Cref{lem:block-local-cubic} ($J=\{0,\dots,n\}$) to $A=L+E$ discards at most $c_{\mathrm{blk}}(d_0)$ exceptional blocks. Fix any surviving block $i$ of order $k_i:=|C_i|$, let $U:=E_{R_i,C_i}$ with columns $v_1,\dots,v_{k_i}$ and dual columns $d_1,\dots,d_{k_i}$ (columns of $U^{-T}$, so $d_j^T v_l=\delta_{jl}$), and put $q_{jl}:=\ip{v_j}{v_l}$. The last two identities of~\eqref{eq:block-local-cubic} give, for all $j\neq l$,
+\[
+U^T(v_j\had v_l)=-q_{jl}(\delta_j+\delta_l)\implies v_j\had v_l=-q_{jl}(d_j+d_l).
+\]
+Because row $r_i\in R_i$ is nonzero on every column of $C_i$, $(v_j\had v_l)_{r_i}\neq 0\implies v_j\had v_l\neq 0$, whence $q_{jl}\neq 0$. Substituting $v_j\had v_l=-q_{jl}(d_j+d_l)$ into the first identity $2(v_j\had v_l)^T L_{R_i,*}=q_{jl}b^T$ of~\eqref{eq:block-local-cubic} and dividing by $-2q_{jl}\neq 0$ gives
+\[
+(d_j+d_l)^T L_{R_i,*}=-\frac{1}{2}b^T\qquad (\forall j\neq l).
+\]
+If $k_i\ge 3$, every index $j$ lies in some triangle $\{j,l,s\}$, and summing the three pairwise identities solves to $d_j^T L_{R_i,*}=-\frac{1}{4}b^T$ for all $j=1,\dots,k_i$. In matrix form, $U^{-1}L_{R_i,*}=-\frac{1}{4}\one b^T$, so left-multiplying by $U$ yields
+\[
+L_{R_i,*}=-\frac{1}{4}(U\one)b^T.
+\]
+Right-multiplying by $\one$ and using $A\one=2\one$ and $b^T\one=8$ gives
+\[
+2\one=L_{R_i,*}\one+U\one=-\frac{8}{4}U\one+U\one=-U\one\implies U\one=-2\one.
+\]
+Substituting back yields $L_{R_i,*}=\frac{1}{2}\one b^T$. In particular, $L_{r_i,*}=\frac{1}{2}b^T$, contradicting $L_{r_i,*}=\frac{1}{2}b^T+\rho_{r_i}Q^T$ with $\rho_{r_i}\neq 0$ and $Q\neq 0$.
+
+Therefore every surviving good block has $|C_i|\in\{1,2\}$. Since only an absolutely bounded number of blocks were discarded throughout, the number $q'$ of surviving isolated invertible $1\times 1$ and $2\times 2$ blocks tends to infinity.
+\end{proof}

@@ -1,0 +1,249 @@
+\section{Preliminaries, the Master Cubic Identity, and Basic Tools}\label{sec:prelim}
+
+This section establishes the global normalization and notation used throughout the paper, derives the \textbf{Master Cubic Identity} (\Cref{prop:master-cubic}) from third-order origin-residue constraints, and proves four recurring toolbox lemmas.
+
+\subsection{Extended Matrix Normalization and Core Notation}\label{sec:notation}
+
+Let $n \ge 3$, and let $H_1,\dots,H_m \subset \RR^n$ be an almost $4$-cover of the Boolean hypercube $\{0,1\}^n$ satisfying the critical size condition $m \le n+5$ (when $m = n+5$, we refer to it as a \textbf{critical cover}). Since every hyperplane avoids the origin, its defining equation can be uniquely normalized as
+\[
+  \sum_{j=1}^n A_{rj} x_j = 1 \qquad (r=1,\dots,m).
+\]
+Set $v := n+1$ and append a $0$-th extended column by defining
+\[
+  A_{r0} := 2 - \sum_{j=1}^n A_{rj} \qquad (r=1,\dots,m).
+\]
+The resulting matrix $A \in \RR^{m \times v}$ is called the \textbf{row-sum-$2$ extended matrix} of the cover. It satisfies $A\one = 2\one$, and when $m = n+5$ we have $m = v+4$.
+
+\begin{remark}[Cut symmetry and coordinate equivalence]\label{rem:cut-sym}
+For every nonempty proper subset $J \subsetneq \{0,1,\dots,n\}$, the relation $\sum_{j \in J} A_{rj} + \sum_{j \notin J} A_{rj} = 2$ shows that row $r$ sums to $1$ on $J$ if and only if it sums to $1$ on $J^c$. Since exactly one of $J$ and $J^c$ does not contain $0$ (and hence defines a nonzero vertex of $\{0,1\}^n \setminus \{0\}$), every nonempty proper cut $J \subsetneq \{0,\dots,n\}$ sums to $1$ in at least $4$ rows. In particular:
+\begin{enumerate}
+\item Choosing any extended coordinate $q \in \{0,\dots,n\}$ to serve as the $0$-th coordinate and setting $x_q = 0$ leaves an almost $4$-cover of $\{0,1\}^n \setminus \{0\}$ on the remaining $n$ columns (if deleting column $q$ renders some row identically zero, the resulting equation $0=1$ covers no points and its linear factor $1-0=1$ may be discarded without affecting the product polynomial);
+\item Taking singleton cuts $J = \{j\}$ shows that every extended column $a_j := A_{*,j}$ contains at least four $1$-entries.
+\end{enumerate}
+\end{remark}
+
+Throughout the paper, $\had$ denotes the entrywise (Hadamard) product of vectors, and $u^{\had k}$ denotes the entrywise $k$-th power; $\ip{u}{v} = u^T v$ and $\norm{u} = \sqrt{\ip{u}{u}}$ denote the standard Euclidean inner product and norm; $\supp(u) := \{r : u_r \neq 0\}$ denotes the support of a vector; $\delta_r$ ($r \in [m]$) and $e_j$ ($j \in \{0,\dots,n\}$) denote the standard basis vectors of the row space $\RR^m$ and column space $\RR^v$, respectively (and $e_i$ also denotes a coordinate basis vector in a specified subspace when clear from context). For a matrix $M$, $\norm{M}_F := \sqrt{\tr(M^T M)}$ denotes the Frobenius norm. In \Cref{sec:compressed-finale}, when working in the compressed multiplication algebra, we also use the row-sum-$1$ normalization $B := \frac{1}{2}A$ and tilded symbols. \Cref{tab:notation} summarizes all cross-section notation.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Summary of global notation used across sections.}
+\label{tab:notation}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lp{9.3cm}l@{}}
+\toprule
+Symbol & Definition and meaning & First appearance \\
+\midrule
+$v,\ m$ & Number of extended columns $v=n+1$; critical hyperplane count $m=n+5=v+4$ & \Cref{sec:notation} \\
+$A,\ a_j$ & Row-sum-$2$ extended matrix $A \in \RR^{m\times v}$ ($A\one = 2\one$); $j$-th column $a_j = A_{*,j}$ & \Cref{sec:notation} \\
+$b_j,\ b$ & Column-sum deviations $b_j := \one^T a_j - 2$, satisfying $\sum_{j=0}^n b_j = 2m - 2v = 8$ & \Cref{sec:notation} \\
+$t_j$ & Centered column $t_j := a_j - \frac{b_j}{2}\one$ (satisfying $\sum_{j=0}^n t_j = -2\one$) & \Cref{sec:kernel} \\
+$G,\ Q_i$ & Gram matrix $G := A^T A$, $G_{ij} = \ip{a_i}{a_j}$, and $Q_i := G_{ii} = \norm{a_i}^2$ & \Cref{sec:master-cubic} \\
+$T(u,v,w)$ & Third-moment tensor $T(u,v,w) := \sum_{r=1}^m (Au)_r (Av)_r (Aw)_r$, $T_{ijk} := T(e_i,e_j,e_k)$ & \Cref{sec:master-cubic} \\
+$g_{ij}$ & Mixed-moment interaction coefficient $g_{ij} := G_{ij} + (2 - b_j)b_i$ (asymmetric) & \Cref{sec:master-cubic} \\
+$B,\ \wtG,\ \wtT$ & Row-sum-$1$ matrix $B := \frac{1}{2}A$ ($B\one = \one$), $\wtG := B^T B = \frac{1}{4}G$, $\wtT := \frac{1}{8}T$ & \Cref{sec:master-cubic} \\
+$s,\ p$ & Column sums $s := B^T \one = \wtG \one = \one + \frac{b}{2}$ and offset $p := s - \one = \frac{b}{2}$ & \Cref{sec:master-cubic} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Origin Cubic Residue Constraint and the Master Cubic Identity}\label{sec:master-cubic}
+
+We begin with the formal power-series residue constraint satisfied at the origin by any polynomial of critical degree that vanishes to order $4$ on $\{0,1\}^n \setminus \{0\}$.
+
+\begin{lemma}[Origin cubic residue constraint]\label{lem:origin-residue}
+Let $n \ge 1$, and let $P \in \RR[x_1,\dots,x_n]$ be a polynomial of total degree at most $n+5$ whose partial derivatives of total order less than $4$ (including the value of $P$) all vanish at every point $a \in \{0,1\}^n \setminus \{0\}$. Then for every nonnegative integer vector $t = (t_1,\dots,t_n)$ with $\sum_{i=1}^n t_i = 3$,
+\begin{equation}\label{eq:origin-residue}
+  [x^t]\, P(x) \prod_{i=1}^n (1 - x_i)^{-1 - t_i} = 0,
+\end{equation}
+where $[x^t]$ extracts the coefficient of $x^t$ in the formal power series expansion at the origin.
+\end{lemma}
+
+\begin{proof}
+For a nonnegative integer $s$ and a univariate polynomial $q(z)$, let $L_{s,a}(q)$ denote the residue of the rational function
+\[
+  \frac{q(z)}{z^{s+1}(1-z)^{s+1}}
+\]
+at the pole $a \in \{0,1\}$ (the coefficient of $(z-a)^{-1}$ in its Laurent expansion). Because the denominator has a pole of order $s+1$ at $a$, $L_{s,a}(q)$ is a linear combination of the derivatives of $q$ at $a$ of orders $0$ through $s$. Set $L_s := L_{s,0} + L_{s,1}$. Whenever $\deg q \le 2s$, this rational function is $O(z^{-2})$ at infinity; by partial fractions, the sum of residues at the finite poles equals the coefficient of $z^{-1}$ at infinity, so $L_s(q) = 0$.
+
+Fix $t$ with $\sum_{i=1}^n t_i = 3$, and apply $L_{t_i}$ in each variable $x_i$ to form the tensor-product linear functional $L := \bigotimes_{i=1}^n L_{t_i}$ on $\RR[x_1,\dots,x_n]$. For any monomial $x^\beta$ of total degree at most $n+5$, there must exist some index $i$ with $\beta_i \le 2t_i$ (otherwise $\sum_{i=1}^n \beta_i \ge \sum_{i=1}^n (2t_i + 1) = n + 6$), whence $L(x^\beta) = \prod_{i=1}^n L_{t_i}(z^{\beta_i}) = 0$. By linearity, $L(P) = 0$.
+
+On the other hand, expanding each $L_{t_i} = L_{t_i,0} + L_{t_i,1}$ writes $L(P)$ as a sum over all $a \in \{0,1\}^n$, where the contribution at $a$ is a linear combination of $\partial^u P(a)$ over $0 \le u_i \le t_i$. Since $\sum_{i=1}^n u_i \le \sum_{i=1}^n t_i = 3$, the hypothesis kills every term with $a \neq 0$. The remaining term at $a=0$ precisely extracts the coefficient of $x_1^{-1}\cdots x_n^{-1}$ in $P(x)\prod_{i=1}^n x_i^{-1-t_i}(1-x_i)^{-1-t_i}$, which is the left-hand side of~\eqref{eq:origin-residue}. Hence it equals $L(P) = 0$.
+\end{proof}
+
+Combining \Cref{lem:origin-residue} with \Cref{rem:cut-sym} via a univariate Catalan substitution packages all third-order constraints into the following master identity.
+
+\begin{proposition}[Master Cubic Identity]\label{prop:master-cubic}
+Let $n \ge 3$, $v = n+1$, and $m \le n+5$. Let $A \in \RR^{m \times v}$ be the row-sum-$2$ extended matrix of an almost $4$-cover, adopt the notation of \Cref{tab:notation}, and write $B(y) := b^T y$.
+\begin{enumerate}
+\item \emph{($A$-form, row sum $2$.)} For every $y \in \RR^v$,
+\begin{equation}\label{eq:master-A}
+  2T(y,y,y) = \sum_{i=0}^n (40 - 12b_i)y_i^3 - 6\ip{Ay}{A(y^{\had 2})} - 6B(y)\sum_{i=0}^n (2 - b_i)y_i^2 + 3B(y)\norm{Ay}^2 - B(y)^3.
+\end{equation}
+Equivalently, its symmetric trilinear polarization satisfies (where $\sum_{\mathrm{cyc}}$ sums over cyclic permutations of $(u,v,w)$):
+\begin{align}
+  T(u,v,w) &= \sum_{i=0}^n (20 - 6b_i)u_i v_i w_i - \sum_{\mathrm{cyc}} \ip{Au}{A(v \had w)} - \sum_{\mathrm{cyc}} B(u)\sum_{i=0}^n (2 - b_i)v_i w_i \nonumber\\
+  &\quad + \tfrac{1}{2}\sum_{\mathrm{cyc}} B(u)\ip{Av}{Aw} - \tfrac{1}{2} B(u)B(v)B(w). \label{eq:master-A-pol}
+\end{align}
+\item \emph{(Coordinate specializations.)} Let $g_{ij} := G_{ij} + (2 - b_j)b_i$. Then for pairwise distinct $i,j,k$, distinct $i,j$, and any single index $i$, respectively,
+\begin{align}
+  2T_{ijk} &= b_i G_{jk} + b_j G_{ik} + b_k G_{ij} - b_i b_j b_k, \label{eq:coord-ijk}\\
+  2T_{iij} &= 2(b_i - 1)G_{ij} + (G_{ii} - b_i^2 + 2b_i - 4)b_j = 2b_i G_{ij} + b_j G_{ii} - b_i^2 b_j - 2g_{ji}, \label{eq:coord-iij}\\
+  2T_{iii} &= 40 - 24b_i + 6b_i^2 - b_i^3 + (3b_i - 6)G_{ii}. \label{eq:coord-iii}
+\end{align}
+\item \emph{($B$-form, row sum $1$.)} Set $B := \frac{1}{2}A$, $\wtG := B^T B = \frac{1}{4}G$, $s := B^T \one = \wtG \one = \one + \frac{b}{2}$, $p := s - \one = \frac{b}{2}$, and $\wtT(z,z,z) := \sum_{r=1}^m (Bz)_r^3$. Then for every $z \in \RR^v$,
+\begin{equation}\label{eq:master-B}
+  2\wtT(z,z,z) = (8\one - 3s)^T z^{\had 3} - 3\ip{z^{\had 2}}{\wtG z} + 3(p^T z)\big(z^T \wtG z - (2\one - s)^T z^{\had 2}\big) - (p^T z)^3.
+\end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Introduce the Catalan formal power series
+\[
+  X(y) := \frac{1 - \sqrt{1 - 4y}}{2} = y + y^2 + 2y^3 + O(y^4), \qquad X'(y) = (1 - 4y)^{-1/2} = 1 + 2y + 6y^2 + 20y^3 + O(y^4).
+\]
+As verified explicitly in \Cref{app:catalan}, for all integers $0 \le a \le k \le 3$,
+\[
+  [y^k]\, X(y)^a X'(y) = \binom{2k - a}{k - a} = [x^k]\, x^a (1 - x)^{-1 - k},
+\]
+and both sides vanish when $a > k$.
+
+Since $v = n+1 \ge 4$, every cubic monomial $y^t$ ($|t|=3$) omits at least one coordinate $q \in \{0,\dots,n\}$. Taking $q$ as the $0$-th coordinate, \Cref{rem:cut-sym} ensures that $P_q(x) := \prod_{r=1}^m \big(1 - \sum_{j \neq q} A_{rj} x_j\big)$ has degree at most $m \le n+5$ and vanishes to order at least $4$ on $\{0,1\}^n \setminus \{0\}$. Setting $y_q = 0$, substituting $x_j = X(y_j)$ for $j \neq q$, multiplying by $\prod_{j \neq q} X'(y_j)$, and applying the coefficient identity above together with \Cref{lem:origin-residue} monomial by monomial shows that the homogeneous degree-$3$ part of
+\[
+  \Phi_q(y) := P_q\big((X(y_j))_{j \neq q}\big) \prod_{j \neq q} X'(y_j)
+\]
+vanishes identically.
+
+Rewrite $1 - 2X(y_j) = \sqrt{1 - 4y_j}$ in terms of $z_j := -2y_j$ and set $\xi_j := (1 + 2z_j)^{1/2} = 1 + z_j - \frac{1}{2}z_j^2 + \frac{1}{2}z_j^3 + O(z_j^4)$ (the branch with constant term $1$). Because $B\one = \one$, whenever $z_q = 0$ we have $\xi_q = 1$, and therefore
+\[
+  (B\xi)_r = \sum_{j=0}^n B_{rj}\big(1 - 2X(y_j)\big) = 1 - 2\sum_{j \neq q} B_{rj} X(y_j) = 1 - \sum_{j \neq q} A_{rj} X(y_j),
+\]
+while $X'(y_j) = 1/\xi_j$. Consequently, the multivariate formal power series
+\[
+  F(z) := \frac{\prod_{r=1}^m (B\xi)_r}{\prod_{j=0}^n \xi_j}
+\]
+has vanishing degree-$3$ homogeneous part on every coordinate hyperplane $z_q = 0$ (where it equals $[\Phi_q]_3 = 0$). Since every cubic monomial misses at least one variable, the entire degree-$3$ homogeneous part of $F(z)$ vanishes identically in all $v$ variables.
+
+Expanding $\log F(z) = \sum_{r=1}^m \log(B\xi)_r - \sum_{j=0}^n \log \xi_j$ to degree $3$ using $\log \xi_j = \frac{1}{2}\log(1 + 2z_j) = z_j - z_j^2 + \frac{4}{3}z_j^3 + O(z_j^4)$, $(B\xi)_r = 1 + (Bz)_r - \frac{1}{2}(Bz^{\had 2})_r + \frac{1}{2}(Bz^{\had 3})_r + O(z^4)$, and $\log(1+\Delta) = \Delta - \frac{1}{2}\Delta^2 + \frac{1}{3}\Delta^3 + O(\Delta^4)$ yields $\log F(z) = L_1 + L_2 + L_3 + O(z^4)$, where
+\begin{align*}
+  L_1 &= (B^T \one - \one)^T z = p^T z,\\
+  L_2 &= \tfrac{1}{2}\big((2\one - s)^T z^{\had 2} - z^T \wtG z\big),\\
+  L_3 &= \big(\tfrac{1}{2}s - \tfrac{4}{3}\one\big)^T z^{\had 3} + \tfrac{1}{2}\ip{z^{\had 2}}{\wtG z} + \tfrac{1}{3}\wtT(z,z,z).
+\end{align*}
+Setting $[F]_3 = [\exp(\log F)]_3 = L_3 + L_1 L_2 + \frac{1}{6} L_1^3 = 0$ and multiplying by $-6$ gives~\eqref{eq:master-B}.
+
+Substituting $z = -2y$, $B = \frac{1}{2}A$, $\wtG = \frac{1}{4}G$, $s = \one + \frac{b}{2}$, $p = \frac{b}{2}$, and $\wtT(z,z,z) = -T(y,y,y)$ into~\eqref{eq:master-B} and multiplying by $-1$ produces~\eqref{eq:master-A}. Polarizing~\eqref{eq:master-A} gives~\eqref{eq:master-A-pol}, and extracting the coefficients of $y_i y_j y_k$, $y_i^2 y_j$, and $y_i^3$ gives~\eqref{eq:coord-ijk}--\eqref{eq:coord-iii}.
+\end{proof}
+
+\subsection{Four Recurring Toolbox Lemmas}\label{sec:basic-tools}
+
+We now prove four general-purpose lemmas that will be invoked repeatedly across later sections (two additional self-contained auxiliary lemmas used only locally are placed in \Cref{app:aux}).
+
+\begin{lemma}[Pairwise linear independence of columns]\label{lem:two-col-indep}
+Let $n \ge 2$, and let $M \in \RR^{m \times n}$ with $m \le n+5$ be a real matrix whose $m$ row equations $(Mx)_r = 1$ form an almost $4$-cover of $\{0,1\}^n \setminus \{0\}$. Then any two columns of $M$ are linearly independent. In particular, for $n \ge 3$, any two columns of the row-sum-$2$ extended matrix $A \in \RR^{m \times (n+1)}$ are linearly independent.
+\end{lemma}
+
+\begin{proof}
+Every column has at least four $1$-entries and is therefore nonzero. Suppose for contradiction that after permuting coordinates, the second column equals $\lambda$ times the first ($\lambda \neq 0$). Denote the first column by $w$ and the matrix formed by the remaining $n-2$ columns by $C$, and define
+\[
+  Q(t,y) := \prod_{r=1}^m \big(1 - w_r t - (Cy)_r\big), \qquad h(t) := \sum_{y \in \{0,1\}^{n-2}} (-1)^{|y|} Q(t,y).
+\]
+In the alternating sum, any monomial missing some variable $y_j$ cancels when flipping $y_j$, so every surviving monomial has $y$-degree at least $n-2$; thus $\deg h \le m - (n-2) \le 7$. At $t=0$, every $y \neq 0$ gives a nonzero Boolean point $(0,0,y)$ where $Q(0,y)=0$, so $h(0) = Q(0,0) = 1$, and hence $h \not\equiv 0$.
+
+When $(x_1,x_2)$ takes the values $(1,0)$, $(0,1)$, and $(1,1)$, the linear combination $t = x_1 + \lambda x_2$ takes the values $1$, $\lambda$, and $1+\lambda$. For each such value $t_0$ and every $y \in \{0,1\}^{n-2}$, the corresponding Boolean vertex is nonzero, so at least $4$ row factors vanish at $t=t_0$; thus $(t - t_0)^4 \mid Q(t,y)$ and hence $(t - t_0)^4 \mid h(t)$. Since $\lambda \neq 0$, either $\lambda \neq 1$ (giving distinct roots $1$ and $\lambda$) or $\lambda = 1$ (giving distinct roots $1$ and $2$). In both cases $\deg h \ge 8$, contradicting $\deg h \le 7$. For $A$ ($n \ge 3$), given any two columns, choose a third coordinate as the $0$-th coordinate and discard it via \Cref{rem:cut-sym} to apply the previous conclusion.
+\end{proof}
+
+\begin{lemma}[Support peeling lemma]\label{lem:support-peeling}
+Let $V \subseteq \RR^R$ be a $d$-dimensional subspace, and let $\{u_i\}_{i \in I} \subseteq \RR^R$ be a family of vectors such that $u_i \had u_j \in V$ for all distinct $i,j \in I$. Then there exists a row subset $R_1 \subseteq R$ such that:
+\begin{enumerate}
+\item the matrix $(u_i|_{R_1})_{i \in I}$ has real rank at most $d(d+1)$;
+\item on the complement $R \setminus R_1$, the restricted vectors $u_i|_{R \setminus R_1}$ ($i \in I$) have pairwise disjoint supports.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Initialize $R_1 := \varnothing$ and iterate greedily: as long as there exist distinct $i,j \in I$ such that $u_i \had u_j$ is not identically zero on $R \setminus R_1$, pick such a pair $(i,j)$, record $w := u_i \had u_j \in V$, and replace $R_1$ by $R_1 \cup \supp(u_i)$.
+
+Notice that the set added to $R_1$ at each step contains the full support of the recorded vector $w$. Hence every subsequent recorded vector is nonzero somewhere outside the previous $R_1$, where all previously recorded vectors vanish. Thus the recorded vectors are linearly independent in $V$, so the procedure terminates after at most $d$ steps.
+
+Consider the set $S := \supp(u_i)$ added at a single step. On $S$, $u_i$ is nowhere zero, so for every $k \neq i$ entrywise division gives $u_k|_S = (u_i \had u_k)|_S / u_i|_S$, which lies in the subspace $\{v|_S / u_i|_S : v \in V\}$ of dimension at most $d$. Adding $u_i|_S$ itself shows that $\{u_k|_S : k \in I\}$ spans a space of dimension at most $d+1$. Taking the union over at most $d$ steps gives $\rank(u_k|_{R_1})_{k \in I} \le d(d+1)$. Upon termination, $u_i \had u_j$ vanishes identically on $R \setminus R_1$ for all $i \neq j$, so the supports there are pairwise disjoint.
+\end{proof}
+
+The next two lemmas extract exact moment equations from~\eqref{eq:master-A} and~\eqref{eq:coord-ijk}--\eqref{eq:coord-iij} whenever a subset of columns splits into a low-rank background plus disjointly supported local errors.
+
+\begin{lemma}[Exact moments for disjointly supported error columns]\label{lem:single-err-moments}
+Let $n \ge 3$, $m \le n+5$, and let $A \in \RR^{m \times v}$ be the row-sum-$2$ extended matrix of an almost $4$-cover. Let $I \subsetneq \{0,\dots,n\}$ be a \textbf{proper} subset of column indices admitting a decomposition $a_i = l_i + e_i$ for each $i \in I$, where $\dim\Span\{l_i : i \in I\} \le d$ and the vectors $\{e_i\}_{i \in I}$ have pairwise disjoint supports. Set $p_{ki} := \sum_{h=1}^m (e_i)_h^k$ and $D := 1 + 2d + \binom{d+1}{2}$.
+
+After deleting at most $4D$ columns from $I$, every remaining index $i \in I' \subseteq I$ satisfies
+\begin{align}
+  6b_i &= 20 - 3p_{2i} - p_{3i}, \label{eq:err-col-1}\\
+  \norm{l_i}^2 + \ip{l_i}{e_i^{\had 2} + 2e_i} &= \frac{b_i(8 - p_{3i})}{6} = \frac{(20 - 3p_{2i} - p_{3i})(8 - p_{3i})}{36}, \label{eq:err-col-2}\\
+  b_i^3 - 3b_i\big(\norm{l_i}^2 + 2\ip{l_i}{e_i}\big) + 2\sum_{h=1}^m (l_i)_h^3 + 6\ip{l_i^{\had 2}}{e_i} &= 0. \label{eq:err-col-3}
+\end{align}
+Moreover, setting $U := \Span\{l_i : i \in I'\}$, there exist a linear functional $\beta : U \to \RR$ and a linear operator $S : U \to U$ such that $b_i = \beta(l_i)$ and $\operatorname{proj}_U(e_i) = S(l_i)$ for all $i \in I'$.
+\end{lemma}
+
+\begin{proof}
+Restrict~\eqref{eq:master-A} to vectors $y \in \RR^v$ supported on $I$, and write $u := \sum_{i \in I} l_i y_i$, $w := \sum_{i \in I} e_i y_i$, and $B_0 := \sum_{i \in I} b_i y_i$, so that $Ay = u + w$. Because $e_i \had e_j = 0$ for $i \neq j$, direct expansion gives
+\begin{align*}
+  \norm{u + w}^2 &= \norm{u}^2 + 2\ip{u}{w} + \sum_{i \in I} p_{2i} y_i^2,\\
+  \sum_{h=1}^m (u_h + w_h)^3 &= \sum_{h=1}^m u_h^3 + 3\ip{u^{\had 2}}{w} + 3\sum_{i \in I}\ip{u}{e_i^{\had 2}} y_i^2 + \sum_{i \in I} p_{3i} y_i^3,\\
+  \ip{u + w}{A(y^{\had 2})} &= \sum_{i \in I}\ip{u}{a_i} y_i^2 + \sum_{i \in I}\ip{w}{l_i} y_i^2 + \sum_{i \in I} p_{2i} y_i^3.
+\end{align*}
+Substituting these into~\eqref{eq:master-A} and rearranging yields $0 = F_0(y) + \sum_{i \in I} y_i^2 H_i(y) + \sum_{i \in I} k_i y_i^3$, where
+\begin{align*}
+  F_0(y) &:= B_0^3 - 3B_0\big(\norm{u}^2 + 2\ip{u}{w}\big) + 2\sum_{h=1}^m u_h^3 + 6\ip{u^{\had 2}}{w},\\
+  H_i(y) &:= 3(4 - 2b_i - p_{2i})B_0 + 6\ip{u}{e_i^{\had 2} + a_i} + 6\ip{w}{l_i},\\
+  k_i &:= 2p_{3i} + 6p_{2i} + 12b_i - 40.
+\end{align*}
+
+Choose a basis $g_1,\dots,g_{d_0}$ ($d_0 \le d$) of $\Span\{l_i : i \in I\}$, and define a linear feature map $\mathcal{T}(y)$ recording $B_0(y)$, the coordinates of $u(y)$ in $\{g_s\}$, all inner products $\ip{w(y)}{g_s}$, and all inner products $\ip{w(y)}{g_s \had g_t}$ ($s \le t$). The target dimension is at most $D = 1 + 2d + \binom{d+1}{2}$; clearly $F_0(y)$ is a homogeneous cubic polynomial in $\mathcal{T}(y)$, and each $H_i(y)$ is a linear functional of $\mathcal{T}(y)$. Let $z_i := \mathcal{T}(e_i)$.
+
+Run four rounds of basis extraction and deletion: in each round, pick a maximal linearly independent subset of the remaining feature vectors $\{z_i\}$ (at most $D$ indices) and delete those indices, removing at most $4D$ columns in total.
+\begin{itemize}
+\item \emph{Eliminating $F_0$ in the first three rounds.} For any three pairwise distinct indices $i,j,k$, the coefficient of $y_i y_j y_k$ in the polynomial identity above is the symmetric trilinear polarization of $F_0$ at $(z_i,z_j,z_k)$, which must vanish. After round three, any three remaining indices (even with repeats) can be expanded using the bases removed in rounds one, two, and three, respectively; every resulting triple consists of three distinct indices, so by trilinearity $F_0$ vanishes identically on the span of all features remaining after round three.
+\item \emph{Eliminating $H_i$ and $k_i$ in round four.} For any distinct $i,j$ remaining after round three, the $y_i^2 y_j$-coefficient is $F_0^{\mathrm{pol}}(z_i,z_i,z_j) + H_i(e_j) = H_i(e_j) = 0$. Let $I'$ be the set of indices surviving round four. Since each $i \in I'$ is distinct from every index in the round-four basis, $H_i$ vanishes on that basis and therefore vanishes identically for all $y$ supported on $I'$; in particular $H_i(e_i) = 0$. Next, the $y_i^3$-coefficient gives $k_i = 0$, proving~\eqref{eq:err-col-1}. Dividing $H_i(e_i) = 0$ by $6$ and substituting~\eqref{eq:err-col-1} yields~\eqref{eq:err-col-2}, while $F_0(e_i) = 0$ is~\eqref{eq:err-col-3}.
+\end{itemize}
+
+Finally, on vectors $y$ supported on $I'$, we have $F_0(y) = 0$ and $H_i(y) = 0$ for all $i \in I'$. If $u(y) = 0$, then $0 = F_0(y) = B_0(y)^3$, so $B_0(y) = 0$; hence $B_0(y) = \beta(u(y))$ factors through a linear functional $\beta : U \to \RR$. Substituting $u(y) = 0$ and $B_0(y) = 0$ back into $H_i(y) = 0$ gives $\ip{w(y)}{l_i} = 0$ for all $i \in I'$, i.e., $\operatorname{proj}_U(w(y)) = 0$, so $\operatorname{proj}_U(w(y)) = S(u(y))$ likewise factors linearly through $u(y)$. Evaluating at $y = e_i$ finishes the proof.
+\end{proof}
+
+\begin{lemma}[Local cubic moments for isolated error blocks]\label{lem:block-local-cubic}
+Let $n \ge 3$, $m \le n+5$, and let $A \in \RR^{m \times v}$ be the row-sum-$2$ extended matrix of an almost $4$-cover. Let $J \subseteq \{0,\dots,n\}$ be an arbitrary column subset, and suppose $A_{*,J} = L + E$, where $\rank L \le d$ and the nonzero part of $E$ partitions into rectangular blocks whose row sets are pairwise disjoint and whose column sets are pairwise disjoint (of arbitrary sizes; zero-error columns are viewed as blocks with no nonzero rows). Set $D := 1 + 2d + \binom{d+1}{2}$.
+
+After deleting at most $4D + d + 1$ entire blocks, inside every remaining block all distinct columns $i,j$ and all pairwise distinct columns $i,j,k$ satisfy
+\begin{equation}\label{eq:block-local-cubic}
+  2\sum_{h=1}^m E_{hi} E_{hj} L_{h,J} = \ip{e_i}{e_j} b_J^T, \qquad
+  \sum_{h=1}^m (E_{hi}^2 + E_{hi}) E_{hj} = 0, \qquad
+  \sum_{h=1}^m E_{hi} E_{hj} E_{hk} = 0.
+\end{equation}
+In particular, when $J = \{0,\dots,n\}$, the first identity holds for the full background rows $L_{h,*}$ and the full deviation vector $b^T$.
+\end{lemma}
+
+\begin{proof}
+In the expansions of $G_{ij} = \ip{l_i + e_i}{l_j + e_j}$ and $T_{ijk} = \sum_h (l_{hi} + e_{hi})(l_{hj} + e_{hj})(l_{hk} + e_{hk})$, keep only the terms containing zero or one error factor, and denote them by $G^*_{ij}$ and $T^*_{ijk}$. Fix a basis $g_1,\dots,g_{d_0}$ ($d_0 \le d$) of $\im L$, and for each $i \in J$ define the feature vector $z_i$ of dimension at most $D$ collecting $b_i$, the basis coordinates of $l_i$, $\ip{e_i}{g_s}$, and $\ip{e_i}{g_s \had g_t}$ ($s \le t$). Then
+\[
+  \Phi(z_i,z_j,z_k) := 2T^*_{ijk} - \big(b_i G^*_{jk} + b_j G^*_{ik} + b_k G^*_{ij} - b_i b_j b_k\big)
+\]
+is a symmetric trilinear form in the three feature vectors. Whenever $i,j,k$ belong to three different blocks, $e_i,e_j,e_k$ have pairwise disjoint supports, so $G^* = G$ and $T^* = T$, and hence~\eqref{eq:coord-ijk} yields $\Phi(z_i,z_j,z_k) = 0$.
+
+Run three rounds of picking a maximal linearly independent subset of the remaining column features and deleting the \textbf{entire blocks} containing those columns (deleting at most $D$ blocks per round). Fix any surviving block $\cB$, any two distinct columns $i,j \in \cB$, and \emph{any} column $k \in J \setminus \cB$ (possibly in a deleted block or a zero-error column). Since the blocks removed in the three rounds are disjoint, the block of $k$ can intersect at most one round, say not rounds one and two. Expanding $z_i$ and $z_j$ in the round-one and round-two bases gives a sum of $\Phi$-values at triples from three distinct blocks, so $\Phi(z_i,z_j,z_k) = 0$. Subtracting this from~\eqref{eq:coord-ijk} and using the disjointness of $e_k$ from $e_i,e_j$ yields
+\[
+  R_{ij}(k) := \sum_{h=1}^m E_{hi} E_{hj} (2L_{hk} - b_k) = 0 \qquad (\forall k \in J \setminus \cB).
+\]
+Thus the vector $R_{ij} \in \RR^J$ is supported on the columns of $\cB$. At the same time, $R_{ij} \in \operatorname{row}(L) + \RR b_J^T$, a space of dimension at most $d+1$. Since the blocks have disjoint column sets, at most $d+1$ blocks can have a nonzero $R_{ij}$. Deleting those blocks leaves $R_{ij} \equiv 0$ on every remaining block (for all $k \in J$), which is the first equation in~\eqref{eq:block-local-cubic}.
+
+Next, rewrite~\eqref{eq:coord-iij} as $a_j^T [(b_i - 1)a_i - a_i^{\had 2}] = b_j f_i$ ($i \neq j$), where $f_i := (b_i^2 - 2b_i + 4 - G_{ii})/2$. Decompose $(b_i - 1)a_i - a_i^{\had 2} = p_i + v_i$, where $p_i := (b_i - 1)l_i - l_i^{\had 2}$ and $v_i := (b_i - 1)e_i - 2l_i \had e_i - e_i^{\had 2}$. Writing $P$ and $V$ for the matrices with columns $p_i$ and $v_i$, there exists a diagonal matrix $\Delta$ such that
+\[
+  E^T V - \Delta = b_J f^T - A_{*,J}^T P - L^T V.
+\]
+The ranks of the three terms on the right sum to at most $1 + \big(d + \binom{d+1}{2}\big) + d = D$. On the left, $E^T V - \Delta$ is block-diagonal according to the error blocks, and every block with an off-diagonal nonzero entry $e_j^T v_i \neq 0$ contributes at least $1$ to its rank; hence at most $D$ blocks have such an entry. Removing them, every surviving block satisfies, for all $i \neq j$,
+\[
+  0 = e_j^T v_i = \sum_{h=1}^m E_{hj} E_{hi} (b_i - 2L_{hi}) - \sum_{h=1}^m (E_{hi}^2 + E_{hi}) E_{hj} = -R_{ij}(i) - \sum_{h=1}^m (E_{hi}^2 + E_{hi}) E_{hj}.
+\]
+Since $R_{ij}(i) = 0$, the second equation in~\eqref{eq:block-local-cubic} follows.
+
+Finally, for three pairwise distinct columns $i,j,k$ inside the same surviving block, expanding them in the bases from the first three rounds gives $\Phi(z_i,z_j,z_k) = 0$. Subtracting this from~\eqref{eq:coord-ijk}, the terms with two error factors combine into $R_{ij}(k) + R_{ik}(j) + R_{jk}(i) = 0$, leaving $2\sum_{h=1}^m E_{hi} E_{hj} E_{hk} = 0$, which is the third equation in~\eqref{eq:block-local-cubic}. In total, at most $3D + (d+1) + D = 4D + d + 1$ blocks are deleted.
+\end{proof}

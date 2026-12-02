@@ -1,0 +1,1071 @@
+% ==============================================================================
+% An O(n^{3/2}) Average-Case Upper Bound for Three-Pass Shellsort
+% Compile with: pdflatex -> bibtex -> pdflatex -> pdflatex
+% ==============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% --- 1. Layout and Fonts ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+
+% --- 2. Core Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks
+
+% --- 3. Lists, Tables, and Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=2em}
+\setlist[enumerate]{leftmargin=2em}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds,decorations.pathreplacing}
+
+% --- 4. Colors, Hyperref, and Cleveref ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.55,0.10,0.10}
+\definecolor{DarkBlue}{rgb}{0.10,0.10,0.55}
+\definecolor{ForestGreen}{rgb}{0.13,0.45,0.13}
+\definecolor{SoftBlue}{rgb}{0.88,0.93,0.99}
+\definecolor{SoftAmber}{rgb}{0.99,0.94,0.84}
+\definecolor{SoftGreen}{rgb}{0.88,0.96,0.90}
+\definecolor{SoftGray}{rgb}{0.95,0.95,0.96}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksnumbered=true
+]{hyperref}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% --- 5. Theorem Environments (thmtools + thm-restate for cleveref compatibility) ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\declaretheorem[name=Theorem,numberwithin=section]{theorem}
+\declaretheorem[name=Lemma,sibling=theorem]{lemma}
+\declaretheorem[name=Proposition,sibling=theorem]{proposition}
+\declaretheorem[name=Corollary,sibling=theorem]{corollary}
+\declaretheorem[name=Claim,sibling=theorem]{claim}
+\declaretheorem[name=Fact,sibling=theorem]{fact}
+\declaretheorem[name=Conjecture,sibling=theorem]{conjecture}
+
+\declaretheorem[style=definition,name=Definition,sibling=theorem]{definition}
+\declaretheorem[style=definition,name=Problem,sibling=theorem]{problem}
+\declaretheorem[style=definition,name=Open Problem,sibling=theorem]{openproblem}
+\declaretheorem[style=definition,name=Example,sibling=theorem]{example}
+
+\declaretheorem[style=remark,name=Remark,sibling=theorem]{remark}
+
+\newenvironment{claimproof}[1][Proof of Claim]{%
+  \begin{proof}[#1]\renewcommand{\qedsymbol}{$\triangleleft$}%
+}{%
+  \end{proof}%
+}
+
+\numberwithin{equation}{section}
+
+\crefname{claim}{Claim}{Claims}
+\Crefname{claim}{Claim}{Claims}
+\crefname{fact}{Fact}{Facts}
+\Crefname{fact}{Fact}{Facts}
+\crefname{problem}{Problem}{Problems}
+\Crefname{problem}{Problem}{Problems}
+\crefname{openproblem}{Open Problem}{Open Problems}
+\Crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- 6. Standard Mathematical Macros ---
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\Pr}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\Unif}{\operatorname{Unif}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+
+% Slightly compact bibliography item spacing to avoid a sparse trailing page
+\let\oldthebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \oldthebibliography{#1}%
+  \setlength{\itemsep}{1.5pt plus 0.5pt}%
+}
+
+% --- 7. Title and Author Block ---
+\title{An $O(n^{3/2})$ Average-Case Upper Bound for Three-Pass Shellsort}
+
+\author{Wenjie Jian}
+\date{}
+
+% ==============================================================================
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Shellsort is one of the most classical in-place sorting algorithms, yet its average-case complexity has remained open even for three passes.
+Given a uniformly random permutation of $\{1,\dots,n\}$ and coprime integer increments $1<g<h<n$, three-pass $(h,g,1)$-Shellsort runs straight insertion sort along residue classes modulo $h$, $g$, and $1$ in succession.
+Yao (1980) derived an exact combinatorial framework for the average number of inversions, and Janson and Knuth (1997) used a stochastic-process approximation to prove an $O(n^{23/15})$ bound for $h=\Theta(n^{7/15})$ and $g=\Theta(n^{1/5})$, while predicting an $O(n^{3/2})$ bound at $h=\Theta(n^{1/2})$ and $g=\Theta(n^{1/4})$ where their $O(g^3 h^2)$ error term grew to $O(n^{7/4})$.
+In this paper, we resolve this problem in the affirmative: for every oblivious sequence of integer increments satisfying $\gcd(h(n),g(n))=1$, $h(n)=\Theta(n^{1/2})$, and $g(n)=\Theta(n^{1/4})$, the expected total number of key comparisons satisfies $\E[C_n(h(n),g(n))]=O(n^{3/2})$, which is tight by the matching $\Omega(n^{3/2})$ lower bound from the first pass.
+Our proof is completely elementary and avoids stochastic-process limits, bounding strided inversions deterministically by total absolute rank displacement (Spearman's footrule) and controlling the modular occupancy discrepancy after two passes via independent uniform coupling, self-chain decoupling, and exact block cancellation across equal-length chains.
+Moreover, this yields an explicit non-asymptotic upper bound valid for all coprime increments $1<g<h<n$.
+\end{abstract}
+
+% ==============================================================================
+\section{Introduction}\label{sec:intro}
+
+Shellsort, introduced by Shell~\cite{Shell59} in 1959, is one of the earliest in-place comparison-based sorting algorithms to break the quadratic worst-case barrier.
+Given a decreasing sequence of positive integer increments $h_1 > h_2 > \dots > h_p = 1$, the algorithm executes $p$ passes over the input array: in a pass with increment $d$, it partitions the array indices into $d$ disjoint residue classes modulo $d$ and runs straight insertion sort on each subsequence in increasing index order.
+Despite the simplicity of the algorithm, the mathematical analysis of its running time---and especially its \emph{average-case complexity} on a uniformly random permutation---exhibits deep combinatorial and probabilistic subtleties, and has long been regarded by Knuth~\cite{Knu98} and Sedgewick~\cite{Sed96} as one of the most challenging problems in the analysis of algorithms.
+
+For a fixed number of passes $p$, the difficulty of average-case analysis escalates rapidly with $p$.
+When $p=1$, Shellsort reduces to straight insertion sort, whose expected number of comparisons on a uniformly random permutation of length $n$ is $\frac{1}{4}n^2 + O(n)$.
+When $p=2$, with increments $(h,1)$, Knuth~\cite[\S 5.2.1]{Knu98} used lattice-path enumeration to derive the exact asymptotic expected number of moves: the first pass costs $\Theta(n^2/h)$ and the final pass costs $\Theta(n^{3/2}h^{1/2})$, which balance at $h=\Theta(n^{1/3})$ to yield the optimal two-pass average-case complexity $\Theta(n^{5/3})$.
+
+Moving from two passes to three passes $(h,g,1)$ introduces a qualitative barrier.
+After the first pass with increment $h$, the $h$ residue classes modulo $h$ are sorted independently; however, during the second pass with a coprime increment $g$, each residue class modulo $g$ draws elements from all $h$ chains produced by the first pass, creating intricate global dependencies before the final $1$-sorting pass begins.
+Yao~\cite{Yao80} first analyzed three-pass $(h,g,1)$-Shellsort and obtained an exact combinatorial expression for the expected number of inversions entering the final pass, though its algebraic complexity prevented extracting explicit asymptotics when $h$ and $g$ grow with $n$.
+More than a decade later, Janson and Knuth~\cite{JK97} introduced Brownian-bridge and perturbation approximations to simplify and sharpen Yao's analysis, proving that the coprime choice $h=\Theta(n^{7/15})$ and $g=\Theta(n^{1/5})$ achieves an $O(n^{23/15}) \approx O(n^{1.5333})$ average-case bound.
+
+Nevertheless, Janson and Knuth~\cite[\S 10]{JK97} observed that $n^{23/15}$ appears to be an artifact of the error terms in their analytical method rather than the true average-case complexity of three-pass Shellsort.
+Specifically, when the increments are scaled up to $h=\Theta(n^{1/2})$ and $g=\Theta(n^{1/4})$, the \emph{leading term} in their formula for the final-pass inversions already drops to $O(n^{3/2})$, and their numerical experiments for $h=g^2+1$ and $n=g^2 h$ ($1 \le g \le 32$) strongly supported an $O(n^{3/2})$ growth rate.
+This led them to pose the following central open problem (see~\cite[\S 10]{JK97} and~\cite[\S 5.2.1, Exercise~42]{Knu98}).
+
+\begin{problem}[{\cite[\S 10]{JK97}}]\label{prob:jk}
+Let the input be a uniformly random permutation of $\{1,\dots,n\}$, and run three-pass Shellsort with integer increments $h,g,1$, where a pass with increment $d$ performs straight insertion sort on each residue class modulo $d$ in increasing index order.
+Let $C_n(h,g)$ denote the total number of key comparisons across all three passes.
+For every pair of oblivious integer increment sequences $1 < g(n) < h(n) < n$ satisfying $\gcd(h(n),g(n))=1$, $h(n)=\Theta(n^{1/2})$, and $g(n)=\Theta(n^{1/4})$, does it hold that
+\[
+  \E\bigl[C_n(h(n),g(n))\bigr] = O(n^{3/2})?
+\]
+\end{problem}
+
+The bottleneck preventing a resolution of \Cref{prob:jk} via previous techniques lies in the error analysis of the final pass.
+In the stochastic-process approximation of Janson and Knuth~\cite[Eq.~(7.7) and~\S 10]{JK97}, the asymptotic expansion for the expected number of final-pass inversions carries an $O(g^3 h^2)$ error term.
+At the target regime $h=\Theta(n^{1/2})$ and $g=\Theta(n^{1/4})$, this error term inflates to $O(n^{3/4} \cdot n) = O(n^{7/4})$, dominating the $O(n^{3/2})$ main term; only by shrinking the increments to $h=\Theta(n^{7/15})$ and $g=\Theta(n^{1/5})$ could they balance the first-pass term $n^2/h$, the second-pass term $n^{3/2}h^{1/2}/g$, and the error term $g^3 h^2$ at $n^{23/15}$.
+Subsequently, Vit\'anyi~\cite{Vit18} established an increment-dependent general lower bound for average-case Shellsort whose Corollary~1 matches both the $\Omega(n^{23/15})$ bound at $h=\Theta(n^{7/15}), g=\Theta(n^{1/5})$ and the $\Omega(n^{3/2})$ bound at $h=\Theta(n^{1/2}), g=\Theta(n^{1/4})$, leaving the matching $O(n^{3/2})$ upper bound in \Cref{prob:jk} open.
+
+\subsection{Our Results}\label{subsec:results}
+
+In this paper, we resolve \Cref{prob:jk} affirmatively in full generality.
+
+\begin{restatable}[$O(n^{3/2})$ Average-Case Upper Bound for Three-Pass Shellsort]{theorem}{thmmain}\label{thm:main}
+Let $h(n)$ and $g(n)$ be arbitrary oblivious sequences of positive integers.
+Suppose that for all sufficiently large $n$,
+\[
+  1 < g(n) < h(n) < n \qquad \text{and} \qquad \gcd\bigl(h(n), g(n)\bigr) = 1,
+\]
+and that $h(n) = \Theta(n^{1/2})$ and $g(n) = \Theta(n^{1/4})$.
+Then there exists a finite constant $K > 0$, depending only on the implicit constants in $h(n)=\Theta(n^{1/2})$ and $g(n)=\Theta(n^{1/4})$, such that for all sufficiently large $n$, the total number of key comparisons $C_n(h(n),g(n))$ made by three-pass $(h(n),g(n),1)$-Shellsort on a uniformly random permutation of $\{1,\dots,n\}$ satisfies
+\[
+  \E\bigl[C_n(h(n), g(n))\bigr] \le K n^{3/2}.
+\]
+\end{restatable}
+
+In fact, our proof does not rely on the specific asymptotic scaling $h=\Theta(n^{1/2}), g=\Theta(n^{1/4})$ or on special divisibility assumptions such as $h = g^2 + 1$ or $n = g^2 h$.
+Instead, we establish an explicit non-asymptotic upper bound valid for \emph{all} coprime integer increments $1 < g < h < n$.
+
+\begin{restatable}[Explicit Non-Asymptotic Upper Bound]{theorem}{thmnonasymp}\label{thm:nonasymp}
+For all integers $n, h, g$ satisfying $1 < g < h < n$ and $\gcd(h, g) = 1$, the expected total number of key comparisons executed by three-pass $(h,g,1)$-Shellsort on a uniformly random permutation of $\{1,\dots,n\}$ satisfies
+\begin{equation}\label{eq:nonasymp-bound}
+  \E\bigl[C_n(h, g)\bigr]
+  \le 3n + \frac{n^2}{4h} + \frac{4n}{g}\bigl(\sqrt{nh} + 2h\bigr) + 4ng\bigl(\sqrt{h} + 2g + 2\bigr).
+\end{equation}
+\end{restatable}
+
+\Cref{thm:main} follows immediately from \Cref{thm:nonasymp}: whenever $a\sqrt{n} \le h(n) \le b\sqrt{n}$ and $c n^{1/4} \le g(n) \le e n^{1/4}$ for constants $a,b,c,e > 0$, the four leading terms $\frac{n^2}{4h}$, $\frac{4n\sqrt{nh}}{g}$, $4ng\sqrt{h}$, and $8ng^2$ in \eqref{eq:nonasymp-bound} are all $O(n^{3/2})$, while the lower-order terms $3n$, $\frac{8nh}{g}$, and $8ng$ are $O(n^{5/4})$.
+On the other hand, the first pass alone incurs $\Theta(n^2/h) = \Omega(n^{3/2})$ expected inversions (see also~\cite[Eq.~(9.1)]{JK97} and~\cite[Corollary~1]{Vit18}), which yields the exact asymptotic order at this scale.
+
+\begin{corollary}[Tight Asymptotics at the Target Scale]\label{cor:tight}
+Under the hypotheses of \Cref{thm:main}, the expected total number of key comparisons of three-pass Shellsort satisfies
+\[
+  \E\bigl[C_n(h(n), g(n))\bigr] = \Theta(n^{3/2}).
+\]
+\end{corollary}
+
+We emphasize that \Cref{thm:main} holds uniformly across all residue classes of $n \bmod h(n)$ and $h(n) \bmod g(n)$ with a constant $K$ depending only on the asymptotic scale constants.
+Moreover, as we show in \Cref{sec:concluding}, optimizing the exponents in \eqref{eq:nonasymp-bound} over $h = n^\alpha$ and $g = n^\beta$ uniquely selects $(\alpha,\beta) = (1/2, 1/4)$ as the simultaneous balance point of all four leading terms.
+
+\subsection{Technical Overview}\label{subsec:overview}
+
+We now outline the main ideas of our proof.
+Rather than estimating the joint probability that two positions form an inversion after two passes, we bypass pairwise inversion correlations and stochastic-process limits entirely via an elementary combinatorial-probabilistic framework built from three ingredients.
+
+\paragraph{Barrier to previous approaches: pairwise coupling and the $O(g^3 h^2)$ error wall.}
+For any increment $d$, the number of key comparisons in a $d$-pass of straight insertion sort exceeds the number $I_d$ of strided inversions (pairs at distance divisible by $d$) at the start of the pass by at most $n$.
+Analyzing three-pass Shellsort therefore reduces to bounding the expected strided inversions $\E[I^{(2)}]$ entering the second pass ($g$-sort) and $\E[I^{(3)}]$ entering the third pass ($1$-sort).
+After the first pass ($h$-sort), the $h$ residue classes modulo $h$ are mutually independent, making the analysis straightforward.
+After the second pass ($g$-sort), however, every residue class modulo $g$ mixes elements from all $h$ first-pass chains.
+Directly estimating the probability that a fixed pair of positions $(i,j)$ is inverted after two passes requires tracking the joint trajectories of two correlated keys, which in the continuum approximation of Janson and Knuth~\cite{JK97} incurs an $O(g^3 h^2)$ discretization error that blows up to $O(n^{7/4})$ when $h=\Theta(n^{1/2})$ and $g=\Theta(n^{1/4})$.
+
+\paragraph{Key ingredient 1: from strided inversions to total absolute rank displacement.}
+Our first step is to replace pairwise inversion counts $I_d(\pi)$ with the \emph{total absolute rank displacement} (known as Spearman's footrule distance~\cite{DG77}): indexing positions and key ranks from $0$ to $n-1$, and letting $r_i$ denote the global rank of the key at index $i$, we define
+\[
+  \Delta(\pi) := \sum_{i=0}^{n-1} |r_i - i|.
+\]
+For any strided inversion $(i,j)$ counted in $I_d(\pi)$ (so $0 \le i < j < n$, $d \mid (j-i)$, and $r_i > r_j$), we have the algebraic identity
+\[
+  (r_i - i) + (j - r_j) = (j - i) + (r_i - r_j) > j - i.
+\]
+Hence at least one endpoint $u \in \{i,j\}$ must satisfy $|r_u - u| \ge (j-i)/2$.
+Charging each strided inversion to such an endpoint $u$, we observe that any partner $v$ charged to $u$ must lie at a nonzero multiple of $d$ within distance $2|r_u - u|$ of $u$, leaving at most $4|r_u - u|/d$ candidates across both directions.
+Summing over all endpoints yields a deterministic \emph{strided footrule inequality} (\Cref{prop:strided-footrule}):
+\[
+  I_d(\pi) \le \frac{4}{d}\,\Delta(\pi).
+\]
+
+The decisive advantage of $\Delta(\pi)$ is \emph{linearity across keys}: if $P_a$ is the position of the key initially at index $a$ after a pass and $R_a$ is its true global rank, then $\Delta = \sum_{a=0}^{n-1} |P_a - R_a|$.
+By linearity of expectation, bounding $\E[\Delta]$ completely eliminates joint two-key analyses and reduces the problem to estimating $\E[|P - R|]$ for a \emph{single tagged key} $X$.
+
+\paragraph{Warm-up: expected rank displacement after one pass.}
+To illustrate the method, consider a single $h$-pass (\Cref{prop:pass1-disp}).
+Since comparison sorting depends only on relative key order, we couple the $n$ keys to independent uniform random variables $X_0,\dots,X_{n-1} \sim \Unif[0,1]$.
+Fix an initial index $a$ in residue class $s = a \bmod h$ of length $m$, and condition on $X_a = t \in [0,1]$.
+Let $B$ and $D$ be the numbers of other keys strictly smaller than $t$ inside and outside class $s$, respectively; given $t$, $B \sim \Bin(m-1,t)$ and $D \sim \Bin(n-m,t)$ are independent.
+The first pass places $X_a$ at index $P = s + hB$, whereas its global rank is $R = B + D$, so $P - R = s + (h-1)B - D$.
+Writing $n - 1 = s + h(m-1) + b$ with $0 \le b < h$, we find $\E[P - R \mid t] = s - (s+b)t \in [-(h-1), h-1]$ and $\Var(P - R \mid t) = t(1-t)((h-1)^2(m-1) + n - m) \le nh$.
+Thus $\E[|P - R| \mid t] \le \sqrt{nh} + 2h$; integrating over $t$ and summing over $n$ indices gives $\E[\Delta^{(1)}] \le n(\sqrt{nh} + 2h)$.
+Combining this with the strided footrule inequality at $d=g$ bounds the second-pass inversions by $\frac{4n}{g}(\sqrt{nh} + 2h) = O(n^{3/2})$.
+
+\paragraph{Key ingredient 2: modular occupancy discrepancy and coprimality.}
+The core of the paper controls the displacement of a single tagged key $X$ after \emph{two} passes (\Cref{prop:pass2-disp}).
+Under the same $\Unif[0,1]$ coupling, let $s_*$ be the residue class modulo $h$ containing $X$, and condition on $X = t \in [0,1]$.
+For each chain $s \in \{0,\dots,h-1\}$, let $B_s$ be the number of keys in class $s$ strictly smaller than $t$.
+After the first pass, these small keys occupy the prefix slots $\{s + hk : 0 \le k < B_s\}$ in each chain $s$, while $X$ lands at index $s_* + h B_{s_*}$, whose residue modulo $g$ is $J := (s_* + h B_{s_*}) \bmod g$.
+The second pass sorts within residue class $J$ modulo $g$, placing before $X$ precisely those small keys with $s + hk \equiv J \pmod g$.
+Letting $U_{s,j} := \#\{0 \le k < B_s : s + hk \equiv j \pmod g\}$ and defining the \emph{modular occupancy discrepancy}
+\[
+  D_{s,j} := U_{s,j} - \frac{B_s}{g},
+\]
+the final position of $X$ after two passes is $P = J + g \sum_{s=0}^{h-1} U_{s,J}$ and its global rank is $R = \sum_{s=0}^{h-1} B_s$, yielding the exact identity
+\begin{equation}\label{eq:overview-disp}
+  P - R = J + g \sum_{s=0}^{h-1} D_{s,J}.
+\end{equation}
+Here coprimality $\gcd(h,g)=1$ enters first: for every fixed $s$, as $k$ runs over $g$ consecutive integers, $s + hk \bmod g$ visits every residue class modulo $g$ exactly once.
+Stripping complete blocks of length $g$ from $\{0,\dots,B_s-1\}$ leaves fewer than $g$ slots, giving the deterministic bound $|D_{s,j}| \le 1$.
+
+\paragraph{Key ingredient 3: self-chain decoupling and exact block cancellation.}
+Applying the triangle inequality directly to \eqref{eq:overview-disp} via $|D_{s,J}| \le 1$ is insufficient: the sum has $h = \Theta(n^{1/2})$ terms, which would give displacement $O(gh) = O(n^{3/4})$ and blow up the third-pass cost to $O(ngh) = O(n^{7/4})$.
+Moreover, the target residue class $J = (s_* + h B_{s_*}) \bmod g$ is itself random and correlated with the sum.
+
+We overcome both obstacles in two steps:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Self-chain decoupling:} Crucially, $J$ depends \emph{only} on $B_{s_*}$.
+  Hence, conditional on $\{X = t, J = j\}$, although the distribution of $B_{s_*}$ changes, the remaining $h-1$ counts $(B_s)_{s \ne s_*}$ remain mutually independent with exact distributions $\Bin(m_s, t)$.
+  For the single self-chain term $D_{s_*,j}$, the deterministic bound $|D_{s_*,j}| \le 1$ allows us to peel it off at an additive cost of only $g$.
+  \item \textbf{Exact block cancellation across equal-length chains:} For the $h-1$ independent terms $(D_{s,j})_{s \ne s_*}$, the standard deviation of the centered sum is at most $\sqrt{h-1}$ by additivity of variance; the potential $\Theta(h)$ bottleneck lies in the sum of expectations $\sum_{s \ne s_*} \mu_{s,j}$, where $\mu_{s,j}$ is the auxiliary expectation evaluated at $\Bin(m_s, t)$.
+  The key structural property is that the chain lengths $m_s$ take only two adjacent values: writing $n = qh + v$ ($0 \le v < h$), we have $m_s = q+1$ for $0 \le s < v$ and $m_s = q$ for $v \le s < h$.
+  Partitioning each of these two intervals into contiguous full blocks of length $g$ plus a remainder segment of length at most $g-1$, every chain $s$ inside a full block $S = \{s_0, s_0+1, \dots, s_0+g-1\}$ has the \emph{exact same} marginal distribution $\Bin(m, t)$.
+  Coupling all chains in $S$ to a single random height $B \sim \Bin(m, t)$, for every $k < B$ there is \emph{exactly one} index $s \in S$ satisfying $s + hk \equiv j \pmod g$.
+  Thus $\sum_{s \in S} U_{s,j} = B = \sum_{s \in S} B/g$, meaning that \emph{the auxiliary means cancel identically to zero on every full block of length $g$}.
+\end{enumerate}
+The two remainder segments contain at most $2(g-1)$ chains in total, and removing $s_*$ shifts the sum by at most $1$, bounding $|\sum_{s \ne s_*} \mu_{s,j}| \le 2g-1$---reducing the bias from $\Theta(h)$ down to $O(g)$.
+Combining this $O(g)$ bias with the $\sqrt{h-1}$ fluctuation and multiplying by $g$ yields $\E[|P - R|] \le g(\sqrt{h} + 2g + 2)$; summing over $n$ indices and applying the footrule bound at $d=1$ gives $\E[I^{(3)}] \le 4ng(\sqrt{h} + 2g + 2) = O(n^{3/2})$.
+\Cref{fig:architecture} illustrates the top-down dependency structure and three-pass scaling balance.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    state/.style={draw=DarkBlue!70!black, thick, rounded corners=4pt, fill=SoftBlue, minimum width=3.15cm, minimum height=1.05cm, align=center, inner sep=5pt},
+    prop/.style={draw=ForestGreen!75!black, thick, rounded corners=4pt, fill=SoftGreen, minimum width=5.1cm, minimum height=1.2cm, align=center, inner sep=5pt},
+    cost/.style={draw=DarkRed!75!black, thick, rounded corners=4pt, fill=SoftAmber, minimum width=4.95cm, minimum height=1.25cm, align=center, inner sep=6pt, font=\footnotesize},
+    banner/.style={draw=black!65, thick, rounded corners=4pt, fill=SoftGray, text width=17.0cm, align=center, inner sep=7pt}
+  ]
+    % Top row: 3-pass state pipeline
+    \node[state] (p0) at (1.5, 0) {Uniform Random\\Permutation $\pi^{(0)}$};
+    \node[state] (p1) at (6.5, 0) {Pass~1 Output\\$\pi^{(1)}$ ($h$-sorted)};
+    \node[state] (p2) at (11.7, 0) {Pass~2 Output\\$\pi^{(2)}$ ($h,g$-sorted)};
+    \node[state] (p3) at (16.5, 0) {Sorted Output\\$\pi^{(3)}$};
+
+    \draw[->, very thick, DarkBlue!80!black] (p0) -- node[above=2pt, font=\footnotesize, align=center] {Pass~1\\gap $h$} (p1);
+    \draw[->, very thick, DarkBlue!80!black] (p1) -- node[above=2pt, font=\footnotesize, align=center] {Pass~2\\gap $g$} (p2);
+    \draw[->, very thick, DarkBlue!80!black] (p2) -- node[above=2pt, font=\footnotesize, align=center] {Pass~3\\gap $1$} (p3);
+
+    % Middle row: Rank displacement propositions
+    \node[prop] (d1) at (8.45, -2.1) {\textbf{\Cref{prop:pass1-disp}} (1-pass disp.)\\$\E[\Delta^{(1)}] \le n\bigl(\sqrt{nh}+2h\bigr)$};
+    \node[prop] (d2) at (14.65, -2.1) {\textbf{\Cref{prop:pass2-disp}} (2-pass disp.)\\$\E[\Delta^{(2)}] \le ng\bigl(\sqrt{h}+2g+2\bigr)$};
+
+    \draw[->, thick, ForestGreen!75!black] (p1.south) -- ++(0,-0.45) -| (d1.north);
+    \draw[->, thick, ForestGreen!75!black] (p2.south) -- ++(0,-0.45) -| (d2.north);
+
+    % Bottom row: Inversion bounds per pass
+    \node[cost] (c1) at (2.45, -4.45) {\textbf{Pass~1 Inversions} (\Cref{lem:ins-pass1})\\[2pt]$\E[I^{(1)}] \le \dfrac{n^2}{4h} = O(n^{3/2})$};
+    \node[cost] (c2) at (8.45, -4.45) {\textbf{Pass~2 Inversions} (gap $d=g$)\\[2pt]$\E[I^{(2)}] \le \dfrac{4n}{g}\bigl(\sqrt{nh}+2h\bigr) = O(n^{3/2})$};
+    \node[cost] (c3) at (14.65, -4.45) {\textbf{Pass~3 Inversions} (gap $d=1$)\\[2pt]$\E[I^{(3)}] \le 4ng\bigl(\sqrt{h}+2g+2\bigr) = O(n^{3/2})$};
+
+    \draw[->, thick, DarkRed!75!black] (p0.south) -- ++(0,-0.45) -| (c1.north);
+    \draw[->, thick, DarkRed!75!black] (d1.south) -- node[right=3pt, font=\footnotesize] {\Cref{prop:strided-footrule} ($I_g \le \frac{4}{g}\Delta^{(1)}$)} (c2.north);
+    \draw[->, thick, DarkRed!75!black] (d2.south) -- node[right=3pt, font=\footnotesize] {\Cref{prop:strided-footrule} ($I_1 \le 4\Delta^{(2)}$)} (c3.north);
+
+    % Summary banner
+    \node[banner] (sum) at (8.55, -6.25) {%
+      \textbf{\Cref{thm:nonasymp} and \Cref{thm:main} (Combining All Passes):}
+      When $\gcd(h,g)=1$, $h=\Theta(n^{1/2})$, and $g=\Theta(n^{1/4})$, the four leading terms
+      $\frac{n^2}{h}$, $\frac{n\sqrt{nh}}{g}$, $ng\sqrt{h}$, and $ng^2$ simultaneously balance at $O(n^{3/2})$,
+      yielding $\E[C_n(h,g)] \le 3n + \E[I^{(1)}] + \E[I^{(2)}] + \E[I^{(3)}] = O(n^{3/2})$.%
+    };
+  \end{tikzpicture}%
+  }
+  \caption{Top-level dependency structure and three-pass scaling balance of our proof. Blue boxes represent permutation states across passes; green boxes represent expected absolute rank displacement bounds obtained via single-key independent uniform coupling; amber boxes represent expected strided inversion bounds derived via the strided footrule inequality (\Cref{prop:strided-footrule}). At $h=\Theta(n^{1/2})$ and $g=\Theta(n^{1/4})$, all three passes balance at $O(n^{3/2})$.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Related Work}\label{subsec:related}
+
+Research on the complexity of Shellsort spans over six decades, splitting primarily into worst-case and average-case analyses alongside empirical increment design and randomized variants.
+
+\paragraph{Worst-case complexity.}
+The halving increments originally proposed by Shell~\cite{Shell59} still incur $\Theta(n^2)$ comparisons in the worst case.
+Subsequent constructions by Frank and Lazarus~\cite{FL60}, Hibbard~\cite{Hib63}, and Papernov and Stasevich~\cite{PS65} improved the worst-case complexity to $O(n^{3/2})$.
+Pratt~\cite{Pra72} achieved $O(n\log^2 n)$ worst-case time using $O(\log^2 n)$ increments of the form $2^p 3^q$, establishing a fundamental link to sorting networks; Incerpi and Sedgewick~\cite{IS85} and Sedgewick~\cite{Sed86} achieved worst-case bounds of $O(n^{1+\varepsilon/\sqrt{\log n}})$ and $O(n^{4/3})$ using only $O(\log n)$ increments.
+On the lower-bound side, Weiss and Sedgewick~\cite{WS90} proved tight worst-case bounds for structured increment families, Plaxton, Poonen, and Suel~\cite{PPS92} (journal version~\cite{PS97}) established a worst-case lower bound of $\Omega(n\log^2 n / (\log\log n)^2)$ for arbitrary increment sequences, Poonen~\cite{Poo93} analyzed worst-case lower bounds for fixed $p$ passes, and Cypher~\cite{Cyp93} proved an $\Omega(n\log^2 n / \log\log n)$ lower bound on the size of Shellsort sorting networks.
+
+\paragraph{Average-case analysis for a fixed number of passes.}
+Knuth~\cite[\S 5.2.1]{Knu98} completely resolved two-pass $(h,1)$-Shellsort, establishing the exact average-case order $\Theta(n^{5/3})$ at $h=\Theta(n^{1/3})$.
+For three-pass $(h,g,1)$-Shellsort, Yao~\cite{Yao80} obtained an exact combinatorial formula for the expected number of final-pass inversions; Sedgewick~\cite[\S 4]{Sed96} surveyed the difficulty of extracting asymptotics from Yao's formulas.
+Janson and Knuth~\cite{JK97} overcame part of this barrier via perturbation and stochastic-process approximations, proving an $O(n^{23/15})$ bound for coprime $h=\Theta(n^{7/15})$ and $g=\Theta(n^{1/5})$, and conjecturing in Section~10 that $h=\Theta(n^{1/2})$ and $g=\Theta(n^{1/4})$ achieve $O(n^{3/2})$ along with two stronger conjectures on the final-pass error term.
+Our main result establishes the $O(n^{3/2})$ upper bound at this target scale and thus settles the exact asymptotic order $\Theta(n^{3/2})$.
+
+\paragraph{General average-case lower bounds, empirical sequences, and recent breakthroughs.}
+For general $p$-pass Shellsort, Jiang, Li, and Vit\'anyi~\cite{JLV00} pioneered the use of Kolmogorov-complexity incompressibility to prove a universal $\Omega(p n^{1+1/p})$ average-case lower bound (which gives $\Omega(n^{4/3})$ for $p=3$ and implies that $p = \Omega(\log n)$ passes are necessary for $O(n\log n)$ average complexity).
+Vit\'anyi~\cite{Vit18} sharpened this framework to an increment-dependent lower bound whose Corollary~1 matches Knuth's $\Theta(n^{5/3})$ for $p=2$, Janson and Knuth's $\Theta(n^{23/15})$ for $p=3$, and the $\Omega(n^{3/2})$ lower bound at $h=\Theta(n^{1/2}), g=\Theta(n^{1/4})$.
+Empirically, Weiss~\cite{Wei91} and Ciura~\cite{Ciu01} investigated optimal practical increment sequences, and Goodrich~\cite{Goo11} designed a data-oblivious randomized Shellsort variant running in $O(n\log n)$ time with high probability.
+Recently, Du and Wan~\cite{DW26} resolved Sedgewick's longstanding question by proving that standard Shellsort with a fixed sequence of $O(\log n)$ increments achieves $O(n\log n)$ expected comparisons on uniformly random permutations.
+\Cref{tab:comparison} summarizes the main average-case milestones for Shellsort.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \caption{Summary of theoretical average-case complexity bounds for Shellsort on uniformly random permutations, where $p$ denotes the number of passes.}
+  \label{tab:comparison}
+  \setlength{\tabcolsep}{3.5pt}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    Passes $p$ & Increment regime & Upper bound & Lower bound & Reference \\
+    \midrule
+    $p=1$ & $(1)$ & $\frac{1}{4}n^2 + O(n)$ & $\frac{1}{4}n^2 - O(n)$ & Insertion sort \\
+    $p=2$ & $h=\Theta(n^{1/3})$ & $O(n^{5/3})$ & $\Omega(n^{5/3})$ & \cite{Knu98,Vit18} \\
+    $p=3$ & Arbitrary $(h,g,1)$ & --- & $\Omega(n^{4/3})$ & \cite{JLV00} \\
+    $p=3$ & $\gcd(h,g)=1,\; h=\Theta(n^{7/15}),\; g=\Theta(n^{1/5})$ & $O(n^{23/15})$ & $\Omega(n^{23/15})$ & \cite{JK97,Vit18} \\
+    $p=3$ & $\gcd(h,g)=1,\; h=\Theta(n^{1/2}),\; g=\Theta(n^{1/4})$ & \textbf{$O(n^{3/2})$} & $\Omega(n^{3/2})$ & \textbf{This work (\Cref{thm:main})}; \cite{JK97,Vit18} \\
+    Any $p$ & Arbitrary $p$-pass sequence & --- & $\Omega(p n^{1+1/p})$ & \cite{JLV00} \\
+    $O(\log n)$ & Fixed $O(\log n)$-pass sequence & $O(n\log n)$ & $\Omega(n\log n)$ & \cite{DW26} \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\subsection{Organization}\label{subsec:org}
+
+The remainder of this paper is organized as follows.
+In \Cref{sec:prelim}, we establish notation, recall the exact comparison-inversion relation for straight insertion sort, and set up the independent uniform coupling model.
+In \Cref{sec:main}, we present our proof top-down: we state three core propositions (\Cref{prop:strided-footrule,prop:pass1-disp,prop:pass2-disp}), immediately deduce \Cref{thm:nonasymp,thm:main} and \Cref{cor:tight} from them, and then prove \Cref{prop:strided-footrule,prop:pass1-disp} in \Cref{subsec:footrule,subsec:pass1}.
+In \Cref{sec:pass2}, we carry out the full proof of \Cref{prop:pass2-disp} via modular occupancy discrepancy, self-chain decoupling, exact block cancellation, and variance bounding.
+We conclude in \Cref{sec:concluding} with a discussion of explicit constants, scaling balance, the role of coprimality, and open problems.
+
+% ==============================================================================
+\section{Preliminaries}\label{sec:prelim}
+
+In this section, we fix notation and recall basic facts about single-pass straight insertion sort, first-pass inversions, and uniform random-key coupling.
+
+\paragraph{Indices, permutations, and rank displacement.}
+For a positive integer $n$, we index both array positions and key ranks from $0$, setting $[0,n) := \{0, 1, \dots, n-1\}$.
+We represent a permutation of $\{0, 1, \dots, n-1\}$ as a vector $r = (r_0, r_1, \dots, r_{n-1})$, where $r_i \in [0,n)$ is the global rank of the key currently at index $i$ (the number of keys strictly smaller than it).
+The array is completely sorted if and only if $r_i = i$ for all $i \in [0,n)$.
+
+For any integer increment $d \ge 1$, we partition $[0,n)$ into $d$ \emph{residue classes} (or \emph{modulo-$d$ chains}):
+\[
+  \mathcal{C}_d(s) := \{ i \in [0,n) : i \equiv s \pmod d \}, \qquad s \in \{0, 1, \dots, d-1\}.
+\]
+The number of \emph{strided inversions} of a state $r = (r_i)_{i=0}^{n-1}$ with respect to increment $d$ is
+\[
+  I_d(r) := \#\bigl\{ (i, j) \in [0,n)^2 : i < j,\; d \mid (j - i),\; r_i > r_j \bigr\},
+\]
+which counts the total number of inversions across all $d$ chains $\mathcal{C}_d(s)$.
+In particular, $I_1(r)$ is the total number of inversions in $r$.
+We also define the \emph{total absolute rank displacement} of $r$ (the Spearman footrule distance~\cite{DG77} between $r$ and the identity permutation) by
+\[
+  \Delta(r) := \sum_{i=0}^{n-1} |r_i - i|.
+\]
+
+\paragraph{Straight insertion passes and three-pass Shellsort.}
+In a pass with increment $d$, the algorithm independently runs straight insertion sort on each residue class $\mathcal{C}_d(s)$ in increasing index order.
+When inserting the $k$-th element ($k \ge 1$, $0$-indexed) of a chain into the already sorted prefix of length $k$, it scans backward from the end of the sorted prefix, shifting each strictly larger preceding key one slot forward until either encountering a strictly smaller key or reaching the left end of the chain.
+For integers $1 < g < h < n$, three-pass $(h,g,1)$-Shellsort performs passes with increments $h$, $g$, and $1$ sequentially.
+Denoting by $r^{(0)}$ the initial uniformly random permutation and by $r^{(1)}, r^{(2)}$ the states after the first ($h$-)pass and second ($g$-)pass, respectively, we define the strided inversion counts entering passes $1, 2, 3$ by
+\[
+  I^{(1)} := I_h\bigl(r^{(0)}\bigr), \qquad
+  I^{(2)} := I_g\bigl(r^{(1)}\bigr), \qquad
+  I^{(3)} := I_1\bigl(r^{(2)}\bigr),
+\]
+and write $C_n(h, g)$ for the total number of key comparisons across all three passes.
+
+The following elementary lemma relates key comparisons to strided inversions in a single pass and computes the expected number of inversions in the first pass.
+
+\begin{lemma}[Comparisons in Insertion Passes and First-Pass Inversions]\label{lem:ins-pass1}
+Let $n \ge 1$ and $1 \le d \le n$, and let $r$ be a permutation of $\{0, \dots, n-1\}$.
+\begin{enumerate}[label=(\roman*)]
+  \item In a single pass of straight insertion sort with increment $d$ on $r$, the number of key comparisons $C_d(r)$ satisfies
+  \begin{equation}\label{eq:comp-inv}
+    I_d(r) \le C_d(r) \le I_d(r) + n.
+  \end{equation}
+  \item If $r^{(0)}$ is distributed uniformly over all $n!$ permutations of $\{0,\dots,n-1\}$ and $m_s := |\mathcal{C}_h(s)|$ denotes the length of the $s$-th residue class modulo $h$ ($1 \le h \le n$), then the expected number of first-pass inversions satisfies
+  \begin{equation}\label{eq:pass1-exact}
+    \E\bigl[I^{(1)}\bigr] = \frac{1}{4}\sum_{s=0}^{h-1} m_s(m_s - 1) \le \frac{n^2}{4h}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Consider a single chain modulo $d$ of length $m$.
+When inserting the $k$-th key ($1 \le k < m$, $0$-indexed), let $v_k$ denote the number of keys in the sorted prefix that are strictly larger than it.
+During the backward scan, each of these $v_k$ keys triggers one key comparison (detecting that it is larger) and is shifted one slot forward.
+If $v_k < k$, one additional terminating comparison detects the first smaller key; if $v_k = k$, the scan reaches the start of the chain without an extra comparison.
+Hence the $k$-th insertion performs exactly $v_k + \mathbf{1}_{\{v_k < k\}}$ comparisons, which lies between $v_k$ and $v_k + 1$.
+Summing over $k = 1, \dots, m-1$ and noting that $\sum_{k=1}^{m-1} v_k$ equals the number of inversions in the chain, the comparisons on this chain lie between its inversion count and its inversion count plus $m - 1$.
+Summing over all $d$ chains and using $\sum_{s=0}^{d-1} m_s = n$ yields $I_d(r) \le C_d(r) \le I_d(r) + n - d \le I_d(r) + n$.
+
+(ii) Because $r^{(0)}$ is uniformly random, for every fixed $s \in \{0,\dots,h-1\}$ and every pair of positions $i < j$ in $\mathcal{C}_h(s)$, we have $\Pr(r^{(0)}_i > r^{(0)}_j) = \frac{1}{2}$.
+As $\mathcal{C}_h(s)$ contains $\binom{m_s}{2} = \frac{1}{2}m_s(m_s-1)$ such pairs, linearity of expectation gives the equality in \eqref{eq:pass1-exact}.
+Furthermore, the largest index in $\mathcal{C}_h(s)$ is $s + (m_s - 1)h \le n - 1$, which implies $m_s - 1 \le (n - 1 - s)/h \le (n - 1)/h$.
+Summing over $s$ with $\sum_{s=0}^{h-1} m_s = n$ gives
+\[
+  \E\bigl[I^{(1)}\bigr] = \frac{1}{4}\sum_{s=0}^{h-1} m_s(m_s - 1)
+  \le \frac{n-1}{4h}\sum_{s=0}^{h-1} m_s
+  = \frac{n(n-1)}{4h} \le \frac{n^2}{4h}. \qedhere
+\]
+\end{proof}
+
+\paragraph{Independent uniform coupling and reindexing by initial position.}
+To analyze the rank displacement after one or two passes, we couple the permutation to continuous independent keys.
+Let $X_0, X_1, \dots, X_{n-1}$ be independent random variables distributed uniformly on $[0,1]$, denoted $\Unif[0,1]$.
+Because the uniform distribution is continuous, the event $\mathcal{E}_{\mathrm{dist}} := \{\forall\, a \ne b,\; X_a \ne X_b\}$ has probability $1$.
+On $\mathcal{E}_{\mathrm{dist}}$, the key $X_a$ at each initial index $a \in [0,n)$ has a well-defined global rank
+\[
+  R_a := \#\bigl\{ b \in [0,n) : X_b < X_a \bigr\} \in [0,n),
+\]
+and by exchangeability the tuple $(R_0, R_1, \dots, R_{n-1})$ is uniformly distributed over all $n!$ permutations of $[0,n)$.
+Since Shellsort relies solely on pairwise key comparisons, running Shellsort on $(X_0,\dots,X_{n-1})$ induces the exact same index movements at every step as running it on the uniformly random permutation $r^{(0)} = (R_0,\dots,R_{n-1})$.
+
+Suppose that after a given pass (pass~1 or pass~2), the key initially at index $a$ resides at index $P_a \in [0,n)$.
+Because sorting preserves global ranks and $a \mapsto P_a$ is a bijection on $[0,n)$ satisfying $r_{P_a} = R_a$, reindexing gives
+\begin{equation}\label{eq:reindexing}
+  \Delta(r) = \sum_{i=0}^{n-1} |r_i - i| = \sum_{a=0}^{n-1} |P_a - R_a|,
+\end{equation}
+and therefore, by linearity of expectation,
+\begin{equation}\label{eq:linearity-disp}
+  \E[\Delta(r)] = \sum_{a=0}^{n-1} \E\bigl[|P_a - R_a|\bigr].
+\end{equation}
+\Cref{eq:linearity-disp} is the foundation of our probabilistic analysis: it enables us to fix a single initial position $a$ and bound $\E[|P_a - R_a|]$ for that tagged key alone, without analyzing joint distributions across multiple keys.
+
+% ==============================================================================
+\section{Top-Down Proof of the Main Results}\label{sec:main}
+
+In this section, we establish \Cref{thm:nonasymp,thm:main} and \Cref{cor:tight} in a top-down manner.
+After restating our two main theorems, we state three core propositions (\Cref{prop:strided-footrule,prop:pass1-disp,prop:pass2-disp}) and immediately show how they yield \Cref{thm:nonasymp,thm:main} and \Cref{cor:tight}.
+We then prove \Cref{prop:strided-footrule,prop:pass1-disp} in \Cref{subsec:footrule,subsec:pass1}, deferring the proof of the central two-pass displacement bound (\Cref{prop:pass2-disp}) to \Cref{sec:pass2}.
+
+\thmnonasymp*
+
+\thmmain*
+
+The entire proof rests on three self-contained propositions: one deterministic inequality bounding strided inversions by absolute rank displacement, and two probabilistic bounds on the expected absolute rank displacement after one and two passes, respectively.
+
+\begin{proposition}[Strided Footrule Inequality]\label{prop:strided-footrule}
+For every integer $n \ge 1$, every integer $d \ge 1$, and every permutation $r = (r_i)_{i=0}^{n-1}$ of $\{0, \dots, n-1\}$, we have
+\[
+  I_d(r) \le \frac{4}{d}\,\Delta(r) = \frac{4}{d}\sum_{i=0}^{n-1} |r_i - i|.
+\]
+\end{proposition}
+
+\begin{proposition}[Expected Rank Displacement After One Pass]\label{prop:pass1-disp}
+Let $n \ge 1$ and $1 \le h \le n$. If a uniformly random permutation of $\{0, \dots, n-1\}$ undergoes a single Shellsort pass with increment $h$, resulting in state $r^{(1)}$, then
+\[
+  \E\bigl[\Delta(r^{(1)})\bigr] \le n\bigl(\sqrt{nh} + 2h\bigr).
+\]
+\end{proposition}
+
+\begin{proposition}[Expected Rank Displacement After Two Passes]\label{prop:pass2-disp}
+Let $1 < g < h < n$ be integers satisfying $\gcd(h, g) = 1$. If a uniformly random permutation of $\{0, \dots, n-1\}$ undergoes two Shellsort passes with increments $h$ and $g$ in succession, resulting in state $r^{(2)}$, then
+\[
+  \E\bigl[\Delta(r^{(2)})\bigr] \le ng\bigl(\sqrt{h} + 2g + 2\bigr).
+\]
+\end{proposition}
+
+Before proving these three propositions, we show how they immediately imply \Cref{thm:nonasymp,thm:main} and \Cref{cor:tight}.
+
+\begin{proof}[Proof of \Cref{thm:nonasymp,thm:main} assuming \Cref{prop:strided-footrule,prop:pass1-disp,prop:pass2-disp}]
+We first prove \Cref{thm:nonasymp}. Fix any integers $1 < g < h < n$ with $\gcd(h, g) = 1$.
+Applying \Cref{lem:ins-pass1}(i) to each of the three insertion passes gives
+\[
+  C_n(h, g) \le \bigl(I^{(1)} + n\bigr) + \bigl(I^{(2)} + n\bigr) + \bigl(I^{(3)} + n\bigr)
+  = 3n + I^{(1)} + I^{(2)} + I^{(3)}.
+\]
+Taking expectations and bounding each term on the right-hand side:
+\begin{itemize}
+  \item For Pass~1, \Cref{lem:ins-pass1}(ii) directly gives $\E[I^{(1)}] \le \dfrac{n^2}{4h}$.
+  \item For Pass~2, applying \Cref{prop:strided-footrule} with $d = g$ to $r^{(1)}$, taking expectations, and substituting \Cref{prop:pass1-disp} yields
+  \[
+    \E\bigl[I^{(2)}\bigr] = \E\bigl[I_g(r^{(1)})\bigr]
+    \le \frac{4}{g}\,\E\bigl[\Delta(r^{(1)})\bigr]
+    \le \frac{4n}{g}\bigl(\sqrt{nh} + 2h\bigr).
+  \]
+  \item For Pass~3, applying \Cref{prop:strided-footrule} with $d = 1$ to $r^{(2)}$, taking expectations, and substituting \Cref{prop:pass2-disp} yields
+  \[
+    \E\bigl[I^{(3)}\bigr] = \E\bigl[I_1(r^{(2)})\bigr]
+    \le 4\,\E\bigl[\Delta(r^{(2)})\bigr]
+    \le 4ng\bigl(\sqrt{h} + 2g + 2\bigr).
+  \]
+\end{itemize}
+Combining these three bounds yields \eqref{eq:nonasymp-bound}, proving \Cref{thm:nonasymp}.
+
+We now deduce \Cref{thm:main}. By hypothesis, there exist positive constants $a, b, c, e$ and an integer $n_0$ such that for all $n \ge n_0$, we have $1 < g(n) < h(n) < n$, $\gcd(h(n), g(n)) = 1$, and
+\[
+  a n^{1/2} \le h(n) \le b n^{1/2}, \qquad c n^{1/4} \le g(n) \le e n^{1/4}.
+\]
+Substituting these bounds into each term of \eqref{eq:nonasymp-bound} for $n \ge n_0$ gives
+\begin{align*}
+  \frac{n^2}{4h(n)} &\le \frac{1}{4a}\, n^{3/2}, &
+  \frac{4n\sqrt{n h(n)}}{g(n)} &\le \frac{4\sqrt{b}}{c}\, n^{3/2}, &
+  \frac{8n h(n)}{g(n)} &\le \frac{8b}{c}\, n^{5/4}, \\
+  4n g(n)\sqrt{h(n)} &\le 4e\sqrt{b}\, n^{3/2}, &
+  8n g(n)^2 &\le 8e^2\, n^{3/2}, &
+  8n g(n) &\le 8e\, n^{5/4}.
+\end{align*}
+Since $n \le n^{5/4} \le n^{3/2}$ for every $n \ge 1$, summing these estimates gives $\E[C_n(h(n), g(n))] \le K n^{3/2}$ for all $n \ge n_0$, where the constant
+\begin{equation}\label{eq:explicit-K}
+  K := 3 + \frac{1}{4a} + \frac{4\sqrt{b}}{c} + \frac{8b}{c} + 4e\sqrt{b} + 8e^2 + 8e
+\end{equation}
+depends only on $a, b, c, e$. This completes the proof of \Cref{thm:main}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:tight}]
+The upper bound $\E[C_n(h(n),g(n))] = O(n^{3/2})$ is given by \Cref{thm:main}.
+For the matching lower bound (see also~\cite[Eq.~(9.1)]{JK97} and~\cite[Corollary~1]{Vit18}), \Cref{lem:ins-pass1}(i) implies that the first pass alone performs at least $I^{(1)}$ comparisons, so $\E[C_n(h,g)] \ge \E[I^{(1)}]$.
+Write $h = h(n) \le b\sqrt{n}$. Every residue class modulo $h$ has length $m_s \ge \lfloor n/h \rfloor$.
+Whenever $n \ge 16b^2$, we have $n/h \ge 4$, hence $\lfloor n/h \rfloor \ge \frac{n}{2h} \ge 2$ and $\lfloor n/h \rfloor - 1 \ge \frac{n}{4h}$.
+Applying the exact identity \eqref{eq:pass1-exact} from \Cref{lem:ins-pass1}(ii) yields
+\[
+  \E\bigl[C_n(h,g)\bigr] \ge \E\bigl[I^{(1)}\bigr]
+  = \frac{1}{4}\sum_{s=0}^{h-1} m_s(m_s - 1)
+  \ge \frac{h}{4}\cdot\frac{n}{2h}\cdot\frac{n}{4h}
+  = \frac{n^2}{32h}
+  \ge \frac{1}{32b}\, n^{3/2}.
+\]
+Combining the upper and lower bounds establishes $\E[C_n(h(n),g(n))] = \Theta(n^{3/2})$.
+\end{proof}
+
+\begin{remark}[Recovering Two-Pass Shellsort]\label{rem:two-pass}
+Observe that \Cref{lem:ins-pass1}, \Cref{prop:strided-footrule} (at $d=1$), and \Cref{prop:pass1-disp} alone immediately yield an explicit upper bound for two-pass $(h,1)$-Shellsort:
+\[
+  \E\bigl[C_n(h)\bigr] \le 2n + \frac{n^2}{4h} + 4n\bigl(\sqrt{nh} + 2h\bigr).
+\]
+Choosing $h = \Theta(n^{1/3})$ balances $n^2/h$ and $n^{3/2}h^{1/2}$ at $O(n^{5/3})$, recovering Knuth's optimal two-pass average-case order~\cite[\S 5.2.1]{Knu98} and confirming the tightness of absolute rank displacement as an intermediate potential.
+\end{remark}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:strided-footrule}}{Proposition 3.1}}\label{subsec:footrule}
+
+For $d=1$, Diaconis and Graham~\cite{DG77} proved that total inversions and Spearman's footrule satisfy $I_1(r) \le \Delta(r) \le 2I_1(r)$.
+The short charging argument below extends the upper bound to arbitrary increments $d \ge 1$ with an explicit $1/d$ factor.
+
+\begin{proof}[Proof of \Cref{prop:strided-footrule}]
+Consider any strided inversion $(i, j)$ counted in $I_d(r)$, meaning $0 \le i < j < n$, $d \mid (j - i)$, and $r_i > r_j$.
+Since $r_i - r_j > 0$, we have
+\[
+  (r_i - i) + (j - r_j) = (j - i) + (r_i - r_j) > j - i.
+\]
+Consequently, at least one of the two real numbers $(r_i - i)$ and $(j - r_j)$ strictly exceeds $(j - i)/2$; in particular, there exists an endpoint $u \in \{i, j\}$ such that
+\[
+  |r_u - u| \ge \frac{j - i}{2}.
+\]
+Assign each strided inversion $(i,j)$ to one such endpoint $u \in \{i,j\}$ satisfying $|r_u - u| \ge (j - i)/2$ (breaking ties arbitrarily).
+
+Now fix an endpoint $u \in [0, n)$ and count how many strided inversions can be charged to $u$.
+If a strided inversion $\{u, v\}$ is charged to $u$, then the other endpoint $v \in [0, n)$ must satisfy:
+\begin{enumerate}[label=(\arabic*)]
+  \item $v - u$ is a nonzero integer multiple of $d$; and
+  \item $0 < |v - u| \le 2|r_u - u|$.
+\end{enumerate}
+In the direction $v > u$, there are at most $\lfloor 2|r_u - u|/d \rfloor$ integers $v = u + kd$ with $1 \le kd \le 2|r_u - u|$; similarly, in the direction $v < u$, there are at most $\lfloor 2|r_u - u|/d \rfloor$ integers $v = u - kd$ with $1 \le kd \le 2|r_u - u|$.
+Summing over both directions, at most
+\[
+  2\left\lfloor \frac{2|r_u - u|}{d} \right\rfloor \le \frac{4}{d}\,|r_u - u|
+\]
+strided inversions are charged to $u$. Summing over all $u \in [0, n)$ yields
+\[
+  I_d(r) \le \frac{4}{d}\sum_{u=0}^{n-1} |r_u - u| = \frac{4}{d}\,\Delta(r). \qedhere
+\]
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:pass1-disp}}{Proposition 3.2}}\label{subsec:pass1}
+
+Using the independent $\Unif[0,1]$ coupling from \Cref{sec:prelim}, we bound the expected rank displacement after one pass by conditioning on the value of a single tagged key and computing its conditional mean and variance.
+
+\begin{proof}[Proof of \Cref{prop:pass1-disp}]
+Let $X_0, \dots, X_{n-1} \stackrel{\text{i.i.d.}}{\sim} \Unif[0,1]$.
+Almost surely all keys are distinct and their initial ranks form a uniformly random permutation.
+By \eqref{eq:linearity-disp}, it suffices to prove that for every fixed initial index $a \in [0, n)$, the position $P_a$ of key $X_a$ after the $h$-pass and its global rank $R_a$ satisfy
+\begin{equation}\label{eq:pass1-single}
+  \E\bigl[|P_a - R_a|\bigr] \le \sqrt{nh} + 2h.
+\end{equation}
+
+Fix $a \in [0, n)$. Let $s := a \bmod h \in \{0, \dots, h-1\}$ denote the residue class of $a$ modulo $h$, and let $m := |\mathcal{C}_h(s)|$ be its size (note $m \ge 1$ since $a \in \mathcal{C}_h(s)$).
+Condition on $X_a = t \in [0,1]$. Under this conditioning, the remaining $n - 1$ keys remain independent $\Unif[0,1]$ random variables and are almost surely distinct from $t$.
+Define the count random variables
+\begin{align*}
+  B &:= \#\bigl\{ i \in \mathcal{C}_h(s) \setminus \{a\} : X_i < t \bigr\}, \\
+  D &:= \#\bigl\{ i \in [0, n) \setminus \mathcal{C}_h(s) : X_i < t \bigr\}.
+\end{align*}
+Because $\mathcal{C}_h(s) \setminus \{a\}$ and $[0,n) \setminus \mathcal{C}_h(s)$ are disjoint sets of sizes $m - 1$ and $n - m$, respectively, conditional on $X_a = t$ we have $B \sim \Bin(m-1, t)$ and $D \sim \Bin(n-m, t)$, and these two variables are independent.
+
+The first pass sorts $\mathcal{C}_h(s) = \{s, s+h, \dots, s+(m-1)h\}$ internally in increasing order.
+Since exactly $B$ keys in $\mathcal{C}_h(s)$ are strictly smaller than $X_a = t$ (almost surely), the key $X_a$ lands at slot $B$ ($0$-indexed) of its chain, i.e., at array index $P_a = s + hB$.
+Meanwhile, its global rank is $R_a = B + D$.
+Therefore, the displacement of $X_a$ is
+\[
+  Z := P_a - R_a = (s + hB) - (B + D) = s + (h - 1)B - D.
+\]
+
+To bound the conditional mean of $Z$, note that the last index in $\mathcal{C}_h(s)$ is $s + h(m-1)$, satisfying $s + h(m-1) \le n - 1 < s + hm$.
+We may therefore write
+\[
+  n - 1 = s + h(m - 1) + b \qquad \text{for some } b \in \{0, 1, \dots, h - 1\}.
+\]
+It follows that $n - m = (n - 1) - (m - 1) = (h - 1)(m - 1) + s + b$.
+Substituting this into the conditional expectation produces an exact cancellation:
+\[
+  \E[Z \mid X_a = t]
+  = s + (h - 1)(m - 1)t - (n - m)t
+  = s - (s + b)t
+  = s(1 - t) - bt.
+\]
+Since $t \in [0, 1]$ and $0 \le s, b \le h - 1$, this convex combination of $s$ and $-b$ satisfies
+\[
+  \bigl|\E[Z \mid X_a = t]\bigr| \le \max\{s, b\} \le h - 1.
+\]
+
+Next, we bound the conditional variance of $Z$. Using the conditional independence of $B$ and $D$, together with $t(1-t) \le \frac{1}{4} \le 1$, $m - 1 \le (n - 1)/h$, and $n - m \le n - 1$, we obtain
+\begin{align*}
+  \Var(Z \mid X_a = t)
+  &= (h - 1)^2 \Var(B \mid X_a = t) + \Var(D \mid X_a = t) \\
+  &= t(1 - t)\bigl((h - 1)^2(m - 1) + (n - m)\bigr) \\
+  &\le (n - 1)\left(\frac{(h - 1)^2}{h} + 1\right)
+   = (n - 1)\left(h - 1 + \frac{1}{h}\right) \le nh,
+\end{align*}
+where the last step uses $h - 1 + \frac{1}{h} \le h$ for $h \ge 1$.
+
+By the triangle inequality and the Cauchy--Schwarz inequality,
+\begin{align*}
+  \E\bigl[|Z| \;\big|\; X_a = t\bigr]
+  &\le \bigl|\E[Z \mid X_a = t]\bigr| + \E\Bigl[\bigl|Z - \E[Z \mid X_a = t]\bigr| \;\Big|\; X_a = t\Bigr] \\
+  &\le (h - 1) + \sqrt{\Var(Z \mid X_a = t)}
+   \le \sqrt{nh} + h - 1
+   \le \sqrt{nh} + 2h.
+\end{align*}
+Integrating this uniform bound over $t \in [0, 1]$ establishes \eqref{eq:pass1-single}, and summing over all $n$ initial indices $a \in [0, n)$ yields \Cref{prop:pass1-disp}.
+\end{proof}
+
+% ==============================================================================
+\section{Rank Displacement After Two Passes: Proof of \texorpdfstring{\Cref{prop:pass2-disp}}{Proposition 3.3}}\label{sec:pass2}
+
+This section is devoted to proving our central technical proposition, \Cref{prop:pass2-disp}.
+Unlike the first pass, the second pass with increment $g$ merges elements from all $h$ first-pass chains into each residue class modulo $g$, expressing the displacement of a tagged key as a sum of $h$ modular occupancy discrepancies.
+We organize the proof into four steps: \Cref{subsec:occupancy} derives the exact modular occupancy discrepancy identity and establishes a deterministic $[-1,1]$ bound via coprimality (\Cref{claim:disc-bound}); \Cref{subsec:decoupling} decouples the self-chain from the remaining $h-1$ chains (\Cref{claim:decoupling}); \Cref{subsec:cancellation} proves exact cancellation of the auxiliary means across contiguous blocks of $g$ equal-length chains (\Cref{claim:block-cancel}); and \Cref{subsec:finish-pass2} combines these ingredients with variance additivity to complete the proof.
+
+Throughout this section, fix integers $1 < g < h < n$ with $\gcd(h, g) = 1$.
+As in \Cref{sec:prelim}, let $X_0, \dots, X_{n-1} \stackrel{\text{i.i.d.}}{\sim} \Unif[0, 1]$, and fix an initial index $a \in [0, n)$.
+To lighten notation, denote the tagged key by $X := X_a$, its modulo-$h$ residue class by $s_* := a \bmod h \in \{0, \dots, h-1\}$, its position after two passes (increments $h$ and $g$) by $P := P_a$, and its global rank by $R := R_a$.
+By \eqref{eq:linearity-disp}, to prove \Cref{prop:pass2-disp} it suffices to show that for every fixed initial index $a \in [0, n)$,
+\begin{equation}\label{eq:pass2-goal}
+  \E\bigl[|P - R|\bigr] \le g\bigl(\sqrt{h} + 2g + 2\bigr).
+\end{equation}
+
+\subsection{Final Position and Modular Occupancy Discrepancy}\label{subsec:occupancy}
+
+Condition on $X = t \in [0, 1]$ (working on the probability-$1$ event that all other keys differ from $t$).
+For each $s \in \{0, 1, \dots, h-1\}$, let $m_s := |\mathcal{C}_h(s)|$ be the size of the $s$-th residue class modulo $h$, and let
+\[
+  B_s := \#\bigl\{ i \in \mathcal{C}_h(s) : X_i < t \bigr\}
+\]
+count the keys in $\mathcal{C}_h(s)$ strictly smaller than $t$.
+Note that for $s = s_*$, the tagged key $X_a = t$ is not strictly smaller than $t$, so $B_{s_*}$ counts the keys in $\mathcal{C}_h(s_*) \setminus \{a\}$ strictly smaller than $t$ and satisfies $0 \le B_{s_*} \le m_{s_*} - 1$; for $s \ne s_*$, we have $0 \le B_s \le m_s$.
+
+We track the locations of all keys strictly smaller than $t$ and of $X$ across the first two passes:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{After Pass~1 (increment $h$):} Each class $\mathcal{C}_h(s) = \{s + hk : 0 \le k < m_s\}$ is sorted in ascending order.
+  For $s \ne s_*$, the $B_s$ keys strictly smaller than $t$ occupy the prefix $\{s + hk : 0 \le k < B_s\}$, while the remaining $m_s - B_s$ keys are strictly larger than $t$ (almost surely).
+  For $s = s_*$, the $B_{s_*}$ small keys occupy $\{s_* + hk : 0 \le k < B_{s_*}\}$, and $X = t$ is placed immediately after them at index
+  \[
+    P^{(1)} := s_* + h B_{s_*},
+  \]
+  with the remaining keys occupying slots $k > B_{s_*}$.
+  Since $(s, k) \mapsto s + hk$ is a bijection between $\{(s, k) : 0 \le s < h,\; 0 \le k < m_s\}$ and $[0, n)$, the set of array indices holding keys strictly smaller than $t$ after Pass~1 is precisely
+  \[
+    \mathcal{L}^{(1)} = \bigl\{ s + hk : 0 \le s < h,\; 0 \le k < B_s \bigr\}.
+  \]
+  \item \textbf{After Pass~2 (increment $g$):} Let
+  \[
+    J := P^{(1)} \bmod g = \bigl(s_* + h B_{s_*}\bigr) \bmod g \in \{0, 1, \dots, g-1\}
+  \]
+  be the modulo-$g$ residue of the position of $X$ entering Pass~2.
+  Pass~2 sorts $\mathcal{C}_g(J) = \{J + g\ell : 0 \le J + g\ell < n\}$ in ascending order.
+  Since $X$ lies in $\mathcal{C}_g(J)$ and all other keys differ from $t$ almost surely, the keys placed before $X$ after Pass~2 are precisely the elements of $\mathcal{L}^{(1)} \cap \mathcal{C}_g(J)$.
+\end{enumerate}
+
+To count $\mathcal{L}^{(1)} \cap \mathcal{C}_g(J)$, for each $s \in \{0, \dots, h-1\}$, $j \in \{0, \dots, g-1\}$, and integer $b \ge 0$, define the deterministic occupancy count and discrepancy functions
+\begin{align}
+  u_{s,j}(b) &:= \#\bigl\{ k \in \Z : 0 \le k < b,\; s + hk \equiv j \pmod g \bigr\}, \label{eq:def-u}\\
+  f_{s,j}(b) &:= u_{s,j}(b) - \frac{b}{g}, \label{eq:def-f}
+\end{align}
+and set $U_{s,j} := u_{s,j}(B_s)$ and $D_{s,j} := f_{s,j}(B_s) = U_{s,j} - B_s / g$.
+By the preceding discussion, the position of $X$ after Pass~2 is
+\[
+  P = J + g \bigl|\mathcal{L}^{(1)} \cap \mathcal{C}_g(J)\bigr| = J + g \sum_{s=0}^{h-1} U_{s,J},
+\]
+whereas the global rank of $X$ is $R = \sum_{s=0}^{h-1} B_s$.
+Subtracting the two expressions yields the exact \emph{modular occupancy discrepancy identity}:
+\begin{equation}\label{eq:PR-identity}
+  P - R = J + g\sum_{s=0}^{h-1} U_{s,J} - \sum_{s=0}^{h-1} B_s
+        = J + g\sum_{s=0}^{h-1} \left(U_{s,J} - \frac{B_s}{g}\right)
+        = J + g\sum_{s=0}^{h-1} D_{s,J}.
+\end{equation}
+
+The next claim shows that coprimality $\gcd(h, g) = 1$ forces every discrepancy function $f_{s,j}$ to be uniformly bounded by $1$.
+
+\begin{claim}[Deterministic Bound on Modular Occupancy Discrepancy]\label{claim:disc-bound}
+Since $\gcd(h, g) = 1$, for every $s \in \{0, \dots, h-1\}$, every $j \in \{0, \dots, g-1\}$, and every integer $b \ge 0$, we have
+\[
+  \bigl|f_{s,j}(b)\bigr| \le 1.
+\]
+In particular, $|D_{s,j}| \le 1$ holds deterministically.
+\end{claim}
+
+\begin{claimproof}
+Divide $b$ by $g$ to write $b = q_0 g + r_0$ with $q_0 \in \Z_{\ge 0}$ and $0 \le r_0 < g$.
+Partition $\{0, 1, \dots, b-1\}$ into $q_0$ full blocks $\{mg, mg+1, \dots, mg+g-1\}$ ($0 \le m < q_0$) of length $g$ and a remainder $\{q_0 g, \dots, q_0 g + r_0 - 1\}$ of length $r_0 < g$.
+Because $\gcd(h, g) = 1$, the map $k \mapsto (s + hk) \bmod g$ restricts to a bijection from any $g$ consecutive integers onto $\{0, \dots, g-1\}$.
+Hence each full block contains exactly one index $k$ satisfying $s + hk \equiv j \pmod g$, while the remainder contains at most one (and at least zero) such index.
+Consequently, $u_{s,j}(b) \in \{q_0, q_0 + 1\}$, while $\frac{b}{g} = q_0 + \frac{r_0}{g} \in [q_0, q_0 + 1)$.
+It follows that $f_{s,j}(b) = u_{s,j}(b) - \frac{b}{g} \in (-1, 1]$, and therefore $|f_{s,j}(b)| \le 1$.
+\end{claimproof}
+
+\Cref{fig:grid-cancellation} illustrates the $(s,k)$ two-dimensional grid after Pass~1 for $n = 23$, $h = 5$, $g = 3$, and $j = 1$, depicting both the vertical periodicity of \Cref{claim:disc-bound} and the horizontal block cancellation established in \Cref{claim:block-cancel} below.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    font=\small,
+    cell/.style={draw=black!55, minimum width=1.18cm, minimum height=0.68cm, anchor=south west, inner sep=1pt},
+    hit/.style={cell, fill=SoftAmber, draw=DarkRed!80!black, thick},
+    miss/.style={cell, fill=SoftBlue!75},
+    empty/.style={cell, fill=white, draw=black!35, dashed},
+    >=Latex
+  ]
+    % Left panel: (s,k) grid for n=23, h=5, g=3
+    \begin{scope}[xshift=0cm]
+      \node[font=\bfseries\small, anchor=west] at (0, 4.15) {(a) Pass~1 $(s,k)$ grid and prefixes $k < B_s$};
+      \foreach \s/\ms in {0/5, 1/5, 2/5, 3/4, 4/4} {
+        \node[font=\footnotesize, below=2pt] at (\s*1.25 + 0.59, 0) {$s=\s$};
+        \node[font=\scriptsize, text=black!65, below=14pt] at (\s*1.25 + 0.59, 0) {($m_\s=\ms$)};
+      }
+      \foreach \k in {0, 1, 2, 3, 4} {
+        \node[font=\footnotesize, left=4pt] at (0, \k*0.72 + 0.34) {$k=\k$};
+      }
+
+      \foreach \s/\ms/\bs in {0/5/4, 1/5/2, 2/5/3, 3/4/3, 4/4/2} {
+        \foreach \k in {0, ..., 4} {
+          \ifnum\k<\ms
+            \pgfmathtruncatemacro{\res}{mod(\s + 5*\k, 3)}
+            \pgfmathtruncatemacro{\pos}{\s + 5*\k}
+            \ifnum\k<\bs
+              \ifnum\res=1
+                \node[hit] at (\s*1.25, \k*0.72) {\scriptsize $\pos$\,({\color{DarkRed}\textbf{1}})};
+              \else
+                \node[miss] at (\s*1.25, \k*0.72) {\scriptsize $\pos$\,(\res)};
+              \fi
+            \else
+              \ifnum\s=1
+                \ifnum\k=2
+                  \node[cell, fill=SoftGreen, draw=ForestGreen!80!black, very thick] at (\s*1.25, \k*0.72) {\scriptsize \textbf{$X$}\,({\color{ForestGreen}\textbf{2}})};
+                \else
+                  \node[empty] at (\s*1.25, \k*0.72) {\scriptsize \color{black!45} $\pos$\,(\res)};
+                \fi
+              \else
+                \node[empty] at (\s*1.25, \k*0.72) {\scriptsize \color{black!45} $\pos$\,(\res)};
+              \fi
+            \fi
+          \fi
+        }
+      }
+
+      \draw[decorate, decoration={brace, amplitude=4.5pt, mirror}, thick, DarkBlue]
+        (0.02, -0.98) -- (3.62, -0.98)
+        node[midway, below=5pt, font=\scriptsize, DarkBlue] {Full block ($g=3,\, m_s=5$)};
+      \draw[decorate, decoration={brace, amplitude=4.5pt, mirror}, thick, black!65]
+        (3.82, -0.98) -- (6.16, -0.98)
+        node[midway, below=5pt, font=\scriptsize, black!75] {Remainder ($m_s=4$)};
+    \end{scope}
+
+    % Right panel: Horizontal cancellation under coupled height B=4
+    \begin{scope}[xshift=7.85cm]
+      \node[font=\bfseries\small, anchor=west] at (0, 4.15) {(b) Exact cancellation with coupled $B_0=B_1=B_2=B$};
+      \foreach \s in {0, 1, 2} {
+        \node[font=\footnotesize, below=2pt] at (\s*1.25 + 0.59, 0) {$s=\s$};
+        \node[font=\scriptsize, text=black!65, below=14pt] at (\s*1.25 + 0.59, 0) {$B=4$};
+      }
+      \foreach \k in {0, 1, 2, 3, 4} {
+        \node[font=\footnotesize, left=4pt] at (0, \k*0.72 + 0.34) {$k=\k$};
+      }
+
+      \foreach \s in {0, 1, 2} {
+        \foreach \k in {0, 1, 2, 3} {
+          \pgfmathtruncatemacro{\res}{mod(\s + 5*\k, 3)}
+          \pgfmathtruncatemacro{\pos}{\s + 5*\k}
+          \ifnum\res=1
+            \node[hit] at (\s*1.25, \k*0.72) {\scriptsize $\pos$\,({\color{DarkRed}\textbf{1}})};
+          \else
+            \node[miss] at (\s*1.25, \k*0.72) {\scriptsize $\pos$\,(\res)};
+          \fi
+        }
+      }
+      \foreach \s in {0, 1, 2} {
+        \pgfmathtruncatemacro{\res}{mod(\s + 20, 3)}
+        \pgfmathtruncatemacro{\pos}{\s + 20}
+        \node[empty] at (\s*1.25, 4*0.72) {\scriptsize \color{black!45} $\pos$\,(\res)};
+      }
+
+      \foreach \k in {0, 1, 2, 3} {
+        \draw[->, DarkRed!80!black, thick] (3.80, \k*0.72 + 0.34) -- (4.22, \k*0.72 + 0.34)
+          node[right, font=\scriptsize, DarkRed!85!black] {1 hit $\equiv 1$};
+      }
+
+      \node[draw=DarkBlue!70!black, rounded corners=3pt, fill=SoftGray, text width=5.3cm, align=center, font=\footnotesize, anchor=north west] at (0, -0.98) {%
+        Total hits $\sum_{s=0}^2 u_{s,1}(4) = 1+2+1 = 4 = B$,\\
+        so $\sum_{s=0}^2 f_{s,1}(B) = B - 3\cdot\frac{B}{3} \equiv 0$.%
+      };
+    \end{scope}
+  \end{tikzpicture}%
+  }
+  \caption{The $(s,k)$ two-dimensional grid after Pass~1 for $n = 23$, $h = 5$, and $g = 3$. Each cell displays its array index $s + hk$ and its residue $(s + hk) \bmod g$ in parentheses; hits for target residue $j = 1$ are highlighted in amber.
+  \textbf{Panel (a):} Since $n = 4\cdot 5 + 3$, the first $v = 3$ chains have length $m_s = 5$ and the last $2$ have length $m_s = 4$. Shaded cells indicate prefixes $k < B_s$ of keys smaller than $t$. Because $\gcd(5,3)=1$, any $g=3$ consecutive vertical cells in a column cover all residues modulo $3$, giving $|D_{s,j}| \le 1$ (\Cref{claim:disc-bound}). The tagged key $X$ sits at $s_*=1, k=B_1$, so $J$ depends solely on $B_1$.
+  \textbf{Panel (b):} On the equal-length full block $S = \{0,1,2\}$ of width $g=3$, all three chains share the marginal distribution $\Bin(5,t)$. Coupling them to a common height $B$, each horizontal row $k < B$ contains exactly one cell with $s + 5k \equiv 1 \pmod 3$, so the block discrepancy sum vanishes identically (\Cref{claim:block-cancel}).}
+  \label{fig:grid-cancellation}
+\end{figure}
+
+\subsection{Self-Chain Decoupling and Auxiliary Means}\label{subsec:decoupling}
+
+In \eqref{eq:PR-identity}, the target residue class $J$ is itself a random variable.
+To eliminate the correlation between $J$ and the summands, we condition further on $J = j$.
+
+\begin{claim}[Self-Chain Decoupling]\label{claim:decoupling}
+Fix $t \in [0, 1]$ and any residue $j \in \{0, \dots, g-1\}$ such that $\Pr(J = j \mid X = t) > 0$.
+Conditional on the joint event $\{X = t,\; J = j\}$, the remaining $h - 1$ count variables $(B_s)_{s \in \{0,\dots,h-1\} \setminus \{s_*\}}$ are mutually independent, and $B_s \sim \Bin(m_s, t)$ for every $s \ne s_*$.
+\end{claim}
+
+\begin{claimproof}
+Conditional on $X = t$, because the residue classes $\mathcal{C}_h(0), \dots, \mathcal{C}_h(h-1)$ are pairwise disjoint and the $n - 1$ remaining keys are independent $\Unif[0,1]$ variables, the components of the vector $(B_0, B_1, \dots, B_{h-1})$ are mutually independent; moreover, for every $s \ne s_*$, all $m_s$ keys in $\mathcal{C}_h(s)$ are distinct from $X$, so $B_s \sim \Bin(m_s, t)$.
+Observe that $J = (s_* + h B_{s_*}) \bmod g$ is a deterministic function of $B_{s_*}$ alone.
+Hence, conditional on $X = t$, the random variable $J$ is independent of the vector $(B_s)_{s \ne s_*}$.
+Further conditioning on $\{J = j\}$ therefore leaves the joint distribution of $(B_s)_{s \ne s_*}$ unchanged: they remain mutually independent with marginals $B_s \sim \Bin(m_s, t)$.
+\end{claimproof}
+
+Motivated by \Cref{claim:decoupling}, for fixed $t \in [0, 1]$ and $j \in \{0, \dots, g-1\}$, we define the \emph{auxiliary mean} for \emph{every} $s \in \{0, \dots, h-1\}$ (including $s = s_*$) by
+\begin{equation}\label{eq:def-mu}
+  \mu_{s,j} := \E\bigl[f_{s,j}(\widetilde{B}_s)\bigr], \qquad \text{where } \widetilde{B}_s \sim \Bin(m_s, t).
+\end{equation}
+By \Cref{claim:disc-bound}, $|f_{s,j}(b)| \le 1$ everywhere, so $|\mu_{s,j}| \le 1$ for all $s$.
+By \Cref{claim:decoupling}, for every $s \ne s_*$ the auxiliary mean $\mu_{s,j}$ coincides with the true conditional expectation of $D_{s,j}$ given $\{X = t, J = j\}$:
+\[
+  \E\bigl[D_{s,j} \;\big|\; X = t,\; J = j\bigr] = \mu_{s,j} \qquad (\forall\, s \ne s_*).
+\]
+
+\subsection{Exact Block Cancellation Across Equal-Length Chains}\label{subsec:cancellation}
+
+We now show that the sum of all $h$ auxiliary means $\sum_{s=0}^{h-1} \mu_{s,j}$ is bounded in magnitude by $O(g)$ rather than growing linearly with $h$.
+This cancellation is the decisive mechanism that lowers the final-pass cost from $O(n^{7/4})$ to $O(n^{3/2})$.
+
+\begin{claim}[Exact Block Cancellation of Auxiliary Means]\label{claim:block-cancel}
+For every fixed $t \in [0, 1]$ and every $j \in \{0, \dots, g-1\}$, the auxiliary means defined in \eqref{eq:def-mu} satisfy
+\[
+  \left|\sum_{s=0}^{h-1} \mu_{s,j}\right| \le 2(g - 1).
+\]
+\end{claim}
+
+\begin{claimproof}
+Divide $n$ by $h$ to write $n = qh + v$, where $q = \lfloor n/h \rfloor \ge 1$ (since $h < n$) and $0 \le v < h$.
+Computing the length $m_s = |\{i \in [0, n) : i \equiv s \pmod h\}|$ of each residue class modulo $h$ gives:
+\begin{itemize}
+  \item For $0 \le s < v$, we have $s + qh \le qh + v - 1 = n - 1 < s + (q+1)h$, so $m_s = q + 1$.
+  \item For $v \le s < h$, we have $s + (q-1)h < qh \le n \le s + qh$, so $m_s = q$.
+\end{itemize}
+Partition $\{0, 1, \dots, v-1\}$ into $\lfloor v/g \rfloor$ contiguous full blocks of length $g$ together with a remainder segment of length $v \bmod g \le g - 1$.
+Likewise, partition $\{v, v+1, \dots, h-1\}$ into $\lfloor (h-v)/g \rfloor$ contiguous full blocks of length $g$ together with a remainder segment of length $(h-v) \bmod g \le g - 1$.
+
+Consider any one of these full blocks of length $g$, say $S = \{s_0, s_0 + 1, \dots, s_0 + g - 1\}$.
+By construction, $S$ lies entirely inside $\{0, \dots, v-1\}$ or entirely inside $\{v, \dots, h-1\}$, so $m_s$ takes a single constant value $m$ for all $s \in S$.
+Consequently, all random variables $\widetilde{B}_s$ ($s \in S$) in \eqref{eq:def-mu} share the exact same marginal distribution $\Bin(m, t)$.
+By linearity of expectation, we may evaluate the sum of auxiliary means over $S$ using a single common random variable $B \sim \Bin(m, t)$:
+\begin{equation}\label{eq:block-coupling}
+  \sum_{s \in S} \mu_{s,j}
+  = \sum_{s \in S} \E\bigl[f_{s,j}(B)\bigr]
+  = \E\left[\sum_{s \in S} f_{s,j}(B)\right].
+\end{equation}
+For any fixed integer $b \ge 0$, substituting \eqref{eq:def-u} and \eqref{eq:def-f} and interchanging the order of summation over $s$ and $k$ gives
+\begin{align*}
+  \sum_{s \in S} f_{s,j}(b)
+  &= \sum_{s = s_0}^{s_0 + g - 1} \left(\#\bigl\{0 \le k < b : s + hk \equiv j \pmod g\bigr\} - \frac{b}{g}\right) \\
+  &= \sum_{k=0}^{b-1} \#\bigl\{s \in \{s_0, \dots, s_0 + g - 1\} : s \equiv j - hk \pmod g\bigr\} - g \cdot \frac{b}{g}.
+\end{align*}
+For each fixed $k \in \{0, \dots, b-1\}$, as $s$ runs over the $g$ consecutive integers $s_0, s_0+1, \dots, s_0+g-1$, its residue $s \bmod g$ visits every residue class modulo $g$ exactly once, so \emph{exactly one} $s \in S$ satisfies $s \equiv j - hk \pmod g$.
+Thus the expression above evaluates identically to
+\[
+  \sum_{k=0}^{b-1} 1 - b = b - b = 0.
+\]
+Plugging this into \eqref{eq:block-coupling} yields $\sum_{s \in S} \mu_{s,j} = 0$ for every full block $S$ of length $g$.
+
+Removing all full blocks from $\{0, \dots, h-1\}$ leaves only the indices in the two remainder segments, of which there are $(v \bmod g) + ((h-v) \bmod g) \le 2(g - 1)$.
+Since $|\mu_{s,j}| \le 1$ for every $s$ by \Cref{claim:disc-bound}, we conclude that
+\[
+  \left|\sum_{s=0}^{h-1} \mu_{s,j}\right|
+  = \left|\sum_{s \in \text{remainders}} \mu_{s,j}\right|
+  \le 2(g - 1). \qedhere
+\]
+\end{claimproof}
+
+\subsection{Variance Bound and Completion of the Proof of \texorpdfstring{\Cref{prop:pass2-disp}}{Proposition 3.3}}\label{subsec:finish-pass2}
+
+Combining \Cref{claim:disc-bound,claim:decoupling,claim:block-cancel} with variance additivity, we now establish the uniform conditional bound \eqref{eq:pass2-goal} and complete the proof of \Cref{prop:pass2-disp}.
+
+\begin{proof}[Proof of \Cref{prop:pass2-disp}]
+Fix an initial index $a \in [0, n)$, a threshold $t \in [0, 1]$, and any residue $j \in \{0, \dots, g-1\}$ with $\Pr(J = j \mid X = t) > 0$.
+On the event $\{X = t,\; J = j\}$, decompose the modular occupancy discrepancy identity \eqref{eq:PR-identity} into the self-chain term, the sum of auxiliary means over the remaining chains, and the centered random sum:
+\[
+  P - R = j + g D_{s_*, j}
+        + g \sum_{s \ne s_*} \mu_{s, j}
+        + g \sum_{s \ne s_*} \bigl(D_{s, j} - \mu_{s, j}\bigr).
+\]
+Taking absolute values and conditional expectation $\E[\,\cdot \mid X = t, J = j]$, the triangle inequality yields
+\begin{align}
+  \E\bigl[|P - R| \;\big|\; X = t, J = j\bigr]
+  &\le j + g\,\E\bigl[|D_{s_*, j}| \;\big|\; X = t, J = j\bigr]
+     + g\left|\sum_{s \ne s_*} \mu_{s, j}\right| \nonumber\\
+  &\quad + g\,\E\left[\left|\sum_{s \ne s_*} (D_{s, j} - \mu_{s, j})\right| \;\middle|\; X = t, J = j\right]. \label{eq:pass2-split}
+\end{align}
+We bound each of the four terms on the right-hand side of \eqref{eq:pass2-split}:
+\begin{enumerate}[label=(\arabic*)]
+  \item First, $0 \le j \le g - 1 < g$.
+  \item By \Cref{claim:disc-bound}, $|D_{s_*, j}| \le 1$ deterministically, so $g\,\E[|D_{s_*,j}| \mid X=t, J=j] \le g$.
+  \item Combining \Cref{claim:block-cancel} with $|\mu_{s_*, j}| \le 1$ gives
+  \[
+    \left|\sum_{s \ne s_*} \mu_{s, j}\right|
+    \le \left|\sum_{s=0}^{h-1} \mu_{s, j}\right| + |\mu_{s_*, j}|
+    \le 2(g - 1) + 1 = 2g - 1.
+  \]
+  \item For the centered sum, \Cref{claim:decoupling} guarantees that conditional on $\{X = t, J = j\}$, the variables $(B_s)_{s \ne s_*}$ are mutually independent; hence $(D_{s,j})_{s \ne s_*}$ are also mutually independent with means $\mu_{s,j}$.
+  Since $|D_{s,j}| \le 1$ by \Cref{claim:disc-bound}, each conditional variance satisfies
+  \[
+    \Var(D_{s,j} \mid X = t, J = j)
+    \le \E\bigl[D_{s,j}^2 \;\big|\; X = t, J = j\bigr] \le 1.
+  \]
+  By additivity of variance for independent random variables and the Cauchy--Schwarz inequality,
+  \begin{align*}
+    \E\left[\left|\sum_{s \ne s_*} (D_{s,j} - \mu_{s,j})\right| \;\middle|\; X = t, J = j\right]
+    &\le \sqrt{\Var\left(\sum_{s \ne s_*} D_{s,j} \;\middle|\; X = t, J = j\right)} \\
+    &= \sqrt{\sum_{s \ne s_*} \Var(D_{s,j} \mid X = t, J = j)}
+     \le \sqrt{h - 1} \le \sqrt{h}.
+  \end{align*}
+\end{enumerate}
+
+Substituting all four bounds into \eqref{eq:pass2-split} yields a bound uniform in $t \in [0, 1]$ and every feasible $j \in \{0, \dots, g-1\}$:
+\begin{align*}
+  \E\bigl[|P - R| \;\big|\; X = t, J = j\bigr]
+  &\le (g - 1) + g + g(2g - 1) + g\sqrt{h} \\
+  &= g\bigl(\sqrt{h} + 2g + 1\bigr) - 1
+   \le g\bigl(\sqrt{h} + 2g + 2\bigr).
+\end{align*}
+By the law of total expectation over all $j$ with $\Pr(J = j \mid X = t) > 0$, we obtain $\E[|P - R| \mid X = t] \le g(\sqrt{h} + 2g + 2)$ for every $t \in [0,1]$.
+Integrating over $t \in [0,1]$ proves \eqref{eq:pass2-goal}, and summing over all $n$ initial indices $a \in [0, n)$ via \eqref{eq:linearity-disp} gives
+\[
+  \E\bigl[\Delta(r^{(2)})\bigr] \le ng\bigl(\sqrt{h} + 2g + 2\bigr). \qedhere
+\]
+\end{proof}
+
+% ==============================================================================
+\section{Concluding Remarks and Open Problems}\label{sec:concluding}
+
+Using an elementary and self-contained combinatorial-probabilistic argument, we have resolved the $O(n^{3/2})$ average-case upper bound question posed by Janson and Knuth~\cite[\S 10]{JK97} for three-pass Shellsort, establishing the exact asymptotic order $\Theta(n^{3/2})$ whenever $\gcd(h,g)=1$, $h=\Theta(n^{1/2})$, and $g=\Theta(n^{1/4})$.
+We conclude by examining the scaling balance and constants in our bound, clarifying the role of coprimality, and highlighting several natural open problems.
+
+\subsection{Explicit Constants and Scaling Balance}\label{subsec:constants}
+
+Consider the general non-asymptotic upper bound \eqref{eq:nonasymp-bound} from \Cref{thm:nonasymp}.
+If we parameterize the increments as $h = \Theta(n^\alpha)$ and $g = \Theta(n^\beta)$ with $0 < \beta < \alpha < 1$, the exponents of the four leading terms on the right-hand side of \eqref{eq:nonasymp-bound} are
+\[
+  2 - \alpha, \qquad
+  \frac{3}{2} + \frac{\alpha}{2} - \beta, \qquad
+  1 + \beta + \frac{\alpha}{2}, \qquad
+  1 + 2\beta.
+\]
+The second and third exponents sum to $\frac{5}{2} + \alpha$, so their maximum is at least $\frac{5}{4} + \frac{\alpha}{2}$.
+Balancing this against the first-pass exponent $2 - \alpha$ uniquely forces $\alpha = \frac{1}{2}$, and subsequently balancing $\frac{7}{4} - \beta = \frac{5}{4} + \beta$ uniquely forces $\beta = \frac{1}{4}$, at which point the fourth exponent $1 + 2\beta$ also equals $\frac{3}{2}$.
+Thus $h = \Theta(n^{1/2})$ and $g = \Theta(n^{1/4})$ is the unique optimal balance point within our rank-displacement framework.
+
+For explicit constants, if $h(n) \sim \alpha_0 n^{1/2}$ and $g(n) \sim \beta_0 n^{1/4}$ with $\alpha_0, \beta_0 > 0$, then \eqref{eq:nonasymp-bound} yields
+\[
+  \limsup_{n\to\infty} \frac{\E[C_n(h(n), g(n))]}{n^{3/2}}
+  \le \frac{1}{4\alpha_0} + \frac{4\sqrt{\alpha_0}}{\beta_0} + 4\beta_0\sqrt{\alpha_0} + 8\beta_0^2.
+\]
+Several steps in our bound can be tightened locally: for instance, the strided footrule inequality (\Cref{prop:strided-footrule}) loses a factor of $4$ from two-sided charging (whereas for $d=1$ the Diaconis--Graham inequality~\cite{DG77} has tight constant $1$), and \Cref{prop:pass1-disp,prop:pass2-disp} discard factors such as $t(1-t) \le \frac{1}{4}$ and tighter variance estimates on $D_{s,j}$.
+Nevertheless, sharpening these constants alone does not recover the exact leading constant of $\E[C_n(h,g)]/n^{3/2}$, because Spearman's footrule distance itself differs from the inversion count by a constant factor.
+
+\subsection{The Role of Coprimality}\label{subsec:coprime}
+
+In our proof, the coprimality hypothesis $\gcd(h, g) = 1$ is invoked only once, in \Cref{claim:disc-bound}, to guarantee that stepping along any first-pass chain by multiples of $g$ cycles uniformly through all $g$ residue classes modulo $g$, ensuring $|D_{s,j}| \le 1$.
+Notably, the horizontal cancellation across $g$ consecutive equal-length chains in \Cref{claim:block-cancel} holds without coprimality.
+If $\delta := \gcd(h, g) > 1$, then keys lying in distinct residue classes modulo $\delta$ never interact during the first two passes; if $\delta$ grows with $n$, the unresolved misalignment between distinct modulo-$\delta$ subclasses passes directly to the final $1$-pass and can destroy the $O(n^{3/2})$ bound.
+When $\delta = O(1)$ is a bounded constant, the occupancy discrepancy still admits a periodic bound with period $g/\delta$, though controlling cross-subclass inversions in the final pass requires an additional argument.
+Thus $\gcd(h, g) = 1$ is both the natural algorithmic choice and the cleanest structural assumption.
+
+\subsection{Open Problems}\label{subsec:open}
+
+Our resolution of \Cref{prob:jk} naturally suggests three directions for further research.
+
+\begin{openproblem}[Exact Leading Coefficient and the Strong Janson--Knuth Conjectures]\label{op:exact-const}
+Suppose $h(n) \sim \alpha_0 n^{1/2}$ and $g(n) \sim \beta_0 n^{1/4}$ with $\gcd(h(n), g(n)) = 1$.
+Can one determine the exact leading coefficient of $\E[I^{(3)}]/n^{3/2}$ as an explicit function of $\alpha_0$ and $\beta_0$?
+In particular, can the error term in the stochastic-process expansion of Janson and Knuth~\cite[\S 10]{JK97} be improved from $O(g^3 h^2)$ to their conjectured $O(g^3 h^{3/2})$, thereby resolving both stronger conjectures in Section~10 of~\cite{JK97}?
+\end{openproblem}
+
+\begin{openproblem}[Optimal Average-Case Exponent for Three-Pass Shellsort]\label{op:three-pass-opt}
+Combining \Cref{thm:main} with the general lower bound of Jiang, Li, and Vit\'anyi~\cite{JLV00}, the optimal average-case comparison complexity of three-pass $(h,g,1)$-Shellsort over all increment sequences lies between $\Omega(n^{4/3})$ and $O(n^{3/2})$.
+Does there exist an increment choice achieving $o(n^{3/2})$ expected comparisons in three passes, or does $\Omega(n^{3/2})$ hold for every three-pass increment sequence?
+\end{openproblem}
+
+\begin{openproblem}[Extending Rank Displacement to Four or More Fixed Passes]\label{op:four-pass}
+For four-pass $(h_1, h_2, h_3, 1)$-Shellsort or any fixed number of passes $p \ge 4$, can the framework of strided footrule bounds, independent uniform coupling, and equal-length block cancellation be extended beyond two passes to establish improved explicit average-case upper bounds (for instance, breaking $O(n^{3/2})$ when $p = 4$)?
+\end{openproblem}
+
+% ==============================================================================
+\section*{Acknowledgments}
+We thank the reviewers and colleagues for helpful comments and discussions.
+
+% ==============================================================================
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\end{document}

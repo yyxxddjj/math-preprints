@@ -1,0 +1,240 @@
+\section{Technical Overview}\label{sec:overview}
+
+This section provides a self-contained roadmap to the proof of \Cref{thm:main}. We explain how the linear-factorization hypothesis is converted into explicit cubic tensor identities, why a single universal barrier---the \textbf{Isolated Block Counting Theorem} (\Cref{thm:A})---drives the argument at two distinct stages, and how the chain ``interaction graph $\to$ control anchors $\to$ laminar private supports $\to$ compressed multiplication algebra $\to$ eigenaxis-to-row matching'' forces a contradiction from any infinite sequence of critical covers. Finally, in \Cref{sec:top-down-proof}, we state the two top-level pillars formally and complete the proof of \Cref{thm:main}.
+
+\subsection{Extended Normalization, Cut Symmetry, and the Master Cubic Identity}\label{sec:ov-master}
+
+By~\eqref{eq:ch-four}, refuting the existence of $n_0$ in \Cref{thm:main} amounts to ruling out an infinite sequence of dimensions $n \to \infty$ each admitting an almost $4$-cover of size $m = n+5$ (henceforth called a \textbf{critical cover}).
+
+Normalize the $m = n+5$ hyperplanes avoiding the origin as $\sum_{j=1}^n A_{rj} x_j = 1$ ($r = 1,\dots,m$), and introduce an extra $0$-th coordinate by setting
+\[
+  A_{r0} := 2 - \sum_{j=1}^n A_{rj} \qquad (r=1,\dots,m).
+\]
+Writing $v := n+1$, we have $m = v+4$, and the real matrix $A \in \RR^{m \times v}$ has constant row sums $A\one = 2\one$. This padding endows the problem with a powerful \textbf{cut symmetry}: for every nonempty proper subset $J \subsetneq \{0,1,\dots,n\}$, the identity $\sum_{j\in J} A_{rj} + \sum_{j\notin J} A_{rj} = 2$ shows that row $r$ sums to $1$ on $J$ if and only if it sums to $1$ on $J^c$. Since exactly one of $J$ and $J^c$ avoids $0$ and therefore corresponds to a nonzero vertex in $\{0,1\}^n \setminus \{0\}$, every nontrivial cut $J$ receives coefficient sum $1$ in at least $4$ rows. Consequently, any extended coordinate can serve as the $0$-th coordinate, and every extended column $a_j := A_{*,j}$ contains at least four $1$-entries.
+
+How does factorization into linear forms bypass the Sauermann--Wigderson $n+5$ barrier? Consider the product polynomial $P(x) = \prod_{r=1}^m (1 - a_r \cdot x)$. As shown in \Cref{sec:prelim}, merely vanishing to order $4$ on $\{0,1\}^n \setminus \{0\}$ with degree at most $n+5$ forces $P$, under the Catalan substitution $x_j = X(y_j) = (1 - \sqrt{1 - 4y_j})/2$, to have vanishing homogeneous degree-$3$ part around the origin. When $P(x)$ is additionally a product of $m$ linear factors, taking $\log P$ translates its first three Taylor layers into an exact algebraic relation linking the column-sum deviations $b_j := \one^T a_j - 2$, the Gram matrix $G := A^T A$, and the third-moment tensor $T(u,v,w) := \sum_{r=1}^m (Au)_r (Av)_r (Aw)_r$. This is our \textbf{Master Cubic Identity} (\Cref{prop:master-cubic}). In the row-sum-$1$ rescaling $B := A/2$, $\wtG := B^T B$, $s := B^T \one$, and $\wtT(z,z,z) := \sum_{r=1}^m (Bz)_r^3$, it takes the coordinate-symmetric form
+\begin{equation}\label{eq:ov-master-B}
+  \wtT(z,z,z) = \frac{1}{2}(8\one - 3s)^T z^{\had 3} - \frac{3}{2}\ip{z^{\had 2}}{\wtG z} + \text{low-rank coupling terms}
+\end{equation}
+for all $z \in \RR^v$ (the exact expression appears in~\eqref{eq:master-B}).
+
+Identity~\eqref{eq:ov-master-B} captures the fundamental tension of the entire proof: on the left-hand side, $\wtT(z,z,z) = \sum_{r=1}^m (Bz)_r^3$ is the sum of cubes of $m$ genuine real linear forms, so its slices $\wtT_u = B^T \diag(Bu) B$ inherit tight geometric constraints from a single $m$-row realization; on the right-hand side, $\wtT$ equals a diagonal cubic form plus $-\frac{3}{2}\ip{z^{\had 2}}{\wtG z}$ and constant-rank couplings. When $v$ is large while $m = v+4$ has only four excess rows, realizing ``diagonal cubic + low-rank coupling'' via $m$ real rows becomes extremely rigid.
+
+\subsection{The Core Engine: Isolated Block Barrier (\texorpdfstring{\Cref{thm:A}}{Theorem A})}\label{sec:ov-engine}
+
+To exploit this rigidity systematically in a general matrix $A$, the main obstacle is that parts of $A$ may exhibit erratic external couplings. One can typically only isolate clean local blocks inside a decomposition $A = L + E$, where the background $L$ has bounded rank ($\rank L \le d$), and the error $E$ consists of invertible $1\times 1$ or $2\times 2$ blocks $E_{R_i,C_i}$ with disjoint row sets and disjoint column sets that vanish everywhere else along $R_i$ and $C_i$---while allowing $E$ to be completely arbitrary on the remaining submatrix $R_{\mathrm{ext}} \times C_{\mathrm{ext}}$.
+
+Our central universal engine is the \textbf{Isolated Block Counting Theorem} (\Cref{thm:A}): for every $d \ge 0$, there exist $N_A(d)$ and $K_A(d)$ such that whenever $n \ge N_A(d)$, in any decomposition $A = L + E$ with $\rank L \le d$, the number of pairwise isolated $1\times 1$ or $2\times 2$ invertible blocks in $E$ is at most $K_A(d)$, \emph{regardless of how dense or large the external error $E_{R_{\mathrm{ext}},C_{\mathrm{ext}}}$ may be}.
+
+Establishing \Cref{thm:A} proceeds via two clean reductions:
+\begin{enumerate}
+\item \textbf{Projecting $2\times 2$ blocks down to single-error columns.} Within each full $2\times 2$ block, the local geometry of background rows is confined to one affine line plus at most $d+2$ points (\Cref{lem:local-proj}), and a univariate rational involution bound restricts parameters along the line to at most $16$ values, while repeated identical blocks appear at most $16$ times (\Cref{lem:repeated-blocks}). The remaining $1\times 1$ blocks and $2\times 2$ blocks with a zero entry each supply a \textbf{single-error column} ($a_j = L_{*,j} + \alpha_j \delta_{r_j}$).
+\item \textbf{Bounded augmented kernel (\Cref{thm:B}) and single-error column bound (\Cref{thm:C}).} First, if $\dim(\ker A \cap \one^\perp)$ were unbounded, the cubic identities would split the kernel into disjoint balanced blocks of size at least $6$ (ruling out $4$-column relations via B\'ezout's theorem~\cite{Ful08}), each containing a deep negative entry around $-2.4$; comparing a squared-column rank bound against a trace-Frobenius ratio gives $1.089\,k \le k+6$, locking $\dim \ker A$ and $\dim \ker A^T$ below an absolute constant $\kappa_0 + 5$ (\Cref{thm:B}). Dualizing the master cubic identity then expresses every centered Hadamard product $t_i \had t_j$ in terms of dual vectors $v_i,v_j$ modulo an $O(1)$-dimensional space (\Cref{cor:dual-product}), enabling us to prove that a rank-$\le d$ background can support at most $K_C(d)$ single-error columns (\Cref{thm:C}).
+\end{enumerate}
+
+A striking structural feature of the proof is that \Cref{thm:A} is proved once and invoked twice: first to bound the number of projective directions induced by any bounded anchor set (\Cref{thm:D}), and a second time at the very end to contradict the final extracted family of unboundedly many isolated $1\times 1$ or $2\times 2$ blocks (see \Cref{fig:proof-arch}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.92, transform shape,
+  every node/.style={font=\footnotesize},
+  stage/.style={draw=linkblue!70, thick, rounded corners=4pt, fill=boxbg, align=center, inner sep=5.5pt, minimum width=6.1cm},
+  engine/.style={draw=accentred!85, very thick, rounded corners=4pt, fill=accentbg, align=center, inner sep=6pt, minimum width=6.1cm},
+  goal/.style={draw=citegreen!85, very thick, rounded corners=4pt, fill=greenbg, align=center, inner sep=6.5pt, minimum width=10.6cm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75},
+  callarr/.style={-{Stealth[length=2.4mm]}, very thick, dashed, draw=accentred!85}
+]
+  % Top node
+  \node[stage, minimum width=10.6cm] (master) at (0,0) {\textbf{Section 3: Master Cubic Identity \& Toolbox}\\ Cubic tensor identities for row-sum-$2$ matrix $A$ and row-sum-$1$ matrix $B = A/2$};
+
+  % Left column (x = -4.05)
+  \node[stage] (thmB) at (-4.05,-1.95) {\textbf{Section 4: \Cref{thm:B}}\\ $\dim\ker A,\dim\ker A^T \le O(1)$\\ $\Rightarrow$ explicit dual product formula};
+  \node[stage] (thmC) at (-4.05,-4.05) {\textbf{Section 5.3: \Cref{thm:C}}\\ Rank-$\le d$ background supports\\ at most $K_C(d)$ single-error columns};
+  \node[engine] (thmA) at (-4.05,-6.35) {\textbf{Section 5.1: \Cref{thm:A} (Core Engine)}\\ \textbf{Isolated Block Counting Theorem}\\ Any $A = L + E$ ($\rank L \le d$) has $\le K_A(d)$\\ isolated $1\times 1$ or $2\times 2$ invertible blocks};
+
+  % Right column (x = 4.05)
+  \node[stage] (anchor) at (4.05,-1.95) {\textbf{Section 6: Interaction Graph \& Anchors}\\ Bounded independent sets \& chains $\Rightarrow O(1)$ anchors\\ + effective Noether normalization (\Cref{app:noether})};
+  \node[stage] (thmD) at (4.05,-4.05) {\textbf{Section 6.1: \Cref{thm:D}}\\ Finite Projective Directions\\ Any $s$ anchors yield $\le D(s)$ directions};
+  \node[stage] (thmEF) at (4.05,-6.15) {\textbf{Section 7: \Cref{thm:E} \& \Cref{thm:F}}\\ Unbounded values in a column $\Rightarrow$ long anchor class\\ + $q \to \infty$ laminar supports $C_i$ \& Gram formula};
+  \node[stage] (sec8) at (4.05,-8.55) {\textbf{Section 8: \Cref{prop:extract-blocks}}\\ Compressed algebra (trace-gap + commutator rank)\\ Simultaneous diag.\ $\to$ row matching $\to$ local cubics\\ $\Rightarrow q' \to \infty$ isolated $1\times 1$ or $2\times 2$ blocks in $A$};
+
+  % Bottom finale
+  \node[goal] (main) at (0,-10.85) {\textbf{Contradiction $\Rightarrow$ \Cref{thm:main} (Main Theorem)}\\ There exists $n_0$ such that $f(n,4) = n+6$ for all $n \ge n_0$};
+
+  % Solid arrows
+  \draw[arr] (-4.05,-0.62) -- (thmB.north);
+  \draw[arr] (4.05,-0.62) -- (anchor.north);
+  \draw[arr] (thmB) -- (thmC);
+  \draw[arr] (thmC) -- (thmA);
+  \draw[arr] (anchor) -- (thmD);
+  \draw[arr] (thmD) -- (thmEF);
+  \draw[arr] (thmEF) -- (sec8);
+  \draw[arr] (sec8.south) -- (4.05,-10.22);
+
+  % Dual invocation arrows of Theorem A
+  \draw[callarr] (thmA.east) -- ++(0.45,0) |- node[pos=0.25, fill=white, inner sep=2pt, font=\scriptsize\bfseries, text=accentred!90, align=center] {1st\\call} (thmD.west);
+  \draw[callarr] (thmA.south) -- (-4.05,-10.22) node[midway, fill=white, inner sep=2pt, font=\scriptsize\bfseries, text=accentred!90, align=center] {2nd call\\(contradiction)};
+\end{tikzpicture}
+\caption{Global dependency architecture of the proof. The left branch moves from the master cubic identity through the kernel dimension bound (\Cref{thm:B}) and the single-error column bound (\Cref{thm:C}) to build our main universal engine, the Isolated Block Counting Theorem (\Cref{thm:A}). The right branch extracts rigid block structure via the mixed-moment interaction graph, control anchors, finite-value exclusion, laminar supports, and the compressed multiplication algebra. Dashed red arrows mark the two invocations of \Cref{thm:A}: first to cap the projective directions induced by an anchor set (\Cref{thm:D}), and second to rule out the unboundedly many isolated $1\times 1$ and $2\times 2$ blocks extracted in \Cref{sec:compressed-finale}.}
+\label{fig:proof-arch}
+\end{figure}
+
+\subsection{From the Interaction Graph to Laminar Private Supports (\texorpdfstring{\Cref{thm:D,thm:E,thm:F}}{Theorems D, E, and F})}\label{sec:ov-laminar}
+
+Because the raw Gram entries $G_{ij} = \ip{a_i}{a_j}$ are coupled with the column deviations $b_i$, we track the asymmetric \textbf{mixed-moment interaction coefficients}
+\[
+  g_{ij} := G_{ij} + (2 - b_j)b_i \qquad (i \neq j),
+\]
+which govern the dual relation $t_i \had t_j + g_{ji}v_i + g_{ij}v_j \in W$ in \Cref{cor:dual-product}. Viewing $g_{ij} \neq 0$ as a directed graph on columns, we first bound pairwise disjointly supported columns (\Cref{prop:disjoint-supp}), then rule out large symmetric independent sets ($g_{ij}=g_{ji}=0$, \Cref{prop:indep-bound}) and long unidirectional chains ($g_{ij}=0, g_{ji} \neq 0$, \Cref{lem:unidir-bound}). By Ramsey's theorem, every large critical cover admits an $O(1)$-size \textbf{control anchor set} $S$ such that every non-anchor column interacts strongly with at least one anchor (\Cref{prop:control-anchors}).
+
+For any anchor set $S$ of size $s$, every non-anchor centered column $t_j$ is a low-degree rational quotient $N_j(z_r)/D_j(z_r)$ of the anchor coordinates and satisfies a monic quadratic equation away from anchor-null rows. Using an algebraic rank-completion tool based on effective Noether normalization and field traces (\Cref{app:noether}), we decompose $A = L + E$ ($\rank L \le d(s)$) so that errors partition cleanly into column classes indexed by anchor projective directions $\RR g_j$ (\Cref{prop:anchor-block-decomp}). Each non-exceptional direction block splits into isolated $1\times 1$ and $2\times 2$ invertible components, at which point the \textbf{first invocation of \Cref{thm:A}} yields the \textbf{Finite Projective Directions Theorem} (\Cref{thm:D}): any $s$ anchors induce at most $D(s)$ nonzero projective directions among their centered rows.
+
+Next, \Cref{sec:finite-values-laminar} proves that for every fixed $k \ge 1$, at most $M_E(k)$ columns take at most $k$ distinct real values (\Cref{thm:E}), starting from a direct $15$-line proof that at most $72$ columns have four $1$-entries and zeros elsewhere for $n \ge 12$, followed by Ramsey label extraction and inductive peeling. Hence, as $n \to \infty$, some column $a_{j^*}$ attains unboundedly many distinct values. Choosing $j^*$ as initial anchor and applying \Cref{thm:D}, the pigeonhole principle produces a single projective direction class supporting unboundedly many distinct amplitudes $\rho_r$. Along this class, error entries obey a dichotomy $e_{rj} \in \{0, -1 - \rho_r H_j\}$ and error supports form a \textbf{laminar family}, from which we extract $q \to \infty$ representative rows $r_1,\dots,r_q$ with pairwise disjoint, nonempty \textbf{private error supports} $C_1,\dots,C_q$ disjoint from $S$, together with an explicit rank-$2$ off-block Gram formula (\Cref{thm:F}).
+
+\subsection{Compressed Multiplication Algebra, Row Matching, and Final Contradiction}\label{sec:ov-compressed}
+
+Passing to the row-sum-$1$ matrix $B = A/2$ and its Gram matrix $\wtG = B^T B$, \Cref{thm:F} gives a global decomposition
+\[
+  \wtG = H + M,
+\]
+where $\rank M \le g$ is absolutely bounded and $H$ is strictly block-diagonal across $C_1,\dots,C_q$ and the complement (\Cref{fig:block-decomp}, left). Two gaps remain: the block sizes $|C_i|$ can still be arbitrarily large rather than at most $2$, and the block structure lives in $\wtG$ rather than in the row matrix $A$ itself.
+
+\Cref{sec:compressed-finale} bridges both gaps via the \textbf{compressed multiplication algebra}. Letting $\wtG^\dagger$ be the Moore--Penrose pseudoinverse and $\wtT_x := B^T \diag(Bx) B$, realizing $\wtT$ by $m = v+4$ genuine rows enforces two universal inequalities (\Cref{lem:trace-commutator}):
+\begin{enumerate}
+\item \textbf{Commutator rank bound:} $\rank(\wtT_u \wtG^\dagger \wtT_w - \wtT_w \wtG^\dagger \wtT_u) \le 2c$ for all $u,w \in \RR^v$;
+\item \textbf{Trace-gap bound:} $\sum_{i=1}^r (1 - \sum_{j,l} \wtT(u_i,u_j,u_l)^2) \le 2c$ for any $\wtG$-orthonormal basis $\{u_i\}$.
+\end{enumerate}
+The commutator bound forces all but $O(1)$ blocks $H_i$ to be positive definite and simultaneously diagonalizable in an $H_i$-orthonormal eigenaxis basis $h_\alpha$, reducing each local cubic form to a diagonal sum $\sum_\alpha \lambda_\alpha h_\alpha^3$ (\Cref{prop:block-sim-diag}). The trace-gap bound then ensures $\sum_\alpha (1 - \lambda_\alpha^2)_+ \le O(1)$, so almost all $\lambda_\alpha$ stay away from zero (\Cref{prop:cubic-dev-bound}). Comparing slice images of $\sum_\alpha \lambda_\alpha h_\alpha^3$ with $\sum_{r=1}^m (B_{r,*})^3$ on $V_0 = \ker M \cap p^\perp$ matches almost every eigenaxis $h_\alpha$ to a unique real row $j(\alpha)$ with $\lambda_\alpha \in \{\pm 1\}$ (\textbf{Eigenaxis-to-Row Matching}, \Cref{prop:axis-matching}; see \Cref{fig:block-decomp}, right).
+
+Pulling this matched block matrix back to $A = 2B$ produces $A = L + E$ with $\rank L \le d_0$ and isolated invertible blocks $E_{R_i,C_i}$ (\Cref{prop:extract-blocks}). A simple random-subset expectation argument shows that almost every representative row $r_i$ matches into its own block $R_i$, leaving $L_{r_i,*}$ with a nonzero amplitude term $\rho_{r_i} Q^T$. If $|C_i| \ge 3$, applying the local cubic moment equations (\Cref{lem:block-local-cubic}) to every triangle in $C_i$ forces $L_{R_i,*} = \frac{1}{2}\one b^T$, contradicting $\rho_{r_i} Q \neq 0$. Thus every surviving block has $|C_i| \in \{1,2\}$, exhibiting $q' \to \infty$ isolated $1\times 1$ or $2\times 2$ invertible blocks in $A$ and triggering the \textbf{second invocation of \Cref{thm:A}}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.82, every node/.style={font=\footnotesize}]
+  % ===== Left Panel: Gram Matrix \wtG = H + M =====
+  \begin{scope}[xshift=0cm]
+    \node[font=\small\bfseries] at (2.15, 5.38) {(a) Gram level: $\wtG = H + M$ (\Cref{thm:F})};
+
+    % Outer frame for H
+    \draw[thick, fill=white] (0,0) rectangle (4.3,4.3);
+    % Block C_1
+    \fill[linkblue!20] (0.12,3.4) rectangle (0.92,4.18);
+    \draw[linkblue!80, thick] (0.12,3.4) rectangle (0.92,4.18);
+    \node[font=\footnotesize] at (0.52,3.79) {$H_1$};
+    % Block C_2
+    \fill[linkblue!20] (0.98,2.54) rectangle (1.78,3.32);
+    \draw[linkblue!80, thick] (0.98,2.54) rectangle (1.78,3.32);
+    \node[font=\footnotesize] at (1.38,2.93) {$H_2$};
+    % Dots
+    \node at (2.15,2.15) {$\ddots$};
+    % Block C_q
+    \fill[linkblue!20] (2.48,1.04) rectangle (3.28,1.82);
+    \draw[linkblue!80, thick] (2.48,1.04) rectangle (3.28,1.82);
+    \node[font=\footnotesize] at (2.88,1.43) {$H_q$};
+    % External block
+    \fill[gray!18] (3.36,0.10) rectangle (4.20,0.94);
+    \draw[gray!70, dashed] (3.36,0.10) rectangle (4.20,0.94);
+    \node[font=\scriptsize, text=gray!80!black] at (3.78,0.52) {rest};
+
+    % Column braces on top
+    \draw[decorate, decoration={brace, amplitude=3pt}] (0.12,4.36) -- (0.92,4.36) node[midway, above=2pt, font=\scriptsize] {$C_1$};
+    \draw[decorate, decoration={brace, amplitude=3pt}] (0.98,4.36) -- (1.78,4.36) node[midway, above=2pt, font=\scriptsize] {$C_2$};
+    \draw[decorate, decoration={brace, amplitude=3pt}] (2.48,4.36) -- (3.28,4.36) node[midway, above=2pt, font=\scriptsize] {$C_q$};
+
+    % Off-diagonal annotations
+    \node[font=\scriptsize, text=gray!70!black] at (3.00,3.45) {$0$ outside blocks};
+    \node[font=\scriptsize, text=gray!70!black] at (1.50,0.75) {$+\ M$ ($\rank M \le g$)};
+
+    % Bottom note
+    \node[align=center, font=\footnotesize] at (2.15,-0.55) {$q \to \infty$ private blocks (arbitrary $|C_i| \ge 1$)};
+  \end{scope}
+
+  % ===== Middle Arrow =====
+  \draw[-{Stealth[length=2.8mm]}, very thick, draw=accentred!85] (4.65,2.15) -- (8.90,2.15)
+    node[midway, above=4pt, align=center, font=\footnotesize\bfseries, text=accentred!90] {Compressed algebra\\diag.\ + row matching}
+    node[midway, below=4pt, align=center, font=\scriptsize, text=black!80] {Random mismatch +\\triangles force $|C_i| \le 2$};
+
+  % ===== Right Panel: Original Matrix A = L + E =====
+  \begin{scope}[xshift=9.90cm]
+    \node[font=\small\bfseries] at (2.15, 5.38) {(b) Matrix level: $A = L + E$ (\Cref{prop:extract-blocks})};
+
+    % Outer frame for E
+    \draw[thick, fill=white] (0,0) rectangle (4.3,4.3);
+    % Isolated 1x1 / 2x2 blocks in E
+    \fill[accentred!20] (0.12,3.52) rectangle (0.78,4.18);
+    \draw[accentred!85, thick] (0.12,3.52) rectangle (0.78,4.18);
+    \node[font=\scriptsize] at (0.45,3.85) {$E_1$};
+
+    \fill[accentred!20] (0.86,2.78) rectangle (1.52,3.44);
+    \draw[accentred!85, thick] (0.86,2.78) rectangle (1.52,3.44);
+    \node[font=\scriptsize] at (1.19,3.11) {$E_2$};
+
+    \node at (1.96,2.34) {$\ddots$};
+
+    \fill[accentred!20] (2.30,1.28) rectangle (2.96,1.94);
+    \draw[accentred!85, thick] (2.30,1.28) rectangle (2.96,1.94);
+    \node[font=\scriptsize] at (2.63,1.61) {$E_{q'}$};
+
+    % External arbitrary block
+    \fill[gray!22] (3.06,0.10) rectangle (4.20,1.18);
+    \draw[gray!75, thick] (3.06,0.10) rectangle (4.20,1.18);
+    \node[font=\scriptsize, align=center, text=gray!85!black] at (3.63,0.64) {arbitrary\\external};
+
+    % Row labels
+    \node[font=\scriptsize, anchor=east] at (-0.08,3.85) {$R_1$};
+    \node[font=\scriptsize, anchor=east] at (-0.08,3.11) {$R_2$};
+    \node[font=\scriptsize, anchor=east] at (-0.08,1.61) {$R_{q'}$};
+
+    % Off-diagonal zero annotations
+    \node[font=\scriptsize, text=linkblue!90] at (2.85,3.50) {$0$ in row outside};
+    \node[font=\scriptsize, text=linkblue!90] at (1.35,0.68) {$0$ in col outside};
+
+    % Bottom note
+    \node[align=center, font=\footnotesize, text=accentred!90] at (2.15,-0.55) {$\rank L \le d_0$, $q' \to \infty$ isolated $1\times 1$ or $2\times 2$ blocks};
+  \end{scope}
+\end{tikzpicture}
+\caption{Passing from block-diagonal Gram structure back to isolated small blocks in the original matrix $A$. (a) \Cref{sec:finite-values-laminar} constructs $q \to \infty$ pairwise disjoint private error supports $C_1,\dots,C_q$, decomposing the row-sum-$1$ Gram matrix $\wtG$ into a block-diagonal matrix $H$ plus a bounded-rank perturbation $M$. (b) \Cref{sec:compressed-finale} simultaneously diagonalizes almost all local cubic slices, matches their eigenaxes to real rows $R_i$, and forces $|C_i| \in \{1,2\}$ via local cubic moments, producing $q' \to \infty$ isolated $1\times 1$ or $2\times 2$ invertible blocks in $A = L + E$ ($\rank L \le d_0$) and contradicting \Cref{thm:A}.}
+\label{fig:block-decomp}
+\end{figure}
+
+\subsection{Top-Down Proof of the Main Theorem}\label{sec:top-down-proof}
+
+To make the top-level logic completely transparent, we formally record the two pillars supporting \Cref{thm:main} and derive the theorem immediately. First we formalize the notion of isolated invertible blocks.
+
+\begin{definition}[Isolated Invertible Blocks]\label{def:isolated-blocks}
+Let $A \in \RR^{m \times v}$ admit a decomposition $A = L + E$. A collection of row--column blocks $\{(R_i,C_i)\}_{i=1}^q$ (with $R_i \subseteq [m]$ and $C_i \subseteq \{0,\dots,n\}$) is said to form \textbf{pairwise isolated $1\times 1$ or $2\times 2$ invertible blocks} in $E$ if:
+\begin{enumerate}
+\item the row sets $\{R_i\}_{i=1}^q$ are pairwise disjoint, the column sets $\{C_i\}_{i=1}^q$ are pairwise disjoint, and $|R_i| = |C_i| \in \{1,2\}$ for every $i$;
+\item the square submatrix $E_{R_i,C_i}$ is invertible for every $i$;
+\item for every $i$, $E$ vanishes off $R_i \times C_i$ along both $R_i$ and $C_i$, i.e.,
+\begin{equation}\label{eq:isolated-zero}
+  E_{R_i^c, C_i} = 0 \qquad \text{and} \qquad E_{R_i, C_i^c} = 0.
+\end{equation}
+\end{enumerate}
+Note that condition~\eqref{eq:isolated-zero} places no restriction whatsoever on the remaining complementary submatrix $E_{R',C'}$, where $R' := [m]\setminus \bigcup_i R_i$ and $C' := \{0,\dots,n\}\setminus \bigcup_i C_i$.
+\end{definition}
+
+The two top-level pillars of our proof are the following.
+
+\begin{restatable}[Isolated Block Counting Theorem]{theorem}{thmA}\label{thm:A}
+For every nonnegative integer $d$, there exist positive integers $N_A(d)$ and $K_A(d)$ depending only on $d$ such that the following holds. For every $n \ge N_A(d)$, every row-sum-$2$ extended matrix $A \in \RR^{m \times (n+1)}$ of an almost $4$-cover of size $m = n+5$, and every decomposition $A = L + E$ with $\rank L \le d$, the number of pairwise isolated $1\times 1$ or $2\times 2$ invertible blocks in $E$ is at most $K_A(d)$.
+\end{restatable}
+
+\begin{restatable}[Extracting Unboundedly Many Isolated Blocks from Critical Covers]{proposition}{propextract}\label{prop:extract-blocks}
+Suppose there exists a strictly increasing sequence of positive integers $\{n_\ell\}_{\ell \ge 1}$ tending to infinity such that each $n_\ell$ admits an almost $4$-cover of size $m_\ell = n_\ell + 5$, with row-sum-$2$ extended matrix $A^{(\ell)} \in \RR^{m_\ell \times (n_\ell+1)}$. Then there exist an absolute constant $d_0 \in \NN$ and a subsequence (still denoted $A^{(\ell)}$) such that for every sufficiently large $\ell$, $A^{(\ell)}$ admits a decomposition
+\[
+  A^{(\ell)} = L^{(\ell)} + E^{(\ell)}, \qquad \rank L^{(\ell)} \le d_0,
+\]
+where $E^{(\ell)}$ contains $q'_\ell$ pairwise isolated $1\times 1$ or $2\times 2$ invertible blocks with $q'_\ell \to \infty$ as $\ell \to \infty$.
+\end{restatable}
+
+\Cref{thm:A} will be proved in \Cref{sec:isolated-blocks} (building on \Cref{sec:prelim,sec:kernel}), and \Cref{prop:extract-blocks} will be proved in \Cref{sec:compressed-finale} (building on \Cref{sec:anchors-directions,sec:finite-values-laminar}, with \Cref{thm:A} invoked once in \Cref{sec:anchors-directions}). Assuming both, \Cref{thm:main} follows in a few lines.
+
+\thmmain*
+
+\begin{proof}
+By the Clifton--Huang bounds~\eqref{eq:ch-four} (see~\cite[Theorem~2.3]{CH20}), we have $f(n,4) \in \{n+5, n+6\}$ for all $n \ge 3$. Suppose for contradiction that no threshold $n_0$ exists; then there is a strictly increasing sequence $n_\ell \to \infty$ with $f(n_\ell,4) = n_\ell + 5$ for all $\ell \ge 1$. Let $A^{(\ell)}$ be the row-sum-$2$ extended matrix of a critical cover of size $m_\ell = n_\ell + 5$.
+
+Applying \Cref{prop:extract-blocks} to $\{A^{(\ell)}\}$ yields an absolute constant $d_0$ and a subsequence (still denoted $A^{(\ell)}$) admitting decompositions $A^{(\ell)} = L^{(\ell)} + E^{(\ell)}$ with $\rank L^{(\ell)} \le d_0$ such that $E^{(\ell)}$ contains $q'_\ell \to \infty$ pairwise isolated $1\times 1$ or $2\times 2$ invertible blocks. On the other hand, \Cref{thm:A} implies $q'_\ell \le K_A(d_0)$ whenever $n_\ell \ge N_A(d_0)$, contradicting $q'_\ell \to \infty$. Hence only finitely many integers $n \ge 3$ satisfy $f(n,4) = n+5$, and choosing $n_0$ strictly larger than all of them completes the proof.
+\end{proof}

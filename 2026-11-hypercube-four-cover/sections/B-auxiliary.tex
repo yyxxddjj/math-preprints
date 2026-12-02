@@ -1,0 +1,74 @@
+\section{Independent Algebraic and Combinatorial Auxiliary Lemmas}\label{app:aux}
+
+This appendix collects three self-contained auxiliary results invoked locally in the main text: the univariate rational involution lemma (used in \Cref{sec:thmA-top}), permutation rigidity of minimal single-cover square matrices (used in \Cref{sec:proj-repeat,sec:disj-supp}), and the coefficient check for the Catalan formal power series substitution (used in \Cref{sec:master-cubic}).
+
+\subsection{Univariate Rational Involution Restriction}\label{app:involution}
+
+\begin{lemma}[Univariate Rational Involution Restriction]\label{lem:univariate-involution}
+Let $f(X)=a+bX+cX^2$ be a real polynomial of degree at most $2$. Consider all pairs of distinct real numbers $(x,y)$ satisfying
+\[
+f(x)+f(y)=-20,\qquad xf(x)+yf(y)=0.
+\]
+Then either $f\equiv -10$ (in which case every solution satisfies $y=-x$), or the total number of distinct real numbers appearing among all solutions is at most $J_0:=16$.
+\end{lemma}
+
+\begin{proof}
+If $f$ is constant, the first equation gives $f\equiv -10$ and the second gives $x+y=0$. Assume henceforth that $f$ is nonconstant. Eliminating $f(y)=-20-f(x)$ between the two equations gives
+\[
+y\big(20+f(x)\big)=xf(x).
+\]
+If $20+f(x)=0$, then $f(x)=-20\neq 0$ forces $x=0$, while $f(y)=0$ has at most $2$ solutions; symmetrically, $20+f(y)=0$ contributes at most $y=0$ and at most $2$ values of $x$ (at most $6$ exceptional real numbers in total).
+
+For all remaining pairs, $y=R(x)$ and $x=R(y)$ for the rational function $R(X):=\frac{Xf(X)}{20+f(X)}$, so $R(R(x))=x$. Because $(20+f(X))-f(X)=20$, $f(X)$ and $20+f(X)$ are coprime, so the only possible common factor between $Xf(X)$ and $20+f(X)$ is a single factor of $X$ (occurring only when $f(0)=-20$, and never $X^2$ since then $f(0)\neq 0$). Let $\deg R$ be the maximum degree of numerator and denominator after cancellation:
+\begin{itemize}
+\item if $f(0)\neq -20$, then $\deg R=1+\deg f\in\{2,3\}$;
+\item if $f(0)=-20$, then $20+f(X)=X(b+cX)$ and canceling $X$ leaves $R(X)=f(X)/(b+cX)$. When $c\neq 0$ we have $\deg R=2$; when $c=0$ ($b\neq 0$), $f(X)=bX-20$ gives $R(X)=X-20/b$, so $R(R(X))=X-40/b\neq X$, leaving no solutions.
+\end{itemize}
+
+In all remaining cases $\deg R=d\in\{2,3\}$. Represent $R$ on the complex projective line $\mathbb{P}^1(\CC)$ by a pair $[P(U,V):Q(U,V)]$ of homogeneous polynomials of degree $d$ with no nontrivial common zero. Then $R\circ R$ is represented by $[P(P,Q):Q(P,Q)]$, which likewise have no nontrivial common zero (otherwise $(P(u,v),Q(u,v))=(0,0)$, contradicting coprimality of $P$ and $Q$), so $R\circ R$ has exact degree $d^2\ge 4$ and cannot equal the identity map. Hence $VP(P,Q)-UQ(P,Q)$ is a nonzero homogeneous polynomial of degree $d^2+1\le 10$, having at most $10$ finite real roots. Including the exceptional values gives at most $J_0=16$ distinct real numbers.
+\end{proof}
+
+\subsection{Permutation Rigidity of Single-Cover Square Matrices}\label{app:perm}
+
+\begin{lemma}[Rigidity of Minimal Single-Cover Square Matrices]\label{lem:single-cover-rigidity}
+Let $E\in\RR^{d\times d}$ ($d\ge 1$) be invertible with columns $e_1,\dots,e_d$. Suppose that:
+\begin{enumerate}
+\item for every nonzero Boolean vector $x\in\{0,1\}^d\setminus\{0\}$, $Ex$ has at least one entry equal to $1$;
+\item $\sum_{r=1}^d(E_{ri}^2+E_{ri})E_{rj}=0$ for all distinct $i,j$, and $\sum_{r=1}^d E_{ri}E_{rj}E_{rk}=0$ for all pairwise distinct $i,j,k$.
+\end{enumerate}
+Then $E$ is a permutation matrix.
+\end{lemma}
+
+\begin{proof}
+Set $H:=E^T E$ and $q:=E^{-1}\one$. Condition~2 combines into
+\[
+E^T(e_i\had e_j)=-H_{ij}(\delta_i+\delta_j)\qquad (\forall i\neq j).
+\]
+Since $E$ is invertible, $H_{ij}=0\iff e_i\had e_j=0\iff\supp(e_i)\cap\supp(e_j)=\varnothing$. Taking the inner product with $q$ and using $Eq=\one$ gives $H_{ij}=-H_{ij}(q_i+q_j)$, so $q_i+q_j=-1$ whenever columns $i$ and $j$ have intersecting supports.
+
+Form the column-intersection graph on $\{1,\dots,d\}$ with edges between columns of overlapping support. The support of each row is a nonempty clique and therefore lies in a single connected component. Hence $E$ is a direct sum over connected components, and invertibility forces every component $C$ to have equal numbers of rows and columns $k_C$.
+\begin{itemize}
+\item \emph{No odd cycles.} If a component $C$ contained an odd cycle, propagating $q_i+q_j=-1$ would force $q_i=-1/2$ across $C$. By $Eq=\one$, every row of $C$ would have sum $-2$; taking $x=\one_C\neq 0$, every entry of $Ex$ would be $-2$ or $0$, never $1$, a contradiction. Thus each component is bipartite and each row has support size at most $2$.
+\item \emph{Every row hits at least one nonzero Boolean point.} Otherwise deleting a non-hitting row $r_0$ leaves $d-1$ rows still covering $\{0,1\}^d\setminus\{0\}$. Then $P(x)=\prod_{r\neq r_0}(1-(Ex)_r)$ has degree at most $d-1$, takes value $1$ at $0$, and vanishes on all other Boolean points, giving $\sum_{x\in\{0,1\}^d}(-1)^{|x|}P(x)=1$; yet every monomial of degree at most $d-1$ misses some variable and has alternating sum $0$, a contradiction.
+\item \emph{Every edge is supported by at least two rows.} If an edge $ij$ were supported by a unique row with entries $a,b\neq 0$, condition~2 would give $ab(a+1)=ab(b+1)=0\implies a=b=-1$. With only these two nonzero entries, the row takes only values $0,-1,-2$ on Boolean inputs and never hits any point, a contradiction.
+\end{itemize}
+
+Because each row supports at most one edge and a connected component of $k_C$ columns has at least $k_C-1$ edges, we must have $2(k_C-1)\le k_C$, forcing $k_C\le 2$. If $k_C=2$, all four entries of this $2\times 2$ block are nonzero. A row hitting $(1,0)$ cannot hit $(1,1)$, and similarly for $(0,1)$; hence one row hits both unit vectors, meaning it is $(1,1)$, while the other row hits $(1,1)$ and therefore has the form $(a,b)$ with $a+b=1$ and $ab\neq 0$. Condition~2 gives $2+ab(a+1)=2+ab(b+1)=0$; subtracting yields $a=b=1/2$, and substituting back gives $19/8=0$, a contradiction. Thus every connected component satisfies $k_C=1$; single-point coverage forces its single entry to be $1$, so $E$ is a permutation matrix.
+\end{proof}
+
+\subsection{Catalan Power-Series Substitution Coefficient Check}\label{app:catalan}
+
+The proof of \Cref{prop:master-cubic} uses the coefficient identity satisfied by the Catalan formal power series $X(y):=\frac{1-\sqrt{1-4y}}{2}$: for all integers $0\le a\le k\le 3$,
+\begin{equation}\label{eq:catalan-coeff}
+[y^k]\,X(y)^a X'(y)=\binom{2k-a}{k-a}=[x^k]\,x^a(1-x)^{-1-k},
+\end{equation}
+while for $a>k$ both sides vanish.
+
+On the one hand, the generalized binomial theorem immediately gives $[x^k]\,x^a(1-x)^{-1-k}=[x^{k-a}](1-x)^{-(k+1)}=\binom{(k-a)+k}{k-a}=\binom{2k-a}{k-a}$. On the other hand, using $y=X(1-X)$ via formal residue substitution---or expanding directly up to third order---gives
+\begin{align*}
+X'(y) &= (1-4y)^{-1/2}=1+2y+6y^2+20y^3+O(y^4),\\
+X(y)X'(y) &= \big(y+y^2+2y^3+O(y^4)\big)\big(1+2y+6y^2+O(y^3)\big)=y+3y^2+10y^3+O(y^4),\\
+X(y)^2 X'(y) &= \big(y^2+2y^3+O(y^4)\big)\big(1+2y+O(y^2)\big)=y^2+4y^3+O(y^4),\\
+X(y)^3 X'(y) &= y^3+O(y^4).
+\end{align*}
+Comparing term by term: for $a=0$ the coefficients are $1,2,6,20=\binom{2k}{k}$; for $a=1$ they are $1,3,10=\binom{2k-1}{k-1}$; for $a=2$ they are $1,4=\binom{2k-2}{k-2}$; for $a=3$ the coefficient is $1=\binom{3}{0}$; and for $a>k$ both vanish because $X(y)=O(y)$. This proves~\eqref{eq:catalan-coeff}.
