@@ -1,0 +1,1248 @@
+% ==============================================================================
+% Cutoff for the Adjacent Beta Resampling Chain on the Simplex
+% in the Non-Log-Concave Regime
+% Compile with: latexmk -pdf simplex-beta-cutoff-en.tex
+% ==============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% --- 1. Page Layout and Typography ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+
+% --- 2. Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks
+
+% --- 3. Lists, Tables, and Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=2em}
+\setlist[enumerate]{leftmargin=2em}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit}
+
+% --- 4. Colors, Hyperlinks, and Cross-References ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.55,0.10,0.10}
+\definecolor{DarkBlue}{rgb}{0.10,0.10,0.55}
+\definecolor{ForestGreen}{rgb}{0.13,0.45,0.13}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksnumbered=true,
+  hypertexnames=false
+]{hyperref}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\crefname{claim}{Claim}{Claims}
+\crefname{fact}{Fact}{Facts}
+\crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- 5. Theorem Environments ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% --- 6. Notation Macros ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\dtv}{d_{\mathrm{TV}}}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\BetaDist}{\mathrm{Beta}}
+\newcommand{\DirDist}{\mathrm{Dirichlet}}
+\newcommand{\GamDist}{\mathrm{Gamma}}
+\newcommand{\Unif}{\mathrm{Unif}}
+\newcommand{\Bin}{\mathrm{Binomial}}
+\newcommand{\Poi}{\mathrm{Poisson}}
+\newcommand{\Law}{\mathrm{Law}}
+
+% --- 7. Title and Author ---
+\title{Cutoff for the Adjacent Beta Resampling Chain on the Simplex\\in the Non-Log-Concave Regime}
+\author{Wenjie Jian}
+\date{}
+
+% ==============================================================================
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We study the continuous-time adjacent $\BetaDist(\alpha,\alpha)$ resampling chain on the simplex $\Delta_{N-1}$, where adjacent pairs refresh at rate $1$ by preserving their sum and redrawing their ratio from $\BetaDist(\alpha,\alpha)$, leaving the symmetric Dirichlet law $\pi_{N,\alpha}$ invariant.
+Caputo, Labb\'e, and Lacoin (2020) proved total-variation cutoff at $\frac{1}{\pi^2} N^2 \log N$ for every fixed $\alpha \ge 1$ and conjectured the same for all $\alpha > 0$.
+However, for $0 < \alpha < 1$, the $\BetaDist(\alpha,\alpha)$ density diverges at both endpoints, breaking log-concavity, unimodality, and FKG-based coalescence arguments.
+We resolve the full non-log-concave regime $0 < \alpha < 1$, proving that $\lim_{N \to \infty} T_{N,\alpha}(\eps)/(N^2 \log N) = 1/\pi^2$ for every fixed $0 < \alpha < 1$ and $0 < \eps < 1$.
+Our self-contained three-phase coupling combines a phase-shifted sine super-eigenfunction for near-double spectral-gap contraction, linear-feedback exponential tilting with block Neumann Poincar\'e damping at vanishing path-space KL cost, and one-shot maximal coalescence via $\alpha$-H\"older stability of affine Beta laws.
+We also obtain a self-contained matching lower bound for all $\alpha > 0$.
+\end{abstract}
+
+% ==============================================================================
+\section{Introduction}\label{sec:intro}
+
+High-dimensional Markov chains frequently undergo a sharp phase transition in their approach to equilibrium, known as the \emph{cutoff phenomenon}: as the system size $N \to \infty$, the worst-case total-variation distance to stationarity stays near $1$ up to a critical mixing time $t_{\mathrm{mix}}$ and then drops abruptly to $0$ over a much shorter window~\cite{AD86,Dia96,LP17}.
+Among one-dimensional interacting particle systems driven by reversible nearest-neighbor updates, diffusive cutoff at scale $N^2 \log N$ is exemplified on discrete spaces by the adjacent transposition shuffle and the simple exclusion process~\cite{Wil04,Lac16a}, and in the continuum by the adjacent Beta resampling chain (also called the adjacent walk on the simplex)~\cite{CLL20}.
+
+To state our problem precisely, fix $\alpha > 0$ and an integer $N \ge 2$.
+Let the standard $(N-1)$-simplex be
+\[
+  \Delta_{N-1} := \left\{\eta = (\eta_1,\dots,\eta_N) \in \R^N : \eta_i \ge 0\ (1 \le i \le N),\ \sum_{i=1}^N \eta_i = 1\right\},
+\]
+and let $\pi_{N,\alpha} := \DirDist_N(\alpha,\dots,\alpha)$ denote the symmetric Dirichlet distribution on $\Delta_{N-1}$.
+In the continuous-time adjacent $\BetaDist(\alpha,\alpha)$ resampling chain $(\eta(t))_{t \ge 0}$ on $\Delta_{N-1}$, each adjacent pair index $1 \le i \le N-1$ is equipped with an independent rate-$1$ Poisson clock $\mathcal{N}_i$; whenever $\mathcal{N}_i$ rings, setting $s_i := \eta_i + \eta_{i+1}$, we draw an independent $U \sim \BetaDist(\alpha,\alpha)$ and replace $(\eta_i,\eta_{i+1})$ by $(U s_i, (1-U) s_i)$ while leaving all other coordinates unchanged.
+Let $(P_t)_{t \ge 0}$ denote the associated Markov semigroup, and let $\dtv(\mu,\nu) := \sup_A |\mu(A)-\nu(A)|$ be the total-variation distance over Borel sets $A$.
+For $\eps \in (0,1)$, the worst-case total-variation mixing time is defined by
+\[
+  T_{N,\alpha}(\eps) := \inf\left\{t \ge 0 : \sup_{\eta \in \Delta_{N-1}} \dtv\big(P_t(\eta,\cdot),\,\pi_{N,\alpha}\big) \le \eps\right\}.
+\]
+In cumulative coordinates $x_k := \sum_{j=1}^k \eta_j$ ($1 \le k \le N-1$, with $x_0 = 0$ and $x_N = 1$), the chain equivalently models $N-1$ ordered particles $0 \le x_1 \le \dots \le x_{N-1} \le 1$ in which the $i$-th particle resamples at rate $1$ from $x_{i-1} + U(x_{i+1}-x_{i-1})$; rescaling the ambient interval length leaves the mixing time unchanged, and $\alpha = 1$ recovers the uniform adjacent walk on the simplex.
+
+Caputo, Labb\'e, and Lacoin~\cite{CLL20} determined the exact spectral gap $\lambda_1 = 1 - \cos(\pi/N) \sim \frac{\pi^2}{2N^2}$ of this chain and proved cutoff at $\frac{1}{\pi^2}N^2 \log N$ in total variation (and $\frac{2}{\pi^2}N^2 \log N$ in separation distance) for every fixed $\alpha \ge 1$.
+They also established a matching lower bound $T_{N,\alpha}(\eps) \ge \frac{N^2}{\pi^2}(\log N - O_{\alpha,\eps}(1))$ valid for all $\alpha > 0$ (\cite[Proposition~11]{CLL20}), and conjectured that the cutoff constant $1/\pi^2$ persists throughout the small-parameter regime $0 < \alpha < 1$.
+
+\begin{conjecture}[{\cite[Theorem~2 and Remark~3]{CLL20}}]\label{conj:cll}
+For every fixed $\alpha \in (0,1)$ and every fixed $\eps \in (0,1)$, the adjacent $\BetaDist(\alpha,\alpha)$ resampling chain on $\Delta_{N-1}$ exhibits total-variation cutoff at $\frac{1}{\pi^2} N^2 \log N$, namely
+\[
+  \lim_{N \to \infty} \frac{T_{N,\alpha}(\eps)}{N^2 \log N} = \frac{1}{\pi^2}.
+\]
+\end{conjecture}
+
+When $\alpha \ge 1$, the $\BetaDist(\alpha,\alpha)$ density $p_0(u) \propto u^{\alpha-1}(1-u)^{\alpha-1}$ is both log-concave and unimodal, allowing~\cite{CLL20} to combine monotone coupling, the FKG correlation inequality~\cite{FKG71}, the censoring inequality~\cite{PW13}, and high-probability unimodal local coalescence.
+When $0 < \alpha < 1$, however, the exponent $\alpha - 1$ is negative and the density blows up at $0$ and $1$: it is neither log-concave nor unimodal, and the local coalescence mechanism of~\cite[Section~5.2]{CLL20} breaks down completely.
+
+\subsection{Our Results}\label{subsec:results}
+
+We resolve \cref{conj:cll} in the affirmative via a completely self-contained direct coupling argument.
+
+\begin{restatable}[Main Theorem]{theorem}{thmmain}\label{thm:main}
+Fix $0 < \alpha < 1$. For the continuous-time adjacent $\BetaDist(\alpha,\alpha)$ resampling chain on the simplex $\Delta_{N-1}$ and every fixed $0 < \eps < 1$, the mixing time $T_{N,\alpha}(\eps)$ satisfies
+\[
+  \lim_{N \to \infty} \frac{T_{N,\alpha}(\eps)}{N^2 \log N} = \frac{1}{\pi^2}.
+\]
+\end{restatable}
+
+Combined with the $\alpha \ge 1$ theorem of Caputo, Labb\'e, and Lacoin~\cite[Theorem~2]{CLL20}, \cref{thm:main} establishes the universal leading-order cutoff constant $1/\pi^2$ for all $\alpha > 0$.
+Even though as $\alpha \to 0^+$ the Beta updates concentrate near the endpoints $\{0,1\}$ and increasingly resemble holding one of the two neighboring masses fixed, the mean linear drift $\E[U] = 1/2$ remains intact and the macroscopic relaxation is still governed by the principal discrete heat mode $\lambda_1 = 1 - \cos(\pi/N)$.
+As a natural byproduct of our Phase~I analysis, we also obtain a self-contained proof of the matching lower bound $\liminf_{N \to \infty} T_{N,\alpha}(\eps)/(N^2 \log N) \ge 1/\pi^2$ for all $\alpha > 0$ (\cref{thm:lower}).
+
+\subsection{Technical Overview}\label{subsec:overview}
+
+We now outline the four core elements of our proof, highlighting the precise obstructions when $0 < \alpha < 1$ and how our three-phase coupling bypasses log-concavity and FKG machinery.
+
+\paragraph{Starting point: cumulative height profiles and grand coupling.}
+Working in the ordered height space $\Omega_N := \{x \in \R^{N-1} : 0 \le x_1 \le \dots \le x_{N-1} \le 1\}$ (with $x_0 := 0$ and $x_N := 1$), the $i$-th clock updates $x_i$ to $(1-U)x_{i-1} + U x_{i+1}$.
+Coupling all initial configurations on a common probability space using the same Poisson clocks $(\mathcal{N}_1,\dots,\mathcal{N}_{N-1})$ and the same Beta draws $U \sim \BetaDist(\alpha,\alpha)$ produces the \emph{monotone grand coupling} $(X_t^x)_{x \in \Omega_N}$, which preserves coordinatewise order: $\mathbf{0} \le x \le y \le \mathbf{1}$ implies $X_t^{\mathbf{0}} \le X_t^x \le X_t^y \le X_t^{\mathbf{1}}$ almost surely.
+Since the first sine mode decays like $e^{-\lambda_1 t}$, running grand coupling for $t_1 = \frac{1+\delta/2}{\pi^2}N^2\log N$ yields $e^{-\lambda_1 t_1} \approx N^{-(1+\delta)/2}$, so if second moments decay at nearly twice the spectral gap ($2\lambda_1$), the squared $L^2$ distance drops from $O(N)$ to $N^{-\delta/4}$.
+
+\paragraph{Why existing approaches stall for $0 < \alpha < 1$.}
+Having $L^2$ distance $N^{-\delta/8}$ is far from total-variation convergence.
+Because each step resamples from an affine $\BetaDist(\alpha,\alpha)$ law on $[x_{i-1},x_{i+1}]$, endpoint singularities of order $u^{\alpha-1}$ restrict the total-variation regularity between shifted intervals $[a,b]$ and $[a',b']$ to $\alpha$-H\"older continuity, namely $O(((|a-a'|+|b-b'|)/(b-a))^\alpha)$ rather than Lipschitz (\cref{lem:affine-tv}).
+Under stationarity $\pi_{N,\alpha}$, typical double-gaps $\Delta_i Y = Y_{i+1}-Y_{i-1}$ have order $\Theta(1/N)$, and over all $N-1$ sites the minimum gap can be as small as $\gamma_N = N^{-1-2/\alpha}$.
+To keep the union bound of local maximal-coupling failures over $O(N \log N)$ updates vanishing, we must first shrink the $L^\infty$ distance to polynomial accuracy $N^{-K}$ with $K := \lceil 5/\alpha \rceil + 3$.
+Continuing bare grand coupling to reach $N^{-K}$ would consume an extra $\Theta(\frac{K}{\pi^2}N^2\log N)$ time and ruin the constant $1/\pi^2$, whereas the unimodal coalescence and censoring arguments of~\cite{CLL20} rely fundamentally on $\alpha \ge 1$.
+
+\paragraph{Key ingredient 1: phase-shifted product sine super-eigenfunction (Phase~I).}
+To establish near-double spectral-gap $L^2$ decay rigorously for all $\alpha > 0$, we analyze the second-moment matrix $M_{ij}(t) := \E[\bar{Z}_{t,i}\bar{Z}_{t,j}]$ ($1 \le i \le j \le N-1$) of the extremal difference $\bar{Z}_t := X_t^{\mathbf{1}} - X_t^{\mathbf{0}}$.
+Its linear ODE $M'(t) = Q M(t)$ acts as a 2D discrete heat operator off the diagonal $i < j$, while on the diagonal $i = j$ the cross-term $b_\alpha M_{i-1,i+1}$ appears with $b_\alpha = 2\E[U(1-U)] = \frac{\alpha}{2\alpha+1} > 0$.
+Introducing a small phase shift $\phi = \zeta\pi$ and wave number $\kappa = (1-3\zeta)\frac{\pi}{N}$, the explicit test function
+\[
+  H(i,j) := \sin(\kappa i + \phi)\sin\big(\kappa(N-j) + \phi\big)
+\]
+creates a strictly positive $\Theta(b_\alpha \sin(\zeta\pi)/N)$ margin along the diagonal $i = j$ that dominates the $\Theta(1/N^2)$ discrete curvature defect, yielding $\E[\bar{Z}_{t,i}^2] \le \sin^{-2}(\zeta\pi) e^{-2(1-\cos\kappa)t}$ by Duhamel comparison (\cref{thm:l2-contraction}).
+Combined with the exact $L^2$ energy identity, this also yields the self-contained lower bound for all $\alpha > 0$ (\cref{thm:lower}).
+
+\paragraph{Key ingredient 2: linear-feedback exponential tilting and block Neumann Poincar\'e damping (Phase~II).}
+To compress the $L^2$ distance from $N^{-\delta/8}$ down to $N^{-K}$ within a negligible fraction $t_2 = \frac{\delta}{2\pi^2}N^2\log N$ of the mixing time, we tilt the resampling density of the chain $X$ toward a stationary copy $Y \sim \pi_{N,\alpha}$ and pay for the change of measure via path-space KL divergence.
+Writing $m_i := \frac{z_{i-1}+z_{i+1}}{2}$ ($z = Y - X$), we tilt the $i$-th resampling law of $X$ to $p_{\theta_i}(u) \propto e^{\theta_i u} p_0(u)$ with
+\[
+  \theta_i := \frac{M}{N} m_i G_i(Y)\cdot \one_{\mathcal{G}}(X,Y), \qquad G_i(Y) := \one_{\{\frac{1}{2N} \le \Delta_i Y \le \frac{8}{N}\}},
+\]
+coupled via the monotone quantile coupling $(U_\theta, V) = (F_\theta^{-1}(W), F_0^{-1}(W))$ (\cref{lem:quantile-tilt}) to the unbiased update $V \sim p_0$ of $Y$.
+Good sites ($G_i(Y)=1$) contribute a drift $-\Theta(\frac{M}{N^2}) m_i^2$, while inhomogeneous bad sites ($G_i(Y)=0$) are controlled laterally by the second-order discrete gradient dissipation $-\frac{c_3}{2}\sum_i (z_{i+1}-z_{i-1})^2$.
+Splitting coordinates into odd and even subchains and partitioning each into $R = \Theta(\sqrt{M})$ blocks, a deterministic \emph{block Neumann Poincar\'e inequality} (\cref{lem:block-poincare}) together with exponential concentration of good-gap blocks under the Gamma representation of $\pi_{N,\alpha}$ (\cref{lem:good-blocks}) upgrades sparse damping to a global decay rate $\lambda_* = \Theta(M/N^2)$.
+Taking $M = \Theta(K/\delta)$ sufficiently large compresses $E(X_s,Y_s) I_s$ from $N^{-\delta/4}$ to $N^{-(2K+1)}$ over $[0,t_2]$, while the total path-space KL divergence satisfies
+\[
+  \KL(\tilde{\Prob} \,\|\, \Prob) \le O(1)\cdot\frac{M^2}{N^2}\int_0^{t_2} \tilde{\E}[E(X_s,Y_s)I_s]\dd s = O\left(\frac{M^2}{N^2 \lambda_*}\right) N^{-\delta/4} = O(M N^{-\delta/4}),
+\]
+contributing only $O(N^{-\delta/8})$ total-variation error by Pinsker's inequality (\cref{thm:tilted-compression}).
+
+\paragraph{Key ingredient 3: affine Beta stability and one-shot maximal coalescence (Phase~III).}
+Once $\|X - Y\|_\infty \le \varrho_* := N^{-K}$ holds with probability $1 - O(N^{-\delta/8})$, we run a short final phase of length $t_3 := 10\log N$.
+Whenever clock $i$ rings at a reference site with $\Delta_i Y \ge \gamma_N = N^{-1-2/\alpha}$, \cref{lem:affine-tv} bounds the failure probability of a maximal coupling between $\BetaDist_{[X_{i-1},X_{i+1}]}(\alpha,\alpha)$ and $\BetaDist_{[Y_{i-1},Y_{i+1}]}(\alpha,\alpha)$ by $C_\alpha(2\varrho_*/\gamma_N)^\alpha \le 2 C_\alpha N^{-3}$, while $\Prob_{\pi_{N,\alpha}}(\Delta_i Y < \gamma_N) = O(N^{-4})$.
+Over the $O(N\log N)$ clock rings in $[0, t_3]$, the cumulative failure probability is $O(\frac{\log N}{N})$, and every clock rings at least once with probability $1 - O(N^{-9})$, guaranteeing exact coalescence at $t_1 + t_2 + t_3$ (\cref{thm:coalescence}).
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    phase/.style={draw=DarkBlue!70!black, thick, rounded corners=4pt, fill=DarkBlue!4, text width=4.4cm, align=center, inner sep=7pt, font=\small},
+    endbox/.style={draw=ForestGreen!70!black, thick, rounded corners=4pt, fill=ForestGreen!6, text width=2.8cm, align=center, inner sep=6pt, font=\small},
+    err/.style={font=\footnotesize, text=DarkRed, align=center},
+    dist/.style={font=\footnotesize, text=DarkBlue!80!black, align=center},
+    arr/.style={-{Latex[length=2.6mm]}, thick}
+  ]
+    \node[endbox] (start) {\textbf{Arbitrary Start} $x \in \Omega_N$\\[2pt]$Y_0 \sim \pi_{N,\alpha}$\\$E(x,Y_0) \le N$};
+
+    \node[phase, right=1.1cm of start] (p1) {\textbf{Phase I: Grand Coupling}\\[3pt]
+      Duration $t_1 = \frac{1+\delta/2}{\pi^2} N^2\log N$\\
+      Phase-shifted sine super-eigenfunction\\
+      (rate $2(1-\cos\kappa)$)};
+
+    \node[phase, text width=4.8cm, right=2.4cm of p1] (p2) {\textbf{Phase II: Feedback Tilting}\\[3pt]
+      Duration $t_2 = \frac{\delta}{2\pi^2} N^2\log N$\\
+      Quantile tilt + block Poincar\'e\\
+      (rate $\lambda_* = \Theta(M/N^2)$)};
+
+    \node[phase, right=2.7cm of p2] (p3) {\textbf{Phase III: Coalescence}\\[3pt]
+      Duration $t_3 = 10\log N$\\
+      $\alpha$-H\"older maximal coupling\\
+      + coupon-collector coverage};
+
+    \node[endbox, right=1.9cm of p3] (finish) {\textbf{Exact Merge}\\[2pt]$X_t = Y_t \sim \pi_{N,\alpha}$\\$\dtv \le O(N^{-\delta/8})$};
+
+    \draw[arr] (start) -- (p1);
+    \draw[arr] (p1) -- node[above=2pt, dist] {$E \le N^{-\delta/4}$} node[below=2pt, err] {TV cost $=0$} (p2);
+    \draw[arr] (p2) -- node[above=2pt, dist] {$\|X-Y\|_\infty \le N^{-K}$} node[below=2pt, err] {KL $\Rightarrow O(N^{-\delta/8})$} (p3);
+    \draw[arr] (p3) -- node[above=2pt, dist] {$X_t = Y_t$} node[below=2pt, err] {$O(\frac{\log N}{N})$} (finish);
+  \end{tikzpicture}}
+  \caption{Three-phase upper-bound architecture for the adjacent Beta resampling chain with $0 < \alpha < 1$. The total duration is $t_1 + t_2 + t_3 = \frac{1+\delta}{\pi^2}N^2\log N + 10\log N$. Phase~I contracts the $L^2$ energy to $N^{-\delta/4}$ via a phase-shifted super-eigenfunction at no TV cost; Phase~II compresses the distance to polynomial accuracy $N^{-K}$ ($K = \lceil 5/\alpha\rceil + 3$) in time $\frac{\delta}{2\pi^2}N^2\log N$ with $O(N^{-\delta/8})$ KL/TV loss; Phase~III achieves exact coordinatewise coalescence in $10\log N$ time.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Related Work}\label{subsec:related}
+
+We briefly situate our result within three closely related lines of research, summarized in \cref{tab:comparison}.
+
+\paragraph{One-dimensional local particle systems and card shuffling.}
+Building on the random transposition cutoff of Diaconis and Shahshahani~\cite{DS81} and comparison techniques of Diaconis and Saloff-Coste~\cite{DSC93}, diffusive $N^2 \log N$ mixing for reversible nearest-neighbor exchanges goes back to Wilson's Fourier-coupling lower-bound method~\cite{Wil04} for adjacent transpositions and lozenge tilings, which established $\Theta(N^2 \log N)$ mixing and conjectured the cutoff constant $\frac{1}{2\pi^2}$ on $S_N$.
+Lacoin~\cite{Lac16a} resolved Wilson's conjecture for the adjacent transposition shuffle at $\frac{1}{2\pi^2} N^2 \log N$ and for the segment simple exclusion process at $\frac{1}{\pi^2} N^2 \log N$ using height-function monotonicity, censoring, and heat-equation comparisons, and subsequently derived the diffusive cutoff window and Gaussian error-function profile on the circle~\cite{Lac16b,Lac17}.
+Recent extensions cover the asymmetric simple exclusion process~\cite{LL19} and open-boundary exclusion processes~\cite{GNS23}.
+
+\paragraph{Gibbs samplers on the simplex and Kac-type pairwise collisions.}
+Pairwise energy- and mass-redistribution chains arise both as Kac's collision model in kinetic theory~\cite{CCL03,Cap08} and as geometric Gibbs samplers.
+For the mean-field uniform Gibbs sampler on the simplex (conjectured by Aldous), Smith~\cite{Smi14} proved $\Theta(N \log N)$ mixing via a two-phase non-Markovian coupling, while Pillai and Smith~\cite{PS17,PS18} obtained $O(N \log N)$ bounds for Kac's walk on the sphere and constrained simplex samplers.
+Under the nearest-neighbor geometry on $\Delta_{N-1}$, Caputo, Labb\'e, and Lacoin~\cite{CLL20} established cutoff at $\frac{1}{\pi^2} N^2 \log N$ in the log-concave regime $\alpha \ge 1$; our work extends this sharp constant to the singular non-log-concave regime $0 < \alpha < 1$.
+
+\paragraph{Coupling, censoring, and curvature frameworks.}
+Classical coupling~\cite{Gri75,Tho00} and path coupling~\cite{BD97} are foundational tools for mixing time bounds.
+More recently, Caputo, Labb\'e, and Lacoin~\cite{CLL22} proved universal cutoff for convex-potential $\nabla\varphi$ interface Gibbs samplers, Salez~\cite{Sal24} established cutoff criteria for non-negatively curved chains via local entropy contraction, and information-theoretic Pinsker bounds~\cite{Csi67,Tsy09} underpin tilted-measure arguments.
+When resampling kernels have endpoint blow-ups ($0 < \alpha < 1$), non-negative curvature and FKG/censoring coalescence fail; our combination of feedback tilting, block Poincar\'e damping, and H\"older one-shot coalescence offers a direct alternative.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison of mixing times and cutoff mechanisms for one-dimensional nearest-neighbor dynamics and simplex Gibbs samplers.}
+  \label{tab:comparison}
+  \small
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.3cm}@{}}
+    \toprule
+    \textbf{Model} & \textbf{Regime / Space} & \textbf{Mixing Time / Cutoff} & \textbf{Upper-Bound Mechanism} \\
+    \midrule
+    Adjacent transpositions~\cite{Lac16a} & $S_N$ (discrete) & $\frac{1}{2\pi^2} N^2 \log N$ (cutoff) & Height functions, FKG, censoring \\
+    Simple exclusion~\cite{Lac16a} & $\{0,1\}^N$ (segment) & $\frac{1}{\pi^2} N^2 \log N$ (cutoff) & Discrete heat equation, monotone merge \\
+    Mean-field simplex Gibbs~\cite{Smi14,PS18} & $\Delta_{N-1}$, uniform pairs & $\Theta(N \log N)$ (order) & Geometric contraction, non-Markovian coupling \\
+    Adjacent Beta walk~\cite{CLL20} & $\Delta_{N-1}$, $\alpha \ge 1$ (log-concave) & $\frac{1}{\pi^2} N^2 \log N$ (cutoff) & Log-concavity, unimodal merge, FKG \\
+    \textbf{Adjacent Beta walk (this work)} & $\Delta_{N-1}$, $0 < \alpha < 1$ (singular) & $\frac{1}{\pi^2} N^2 \log N$ (\cref{thm:main}) & \textbf{Feedback tilt, block Poincar\'e, H\"older merge} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Organization}\label{subsec:org}
+
+The remainder of this paper is organized as follows.
+In \cref{sec:prelim}, we set up the cumulative height formulation, Gamma representation, and grand coupling $L^2$ energy identity.
+In \cref{sec:topdown}, we state our four milestone theorems (\cref{thm:l2-contraction,thm:lower,thm:tilted-compression,thm:coalescence}) and prove the upper bound (\cref{prop:upper}) and \cref{thm:main} in a top-down manner.
+We prove \cref{thm:l2-contraction,thm:lower} in \cref{sec:phase1-lower}, \cref{thm:tilted-compression} in \cref{sec:phase2}, and \cref{thm:coalescence} in \cref{sec:phase3}.
+We conclude with open problems in \cref{sec:concluding}, and defer two elementary verifications to \cref{app:elementary}.
+
+% ==============================================================================
+\section{Preliminaries and Cumulative Height Formulation}\label{sec:prelim}
+
+This section introduces the global notation, cumulative coordinate equivalence, Gamma representation of the stationary measure, and monotone grand coupling properties used throughout the paper.
+Section-specific constants are introduced locally where needed.
+
+\subsection{Model Definitions and Semigroup Contraction}\label{subsec:defs}
+
+\begin{definition}[Adjacent Beta resampling chain and cumulative coordinates]\label{def:model}
+Let $N \ge 2$ be an integer and let $\alpha > 0$.
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{State space and dynamics.} Endow $\Delta_{N-1}$ with its Borel $\sigma$-algebra. Let $(\mathcal{N}_1, \dots, \mathcal{N}_{N-1})$ be $N-1$ mutually independent rate-$1$ homogeneous Poisson processes, and let all resampling random variables be mutually independent and independent of the Poisson clocks, distributed according to $\BetaDist(\alpha,\alpha)$ with density
+  \[
+    p_0(u) := \frac{1}{B(\alpha,\alpha)} u^{\alpha-1}(1-u)^{\alpha-1}\one_{(0,1)}(u), \qquad B(\alpha,\alpha) := \frac{\Gamma(\alpha)^2}{\Gamma(2\alpha)}.
+  \]
+  Starting from $\eta(0) \in \Delta_{N-1}$, whenever the $i$-th clock $\mathcal{N}_i$ ($1 \le i \le N-1$) rings at time $s > 0$, set $s_i := \eta_i(s^-) + \eta_{i+1}(s^-)$, draw an independent $U \sim \BetaDist(\alpha,\alpha)$, and replace $(\eta_i,\eta_{i+1})$ by $(U s_i, (1-U) s_i)$ while keeping all other coordinates fixed. Denote its Markov semigroup by $(P_t)_{t \ge 0}$, i.e., $P_t(\eta, A) := \Prob_\eta(\eta(t) \in A)$.
+
+  \item \textbf{Dirichlet stationary law.} Let $\pi_{N,\alpha} := \DirDist_N(\alpha,\dots,\alpha)$ denote the symmetric Dirichlet distribution on $\Delta_{N-1}$, whose Lebesgue density on the open domain $\{(\eta_1,\dots,\eta_{N-1}) \in (0,1)^{N-1} : \sum_{i=1}^{N-1} \eta_i < 1\}$ is
+  \[
+    \frac{\Gamma(N\alpha)}{\Gamma(\alpha)^N} \left(\prod_{i=1}^{N-1} \eta_i^{\alpha-1}\right)\left(1 - \sum_{i=1}^{N-1} \eta_i\right)^{\alpha-1}.
+  \]
+
+  \item \textbf{Total-variation distance and mixing time.} For probability measures $\mu, \nu$ on a common measurable space, define
+  \[
+    \dtv(\mu,\nu) := \sup_A |\mu(A) - \nu(A)| \in [0,1],
+  \]
+  where the supremum runs over all measurable sets $A$. For $\eps \in (0,1)$, the mixing time is
+  \[
+    T_{N,\alpha}(\eps) := \inf\left\{t \ge 0 : \sup_{\eta \in \Delta_{N-1}} \dtv\big(P_t(\eta,\cdot),\,\pi_{N,\alpha}\big) \le \eps\right\}.
+  \]
+
+  \item \textbf{Cumulative height space and partial order.} Define
+  \[
+    \Omega_N := \left\{x = (x_1,\dots,x_{N-1}) \in \R^{N-1} : 0 \le x_1 \le x_2 \le \dots \le x_{N-1} \le 1\right\},
+  \]
+  with boundary conventions $x_0 := 0$ and $x_N := 1$, and double-gaps $\Delta_i x := x_{i+1} - x_{i-1}$ ($1 \le i \le N-1$). Define $\Phi : \Delta_{N-1} \to \Omega_N$ by $\Phi(\eta)_k := \sum_{j=1}^k \eta_j$ ($1 \le k \le N-1$). Equip $\Omega_N$ with the coordinatewise partial order $x \le y$ if and only if $x_i \le y_i$ for all $1 \le i \le N-1$, with minimal element $\mathbf{0} := (0,\dots,0)$ and maximal element $\mathbf{1} := (1,\dots,1)$. When no confusion can arise, we write $\pi_{N,\alpha}$ and $P_t$ also for the pushforwards under $\Phi$ on $\Omega_N$.
+\end{enumerate}
+\end{definition}
+
+We record the standard total-variation contraction property of Markov kernels, whose brief proof is included in \cref{app:elementary} for completeness.
+
+\begin{fact}[Total-variation contraction]\label{fact:tv-contraction}
+Let $(\Omega,\mathcal{F})$ be a measurable space and let $K$ be a Markov transition kernel on $(\Omega,\mathcal{F})$. For any two probability measures $\mu,\nu$, we have $\dtv(\mu K, \nu K) \le \dtv(\mu,\nu)$. In particular, $\dtv(\mu P_t, \nu P_t) \le \dtv(\mu,\nu)$ for every $t \ge 0$.
+\end{fact}
+
+\subsection{Cumulative Equivalence, Reversibility, and Gamma Representation}\label{subsec:cumul-gamma}
+
+\begin{proposition}[Cumulative coordinate equivalence and Gamma representation]\label{prop:cumul-gamma}
+Let $N \ge 2$ and $\alpha > 0$, with notation as in \cref{def:model}. Then:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Cumulative equivalence.} The map $\Phi : \Delta_{N-1} \to \Omega_N$ is an affine homeomorphism (hence a Borel isomorphism) with inverse $\Psi(x)_i = x_i - x_{i-1}$ ($1 \le i \le N$). In cumulative coordinates, when the $i$-th clock rings ($1 \le i \le N-1$) with an independent draw $U \sim \BetaDist(\alpha,\alpha)$, only the $i$-th coordinate updates to
+  \begin{equation}\label{eq:x-update}
+    x_i^{\mathrm{new}} = (1 - U) x_{i-1} + U x_{i+1},
+  \end{equation}
+  while all other coordinates remain unchanged. Moreover, for all $\eta \in \Delta_{N-1}$ and $t \ge 0$,
+  \[
+    \dtv\big(P_t(\eta,\cdot),\,\pi_{N,\alpha}\big) = \dtv\big(P_t(\Phi(\eta),\cdot),\,\pi_{N,\alpha}\big).
+  \]
+
+  \item \textbf{Reversibility, stationarity, and Gamma representation.} For each $1 \le i \le N-1$, the single-site update operator
+  \[
+    (P^{(i)}f)(x) := \E\big[f\big(x_1,\dots,(1-U)x_{i-1}+U x_{i+1},\dots,x_{N-1}\big)\big] \qquad \big(U \sim \BetaDist(\alpha,\alpha)\big)
+  \]
+  is symmetric with respect to $\pi_{N,\alpha}$; consequently $\pi_{N,\alpha} P^{(i)} = \pi_{N,\alpha}$, and $\pi_{N,\alpha}$ is a reversible stationary measure for $(P_t)_{t \ge 0}$. Furthermore, if $\Gamma_1,\dots,\Gamma_N \stackrel{\mathrm{i.i.d.}}{\sim} \GamDist(\alpha, 1)$ (with density $\frac{1}{\Gamma(\alpha)} y^{\alpha-1} e^{-y}\one_{(0,\infty)}(y)$) and $S_N := \sum_{j=1}^N \Gamma_j$, then the vector $(\Gamma_1/S_N,\dots,\Gamma_N/S_N)$ is independent of $S_N$ and distributed according to $\pi_{N,\alpha}$. In particular, if $X \sim \pi_{N,\alpha}$ in cumulative coordinates, then $X_i \sim \BetaDist(i\alpha,(N-i)\alpha)$ for every $1 \le i \le N-1$, whence
+  \begin{equation}\label{eq:pi-moments}
+    \E_{\pi_{N,\alpha}}[X_i] = \frac{i}{N}, \qquad \Var_{\pi_{N,\alpha}}(X_i) = \frac{i(N-i)}{N^2(N\alpha + 1)}.
+  \end{equation}
+  For $U \sim \BetaDist(\alpha,\alpha)$, we have $\E[U] = \frac{1}{2}$ and $\E[U(1-U)] = \frac{\alpha}{2(2\alpha+1)}$; when $N \ge 3$, we have $\Delta_i X = X_{i+1} - X_{i-1} \sim \BetaDist(2\alpha,(N-2)\alpha)$ for every $1 \le i \le N-1$, whence
+  \begin{equation}\label{eq:gap-second-moment}
+    \E_{\pi_{N,\alpha}}\big[(\Delta_i X)^2\big] = \frac{2\alpha(2\alpha+1)}{N\alpha(N\alpha+1)}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{Proof of (1).} The map $\Phi : \Delta_{N-1} \to \Omega_N$ is the restriction of a linear map $\R^N \to \R^{N-1}$, hence continuous and affine. Defining $\Psi(x)_i := x_i - x_{i-1}$ ($1 \le i \le N$, with $x_0 = 0, x_N = 1$), we have $\Psi(x)_i \ge 0$ and $\sum_{i=1}^N \Psi(x)_i = x_N - x_0 = 1$, so $\Psi : \Omega_N \to \Delta_{N-1}$ is also continuous and affine, with $\Phi \circ \Psi = \mathrm{id}_{\Omega_N}$ and $\Psi \circ \Phi = \mathrm{id}_{\Delta_{N-1}}$. Thus $\Phi$ is an affine homeomorphism and Borel isomorphism, which preserves total-variation distances. When the $i$-th clock rings, $\eta_i + \eta_{i+1}$ is unchanged, so $x_k^{\mathrm{new}} = x_k$ for all $k \neq i$, while
+\[
+  x_i^{\mathrm{new}} = x_{i-1} + U(\eta_i + \eta_{i+1}) = x_{i-1} + U(x_{i+1} - x_{i-1}) = (1 - U)x_{i-1} + U x_{i+1}.
+\]
+
+\textbf{Proof of (2).} On the open simplex $\{0 < x_1 < \dots < x_{N-1} < 1\}$, the change of variables $\eta_1 = x_1$, $\eta_k = x_k - x_{k-1}$ ($2 \le k \le N-1$) has a lower-triangular Jacobian matrix with unit diagonal, hence determinant $1$. Therefore $\pi_{N,\alpha}$ has Lebesgue density
+\[
+  \rho_{N,\alpha}(x) = \frac{\Gamma(N\alpha)}{\Gamma(\alpha)^N} \prod_{j=1}^N (x_j - x_{j-1})^{\alpha - 1}
+\]
+on the open simplex, and $\pi_{N,\alpha}(\partial\Omega_N) = 0$. Fixing $1 \le i \le N-1$ and $x_{-i} = (x_j)_{j \neq i}$ in the open simplex (empty if $N=2$), write $a = x_{i-1} < x_{i+1} = b$. As a function of $x_i \in (a,b)$, $\rho_{N,\alpha}(x)$ is proportional to $(x_i - a)^{\alpha-1}(b - x_i)^{\alpha-1}$. Substituting $x_i = a + u(b-a)$ yields $\int_a^b (x_i - a)^{\alpha-1}(b - x_i)^{\alpha-1}\dd x_i = (b-a)^{2\alpha-1} B(\alpha,\alpha)$, so under $\pi_{N,\alpha}$, the conditional law of $x_i$ given $x_{-i}$ is $a + U(b-a)$ with $U \sim \BetaDist(\alpha,\alpha)$. Hence for any bounded Borel functions $f, g \in B_b(\Omega_N)$ and $X \sim \pi_{N,\alpha}$,
+\[
+  \int_{\Omega_N} (P^{(i)} f) g \dd\pi_{N,\alpha} = \E\big[\E[f(X) \mid X_{-i}] g(X)\big] = \E\big[f(X)\E[g(X) \mid X_{-i}]\big] = \int_{\Omega_N} f (P^{(i)} g) \dd\pi_{N,\alpha}.
+\]
+Setting $g \equiv \one$ gives $\pi_{N,\alpha} P^{(i)} = \pi_{N,\alpha}$. On $(B_b(\Omega_N), \|\cdot\|_\infty)$, the total jump rate is identically $N-1 < \infty$, so the generator $\mathcal{L} = \sum_{i=1}^{N-1}(P^{(i)} - I)$ is bounded ($\|\mathcal{L}\| \le 2(N-1)$) and $P_t = \sum_{m=0}^\infty \frac{t^m}{m!} \mathcal{L}^m$ converges in operator norm. Termwise symmetry of $\mathcal{L}^m$ passes to $P_t$, establishing reversibility and stationarity of $\pi_{N,\alpha}$.
+
+For the Gamma representation, changing variables via the diffeomorphism $((\eta_1,\dots,\eta_{N-1}), s) \mapsto (s\eta_1,\dots,s\eta_N)$ (with $\eta_N := 1 - \sum_{j=1}^{N-1}\eta_j$) has Jacobian determinant $s^{N-1}$, as verified in \cref{app:gamma}. Consequently the joint density of $(\eta_1,\dots,\eta_{N-1}, S_N)$ factors into the densities of $\pi_{N,\alpha}$ and $\GamDist(N\alpha,1)$, proving independence and the desired marginal law.
+
+Taking $N=2$ with independent $A \sim \GamDist(a,1)$ and $B \sim \GamDist(b,1)$ ($a,b>0$), the same change of variables $(u,s) \mapsto (su, s(1-u))$ yields $\frac{A}{A+B} \sim \BetaDist(a,b)$. By $\Gamma(z+1) = z\Gamma(z)$, direct integration gives
+\begin{align*}
+  \E\left[\frac{A}{A+B}\right] &= \frac{a}{a+b}, \qquad
+  \E\left[\left(\frac{A}{A+B}\right)^2\right] = \frac{a(a+1)}{(a+b)(a+b+1)}, \\
+  \Var\left(\frac{A}{A+B}\right) &= \frac{ab}{(a+b)^2(a+b+1)}.
+\end{align*}
+Setting $a = b = \alpha$ gives $\E[U] = \frac{1}{2}$ and $\E[U(1-U)] = \E[U] - \E[U^2] = \frac{\alpha}{2(2\alpha+1)}$. By additivity of independent Gamma variables (via the moment generating function $(1-\lambda)^{-a}(1-\lambda)^{-b} = (1-\lambda)^{-(a+b)}$ for $\lambda < 1$), $\sum_{j=1}^i \Gamma_j \sim \GamDist(i\alpha,1)$ is independent of $\sum_{j=i+1}^N \Gamma_j \sim \GamDist((N-i)\alpha,1)$, so $X_i \sim \BetaDist(i\alpha,(N-i)\alpha)$, proving \cref{eq:pi-moments}. Similarly, when $N \ge 3$, $\Gamma_i + \Gamma_{i+1} \sim \GamDist(2\alpha,1)$ is independent of $\sum_{j \notin \{i,i+1\}} \Gamma_j \sim \GamDist((N-2)\alpha,1)$, so $\Delta_i X = \eta_i + \eta_{i+1} \sim \BetaDist(2\alpha,(N-2)\alpha)$, yielding \cref{eq:gap-second-moment}.
+\end{proof}
+
+\subsection{Monotone Grand Coupling and the \texorpdfstring{$L^2$}{L2} Energy Identity}\label{subsec:grand-coupling}
+
+\begin{proposition}[Monotone grand coupling and $L^2$ energy identity]\label{prop:grand-coupling}
+Let $N \ge 2$ and $\alpha > 0$. On a common probability space, let all initial states $x \in \Omega_N$ share the same independent rate-$1$ Poisson clocks $(\mathcal{N}_1,\dots,\mathcal{N}_{N-1})$ and the same independent resampling variables $U \sim \BetaDist(\alpha,\alpha)$ at each clock ring; denote the resulting coupled family by $(X_t^x)_{x \in \Omega_N, t \ge 0}$ (the \emph{grand coupling}). Then:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Monotonicity and sandwiching.} If $x \le y$, then almost surely $X_t^x \le X_t^y$ for all $t \ge 0$. In particular, for all $x, y \in \Omega_N$ and $1 \le i \le N-1$, almost surely
+  \begin{equation}\label{eq:sandwich}
+    \big|X_{t,i}^x - X_{t,i}^y\big| \le X_{t,i}^{\mathbf{1}} - X_{t,i}^{\mathbf{0}} \qquad (\forall\, t \ge 0).
+  \end{equation}
+
+  \item \textbf{Difference process and $L^2$ energy identity.} Let $(X_0, Y_0)$ be any $\Omega_N^2$-valued random initial pair (in particular, any deterministic pair $(x,y) \in \Omega_N^2$) independent of all Poisson clocks and resampling variables. Set $X_t := X_t^{X_0}$, $Y_t := X_t^{Y_0}$, and $Z_t := Y_t - X_t$ (with $Z_{t,0} = Z_{t,N} = 0$). Whenever the $i$-th clock rings, $Z_i$ updates to $(1-U)Z_{i-1} + U Z_{i+1}$. Furthermore, the function $t \mapsto \E[\sum_{i=1}^{N-1} Z_{t,i}^2]$ is continuously differentiable on $[0,\infty)$ and satisfies
+  \begin{equation}\label{eq:l2-energy-id}
+    \frac{\mathrm{d}}{\mathrm{d}t}\,\E\left[\sum_{i=1}^{N-1} Z_{t,i}^2\right] = -\frac{1}{2}\,\E\big[Z_{t,1}^2 + Z_{t,N-1}^2\big] - c_\alpha \sum_{i=1}^{N-1} \E\big[(Z_{t,i+1} - Z_{t,i-1})^2\big],
+  \end{equation}
+  where $c_\alpha := \frac{\alpha}{2(2\alpha+1)} > 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{Proof of (1).} Since there are finitely many clocks and $U \sim \BetaDist(\alpha,\alpha)$ lies in $(0,1)$ almost surely, there is an event $\Omega_0$ of probability $1$ on which, for every $T > 0$, only finitely many clock rings occur in $[0,T]$, no two clocks ring simultaneously, and every draw satisfies $U \in (0,1)$. On $\Omega_0$, if $X_{s^-}^x \le X_{s^-}^y$ prior to a ring of clock $i$ at time $s$, then $U \in (0,1)$ implies
+\[
+  X_{s,i}^x = (1 - U)X_{s^-,i-1}^x + U X_{s^-,i+1}^x \le (1 - U)X_{s^-,i-1}^y + U X_{s^-,i+1}^y = X_{s,i}^y,
+\]
+while all other coordinates are unchanged. Induction over the finite sequence of clock rings in $[0,T]$ shows that $X_t^x \le X_t^y$ for all $t \ge 0$ on $\Omega_0$. Since $\mathbf{0} \le x, y \le \mathbf{1}$ for all $x, y \in \Omega_N$, we obtain $X_t^{\mathbf{0}} \le X_t^x, X_t^y \le X_t^{\mathbf{1}}$ on $\Omega_0$, proving \cref{eq:sandwich}.
+
+\textbf{Proof of (2).} Let $(X_0,Y_0) \sim \mu$ be independent of the clocks and resampling variables. Subtracting \cref{eq:x-update} for $X$ from that for $Y$ gives $Z_i^{\mathrm{new}} = (1-U)Z_{i-1} + U Z_{i+1}$ at a ring of clock $i$. Using the identity $((1-U)a + Ub)^2 = (1-U)a^2 + Ub^2 - U(1-U)(b-a)^2$ together with $\E[U] = \E[1-U] = \frac{1}{2}$ and $\E[U(1-U)] = c_\alpha$ from \cref{prop:cumul-gamma}\,(2), we find
+\[
+  \E\big[(Z_i^{\mathrm{new}})^2 - Z_i^2 \mid Z\big] = \frac{1}{2}(Z_{i-1}^2 + Z_{i+1}^2) - Z_i^2 - c_\alpha(Z_{i+1} - Z_{i-1})^2.
+\]
+Summing over $i = 1,\dots,N-1$ and using $Z_0 = Z_N = 0$ (which holds for $N = 2$ as well, where the left-hand side is $-Z_1^2$), we obtain
+\[
+  \sum_{i=1}^{N-1} \left(\frac{Z_{i-1}^2 + Z_{i+1}^2}{2} - Z_i^2\right) = \frac{1}{2}\sum_{j=1}^{N-2} Z_j^2 + \frac{1}{2}\sum_{j=2}^{N-1} Z_j^2 - \sum_{j=1}^{N-1} Z_j^2 = -\frac{1}{2}(Z_1^2 + Z_{N-1}^2).
+\]
+Under the grand coupling, $(X_t, Y_t)$ is a pure-jump Markov chain on $\Omega_N^2$ with constant total jump rate $N-1$, bounded generator $\mathcal{L}_{\mathrm{coup}}$ ($\|\mathcal{L}_{\mathrm{coup}}\| \le 2(N-1)$ on $(B_b(\Omega_N^2), \|\cdot\|_\infty)$), and norm-convergent semigroup $P_t^{\mathrm{coup}} = \sum_{m=0}^\infty \frac{t^m}{m!} \mathcal{L}_{\mathrm{coup}}^m$. Applying $\mathcal{L}_{\mathrm{coup}}$ to $F(x,y) := \sum_{i=1}^{N-1}(y_i - x_i)^2 \in [0, N-1]$ yields
+\[
+  (\mathcal{L}_{\mathrm{coup}} F)(x,y) = -\frac{1}{2}\big((y_1-x_1)^2 + (y_{N-1}-x_{N-1})^2\big) - c_\alpha \sum_{i=1}^{N-1}\big((y_{i+1}-x_{i+1}) - (y_{i-1}-x_{i-1})\big)^2.
+\]
+Since $t \mapsto P_t^{\mathrm{coup}} F$ is continuously differentiable in $(B_b(\Omega_N^2),\|\cdot\|_\infty)$ with derivative $P_t^{\mathrm{coup}}(\mathcal{L}_{\mathrm{coup}} F)$ bounded uniformly by $\|\mathcal{L}_{\mathrm{coup}} F\|_\infty \le 2(N-1)^2$, dominated convergence permits differentiating under the expectation with respect to $\mu$, establishing \cref{eq:l2-energy-id}.
+\end{proof}
+
+% ==============================================================================
+\section{Top-Down Proof of \texorpdfstring{\cref{thm:main}}{Theorem 1.2}}\label{sec:topdown}
+
+In this section we state our four milestone theorems (\cref{thm:l2-contraction,thm:lower,thm:tilted-compression,thm:coalescence}) and show immediately how they imply the matching upper bound (\cref{prop:upper}) and \cref{thm:main}.
+The proofs of the four milestones are given in \cref{sec:phase1-lower,sec:phase2,sec:phase3}.
+
+\thmmain*
+
+The first three milestones hold for every $\alpha > 0$, while the fourth uses $0 < \alpha < 1$. Throughout, denote the squared $L^2$ energy by
+\[
+  E(x,y) := \sum_{i=1}^{N-1} (y_i - x_i)^2 \qquad (x, y \in \Omega_N).
+\]
+
+\begin{theorem}[Phase~I: nearly double spectral-gap $L^2$ contraction]\label{thm:l2-contraction}
+Let $\alpha > 0$ and $\zeta \in (0, \frac{1}{10})$. For every integer
+\[
+  N \ge \max\left(4,\ \frac{3\pi(2\alpha + 1)}{\alpha \sin(\zeta\pi)}\right),
+\]
+set $\kappa := (1 - 3\zeta)\frac{\pi}{N}$. Then under the grand coupling of \cref{prop:grand-coupling}, for all $x, y \in \Omega_N$, all $1 \le i \le N-1$, and all $t \ge 0$,
+\[
+  \E\big[(X_{t,i}^x - X_{t,i}^y)^2\big] \le \frac{1}{\sin^2(\zeta\pi)}\, e^{-2(1 - \cos\kappa) t}.
+\]
+\end{theorem}
+
+\begin{theorem}[Matching asymptotic lower bound]\label{thm:lower}
+For every fixed $\alpha > 0$ and every fixed $0 < \eps < 1$, the mixing time $T_{N,\alpha}(\eps)$ satisfies
+\[
+  \liminf_{N \to \infty} \frac{T_{N,\alpha}(\eps)}{N^2 \log N} \ge \frac{1}{\pi^2}.
+\]
+\end{theorem}
+
+\begin{theorem}[Phase~II: exponential $L^2$ compression via feedback tilting]\label{thm:tilted-compression}
+Fix $\alpha > 0$, $\delta \in (0,1)$, and $K > 0$, and set $t_2 := \frac{\delta}{2\pi^2} N^2 \log N$. There exist constants $N_0 \ge 16$ and $C > 0$, depending only on $(\alpha,\delta,K)$, such that for every $N \ge N_0$ and every probability measure $\mu_1$ on $\Omega_N^2$ whose second marginal is $\pi_{N,\alpha}$ (denoting its first marginal by $\nu_1$ and writing $\mathcal{E}_1 := \{(x,y) \in \Omega_N^2 : E(x,y) \le N^{-\delta/4}\}$), there exists a probability measure $\tilde{\mu}_2$ on $\Omega_N^2$ with second marginal $\pi_{N,\alpha}$ and first marginal $\tilde{\nu}_2$ satisfying:
+\begin{enumerate}[label=(\arabic*)]
+  \item $\dtv\big(\nu_1 P_{t_2},\, \tilde{\nu}_2\big) \le C N^{-\delta/8}$;
+  \item $\tilde{\mu}_2\Big(\big\{(x,y) \in \Omega_N^2 : \max_{1 \le i \le N-1} |x_i - y_i| > N^{-K}\big\}\Big) \le \mu_1(\mathcal{E}_1^c) + C N^{-\delta/4}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Phase~III: short-time one-shot maximal coalescence]\label{thm:coalescence}
+Fix $0 < \alpha < 1$, and set $K := \lceil \frac{5}{\alpha} \rceil + 3$ and $t_3 := 10 \log N$. There exist constants $N_0'(\alpha) \ge 4$ and $C_\alpha' > 0$, depending only on $\alpha$, such that for every $N \ge N_0'(\alpha)$ and every probability measure $\tilde{\mu}_2$ on $\Omega_N^2$ with second marginal $\pi_{N,\alpha}$ and first marginal $\tilde{\nu}_2$,
+\[
+  \dtv\big(\tilde{\nu}_2 P_{t_3},\, \pi_{N,\alpha}\big) \le \tilde{\mu}_2\Big(\big\{(x,y) \in \Omega_N^2 : \max_{1 \le i \le N-1} |x_i - y_i| > N^{-K}\big\}\Big) + C_\alpha' \frac{\log N}{N}.
+\]
+\end{theorem}
+
+Before proving \cref{thm:l2-contraction,thm:lower,thm:tilted-compression,thm:coalescence}, we assemble them to establish the matching upper bound and complete the proof of \cref{thm:main}.
+
+\begin{proposition}[Matching asymptotic upper bound]\label{prop:upper}
+Assume \cref{thm:l2-contraction,thm:tilted-compression,thm:coalescence}. Then for every fixed $0 < \alpha < 1$ and every fixed $0 < \eps < 1$, the mixing time $T_{N,\alpha}(\eps)$ satisfies
+\[
+  \limsup_{N \to \infty} \frac{T_{N,\alpha}(\eps)}{N^2 \log N} \le \frac{1}{\pi^2}.
+\]
+\end{proposition}
+
+\begin{proof}
+Fix $0 < \alpha < 1$, $\eps \in (0,1)$, and an arbitrary $\delta \in (0,1)$. Define the three phase durations
+\[
+  t_1 := \frac{1 + \delta/2}{\pi^2} N^2 \log N, \qquad t_2 := \frac{\delta}{2\pi^2} N^2 \log N, \qquad t_3 := 10 \log N,
+\]
+with total time $t := t_1 + t_2 + t_3 = \frac{1+\delta}{\pi^2} N^2 \log N + 10\log N$, and set $K := \lceil \frac{5}{\alpha} \rceil + 3$. By \cref{prop:cumul-gamma}\,(1), it suffices to show that for all sufficiently large $N$, we have $\sup_{x \in \Omega_N} \dtv(P_t(x,\cdot),\pi_{N,\alpha}) \le \eps$; this yields $T_{N,\alpha}(\eps) \le t$, hence $\limsup_{N\to\infty} T_{N,\alpha}(\eps)/(N^2\log N) \le (1+\delta)/\pi^2$, and letting $\delta \downarrow 0$ concludes the proof.
+
+\paragraph{Phase~I (grand coupling $L^2$ contraction).}
+Fix any initial configuration $x \in \Omega_N$, let $Y_0 \sim \pi_{N,\alpha}$ be independent of the Poisson clocks and resampling variables, and run the grand coupling $(X_s^x, Y_s)$ ($Y_s := X_s^{Y_0}$) over $[0,t_1]$. Set $\mu_1 := \Law(X_{t_1}^x, Y_{t_1})$. By \cref{prop:cumul-gamma}\,(2), $\mu_1$ has first marginal $\nu_1 = P_{t_1}(x,\cdot)$ and second marginal $\pi_{N,\alpha}$.
+
+Applying \cref{thm:l2-contraction} with $\zeta := \frac{\delta}{100} \in (0,\frac{1}{10})$ and $\kappa := (1-3\zeta)\frac{\pi}{N}$, observe that $(1-3\zeta)^2 \ge 1 - 6\zeta = 1 - \frac{3\delta}{50}$ and, since $\delta \in (0,1)$,
+\[
+  \left(1 - \frac{3\delta}{50}\right)\left(1 + \frac{\delta}{2}\right) = 1 + \frac{11\delta}{25} - \frac{3\delta^2}{100} \ge 1 + \frac{41\delta}{100} > 1 + \frac{3\delta}{8}.
+\]
+Because $1 - \cos\kappa = \frac{\kappa^2}{2}(1 - O(\kappa^2)) = \frac{(1-3\zeta)^2 \pi^2}{2N^2}(1 - O(N^{-2}))$, there exists $N_1(\alpha,\delta)$ such that for all $N \ge N_1(\alpha,\delta)$, the hypotheses of \cref{thm:l2-contraction} hold and $2(1 - \cos\kappa) t_1 \ge (1 + \frac{3\delta}{8})\log N$. Summing \cref{thm:l2-contraction} over $1 \le i \le N-1$ gives
+\[
+  \E_{\mu_1}\big[E(X_{t_1}^x, Y_{t_1})\big] \le \frac{N - 1}{\sin^2(\zeta\pi)} e^{-2(1 - \cos\kappa) t_1} \le C_1 N^{-3\delta/8},
+\]
+where $C_1 := \sin^{-2}(\frac{\delta\pi}{100})$ depends only on $\delta$. By Markov's inequality on $\mathcal{E}_1 := \{(u,v) \in \Omega_N^2 : E(u,v) \le N^{-\delta/4}\}$, we obtain uniformly in $x \in \Omega_N$ that
+\[
+  \mu_1(\mathcal{E}_1^c) \le \frac{C_1 N^{-3\delta/8}}{N^{-\delta/4}} = C_1 N^{-\delta/8}.
+\]
+
+\paragraph{Phase~II (linear-feedback exponential tilting).}
+For all sufficiently large $N$, applying \cref{thm:tilted-compression} to $\mu_1$ yields a measure $\tilde{\mu}_2$ with second marginal $\pi_{N,\alpha}$, first marginal $\tilde{\nu}_2$, and a constant $C_2 = C_2(\alpha,\delta,K) > 0$ independent of $x$ such that
+\[
+  \dtv\big(P_{t_1+t_2}(x,\cdot),\,\tilde{\nu}_2\big) = \dtv\big(\nu_1 P_{t_2},\,\tilde{\nu}_2\big) \le C_2 N^{-\delta/8},
+\]
+\[
+  \tilde{\mu}_2\Big(\big\{(u,v) \in \Omega_N^2 : \max_{1 \le i \le N-1} |u_i - v_i| > N^{-K}\big\}\Big) \le \mu_1(\mathcal{E}_1^c) + C_2 N^{-\delta/4} \le (C_1 + C_2) N^{-\delta/8}.
+\]
+
+\paragraph{Phase~III (short-time coalescence).}
+For all sufficiently large $N$, applying \cref{thm:coalescence} to $\tilde{\mu}_2$ gives
+\[
+  \dtv\big(\tilde{\nu}_2 P_{t_3},\, \pi_{N,\alpha}\big) \le (C_1 + C_2) N^{-\delta/8} + C_\alpha' \frac{\log N}{N}.
+\]
+Combining the semigroup property $P_t(x,\cdot) = P_{t_1+t_2}(x,\cdot) P_{t_3}$, \cref{fact:tv-contraction}, and the triangle inequality yields, uniformly over $x \in \Omega_N$,
+\begin{align*}
+  \dtv\big(P_t(x,\cdot),\, \pi_{N,\alpha}\big)
+  &\le \dtv\big(P_{t_1+t_2}(x,\cdot) P_{t_3},\, \tilde{\nu}_2 P_{t_3}\big) + \dtv\big(\tilde{\nu}_2 P_{t_3},\, \pi_{N,\alpha}\big) \\
+  &\le \dtv\big(P_{t_1+t_2}(x,\cdot),\, \tilde{\nu}_2\big) + \dtv\big(\tilde{\nu}_2 P_{t_3},\, \pi_{N,\alpha}\big) \\
+  &\le (C_1 + 2 C_2) N^{-\delta/8} + C_\alpha' \frac{\log N}{N}.
+\end{align*}
+Since the right-hand side is independent of $x$ and tends to $0$ as $N \to \infty$, for all sufficiently large $N$ we obtain
+\[
+  \sup_{x \in \Omega_N} \dtv\big(P_t(x,\cdot),\,\pi_{N,\alpha}\big) \le \eps. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:main} assuming \cref{thm:l2-contraction,thm:lower,thm:tilted-compression,thm:coalescence}]
+Fix $0 < \alpha < 1$ and $0 < \eps < 1$. By \cref{thm:lower} and \cref{prop:upper}, we have
+\[
+  \frac{1}{\pi^2} \le \liminf_{N\to\infty} \frac{T_{N,\alpha}(\eps)}{N^2\log N} \le \limsup_{N\to\infty} \frac{T_{N,\alpha}(\eps)}{N^2\log N} \le \frac{1}{\pi^2},
+\]
+and therefore $\lim_{N\to\infty} T_{N,\alpha}(\eps)/(N^2\log N) = 1/\pi^2$.
+\end{proof}
+
+% ==============================================================================
+\section{Grand Coupling Contraction and the Lower Bound}\label{sec:phase1-lower}
+
+In this section we prove \cref{thm:l2-contraction,thm:lower}, both valid for all $\alpha > 0$. The key tool for \cref{thm:l2-contraction} is an explicit phase-shifted product sine super-eigenfunction for the coupled second-moment ODE on the upper triangle.
+
+\subsection{Proof of \texorpdfstring{\cref{thm:l2-contraction}}{Theorem 3.1}}\label{subsec:proof-l2}
+
+\begin{proof}[Proof of \cref{thm:l2-contraction}]
+Write $\bar{Z}_t := X_t^{\mathbf{1}} - X_t^{\mathbf{0}}$ (with $\bar{Z}_{t,0} = \bar{Z}_{t,N} = 0$). By \cref{prop:grand-coupling}\,(1), we have $|X_{t,i}^x - X_{t,i}^y| \le \bar{Z}_{t,i}$ for all $x, y \in \Omega_N$, so it suffices to prove $\E[\bar{Z}_{t,i}^2] \le \sin^{-2}(\zeta\pi) e^{-2(1-\cos\kappa)t}$.
+
+Let $\mathcal{I}_N := \{(i,j) \in \Z^2 : 1 \le i \le j \le N-1\}$, and define the vector $M(t) = (M_{ij}(t))_{(i,j)\in\mathcal{I}_N}$ by
+\[
+  M_{ij}(t) := \E\big[\bar{Z}_{t,i}\bar{Z}_{t,j}\big] \ge 0.
+\]
+Clearly $M_{ij}(0) = 1$ for all $(i,j) \in \mathcal{I}_N$. Set
+\[
+  a_\alpha := \E[U^2] = \E[(1-U)^2] = \frac{\alpha + 1}{2(2\alpha + 1)}, \qquad b_\alpha := 2\E[U(1-U)] = \frac{\alpha}{2\alpha + 1},
+\]
+using $\E[U(1-U)] = \frac{\alpha}{2(2\alpha+1)}$ from \cref{prop:cumul-gamma}\,(2) and $\E[U^2] = \E[U] - \E[U(1-U)]$; note that $2a_\alpha + b_\alpha = 1$.
+
+Applying the bounded generator $\mathcal{L}_{\mathrm{coup}}$ of $(X_t^{\mathbf{0}}, X_t^{\mathbf{1}})$ to the bounded observable $\bar{Z}_i \bar{Z}_j$ yields the linear ODE system for $M(t)$:
+\begin{itemize}
+  \item For $1 \le i < j \le N-1$, only clock $i$ or clock $j$ changes $\bar{Z}_i \bar{Z}_j$ (each at rate $1$, with $\E[U] = \frac{1}{2}$), giving
+  \[
+    \frac{\mathrm{d}}{\mathrm{d}t} M_{ij}(t) = \frac{1}{2}\big(M_{i-1,j}(t) + M_{i+1,j}(t) + M_{i,j-1}(t) + M_{i,j+1}(t)\big) - 2 M_{ij}(t),
+  \]
+  where any term with an index equal to $0$ or $N$ is understood to be $0$ (since $\bar{Z}_{t,0} = \bar{Z}_{t,N} = 0$). Note that when $j = i+1$, both $(i+1,j) = (i+1,i+1)$ and $(i,j-1) = (i,i)$ lie in $\mathcal{I}_N$.
+  \item For $1 \le i = j \le N-1$, only clock $i$ modifies $\bar{Z}_i^2$; expanding $((1-U)\bar{Z}_{i-1} + U \bar{Z}_{i+1})^2$ gives
+  \[
+    \frac{\mathrm{d}}{\mathrm{d}t} M_{ii}(t) = a_\alpha\big(M_{i-1,i-1}(t) + M_{i+1,i+1}(t)\big) + b_\alpha M_{i-1,i+1}(t) - M_{ii}(t),
+  \]
+  again setting any term with index $0$ or $N$ to $0$.
+\end{itemize}
+These equations define a linear operator $Q$ on $\R^{\mathcal{I}_N}$ satisfying $\frac{\mathrm{d}}{\mathrm{d}t} M(t) = Q M(t)$. All off-diagonal entries of $Q$ are nonnegative and every diagonal entry is at least $-2$, so $Q + 2I$ has nonnegative entries; hence $e^{tQ} = e^{-2t} e^{t(Q+2I)}$ is entrywise nonnegative for all $t \ge 0$.
+
+We now construct an explicit positive super-eigenfunction of $-Q$. Set $\phi := \zeta\pi$, and for all integers $0 \le i \le j \le N$, define
+\[
+  H(i, j) := \sin(\kappa i + \phi)\sin\big(\kappa(N - j) + \phi\big).
+\]
+Since $\kappa = (1-3\zeta)\frac{\pi}{N}$, both $\kappa i + \phi$ and $\kappa(N-j) + \phi$ lie in $[\zeta\pi, (1-2\zeta)\pi] \subset [\zeta\pi, \pi - \zeta\pi]$ for all $0 \le i \le j \le N$ (using $\zeta \in (0,\frac{1}{10})$). Thus
+\[
+  \sin^2(\zeta\pi) \le H(i,j) \le 1 \qquad (\forall\, 0 \le i \le j \le N).
+\]
+Let $h \in \R^{\mathcal{I}_N}$ be the restriction $h_{ij} := H(i,j)$. We verify $(-Qh)_{ij} \ge 2(1-\cos\kappa)h_{ij}$ pointwise on $\mathcal{I}_N$ in two cases.
+
+\paragraph{Case 1: $1 \le i < j \le N-1$.}
+Because $H(0,j) > 0$ and $H(i,N) > 0$ whereas $Q$ sets those boundary entries to $0$, replacing $0$ by $H(0,j)$ or $H(i,N)$ only decreases $(-Qh)_{ij}$, so
+\[
+  (-Qh)_{ij} \ge 2 H(i,j) - \frac{1}{2}\big(H(i-1,j) + H(i+1,j) + H(i,j-1) + H(i,j+1)\big).
+\]
+Applying $\sin(\theta-\kappa)+\sin(\theta+\kappa) = 2\cos\kappa \sin\theta$ in both coordinates gives $H(i-1,j)+H(i+1,j) = 2\cos\kappa\,H(i,j)$ and $H(i,j-1)+H(i,j+1) = 2\cos\kappa\,H(i,j)$, whence $(-Qh)_{ij} \ge 2(1-\cos\kappa)h_{ij}$.
+
+\paragraph{Case 2: $1 \le i = j \le N-1$.}
+Similarly, positivity of $H(0,0), H(N,N), H(0,2), H(N-2,N)$ yields
+\[
+  (-Qh)_{ii} \ge H(i,i) - a_\alpha\big(H(i-1,i-1) + H(i+1,i+1)\big) - b_\alpha H(i-1,i+1).
+\]
+Write $A := \kappa i + \phi$ and $B := \kappa(N-i) + \phi$, so $A + B = (1-\zeta)\pi$ and $A - B = \kappa(2i - N)$. Using $\sin A\sin B = \frac{1}{2}[\cos(A-B)-\cos(A+B)]$, we have
+\[
+  H(i,i) = \frac{1}{2}\big[\cos(\kappa(2i-N)) - \cos((1-\zeta)\pi)\big],
+\]
+\[
+  H(i-1,i-1) + H(i+1,i+1) = \cos(\kappa(2i-N))\cos(2\kappa) - \cos((1-\zeta)\pi),
+\]
+so that
+\[
+  H(i,i) - \frac{1}{2}\big(H(i-1,i-1)+H(i+1,i+1)\big) = \frac{1-\cos(2\kappa)}{2}\cos(\kappa(2i-N)) = \sin^2\kappa \cdot \cos(\kappa(2i-N)).
+\]
+For $H(i-1,i+1)$, the angles $A-\kappa$ and $B-\kappa$ still have difference $\kappa(2i-N)$ and sum $(1-\zeta)\pi - 2\kappa$, so
+\[
+  H(i,i) - H(i-1,i+1) = \frac{1}{2}\big[\cos((1-\zeta)\pi - 2\kappa) - \cos((1-\zeta)\pi)\big] = \sin\kappa \cdot \sin(\zeta\pi + \kappa).
+\]
+Combining these two identities via $2a_\alpha + b_\alpha = 1$, noting that $2a_\alpha \le 1$, $|\cos(\kappa(2i-N))| \le 1$, and $\zeta\pi + \kappa \in (\zeta\pi, \frac{\pi}{10} + \frac{\pi}{4}) \subset (\zeta\pi, \frac{\pi}{2})$ (since $N \ge 4$ and $\zeta < \frac{1}{10}$), we obtain $\sin(\zeta\pi+\kappa) \ge \sin(\zeta\pi)$ and hence
+\[
+  (-Qh)_{ii} \ge 2a_\alpha \sin^2\kappa \cdot \cos(\kappa(2i-N)) + b_\alpha \sin\kappa \cdot \sin(\zeta\pi + \kappa) \ge -\sin^2\kappa + b_\alpha \sin\kappa \cdot \sin(\zeta\pi).
+\]
+Moreover, since $\cos^2(\frac{\kappa}{2}) \ge \frac{1}{2}$ for $\frac{\kappa}{2} \in (0,\frac{\pi}{8}]$, we have $2(1-\cos\kappa)h_{ii} \le 4\sin^2(\frac{\kappa}{2}) \le 2\sin^2\kappa$, and therefore
+\[
+  (-Qh)_{ii} - 2(1-\cos\kappa)h_{ii} \ge \sin\kappa\big(b_\alpha \sin(\zeta\pi) - 3\sin\kappa\big).
+\]
+Because $\sin\kappa \le \kappa < \frac{\pi}{N}$, $b_\alpha = \frac{\alpha}{2\alpha+1}$, and $N \ge \frac{3\pi(2\alpha+1)}{\alpha\sin(\zeta\pi)}$, it follows that $3\sin\kappa \le \frac{3\pi}{N} \le b_\alpha \sin(\zeta\pi)$, proving $(-Qh)_{ii} \ge 2(1-\cos\kappa)h_{ii}$.
+
+Combining both cases, set $\mu := 2(1-\cos\kappa)$, $C := \sin^{-2}(\zeta\pi)$, and $r := (-Qh) - \mu h \ge 0$. Since $h_{ij} \ge \sin^2(\zeta\pi)$ and $M_{ij}(0) = 1$, we have $D(0) := C h - M(0) \ge 0$. Defining $D(t) := C e^{-\mu t} h - M(t)$ gives $\frac{\mathrm{d}}{\mathrm{d}t} D(t) = Q D(t) + C e^{-\mu t} r$, and Duhamel's formula yields
+\[
+  D(t) = e^{tQ} D(0) + C \int_0^t e^{-\mu s} e^{(t-s)Q} r \dd s \ge 0 \qquad (\forall\, t \ge 0),
+\]
+by entrywise nonnegativity of $e^{\tau Q}$ ($\tau \ge 0$). Evaluating at diagonal entries $(i,i)$ and using $h_{ii} \le 1$ gives $\E[\bar{Z}_{t,i}^2] = M_{ii}(t) \le C e^{-\mu t} h_{ii} \le \sin^{-2}(\zeta\pi) e^{-2(1-\cos\kappa)t}$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:lower}}{Theorem 3.2}}\label{subsec:proof-lower}
+
+\begin{proof}[Proof of \cref{thm:lower}]
+Fix $\alpha > 0$, $\eps \in (0,1)$, and an arbitrary $\delta \in (0,\frac{1}{2})$. By \cref{prop:cumul-gamma}\,(1), it suffices to find $N_0 = N_0(\alpha,\eps,\delta)$ such that for all $N \ge N_0$, starting from $\mathbf{0} = (0,\dots,0) \in \Omega_N$ at time $t = t_N := \frac{1-\delta}{\pi^2}N^2\log N$, we have $\dtv(P_t(\mathbf{0},\cdot),\pi_{N,\alpha}) > \eps$.
+
+Define the test function and principal eigenvalue on $\Omega_N$ by
+\[
+  f_1(x) := \sum_{i=1}^{N-1} \sin\left(\frac{\pi i}{N}\right)\left(x_i - \frac{i}{N}\right), \qquad \lambda_1 := 1 - \cos\left(\frac{\pi}{N}\right).
+\]
+
+\paragraph{Step 1: exact mean evolution and lower bound.}
+Write $y_i := x_i - \frac{i}{N}$ ($0 \le i \le N$), so $y_0 = y_N = 0$. At a ring of clock $i$, $\E[U] = \frac{1}{2}$ implies $\E[x_i^{\mathrm{new}} - x_i] = \frac{y_{i-1}+y_{i+1}}{2} - y_i$. Summing by parts with $y_0 = y_N = 0$ and $\sin(0) = \sin(\pi) = 0$ yields
+\begin{align*}
+  \mathcal{L} f_1(x)
+  &= \sum_{i=1}^{N-1} \sin\left(\frac{\pi i}{N}\right)\left(\frac{y_{i-1} + y_{i+1}}{2} - y_i\right) \\
+  &= \sum_{j=1}^{N-1} y_j \left(\frac{\sin(\frac{\pi(j+1)}{N}) + \sin(\frac{\pi(j-1)}{N})}{2} - \sin\left(\frac{\pi j}{N}\right)\right) = -\lambda_1 f_1(x).
+\end{align*}
+Hence Kolmogorov's equation $\frac{\mathrm{d}}{\mathrm{d}s}\E_{\mathbf{0}}[f_1(X_s)] = -\lambda_1 \E_{\mathbf{0}}[f_1(X_s)]$ gives $\E_{\mathbf{0}}[f_1(X_t)] = e^{-\lambda_1 t} f_1(\mathbf{0})$. Substituting $j = N-i$ gives $-f_1(\mathbf{0}) = \sum_{i=1}^{N-1}\frac{i}{N}\sin(\frac{\pi i}{N}) = \frac{1}{2}\sum_{i=1}^{N-1}\sin(\frac{\pi i}{N})$. For $N \ge 6$, the interval $[\frac{N}{4},\frac{3N}{4}]$ contains at least $\lfloor\frac{3N}{4}\rfloor - \lceil\frac{N}{4}\rceil + 1 \ge \frac{N}{2} - 1 \ge \frac{N}{3}$ integers $i$, each satisfying $\sin(\frac{\pi i}{N}) \ge \frac{\sqrt{2}}{2} > \frac{1}{2}$, so $-f_1(\mathbf{0}) \ge \frac{N}{12}$. Since $\lambda_1 = 2\sin^2(\frac{\pi}{2N}) \le \frac{\pi^2}{2N^2}$, we have $\lambda_1 t \le \frac{1-\delta}{2}\log N$, and thus
+\[
+  -\E_{\mathbf{0}}[f_1(X_t)] = e^{-\lambda_1 t}(-f_1(\mathbf{0})) \ge \frac{1}{12} N^{\frac{1+\delta}{2}} \qquad (\forall\, N \ge 6).
+\]
+
+\paragraph{Step 2: stationary variance bound.}
+By \cref{eq:pi-moments}, $\E_{\pi_{N,\alpha}}[x_i] = \frac{i}{N}$, so $\E_{\pi_{N,\alpha}}[f_1] = 0$. By Cauchy--Schwarz,
+\[
+  \Var_{\pi_{N,\alpha}}(f_1) \le (N-1)\sum_{i=1}^{N-1} \Var_{\pi_{N,\alpha}}(x_i) = (N-1)\sum_{i=1}^{N-1} \frac{i(N-i)}{N^2(N\alpha+1)} \le \frac{N^2}{4(N\alpha+1)} \le \frac{N}{4\alpha}.
+\]
+
+\paragraph{Step 3: variance bound at time $t$.}
+For every $x \in \Omega_N$, using $(b^2 - a^2) - 2a(b-a) = (b-a)^2$ and $\mathcal{L} f_1 = -\lambda_1 f_1$ gives
+\[
+  \mathcal{L}(f_1^2)(x) = 2 f_1(x)\mathcal{L} f_1(x) + \sum_{i=1}^{N-1} \E\big[(f_1(x^{(i,U)}) - f_1(x))^2\big] = -2\lambda_1 f_1(x)^2 + \Gamma(f_1)(x),
+\]
+where $\Gamma(f_1)(x) := \sum_{i=1}^{N-1}\sin^2(\frac{\pi i}{N})\E[(x_i^{\mathrm{new}}-x_i)^2]$. Because $x_i, x_i^{\mathrm{new}} \in [x_{i-1},x_{i+1}]$, we have $|x_i^{\mathrm{new}} - x_i| \le \Delta_i x$ and thus $\Gamma(f_1)(x) \le \sum_{i=1}^{N-1}(\Delta_i x)^2$. Setting $v(s) := \Var_{\mathbf{0}}(f_1(X_s))$, Kolmogorov's equation $v'(s) = -2\lambda_1 v(s) + \E_{\mathbf{0}}[\Gamma(f_1)(X_s)]$ with $v(0) = 0$ yields
+\[
+  \Var_{\mathbf{0}}(f_1(X_t)) = \int_0^t e^{-2\lambda_1(t-s)} \E_{\mathbf{0}}[\Gamma(f_1)(X_s)] \dd s \le \int_0^t e^{-2\lambda_1(t-s)} \sum_{i=1}^{N-1} \E_{\mathbf{0}}\big[(\Delta_i X_s)^2\big] \dd s.
+\]
+Under the grand coupling, couple $X_s = X_s^{\mathbf{0}}$ with a stationary chain $Y_s = X_s^{Y_0}$ ($Y_0 \sim \pi_{N,\alpha}$ independent of the clocks and resampling draws), and set $Z_s := Y_s - X_s$. Using $(\Delta_i X_s)^2 \le 2(\Delta_i Y_s)^2 + 2(\Delta_i Z_s)^2$, we bound the two resulting integrals separately:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Stationary part.} For $N \ge 3$, \cref{eq:gap-second-moment} gives $\E[(\Delta_i Y_s)^2] = \frac{2\alpha(2\alpha+1)}{N\alpha(N\alpha+1)} \le \frac{2(2\alpha+1)}{\alpha N^2}$. Moreover, $\sin u \ge \frac{2}{\pi} u$ on $[0,\frac{\pi}{2}]$ gives $\lambda_1 = 2\sin^2(\frac{\pi}{2N}) \ge \frac{2}{N^2}$, whence
+  \[
+    2\int_0^t e^{-2\lambda_1(t-s)} \sum_{i=1}^{N-1} \E\big[(\Delta_i Y_s)^2\big]\dd s \le \frac{4(2\alpha+1)}{\alpha N} \int_0^t e^{-2\lambda_1(t-s)}\dd s \le \frac{2(2\alpha+1)}{\alpha N \lambda_1} \le \frac{2\alpha+1}{\alpha} N.
+  \]
+  \item \emph{Difference part.} By \cref{eq:l2-energy-id}, we have $\sum_{i=1}^{N-1}\E[(\Delta_i Z_s)^2] \le -\frac{1}{c_\alpha}\frac{\mathrm{d}}{\mathrm{d}s}\E[E(X_s,Y_s)]$ for all $s \ge 0$. Integrating by parts gives
+  \begin{align*}
+    2\int_0^t e^{-2\lambda_1(t-s)} \sum_{i=1}^{N-1} \E\big[(\Delta_i Z_s)^2\big]\dd s
+    &\le \frac{2}{c_\alpha}\bigg(e^{-2\lambda_1 t}\E[E(X_0,Y_0)] - \E[E(X_t,Y_t)] \\
+    &\qquad\qquad + 2\lambda_1 \int_0^t e^{-2\lambda_1(t-s)} \E[E(X_s,Y_s)]\dd s\bigg).
+  \end{align*}
+  Applying \cref{thm:l2-contraction} with $\zeta := \frac{1}{20}$, $\kappa := \frac{17\pi}{20 N}$, and $\mu := 1 - \cos\kappa$, for all $N \ge N_1(\alpha) := \max(10, \frac{3\pi(2\alpha+1)}{\alpha\sin(\pi/20)})$ we obtain $\E[E(X_s,Y_s)] \le C_{\mathrm{lb}} N e^{-2\mu s}$, where $C_{\mathrm{lb}} := \sin^{-2}(\frac{\pi}{20})$. Since $\sin u \ge u(1-\frac{u^2}{6}) \ge 0.99 u$ on $[0,\frac{\pi}{20}]$, we have
+  \[
+    \lambda_1 = 2\sin^2\left(\frac{\pi}{2N}\right) \ge 0.9801\,\frac{\pi^2}{2N^2}, \qquad \mu = 2\sin^2\left(\frac{\kappa}{2}\right) \le \frac{\kappa^2}{2} = 0.7225\,\frac{\pi^2}{2N^2}.
+  \]
+  Hence $\lambda_1 - \mu \ge 0.25\,\lambda_1$, i.e., $\frac{\lambda_1}{\lambda_1-\mu} \le 4$, and therefore
+  \[
+    2\lambda_1 \int_0^t e^{-2\lambda_1(t-s)} e^{-2\mu s}\dd s = \frac{\lambda_1}{\lambda_1 - \mu}\big(e^{-2\mu t} - e^{-2\lambda_1 t}\big) \le 4.
+  \]
+  Together with $\E[E(X_0,Y_0)] \le N$ and $\E[E(X_t,Y_t)] \ge 0$, this bounds the difference part by $\frac{2}{c_\alpha}(1 + 4 C_{\mathrm{lb}}) N$.
+\end{enumerate}
+Summing both parts yields a constant $C_2(\alpha) > 0$ such that $\Var_{\mathbf{0}}(f_1(X_t)) \le C_2(\alpha) N$ for all $N \ge N_1(\alpha)$.
+
+\paragraph{Step 4: Chebyshev lower bound.}
+Let $m_t := -\E_{\mathbf{0}}[f_1(X_t)] \ge \frac{1}{12} N^{\frac{1+\delta}{2}}$ and consider the event $A := \{x \in \Omega_N : f_1(x) \le -\frac{1}{2} m_t\}$. By Chebyshev's inequality,
+\[
+  \pi_{N,\alpha}(A) \le \frac{\Var_{\pi_{N,\alpha}}(f_1)}{(m_t / 2)^2} \le \frac{N/(4\alpha)}{N^{1+\delta}/576} = \frac{144}{\alpha} N^{-\delta},
+\]
+\[
+  P_t(\mathbf{0}, A^c) = \Prob_{\mathbf{0}}\left(f_1(X_t) - \E_{\mathbf{0}}[f_1(X_t)] > \frac{1}{2} m_t\right) \le \frac{\Var_{\mathbf{0}}(f_1(X_t))}{(m_t / 2)^2} \le 576\, C_2(\alpha) N^{-\delta}.
+\]
+Consequently,
+\[
+  \dtv\big(P_t(\mathbf{0},\cdot),\,\pi_{N,\alpha}\big) \ge P_t(\mathbf{0}, A) - \pi_{N,\alpha}(A) \ge 1 - \left(\frac{144}{\alpha} + 576\,C_2(\alpha)\right) N^{-\delta}.
+\]
+For all sufficiently large $N$, the right-hand side exceeds $\eps$, so $T_{N,\alpha}(\eps) \ge \frac{1-\delta}{\pi^2}N^2\log N$. Letting $N \to \infty$ and then $\delta \downarrow 0$ completes the proof.
+\end{proof}
+
+% ==============================================================================
+\section{Linear-Feedback Exponential Tilting and Block Poincar\'e Damping}\label{sec:phase2}
+
+This section establishes \cref{thm:tilted-compression}. We first analyze the single-site quantile coupling and KL divergence of exponentially tilted $\BetaDist(\alpha,\alpha)$ distributions (\cref{subsec:quantile}), then prove a deterministic block Neumann Poincar\'e inequality together with exponential concentration of good-gap blocks under $\pi_{N,\alpha}$ (\cref{subsec:block-poincare}), and finally prove a pure-jump integral identity and carry out the five-step Phase~II construction (\cref{subsec:proof-phase2}). The mechanism is illustrated in \cref{fig:height-block}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}
+      % axes
+      \draw[->, gray] (-0.2,0) -- (6.2,0) node[right, black, font=\footnotesize] {Index};
+      \draw[->, gray] (0,-0.2) -- (0,4.2) node[above, black, font=\footnotesize] {Height};
+      % Y profile (blue)
+      \draw[DarkBlue, thick] (0,0.4) -- (1.2,1.1) -- (2.4,1.9) -- (3.6,2.85) -- (4.8,3.4) -- (5.8,3.8);
+      \foreach \x/\y in {1.2/1.1, 2.4/1.9, 3.6/2.85, 4.8/3.4}
+        \fill[DarkBlue] (\x,\y) circle (2pt);
+      % X profile (red)
+      \draw[DarkRed, thick, dashed] (0,0.4) -- (1.2,0.8) -- (2.4,1.4) -- (3.6,2.2) -- (4.8,2.9) -- (5.8,3.8);
+      \foreach \x/\y in {1.2/0.8, 2.4/1.4, 3.6/2.2, 4.8/2.9}
+        \fill[DarkRed] (\x,\y) circle (2pt);
+
+      % Highlight site i at x=2.4
+      \draw[dotted, gray] (1.2,0) -- (1.2,1.1);
+      \draw[dotted, gray] (2.4,0) -- (2.4,1.9);
+      \draw[dotted, gray] (3.6,0) -- (3.6,2.85);
+      \node[below, font=\footnotesize] at (1.2,0) {$i-1$};
+      \node[below, font=\footnotesize] at (2.4,0) {$i$};
+      \node[below, font=\footnotesize] at (3.6,0) {$i+1$};
+
+      % Gap Delta_i Y
+      \draw[{Bar}-{Bar}, ForestGreen, thick] (4.05,1.1) -- (4.05,2.85) node[midway, right, font=\footnotesize] {$\Delta_i Y$};
+      \draw[dotted, ForestGreen] (1.2,1.1) -- (4.05,1.1);
+      \draw[dotted, ForestGreen] (3.6,2.85) -- (4.05,2.85);
+
+      % Tilted arrow on X_i
+      \draw[-{Latex[length=2mm]}, DarkRed, very thick] (2.4,1.4) -- (2.4,1.88);
+      \node[left, DarkRed, font=\footnotesize] at (2.32,1.65) {Tilted pull};
+      \node[DarkBlue, font=\footnotesize] at (4.4,3.75) {$Y_s \sim \pi_{N,\alpha}$};
+      \node[DarkRed, font=\footnotesize] at (4.95,2.45) {$X_s$};
+    \end{tikzpicture}}
+    \caption{Linear-feedback tilt $\theta_i = \frac{M}{N} m_i G_i(Y)$ pulls $X_i^{\mathrm{new}}$ toward $Y$.}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}
+      \node[font=\footnotesize, anchor=west] at (0,3.65) {\textbf{Odd subchain} ($w_k = z_{2k-1}$): $R$ blocks $I_1^{\mathrm{odd}},\dots,I_R^{\mathrm{odd}}$};
+      \foreach \r in {0,1,2} {
+        \draw[fill=gray!8, draw=gray!60, rounded corners=2pt] (\r*2.05, 2.55) rectangle (\r*2.05+1.85, 3.3);
+        \node[font=\scriptsize, below] at (\r*2.05+0.92, 2.55) {$I_{\the\numexpr\r+1\relax}^{\mathrm{odd}}$};
+      }
+      \foreach \x in {0.25,0.6,0.95,1.3,1.65, 2.3,2.65,3.0,3.35,3.7, 4.35,4.7,5.05,5.4,5.75}
+        \fill[gray!50] (\x, 2.93) circle (2.2pt);
+      \foreach \x in {0.25,0.95,1.3, 2.3,3.0,3.7, 4.7,5.05,5.75}
+        \fill[ForestGreen] (\x, 2.93) circle (3pt);
+
+      \node[font=\footnotesize, anchor=west] at (0,1.65) {\textbf{Even subchain} ($v_k = z_{2k}$): $R$ blocks $I_1^{\mathrm{even}},\dots,I_R^{\mathrm{even}}$};
+      \foreach \r in {0,1,2} {
+        \draw[fill=gray!8, draw=gray!60, rounded corners=2pt] (\r*2.05, 0.55) rectangle (\r*2.05+1.85, 1.3);
+        \node[font=\scriptsize, below] at (\r*2.05+0.92, 0.55) {$I_{\the\numexpr\r+1\relax}^{\mathrm{even}}$};
+      }
+      \foreach \x in {0.25,0.6,0.95,1.3,1.65, 2.3,2.65,3.0,3.35,3.7, 4.35,4.7,5.05,5.4,5.75}
+        \fill[gray!50] (\x, 0.93) circle (2.2pt);
+      \foreach \x in {0.6,0.95,1.65, 2.65,3.35,3.7, 4.35,5.05,5.4}
+        \fill[ForestGreen] (\x, 0.93) circle (3pt);
+
+      \node[font=\scriptsize, align=left, anchor=west] at (0,-0.22)
+        {{\color{ForestGreen}$\bullet$} Good-gap sites ($G_j(Y)=1$, at least $\rho_\alpha$ fraction per block)\\
+         {\color{gray}$\bullet$} Remaining sites (damped laterally by gradient terms)};
+    \end{tikzpicture}}
+    \caption{Odd and even subchains partitioned into $R$ blocks for Poincar\'e damping.}
+  \end{subfigure}
+  \caption{Phase~II linear-feedback quantile tilting (left) and block Neumann Poincar\'e damping (right). On the left, whenever $\Delta_i Y \in [\frac{1}{2N},\frac{8}{N}]$, the resampling law of $X_i$ is tilted in the direction of the difference midpoint $m_i = \frac{z_{i-1}+z_{i+1}}{2}$. On the right, even if good sites are sparse, having at least a $\rho_\alpha$ fraction of good sites in every block forces global $L^2$ damping via the discrete Neumann Poincar\'e inequality.}
+  \label{fig:height-block}
+\end{figure}
+
+\subsection{Quantile Coupling and KL Bounds for Exponentially Tilted Beta Laws}\label{subsec:quantile}
+
+\begin{lemma}[Quantile coupling and KL bounds for tilted $\BetaDist(\alpha,\alpha)$]\label{lem:quantile-tilt}
+Fix $\alpha > 0$. Let $p_0(u) := \frac{1}{B(\alpha,\alpha)} u^{\alpha-1}(1-u)^{\alpha-1}\one_{(0,1)}(u)$ be the $\BetaDist(\alpha,\alpha)$ density, and for $\theta \in [-1,1]$ define the exponentially tilted law
+\[
+  Z(\theta) := \int_0^1 e^{\theta u} p_0(u)\dd u, \qquad p_\theta(u) := \frac{e^{\theta u}}{Z(\theta)} p_0(u), \qquad F_\theta(u) := \int_0^u p_\theta(s)\dd s \quad (u \in [0,1]).
+\]
+Then for every $\theta \in [-1,1]$, the CDF $F_\theta : [0,1] \to [0,1]$ is a strictly increasing homeomorphism that is $C^1$ on $(0,1)$. Let $W \sim \Unif(0,1)$, $V := F_0^{-1}(W) \sim p_0$, and $U_\theta := F_\theta^{-1}(W) \sim p_\theta$. There exist constants $c_1, c_2, c_3, C_{\mathrm{q}} > 0$ depending only on $\alpha$ such that for all $\theta \in [-1,1]$:
+\begin{enumerate}[label=(\arabic*)]
+  \item (Sign preservation) $\theta(U_\theta - V) \ge 0$ almost surely;
+  \item (Two-sided mean shift) $c_1 \theta^2 \le \theta\,\E[U_\theta - V] \le c_2 \theta^2$;
+  \item (Pointwise Lipschitz bound) $|U_\theta - V| \le C_{\mathrm{q}} |\theta|$ almost surely (with $C_{\mathrm{q}} = \frac{e^2 2^{|\alpha-1|}}{2\alpha}$);
+  \item (Quadratic KL bound) $\KL(p_\theta \,\|\, p_0) := \int_0^1 p_\theta(u) \log\frac{p_\theta(u)}{p_0(u)}\dd u \le \frac{c_2}{2}\theta^2$;
+  \item (Interior variance lower bound) $\E[U_\theta(1 - U_\theta)] \ge c_3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For each $\theta \in [-1,1]$, $p_\theta$ is continuous and strictly positive on $(0,1)$ with total mass $1$, so $F_\theta : [0,1] \to [0,1]$ is strictly increasing and continuous with $F_\theta(0) = 0$, $F_\theta(1) = 1$, and $F_\theta'(u) = p_\theta(u) > 0$ on $(0,1)$. Clearly $V \sim p_0$ and $U_\theta \sim p_\theta$.
+
+Set $\psi(\theta) := \log Z(\theta)$ for $\theta \in \R$. Since $u \in (0,1)$ is bounded, $|u^k e^{\theta u} p_0(u)| \le e^{|\theta|} p_0(u) \in L^1(0,1)$ for every $k \ge 1$, so by dominated convergence $Z$ and $\psi$ are $C^\infty$ with
+\[
+  \mu_\theta := \psi'(\theta) = \frac{Z'(\theta)}{Z(\theta)} = \int_0^1 u\, p_\theta(u)\dd u = \E[U_\theta], \qquad \psi''(\theta) = \int_0^1 (u - \mu_\theta)^2 p_\theta(u)\dd u = \Var(U_\theta).
+\]
+Because $p_\theta > 0$ on $(0,1)$, $U_\theta$ is non-degenerate, so $\psi''(\theta) > 0$ and $\E[U_\theta(1-U_\theta)] = \int_0^1 u(1-u)p_\theta(u)\dd u > 0$. By continuity on the compact interval $[-1,1]$, the constants
+\[
+  c_1 := \min_{\theta \in [-1,1]} \psi''(\theta) > 0, \qquad c_2 := \max_{\theta \in [-1,1]} \psi''(\theta) > 0, \qquad c_3 := \min_{\theta \in [-1,1]} \E[U_\theta(1-U_\theta)] > 0
+\]
+are strictly positive and depend only on $\alpha$. This immediately gives (5).
+
+\textbf{Proof of (2).} Symmetry $p_0(1-u) = p_0(u)$ gives $\psi'(0) = \E[V] = \frac{1}{2}$, so $\E[U_\theta - V] = \psi'(\theta) - \psi'(0) = \int_0^\theta \psi''(t)\dd t$. Bounding $\psi''(t) \in [c_1, c_2]$ and multiplying by $\theta$ yields $c_1\theta^2 \le \theta\,\E[U_\theta - V] \le c_2\theta^2$.
+
+\textbf{Proof of (4).} Since $\log\frac{p_\theta(u)}{p_0(u)} = \theta u - \psi(\theta)$, integrating against $p_\theta$ yields $\KL(p_\theta \,\|\, p_0) = \theta\psi'(\theta) - \psi(\theta) =: g(\theta)$. Because $g(0) = 0$ and $g'(\theta) = \theta\psi''(\theta)$, we obtain $\KL(p_\theta \,\|\, p_0) = \int_0^\theta t\psi''(t)\dd t \le \frac{c_2}{2}\theta^2$ for $\theta \in [-1,1]$.
+
+\textbf{Proof of (1) and (3).} Fix $w \in (0,1)$ and consider $G(\theta, u) := F_\theta(u) - w$ on $\R \times (0,1)$. By dominated convergence, $G$ is $C^1$ with
+\begin{align*}
+  \partial_u G(\theta, u) &= p_\theta(u) > 0, \\
+  \partial_\theta G(\theta, u) &= \frac{1}{Z(\theta)}\int_0^u s e^{\theta s} p_0(s)\dd s - \frac{Z'(\theta)}{Z(\theta)^2}\int_0^u e^{\theta s} p_0(s)\dd s = \int_0^u (s - \mu_\theta) p_\theta(s)\dd s.
+\end{align*}
+By the implicit function theorem, $\theta \mapsto u(\theta) := F_\theta^{-1}(w)$ is $C^1$ on $\R$, and using $\int_0^1 (\mu_\theta - s)p_\theta(s)\dd s = 0$ gives
+\[
+  u'(\theta) = -\frac{\partial_\theta G(\theta,u(\theta))}{p_\theta(u(\theta))} = \frac{\int_0^{u(\theta)} (\mu_\theta - s) p_\theta(s)\dd s}{p_\theta(u(\theta))} = \frac{\int_{u(\theta)}^1 (s - \mu_\theta) p_\theta(s)\dd s}{p_\theta(u(\theta))}.
+\]
+If $u(\theta) \le \mu_\theta$, the first numerator is strictly positive; if $u(\theta) > \mu_\theta$, the second is strictly positive. Hence $u'(\theta) > 0$ for all $\theta \in \R$ and $w \in (0,1)$, proving $\theta(u(\theta)-u(0)) \ge 0$, which is (1).
+
+To prove (3), let $\theta \in [-1,1]$ and $u = u(\theta) \in (0,1)$. For all $s, u \in (0,1)$ we have $|\mu_\theta - s| \le 1$ and $\frac{p_\theta(s)}{p_\theta(u)} \le e^2 \frac{s^{\alpha-1}(1-s)^{\alpha-1}}{u^{\alpha-1}(1-u)^{\alpha-1}}$. Consider two cases:
+\begin{itemize}
+  \item If $u \in (0,\frac{1}{2}]$, then $\frac{1}{2} \le 1-u \le 1-s \le 1$ for $s \in (0,u]$, so $(\frac{1-s}{1-u})^{\alpha-1} \le 2^{|\alpha-1|}$. Using the first formula for $u'(\theta)$ gives
+  \[
+    u'(\theta) \le \int_0^u \frac{p_\theta(s)}{p_\theta(u)}\dd s \le e^2 2^{|\alpha-1|} \frac{\int_0^u s^{\alpha-1}\dd s}{u^{\alpha-1}} = e^2 2^{|\alpha-1|}\frac{u}{\alpha} \le \frac{e^2 2^{|\alpha-1|}}{2\alpha}.
+  \]
+  \item If $u \in (\frac{1}{2},1)$, then $\frac{1}{2} \le u \le s \le 1$ for $s \in [u,1)$, so $(\frac{s}{u})^{\alpha-1} \le 2^{|\alpha-1|}$. Using the second formula gives
+  \[
+    u'(\theta) \le \int_u^1 \frac{p_\theta(s)}{p_\theta(u)}\dd s \le e^2 2^{|\alpha-1|} \frac{\int_u^1 (1-s)^{\alpha-1}\dd s}{(1-u)^{\alpha-1}} = e^2 2^{|\alpha-1|}\frac{1-u}{\alpha} \le \frac{e^2 2^{|\alpha-1|}}{2\alpha}.
+  \]
+\end{itemize}
+Thus $0 < u'(\theta) \le C_{\mathrm{q}} := \frac{e^2 2^{|\alpha-1|}}{2\alpha}$ for all $\theta \in [-1,1]$ and $w \in (0,1)$. Integrating from $0$ to $\theta$ yields $|U_\theta - V| \le C_{\mathrm{q}}|\theta|$ almost surely.
+\end{proof}
+
+\subsection{Discrete Block Neumann Poincar\'e Damping and Concentration}\label{subsec:block-poincare}
+
+\begin{lemma}[Deterministic block Neumann Poincar\'e damping]\label{lem:block-poincare}
+Let $n \ge 2$ be an integer, and let $I_1,\dots,I_R$ ($R \ge 1$) partition $\{1,\dots,n\}$ into $R$ disjoint contiguous intervals $I_r = \{a_r, a_r+1,\dots,b_r\}$ of lengths $L_r := b_r - a_r + 1 \ge 2$, with $L_{\max} := \max_{1 \le r \le R} L_r$. Let $A \subseteq \{1,\dots,n-1\}$ and $\rho > 0$ satisfy $|A \cap \{a_r,\dots,b_r-1\}| \ge \rho L_r$ for every $1 \le r \le R$. If $\omega_1, \omega_2 > 0$ satisfy $\omega_2 L_{\max}^2 \le \frac{1}{2}\omega_1$, then for every $u = (u_1,\dots,u_n) \in \R^n$,
+\[
+  \omega_1 \sum_{k=1}^{n-1} (u_{k+1} - u_k)^2 + \omega_2 \sum_{k \in A} \left(\frac{u_k + u_{k+1}}{2}\right)^2 \ge \frac{\omega_2 \rho}{2} \sum_{k=1}^n u_k^2.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix a block $I_r = \{a_r,\dots,b_r\}$, and set $L := L_r \ge 2$, $E_r := \{a_r,\dots,b_r-1\}$, $A_r := A \cap E_r$, and $\bar{u}_r := \frac{1}{L}\sum_{k \in I_r} u_k$. Note that $|A_r| \le |E_r| = L-1 < L$, so $|A_r| \ge \rho L$ implies $\rho < 1$. For any $k, j \in I_r$, Cauchy--Schwarz yields
+\[
+  (u_k - u_j)^2 \le \left(\sum_{m \in E_r} |u_{m+1}-u_m|\right)^2 \le (L-1)\sum_{m \in E_r} (u_{m+1}-u_m)^2 \le L \sum_{m \in E_r} (u_{m+1}-u_m)^2.
+\]
+By Jensen's inequality, $(u_k - \bar{u}_r)^2 \le \frac{1}{L}\sum_{j \in I_r} (u_k - u_j)^2 \le L \sum_{m \in E_r} (u_{m+1}-u_m)^2$, and summing over $k \in I_r$ gives the discrete Neumann Poincar\'e inequality
+\begin{equation}\label{eq:discrete-poincare}
+  \sum_{k \in I_r} (u_k - \bar{u}_r)^2 \le L^2 \sum_{m \in E_r} (u_{m+1} - u_m)^2.
+\end{equation}
+
+On the other hand, using $(a+b)^2 \ge \frac{1}{2}a^2 - b^2$ and $(\frac{p+q}{2})^2 \le \frac{p^2+q^2}{2}$, for every $m \in A_r$ we have
+\[
+  \left(\frac{u_m + u_{m+1}}{2}\right)^2 = \left(\bar{u}_r + \frac{(u_m-\bar{u}_r)+(u_{m+1}-\bar{u}_r)}{2}\right)^2 \ge \frac{1}{2}\bar{u}_r^2 - \frac{1}{2}\big((u_m-\bar{u}_r)^2 + (u_{m+1}-\bar{u}_r)^2\big).
+\]
+When summing over $m \in A_r \subseteq E_r$, each vertex $k \in I_r$ appears at most once as $m$ and once as $m+1$, so \cref{eq:discrete-poincare} gives
+\[
+  \sum_{m \in A_r} \left(\frac{u_m + u_{m+1}}{2}\right)^2 \ge \frac{|A_r|}{2}\bar{u}_r^2 - \sum_{k \in I_r}(u_k-\bar{u}_r)^2 \ge \frac{\rho L}{2}\bar{u}_r^2 - L^2 \sum_{m \in E_r}(u_{m+1}-u_m)^2.
+\]
+Because $\omega_2 L^2 \le \omega_2 L_{\max}^2 \le \frac{1}{2}\omega_1$, we have $\omega_1 - \omega_2 L^2 \ge \frac{1}{2}\omega_1$ and $\frac{\omega_1}{2L^2} \ge \omega_2 > \frac{\omega_2\rho}{2}$ (as $\rho < 1$). Applying \cref{eq:discrete-poincare} and the orthogonal identity $\sum_{k \in I_r}(u_k - \bar{u}_r)^2 + L\bar{u}_r^2 = \sum_{k \in I_r} u_k^2$ gives
+\begin{align*}
+  \omega_1 \sum_{m \in E_r} (u_{m+1} - u_m)^2 + \omega_2 \sum_{m \in A_r} \left(\frac{u_m + u_{m+1}}{2}\right)^2
+  &\ge (\omega_1 - \omega_2 L^2)\sum_{m \in E_r} (u_{m+1} - u_m)^2 + \frac{\omega_2 \rho}{2} L \bar{u}_r^2 \\
+  &\ge \frac{\omega_1}{2L^2}\sum_{k \in I_r}(u_k - \bar{u}_r)^2 + \frac{\omega_2 \rho}{2} L \bar{u}_r^2 \\
+  &\ge \frac{\omega_2 \rho}{2}\sum_{k \in I_r} u_k^2.
+\end{align*}
+Summing over the disjoint sets $E_1,\dots,E_R$ and $A_1,\dots,A_R$ completes the proof.
+\end{proof}
+
+\begin{lemma}[Good-gap block concentration and odd/even damping under $\pi_{N,\alpha}$]\label{lem:good-blocks}
+Fix $\alpha > 0$ and an integer $R \ge 1$. For $\Gamma_1, \Gamma_2 \stackrel{\mathrm{i.i.d.}}{\sim} \GamDist(\alpha,1)$, set
+\[
+  q_\alpha := \Prob(\alpha \le \Gamma_1 + \Gamma_2 \le 4\alpha) > 0, \qquad \rho_\alpha := \frac{q_\alpha}{4} > 0.
+\]
+For every integer $N \ge 16 R$, write $n_{\mathrm{odd}} := \lceil \frac{N-1}{2} \rceil$ and $n_{\mathrm{even}} := \lfloor \frac{N-1}{2} \rfloor$. Partition $\{1,\dots,n_{\mathrm{odd}}\}$ into $R$ contiguous intervals $I_1^{\mathrm{odd}},\dots,I_R^{\mathrm{odd}}$ whose lengths differ by at most $1$ ($I_r^{\mathrm{odd}} = \{a_r,\dots,b_r\}$ of length $L_r^{\mathrm{odd}}$), and likewise partition $\{1,\dots,n_{\mathrm{even}}\}$ into $R$ contiguous intervals $I_1^{\mathrm{even}},\dots,I_R^{\mathrm{even}}$ ($I_r^{\mathrm{even}} = \{a_r',\dots,b_r'\}$ of length $L_r^{\mathrm{even}}$). For $y \in \Omega_N$ and $1 \le i \le N-1$, set $G_i(y) := \one_{\{\frac{1}{2N} \le \Delta_i y \le \frac{8}{N}\}}$, and define $\Omega_{\mathrm{good}}^{(R)} \subseteq \Omega_N$ as the set of all $y \in \Omega_N$ satisfying:
+\begin{itemize}
+  \item $\sum_{k=a_r}^{b_r-1} G_{2k}(y) \ge \rho_\alpha L_r^{\mathrm{odd}}$ for every $1 \le r \le R$;
+  \item $\sum_{k=a_r'}^{b_r'-1} G_{2k+1}(y) \ge \rho_\alpha L_r^{\mathrm{even}}$ for every $1 \le r \le R$.
+\end{itemize}
+Then for all $N \ge 16 R$:
+\begin{enumerate}[label=(\alph*)]
+  \item \textbf{Odd/even damping.} For every $y \in \Omega_{\mathrm{good}}^{(R)}$, every $\omega_1, \omega_2 > 0$ satisfying $\omega_2 (\frac{N}{R})^2 \le \frac{1}{2}\omega_1$, and every $z = (z_1,\dots,z_{N-1}) \in \R^{N-1}$ (with $z_0 = z_N = 0$),
+  \[
+    \omega_1 \sum_{i=1}^{N-1} (z_{i+1} - z_{i-1})^2 + \omega_2 \sum_{i=1}^{N-1} G_i(y)\left(\frac{z_{i-1} + z_{i+1}}{2}\right)^2 \ge \frac{\omega_2 \rho_\alpha}{2} \sum_{i=1}^{N-1} z_i^2.
+  \]
+  \item \textbf{Exponential concentration.} Under $\pi_{N,\alpha}$,
+  \[
+    \pi_{N,\alpha}\Big(\Omega_N \setminus \Omega_{\mathrm{good}}^{(R)}\Big) \le \left(\frac{2}{e}\right)^{\alpha N} + \left(\frac{e^{1/2}}{2}\right)^{\alpha N} + 2R \exp\left(-\frac{q_\alpha}{64 R} N\right).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\Gamma_1 + \Gamma_2 \sim \GamDist(2\alpha,1)$ has a strictly positive density on $(0,\infty)$, we have $q_\alpha > 0$. For $N \ge 16R$, we have $n_{\mathrm{even}} \ge \frac{N-2}{2} \ge \frac{7N}{16}$ and $n_{\mathrm{odd}} \le \frac{N}{2}$, so every block length $L_r \in \{L_r^{\mathrm{odd}}, L_r^{\mathrm{even}}\}$ satisfies
+\[
+  L_r \ge \left\lfloor \frac{n_{\mathrm{even}}}{R} \right\rfloor \ge \frac{7N}{16R} - 1 \ge \frac{7N}{16R} - \frac{N}{16R} = \frac{3N}{8R} \ge \frac{N}{4R} \ge 4,
+\]
+\[
+  L_r \le \left\lceil \frac{n_{\mathrm{odd}}}{R} \right\rceil \le \frac{N}{2R} + 1 \le \frac{N}{2R} + \frac{N}{16R} < \frac{N}{R}.
+\]
+
+\paragraph{Proof of (a).}
+Set $w_k := z_{2k-1}$ ($1 \le k \le n_{\mathrm{odd}}$) and $v_k := z_{2k}$ ($1 \le k \le n_{\mathrm{even}}$). Then $2k \le 2n_{\mathrm{odd}}-2 \le N-1$ for $1 \le k \le n_{\mathrm{odd}}-1$, and $2k+1 \le 2n_{\mathrm{even}}-1 \le N-1$ for $1 \le k \le n_{\mathrm{even}}-1$. Since $\{2k : 1 \le k \le n_{\mathrm{odd}}-1\}$ and $\{2k+1 : 1 \le k \le n_{\mathrm{even}}-1\}$ are disjoint subsets of $\{1,\dots,N-1\}$, dropping the remaining nonnegative terms gives
+\begin{align*}
+  &\omega_1 \sum_{i=1}^{N-1} (z_{i+1}-z_{i-1})^2 + \omega_2 \sum_{i=1}^{N-1} G_i(y)\left(\frac{z_{i-1}+z_{i+1}}{2}\right)^2 \\
+  &\qquad\ge \left[\omega_1 \sum_{k=1}^{n_{\mathrm{odd}}-1} (w_{k+1}-w_k)^2 + \omega_2 \sum_{k \in A_{\mathrm{odd}}} \left(\frac{w_k+w_{k+1}}{2}\right)^2\right] \\
+  &\qquad\quad + \left[\omega_1 \sum_{k=1}^{n_{\mathrm{even}}-1} (v_{k+1}-v_k)^2 + \omega_2 \sum_{k \in A_{\mathrm{even}}} \left(\frac{v_k+v_{k+1}}{2}\right)^2\right],
+\end{align*}
+where $A_{\mathrm{odd}} := \{1 \le k \le n_{\mathrm{odd}}-1 : G_{2k}(y)=1\}$ and $A_{\mathrm{even}} := \{1 \le k \le n_{\mathrm{even}}-1 : G_{2k+1}(y)=1\}$. Because $L_{\max} < \frac{N}{R}$, we have $\omega_2 L_{\max}^2 \le \omega_2(\frac{N}{R})^2 \le \frac{1}{2}\omega_1$. Applying \cref{lem:block-poincare} to both subchains when $y \in \Omega_{\mathrm{good}}^{(R)}$ and adding yields (a), since $\sum_{k=1}^{n_{\mathrm{odd}}} w_k^2 + \sum_{k=1}^{n_{\mathrm{even}}} v_k^2 = \sum_{i=1}^{N-1} z_i^2$.
+
+\paragraph{Proof of (b).}
+By \cref{prop:cumul-gamma}\,(2), take $\Gamma_1,\dots,\Gamma_N \stackrel{\mathrm{i.i.d.}}{\sim} \GamDist(\alpha,1)$, $S_N := \sum_{j=1}^N \Gamma_j$, and $Y_k := \frac{1}{S_N}\sum_{j=1}^k \Gamma_j \sim \pi_{N,\alpha}$, so that $\Delta_i Y = \frac{\Gamma_i+\Gamma_{i+1}}{S_N}$. Using $\E[e^{\lambda S_N}] = (1-\lambda)^{-N\alpha}$ ($\lambda < 1$) with $\lambda = \frac{1}{2}$ and $\lambda = -1$, Markov's inequality gives
+\[
+  \Prob(S_N > 2\alpha N) \le e^{-\alpha N} \E[e^{\frac{1}{2} S_N}] = \left(\frac{2}{e}\right)^{\alpha N}, \qquad \Prob\left(S_N < \frac{1}{2}\alpha N\right) \le e^{\frac{1}{2}\alpha N}\E[e^{-S_N}] = \left(\frac{e^{1/2}}{2}\right)^{\alpha N}.
+\]
+Define $\mathcal{E}_S := \{\frac{1}{2}\alpha N \le S_N \le 2\alpha N\}$ and $F_i := \{\alpha \le \Gamma_i + \Gamma_{i+1} \le 4\alpha\}$ ($1 \le i \le N-1$). On $\mathcal{E}_S$, we have $G_i(Y) \ge \one_{F_i}$ for all $i$. For any fixed odd block $I_r^{\mathrm{odd}} = \{a_r,\dots,b_r\}$ of length $L_r^{\mathrm{odd}} \ge 4$ (set $m := L_r^{\mathrm{odd}}-1 \ge \frac{1}{2}L_r^{\mathrm{odd}}$), the pairs $\{2k, 2k+1\} \subseteq \{1,\dots,N\}$ for $a_r \le k \le b_r-1$ are pairwise disjoint, so $B := \sum_{k=a_r}^{b_r-1}\one_{F_{2k}} \sim \Bin(m, q_\alpha)$ and $\frac{q_\alpha}{2}m \ge \rho_\alpha L_r^{\mathrm{odd}}$. Using Chernoff's bound with $1-x \le e^{-x}$ and $\frac{1}{2}-e^{-1} > \frac{1}{8}$ gives
+\[
+  \Prob\big(B < \rho_\alpha L_r^{\mathrm{odd}}\big) \le \Prob\left(B < \frac{q_\alpha}{2} m\right) \le e^{\frac{q_\alpha}{2}m} \big(1 - q_\alpha(1 - e^{-1})\big)^m \le \exp\left(-\frac{q_\alpha}{8} m\right) \le \exp\left(-\frac{q_\alpha}{64 R} N\right),
+\]
+since $m \ge \frac{1}{2}L_r^{\mathrm{odd}} \ge \frac{N}{8R}$. The same bound holds for every even block $I_r^{\mathrm{even}}$, as the pairs $\{2k+1,2k+2\}$ are likewise disjoint. Taking a union bound over $\mathcal{E}_S^c$ and the $2R$ blocks establishes (b).
+\end{proof}
+
+\subsection{Pure-Jump Integral Identity and Proof of \texorpdfstring{\cref{thm:tilted-compression}}{Theorem 3.3}}\label{subsec:proof-phase2}
+
+\begin{lemma}[Expectation integral identity for pure-jump processes]\label{lem:jump-integral}
+Let $(\Xi_s)_{s \in [0,T]}$ be a time-homogeneous pure-jump Markov process on a measurable space $\mathcal{S}$ driven by independent rate-$1$ Poisson clocks $\mathcal{N}_1,\dots,\mathcal{N}_{N-1}$, with jump times $0 < s_1 < \dots < s_J \le T$ and corresponding clock indices $i_1,\dots,i_J$. Assume its generator is uniformly bounded on bounded measurable functions (so $s \mapsto \E[h(\Xi_s)]$ is continuous for every bounded measurable $h$). Then for every bounded nonnegative measurable function $g : \mathcal{S} \times \{1,\dots,N-1\} \to [0,\infty)$, setting $H(t) := \E[\sum_{k : s_k \le t} g(\Xi_{s_k^-}, i_k)]$ ($t \in [0,T]$), we have
+\[
+  H(t) = \int_0^t \sum_{i=1}^{N-1} \E\big[g(\Xi_s, i)\big]\dd s \qquad (\forall\, t \in [0,T]).
+\]
+\end{lemma}
+
+\begin{proof}
+For $0 \le a \le b \le T$, we have $0 \le H(b) - H(a) \le \|g\|_\infty \E[\sum_{i=1}^{N-1}(\mathcal{N}_i(b)-\mathcal{N}_i(a))] = \|g\|_\infty (N-1)(b-a)$, so $H$ is Lipschitz continuous on $[0,T]$ with $H(0) = 0$.
+
+Fix $t \in [0,T)$ and $h \in (0, T-t]$. Let $J_{t,h} := \sum_{i=1}^{N-1}(\mathcal{N}_i(t+h)-\mathcal{N}_i(t)) \sim \Poi((N-1)h)$, which is independent of $\Xi_t$. On $\{J_{t,h}=1\}$ with clock $i$ ringing (probability $h e^{-(N-1)h}$), the single jump contributes $g(\Xi_t, i)$; on $\{J_{t,h} \ge 2\}$, the sum is at most $\|g\|_\infty J_{t,h}$, and $\E[J_{t,h}\one_{\{J_{t,h}\ge 2\}}] = (N-1)h(1-e^{-(N-1)h}) = O(h^2)$. Hence
+\[
+  \frac{H(t+h) - H(t)}{h} = e^{-(N-1)h} \sum_{i=1}^{N-1} \E\big[g(\Xi_t, i)\big] + O(h) \xrightarrow{h \downarrow 0} \sum_{i=1}^{N-1} \E\big[g(\Xi_t, i)\big].
+\]
+Similarly, for $t \in (0,T]$ and $h \in (0,t]$, applying the same decomposition on $(t-h, t]$ yields $\frac{H(t)-H(t-h)}{h} = e^{-(N-1)h}\sum_{i=1}^{N-1}\E[g(\Xi_{t-h},i)] + O(h)$, which converges to $\sum_{i=1}^{N-1}\E[g(\Xi_t,i)]$ by continuity of $s \mapsto \E[g(\Xi_s,i)]$. Thus $H \in C^1([0,T])$ with $H'(t) = \sum_{i=1}^{N-1}\E[g(\Xi_t,i)]$, and the fundamental theorem of calculus yields the claim.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:tilted-compression}]
+We construct the tilted measure and establish both bounds in five steps.
+
+\paragraph{Step 1: parameter choice without circularity.}
+Let $c_1, c_2, c_3, C_{\mathrm{q}} > 0$ be the $\alpha$-dependent constants from \cref{lem:quantile-tilt}, and let $q_\alpha, \rho_\alpha = \frac{q_\alpha}{4} > 0$ be from \cref{lem:good-blocks}. Set $c_0 := \frac{1}{2}$, $C_0 := 8$, and $\kappa_0 := \frac{c_0 c_1 \rho_\alpha}{2} > 0$. Define the $(\alpha,\delta,K)$-dependent constants sequentially:
+\[
+  M := \max\left(1,\ \frac{2\pi^2(2K+1)}{\kappa_0 \delta}\right), \qquad R := \left\lceil \sqrt{\frac{4 c_0 c_1 M}{c_3}} \right\rceil + 1, \qquad \varepsilon_0 := \min\left(1,\ \frac{c_0 c_1 c_3}{16 c_2^2 M}\right).
+\]
+Writing $\lambda_* := \frac{\kappa_0 M}{N^2}$, we have $\lambda_* t_2 = \frac{\kappa_0 M \delta}{2\pi^2}\log N \ge (2K+1)\log N$, so $e^{-\lambda_* t_2} \le N^{-(2K+1)}$. Choose $N_0 = N_0(\alpha,\delta,K) \ge 16$ large enough that for all $N \ge N_0$,
+\[
+  N \ge 16 R, \qquad N^{-\delta/4} \le \varepsilon_0, \qquad \frac{M\sqrt{\varepsilon_0}}{N} \le 1, \qquad \left(1 + \frac{1}{c_3}\right)\frac{C_{\mathrm{q}}^2 C_0^2 M}{N^2} \le \frac{c_0 c_1}{4}.
+\]
+
+\paragraph{Step 2: reference and tilted path measures $\Prob$ and $\tilde{\Prob}$.}
+For $(x,y) \in \Omega_N^2$, write $z_i := y_i - x_i$ ($z_0 = z_N = 0$), $m_i(x,y) := \frac{z_{i-1}+z_{i+1}}{2}$, $d_i(x,y) := z_{i+1}-z_{i-1}$, $G_i(y) := \one_{\{\frac{1}{2N} \le \Delta_i y \le \frac{8}{N}\}}$, and
+\[
+  \mathcal{G} := \Big\{(x,y) \in \Omega_N^2 : E(x,y) \le \varepsilon_0 \text{ and } y \in \Omega_{\mathrm{good}}^{(R)}\Big\}.
+\]
+Define the feedback tilt $\Theta_i : \Omega_N^2 \times \{0,1\} \to [-1,1]$ by
+\[
+  \Theta_i(x, y, \iota) := \iota \cdot \frac{M}{N} m_i(x,y) G_i(y) \cdot \one_{\mathcal{G}}(x,y).
+\]
+Whenever $(x,y) \in \mathcal{G}$, we have $|z_j| \le \sqrt{E(x,y)} \le \sqrt{\varepsilon_0}$, hence $|m_i(x,y)| \le \sqrt{\varepsilon_0}$ and $|\Theta_i(x,y,\iota)| \le \frac{M\sqrt{\varepsilon_0}}{N} \le 1$.
+
+Draw $(X_0, Y_0) \sim \mu_1$ independently of $N-1$ independent rate-$1$ Poisson clocks $\mathcal{N}_1,\dots,\mathcal{N}_{N-1}$ on $[0,t_2]$. Almost surely the total ring count $J := \sum_{i=1}^{N-1}\mathcal{N}_i([0,t_2])$ is finite and all ring times are distinct: $0 < s_1 < \dots < s_J \le t_2$, with clock indices $i_1,\dots,i_J$; write $\mathcal{T} := \{(s_1,i_1),\dots,(s_J,i_J)\}$. Given $(X_0,Y_0,\mathcal{T})$ and a sequence $(U_1,\dots,U_J) \in (0,1)^J$, recursively define the c\`adl\`ag process $\Xi_s = (X_s, Y_s, I_s)$ (jumping only at $s_1,\dots,s_J$) as follows:
+\begin{itemize}
+  \item Initialize $I_0 := \one_{\mathcal{E}_1 \cap \mathcal{G}}(X_0, Y_0)$.
+  \item At the $k$-th ring $(s_k, i_k)$ (writing $i = i_k$), set $\theta_k := \Theta_i(X_{s_k^-}, Y_{s_k^-}, I_{s_k^-}) \in [-1,1]$ and $V_k := F_0^{-1}(F_{\theta_k}(U_k)) \in (0,1)$, update only the $i$-th coordinates by
+  \[
+    X_{s_k,i} := (1-U_k)X_{s_k^-, i-1} + U_k X_{s_k^-, i+1}, \qquad Y_{s_k,i} := (1-V_k)Y_{s_k^-, i-1} + V_k Y_{s_k^-, i+1},
+  \]
+  and set $I_{s_k} := I_{s_k^-} \cdot \one_{\mathcal{G}}(X_{s_k}, Y_{s_k})$.
+\end{itemize}
+Let $\tau := \inf\{s \in [0,t_2] : I_s = 0\}$ ($\inf\emptyset := +\infty$), so that $I_s = \one_{\{\tau > s\}}$ and $\{I_{s^-}=1\} = \{\tau \ge s\}$ for $s \in (0,t_2]$. Define two probability measures $\Prob$ and $\tilde{\Prob}$ on $(X_0,Y_0,\mathcal{T},U_1,\dots,U_J)$ with the same marginal law on $(X_0,Y_0,\mathcal{T})$:
+\begin{itemize}
+  \item Under $\Prob$, conditional on $(X_0,Y_0,\mathcal{T})$, the variables $U_1,\dots,U_J$ are i.i.d.\ with density $p_0 = \BetaDist(\alpha,\alpha)$. Thus $X$ evolves as the original chain from $\nu_1$, so $\Law_{\Prob}(X_{t_2}) = \nu_1 P_{t_2}$.
+  \item Under $\tilde{\Prob}$, conditional on $(X_0,Y_0,\mathcal{T},U_1,\dots,U_{k-1})$ (which fixes $\theta_k$), $U_k$ has density $p_{\theta_k}$. Since $F_{\theta_k}$ is strictly increasing and continuous, $W_k := F_{\theta_k}(U_k) \sim \Unif(0,1)$ is independent of $(X_0,Y_0,\mathcal{T},U_1,\dots,U_{k-1})$, and therefore $V_k = F_0^{-1}(W_k) \sim \BetaDist(\alpha,\alpha)$ is also independent of the past and of $(X_0,Y_0,\mathcal{T})$. Hence under $\tilde{\Prob}$, $Y$ is a stationary copy of the original chain ($Y_s \sim \pi_{N,\alpha}$ for all $s \in [0,t_2]$), while $(U_k, V_k) = (F_{\theta_k}^{-1}(W_k), F_0^{-1}(W_k))$ is the quantile coupling of \cref{lem:quantile-tilt}.
+\end{itemize}
+Set $\tilde{\mu}_2 := \Law_{\tilde{\Prob}}(X_{t_2}, Y_{t_2})$, whose second marginal is $\pi_{N,\alpha}$. On $\mathcal{S} := (\mathcal{G} \times \{1\}) \cup (\Omega_N^2 \times \{0\})$, the process $\Xi_s$ under $\tilde{\Prob}$ is a time-homogeneous pure-jump Markov process of constant total jump rate $N-1$ with bounded generator $\tilde{\mathcal{L}}$.
+
+\paragraph{Step 3: one-step drift and exponential decay of $E(X_s,Y_s) I_s$.}
+Fix $(x,y) \in \mathcal{G}$ and $1 \le i \le N-1$, and let $\theta := \Theta_i(x,y,1) = \frac{M}{N} m_i G_i \in [-1,1]$. Under the quantile coupling $(U,V) = (F_\theta^{-1}(W), F_0^{-1}(W))$, the updated difference at site $i$ is
+\[
+  Z_i^{\mathrm{new}} = (1-U)z_{i-1} + U z_{i+1} - (U-V)\Delta_i y = \bar{Z}_i - \xi_i,
+\]
+where $\bar{Z}_i := (1-U)z_{i-1} + U z_{i+1} = m_i + (U-\frac{1}{2})d_i$ and $\xi_i := (U-V)\Delta_i y$. Expanding $(Z_i^{\mathrm{new}})^2 - z_i^2 = (\bar{Z}_i^2 - z_i^2) - 2\bar{Z}_i\xi_i + \xi_i^2$ and taking expectation over $W$:
+\begin{enumerate}[label=(\arabic*)]
+  \item Using $\bar{Z}_i^2 = \frac{1}{2}(z_{i-1}^2 + z_{i+1}^2) + (U-\frac{1}{2})(z_{i+1}^2 - z_{i-1}^2) - U(1-U)d_i^2$, $z_{i+1}^2 - z_{i-1}^2 = 2m_i d_i$, \cref{lem:quantile-tilt}\,(2) and (5) ($|\E[U-\frac{1}{2}]| = |\E[U-V]| \le c_2|\theta|$ and $\E[U(1-U)] \ge c_3$), Young's inequality $2c_2|\theta||m_i||d_i| \le \frac{c_3}{4} d_i^2 + \frac{4c_2^2}{c_3}\theta^2 m_i^2$, and $m_i^2 \le E(x,y) \le \varepsilon_0 \le \frac{c_0 c_1 c_3}{16 c_2^2 M}$ gives
+  \[
+    \E[\bar{Z}_i^2] - z_i^2 \le \frac{z_{i-1}^2 + z_{i+1}^2}{2} - z_i^2 - \frac{3c_3}{4} d_i^2 + \frac{c_0 c_1 M}{4 N^2} G_i m_i^2.
+  \]
+  \item For $-2\bar{Z}_i\xi_i = -2m_i\xi_i - 2(U-\frac{1}{2})d_i\xi_i$: if $G_i = 0$ then $\theta = 0$ and $\xi_i = 0$, whereas if $G_i = 1$ then $\Delta_i y \ge \frac{c_0}{N}$ and \cref{lem:quantile-tilt}\,(2) gives $m_i \E[U-V] = \frac{N}{M}\theta\E[U-V] \ge \frac{N}{M}c_1\theta^2 = c_1\frac{M}{N}m_i^2$. Hence in both cases $\E[-2m_i\xi_i] \le -\frac{2c_0 c_1 M}{N^2} G_i m_i^2$. Since $|U-\frac{1}{2}| \le \frac{1}{2}$, Young's inequality also gives $|2(U-\frac{1}{2})d_i\xi_i| \le \frac{c_3}{4}d_i^2 + \frac{1}{c_3}\xi_i^2$.
+  \item For $\xi_i^2$: when $G_i = 1$, we have $\Delta_i y \le \frac{C_0}{N}$, so \cref{lem:quantile-tilt}\,(3) implies $|\xi_i| \le C_{\mathrm{q}}|\theta|\frac{C_0}{N} = \frac{C_{\mathrm{q}} C_0 M}{N^2} G_i |m_i|$ (also true if $G_i = 0$). By our choice of $N_0$,
+  \[
+    \left(1 + \frac{1}{c_3}\right)\E[\xi_i^2] \le \left(1 + \frac{1}{c_3}\right)\frac{C_{\mathrm{q}}^2 C_0^2 M^2}{N^4} G_i m_i^2 \le \frac{c_0 c_1 M}{4 N^2} G_i m_i^2.
+  \]
+\end{enumerate}
+Summing these three bounds over $i = 1,\dots,N-1$ and using $\sum_{i=1}^{N-1}(\frac{z_{i-1}^2+z_{i+1}^2}{2}-z_i^2) = -\frac{1}{2}(z_1^2+z_{N-1}^2) \le 0$ yields, for all $(x,y) \in \mathcal{G}$,
+\[
+  \Delta_{\mathrm{tot}} E(x,y) := \sum_{i=1}^{N-1}\E\big[(Z_i^{\mathrm{new}})^2 - z_i^2\big] \le -\frac{c_3}{2}\sum_{i=1}^{N-1} d_i^2 - \frac{c_0 c_1 M}{N^2}\sum_{i=1}^{N-1} G_i(y) m_i^2.
+\]
+Since $y \in \Omega_{\mathrm{good}}^{(R)}$ and $\frac{c_0 c_1 M}{N^2}(\frac{N}{R})^2 = \frac{c_0 c_1 M}{R^2} \le \frac{c_3}{4} = \frac{1}{2}\cdot\frac{c_3}{2}$, \cref{lem:good-blocks}\,(a) yields
+\[
+  \Delta_{\mathrm{tot}} E(x,y) \le -\frac{c_0 c_1 \rho_\alpha M}{2 N^2} \sum_{i=1}^{N-1} z_i^2 = -\lambda_* E(x,y) \qquad (\forall\, (x,y) \in \mathcal{G}).
+\]
+Applying $\tilde{\mathcal{L}}$ to $F_1(x,y,\iota) := E(x,y)\iota$, we have $\tilde{\mathcal{L}}F_1(x,y,0) = 0 = -\lambda_* F_1(x,y,0)$, and for $\iota = 1$ (which forces $(x,y) \in \mathcal{G}$), $I^{\mathrm{new}} \le 1$ and $E \ge 0$ give $\tilde{\mathcal{L}}F_1(x,y,1) \le \Delta_{\mathrm{tot}} E(x,y) \le -\lambda_* F_1(x,y,1)$. Hence $\frac{\mathrm{d}}{\mathrm{d}s}\tilde{\E}[E(X_s,Y_s)I_s] \le -\lambda_* \tilde{\E}[E(X_s,Y_s)I_s]$. By Gronwall's inequality and $E(X_0,Y_0)I_0 \le N^{-\delta/4}$,
+\begin{equation}\label{eq:gronwall-E}
+  \tilde{\E}\big[E(X_s,Y_s) I_s\big] \le e^{-\lambda_* s} N^{-\delta/4} \qquad (\forall\, s \in [0,t_2]).
+\end{equation}
+
+\paragraph{Step 4: path-space KL bound (proof of (1)).}
+Conditional on $(X_0,Y_0,\mathcal{T})$, the Radon--Nikodym derivative is $\frac{\mathrm{d}\tilde{\Prob}}{\mathrm{d}\Prob} = \prod_{k=1}^J \frac{p_{\theta_k}(U_k)}{p_0(U_k)}$. Taking the logarithm and iterated expectations under $\tilde{\Prob}$ gives $\KL(\tilde{\Prob} \,\|\, \Prob) = \tilde{\E}[\sum_{k=1}^J \KL(p_{\theta_k} \,\|\, p_0)]$. Applying \cref{lem:jump-integral} to $g(x,y,\iota,i) := \KL(p_{\Theta_i(x,y,\iota)} \,\|\, p_0)$, together with \cref{lem:quantile-tilt}\,(4), $\sum_{i=1}^{N-1} m_i^2 \le \frac{1}{2}\sum_{i=1}^{N-1}(z_{i-1}^2 + z_{i+1}^2) \le E(x,y)$, and \cref{eq:gronwall-E}, we obtain
+\[
+  \KL(\tilde{\Prob} \,\|\, \Prob) \le \frac{c_2}{2}\int_0^{t_2}\sum_{i=1}^{N-1}\tilde{\E}\big[\Theta_i(X_s,Y_s,I_s)^2\big]\dd s \le \frac{c_2 M^2}{2 N^2} N^{-\delta/4}\int_0^\infty e^{-\lambda_* s}\dd s = \frac{c_2 M}{2\kappa_0} N^{-\delta/4}.
+\]
+By the data-processing inequality (projecting onto $X_{t_2}$) and Pinsker's inequality (see, e.g.,~\cite{Csi67,Tsy09}),
+\[
+  \dtv\big(\nu_1 P_{t_2},\, \tilde{\nu}_2\big) \le \dtv(\tilde{\Prob}, \Prob) \le \sqrt{\frac{1}{2}\KL(\tilde{\Prob} \,\|\, \Prob)} \le \sqrt{\frac{c_2 M}{4\kappa_0}}\, N^{-\delta/8},
+\]
+which proves (1).
+
+\paragraph{Step 5: stopping-time control and terminal $L^\infty$ bound (proof of (2)).}
+Decompose the event $\{\tau \le t_2\}$ as
+\[
+  \{\tau \le t_2\} \subseteq \mathcal{E}_1^c \cup \Big\{\exists\, s \in [0,t_2] : Y_s \notin \Omega_{\mathrm{good}}^{(R)}\Big\} \cup \Big\{\mathcal{E}_1 \cap \big\{\tau \le t_2,\, E(X_\tau,Y_\tau) > \varepsilon_0\big\}\Big\}.
+\]
+We bound the last two probabilities separately:
+\begin{enumerate}[label=(\alph*)]
+  \item Set $B := \Omega_N \setminus \Omega_{\mathrm{good}}^{(R)}$. Since $Y$ jumps only at $s_1,\dots,s_J$ and $V_k \sim \BetaDist(\alpha,\alpha)$ is independent of the past given $(X_0,Y_0,\mathcal{T},U_1,\dots,U_{k-1})$, applying \cref{lem:jump-integral} to $g_B(x,y,\iota,i) := (P^{(i)}\one_B)(y)$ together with $Y_s \sim \pi_{N,\alpha}$ and $\pi_{N,\alpha} P^{(i)} = \pi_{N,\alpha}$ (\cref{prop:cumul-gamma}\,(2)) yields
+  \[
+    \tilde{\Prob}\big(\exists\, s \in [0,t_2] : Y_s \in B\big) \le \pi_{N,\alpha}(B) + \int_0^{t_2}\sum_{i=1}^{N-1}\tilde{\E}\big[(P^{(i)}\one_B)(Y_s)\big]\dd s = \big(1 + (N-1)t_2\big)\pi_{N,\alpha}(B).
+  \]
+  By \cref{lem:good-blocks}\,(b), $(1+(N-1)t_2)\pi_{N,\alpha}(B)$ decays exponentially in $N$, so there exists $C' = C'(\alpha,\delta,K) > 0$ such that this probability is at most $C' N^{-\delta/4}$ for all $N \ge N_0$.
+  \item Consider the stopped process $\hat{\Xi}_s := (X_{s\wedge\tau}, Y_{s\wedge\tau}, I_s, \one_{\mathcal{E}_1}(X_0,Y_0)) \in \mathcal{S} \times \{0,1\}$, which evolves identically to $\Xi_s$ while $\iota = 1$ and is absorbed upon hitting $\iota = 0$. Its bounded generator $\hat{\mathcal{L}}$ acting on $F_2(x,y,\iota,e_0) := E(x,y)e_0$ satisfies $\hat{\mathcal{L}}F_2(x,y,0,e_0) = 0$ and $\hat{\mathcal{L}}F_2(x,y,1,e_0) = e_0 \Delta_{\mathrm{tot}}E(x,y) \le 0$. Hence
+  \[
+    \tilde{\E}\big[E(X_{t_2\wedge\tau}, Y_{t_2\wedge\tau})\one_{\mathcal{E}_1}\big] \le \tilde{\E}\big[E(X_0,Y_0)\one_{\mathcal{E}_1}\big] \le N^{-\delta/4}.
+  \]
+  On $\mathcal{E}_1 \cap \{\tau \le t_2, E(X_\tau,Y_\tau) > \varepsilon_0\}$, we have $E(X_{t_2\wedge\tau},Y_{t_2\wedge\tau})\one_{\mathcal{E}_1} = E(X_\tau,Y_\tau) > \varepsilon_0$, so Markov's inequality bounds its probability by $\frac{1}{\varepsilon_0} N^{-\delta/4}$.
+\end{enumerate}
+Finally, on $\{\tau > t_2\} = \{I_{t_2} = 1\}$, \cref{eq:gronwall-E} and $e^{-\lambda_* t_2} \le N^{-(2K+1)}$ yield via Markov's inequality
+\[
+  \tilde{\Prob}\big(\tau > t_2,\ E(X_{t_2},Y_{t_2}) > N^{-2K}\big) \le \frac{\tilde{\E}[E(X_{t_2},Y_{t_2})I_{t_2}]}{N^{-2K}} \le N^{2K} e^{-\lambda_* t_2} N^{-\delta/4} \le N^{-1-\delta/4}.
+\]
+Because $\max_{1 \le i \le N-1}|X_{t_2,i}-Y_{t_2,i}| > N^{-K}$ implies $E(X_{t_2},Y_{t_2}) > N^{-2K}$, summing the bounds gives
+\[
+  \tilde{\Prob}\Big(\max_{1 \le i \le N-1} |X_{t_2,i} - Y_{t_2,i}| > N^{-K}\Big) \le \mu_1(\mathcal{E}_1^c) + \left(C' + \frac{1}{\varepsilon_0} + 1\right) N^{-\delta/4}.
+\]
+Setting $C := \max(\sqrt{\frac{c_2 M}{4\kappa_0}},\, C' + \frac{1}{\varepsilon_0} + 1)$ finishes the proof.
+\end{proof}
+
+% ==============================================================================
+\section{Affine Beta Total-Variation Stability and Final Coalescence}\label{sec:phase3}
+
+In this section we restrict to $0 < \alpha < 1$, establish the $\alpha$-H\"older total-variation stability of affine $\BetaDist(\alpha,\alpha)$ laws, and prove \cref{thm:coalescence}.
+
+\subsection{\texorpdfstring{$\alpha$-H\"older}{alpha-Holder} Total-Variation Bound for Affine Beta Distributions}\label{subsec:affine-tv}
+
+For any $a < b$, let $\BetaDist_{[a,b]}(\alpha,\alpha)$ denote the law of $a + (b-a)U$ with $U \sim \BetaDist(\alpha,\alpha)$.
+
+\begin{lemma}[$\alpha$-H\"older total-variation stability]\label{lem:affine-tv}
+Fix $0 < \alpha < 1$. There exists a constant $C_\alpha > 0$ depending only on $\alpha$ such that for all real numbers $a < b$ and $a' < b'$ satisfying $|a - a'| + |b - b'| \le \frac{1}{8}(b - a)$,
+\[
+  \dtv\Big(\BetaDist_{[a,b]}(\alpha,\alpha),\ \BetaDist_{[a',b']}(\alpha,\alpha)\Big) \le C_\alpha \left(\frac{|a - a'| + |b - b'|}{b - a}\right)^\alpha.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $D_\alpha := \frac{1}{B(\alpha,\alpha)}$ and $g(x) := D_\alpha x^{\alpha-1}(1-x)^{\alpha-1}\one_{(0,1)}(x)$. For $x \in (0,\frac{1}{2}]$, since $1-x \ge \frac{1}{2}$ and $0 < \alpha < 1$, we have $(1-x)^{\alpha-1} \le 2^{1-\alpha} < 2$ and $(1-x)^{\alpha-2} \le 2^{2-\alpha} < 4$. Thus $g(x) \le 2 D_\alpha x^{\alpha-1}$ and, using $x^{\alpha-1} \le x^{\alpha-2}$,
+\[
+  |g'(x)| = D_\alpha(1-\alpha)\big|x^{\alpha-2}(1-x)^{\alpha-1} - x^{\alpha-1}(1-x)^{\alpha-2}\big| \le D_\alpha(2+4)x^{\alpha-2} = 6 D_\alpha x^{\alpha-2}.
+\]
+By symmetry $x \leftrightarrow 1-x$, we also have $g(x) \le 2 D_\alpha(1-x)^{\alpha-1}$ and $|g'(x)| \le 6 D_\alpha(1-x)^{\alpha-2}$ on $[\frac{1}{2},1)$, so $|g'(x)| \le 6 D_\alpha(x^{\alpha-2} + (1-x)^{\alpha-2})$ for all $x \in (0,1)$.
+
+By affine invariance of $\dtv$, via $t \mapsto \frac{t-a}{b-a}$ we may assume $[a,b] = [0,1]$ and $[a',b'] = [u,v]$ with $\sigma := |u| + |v-1| \le \frac{1}{8}$. Let $s := v-u$; then $|s-1| = |(v-1)-u| \le \sigma \le \frac{1}{8}$, so $s \in [\frac{7}{8},\frac{9}{8}]$. By the triangle inequality and translation invariance,
+\[
+  \dtv\big(\BetaDist_{[0,1]},\, \BetaDist_{[u,v]}\big) \le \dtv\big(\BetaDist_{[0,1]},\, \BetaDist_{[u,u+1]}\big) + \dtv\big(\BetaDist_{[0,1]},\, \BetaDist_{[0,s]}\big).
+\]
+
+\paragraph{Pure translation ($|u| \le \frac{1}{8}$).}
+The case $u = 0$ is trivial, and by translation invariance we may take $u \in (0,\frac{1}{8}]$. We split $2\dtv = \int_{\R}|g(x)-g(x-u)|\dd x$ into three regions:
+\begin{enumerate}[label=(\arabic*)]
+  \item On $(0, 2u)$ ($2u \le \frac{1}{4} < \frac{1}{2}$): $\int_0^{2u} g(x)\dd x \le \frac{2D_\alpha}{\alpha}(2u)^\alpha$ and $\int_u^{2u} g(x-u)\dd x = \int_0^u g(y)\dd y \le \frac{2D_\alpha}{\alpha}u^\alpha$.
+  \item On $(1-u, 1+u)$: substituting $y = 1+u-x$ and using $g(1-t) = g(t)$ gives the exact same bound as on $(0,2u)$.
+  \item On $[2u, 1-u]$: for every $t \in [x-u, x]$ we have $t \ge x-u \ge u > 0$ and $1-t \ge 1-x \ge u > 0$, so the mean value theorem gives $|g(x)-g(x-u)| \le 6D_\alpha u((x-u)^{\alpha-2} + (1-x)^{\alpha-2})$, and integrating yields
+  \[
+    6 D_\alpha u \int_{2u}^{1-u}\big((x-u)^{\alpha-2} + (1-x)^{\alpha-2}\big)\dd x = 12 D_\alpha u \int_u^{1-2u} y^{\alpha-2}\dd y \le \frac{12 D_\alpha}{1-\alpha} u^\alpha.
+  \]
+\end{enumerate}
+Hence the translation term is at most $C_\alpha^{(1)} |u|^\alpha$.
+
+\paragraph{Pure scaling ($s \in [\frac{7}{8},\frac{9}{8}]$).}
+The case $s = 1$ is trivial. If $s \in [\frac{7}{8},1)$, scale invariance gives $\dtv(\BetaDist_{[0,1]},\BetaDist_{[0,s]}) = \dtv(\BetaDist_{[0,1]},\BetaDist_{[0,1/s]})$ with $\frac{1}{s}-1 = \frac{1-s}{s} \le \frac{8}{7}(1-s) \le \frac{1}{7}$. Thus it suffices to bound $\int_0^s |g(x)-\frac{1}{s}g(x/s)|\dd x$ for $s = 1+r$ with $r \in (0,\frac{1}{7}]$:
+\begin{enumerate}[label=(\arabic*)]
+  \item On $(0,2r)$ ($2r \le \frac{2}{7} < \frac{1}{2}$): $\int_0^{2r} g(x)\dd x \le \frac{2D_\alpha}{\alpha}(2r)^\alpha$ and $\int_0^{2r}\frac{1}{s}g(x/s)\dd x = \int_0^{2r/s} g(y)\dd y \le \frac{2D_\alpha}{\alpha}(2r)^\alpha$.
+  \item On $(1-2r, s)$ ($1-2r \ge \frac{5}{7} > \frac{1}{2}$): $\int_{1-2r}^1 g(x)\dd x \le \frac{2D_\alpha}{\alpha}(2r)^\alpha$, and since $1-\frac{1-2r}{s} = \frac{3r}{1+r} \le 3r \le \frac{3}{7} < \frac{1}{2}$, we have $\int_{1-2r}^s \frac{1}{s}g(x/s)\dd x = \int_{(1-2r)/s}^1 g(y)\dd y \le \frac{2D_\alpha}{\alpha}(3r)^\alpha$.
+  \item On $[2r, 1-2r]$: decompose $|g(x)-\frac{1}{s}g(x/s)| \le |g(x)-g(x/s)| + \frac{r}{s}g(x/s)$. Changing variables $y = x/s$ bounds the second integral by $r\int_{2r/s}^{(1-2r)/s} g(y)\dd y \le r \le r^\alpha$ (as $r, \alpha \in (0,1)$). For the first term, $0 < x - \frac{x}{s} = \frac{rx}{1+r} \le r$, and every $t \in [x/s, x]$ satisfies $t \ge x-r \ge r$ and $1-t \ge 1-x \ge 2r$; by the mean value theorem, $|g(x)-g(x/s)| \le 6D_\alpha r((x-r)^{\alpha-2}+(1-x)^{\alpha-2})$, whose integral over $[2r, 1-2r]$ is at most $\frac{12 D_\alpha}{1-\alpha} r^\alpha$.
+\end{enumerate}
+Hence the scaling term is at most $C_\alpha^{(2)} |s-1|^\alpha \le C_\alpha^{(2)} \sigma^\alpha$. Combining both estimates proves the lemma.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\cref{thm:coalescence}}{Theorem 3.4}}\label{subsec:proof-coalescence}
+
+\begin{proof}[Proof of \cref{thm:coalescence}]
+Set $\gamma_N := N^{-1 - \frac{2}{\alpha}}$ and $\varrho_* := N^{-K}$. Choose $N_0'(\alpha) \ge \max(4, \lceil 2 + \frac{1}{\alpha}\rceil)$ so that $2\varrho_* \le \frac{1}{8}\gamma_N$ for all $N \ge N_0'(\alpha)$ (in fact $\frac{2\varrho_*}{\gamma_N} = 2N^{-K+1+2/\alpha} \le 2N^{-2-3/\alpha} \le \frac{1}{8}$ holds automatically for all $N \ge 4$).
+
+\paragraph{Step 1: stationary small-gap probability bound.}
+By \cref{prop:cumul-gamma}\,(2), for $N \ge 3$ we have $\Delta_i Y \sim \BetaDist(2\alpha,(N-2)\alpha)$ for every $1 \le i \le N-1$. For any $y > 0$ and $s \in (0,1)$, H\"older's inequality gives
+\[
+  \Gamma(y + s) = \int_0^\infty (u^y e^{-u})^s (u^{y-1} e^{-u})^{1-s}\dd u \le \Gamma(y+1)^s \Gamma(y)^{1-s} = y^s \Gamma(y).
+\]
+Applying this twice with $s = \alpha \in (0,1)$ and $y = (N-2)\alpha$ yields
+\[
+  \frac{\Gamma(N\alpha)}{\Gamma((N-2)\alpha)} = \frac{\Gamma(y+2\alpha)}{\Gamma(y+\alpha)}\cdot\frac{\Gamma(y+\alpha)}{\Gamma(y)} \le (y+\alpha)^\alpha y^\alpha \le (N\alpha)^{2\alpha}.
+\]
+Because $N \ge 2 + \frac{1}{\alpha}$ ensures $(N-2)\alpha - 1 \ge 0$, we have $(1-u)^{(N-2)\alpha-1} \le 1$, and integration gives
+\begin{equation}\label{eq:small-gap}
+\begin{aligned}
+  \Prob_{\pi_{N,\alpha}}\big(\Delta_i Y < \gamma_N\big)
+  &= \frac{\Gamma(N\alpha)}{\Gamma(2\alpha)\Gamma((N-2)\alpha)}\int_0^{\gamma_N} u^{2\alpha-1}(1-u)^{(N-2)\alpha-1}\dd u \\
+  &\le \frac{(N\alpha)^{2\alpha}}{\Gamma(2\alpha)}\cdot\frac{\gamma_N^{2\alpha}}{2\alpha} = \frac{\alpha^{2\alpha}}{\Gamma(2\alpha+1)} N^{-4}.
+\end{aligned}
+\end{equation}
+
+\paragraph{Step 2: explicit maximal coupling over $[0,t_3]$.}
+Recall the standard Borel-measurable maximal coupling of two absolutely continuous laws with densities $f_1, f_2$ (see, e.g.,~\cite{Gri75,Tho00}): let $h := \min(f_1,f_2)$ and $p := \int_{\R} h(u)\dd u = 1 - \dtv(f_1,f_2)$, draw independent $B \sim \mathrm{Bernoulli}(p)$ and $W_0, W_1, W_2 \stackrel{\mathrm{i.i.d.}}{\sim} \Unif(0,1)$; if $B = 1$ (and $p > 0$), output a common sample via the inverse CDF of $h/p$ at $W_0$; if $B = 0$ (and $p < 1$), output samples from the inverse CDFs of $(f_1-h)/(1-p)$ at $W_1$ and $(f_2-h)/(1-p)$ at $W_2$. The marginals are $f_1, f_2$ and the disagreement probability is $1 - p = \dtv(f_1,f_2)$.
+
+Construct a joint Markov process $(\hat{X}_s, \hat{Y}_s, J_s)$ on $[0,t_3]$ with initial law $(\hat{X}_0, \hat{Y}_0) \sim \tilde{\mu}_2$, driven by independent rate-$1$ Poisson clocks $(\mathcal{N}_1,\dots,\mathcal{N}_{N-1})$ independent of $(\hat{X}_0,\hat{Y}_0)$, and initial flag $J_0 := \one_{\{\max_i |\hat{X}_{0,i}-\hat{Y}_{0,i}| \le \varrho_*\}}$. Whenever the $i$-th clock rings at $s \in (0,t_3]$:
+\begin{itemize}
+  \item If $J_{s^-} = 1$ and $\Delta_i \hat{Y}_{s^-} \ge \gamma_N$, then $\max_j |\hat{X}_{s^-,j} - \hat{Y}_{s^-,j}| \le \varrho_* \le \frac{1}{16}\gamma_N$ implies
+  \[
+    |\hat{X}_{s^-,i-1} - \hat{Y}_{s^-,i-1}| + |\hat{X}_{s^-,i+1} - \hat{Y}_{s^-,i+1}| \le 2\varrho_* \le \frac{1}{8}\Delta_i \hat{Y}_{s^-},
+  \]
+  and in particular $\Delta_i \hat{X}_{s^-} \ge \frac{7}{8}\gamma_N > 0$. We update $(\hat{X}_{s,i}, \hat{Y}_{s,i})$ via the maximal coupling of $\BetaDist_{[\hat{X}_{s^-,i-1},\hat{X}_{s^-,i+1}]}(\alpha,\alpha)$ and $\BetaDist_{[\hat{Y}_{s^-,i-1},\hat{Y}_{s^-,i+1}]}(\alpha,\alpha)$. If the samples coincide ($\hat{X}_{s,i} = \hat{Y}_{s,i}$), keep $J_s := 1$ (preserving $\max_j |\hat{X}_{s,j} - \hat{Y}_{s,j}| \le \varrho_*$); otherwise set $J_s := 0$.
+  \item Otherwise (if $J_{s^-} = 0$, or $J_{s^-} = 1$ with $\Delta_i \hat{Y}_{s^-} < \gamma_N$), update $(\hat{X}_{s,i}, \hat{Y}_{s,i})$ independently from their respective kernels and set $J_s := 0$.
+\end{itemize}
+At every ring, both $\hat{X}_{s,i}$ and $\hat{Y}_{s,i}$ have the true conditional transition laws, so $\hat{X}_{t_3} \sim \tilde{\nu}_2 P_{t_3}$ and $\hat{Y}_s \sim \pi_{N,\alpha}$ for all $s \in [0,t_3]$. Moreover, $(\hat{X}_s,\hat{Y}_s,J_s)$ is a time-homogeneous pure-jump Markov process of constant total jump rate $N-1$ on
+\[
+  \mathcal{S}_3 := \Big(\big\{(x,y) \in \Omega_N^2 : \max_{1 \le j \le N-1}|x_j - y_j| \le \varrho_*\big\} \times \{1\}\Big) \cup \big(\Omega_N^2 \times \{0\}\big).
+\]
+
+\paragraph{Step 3: coalescence event and Kolmogorov bound.}
+On the event $\{J_{t_3} = 1\} \cap \{\forall\, 1 \le i \le N-1,\ \mathcal{N}_i([0,t_3]) \ge 1\}$, let $s_i^{\mathrm{last}}$ denote the last ring time of clock $i$ in $[0,t_3]$. Since $J = 1$ throughout $[0,t_3]$, the maximal coupling succeeded at $s_i^{\mathrm{last}}$, giving $\hat{X}_{s_i^{\mathrm{last}},i} = \hat{Y}_{s_i^{\mathrm{last}},i}$, and coordinate $i$ does not move during $(s_i^{\mathrm{last}}, t_3]$, so $\hat{X}_{t_3,i} = \hat{Y}_{t_3,i}$ for all $i$. By the coupling inequality,
+\[
+  \dtv\big(\tilde{\nu}_2 P_{t_3},\, \pi_{N,\alpha}\big) \le \Prob(\hat{X}_{t_3} \neq \hat{Y}_{t_3}) \le \Prob(J_{t_3} = 0) + \Prob\big(\exists\, i,\ \mathcal{N}_i([0,t_3]) = 0\big).
+\]
+A union bound bounds the second term by $(N-1)e^{-t_3} = (N-1)N^{-10} \le N^{-9}$. For the first term, apply the bounded generator $\mathcal{L}_{\mathrm{c}}$ of $(\hat{X}_s,\hat{Y}_s,J_s)$ to $F_{\mathrm{ind}}(x,y,\iota) := 1 - \iota$: we have $\mathcal{L}_{\mathrm{c}}F_{\mathrm{ind}}(x,y,0) = 0$, while for $\iota = 1$ (so $\max_j|x_j-y_j| \le \varrho_*$), the transition probability from $1$ to $0$ upon clock $i$ ringing is $1$ if $\Delta_i y < \gamma_N$ and at most $C_\alpha(\frac{2\varrho_*}{\gamma_N})^\alpha$ if $\Delta_i y \ge \gamma_N$ by \cref{lem:affine-tv}. Thus
+\[
+  \mathcal{L}_{\mathrm{c}} F_{\mathrm{ind}}(x,y,1) \le \sum_{i=1}^{N-1}\left[\one_{\{\Delta_i y < \gamma_N\}} + C_\alpha\left(\frac{2\varrho_*}{\gamma_N}\right)^\alpha\right].
+\]
+Integrating Kolmogorov's equation $\frac{\mathrm{d}}{\mathrm{d}s}\Prob(J_s = 0) = \E[\mathcal{L}_{\mathrm{c}}F_{\mathrm{ind}}(\hat{X}_s,\hat{Y}_s,J_s)]$ with $\hat{Y}_s \sim \pi_{N,\alpha}$ and \cref{eq:small-gap} yields
+\[
+  \Prob(J_{t_3} = 0) \le \Prob(J_0 = 0) + t_3(N-1)\left[\frac{\alpha^{2\alpha}}{\Gamma(2\alpha+1)} N^{-4} + C_\alpha\left(\frac{2\varrho_*}{\gamma_N}\right)^\alpha\right].
+\]
+Substituting $t_3 = 10\log N$ and $(\frac{2\varrho_*}{\gamma_N})^\alpha = 2^\alpha N^{-\alpha(K-1)+2} \le 2 N^{-\alpha(2+5/\alpha)+2} = 2 N^{-2\alpha-3} \le 2 N^{-3}$ (since $K \ge \frac{5}{\alpha}+3$) gives
+\[
+  t_3(N-1)\left[\frac{\alpha^{2\alpha}}{\Gamma(2\alpha+1)} N^{-4} + 2 C_\alpha N^{-3}\right] + N^{-9} \le C_\alpha' \frac{\log N}{N}.
+\]
+Recalling that $\Prob(J_0 = 0) = \tilde{\mu}_2(\{\max_{1 \le i \le N-1}|x_i - y_i| > N^{-K}\})$ concludes the proof.
+\end{proof}
+
+% ==============================================================================
+\section{Concluding Remarks and Open Problems}\label{sec:concluding}
+
+We have proved that for every fixed $0 < \alpha < 1$, the adjacent $\BetaDist(\alpha,\alpha)$ resampling chain on $\Delta_{N-1}$ exhibits total-variation cutoff at $\frac{1}{\pi^2} N^2 \log N$.
+Combined with the $\alpha \ge 1$ result of Caputo, Labb\'e, and Lacoin~\cite{CLL20}, this establishes the universal leading cutoff constant $1/\pi^2$ across the entire symmetric Beta family $\alpha > 0$.
+
+Two structural features of our proof merit emphasis.
+First, all tools developed in Phases~I and~II---\cref{thm:l2-contraction}, the quantile-tilted coupling (\cref{lem:quantile-tilt,thm:tilted-compression}), and the block Neumann Poincar\'e damping (\cref{lem:block-poincare,lem:good-blocks})---hold verbatim for \emph{all} $\alpha > 0$; only the affine Beta stability estimate (\cref{lem:affine-tv}) in Phase~III uses $0 < \alpha < 1$.
+Second, because the Phase~II KL error bound is polynomial ($O(N^{-\delta/8})$), our argument establishes cutoff on the $o(N^2\log N)$ scale without resolving the finer second-order window.
+This suggests three natural open problems.
+
+\begin{openproblem}[Diffusive window and cutoff profile]\label{prob:window}
+For fixed $0 < \alpha < 1$, is the total-variation cutoff window of order $\Theta(N^2)$, and does the distance at $t = \frac{1}{\pi^2} N^2 \log N + s N^2$ ($s \in \R$) converge to an explicit Gaussian error-function profile as in~\cite{Lac16b,Lac17,CLL20}?
+\end{openproblem}
+
+\begin{openproblem}[Separation-distance cutoff]\label{prob:separation}
+For fixed $0 < \alpha < 1$, does the worst-case separation distance exhibit cutoff at $\frac{2}{\pi^2} N^2 \log N$, preserving the factor-of-$2$ relation between separation and total-variation mixing times established for $\alpha \ge 1$ in~\cite{CLL20}?
+\end{openproblem}
+
+\begin{openproblem}[Asymmetric Beta and general singular symmetric kernels]\label{prob:general-kernel}
+Can the feedback-tilting and block Poincar\'e mechanism be extended to asymmetric Beta resampling $\BetaDist(\alpha_1,\alpha_2)$ ($\alpha_1 \neq \alpha_2$), or to general symmetric non-log-concave densities on $(0,1)$ with integrable endpoint singularities $u^{\alpha-1}(1-u)^{\alpha-1} h(u)$ ($0 < \alpha < 1$)?
+\end{openproblem}
+
+% ==============================================================================
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+% ==============================================================================
+\clearpage
+\appendix
+\crefalias{section}{appendix}
+
+\section{Elementary Verifications}\label{app:elementary}
+
+For completeness, we provide brief proofs of two standard facts used in \cref{sec:prelim}.
+
+\subsection{Proof of \texorpdfstring{\cref{fact:tv-contraction}}{Fact 2.2}}\label{app:tv}
+
+\begin{proof}[Proof of \cref{fact:tv-contraction}]
+For any $A \in \mathcal{F}$, since $0 \le K(x,A) \le 1$ for all $x \in \Omega$, write the Hahn--Jordan decomposition of $\sigma := \mu - \nu$ as $\sigma = \sigma_+ - \sigma_-$, where $\sigma_+(\Omega) = \sigma_-(\Omega) = \dtv(\mu,\nu)$. Then
+\[
+  (\mu K)(A) - (\nu K)(A) = \int_\Omega K(x,A)\dd\sigma_+(x) - \int_\Omega K(x,A)\dd\sigma_-(x) \le \sigma_+(\Omega) = \dtv(\mu,\nu).
+\]
+Interchanging $\mu$ and $\nu$ gives $|(\mu K)(A) - (\nu K)(A)| \le \dtv(\mu,\nu)$, and taking the supremum over $A \in \mathcal{F}$ proves $\dtv(\mu K,\nu K) \le \dtv(\mu,\nu)$.
+\end{proof}
+
+\subsection{Jacobian Verification for the Gamma Representation}\label{app:gamma}
+
+\begin{proof}[Verification of the Gamma representation in \cref{prop:cumul-gamma}\,(2)]
+Let $\Gamma_1,\dots,\Gamma_N \stackrel{\mathrm{i.i.d.}}{\sim} \GamDist(\alpha,1)$ and $S_N := \sum_{j=1}^N \Gamma_j$. Let $D := \{(\eta_1,\dots,\eta_{N-1}) \in (0,1)^{N-1} : \sum_{j=1}^{N-1} \eta_j < 1\}$ and write $\eta_N := 1 - \sum_{j=1}^{N-1} \eta_j > 0$. Define the smooth bijection $\Theta : D \times (0,\infty) \to (0,\infty)^N$ by $y_j = s\eta_j$ ($1 \le j \le N-1$) and $y_N = s\eta_N = s(1 - \sum_{j=1}^{N-1} \eta_j)$, whose smooth inverse is $s = \sum_{j=1}^N y_j$ and $\eta_j = y_j / s$ ($1 \le j \le N-1$). Its Jacobian matrix is
+\[
+  J = \frac{\partial(y_1,\dots,y_N)}{\partial(\eta_1,\dots,\eta_{N-1},s)} =
+  \begin{pmatrix}
+    s & 0 & \cdots & 0 & \eta_1 \\
+    0 & s & \cdots & 0 & \eta_2 \\
+    \vdots & \vdots & \ddots & \vdots & \vdots \\
+    0 & 0 & \cdots & s & \eta_{N-1} \\
+    -s & -s & \cdots & -s & \eta_N
+  \end{pmatrix}.
+\]
+Adding the first $N-1$ rows to the $N$-th row leaves $\det J$ unchanged and transforms the $N$-th row into $(0,\dots,0,\sum_{j=1}^N \eta_j) = (0,\dots,0,1)$. The resulting upper-triangular matrix has diagonal $(s,\dots,s,1)$, so $\det J = s^{N-1} > 0$. By the change-of-variables formula, $(\eta_1,\dots,\eta_{N-1}, S_N)$ has joint density on $D \times (0,\infty)$ given by
+\[
+  \frac{1}{\Gamma(\alpha)^N}\left(\prod_{j=1}^N (s\eta_j)^{\alpha-1}\right) e^{-s} s^{N-1} = \left[\frac{\Gamma(N\alpha)}{\Gamma(\alpha)^N} \prod_{j=1}^N \eta_j^{\alpha-1}\right] \cdot \left[\frac{1}{\Gamma(N\alpha)} s^{N\alpha-1} e^{-s}\right],
+\]
+which factors into the densities of $\pi_{N,\alpha}$ and $\GamDist(N\alpha,1)$. Hence $(\Gamma_1/S_N,\dots,\Gamma_N/S_N) \sim \pi_{N,\alpha}$ independently of $S_N$.
+\end{proof}
+
+\end{document}

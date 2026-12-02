@@ -1,6 +1,6 @@
 # Math Preprints
 
-Research manuscripts in combinatorics, algorithms, and theoretical computer science by **Wenjie Jian**.
+Research manuscripts in combinatorics, probability, algorithms, and theoretical computer science by **Wenjie Jian**.
 
 > **Verification & methodology note:** Manuscripts in this repository were developed with an AI-assisted structured proving workflow and independently checked at the lemma/node level prior to manuscript drafting. Please check individual papers and report any issues or comments via GitHub Issues.
 
@@ -10,6 +10,8 @@ Research manuscripts in combinatorics, algorithms, and theoretical computer scie
 |---|---|---|---|---|
 | 2026-11 | **Almost $4$-Covers of High-Dimensional Hypercubes** | Combinatorics | [PDF](2026-11-hypercube-four-cover/Almost-4-Covers-of-High-Dimensional-Hypercubes.pdf) · [TeX](2026-11-hypercube-four-cover/Almost-4-Covers-of-High-Dimensional-Hypercubes.tex) | AI-checked |
 | 2026-12 | **An $O(n^{3/2})$ Average-Case Upper Bound for Three-Pass Shellsort** | Algorithms | [PDF](2026-12-three-pass-shellsort/three-pass-shellsort.pdf) · [TeX](2026-12-three-pass-shellsort/three-pass-shellsort.tex) | AI-checked |
+| 2026-12 | **Cutoff for the Adjacent Beta Resampling Chain on the Simplex in the Non-Log-Concave Regime** | Probability | [PDF](2026-12-simplex-beta-resampling-cutoff/simplex-beta-cutoff-en.pdf) · [TeX](2026-12-simplex-beta-resampling-cutoff/simplex-beta-cutoff-en.tex) | AI-checked |
+| 2026-12 | **Popular Differences for Mixed-Rank Three-Point Matrix Patterns in Integer Grids** | Additive Combinatorics | [PDF](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.pdf) · [TeX](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.tex) | AI-checked |
 
 ---
 
@@ -26,3 +28,17 @@ Research manuscripts in combinatorics, algorithms, and theoretical computer scie
 - **Main result:** For every oblivious coprime increment sequence with $h(n) = \Theta(n^{1/2})$ and $g(n) = \Theta(n^{1/4})$, the expected number of comparisons of three-pass $(h,g,1)$-Shellsort is $\mathbb{E}[C_n(h(n), g(n))] = O(n^{3/2})$, matching the $\Omega(n^{3/2})$ lower bound.
 - **Keywords:** Shellsort, three-pass Shellsort, $(h, g, 1)$-Shellsort, average-case analysis, Janson–Knuth conjecture, Yao (1980), Spearman's footrule, inversions.
 - **Files:** [three-pass-shellsort.pdf](2026-12-three-pass-shellsort/three-pass-shellsort.pdf) · [LaTeX source](2026-12-three-pass-shellsort/)
+
+### Cutoff for the Adjacent Beta Resampling Chain on the Simplex in the Non-Log-Concave Regime
+- **Author:** Wenjie Jian
+- **Open problem addressed:** Small-parameter ($0 < \alpha < 1$) cutoff conjecture of **Caputo, Labbé, and Lacoin (2020)** (*Mixing Time of the Adjacent Walk on the Simplex*, The Annals of Probability 48(5), 2449–2493, `arXiv:1904.01088`, Theorem 2 and Remark 3), which proved total-variation cutoff at $\frac{1}{\pi^2} N^2 \log N$ for $\alpha \ge 1$ and conjectured the same for all $0 < \alpha < 1$ where the $\mathrm{Beta}(\alpha,\alpha)$ density is neither log-concave nor unimodal.
+- **Main result:** For every fixed $0 < \alpha < 1$ and $0 < \varepsilon < 1$, the continuous-time adjacent $\mathrm{Beta}(\alpha,\alpha)$ resampling chain on the simplex $\Delta_{N-1}$ exhibits total-variation cutoff at $\frac{1}{\pi^2} N^2 \log N$, i.e., $\lim_{N \to \infty} T_{N,\alpha}(\varepsilon)/(N^2 \log N) = 1/\pi^2$, together with a self-contained matching lower bound for all $\alpha > 0$.
+- **Keywords:** Markov chain mixing time, cutoff phenomenon, adjacent walk on the simplex, Beta resampling chain, Dirichlet distribution, non-log-concave regime, Caputo–Labbé–Lacoin conjecture, monotone grand coupling, exponential tilting, maximal coupling.
+- **Files:** [simplex-beta-cutoff-en.pdf](2026-12-simplex-beta-resampling-cutoff/simplex-beta-cutoff-en.pdf) · [LaTeX source](2026-12-simplex-beta-resampling-cutoff/)
+
+### Popular Differences for Mixed-Rank Three-Point Matrix Patterns in Integer Grids
+- **Author:** Wenjie Jian
+- **Open problem addressed:** Mixed-rank case ($\operatorname{rank}_{\mathbb{Q}} M_1 = 2$, $\operatorname{rank}_{\mathbb{Q}} M_2 = 1$, $\det(M_2 - M_1) \ne 0$) of **Conjecture 7.6 of Ackelsberg, Bergelson, and Shalom (2022)** (*Khintchine-Type Recurrence for 3-Point Configurations*, Forum of Mathematics, Sigma 10, e107, `arXiv:2201.03924`) and **Conjecture 1.22 of Ackelsberg (2025)** (*Khintchine-Type Double Recurrence in Abelian Groups*, Ergodic Theory and Dynamical Systems 45, `arXiv:2307.04698`). Together with **Berger–Sah–Sawhney–Tidor (2022)** (`arXiv:2102.01684`) and the rank-one case of ABS (2022), this completely resolves Conjecture 7.6 for all nonzero $2\times 2$ integer matrix pairs with $\det(M_2 - M_1) \ne 0$.
+- **Main result:** For every $\alpha \in (0, 1]$, $\varepsilon > 0$, sufficiently large $N$, and $A \subseteq \{1,\dots,N\}^2$ with $|A| \ge \alpha N^2$, there exists $d \in \mathbb{Z}^2$ with $M_1 d \ne 0$ and $M_2 d \ne 0$ such that $|\{x \in \mathbb{Z}^2 : x, x + M_1 d, x + M_2 d \in A\}| > (\alpha^3 - \varepsilon) N^2$.
+- **Keywords:** additive combinatorics, popular differences, three-point matrix patterns, mixed-rank matrices, Khintchine-type recurrence, Ackelsberg–Bergelson–Shalom conjecture, arithmetic regularity lemma, Bohr sets, Fourier analysis.
+- **Files:** [mixed-rank-popular-differences-en.pdf](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.pdf) · [LaTeX source](2026-12-mixed-rank-popular-differences/)
