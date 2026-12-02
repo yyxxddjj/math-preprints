@@ -6,12 +6,12 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 
 ## Manuscripts
 
-| Date | Title | Area | Files | Status |
-|---|---|---|---|---|
-| 2026-11 | **Almost $4$-Covers of High-Dimensional Hypercubes** | Combinatorics | [PDF](2026-11-hypercube-four-cover/Almost-4-Covers-of-High-Dimensional-Hypercubes.pdf) · [TeX](2026-11-hypercube-four-cover/Almost-4-Covers-of-High-Dimensional-Hypercubes.tex) | AI-checked |
-| 2026-12 | **An $O(n^{3/2})$ Average-Case Upper Bound for Three-Pass Shellsort** | Algorithms | [PDF](2026-12-three-pass-shellsort/three-pass-shellsort.pdf) · [TeX](2026-12-three-pass-shellsort/three-pass-shellsort.tex) | AI-checked |
-| 2026-12 | **Cutoff for the Adjacent Beta Resampling Chain on the Simplex in the Non-Log-Concave Regime** | Probability | [PDF](2026-12-simplex-beta-resampling-cutoff/simplex-beta-cutoff-en.pdf) · [TeX](2026-12-simplex-beta-resampling-cutoff/simplex-beta-cutoff-en.tex) | AI-checked |
-| 2026-12 | **Popular Differences for Mixed-Rank Three-Point Matrix Patterns in Integer Grids** | Additive Combinatorics | [PDF](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.pdf) · [TeX](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.tex) | AI-checked |
+| Date | Title | Area | Files |
+|---|---|---|---|
+| 2026-11 | **Almost $4$-Covers of High-Dimensional Hypercubes** | Combinatorics | [PDF](2026-11-hypercube-four-cover/Almost-4-Covers-of-High-Dimensional-Hypercubes.pdf) · [TeX](2026-11-hypercube-four-cover/Almost-4-Covers-of-High-Dimensional-Hypercubes.tex) |
+| 2026-12 | **An $O(n^{3/2})$ Average-Case Upper Bound for Three-Pass Shellsort** | Algorithms | [PDF](2026-12-three-pass-shellsort/three-pass-shellsort.pdf) · [TeX](2026-12-three-pass-shellsort/three-pass-shellsort.tex) |
+| 2026-12 | **Cutoff for the Adjacent Beta Resampling Chain on the Simplex in the Non-Log-Concave Regime** | Probability | [PDF](2026-12-simplex-beta-resampling-cutoff/simplex-beta-cutoff-en.pdf) · [TeX](2026-12-simplex-beta-resampling-cutoff/simplex-beta-cutoff-en.tex) |
+| 2026-12 | **Popular Differences for Mixed-Rank Three-Point Matrix Patterns in Integer Grids** | Additive Combinatorics | [PDF](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.pdf) · [TeX](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.tex) |
 
 ---
 
