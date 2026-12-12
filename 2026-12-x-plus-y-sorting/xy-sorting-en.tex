@@ -1,0 +1,1646 @@
+% ==============================================================================
+% Full-Version TCS Paper: Sorting X+Y in O(n^2 log n / log log n) Expected Time
+% on the Exact Real RAM without Floor
+% Compile: pdflatex -> bibtex -> pdflatex -> pdflatex
+% ==============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% --- 1. Layout and Typography ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\emergencystretch=2em
+
+% --- 2. Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks
+
+% --- 3. Lists, Tables, and Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=2em,itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=2em,itemsep=2pt,topsep=4pt}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+
+% --- 4. Colors, Hyperref, and Cleveref (Load order: xcolor -> hyperref -> cleveref) ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.55,0.10,0.10}
+\definecolor{DarkBlue}{rgb}{0.10,0.10,0.55}
+\definecolor{ForestGreen}{rgb}{0.13,0.45,0.13}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksnumbered=true
+]{hyperref}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\crefname{claim}{Claim}{Claims}
+\crefname{fact}{Fact}{Facts}
+\crefname{observation}{Observation}{Observations}
+\crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- 5. Theorem Environments (Shared per-section counter + restatable) ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{observation}[theorem]{Observation}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% --- 6. Shared Macros ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\1}{\mathbf{1}}
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\polylog}{polylog}
+\DeclareMathOperator{\polyloglog}{polyloglog}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\adj}{adj}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\width}{width}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\msb}{msb}
+\DeclareMathOperator{\lcp}{lcp}
+
+% --- 7. Title and Author ---
+\title{\textbf{Sorting $X+Y$ in $O(n^2 \log n / \log\log n)$ Expected Time\\
+on the Exact Real RAM without Floor}}
+
+\author{Wenjie Jian}
+\date{}
+
+% ==============================================================================
+\begin{document}
+
+\pagenumbering{roman}
+\maketitle
+
+\begin{abstract}
+Given two sets $X$ and $Y$ of $n$ real numbers each, the classical $X+Y$ sorting problem asks to output all $n^2$ pairwise sums $\{x+y : x \in X,\ y \in Y\}$ in nondecreasing order.
+Since Berlekamp and Fredman (1976), it has been known that $O(n^2)$ comparisons---and even $O(n\log^2 n)$ linear queries---suffice to determine the sorted order, yet no uniform algorithm has improved upon the naive $O(n^2\log n)$ running time for general real inputs.
+In this paper, we present an exact randomized algorithm in the standard unit-cost exact real RAM model without floor that sorts $X+Y$ for arbitrary real inputs in $O\bigl(n^2 \log(n+2)/(1+\log\log(n+4))\bigr)$ expected time for every fixed input and $O(n^2\log(n+2))$ worst-case time.
+Our algorithm combines random separator bucketing and backwards-analysis spanning coverage, a sublogarithmic construction of the full prefix equivalence forest via multi-checkpoint divisibility fingerprints and a high-branching rank bound, an exponentially weighted Lanczos projection flag whose prefix-norm bucketing keeps the sum of integer bit-widths linear, and sublogarithmic expected-time sorting of linear-bitwidth integer sumsets.
+In the same model, we also give deterministic worst-case $o(n^2\log n)$-time algorithms for three structured input families: integers of subpolynomial bit-width, real inputs with subpolynomially many distinct adjacent gaps, and an adaptive real family where near-collisions within blocks hit few axis coordinates.
+Whether deterministic $o(n^2\log n)$ sorting exists for arbitrary real inputs remains open, and we provide a complete precision audit of the super-logarithmic exact real register magnitudes employed by our algorithms.
+\end{abstract}
+
+\clearpage
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ==============================================================================
+\section{Introduction}\label{sec:intro}
+
+Given two sequences $X = (x_1,\dots,x_n) \in \R^n$ and $Y = (y_1,\dots,y_n) \in \R^n$ of $n \ge 2$ real numbers, the \emph{$X+Y$ sorting problem} asks to list all $n^2$ grid positions $(i,j) \in [n] \times [n]$ in nondecreasing order of their exact pairwise sums $x_i + y_j$, preserving positions and multiplicities.
+Explicitly generating all $n^2$ sums and applying comparison-based sorting takes $O(n^2\log n)$ time.
+First studied by Harper, Payne, Savage, and Straus~\cite{HPSS75} and Fredman~\cite{Fre76} (who attributed the question to Elwyn Berlekamp), the problem of whether $X+Y$ can be sorted in $o(n^2\log n)$---or even $O(n^2)$---time has stood for half a century as Problem 41 of The Open Problems Project~\cite{TOPP41}.
+
+The central mystery of $X+Y$ sorting is the stark gap between its \emph{information-theoretic query complexity} and its \emph{uniform time complexity}.
+Because the $n^2$ pairwise sums are determined by only $2n$ real parameters, they realize at most $O(n^{8n}) = 2^{O(n\log n)}$ distinct strict total orders, far fewer than $(n^2)!$.
+Fredman~\cite{Fre76} proved that $O(n^2)$ pairwise-sum comparisons suffice in a nonuniform decision tree, though deciding which comparisons to perform took exponential overhead.
+Lambert~\cite{Lam92} and Steiger and Streinu~\cite{SS95} reduced the total time to $O(n^2\log n)$ while keeping the number of comparisons at $O(n^2)$.
+In the stronger linear decision tree model, Kane, Lovett, and Moran~\cite{KLM19} showed that $O(n\log^2 n)$ sparse linear queries suffice to sort $X+Y$, complementing $\Omega(n^2)$ lower bounds in restricted decision trees~\cite{Fre76,Die89,Eri99}.
+Yet in every standard uniform computational model---accounting for the full cost of selecting operations, indexing memory, and producing the output---the naive $O(n^2\log n)$ bound has remained unbeaten for arbitrary real inputs.
+
+In this paper, we break the $O(n^2\log n)$ uniform time barrier for sorting $X+Y$ on arbitrary real inputs via an exact Las Vegas randomized algorithm in the standard \emph{unit-cost exact real RAM model without floor}, while also obtaining deterministic worst-case $o(n^2\log n)$ algorithms in the same model for three broad structured input families.
+Equally importantly, we state two boundaries with complete transparency at the outset:
+first, \emph{whether a deterministic $o(n^2\log n)$-time algorithm exists for arbitrary real inputs remains open};
+second, our speedups rely essentially on the unit-cost exact arithmetic of real registers over super-logarithmic magnitudes permitted by the standard real RAM without floor.
+We make this model boundary fully explicit below.
+
+\subsection{Computational Model and Transparent Scope}\label{subsec:model-intro}
+
+Throughout this paper we work in the standard \emph{unit-cost exact real RAM without floor} widely used in computational geometry~\cite{PS85,EHM24,HRW26} (formally specified in \Cref{sec:prelim}).
+Memory consists of two separate random-access arrays addressed solely by integer words:
+\begin{itemize}
+  \item \textbf{Word registers} storing $w$-bit integers with word size $w = \Theta(\log n)$, supporting standard unit-cost word RAM arithmetic, bitwise logic, shifts, comparisons, and indirect array addressing.
+  \item \textbf{Exact real registers} storing arbitrary exact real numbers $r \in \R$, supporting only unit-cost $+, -, \times, \div$ (with nonzero divisor), order and equality comparisons, and one-way conversion from a $w$-bit integer word to a real register.
+\end{itemize}
+The model \textbf{strictly forbids} any floor/ceiling or real-to-integer truncation primitive ($\lfloor \cdot \rfloor, \lceil \cdot \rceil$), forbids using real values as memory addresses, forbids unbounded-width integer machine words, and forbids roots or transcendental functions.
+Randomized algorithms additionally have unit-cost access to independent fair random bits.
+
+\begin{remark}[Model boundary: absence of floor versus super-logarithmic exact real registers]\label{rem:model-boundary}
+Two distinct boundaries must be kept sharply separated:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Separation from floor-enabled or unbounded-word RAMs.}
+  Combining exact real arithmetic with unit-cost floor/truncation into unbounded integer words is famously overpowered: it can simulate $\mathrm{PSPACE}$ in polynomial time~\cite{Sch79}, and extended RAMs with floor and unbounded integer shifts can even sort $m$ unstructured real numbers in $o(m\log m)$ time (e.g., Han's $O(m\sqrt{\log m})$ algorithm~\cite{Han20}).
+  Our algorithms \emph{never invoke floor, real-to-address conversion, or unbounded integer machine words}.
+  All integer words (used for indexing, radix sorting, suffix arrays, lookup tables, and word packing) stay strictly within $O(\log n)$ bits.
+  Whenever our algorithms extract binary or base-$p$ digits from a bounded integer held in a real register, they do so explicitly via real comparisons and trial subtraction or binary search, paying time proportional to the number of extracted digits.
+
+  \item \textbf{Unit-cost exact real arithmetic on super-logarithmic magnitudes.}
+  On the other hand, the standard exact real RAM without floor charges unit time per real register arithmetic operation regardless of value magnitude or bit complexity.
+  Our main algorithm explicitly constructs and manipulates very large exact values in real registers, notably:
+  \begin{itemize}
+    \item \emph{Block and multi-checkpoint divisibility fingerprints} (\Cref{sec:forest}): prime powers $Q_h = p^h$ encoding prefix span membership, reaching $p^m = 2^{\Theta(n\log n/\log\log n)}$ for $m = O(n/\log\log n)$ checkpoints (or $p^b = 2^{\Theta(n)}$ under $\Theta(\log n)$-sized blocks);
+    \item \emph{Exponentially weighted Gram matrices and exact Lanczos projections} (\Cref{sec:lanczos}): a base $T = 2^{\Theta(n^2\log n)}(1 + \|x'\|_1/\eps)$, matrix weights $T^{r-i}$ up to $T^{O(n)}$, and unnormalized Lanczos iterates up to $T^{O(n^2)}$;
+    \item \emph{Prefix-span linear solvers and conjugate-gradient determinant trajectories} (\Cref{sec:prelim,sec:forest}): exact real register magnitudes up to $2^{\Theta(n^3\log n)}$.
+  \end{itemize}
+  \Cref{tab:precision-audit} in \Cref{sec:discussion} audits the exact register magnitude of every module in the paper.
+  Accordingly, our results precisely characterize the power of the classical \emph{unit-cost exact real RAM without floor}; they do \emph{not} imply $o(n^2\log n)$ time under log-cost bit complexity, bounded-precision arithmetic, or the addition-and-comparison-only real RAM.
+\end{enumerate}
+\end{remark}
+
+\subsection{Main Results}\label{subsec:results}
+
+Our main theorem breaks the $O(n^2\log n)$ expected-time barrier for arbitrary real $X+Y$ sorting in the exact real RAM without floor.
+
+\begin{restatable}[Sublogarithmic expected-time sorting of arbitrary real $X+Y$]{theorem}{thmmain}\label{thm:main}
+In the standard unit-cost exact real RAM model without floor, there is a uniform exact randomized algorithm that, given any $n \ge 2$ and arbitrary real sequences $X = (x_1,\dots,x_n) \in \R^n$ and $Y = (y_1,\dots,y_n) \in \R^n$, always outputs all $n^2$ grid positions $(i,j)$ in nondecreasing order of their exact sums $x_i + y_j$ (preserving positions and multiplicities).
+For every fixed input $(X,Y)$, the expected running time is
+\[
+  O\!\left(\frac{n^2 \log(n+2)}{1 + \log\log(n+4)}\right),
+\]
+and the worst-case running time is $O\bigl(n^2\log(n+2)\bigr)$.
+The running time accounts for all operations, including selecting comparisons, memory accesses, and producing the output.
+\end{restatable}
+
+\Cref{thm:main} is a \emph{zero-error (Las Vegas)} guarantee: correctness holds deterministically for every input and every sequence of coin flips, and expectations are taken solely over the algorithm's independent random bits.
+As noted earlier, whether a \textbf{deterministic} $o(n^2\log n)$-time algorithm exists for arbitrary real inputs remains open (\Cref{prob:det-general}).
+
+In the same model, we also develop a separate, purely deterministic suite of techniques---combining shared short-word carry ranking, a custom deterministic fusion tree for $X+Y$, multiscale compressed orthogonal proxies, and dynamic $4$-approximate hitting-set peeling---to obtain worst-case $o(n^2\log n)$ deterministic algorithms for three broad input families.
+
+\begin{restatable}[Deterministic sorting of subpolynomial-bitwidth integer sumsets]{theorem}{thmdetint}\label{thm:det-int}
+Fix a constant $c > 0$.
+In the standard exact real RAM without floor, given $n \ge 2$, an integer bound $1 \le W \le n^c$, and nonnegative integers $A = (A_1,\dots,A_n)$ and $B = (B_1,\dots,B_n)$ stored in exact real registers such that $A_i + B_j < 2^W$ for all $i,j \in [n]$, let $L := \lceil \log_2(n+2) \rceil$ and $A_W := \max(1, \lceil \log_2 W \rceil)$.
+There is a uniform deterministic algorithm that sorts all $n^2$ sums (preserving positions and multiplicities) in worst-case time
+\[
+  O_c\!\left(n^2\!\left(1 + \frac{L}{1 + \log_2(1 + L/A_W)}\right)\right).
+\]
+In particular, for every input family with $W = n^{o(1)}$, the worst-case time is $o(n^2\log n)$, and for $W = \polylog(n)$ it is $O(n^2\log n / \log\log n)$.
+\end{restatable}
+
+Using \Cref{thm:det-int} as a deterministic engine, we obtain worst-case $o(n^2\log n)$ algorithms for two natural families of arbitrary real inputs without knowing their structural parameters in advance.
+
+\begin{restatable}[Deterministic sorting with subpolynomially many distinct adjacent gaps]{theorem}{thmdetgap}\label{thm:det-gap}
+In the standard exact real RAM without floor, given arbitrary $X, Y \in \R^n$ ($n \ge 2$), sort $X$ and $Y$ individually and let $k$ be the total number of distinct real values among all adjacent differences in $X$ and $Y$ combined.
+Let $L := \lceil \log_2(n+2) \rceil$ and $A_k := 1 + \lceil \log_2((k+1)L) \rceil$.
+There is a uniform deterministic algorithm, requiring no prior knowledge of $k$, that sorts all $n^2$ exact sums (preserving positions and multiplicities) in worst-case time
+\[
+  O\!\left(n^2\!\left(1 + \log(k+2) + \log L + \frac{L}{1 + \log_2(1 + L/A_k)}\right)\right).
+\]
+In particular, for every real input family with $k = n^{o(1)}$, the worst-case time is $o(n^2\log n)$.
+\end{restatable}
+
+For our third deterministic theorem, partition each axis into $d := \min(n, L^2)$ contiguous blocks whose sizes differ by at most~$1$.
+For each block pair $(P,Q)$, let $H_{P,Q} := (\max P - \min P) + (\max Q - \min Q)$ denote its sum span.
+Given a positive integer resolution $w$, call two positions $(i,j), (p,q) \in P \times Q$ \emph{too close} at resolution $w$ if $0 < |(x_i+y_j) - (x_p+y_q)| < 2^{-w} H_{P,Q}$.
+Let $\tau_{P,Q}(w)$ be the minimum number of axis coordinates needed to hit the nonzero support of every too-close difference vector $(e_i - e_{n+j}) - (e_p - e_{n+q})$ in $P \times Q$, and set
+\[
+  T(w) \;:=\; \sum_{P,Q} (|P| + |Q|)\,\tau_{P,Q}(w).
+\]
+
+\begin{restatable}[Deterministic sorting under adaptive block-local resolution]{theorem}{thmdetlocal}\label{thm:det-local}
+In the standard exact real RAM without floor, there is a uniform deterministic algorithm that sorts all $n^2$ exact sums of any $X, Y \in \R^n$ ($n \ge 2$), preserving positions and multiplicities, in worst-case time $O(n^2\log n)$.
+Moreover, for every real input family admitting an integer $w_* = n^{o(1)}$ with $T(w_*) = o(n^2)$, the same algorithm---with no prior knowledge of $w_*$, $T(w_*)$, or membership in the family---automatically runs in worst-case time $o(n^2\log n)$.
+\end{restatable}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{0.19\textwidth}
+    >{\raggedright\arraybackslash}p{0.15\textwidth}
+    >{\raggedright\arraybackslash}p{0.11\textwidth}
+    >{\raggedright\arraybackslash}p{0.11\textwidth}
+    >{\raggedright\arraybackslash}p{0.21\textwidth}
+    >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Reference / Result & Model & Inputs & Queries & Uniform Time & Determinism / Notes \\
+    \midrule
+    Direct sorting & Comparison & Any $\R^n$ & $O(n^2\log n)$ & $O(n^2\log n)$ & Deterministic w.c. \\
+    Fredman~\cite{Fre76} & Decision tree & Any $\R^n$ & $O(n^2)$ & Exponential & Nonuniform \\
+    Lambert~\cite{Lam92}; Steiger--Streinu~\cite{SS95} & Add/cmp RAM & Any $\R^n$ & $O(n^2)$ & $O(n^2\log n)$ & Deterministic w.c. \\
+    Kane--Lovett--Moran~\cite{KLM19} & Linear DT & Any $\R^n$ & $O(n\log^2 n)$ & Not uniform & Nonuniform query tree \\
+    Han~\cite{Han20} (sort $n^2$ reals) & Unbdd-word + floor RAM & Any $\R^n$ & --- & $O(n^2\sqrt{\log n})$ & Uses floor \& unbdd words \\
+    \midrule
+    \textbf{\Cref{thm:main} (Main)} & \textbf{Real RAM w/o floor} & \textbf{Any $\R^n$} & --- & $\mathbf{O(n^2\log n/\log\log n)}$ & \textbf{Las Vegas exp.; $O(n^2\log n)$ w.c.} \\
+    \textbf{\Cref{thm:det-int}} & \textbf{Real RAM w/o floor} & $W=n^{o(1)}$ ints & --- & $\mathbf{o(n^2\log n)}$ & \textbf{Deterministic w.c.} \\
+    \textbf{\Cref{thm:det-gap}} & \textbf{Real RAM w/o floor} & $k=n^{o(1)}$ gaps & --- & $\mathbf{o(n^2\log n)}$ & \textbf{Deterministic, oblivious to $k$} \\
+    \textbf{\Cref{thm:det-local}} & \textbf{Real RAM w/o floor} & $T(n^{o(1)})=o(n^2)$ & --- & $\mathbf{o(n^2\log n)}$ & \textbf{Deterministic, adaptive} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Comparison of our results with prior work on $X+Y$ sorting. All of our algorithms avoid real floor/truncation and keep integer words within $O(\log n)$ bits, while utilizing unit-cost exact real register arithmetic on super-logarithmic magnitudes (see \Cref{rem:model-boundary} and \Cref{tab:precision-audit}).}
+  \label{tab:comparison}
+\end{table}
+
+\subsection{Related Work}\label{subsec:related}
+
+\paragraph{$X+Y$ sorting, selection, and decision trees.}
+The $X+Y$ sorting problem was introduced by Harper et al.~\cite{HPSS75} and Fredman~\cite{Fre76}.
+Fredman established an $O(n^2)$ comparison upper bound via linear extension counting, and explicit algorithms matching $O(n^2)$ comparisons within $O(n^2\log n)$ total time were found by Lambert~\cite{Lam92} and Steiger and Streinu~\cite{SS95}.
+Lower bounds of $\Omega(n^2)$ hold in restricted linear decision trees~\cite{Fre76,Die89,Eri99}, whereas Kane, Lovett, and Moran~\cite{KLM19} constructed nonuniform $4$-sparse linear decision trees of depth $O(n\log^2 n)$.
+By contrast, $X+Y$ \emph{selection} (finding the $k$-th smallest sum) is solvable deterministically in $O(n)$ time~\cite{FJ82,MA85}.
+Bremner et al.~\cite{BCD+14} linked $X+Y$ structure to $(\min,+)$- and $(\text{median},+)$-convolution, initiating fine-grained log-shaving techniques.
+
+\paragraph{Additive problems over the reals.}
+Gr{\o}nlund and Pettie~\cite{GP18} broke the quadratic barrier for real 3SUM, and Chan~\cite{Cha19} improved the running time to $O(n^2 (\log\log n)^{O(1)} / \log^2 n)$ for real 3SUM and $(\text{median},+)$-convolution.
+More recently, Fischer~\cite{Fis25} brought sparse sumset computation and preprocessed 3SUM over the reals to match integer bounds on the standard real RAM using Prony's method and coprime polynomial factorizations, and Fischer and Schmidt~\cite{FS26} gave a sparse linear-algebraic real-to-integer reduction for preprocessed 3SUM.
+Our divisibility fingerprints for prefix span flags belong to this sparse linear-algebraic paradigm, while full $X+Y$ sorting requires coordinating all numerical scales simultaneously, motivating our exponentially weighted Lanczos projection flag and linear total bit-width bucketing.
+
+\paragraph{Word-level parallelism and computational models.}
+Fredman and Willard~\cite{FW93} introduced fusion trees to break the $\Omega(n\log n)$ sorting barrier on the word RAM.
+Our deterministic algorithms in \Cref{sec:det-families} build an analogue of fusion trees for implicitly added long integers in exact real registers without invoking floor.
+For formal definitions and precision analyses of the real RAM model, see Preparata and Shamos~\cite{PS85}, Sch{\"o}nhage~\cite{Sch79}, Ben-Or~\cite{BO83}, Erickson, van der Hoog, and Miltzow~\cite{EHM24}, and van der Hoog et al.~\cite{HRW26}.
+
+\subsection{Organization}\label{subsec:org}
+
+\Cref{sec:overview} gives a self-contained technical overview explaining the key barriers, our four core mechanisms, and how they assemble top-down.
+\Cref{sec:prelim} formalizes the exact real RAM without floor, notation, two external tools, and shared linear-algebraic and backwards-analysis primitives.
+\Cref{sec:main-dispatch} proves \Cref{thm:main} assuming our adaptive multi-scale dispatch theorem (\Cref{thm:dispatch}), and then proves \Cref{thm:dispatch} assuming the three core engines proved in \Cref{sec:lanczos,sec:forest,sec:lin-int}.
+\Cref{sec:det-families} proves the deterministic theorems (\Cref{thm:det-int,thm:det-gap,thm:det-local}).
+\Cref{sec:discussion} presents the full precision audit (\Cref{tab:precision-audit}) and open problems.
+Routine verifications appear in \Cref{app:routine}.
+
+% ==============================================================================
+\section{Technical Overview}\label{sec:overview}
+
+This section outlines why naive quantization fails, introduces the four key mechanisms underlying \Cref{thm:main} along with their dependency structure (\Cref{fig:arch}), and summarizes the independent deterministic toolkit behind \Cref{thm:det-int,thm:det-gap,thm:det-local}.
+
+\subsection{Why Naive Approaches Break Down}\label{subsec:barriers}
+
+\paragraph{Barrier 1: Global order-preserving integerization requires linear bit-width.}
+A tempting strategy for arbitrary real inputs $X, Y \in \R^n$ is to replace $X$ and $Y$ by order-preserving integer proxies $A, B \in \Z^n$ and invoke an integer sorting algorithm.
+This fails on two fronts.
+First, simple strictly increasing sequences such as $x_i - x_{i-1} = 3^{i-1}$ and $y_i - y_{i-1} = 2\cdot 3^{i-1}$ force every integer realization preserving all $n^2$ pairwise-sum comparisons to satisfy $\max A - \min A \ge 2^{\lfloor (n-2)/2 \rfloor}$, meaning linear bit-width $\Omega(n)$ is unavoidable even for exact global proxies.
+Second, any single global grid spacing fails when pairwise-sum gaps span wildly different scales across the real line: a coarse grid collapses dense clusters, while a fine grid explodes the coordinate span.
+
+\paragraph{Barrier 2: Multi-scale interval calibration causes norm blow-up.}
+To bypass global grids, sample $m = \lceil N / L^3 \rceil$ uniform grid positions (where $N = n^2$ and $L = \lceil \log_2(n+2) \rceil$), add the global minimum and maximum sums, and sort and deduplicate to form $D \le m+1$ disjoint positive-width half-open intervals $I_k = [a_k, b_k)$.
+By a union bound (\Cref{lem:gap-tail}), with probability $1 - O(n^{-2})$ every open interval $(a_k, b_k)$ holds only $O(L^4)$ true sums; hence once positions are dispatched to their intervals, sorting inside every interval costs only $O(N\log L) = O(N\log\log n)$.
+
+To dispatch positions to intervals, associate each position $e = (i,j)$ with $v_e := e_i - e_{n+j} \in \R^{2n}$ and write $x' := (x, -y)^\top \in \R^{2n}$, so that $s_e := x_i + y_j = v_e^\top x'$.
+Sample $s = \lceil n\sqrt{L} \rceil$ training positions, binary-search each sample's true interval $I_a$ (represented by $a$ with $s_a = a_k$), and form weighted difference rows $q = v_e - v_a$ of weight $\width(I_a)$.
+By backwards analysis (\Cref{lem:backward}), all but $O(N/\sqrt{L})$ expected positions $e$ satisfy $v_e - v_a \in U_{\width(I_a)}$, where $U_w$ is the real span of training rows of weight at most $w$; the remaining $O(N/\sqrt{L})$ positions can be sorted directly in $O(N\sqrt{L})$ expected time.
+However, attempting to solve a single linear system to calibrate all training rows simultaneously hits a severe obstacle: because interval widths have unbounded ratios, combining wide and narrow intervals in one minimum-norm calibration forces coordinate magnitudes exponentially larger than narrow widths, destroying bit-width control.
+
+\subsection{Four Core Mechanisms of the Main Algorithm}\label{subsec:ingredients}
+
+We overcome multi-scale interference via four tightly integrated ingredients.
+
+\paragraph{Ingredient 1: Exponentially weighted Lanczos flag and linear total bit-width bucketing (\Cref{sec:lanczos}).}
+Rather than forcing one projection to serve all scales, we track the exact orthogonal projections $P_{U_j} x'$ along the nested prefix chain $U_0 \subset U_1 \subset \cdots \subset U_r$ of independent basis rows $q_1,\dots,q_r$ (weights $\omega_1 \le \cdots \le \omega_r$, $|q_j^\top x'| \le \omega_j$), cutting a new scale bucket whenever $\omega_j$ jumps past $16\max(\omega_{j-1}, \|P_{U_{j-1}} x'\|_2)$.
+Computing $r$ separate projections would take $O(n^3)$ time.
+Instead, we form a single \emph{exponentially weighted sparse Gram matrix}
+\[
+  B \;=\; \sum_{i=1}^r T^{r-i} q_i q_i^\top
+\]
+with a sufficiently large base $T = 2^{\Theta(n^2\log n)}(1 + \|x'\|_1/\eps)$.
+Because integer Gram determinants are positive integers, the eigenvalues of $B$ separate geometrically and its top-$k$ eigenspace approximates $U_k$ to error $O(\sqrt{d}D/T)$.
+More remarkably, a \emph{single Krylov flag} $K_k = \Span(Bg,\dots,B^k g)$ generated by the deterministic base-$a$ vector $g = (1, a, \dots, a^{d-1})^\top$ simultaneously approximates every $P_{U_k} x'$ within $\eps$, so one $r$-step three-term Lanczos recurrence computes all $r$ approximate projections $\widetilde{z}_j$ in deterministic $O(n^2)$ time.
+
+When we cut the basis rows into buckets $[a_b, t_b]$ with grid width $\lambda_b = \omega_{a_b}$, the Gram determinant identity $\prod_{j=1}^r \rho_j^2 = \det(A_r A_r^\top) \ge 1$ (for Gram--Schmidt residual lengths $\rho_j = \|(I-P_{U_{j-1}})q_j\|_2 \le 2$) yields $\sum_{j=1}^r \log_2^+(1/\rho_j) \le r$.
+Combining this with the cut rule bounds the \emph{sum} of local integerization bit-widths across all buckets by $\sum_b W_b = O(n)$, while every $U_{a_b - 1}$-equivalence class has true sum diameter at most $\lambda_b / 4$.
+
+\paragraph{Ingredient 2: Sublogarithmic construction of the full prefix equivalence forest (\Cref{sec:forest}).}
+To apply bucket projections, we build the laminar forest of equivalence classes ($e \sim_{U_j} f \iff v_e - v_f \in U_j$) over all $N = n^2$ positions and all prefixes $0 \le j \le r$ in $O(N\log n/\log\log n)$ expected time.
+This proceeds in two layers:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Multi-checkpoint divisibility fingerprints and single-word weak tags.}
+  For any $m$ specified checkpoints $W_1 \supseteq \cdots \supseteq W_m = \{0\}$, we compute $D = (\det B)^2$ of a completed basis matrix $B$ via a single conjugate-gradient trajectory (\Cref{lem:cg-det}) and solve $B^\top B z = B^\top w$ once for a random prime $p \in [n^{30}, 2n^{30}]$ with checkpoint-weighted coordinates $w_i = p^{j_i}\beta_i$.
+  Setting $Z = D z$, span membership $v_e - v_f \in W_h$ matches $p^h \mid (v_e - v_f)^\top Z$ with high probability, and inequivalent residue differences are uniform over an equispaced cyclic grid of size at least $p$.
+  This allows packing $b = \Theta((\log n)^{1/4})$ checkpoints into single-word weak tag strings, recursively splitting local tasks into time strips and suffixes that shrink by a factor of $b$, constructing the checkpoint forest in $O(N\log n/\log\log n + nm\log n)$ expected time.
+
+  \item \emph{High-branching rank bound via random axis sampling.}
+  Building a coarse forest at rank spacing $L' = \lceil \log_2\log_2(n+4) \rceil$ takes $m = O(n/L')$ checkpoints, but directly sorting the $k_v$ children of coarse internal nodes could stall if $k_v$ is huge.
+  We prove a purely combinatorial linear-algebraic bound (\Cref{prop:branch-count}): \emph{in any nested subspace chain in $\R^{2n}$, at most $O(n / K^{1/4})$ rank-increasing steps contain a class merging at least $K$ old subclasses}.
+  High-degree bipartite merges consume axis equivalence classes directly, while large-matching merges are witnessed with constant probability when sampling each axis coordinate independently with probability $p = \Theta(K^{-1/4})$ (bounding their count by $\E[\dim V] = 2np$).
+  A light random sample locates all high-branching ranks; inserting them and their predecessors as $O(n/L')$ extra checkpoints caps every unsplit coarse gap at branching factor $B^{L'}$ and keeps batch refinement within $O(N\log n/\log\log n)$ expected time.
+\end{enumerate}
+
+\paragraph{Ingredient 3: Sublogarithmic sorting of linear-bitwidth integer sumsets (\Cref{sec:lin-int}).}
+Within each bucket $b$, exact projection sums agree with true sums up to a class-wide additive shift, reducing interval dispatch to sorting $K_b$ integer quotient sums $A_i + B_j < 2^{W'_b}$ with $\sum_b W'_b = O(n)$.
+We sort $K$ candidates of $W$-bit integer sumsets ($W \le n^2$) in $O(nW + n + K\log n/\log\log n)$ expected time by combining:
+(1) linear-time suffix arrays~\cite{KSB06} and $\pm 1$ RMQ over axis bitstrings and their bitwise complements to answer exact truncations and $2$-adic valuations $v_2(\lfloor (A_i+B_j)/2^k \rfloor)$ in $O(1)$ time;
+(2) an $O(1)$-time exact prefix correction from any adjacent coarse bucket; and
+(3) mod-$P$ wide-slot quantization packing $b = \Theta((\log n)^{1/8})$ checkpoints and $t = O(b\log b)$ samples into an $o(\log n)$-bit word, looked up via precomputed tables inside a $b$-way segment-tree recursion.
+
+\paragraph{Ingredient 4: Tree extremum propagation with at most two inherited intervals (\Cref{sec:main-dispatch}).}
+Restrict the equivalence forest to bucket-end prefixes and attach each interval $I_k$ (width $w_k$) to its representative's class at the end of the bucket containing the last independent basis row of weight at most $w_k$.
+For every internal node $v$ born at bucket $b$, every child $c$ has true sum diameter at most $\lambda_b/4$, whereas every interval attached to $v$ or any proper ancestor of $v$ has width at least $\lambda_b$ and is disjoint from all other intervals.
+Consequently, an ancestor interval intersects child $c$ if and only if it contains $\min(c)$ or $\max(c)$, and \emph{every node inherits at most two intersecting intervals from all of its proper ancestors}.
+Sorting only the $O(N)$ child extremum queries bucket by bucket and propagating at most two intervals top-down dispatches every covered candidate with zero error.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.9cm and 0.8cm,
+    box/.style={draw=DarkBlue!70, rounded corners=4pt, fill=DarkBlue!5, align=center, inner sep=6pt, font=\small, minimum width=3.9cm},
+    mainbox/.style={draw=DarkRed!80, thick, rounded corners=4pt, fill=DarkRed!7, align=center, inner sep=7pt, font=\small\bfseries, minimum width=5.4cm},
+    arr/.style={-{Latex[length=2.3mm]}, thick, draw=black!75}
+  ]
+    \node[box] (lanczos) {Weighted Lanczos Flag \&\\Linear Bit-Width Bucketing\\(\Cref{thm:bucketing}, \Cref{sec:lanczos})};
+    \node[box, right=0.7cm of lanczos] (forest) {Full Prefix Equivalence Forest\\Fingerprints + Branching Bound\\(\Cref{thm:forest}, \Cref{sec:forest})};
+    \node[box, right=0.7cm of forest] (linsort) {Linear-Bitwidth Integer\\$X+Y$ Sorting\\(\Cref{thm:lin-int-sort}, \Cref{sec:lin-int})};
+
+    \node[box, below=1.0cm of forest, minimum width=7.2cm, fill=ForestGreen!7, draw=ForestGreen!75] (dispatch) {Adaptive Multi-Scale Bucketed Interval Dispatch\\(Tree Extremum Queries + $\le 2$-Interval Propagation, \Cref{thm:dispatch}, \Cref{sec:main-dispatch})};
+
+    \node[mainbox, below=1.0cm of dispatch] (main) {\Cref{thm:main}: Exact Sorting of Arbitrary Real $X+Y$\\$O(n^2\log n/\log\log n)$ Expected, $O(n^2\log n)$ Worst-Case};
+
+    \node[box, left=0.8cm of main, minimum width=3.6cm, fill=gray!8, draw=gray!70] (sample) {Random Separators \&\\Backwards Coverage\\(\Cref{lem:backward,lem:gap-tail})};
+
+    \draw[arr] (lanczos.south) |- ($(dispatch.north)+(0,0.35)$) -- (dispatch.north);
+    \draw[arr] (forest.south) -- (dispatch.north);
+    \draw[arr] (linsort.south) |- ($(dispatch.north)+(0,0.35)$) -- (dispatch.north);
+    \draw[arr] (dispatch.south) -- (main.north);
+    \draw[arr] (sample.east) -- (main.west);
+  \end{tikzpicture}%
+  }
+  \caption{High-level dependency architecture of \Cref{thm:main}. The three engines from \Cref{sec:lanczos,sec:forest,sec:lin-int} combine in \Cref{sec:main-dispatch} into the scale-unbounded interval dispatcher (\Cref{thm:dispatch}), which pairs with random separator sampling, backwards-analysis spanning coverage, and dovetailing with comparison sorting to prove \Cref{thm:main}.}
+  \label{fig:arch}
+\end{figure}
+
+\subsection{Overview of the Deterministic Toolkit}\label{subsec:det-overview}
+
+\Cref{sec:det-families} develops an independent, fully deterministic approach free of prime sampling and hashing.
+The core engine (\Cref{thm:det-int}) sorts subpolynomial-bitwidth ($W = n^{o(1)}$) integer sumsets deterministically:
+we partition each axis into $d = \lceil \log_2(n+2) \rceil$ blocks and build a sparse distance-exponent table over sorted intra-block differences, answering exact most-significant differing bit queries between any two sums in the same block pair in $O(1)$ time (\Cref{lem:block-msb});
+we maintain merged low-bit orders of $A_i$ and $(-B_j)\bmod 2^W$ across all bit cuts in $O(nW)$ time to assign short-word carry ranks (\Cref{lem:carry-rank}) and pre-enumerate all $(W+1)^b$ short bit-index tuples when $W \le 2^{\lfloor L/(64b) \rfloor}$, answering adaptive bit-projection queries with $o(n^2)$ total bucket-tie corrections (\Cref{lem:bit-enum});
+and we run a $(t, 2t)$-B-tree per block pair with precomputed compressed-trie lookup tables (\Cref{prop:det-short}).
+On top of \Cref{thm:det-int}, real inputs with $k = n^{o(1)}$ distinct adjacent gaps (\Cref{thm:det-gap}) are reduced via a sparse heterochromatic strict-difference generator (\Cref{lem:hetero-gen}) and a multiscale compressed Gram--Schmidt integer proxy of bit-width $O(k\log n)$ (\Cref{prop:small-proxy}), while adaptive block-local resolution (\Cref{thm:det-local}) uses dynamic balanced binary trees over merged block-pair differences for $4$-approximate hitting-set peeling (\Cref{lem:peeling}) under doubling trials with shrinking budgets.
+
+% ==============================================================================
+\section{Formal Computational Model and Preliminaries}\label{sec:prelim}
+
+\subsection{The Exact Real RAM without Floor}\label{subsec:formal-model}
+
+Following~\cite{PS85,EHM24,HRW26}, our \emph{standard unit-cost exact real RAM without floor} is parameterized by word size $w = \Theta(\log n)$ (large enough to hold polynomial addresses and constant numbers of polynomial-size primes) and maintains two random-access memory arrays: a word array $W[\cdot]$ holding $w$-bit integers and a real array $R[\cdot]$ holding exact real numbers.
+Both arrays are indexed exclusively by $w$-bit integer words.
+Each of the following instructions takes unit time:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Word RAM operations:} addition, subtraction, multiplication, integer division with remainder, comparisons, bitwise Boolean operations and shifts on $w$-bit words, indirect reads/writes on $W[\cdot]$, and conditional branching.
+  \item \textbf{Exact real arithmetic and comparisons:} exact $+, -, \times, \div$ (with nonzero divisor) on registers in $R[\cdot]$, exact testing of $R[i] = R[j]$ or $R[i] < R[j]$ with conditional branching, and one-way casting of a $w$-bit word from $W[i]$ into $R[j]$.
+  \item \textbf{Random bits (randomized algorithms only):} generating one independent fair bit in $\{0,1\}$ (drawing $k$ bits costs $O(k)$ time).
+\end{enumerate}
+\textbf{Explicitly disallowed primitives:} floor/ceiling ($\lfloor R[i] \rfloor, \lceil R[i] \rceil$) or any real-to-word truncation, real-indexed memory access, roots or transcendental operations, and unbounded-width integer machine words.
+All lookup tables used by our algorithms have size at most $O(n)$ words and are constructed deterministically online within the stated running times.
+
+\subsection{Notation and Position-Vector Encoding}\label{subsec:notation}
+
+For a positive integer $m$, let $[m] := \{1,\dots,m\}$.
+Given $X = (x_1,\dots,x_n) \in \R^n$ and $Y = (y_1,\dots,y_n) \in \R^n$, we set
+\[
+  N := n^2, \qquad d := 2n, \qquad x' := (x_1,\dots,x_n, -y_1,\dots,-y_n)^\top \in \R^d.
+\]
+Each grid position $e = (i,j) \in [n]\times[n]$ is encoded by its \emph{position vector} $v_e := e_i - e_{n+j} \in \R^d$, where $e_1,\dots,e_d$ are the standard basis vectors of $\R^d$, so that the exact sum is $s_e := x_i + y_j = v_e^\top x'$.
+For any pair of positions $e, f \in [n]\times[n]$, the \emph{difference row} $q = v_e - v_f \in \{-1,0,1\}^d$ has at most four nonzero entries (at most two $+1$'s and two $-1$'s), hence $\|q\|_2 \le 2$ and $q^\top x' = s_e - s_f$.
+Given a subspace $U \subseteq \R^d$, we write $e \sim_U f$ if $v_e - v_f \in U$.
+We write $\|\cdot\|_2, \|\cdot\|_1, \|\cdot\|_\infty$ for vector norms, $\|\cdot\|_2$ and $\|\cdot\|_{\mathrm{F}}$ for operator and Frobenius matrix norms, and $P_V$ for the orthogonal projection onto a subspace $V \subseteq \R^d$.
+Throughout, $\log$ denotes $\log_2$ and $\ln$ denotes the natural logarithm.
+For a positive integer $z$, $\msb(z) := \lfloor \log_2 z \rfloor$ denotes its most significant set bit (with $\msb(0) := -1$), and $v_2(z)$ denotes its $2$-adic valuation (number of trailing zeros in binary).
+
+\subsection{Two External Tools}\label{subsec:external}
+
+Aside from standard comparison sorting and radix sorting, all proofs in this paper rely on only two external black-box theorems; every other subroutine is proved or constructed self-containedly.
+
+\begin{fact}[Linear-time suffix array construction~\cite{KSB06}]\label{fact:sa}
+Given a string of length $m \ge 1$ over an integer alphabet $[1, m^C]$ for a fixed constant $C \ge 1$, a deterministic algorithm on the $O(\log(m+2))$-bit word RAM computes the suffix array of all nonempty suffixes in $O_C(m)$ time.
+\end{fact}
+
+\begin{fact}[Uniform prime sampling in polynomial intervals~\cite{RS62,AKS04,FS26}]\label{fact:prime}
+For any integer $n \ge 2$ and fixed positive integer $c$, the interval $[n^c, 2n^c]$ contains $\Omega_c\bigl(n^c / \log(n+2)\bigr)$ primes.
+Using only independent fair random bits and $O_c(\log n)$-bit word RAM operations, one can return a prime distributed exactly uniformly over all primes in $[n^c, 2n^c]$ in $\log^{O_c(1)}(n+2)$ expected time.
+\end{fact}
+
+\begin{proof}[Justification]
+By the explicit prime-counting bounds of Rosser and Schoenfeld~\cite{RS62} (see also~\cite{FS26}), $\pi(2x) - \pi(x) = \Omega(x/\ln x)$, with finitely many small values absorbed into the constant via Bertrand's postulate.
+Repeatedly draw a uniform integer in $[n^c, 2n^c]$ by binary rejection sampling ($O_c(\log n)$ expected bits per trial) and apply the deterministic polynomial-time primality test of Agrawal, Kayal, and Saxena~\cite{AKS04} until a prime is accepted.
+Each trial succeeds with probability $\Omega_c(1/\log(n+2))$ and accepts all primes in the interval with equal probability.
+\end{proof}
+
+\subsection{Core Linear-Algebraic and Backwards-Analysis Primitives}\label{subsec:primitives}
+
+We record three reusable primitives used throughout the paper.
+
+\begin{lemma}[Exact conjugate gradients for SPD systems~\cite{HS52}]\label{lem:cg}
+Given oracle access to matrix-vector multiplication $u \mapsto Bu$ for a real symmetric positive definite $d \times d$ matrix $B$ in $O(\tau)$ time ($\tau \ge d$) using only real arithmetic and comparisons, and given $b \in \R^d$, one can compute the exact solution to $Bx = b$ deterministically in $O(d\tau)$ time using only real arithmetic and comparisons, without forming $B$ explicitly.
+\end{lemma}
+
+\Cref{lem:cg} follows from the standard exact-arithmetic finite termination of the conjugate gradient recurrence in at most $d$ iterations; a self-contained inductive verification is provided in \Cref{app:cg}.
+
+\begin{lemma}[Weighted Gram adjugate degree drop, prefix-span queries, and nested bases]\label{lem:prefix-span}
+Let $d \ge 1$, $s \ge 0$, and let $a_1,\dots,a_s \in \Z^d$ be integer row vectors ordered by nondecreasing real weights (breaking ties arbitrarily), with $m$ total nonzero entries and all entry magnitudes bounded by a given integer $K \ge 1$.
+Set $U_i := \Span_\R(a_1,\dots,a_i)$ with $U_0 := \{0\}$.
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Algebraic characterization.} Treating $a_i$ as column vectors in outer products, define $M(T) := I_d + \sum_{i=1}^s T^{s+1-i} a_i a_i^\top$, let $D := \deg_T \det M(T)$, and expand $\adj(M(T)) = \sum_k P_k T^k$.
+  Each $P_k$ is real symmetric positive semidefinite.
+  For every nonzero $q \in \R^d$, setting $D_q := \deg_T(q^\top \adj(M(T)) q)$, we have $P_k q = 0$ for all $k > D_q$ and $P_{D_q} q \ne 0$.
+  Moreover, $D - D_q = 0$ if $q \notin U_s$, whereas $D - D_q = s + 1 - j$ if $j \in [s]$ is the least index with $q \in U_j$.
+
+  \item \textbf{Constant-time prefix-span testing.} On the exact real RAM without floor, a deterministic algorithm preprocesses the rows in $O(d(d+s+m) + s\log(s+2))$ time and outputs a single vector $z \in \R^d$ and thresholds $\theta_1,\dots,\theta_s > 0$ such that for every sparse integer vector $q \in \Z^d$ with $\|q\|_\infty \le K$ and every $i \in [s]$,
+  \[
+    q \in U_i \quad\Longleftrightarrow\quad |q^\top z| \le \theta_i,
+  \]
+  answering any prefix-span query in $O(1 + |\supp(q)|)$ time ($i = 0$ tests $q = 0$ directly).
+
+  \item \textbf{Nested prefix basis extraction.} Within the same $O(d(d+s+m) + s\log(s+2))$ deterministic time, one can extract an ordered subsequence $q_1,\dots,q_r$ ($r \le d$) of the input rows whose intersection with $\{a_1,\dots,a_i\}$ is a basis of $U_i$ for every $0 \le i \le s$, together with all prefix ranks $\dim U_i$.
+  In particular, for $d = 2n$ and $s = O(n)$ four-sparse position-difference rows ($K=1, m \le 4s$), preprocessing and nested basis extraction run in $O(n^2)$ time and each query takes $O(1)$ time.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{Proof of (i).}
+Viewing $I_d = \sum_{u=1}^d e_u e_u^\top$ as rank-one terms of weight $T^0$, the Cauchy--Binet expansion writes $\det M(T)$ as a sum of squared determinants of $d \times d$ bases chosen from $\{a_i\}$ and $\{e_u\}$, weighted by $T^{s+1-i}$ per chosen row $a_i$.
+All coefficients are nonnegative, so $D$ is the maximum total weight of an independent subset of $\{a_1,\dots,a_s\}$ (with $a_i$ weighted $s+1-i$; $D=0$ if $s=0$).
+Adding $V q q^\top$ and extracting the linear term in $V$ yields $q^\top \adj(M(T)) q$ by the matrix determinant lemma; its coefficients are likewise nonnegative, and $D_q$ is the maximum total weight of a subset of rows independent together with $q$.
+Hence each symmetric $P_k$ is positive semidefinite: for $k > D_q$, $q^\top P_k q = 0$ forces $P_k q = 0$ (as $(q+tr)^\top P_k (q+tr) \ge 0$ for all $r \in \R^d$ and small $t$), while $q^\top P_{D_q} q > 0$ gives $P_{D_q} q \ne 0$.
+Any independent subset $S$ with $c_i$ elements among $\{a_1,\dots,a_i\}$ has total weight $\sum_{i=1}^s c_i \le \sum_{i=1}^s \dim U_i$, attained simultaneously at every prefix by the greedy basis, so $D = \sum_{i=1}^s \dim U_i$.
+Repeating the same argument in the quotient space $\R^d / \Span(q)$ yields $D_q = \sum_{i=1}^s (\dim(U_i + \Span(q)) - 1)$, and subtracting gives $D - D_q$.
+
+\medskip
+\noindent\textbf{Proof of (ii).}
+All polynomials are used only for analysis.
+Define the \emph{coefficient norm} of an integer polynomial as the sum of absolute values of its coefficients; it is subadditive and submultiplicative.
+Each entry of $M(T)$ has coefficient norm at most $1 + s K^2$, so every $h \times h$ minor has coefficient norm at most $h!(1+sK^2)^h$.
+Setting $H := \bigl(2(d+1)(s+1)(K+1)^2\bigr)^{2(d+1)}$, the polynomials $\det M(T)$, every entry of $\adj(M(T))$, and every coordinate of $q^\top \adj(M(T))$ for any $\|q\|_\infty \le K$ have coefficient norm at most $H$.
+Set $B := 4H + 4$ and $r := (1, B, \dots, B^{d-1})^\top$.
+Every nonzero integer vector $u \in \Z^d$ with $\|u\|_\infty \le H$ satisfies $u^\top r \in \Z \setminus \{0\}$, because its highest nonzero coordinate $k$ contributes at least $B^k$ while all lower coordinates contribute less than $H B^k/(B-1) < \tfrac{1}{4} B^k$.
+
+By (i), for every nonzero legal $q$, the scalar integer polynomial $G_q(T) := q^\top \adj(M(T)) r$ has degree exactly $D_q$ and nonzero integer leading coefficient.
+With $J := (B+1)^{d+2}$, both $\det M(T)$ and every $G_q(T)$ have coefficient norm at most $J$.
+Choose the evaluation point $t := 64(J+1)^2$.
+Any degree-$e$ integer polynomial $f(T)$ of coefficient norm at most $J$ and nonzero leading coefficient satisfies $\tfrac{1}{2} t^e \le |f(t)| \le (J+1) t^e$.
+Using \Cref{lem:cg}, solve the symmetric positive definite linear system $M(t) z = r$ in $O(d(d+s+m))$ time (computing $H, J$ by repeated squaring in $O(\log(d+2))$ steps and precomputing $t^1,\dots,t^s$ in $O(s)$ steps; each multiplication by $M(t)$ costs $O(d+s+m)$).
+Then $q^\top z = G_q(t)/\det M(t)$ satisfies
+\[
+  \frac{1}{2(J+1)}\, t^{D_q - D} \;\le\; |q^\top z| \;\le\; 2(J+1)\, t^{D_q - D}.
+\]
+Setting $\theta_i := 4(J+1)\, t^{-(s+1-i)}$ cleanly separates $D - D_q \ge s+1-i$ (where $|q^\top z| \le 2(J+1) t^{-(s+1-i)} < \theta_i$) from $D - D_q \le s - i$ (where $|q^\top z| \ge \frac{1}{2(J+1)} t^{-(s-i)} = 32(J+1) t^{-(s+1-i)} > \theta_i$).
+The zero vector trivially satisfies $|0^\top z| = 0 \le \theta_i$, and equal-weight rows use the last index of their weight group.
+
+\medskip
+\noindent\textbf{Proof of (iii).}
+Sort the input rows by nondecreasing weight in $O(s\log(s+2))$ time, run (ii), and scan $i = 1,\dots,s$: test $a_i \in U_{i-1}$ in $O(1 + |\supp(a_i)|)$ time and append $a_i$ to the basis whenever the answer is negative.
+\end{proof}
+
+\begin{lemma}[Backwards-analysis spanning coverage]\label{lem:backward}
+Let $E$ be a nonempty finite set with a fixed subset $G \subseteq E$, where each $e \in G$ carries a vector $a_e \in \R^d$ ($d \ge 1$) and a real weight $w_e \in \R$.
+Draw $s \ge 1$ independent uniform samples $e_1,\dots,e_s$ from $E$ with replacement.
+Call $e \in G$ \emph{covered} if
+\[
+  a_e \;\in\; \Span_\R\bigl\{\, a_{e_r} : 1 \le r \le s,\ e_r \in G,\ w_{e_r} \le w_e \,\bigr\}.
+\]
+Then the expected number of uncovered elements in $G$ is at most $d |E| / (s+1)$.
+\end{lemma}
+
+\begin{proof}
+Consider $s+1$ independent uniform samples $e_1,\dots,e_{s+1}$ from $E$ (following Seidel~\cite{Sei93}).
+Order the distinct elements of $G$ appearing among the $s+1$ samples by $(w_e, \text{id}(e))$ (for any fixed tie-breaking order) and greedily retain each vector not in the span of previously retained vectors, yielding a basis $B$ of size at most $d$.
+If an index $r \in [s+1]$ has $e_r \in G$ and $a_{e_r}$ is not covered by the remaining $s$ samples $\{e_j : j \ne r\}$, then $e_r$ cannot appear again among $\{e_j : j \ne r\}$, and every distinct $G$-element preceding $e_r$ in the greedy order comes from $\{e_j : j \ne r\}$ with weight at most $w_{e_r}$; hence $e_r$ must be retained in $B$.
+At most $|B| \le d$ indices $r \in [s+1]$ can satisfy this property.
+By exchangeability, the probability that $e_{s+1} \in G$ is uncovered by $e_1,\dots,e_s$ is at most $d/(s+1)$.
+Since $e_{s+1}$ is independent and uniform over $E$, multiplying by $|E|$ gives the bound.
+\end{proof}
+
+% ==============================================================================
+\section{Adaptive Multi-Scale Dispatch and Proof of \texorpdfstring{\Cref{thm:main}}{Theorem 1.2}}\label{sec:main-dispatch}
+
+We prove \Cref{thm:main} top-down.
+We first state our scale-unbounded interval dispatch theorem (\Cref{thm:dispatch}) and the elementary separator-gap tail bound (\Cref{lem:gap-tail}), and immediately deduce \Cref{thm:main} in \Cref{subsec:proof-main}.
+In \Cref{subsec:proof-dispatch}, we prove \Cref{thm:dispatch} assuming the three engines established in \Cref{sec:lanczos,sec:forest,sec:lin-int}.
+
+\begin{theorem}[Adaptive multi-scale bucketed interval dispatch]\label{thm:dispatch}
+On the standard exact real RAM without floor, let $X, Y \in \R^n$ ($n \ge 2$, $N = n^2$), and let $I_k = [a_k, b_k)$ ($k \in [D]$, $D \le N$) be disjoint positive-width half-open real intervals, each equipped with a grid representative $r_k \in [n]\times[n]$ satisfying $s_{r_k} = a_k$.
+Suppose we are also given $s = O(n)$ training positions $e_1,\dots,e_s$ together with their true containing intervals $I_{k(t)}$, yielding positive-weight difference rows $v_{e_t} - v_{r_{k(t)}}$ of weight $\width(I_{k(t)}) = b_{k(t)} - a_{k(t)}$.
+For every $w \ge 0$, let $U_w$ be the real span of all training rows of weight at most $w$.
+
+Then for any candidate set $E \subseteq [n]\times[n]$, a uniform randomized algorithm outputs only true interval memberships (zero error) and is guaranteed to output every $e \in E$ for which there exists $k \in [D]$ with $s_e \in I_k$ and $v_e - v_{r_k} \in U_{\width(I_k)}$.
+Its expected running time is
+\[
+  O\!\left(\frac{N\log(n+2)}{1 + \log\log(n+4)} + D\log^2(n+2)\right),
+\]
+with no upper bound on the ratio of interval widths.
+\end{theorem}
+
+\begin{lemma}[Random separator open-interval tail bound]\label{lem:gap-tail}
+Let $N = n^2$ and $L = \lceil \log_2(n+2) \rceil$.
+Draw $m = \lceil N / L^3 \rceil$ grid positions independently and uniformly with replacement, merge their exact sums with the global minimum and maximum sums, sort, and deduplicate to form disjoint positive-width half-open intervals $[a_1, b_1), \dots, [a_D, b_D)$ ($D \le m+1$).
+There is an absolute constant $C_1 > 0$ such that with probability at least $1 - O(n^{-2})$, every open interval $(a_k, b_k)$ contains at most $C_1 L^4$ grid positions.
+\end{lemma}
+
+\begin{proof}
+Fix a total order $\pi$ of all $N$ grid positions nondecreasing in exact sum.
+If some open interval $(a_k, b_k)$ contains at least $H$ grid positions, those positions include a contiguous block of length $H$ in $\pi$ missed by all $m$ samples.
+Each fixed contiguous block of length $H$ is missed with probability $(1 - H/N)^m \le \exp(-mH/N) \le \exp(-H/L^3)$.
+There are at most $N$ starting indices in $\pi$.
+Taking $H = \lceil 6L^4 \rceil$ and applying a union bound yields failure probability at most $N\exp(-6L) \le n^2 \cdot 2^{-6\log_2(n+2)/\ln 2} = O(n^{-2})$.
+\end{proof}
+
+\subsection{Top-Down Proof of \texorpdfstring{\Cref{thm:main}}{Theorem 1.2}}\label{subsec:proof-main}
+
+\thmmain*
+
+\begin{proof}[Proof of \Cref{thm:main} assuming \Cref{thm:dispatch}]
+Set $N := n^2$ and $L := \lceil \log_2(n+2) \rceil$.
+We first construct a Las Vegas algorithm $\mathcal{A}$ achieving the stated expected running time.
+
+\paragraph{Step 1: Random separator intervals.}
+Scan all $N$ grid positions in $O(N)$ time to find the global minimum sum $s_{\min}$ and maximum sum $s_{\max}$.
+Extract all positions with $s_e = s_{\max}$ into a separate list and let $E$ denote the remaining positions; if $E = \emptyset$, output immediately.
+Otherwise, draw $m = \lceil N / L^3 \rceil$ uniform grid positions with replacement (taking $O(mL) = O(N)$ expected time via rejection sampling), sort and deduplicate their sums together with $s_{\min}, s_{\max}$ in $O(m\log(m+2)) = O(N)$ time, and keep one representative position achieving each distinct separator value.
+Adjacent distinct separators define $D \le m+1$ disjoint positive-width half-open intervals $I_k = [a_k, b_k)$ that partition the sums of all positions in $E$.
+
+\paragraph{Step 2: Training sample, nested basis compression, and dispatch.}
+Conditioned on the interval table, sample $s := \lceil n\sqrt{L} \rceil$ positions independently and uniformly from $E$ with replacement ($O(sL) = O(N)$ expected time).
+Binary-search each sample $e_t$ in the sorted interval table to find its true containing interval $I_{k(t)}$ ($O(s\log(D+2)) = O(N)$ time), forming a difference row $v_{e_t} - v_{r_{k(t)}}$ of positive weight $\width(I_{k(t)})$.
+
+Apply \Cref{lem:prefix-span}(iii) to these $s$ four-sparse rows ($d = 2n, K = 1, m_{\mathrm{nz}} \le 4s$) in $O(d(d+s) + s\log(s+2)) = O(N\sqrt{L})$ deterministic time to extract a nested basis $q_1,\dots,q_r$ ($r \le 2n$) in nondecreasing weight order.
+By nestedness, for every width $w \ge 0$, the span of those retained rows of weight at most $w$ equals the full training span $U_w$ of all $s$ samples of weight at most $w$.
+(To keep the row count inside \Cref{lem:prefix-span} at $O(n)$ as well, one may equivalently process the $s$ rows incrementally in $O(\sqrt{L})$ batches of $2n$ rows, retaining the same $O(N\sqrt{L})$ time.)
+
+Invoke \Cref{thm:dispatch} once on these at most $2n$ retained training matches, the interval table $\{I_k\}_{k=1}^D$, and candidate set $E$.
+Since $D \le m + 1 = O(N/L^3) + 1$, we have $D\log^2(n+2) = O(N/L)$, so the expected dispatch time is $O\bigl(N\log(n+2)/(1+\log\log(n+4))\bigr)$.
+
+\paragraph{Step 3: Uncovered candidates, intra-interval sorting, and merging.}
+Let $E_{\mathrm{rem}} \subseteq E$ be the candidates not dispatched by \Cref{thm:dispatch}.
+Conditioned on the separator table, apply \Cref{lem:backward} to $E$ (with $G = E$, $a_e = v_e - v_{r_{k(e)}} \in \R^{2n}$, and $w_e = \width(I_{k(e)})$).
+Every $e \in E_{\mathrm{rem}}$ is uncovered by the $s$ training samples, so
+\[
+  \E\bigl[|E_{\mathrm{rem}}|\bigr] \;\le\; \frac{2n |E|}{s+1} \;\le\; \frac{2n N}{n\sqrt{L}} \;=\; O\!\left(\frac{N}{\sqrt{L}}\right).
+\]
+Comparison-sorting $E_{\mathrm{rem}}$ takes $O(N\sqrt{L})$ expected time.
+
+Radix-sort all dispatched positions by interval index $k \in [D]$ in two base-$\Theta(n)$ counting passes ($O(N)$ time).
+Inside each interval $I_k = [a_k, b_k)$, move positions with $s_e = a_k$ to the front in linear time and comparison-sort the remaining positions lying strictly inside $(a_k, b_k)$.
+By \Cref{lem:gap-tail}, with probability $1 - O(n^{-2})$ every open interval has size $O(L^4)$, costing $O(N\log(L+2))$ total; on the $O(n^{-2})$ bad event, comparison sorting costs at most $O(NL)$, contributing $O(L)$ to the expectation.
+Concatenate all sorted intervals in order, linearly merge with sorted $E_{\mathrm{rem}}$, and append all $s_{\max}$ positions ($O(N)$ time).
+Since both $\sqrt{L}$ and $\log(L+2)$ are $o(L / \log L)$, algorithm $\mathcal{A}$ runs in $O\bigl(N\log(n+2)/(1+\log\log(n+4))\bigr)$ expected time for every fixed input.
+
+\paragraph{Step 4: Worst-case time cap.}
+Dovetail algorithm $\mathcal{A}$ instruction-by-instruction with standard $O(N\log(n+2))$ comparison sorting, halting as soon as either branch finishes.
+This guarantees $O(N\log(n+2))$ worst-case time while at most doubling the expected time.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:dispatch}}{Theorem 4.1}}\label{subsec:proof-dispatch}
+
+Before assembling \Cref{thm:dispatch} from the three engines proved in \Cref{sec:lanczos,sec:forest,sec:lin-int} (\Cref{thm:bucketing,thm:forest,thm:lin-int-sort}), we establish a linear-time linear scan for shifted approximate grid numbers.
+
+\begin{lemma}[Linear-time exact dispatch from shifted approximate grid numbers]\label{lem:shifted-grid}
+Let $I_1,\dots,I_M$ ($I_k = [a_k, b_k)$) be disjoint half-open real intervals sorted by increasing left endpoint, each of width at least $\lambda > 0$, with each left endpoint accompanied by an approximation $p_{a_k} \in \R$.
+Suppose we are given $Q$ queries, each specifying an exact value $s_e$, an approximation $p_e$, and the exact integer grid number $q_e = \lfloor p_e / \lambda \rfloor$ (stored in an exact real register), sorted in nondecreasing order of $q_e$.
+Assume there exists an unknown common shift $u \in \R$ and $0 \le \eps' \le \lambda/100$ such that
+\[
+  |p_{a_k} - (a_k - u)| \le \eps', \qquad |p_e - (s_e - u)| \le \eps'
+\]
+for all intervals and queries.
+Then on the exact real RAM without floor, all $Q$ queries can be matched to their exact containing intervals (or reported unmatched) in deterministic $O(M + Q)$ time.
+\end{lemma}
+
+\begin{proof}
+For each interval $I_k = [a_k, b_k)$, form the closed window
+\[
+  J_k \;=\; [L_k, R_k] \;:=\; \bigl[\, p_{a_k} - 2\eps',\ p_{a_k} + (b_k - a_k) + 2\eps' \,\bigr].
+\]
+Whenever $s_e \in [a_k, b_k)$, the difference $p_e - p_{a_k} = (p_e - (s_e - u)) - (p_{a_k} - (a_k - u)) + (s_e - a_k)$ lies in $[-2\eps', (b_k-a_k)+2\eps']$, so $p_e \in J_k$.
+Moreover, writing $\widetilde{I}_k := [a_k - u, b_k - u]$, we have $J_k \subseteq [a_k - u - 3\eps', b_k - u + 3\eps']$.
+Since the intervals $I_k$ are disjoint of width at least $\lambda$, adjacent left endpoints satisfy $a_{k+1} - a_k \ge \lambda$ and adjacent right endpoints satisfy $b_{k+1} - b_k \ge \lambda$, giving $L_{k+1} - L_k \ge \lambda - 2\eps' > 0$ and $R_{k+1} - R_k \ge \lambda - 2\eps' > 0$.
+Thus both endpoints $L_k$ and $R_k$ are strictly increasing in $k$.
+
+Scan the queries in nondecreasing order of $q_e$, maintaining a window pointer $j \in [M]$.
+For a query with grid number $q = q_e$ (so $p_e \in [q\lambda, (q+1)\lambda)$), advance $j$ past every window with $R_j < q\lambda$ (which can never contain $p_{e'}$ for any subsequent query $q_{e'} \ge q$), and then inspect all consecutive windows $J_k$ ($k \ge j$) satisfying $L_k \le (q+1)\lambda$, testing exact membership $a_k \le s_e < b_k$.
+By monotonicity of $L_k$ and $R_k$, no true containing interval is missed.
+Every inspected window intersects $[q\lambda, (q+1)\lambda]$, so the corresponding shifted interval $\widetilde{I}_k$ intersects the expanded interval $[q\lambda - 3\eps', (q+1)\lambda + 3\eps']$ of length $\lambda + 6\eps' < 2\lambda$.
+Since the half-open intervals $[a_k-u, b_k-u)$ are disjoint of length at least $\lambda$, at most three of them intersect any interval of length less than $2\lambda$ (at most one at each end and one fully contained).
+Hence each query inspects at most three windows, and $j$ advances at most $M$ times, giving $O(M + Q)$ total time.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:dispatch} assuming \Cref{thm:bucketing,thm:forest,thm:lin-int-sort}]
+\textbf{Step 1: Basis compression and pruned bucket forest.}
+Apply \Cref{lem:prefix-span}(iii) to the $s = O(n)$ training rows in $O(n^2)$ deterministic time to extract an independent nested basis $q_1,\dots,q_r$ ($0 \le r \le 2n$) in nondecreasing order of weights $0 < \omega_1 \le \cdots \le \omega_r$, and set $U_j := \Span_\R(q_1,\dots,q_j)$ ($U_0 := \{0\}$).
+For every $w > 0$, letting $j(w)$ be the largest index with $\omega_{j(w)} \le w$ (or $0$ if $w < \omega_1$), nestedness guarantees that the full span $U_w$ of all original training rows of weight at most $w$ equals $U_{j(w)}$.
+
+If $r = 0$, only candidate positions coinciding with a representative $r_k$ can satisfy the coverage condition, which is checked in $O(N)$ time.
+Assume $r \ge 1$.
+Set $\eps := \omega_1 / 1000$ and invoke \Cref{thm:bucketing} in $O(n^2)$ deterministic time to partition $\{1,\dots,r\}$ into contiguous buckets $[a_1, t_1], \dots, [a_B, t_B]$ ($a_1 = 1$, $a_{b+1} = t_b + 1$, $t_B = r$) with approximations $z_b \in \R^{2n}$, grid widths $\lambda_b = \omega_{a_b}$, and positive integers $W_b$ satisfying $\sum_{b=1}^B W_b = O(n)$, $\|z_b - P_{U_{t_b}} x'\|_2 \le \eps$, diameter at most $\lambda_b / 4$ on every $U_{a_b - 1}$-class, and $\max_i |(z_b)_i| \le 2^{W_b}\lambda_b$.
+
+Invoke \Cref{thm:forest} directly on the independent basis sequence $q_1,\dots,q_r$ in $O\bigl(N\log(n+2)/(1+\log\log(n+4))\bigr)$ expected time to obtain the full prefix equivalence forest $\mathcal{T}$.
+Define the set of \emph{retained prefixes} $R_{\mathrm{keep}} := \{0, t_1, \dots, t_B\}$.
+Each node $v \in \mathcal{T}$ is active on the prefix interval $[\text{birth}(v),\, \text{birth}(\text{parent}(v)))$ (with upper bound $r+1$ for roots).
+Precompute $\operatorname{ceil}_R(j) := \min\{t \in R_{\mathrm{keep}} : t \ge j\}$ for all $0 \le j \le r$ in $O(r)$ time.
+A node $v \in \mathcal{T}$ appears at some retained prefix if and only if $\operatorname{ceil}_R(\text{birth}(v)) < \text{birth}(\text{parent}(v))$.
+One top-down $O(N)$-time DFS retains precisely these nodes and reconnects each retained node to its nearest retained proper ancestor, yielding the \emph{pruned bucket forest} $\mathcal{T}'$.
+Every leaf of $\mathcal{T}'$ is born at prefix $0$, and every internal node $v \in \mathcal{T}'$ corresponds to a unique birth bucket $b(v) \in [B]$ satisfying $\operatorname{ceil}_R(\text{birth}(v)) = t_{b(v)}$.
+
+\paragraph{Step 2: Attaching intervals to $\mathcal{T}'$.}
+For each given interval $I_k = [a_k, b_k)$ of width $w_k > 0$ and representative $r_k$, binary-search $\omega_1 \le \cdots \le \omega_r$ for the largest index $j_k$ with $\omega_{j_k} \le w_k$ ($j_k = 0$ if $w_k < \omega_1$), taking $O(D\log(n+2))$ time total.
+If $j_k = 0$, attach $I_k$ directly to the leaf $r_k$ (since the intervals are disjoint, their left endpoints are distinct, so at most one interval attaches to any leaf).
+If $j_k \ge 1$, let $b^* \in [B]$ be the unique bucket containing $j_k$ ($a_{b^*} \le j_k \le t_{b^*}$), so $\operatorname{ceil}_R(j_k) = t_{b^*}$, and attach $I_k$ to the deepest ancestor $v_k$ of leaf $r_k$ in $\mathcal{T}'$ with birth bucket at most $b^*$.
+Using heavy-light decomposition~\cite{ST83} ($O(N)$ preprocessing), each attachment traverses $O(\log N)$ heavy paths and performs binary search along one path, costing $O(D\log^2(n+2))$ total time.
+
+\begin{claim}[Child diameter vs.\ interval width]\label{clm:diam-sep}
+For every internal node $v \in \mathcal{T}'$ born in bucket $b = b(v)$:
+\begin{enumerate}[label=(\roman*)]
+  \item every child $c$ of $v$ has true sum diameter $\diam(c) := \max_{e \in c} s_e - \min_{e \in c} s_e \le \lambda_b / 4$;
+  \item every interval $I_k$ attached to $v$ has width $w_k \ge \lambda_b$.
+\end{enumerate}
+\end{claim}
+\begin{proof}[Proof of Claim]
+For (i), since $c$ is a direct child of $v$ in $\mathcal{T}'$, all positions in $c$ are already equivalent at the retained prefix immediately preceding $t_b$, namely $a_b - 1$ (which is $0$ if $b=1$ and $t_{b-1}$ if $b \ge 2$).
+Hence \Cref{thm:bucketing}(b) yields $\diam(c) \le \lambda_b/4$.
+For (ii), attaching $I_k$ to $v$ implies $b^* \ge b(v) = b$, and $j_k \ge a_{b^*}$ gives $w_k \ge \omega_{j_k} \ge \omega_{a_{b^*}} = \lambda_{b^*} \ge \lambda_b$.
+\end{proof}
+
+\paragraph{Step 3: Bucketed integer sorting and extremum interval queries.}
+In one bottom-up $O(N)$ pass over $\mathcal{T}'$, record for every node $u$ its minimum and maximum true-sum positions $e_{\min}(u), e_{\max}(u)$ and values $m_u := s_{e_{\min}(u)}, M_u := s_{e_{\max}(u)}$.
+Sort all $D$ intervals by true left endpoint ($O(D\log(D+2))$) and bucket them by attached node so that every node's attached interval list is sorted by left endpoint.
+
+Now process each bucket $b = 1,\dots,B$ independently.
+Collect all internal nodes $v \in \mathcal{T}'$ with $b(v) = b$ and assign them local IDs $\mathrm{lid}(v) \in [M_b]$.
+For every child $c$ of each such $v$, create two query records for $e_{\min}(c)$ and $e_{\max}(c)$ tagged with $\mathrm{lid}(v)$; let $K_b$ be the number of queries in bucket $b$.
+Because $\mathcal{T}'$ has at most $2N - 2$ edges, $\sum_{b=1}^B K_b \le 4N$ and $M_b \le K_b$.
+
+Define the approximate projection sum $p_e := v_e^\top z_b = (z_b)_i - (z_b)_{n+j}$ for $e = (i,j)$.
+Inside any $U_{t_b}$-class $v$, fix an arbitrary reference $e_0 \in v$ and let $u_v := (x' - P_{U_{t_b}} x')^\top v_{e_0}$.
+For every $e \in v$, we have $v_e - v_{e_0} \in U_{t_b}$, whence $v_e^\top P_{U_{t_b}} x' = s_e - u_v$, and therefore
+\[
+  \bigl|p_e - (s_e - u_v)\bigr|
+  \;=\; \bigl|v_e^\top (z_b - P_{U_{t_b}} x')\bigr|
+  \;\le\; \sqrt{2}\,\eps \;\le\; 2\eps \;=\; \frac{\omega_1}{500} \;\le\; \frac{\lambda_b}{100}.
+\]
+Write $\alpha_i := (z_b)_i$ and $\beta_j := -(z_b)_{n+j}$.
+Since $|\alpha_i|, |\beta_j| \le 2^{W_b}\lambda_b$, precompute $\lambda_b, 2\lambda_b, \dots, 2^{W_b}\lambda_b$ and extract exact signed integer quotients and nonnegative remainders $\alpha_i = q_i \lambda_b + r_i$ and $\beta_j = q'_j \lambda_b + r'_j$ ($q_i, q'_j \in [-2^{W_b}-1, 2^{W_b}]$, $r_i, r'_j \in [0, \lambda_b)$) by top-down trial subtraction without floor, taking $O(n(W_b + 1))$ time.
+Shift by $T_b := 2^{W_b + 1}$ to form nonnegative exact real integers $A_i := q_i + T_b$ and $B_j := q'_j + T_b$ satisfying $S_{ij} := A_i + B_j < 2^{W'_b}$ with $W'_b := W_b + 3 = O(W_b + 1)$.
+If any bucket has $W'_b > n^2$, abandon bucketing and binary-search every candidate directly; because $\sum_b W'_b = O(n)$, this can happen only for finitely many small $n$ and is absorbed into the asymptotic constant.
+
+Otherwise, deduplicate bucket $b$'s $K_b$ queries by grid index $(i,j)$ using two base-$n$ counting-sort passes ($O(n + K_b)$ time), invoke \Cref{thm:lin-int-sort}(ii) to sort the deduplicated positions by $S_e = A_i + B_j$, and expand back to all $K_b$ records.
+Since the exact grid number is $q_e = \lfloor p_e/\lambda_b \rfloor = S_e - 2T_b + c_e$ where $c_e := \1\{r_i + r'_j \ge \lambda_b\} \in \{0,1\}$, splitting by $c_e \in \{0,1\}$ and linearly merging produces all $K_b$ queries sorted by $q_e$.
+One stable counting sort by local parent ID $\mathrm{lid}(v) \in [M_b]$ ($O(K_b)$ time) partitions the $q_e$-sorted queries by parent $v$.
+Running \Cref{lem:shifted-grid} on each parent $v$ (with $\eps' = 2\eps \le \lambda_b/100$ and width $\ge \lambda_b$) finds in $O(|I(v)| + |Q(v)|)$ time the exact interval attached to $v$ (if any) containing $s_{e_{\min}(c)}$ or $s_{e_{\max}(c)}$ for every child $c$ of $v$.
+
+Summing across all $B \le 2n$ buckets using $\sum_b W'_b = O(n)$ and $\sum_b K_b \le 4N$ gives expected total time
+\[
+  \sum_{b=1}^B O\!\left(n(W'_b + 1) + K_b \frac{\log(n+2)}{1 + \log\log(n+4)}\right)
+  \;=\; O\!\left(N + \frac{N\log(n+2)}{1 + \log\log(n+4)}\right).
+\]
+
+\paragraph{Step 4: Top-down $\le 2$-interval propagation and leaf verification.}
+For any node $u \in \mathcal{T}'$, let $J(u) := [m_u, M_u]$.
+By \Cref{clm:diam-sep}, any interval $I = [l, r)$ attached to a proper ancestor $w$ of $u$ (say along the edge to $w$'s direct child $c_w$ containing $u$) satisfies $r - l \ge \lambda_{b(w)} > \lambda_{b(w)}/4 \ge \diam(c_w) \ge \diam(u) = M_u - m_u$.
+Whenever $r - l > M_u - m_u$, we have $I \cap [m_u, M_u] \ne \emptyset$ if and only if $m_u \in I$ or $M_u \in I$ (otherwise $m_u < l < r \le M_u$, contradicting $r - l > M_u - m_u$).
+Since all intervals $I_1,\dots,I_D$ are pairwise disjoint, at most one interval contains $m_u$ and at most one contains $M_u$; hence the set $A(u)$ of proper-ancestor intervals intersecting $J(u)$ has size $|A(u)| \le 2$ for every node $u \in \mathcal{T}'$.
+
+In one top-down $O(N)$ pass, set $A(\text{root}) := \emptyset$, and for each child $c$ of $v$, compute $A(c)$ by filtering $A(v)$ (at most $2$ intervals) together with the at most $2$ intervals attached to $v$ found for $e_{\min}(c), e_{\max}(c)$ in Step 3, keeping those containing $m_c$ or $M_c$ and deduplicating.
+At each candidate leaf $e \in E$, test $s_e$ against the at most $2$ intervals in $A(e)$ and the at most $1$ empty-prefix interval attached directly to leaf $e$, outputting a match only upon exact verification.
+Thus there are zero false positives.
+Conversely, if $e \in E$ has $s_e \in I_k$ and $v_e - v_{r_k} \in U_{w_k} = U_{j_k}$, then $v_e - v_{r_k} \in U_{\operatorname{ceil}_R(j_k)}$, so $I_k$'s attachment node $v_k$ is an ancestor of (or equals) leaf $e$; since $s_e \in I_k \cap J(u)$ for every node $u$ on the path from $v_k$ to $e$, $I_k$ propagates to $e$ and is output.
+\end{proof}
+
+% ==============================================================================
+\section{Exponentially Weighted Lanczos Flag and Linear Bit-Width Bucketing}\label{sec:lanczos}
+
+In this section we prove our first core engine (\Cref{thm:bucketing}): simultaneously approximating all nested prefix orthogonal projections $P_{U_j} x'$ in deterministic $O(n^2)$ time via a single Lanczos recurrence, and bucketing the basis rows so that the total bit-width across all buckets is $O(n)$.
+Every algorithm in this section is deterministic and uses only exact real arithmetic and comparisons.
+
+\begin{theorem}[Exponentially weighted Lanczos projection and linear total bit-width bucketing]\label{thm:bucketing}
+Given $X, Y \in \R^n$ ($n \ge 2$, $x' = (x, -y)^\top \in \R^{2n}$) and $s = O(n)$ positive-weight position-difference rows satisfying $|q^\top x'| \le w_q$, let $q_1,\dots,q_r$ ($0 \le r \le 2n$) be a nested independent basis in nondecreasing order of weights $0 < \omega_1 \le \cdots \le \omega_r$, with $U_j := \Span_\R(q_1,\dots,q_j)$ ($U_0 := \{0\}$).
+If $r = 0$, return an empty bucket list; otherwise, given any $0 < \eps \le \omega_1/100$, a deterministic algorithm on the exact real RAM without floor runs in $O(n^2)$ time and partitions $\{1,\dots,r\}$ into contiguous buckets $[a_b, t_b]$ ($b \in [B]$), outputting for each bucket a vector $z_b \in \R^{2n}$, grid width $\lambda_b = \omega_{a_b}$, and positive integer $W_b$ such that:
+\begin{enumerate}[label=(\alph*)]
+  \item $\|z_b - P_{U_{t_b}} x'\|_2 \le \eps$;
+  \item every two positions $e, f$ in the same $U_{a_b - 1}$-equivalence class satisfy $|s_e - s_f| \le \lambda_b / 4$;
+  \item $\max_{i \in [2n]} |(z_b)_i| \le 2^{W_b}\lambda_b$ and $\sum_{b=1}^B W_b = O(n)$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Spectral Separation of the Exponentially Weighted Gram Matrix}\label{subsec:gram-sep}
+
+\begin{lemma}[Top eigenspace approximation]\label{lem:gram-sep}
+Let $q_1,\dots,q_r \in \Z^d$ ($1 \le r \le d$) be linearly independent integer vectors with $\|q_i\|_2 \le 2$, and set $U_k := \Span_\R(q_1,\dots,q_k)$ ($U_0 := \{0\}$).
+For any $T \ge 2$, define
+\[
+  B \;:=\; \sum_{i=1}^r T^{r-i} q_i q_i^\top, \qquad D \;:=\; (4d)^d.
+\]
+Let $\beta_1 \ge \cdots \ge \beta_r > 0$ be the nonzero eigenvalues of $B$ and set $\beta_{r+1} := 0$.
+Then for every $1 \le k \le r$,
+\begin{equation}\label{eq:eig-sep}
+  \beta_k \;\ge\; \frac{T^{r-k}}{D}, \qquad \beta_{k+1} \;\le\; 8 T^{r-k-1}.
+\end{equation}
+In particular, if $T > 16D$, the nonzero eigenvalues are distinct and satisfy $\beta_k/\beta_{k+1} > 2$ ($1 \le k < r$).
+Letting $E_k$ be the span of the top $k$ eigenvectors of $B$ ($E_0 := \{0\}$), we have for all $0 \le k \le r$:
+\begin{equation}\label{eq:proj-eig-close}
+  \|P_{E_k} - P_{U_k}\|_2 \;\le\; \frac{16\sqrt{d}\,D}{T}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $A_k$ be the $k \times d$ integer matrix with rows $q_1,\dots,q_k$.
+The symmetric positive definite integer matrix $A_k A_k^\top$ has determinant at least $1$ and trace $\sum_{i=1}^k \|q_i\|_2^2 \le 4k \le 4d$, so every eigenvalue is at most $4d$ and its minimum eigenvalue is at least $(4d)^{-(k-1)} \ge 1/D$.
+Because $B \succeq T^{r-k} A_k^\top A_k$ and $A_k^\top A_k$ restricted to $U_k$ shares its eigenvalues with $A_k A_k^\top$, every unit vector $u \in U_k$ satisfies $u^\top B u \ge T^{r-k}/D$.
+The Courant--Fischer min-max theorem yields $\beta_k \ge T^{r-k}/D$.
+
+For the upper bound, set $B_{>k} := \sum_{i=k+1}^r T^{r-i} q_i q_i^\top$ ($0$ if $k=r$).
+Since $\|q_i\|_2^2 \le 4$ and $T \ge 2$, we have $\|B_{>k}\|_2 \le 4 \sum_{j=0}^{r-k-1} T^j \le 8 T^{r-k-1}$.
+On the $(d-k)$-dimensional subspace $U_k^\perp$, $u^\top B u = u^\top B_{>k} u \le 8 T^{r-k-1}\|u\|_2^2$, whence Courant--Fischer gives $\beta_{k+1} \le 8 T^{r-k-1}$.
+When $T > 16D$, $\beta_k / \beta_{k+1} \ge T/(8D) > 2$.
+
+For \eqref{eq:proj-eig-close}, the cases $k = 0$ and $k = r$ are immediate.
+For any unit eigenvector $e \in E_k$ with eigenvalue $\beta \ge \beta_k$, since $(I - P_{U_k})q_i = 0$ for all $i \le k$, we have $\beta(I - P_{U_k})e = (I - P_{U_k})B_{>k}e$, so $\|(I - P_{U_k})e\|_2 \le 8 T^{r-k-1}/(T^{r-k}/D) = 8D/T$.
+Summing squares over an orthonormal basis of $E_k$ gives $\|(I - P_{U_k})P_{E_k}\|_{\mathrm{F}} \le 8\sqrt{d}\,D/T$.
+Because $P_{E_k}$ and $P_{U_k}$ are rank-$k$ orthogonal projections,
+\[
+  \|(I - P_{U_k})P_{E_k}\|_{\mathrm{F}}^2 \;=\; k - \tr(P_{U_k} P_{E_k}) \;=\; \|P_{U_k}(I - P_{E_k})\|_{\mathrm{F}}^2.
+\]
+Using $P_{E_k} - P_{U_k} = (I - P_{U_k})P_{E_k} - P_{U_k}(I - P_{E_k})$ and $\|\cdot\|_2 \le \|\cdot\|_{\mathrm{F}}$ yields \eqref{eq:proj-eig-close}.
+\end{proof}
+
+\subsection{Uniform Krylov Flag Approximation and \texorpdfstring{$O(d^2)$}{O(d\textasciicircum 2)} Lanczos Projections}\label{subsec:krylov}
+
+\begin{lemma}[Single Krylov flag approximating all prefixes]\label{lem:krylov-flag}
+In the setting of \Cref{lem:gram-sep}, let $a := 16D$, $g := (1, a, \dots, a^{d-1})^\top \in \Z^d$, $G := \|g\|_1$, and $F := 2^{d+12} d D^2 (G + 1)$.
+If $T \ge F$, then for every $0 \le k \le r$, the Krylov subspace $K_k := \Span_\R(Bg, B^2 g, \dots, B^k g)$ ($K_0 := \{0\}$) satisfies $\dim K_k = k$ and
+\[
+  \|P_{K_k} - P_{U_k}\|_2 \;\le\; \frac{F}{T}.
+\]
+\end{lemma}
+
+\begin{proof}
+The case $k = 0$ is trivial.
+For $1 \le i \le r$, set $h_i := (I - P_{U_{i-1}})q_i$ and $\widehat{h}_i := h_i / \|h_i\|_2$, and let $\Delta := \det(A_{i-1} A_{i-1}^\top)$ ($1$ if $i=1$).
+By Hadamard's inequality, $1 \le \Delta \le 4^{i-1} \le D$.
+By the adjugate formula for $P_{U_{i-1}}$, $\Delta h_i$ is a nonzero integer vector with $\|\Delta h_i\|_\infty \le \Delta \|h_i\|_2 \le 2D$.
+Since $a = 16D$, the inner product $g^\top (\Delta h_i)$ is a nonzero integer, so $|g^\top (\Delta h_i)| \ge 1$ and hence $|g^\top \widehat{h}_i| \ge 1/(2D)$.
+
+Let $e_i \in E_i \cap E_{i-1}^\perp$ be a unit eigenvector for $\beta_i$, and let $\delta := 16\sqrt{d}\,D/T$.
+By \Cref{lem:gram-sep}, both $\|(I - P_{U_i})e_i\|_2 \le \delta$ and $\|P_{U_{i-1}} e_i\|_2 \le \delta$.
+Their sum is the orthogonal residual of $e_i$ to the line $\R\widehat{h}_i$, of norm $\eta \le \sqrt{2}\,\delta$.
+Choosing the sign of $e_i$ so that $e_i^\top \widehat{h}_i = \sqrt{1 - \eta^2} \ge 0$ gives $\|e_i - \widehat{h}_i\|_2 \le 2\delta \le 4\delta$.
+Since $\|g\|_2 \le G$ and $T \ge F$, we obtain $|g^\top e_i| \ge 1/(2D) - 4\delta G \ge 1/(4D)$.
+
+Fix $1 \le k \le r$.
+For each $1 \le i \le k$, define the degree-$k$ polynomial with zero constant term
+\[
+  p_i(z) \;:=\; \frac{z}{\beta_i} \prod_{\substack{1 \le j \le k \\ j \ne i}} \frac{z - \beta_j}{\beta_i - \beta_j}.
+\]
+Then $p_i(0) = 0$ and $p_i(\beta_j) = \delta_{ij}$ for $1 \le j \le k$, so $u_i := p_i(B)g / (g^\top e_i) \in K_k$ satisfies $P_{E_k} u_i = e_i$ (implying $\dim K_k = k$) and $u_i - e_i = \sum_{j=k+1}^r \frac{p_i(\beta_j)(g^\top e_j)}{g^\top e_i} e_j$.
+For $0 \le z \le \beta_{k+1}$, using $\beta_j / \beta_{j+1} > 2$, each factor with $j < i$ has magnitude at most $2$ and each factor with $i < j \le k$ has magnitude at most $1$; combined with $z/\beta_i \le \beta_{k+1}/\beta_k \le 8D/T$, we get $|p_i(z)| \le 2^d (8D/T)$.
+Thus
+\[
+  \|u_i - e_i\|_2 \;\le\; \frac{2^d(8D/T)}{1/(4D)}\,\|g\|_2 \;\le\; \frac{32\cdot 2^d D^2 G}{T}.
+\]
+Since $u_i \in K_k$, $\|(I - P_{K_k})P_{E_k}\|_{\mathrm{F}} \le 32\sqrt{d}\cdot 2^d D^2 G / T$.
+By the same equal-rank trace identity as in \Cref{lem:gram-sep}, $\|P_{K_k} - P_{E_k}\|_2 \le 64\sqrt{d}\cdot 2^d D^2 G / T$.
+Adding \eqref{eq:proj-eig-close} gives $\|P_{K_k} - P_{U_k}\|_2 \le F/T$.
+\end{proof}
+
+\begin{proposition}[Simultaneous prefix orthogonal projections in $O(d^2)$ time]\label{prop:lanczos}
+Given $d \ge 2$, $s = O(d)$ ordered integer rows of Euclidean norm at most $2$ with $O(d)$ total nonzeros, a vector $x \in \R^d$, and any $\eps > 0$, let $U_j$ be the span of the first $j$ rows.
+A deterministic algorithm on the exact real RAM without floor computes vectors $\widetilde{z}_0,\dots,\widetilde{z}_s \in \R^d$ in $O(d^2)$ time (independent of $\|x\|$ and $\eps$) such that $\|\widetilde{z}_j - P_{U_j} x\|_2 \le \eps$ for all $0 \le j \le s$.
+\end{proposition}
+
+\begin{proof}
+Extract a nested independent basis $q_1,\dots,q_r$ and prefix ranks in $O(d^2)$ time via \Cref{lem:prefix-span}(iii).
+If $r = 0$, return zero vectors.
+Otherwise compute $D, a, g, G, F$ as in \Cref{lem:krylov-flag} in $O(d)$ time and set $T := F(2 + \|x\|_1/\eps)$.
+Precompute $T^{r-1}, \dots, T^0$; multiplying any vector by $B = \sum_{i=1}^r T^{r-i} q_i q_i^\top$ takes $O(d)$ time.
+By \Cref{lem:krylov-flag}, $\|P_{K_k} x - P_{\Span(q_1,\dots,q_k)} x\|_2 \le (F/T)\|x\|_2 \le \eps$ for all $0 \le k \le r$.
+
+Run the unnormalized three-term Lanczos recurrence~\cite{Lan50} starting from $v_1 := Bg$: with $c_i := v_i^\top v_i$, set
+\[
+  v_{i+1} \;:=\; B v_i - \frac{v_i^\top B v_i}{c_i}\, v_i - \frac{c_i}{c_{i-1}}\, v_{i-1}
+  \qquad (1 \le i < r,\text{ omitting the last term for } i=1).
+\]
+By induction, $v_1,\dots,v_i$ form an orthogonal basis of $K_i$ with leading Krylov term $B^i g$: symmetry of $B$ implies $v_j^\top B v_i = (B v_j)^\top v_i = 0$ for $j \le i-2$ and $v_{i-1}^\top B v_i = c_i$, so the recurrence subtracts the exact projection of $B v_i$ onto $K_i$.
+Since $\dim K_{i+1} = i+1$, every $v_{i+1}$ is nonzero and every $c_i > 0$.
+Updating $\widetilde{y}_i := \widetilde{y}_{i-1} + (v_i^\top x / c_i) v_i = P_{K_i} x$ over $r \le d$ steps takes $O(d^2)$ time, and indexing by prefix rank yields $\widetilde{z}_0,\dots,\widetilde{z}_s$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:bucketing}}{Theorem 5.1}}\label{subsec:bucketing-proof}
+
+\begin{proof}[Proof of \Cref{thm:bucketing}]
+Apply \Cref{prop:lanczos} to $q_1,\dots,q_r$, $x'$, and $\eps \le \omega_1/100$ in $O(n^2)$ time to obtain $\widetilde{z}_1,\dots,\widetilde{z}_r$ with $\|\widetilde{z}_j - P_{U_j} x'\|_2 \le \eps$.
+Write $M_j := \|P_{U_j} x'\|_2$ ($M_0 := 0$) and $\widetilde{M}_j := \|\widetilde{z}_j\|_2$, so $|M_j - \widetilde{M}_j| \le \eps$.
+Start the first bucket at $j = 1$, and open a new bucket immediately before index $j \ge 2$ if and only if
+\begin{equation}\label{eq:bucket-cut}
+  \omega_j \;>\; 16 \max(\omega_{j-1}, \widetilde{M}_{j-1}),
+\end{equation}
+tested via squared-norm comparison without square roots.
+For each resulting bucket $b$ covering $[a, t]$, set $\lambda_b := \omega_a$ and $z_b := \widetilde{z}_t$, immediately satisfying (a).
+
+For (b), if $a = 1$ then $M_0 = 0 < \omega_1/8$; if $a > 1$ then \eqref{eq:bucket-cut} gives $M_{a-1} \le \widetilde{M}_{a-1} + \eps < \omega_a/16 + \omega_1/100 < \omega_a/8$.
+Hence for any $e, f$ in the same $U_{a-1}$-class, $q = v_e - v_f \in U_{a-1}$ satisfies $|s_e - s_f| = |q^\top P_{U_{a-1}} x'| \le \|q\|_2 M_{a-1} < \omega_a/4 = \lambda_b/4$.
+
+For (c), let $\rho_j := \|(I - P_{U_{j-1}}) q_j\|_2 \in (0, 2]$.
+Because $A_r = [q_1,\dots,q_r]^\top$ is full-row-rank integer, $\prod_{j=1}^r \rho_j^2 = \det(A_r A_r^\top) \ge 1$, so $\sum_{j=1}^r \log_2 \rho_j \ge 0$.
+Since $\log_2 \rho_j \le 1$ whenever $\rho_j \ge 1$, we obtain $\sum_{j=1}^r \log_2^+(1/\rho_j) \le r$.
+Setting $\alpha_j := 1 + 3/\rho_j$ gives $\sum_{j=1}^r \log_2 \alpha_j \le 3r$.
+With $\widehat{h}_j := (I - P_{U_{j-1}}) q_j / \rho_j$, we have $\rho_j |\widehat{h}_j^\top x'| = |q_j^\top x' - (P_{U_{j-1}} q_j)^\top (P_{U_{j-1}} x')| \le \omega_j + 2 M_{j-1}$, so $M_j \le M_{j-1} + (\omega_j + 2M_{j-1})/\rho_j \le \alpha_j \max(\omega_j, M_{j-1})$.
+Setting $L_j := \max(\omega_j, M_j)$ yields $L_j \le \alpha_j \max(\omega_j, M_{j-1})$.
+At bucket start $a$, $M_{a-1} < \omega_a$ gives $L_a \le \alpha_a \omega_a$.
+Within the bucket ($a < j \le t$), the negation of \eqref{eq:bucket-cut} implies $\omega_j \le 16(L_{j-1} + \eps) \le 32 L_{j-1}$, hence $L_j \le 32\alpha_j L_{j-1}$.
+Multiplying from $a$ to $t$ gives $\log_2(L_t / \omega_a) \le 5(t - a) + \sum_{j=a}^t \log_2 \alpha_j$.
+Since $\max_i |(z_b)_i| \le M_t + \eps \le 2 L_t$, finding the least positive integer $W_b$ with $\max_i |(z_b)_i| \le 2^{W_b}\omega_a$ by repeated doubling takes $O(W_b)$ steps and obeys $W_b \le 3 + 5(t - a) + \sum_{j=a}^t \log_2 \alpha_j$.
+Summing over all $B \le r$ buckets yields $\sum_{b=1}^B W_b \le 11r \le 22n = O(n)$, within $O(n^2)$ total deterministic time.
+\end{proof}
+
+% ==============================================================================
+\section{Sublogarithmic Construction of the Full Prefix Equivalence Forest}\label{sec:forest}
+
+We now establish our second engine (\Cref{thm:forest}): constructing the laminar equivalence-class forest of all $N = n^2$ grid positions across every prefix of $s = O(n)$ position-difference rows in $O\bigl(N\log(n+2)/(1+\log\log(n+4))\bigr)$ expected time.
+Working top-down, we state \Cref{thm:forest} together with three supporting propositions (\Cref{prop:branch-count,prop:checkpoint-forest,prop:batch-refine}) and immediately assemble \Cref{thm:forest}; their proofs follow in \Cref{subsec:branch-bound,subsec:div-fingerprint,subsec:checkpoint-forest,subsec:batch-refine}.
+
+\begin{theorem}[Sublogarithmic full prefix equivalence forest]\label{thm:forest}
+Given $n \ge 2$ ($N = n^2, d = 2n$) and $s = O(n)$ ordered position-difference rows $a_1,\dots,a_s \in \{-1,0,1\}^d$, let $U_t := \Span_\R(a_1,\dots,a_t)$ ($U_0 := \{0\}$), and define $e \sim_{U_t} f \iff v_e - v_f \in U_t$.
+A uniform randomized algorithm on the exact real RAM without floor always outputs the exact laminar equivalence forest across all prefixes (each grid leaf, each node's parent pointer, and its exact first birth prefix index) in expected time
+\[
+  O\!\left(\frac{N\log(n+2)}{1 + \log\log(n+4)}\right).
+\]
+\end{theorem}
+
+At a rank-increasing prefix $t$, the \emph{branching number} of a newly born internal node $v$ is the number of distinct classes from the immediately preceding rank that merge into $v$.
+
+\begin{proposition}[High-branching rank bound]\label{prop:branch-count}
+For any nested chain of real subspaces $U_0 \subseteq U_1 \subseteq \cdots \subseteq U_s \subseteq \R^{2n}$ and any integer $K \ge 2$, the number of updates in which at least one class has branching number at least $K$ is $O(n / K^{1/4})$, with an absolute constant.
+\end{proposition}
+
+\begin{proposition}[Checkpoint equivalence forest]\label{prop:checkpoint-forest}
+In the setting of \Cref{thm:forest}, given $m \ge 1$ distinct prefix indices including the empty prefix $0$, a uniform randomized algorithm on the exact real RAM without floor always outputs the exact laminar forest restricted to these $m$ checkpoints (with parent pointers and birth checkpoint indices) in expected time
+\[
+  O\!\left(\frac{N\log(n+2)}{1 + \log\log(n+4)} + n m \log(n+2)\right).
+\]
+\end{proposition}
+
+\begin{proposition}[Batch local forest refinement]\label{prop:batch-refine}
+In the setting of \Cref{thm:forest}, let $r_t := \dim U_t$ and $L' := \max(1, \lceil \log_2\log_2(n+4) \rceil)$.
+Suppose we are given a batch of tasks, each specifying original prefixes $a < b$ and a list $S$ of $|S| \ge 2$ distinct positions that are pairwise inequivalent under $U_a$ and all equivalent under $U_b$, with $r_b - r_a \le L'$ and $K := \sum |S| = O(N)$.
+Given also a set $H$ of $m$ distinct positive ranks attained by the training chain, define each task's \emph{coarse forest} as its equivalence forest restricted to $\{r_a, r_b\} \cup (H \cap (r_a, r_b))$.
+For each internal node $v$ of a coarse forest, let $k_v$ be its number of children and $d_v$ be the rank gap between $v$'s coarse birth rank and the immediately preceding coarse checkpoint rank in that task.
+
+A uniform randomized algorithm always outputs the exact complete equivalence forest on $[a, b]$ (with exact original birth prefixes) for every task in expected time
+\[
+  O\!\left(N + n m \log(n+2) + K L' + \sum_{v:\, d_v \ge 2} k_v \log(2 + k_v)\right).
+\]
+\end{proposition}
+
+\begin{proof}[Proof of \Cref{thm:forest} assuming \Cref{prop:branch-count,prop:checkpoint-forest,prop:batch-refine}]
+Apply \Cref{lem:prefix-span}(iii) in $O(N)$ time to compute all prefix ranks $r_t$ and the first original prefix $t_h$ attaining each positive rank $h \in [r_s]$ (with $t_0 := 0$).
+If $r_s = 0$, return $N$ singleton leaves; finitely many small $n$ are handled directly via \Cref{lem:prefix-span}(ii) sorting in $O(N\log n) = O(1)$ time.
+Assume $r_s \ge 1$ and $n$ is sufficiently large.
+Set
+\[
+  L' := \max\!\bigl(1, \lceil \log_2\log_2(n+4) \rceil\bigr), \quad
+  u := \left\lfloor \frac{\lfloor \log_2(n+2) \rfloor}{(L')^2} \right\rfloor, \quad
+  B := 2^u, \quad
+  R := 2^{\lfloor u/4 \rfloor}.
+\]
+Let $J$ be the number of positive ranks at which some node in the full forest has branching number at least $R$.
+Because $\log_2 R = \Theta(\log_2(n+2)/(L')^2)$ implies $R^{1/4} \gg L'$, \Cref{prop:branch-count} yields
+\begin{equation}\label{eq:J-bound}
+  J \;=\; O\!\left(\frac{n}{R^{1/4}}\right) \;=\; O\!\left(\frac{n}{L'}\right).
+\end{equation}
+
+\paragraph{Step 1: Sampling high-branching ranks.}
+Run \Cref{lem:prefix-span}(ii) in $O(N)$ time to obtain the common score vector $z \in \R^{2n}$ and thresholds $\theta_h$ for $t_1,\dots,t_{r_s}$.
+Draw $M := \lceil N / 2^{\lfloor u/2 \rfloor} \rceil$ independent uniform grid positions with replacement and deduplicate into $S_0$; since $2^{\lfloor u/2 \rfloor}$ grows faster than any fixed power of $\log n$, sampling and sorting $S_0$ take $O(M\log(n+2)) = O(N)$ expected time.
+Sort $S_0$ by $v_e^\top z$ (breaking ties by position ID).
+Every prefix equivalence class forms a contiguous interval in this order, so binary-searching each adjacent pair's first equivalent rank ($O(M\log(n+2)) = O(N)$) and bucketing edges by rank with union-by-size builds the exact forest restricted to $S_0$ in $O(N)$ time.
+Let $H_{\mathrm{mark}}$ be the set of positive ranks exhibiting a branching number at least $R$ in the sample forest.
+
+Every rank in $H_{\mathrm{mark}}$ has true branching number at least $R$, so $|H_{\mathrm{mark}}| \le J$.
+Conversely, for any true node of branching number at least $B$ at rank $h$, fix one position from each of $B$ distinct old subclasses to form $T$ ($|T| = B$).
+If $S_0$ misses $h \in H_{\mathrm{mark}}$, then $S_0$ hits fewer than $R$ elements of $T$, so some $R$-subset $A \subset T$ satisfies $S_0 \cap (T \setminus A) = \emptyset$.
+By a union bound over $\binom{B}{R}$ choices of $A$, the probability of missing this node is at most
+\[
+  \binom{B}{R}\!\left(1 - \frac{B-R}{N}\right)^M
+  \;\le\; \exp\!\left(R\ln B - \frac{M(B-R)}{N}\right)
+  \;=\; \exp\bigl(-\Omega(\sqrt{B})\bigr),
+\]
+since $M(B-R)/N \ge \tfrac{1}{2}\sqrt{B}$, $R\ln B = O(B^{1/4}\log B)$, and $\sqrt{B} = 2^{\Theta(\log n/(L')^2)} \gg \ln N$.
+Taking a union bound over all at most $N - 1$ internal nodes, with probability $1 - O(n^{-12})$ every rank with true branching number at least $B$ belongs to $H_{\mathrm{mark}}$.
+
+\paragraph{Step 2: Coarse forest and batch refinement.}
+Select a coarse checkpoint every $L'$ ranks together with $0$ and $r_s$, giving $m_0 = O(1 + n/L')$ checkpoints, and construct the coarse forest $\mathcal{T}_0$ via \Cref{prop:checkpoint-forest} in $O\bigl(N\log(n+2)/(1+\log\log(n+4))\bigr)$ expected time.
+Every internal node $v \in \mathcal{T}_0$ born at some coarse checkpoint $t_b$ has direct children that are pairwise inequivalent at the immediately preceding coarse checkpoint $t_a$ ($b - a \le L'$) and merge at $t_b$.
+Create one local task $(t_a, t_b, S_v)$ per internal node $v \in \mathcal{T}_0$ by choosing one representative per child of $v$; the total batch size is $K = \sum_v |S_v| \le 2N$.
+
+Set $H := \bigl(\bigcup_{h \in H_{\mathrm{mark}}} \{h, h-1\}\bigr) \setminus \{0\}$, so $|H| \le 2J = O(n/L')$ by \eqref{eq:J-bound}, and run \Cref{prop:batch-refine}.
+On the $1 - O(n^{-12})$ good sampling event, any coarse-refinement internal node $v$ with rank gap $d_v = \beta - \alpha \ge 2$ has no marked rank in $(\alpha, \beta]$: any marked $h \in (\alpha, \beta)$ lies in $H$, and if $\beta$ were marked then $\beta - 1 \in H \cap (\alpha, \beta)$ would split the interval.
+Thus every step in $(\alpha, \beta]$ (at most $L'$ steps) has true branching number less than $B$, forcing $k_v \le B^{L'}$.
+Since $\sum_v k_v \le 2K \le 4N$, the comparison-sorting sum is at most
+\[
+  \sum_{v:\, d_v \ge 2} k_v \log(2 + k_v)
+  \;=\; O(N \cdot L' \log B) \;=\; O\!\left(\frac{N\log(n+2)}{L'}\right).
+\]
+On the $O(n^{-12})$ failure event, this sum is at most $O(N\log N)$, contributing $o(1)$ to the expectation.
+Substituting $|H| = O(n/L')$ and $K = O(N)$ into \Cref{prop:batch-refine} yields $O\bigl(N\log(n+2)/(1+\log\log(n+4))\bigr)$ expected time.
+
+\paragraph{Step 3: Splicing.}
+Replace each internal node $v \in \mathcal{T}_0$ by its task's exact local forest (whose newly created internal nodes already carry exact original birth prefixes in $(t_a, t_b]$), attaching each child's historical subtree (birth prefixes $\le t_a$) at the corresponding task leaf.
+This splicing takes $O(N)$ time and yields the exact full prefix equivalence forest.
+\end{proof}
+
+\subsection{Proof of the High-Branching Rank Bound (\texorpdfstring{\Cref{prop:branch-count}}{Proposition 6.2})}\label{subsec:branch-bound}
+
+\begin{proof}[Proof of \Cref{prop:branch-count}]
+For $K < 256$, each update increases $\dim U_t$ by at least $1$, so there are at most $2n = O(n/K^{1/4})$ updates.
+Assume $K \ge 256$.
+For each update $t$ producing a class of branching number at least $K$, choose one representative from each of $K$ distinct old subclasses merged into it, forming a bipartite edge set $E_t$ of size $K$ on $[n]\times[n]$.
+Set $d_0 := \lfloor \sqrt{K} \rfloor \ge 16$ and distinguish two cases.
+
+\paragraph{Case 1: Maximum vertex degree $\Delta(E_t) \ge d_0$.}
+Suppose without loss of generality that a left vertex $i^*$ has at least $d_0$ incident edges $(i^*, j_1), \dots, (i^*, j_{d_0}) \in E_t$.
+For $a \ne b$, we have $v_{i^*, j_a} - v_{i^*, j_b} = -(e_{n+j_a} - e_{n+j_b}) \in U_t \setminus U_{t-1}$.
+Hence $d_0$ previously distinct equivalence classes of right axis vectors merge into one class, decreasing the total number of axis-coordinate equivalence classes (initially $2n$, always at least $2$, monotonically coarsening) by at least $d_0 - 1$.
+Thus Case 1 occurs at most $(2n-2)/(d_0 - 1) = O(n/\sqrt{K})$ times.
+
+\paragraph{Case 2: Maximum vertex degree $\Delta(E_t) < d_0$.}
+Greedily selecting an edge and deleting all incident edges removes fewer than $2d_0$ edges per step, yielding a matching $M_t \subseteq E_t$ of size at least $\lceil K/(2d_0) \rceil \ge \sqrt{K}/2$.
+Split $M_t$ into two disjoint subsets $A_t, B_t$ each of size at least $m_0 := \lfloor \sqrt{K}/4 \rfloor \ge 4$.
+
+Sample each of the $2n$ axis coordinates independently with probability $p := 4 K^{-1/4} \le 1$, and let $V \subseteq \R^{2n}$ be the span of the sampled standard basis vectors.
+For a fixed Case 2 update $t$, the edges of $M_t$ are vertex-disjoint, so the events that both endpoints of an edge are sampled are independent, each with probability $p^2$.
+Since $m_0 p^2 \ge 3$ for $K \ge 256$, $A_t$ has at least one fully sampled edge with probability $1 - (1 - p^2)^{m_0} \ge 1 - e^{-3}$, and independently so does $B_t$.
+With probability at least $(1 - e^{-3})^2$, there exist fully sampled $e_1 \in A_t$ and $e_2 \in B_t$, giving $v_{e_1} - v_{e_2} \in (V \cap U_t) \setminus (V \cap U_{t-1})$ and thus strictly increasing $\dim(V \cap U_t)$.
+For any fixed outcome, $\dim(V \cap U_t)$ can increase at most $\dim V$ times.
+Letting $c_2$ be the number of Case 2 updates, linearity of expectation yields $c_2 (1 - e^{-3})^2 \le \E[\dim V] = 2np = 8n K^{-1/4}$, so $c_2 = O(n/K^{1/4})$.
+\end{proof}
+
+\subsection{Conjugate-Gradient Determinant Squared and Multi-Checkpoint Fingerprints}\label{subsec:div-fingerprint}
+
+\begin{lemma}[Exact $(\det G)^2$ via one conjugate-gradient trajectory]\label{lem:cg-det}
+Given a nonsingular $d \times d$ integer matrix $G$ ($d \ge 1$) with $m$ nonzeros and entries bounded in magnitude by a given integer $K \ge 1$, a randomized algorithm on the exact real RAM without floor computes $(\det G)^2$ exactly in $O(d(d+m) + d\log(d+2))$ expected time using only real arithmetic, comparisons, and short-word uniform integers, without forming $G^\top G$ explicitly.
+\end{lemma}
+
+\begin{proof}
+Set $B := G^\top G$ (multiplication costs $O(d+m)$).
+Since $\tr B \le d^2 K^2 =: A$ and $\det B = (\det G)^2 \ge 1$, every eigenvalue of $B$ lies in $[A^{-(d-1)}, A]$.
+Set $L_0 := A^d + 2$, $D := \operatorname{diag}(1, L_0, \dots, L_0^{d-1})$, and $S := D B D$ (multiplication still costs $O(d+m)$).
+Since $A^{-(d-1)} D^2 \preceq S \preceq A D^2$, the sorted eigenvalues $\lambda_1 \le \cdots \le \lambda_d$ of $S$ satisfy $A^{-(d-1)} L_0^{2(i-1)} \le \lambda_i \le A L_0^{2(i-1)}$ by Courant--Fischer.
+Because $L_0^2 > A^d$, these intervals are disjoint, so $\lambda_1 < \cdots < \lambda_d$ are distinct.
+
+Let $W_0$ be the least power of two at least $4(d+1)^2$, and draw $b \in \{0,\dots,W_0 - 1\}^d$ uniformly ($O(d\log(d+2))$ random bits).
+For each unit eigenvector $u_i$ of $S$, conditioning on all coordinates except one nonzero coordinate of $u_i$ leaves at most one value causing $u_i^\top b = 0$, so by a union bound all projections $u_i^\top b$ are nonzero with probability at least $1 - d/W_0 \ge 3/4$.
+Run the conjugate gradient iteration of \Cref{lem:cg} on $(S, b)$, restarting with a fresh $b$ if $r_k = 0$ for some $k < d$.
+Each residual takes the form $r_k = f_k(S) b$ for a degree-$\le k$ polynomial $f_k$ with $f_k(0) = 1$; when all $u_i^\top b \ne 0$, no $f_k$ with $k < d$ vanishes at all $d$ distinct eigenvalues, so a trial completes all $d$ steps with probability at least $3/4$ (constant expected retries).
+
+For a complete $d$-step trajectory, let $R = [r_0,\dots,r_{d-1}]$ and $P = [p_0,\dots,p_{d-1}]$.
+By the orthogonality invariants (\Cref{app:cg}), $R$ has pairwise orthogonal columns so $(\det R)^2 = \prod_{k=0}^{d-1} r_k^\top r_k > 0$, while $p_0 = r_0$ and $p_k = r_k + \beta_{k-1} p_{k-1}$ imply $P = R U$ for a unit upper-triangular $U$, giving $\det P = \det R$.
+Finally, $S$-orthogonality of $P$ and $p_k^\top S p_k = (r_k^\top r_k)/\alpha_k$ give
+\[
+  (\det P)^2 \det S \;=\; \det(P^\top S P) \;=\; \prod_{k=0}^{d-1} \frac{r_k^\top r_k}{\alpha_k}
+  \;=\; (\det P)^2 \prod_{k=0}^{d-1} \alpha_k^{-1}.
+\]
+Dividing out $(\det P)^2$ and $(\det D)^2 = L_0^{d(d-1)}$ recovers $(\det G)^2$ exactly.
+\end{proof}
+
+\begin{lemma}[Multi-checkpoint prime-power divisibility fingerprints]\label{lem:mod-code}
+Given $n \ge 2$ ($d = 2n$), $s = O(n)$ ordered position-difference rows, and $m \ge 1$ distinct prefix indices including the empty prefix, denote their spans in coarsening-to-refining order by $W_1 \supseteq W_2 \supseteq \cdots \supseteq W_m = \{0\}$, with $W_0 := \R^d$.
+A randomized preprocessing running in $O(n^2 + n m \log(n+2))$ expected time outputs primes $p \in [n^{30}, 2n^{30}]$ and $r \in [n^{40}, 2n^{40}]$, exact real integers $Q_h = p^h$ ($h \in [m]$), and axis residue tables $R_{ih} \in [0, Q_h)$ ($i \in [d]$) along with their mod-$r$ words.
+For each position $e = (i,j)$, the exact residue $r_h(e) := (R_{ih} + R_{n+j,h}) \bmod Q_h \in [0, Q_h)$ and its short-word key $r_h(e) \bmod r$ are computable in $O(1)$ time and satisfy:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Always-valid containment and nesting:} for every random outcome and every $h \in [m]$, $v_e - v_f \in W_h \implies r_h(e) = r_h(f)$, and equality of $r_h$ strictly refines as $h$ increases.
+  \item \textbf{Simultaneous exactness:} with probability $1 - O(n^{-12})$, the converse $r_h(e) = r_h(f) \implies v_e - v_f \in W_h$ holds simultaneously for all $h \in [m]$ and all pairs $(e,f)$, and distinct values of $r_h$ remain distinct modulo $r$.
+  \item \textbf{Cyclic-grid uniformity:} outside an $O(n^{-12})$-probability bad choice of $p$, conditioned on any good $p$, for every fixed $h \in [m]$ and fixed inequivalent pair $(e,f)$ ($v_e - v_f \notin W_h$), the difference $(r_h(e) - r_h(f)) \bmod Q_h$ is uniformly distributed on an equispaced cyclic grid in $[0, Q_h)$ of size at least $p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Append all $d$ standard unit rows after the input rows and run \Cref{lem:prefix-span}(iii) ($O(n^2)$) to form a nonsingular $d \times d$ integer basis matrix $B$ with rows $b_1,\dots,b_d$.
+For each $i \in [d]$, let $j_i \in \{0,\dots,m-1\}$ be the largest index with $b_i \in W_{j_i}$; then $W_h = \Span\{b_i : j_i \ge h\}$.
+Each row has $\|b_i\|_2 \le 2$, so by Hadamard's inequality $|\det B| \le 2^d$ and all $(d-1)$-minors have magnitude at most $2^{d-1}$.
+Compute $D := (\det B)^2 \le 2^{2d}$ exactly in $O(n^2)$ expected time via \Cref{lem:cg-det}.
+For any position-difference row $q = v_e - v_f = c^\top B$, every entry of $D B^{-1} = (\det B)\adj(B)$ is an integer of magnitude at most $2^{2d-1}$, so each $D c_i$ is an integer with $|D c_i| \le 2^{2d+1}$.
+
+Draw independent uniform primes $p \in [n^{30}, 2n^{30}]$ and $r \in [n^{40}, 2n^{40}]$ via \Cref{fact:prime}.
+For each $i \in [d]$, draw $m$ independent uniform base-$p$ digits to form $\beta_i \in [0, p^m)$ ($O(nm\log(n+2))$ expected time) and set $w_i := p^{j_i} \beta_i$.
+Solve $B^\top B z = B^\top w$ in $O(n^2)$ time via \Cref{lem:cg} and set $Z := D z = (D B^{-1}) w$.
+Then $q^\top Z = \sum_{i=1}^d (D c_i) p^{j_i} \beta_i$, so $q \in W_h \implies p^h \mid q^\top Z$ holds deterministically.
+Assign $Z_i$ to left coordinate $i$ and $-Z_{n+j}$ to right coordinate $n+j$, add the shift $2^{10d} p^{2m}$ to make all coordinates positive integers of $2m + O(d/\log(n+2))$ base-$p$ digits without altering residues mod $p^h$ ($h \le m$), and extract base-$p$ digits top-down by binary search over $\{0,\dots,p-1\}$ ($O(n^2 + nm\log(n+2))$ total, no floor).
+Accumulating bottom-up produces all $R_{ih}$ and $R_{ih} \bmod r$.
+Evaluating $r_h(e)$ adds $R_{ih} + R_{n+j,h}$ and subtracts $Q_h$ once if at least $Q_h$, applying the same correction mod $r$, establishing (i).
+
+There are at most $n^4$ rows $q = v_e - v_f$, each with at most $d$ nonzero integers $D c_i$, each having $O(n/\log(n+2))$ prime divisors in $[n^{30}, 2n^{30}]$.
+By \Cref{fact:prime} and a union bound, $p$ divides no nonzero $D c_i$ with probability $1 - O(n^{-24}) = 1 - O(n^{-12})$.
+Conditioned on any such good $p$, for fixed $h \in [m]$ and $q \notin W_h$, let $j_{\min} := \min\{j_i : c_i \ne 0\} < h$ and pick $i_0$ with $j_{i_0} = j_{\min}$ and $c_{i_0} \ne 0$.
+Conditioning on $\{\beta_i : i \ne i_0\}$, since $\beta_{i_0} \bmod p^{h - j_{\min}}$ is uniform and $p \nmid D c_{i_0}$, the quantity $(r_h(e) - r_h(f)) \bmod Q_h = q^\top Z \bmod p^h$ is uniform over an equispaced cyclic grid of spacing $p^{j_{\min}}$ containing $p^{h - j_{\min}} \ge p$ points, proving (iii).
+In particular, $\Prb[r_h(e) = r_h(f)] \le 1/p$; a union bound over $m = O(n)$ checkpoints and $n^4$ pairs bounds the converse failure probability by $O(n^5/p) = O(n^{-25})$.
+Finally, conditioning on all $O(m n^4) = O(n^5)$ distinct nonzero residue differences (each $< p^m$, hence having $O(m)$ prime factors in $[n^{40}, 2n^{40}]$), the independent prime $r$ causes a collision with probability at most $O(m^2 n^4 / (n^{40}/\log n)) = O(n^{-33})$, establishing (ii).
+\end{proof}
+
+\subsection{Single-Word Weak Tags and Checkpoint Forest (\texorpdfstring{\Cref{prop:checkpoint-forest}}{Proposition 6.3})}\label{subsec:checkpoint-forest}
+
+\begin{lemma}[Single-word weak tag strings in $O(1)$ expected time]\label{lem:weak-tags}
+Given the output of \Cref{lem:mod-code} on $m$ checkpoints, set $L := \lceil \log_2(n+2) \rceil$ and $b := \max(2, 2^{\lfloor (\log_2 L)/4 \rfloor})$.
+Given a family of checkpoint lists of total length $O(m)$, each containing at most $b$ checkpoints, deterministic preprocessing in $O(n + n m \log(L+2))$ time (plus fresh independent random offsets) supports returning, for any position $e$ and list, a single $O(\log n)$-bit word packing weak tags of $O(\log(L+2))$ bits per checkpoint such that:
+\begin{enumerate}[label=(\roman*)]
+  \item for any fixed residues, position, and list, generation takes $O(1)$ expected time (over the fresh offsets) and $O(b)$ worst-case time, and supports $O(1)$-time lexicographic comparison, longest common prefix length, and suffix truncation;
+  \item each tag depends only on its checkpoint and exact residue $r_h(e)$; conditioned on any good prime $p$ from \Cref{lem:mod-code}(iii), any fixed checkpoint $h$ and fixed inequivalent pair $(e,f)$ collide with probability $O(L^{-50} + 1/p)$ (over $\beta$ in \Cref{lem:mod-code}).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $G, H$ be the least powers of two at least $L^{50}$ and set $M := GH$.
+Draw independent uniform integers $u_h \in [0, H)$ for $h \in [m]$ and define
+\[
+  w_h(e) \;:=\; \left\lfloor \frac{M\, r_h(e)/Q_h + u_h}{H} \right\rfloor \bmod G.
+\]
+Replacing $r_h(e)$ by $R_{ih} + R_{n+j,h}$ changes the quotient by $0$ or $M/H = G$, leaving $w_h(e)$ unchanged.
+Build the real integer table $0, 1, \dots, 4M$ by repeated addition in $O(M) = O(L^{100}) = O(n)$ time (absorbing small $n$).
+For each $i \in [d]$ and $h \in [m]$, binary-search $\{0,\dots,M-1\}$ using exact real comparisons $t Q_h \le M R_{ih}$ to compute $A_{ih} := \lfloor M R_{ih}/Q_h \rfloor$ in $O(\log(L+2))$ time without floor ($O(n m \log(L+2))$ total).
+For any $e = (i,j)$, $a_h := A_{ih} + A_{n+j,h} + u_h$ underestimates $M(R_{ih}+R_{n+j,h})/Q_h + u_h$ by less than $2$.
+Hence if $a_h \bmod H < H - 2$, then $w_h(e) = \lfloor a_h / H \rfloor \bmod G$; otherwise a single real comparison of $M(R_{ih}+R_{n+j,h}) + u_h Q_h$ against $(\lfloor a_h/H \rfloor + 1) H Q_h$ determines whether to increment the quotient.
+For fixed residues, uniformity of $u_h \in [0, H)$ bounds the probability of needing a correction at each checkpoint by $2/H$.
+
+Pack $A_{ih}$, $A_{n+j,h}$, and $u_h$ along each list into words with slot width $\log_2 M + 2$ bits (preventing inter-slot carries), total width $w_{\mathrm{tot}} = O(b\log(L+2))$.
+For sufficiently large $n$, $w_{\mathrm{tot}} \le (\log_2 n)/4$, so direct lookup tables of size $2^{w_{\mathrm{tot}}} \le n^{1/4}$ ($O(n)$ time) map the sum of the three packed words directly to the approximate weak tag string and correction mask, and support $O(1)$ first-nonzero-slot lookup for LCP and suffix truncation (small $n$ are handled slot-by-slot).
+Correcting flagged slots takes $O(1 + 2b/H) = O(1)$ expected and $O(b)$ worst-case time.
+
+For (ii), $w_h(e) = w_h(f)$ implies that $r_h(e)/Q_h$ and $r_h(f)/Q_h$ lie within circular distance $1/G$ on $\R/\Z$.
+By \Cref{lem:mod-code}(iii), for any good $p$, the normalized difference is uniform over an equispaced cyclic grid of size $K \ge p$, so at most $2K/G + 1$ grid points fall in an arc of length $2/G$, yielding collision probability at most $2/G + 1/p = O(L^{-50} + 1/p)$.
+\end{proof}
+
+\begin{lemma}[Local checkpoint splitting into time strips and suffixes]\label{lem:local-split}
+In the setting of \Cref{lem:mod-code,lem:weak-tags} ($L = \lceil \log_2(n+2) \rceil$, $b = \max(2, 2^{\lfloor(\log_2 L)/4\rfloor})$), consider a coarse checkpoint $a$, a finer checkpoint $z$, a list of at most $b$ increasing local checkpoints between $a$ and $z$ ending at $z$, and $M \ge 2$ positions equivalent at $a$ and pairwise inequivalent at $z$ (at artificial $a = 0$ all positions are equivalent).
+
+A local procedure outputs a partial refinement tree whose internal splits specify all direct child classes (and one representative each) between consecutive local checkpoints, and whose unfinished leaves list all remaining input members at their checkpoint; it may abort upon detecting a mod-$r$ short-word key collision, and otherwise reports whether any unfinished leaf has size exceeding $M/b$.
+Moreover:
+\begin{enumerate}[label=(\roman*)]
+  \item Whenever \Cref{lem:mod-code}(ii) holds, all expanded splits and chosen representatives depend solely on the true equivalence partitions and this task's independent sampling (not on weak tags or mod-$r$ keys), and an oversize leaf occurs with probability at most $(b+1)M\exp(-64L)$.
+  \item For a fixed task determined only by true partitions and independent sampling, conditioned on any good prime $p$ from \Cref{lem:mod-code}(iii), local work outside two batches of $O(M)$ short-word records sent for global radix sorting has expectation $O(M)$.
+  \item Regardless of whether the coding succeeded, local work outside the two radix-sort batches is always at most $O(M L^{c_0})$ for an absolute constant $c_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $k_h(e) := r_h(e) \bmod r$.
+We branch on the task size $M$.
+
+\paragraph{Small tasks ($M \le L^{10}$).}
+Generate single-word weak tag strings (\Cref{lem:weak-tags}) for all $M$ representatives and submit them to the first global radix-sort batch.
+For each adjacent pair in sorted order, compute their weak LCP length $\ell_i$ in $O(1)$ time and verify exact residue equality at checkpoint $\ell_i$ (using $a$ when $\ell_i = 0$).
+If all adjacent checks pass, weak prefixes match exact partitions; a linear-time monotone-stack Cartesian tree on $\{\ell_i\}$ (contracting equal-key edges) yields all exact splits in $O(M)$ time, picking the minimum-ID member per child.
+If any adjacent check fails, fall back to sorting by exact residues at each local checkpoint in $O(b M \log(M+2))$ time.
+On a good prime $p$ and accurate residues, fallback requires a weak collision among $O(b M^2)$ inequivalent pairs, whose union-bound probability $O(b M^2 L^{-50})$ times $O(b M \log M)$ is $o(M)$ since $M \le L^{10}$.
+
+\paragraph{Large tasks ($M > L^{10}$).}
+Sample $t := \lceil 128 b L \rceil$ representatives independently with replacement (drawing $\lceil \log_2 M \rceil$ bits mod $M$, giving each element selection probability at least $1/(2M)$).
+Build the exact sample equivalence tree across all local checkpoints by comparison-sorting exact residues in $O(tb\log(t+2) + t\log(M+2)) = O(M)$ time.
+Submit all $M$ weak tag strings (tagged with sample flags) to the first global radix-sort batch.
+For each representative $e$, find the finest local checkpoint $h(e)$ at which $e$ matches some sample: if $e$ is sampled, take itself; otherwise inspect the adjacent left and right samples in sorted weak-tag order, pick the one with longer weak LCP with $e$, and verify exact residue equality at that checkpoint.
+If verification succeeds, this checkpoint is $h(e)$; otherwise binary-search exact residue equality against all $t$ samples in $O(t\log(b+2))$ time.
+On a good prime $p$, fallback requires a weak collision between $e$ and one of $t$ samples across $b$ checkpoints (probability $O(tb(L^{-50} + 1/p))$), contributing $O(t^2 b \log b \cdot L^{-50}) = o(1)$ expected fallback work per representative.
+
+For every representative $e$ with $h(e) < z$, let $h^+(e)$ be the next local checkpoint after $h(e)$.
+Group these representatives by $\bigl(\text{task ID}, h^+(e), k_{h^+(e)}(e)\bigr)$ via the second global radix-sort batch, verifying every group member's exact residue against its group representative (aborting on mismatch).
+This identifies all unsampled direct child classes of sampled parents (picking min-ID sample for sampled children and min-ID member for unsampled children) and emits suffix leaves for unsampled children of size at least $2$, flagging any of size exceeding $M/b$.
+At most $(b+1)M$ exact classes exist across all local checkpoints; any class of size $> M/b$ is missed by all $t$ samples with probability at most $(1 - 1/(2b))^t \le \exp(-64L)$, yielding oversize probability at most $(b+1)M\exp(-64L)$.
+Verification guarantees (i) and the worst-case bounds give (iii).
+\end{proof}
+
+\begin{proof}[Proof of \Cref{prop:checkpoint-forest}]
+Set $L := \lceil \log_2(n+2) \rceil$ and $b := \max(2, 2^{\lfloor(\log_2 L)/4\rfloor})$.
+Run \Cref{lem:mod-code} in $O(N + n m \log(n+2))$ expected time, indexing the checkpoints $1,\dots,m$ from coarsest to finest plus an artificial coarsest checkpoint $0$.
+Recursively partition $[0, m]$ into $\min(b, d)$ subintervals of lengths differing by at most $1$ down to length $1$, and pass each internal node's subinterval right-endpoint list (total length $O(m)$; suffixes are obtained in $O(1)$ time by masking) to \Cref{lem:weak-tags} ($O(n + n m \log(L+2))$ time).
+
+First check that all $N$ positions have distinct mod-$r$ keys at checkpoint $m$ (empty prefix), falling back to the backup algorithm on any duplicate.
+Run a level-by-level recursion of tasks $([a, z], S)$ (initially $([0, m], [n]\times[n])$) that output $|S| - 1$ checkpoint-labeled spanning edges connecting every exact residue class at every checkpoint.
+Tasks with $z = a + 1$ directly output a star labeled $a$; others run \Cref{lem:local-split} with the two short-word batches radix-sorted globally per level in $O(N)$ time (constant base-$\Theta(n)$ passes), spawning \emph{strip tasks} for explicit splits and \emph{suffix tasks} for unfinished leaves of size $\ge 2$, aborting to the backup algorithm upon any short-word collision or oversize leaf.
+
+\paragraph{Depth, coupling, and backup.}
+Strip tasks descend one level in the $[0, m]$-partition tree and suffix tasks shrink $M$ by at least $b$, so the recursion depth is deterministically at most $D_{\mathrm{rec}} = O\bigl(1 + \log(m+1)/\log b + \log N/\log b\bigr) = O\bigl(\log(n+2)/(1+\log\log(n+4))\bigr)$.
+By a telescoping sum on nested partitions, $\sum (M - 1) \le N - 1$ at every level, so global radix sorting across all levels costs $O(N \cdot D_{\mathrm{rec}})$.
+To avoid conditioning on coding success, fix an \emph{ideal execution} driven solely by the true equivalence partitions and independent sampling coins using the canonical rules of \Cref{lem:local-split}(i).
+Let $E_{\mathrm{good}}$ be the $1 - O(n^{-12})$ event of \Cref{lem:mod-code}(ii) and $E_p$ the $1 - O(n^{-12})$ good-prime event of \Cref{lem:mod-code}(iii).
+On $E_{\mathrm{good}}$, the actual tasks coincide identically with the ideal execution, so actual local work on $E_{\mathrm{good}}$ is bounded by the ideal execution's local work on $E_p$, which has expectation $O(N \cdot D_{\mathrm{rec}})$ by \Cref{lem:local-split}(ii).
+On $E_{\mathrm{good}}^c$, \Cref{lem:local-split}(iii) and the deterministic depth/size bounds cap total work by $O(N D_{\mathrm{rec}} L^{c_0})$, contributing $O(n^{-12} \cdot N D_{\mathrm{rec}} L^{c_0}) = o(1)$ to the expectation.
+A union bound over the at most $O(N\log n)$ ideal tasks bounds the oversize-abort probability by $O(n^{-12})$.
+
+Upon completing recursion, discard edges labeled $0$ and verify every remaining edge at its labeled checkpoint using \Cref{lem:prefix-span}(ii) ($O(N)$ total).
+If all pass, \Cref{lem:mod-code}(i) ensures the edges exactly connect all true classes at every checkpoint.
+On any failure or earlier abort, run the \emph{backup algorithm}: sort all $N$ positions by the common real score $v_e^\top z$ of \Cref{lem:prefix-span}(ii) and binary-search each adjacent pair's finest equivalent checkpoint ($O(N\log(n+2))$ time), whose expected contribution is $O(n^{-12} \cdot N\log n) = o(1)$.
+
+Finally, bucket the verified edges by checkpoint and merge from $h = m$ down to $1$ using union-by-rank with path compression, creating a forest node at checkpoint $h$ whenever at least two old roots merge.
+Grouping ranks into bands of width $B_u := \lceil \sqrt{\log_2(N+2)} \rceil$, each \textsf{find} traverses at most $O(\sqrt{\log N})$ cross-band edges and $1$ final edge, while each non-final in-band edge strictly increases its node's parent rank upon compression (at most $B_u$ times per node); hence $O(N)$ operations take $O(N\sqrt{\log(N+2)} + m) = o(N\log n/\log\log n)$ time.
+\end{proof}
+
+\subsection{Proof of Batch Local Forest Refinement (\texorpdfstring{\Cref{prop:batch-refine}}{Proposition 6.4})}\label{subsec:batch-refine}
+
+\begin{proof}[Proof of \Cref{prop:batch-refine}]
+Run \Cref{lem:prefix-span}(ii)--(iii) ($O(N)$ time) to obtain all rank-increasing prefixes $t_h$ ($h \in [r_s]$), score vector $z$, and thresholds.
+If $m > 0$, run \Cref{lem:mod-code} on $\{0\} \cup \{t_h : h \in H\}$ in $O(N + n m \log(n+2))$ expected time.
+For every task and every internal rank in $H \cap (r_a, r_b)$ (at most $L' - 1$ ranks per task), emit a short-word record $\bigl(\text{task ID}, h, k_h(e)\bigr)$ for each $e \in S$ (at most $K L'$ records total), radix-sort in $O(n + KL')$ time, and verify each group against its representative via \Cref{lem:prefix-span}(ii) ($O(KL')$ time).
+If any check fails (probability $O(n^{-12})$), discard $H$ and run the unsplit fallback below.
+
+On success, scan each task's coarse checkpoints in increasing rank order to assemble its coarse forest in $O(KL')$ total time, with $\sum_v k_v \le 2K$.
+For each coarse internal node $v$ spanning consecutive coarse ranks $\alpha < \beta$ with gap $d_v = \beta - \alpha$: if $d_v = 1$, all $k_v$ children merge at $t_\beta$ ($O(k_v)$ time).
+If $d_v \ge 2$, choose one representative per child, comparison-sort these $k_v$ representatives by $v_e^\top z$ in $O(k_v\log(2 + k_v))$ time, and scan rank by rank from $\alpha + 1$ to $\beta$, testing adjacent pairs with \Cref{lem:prefix-span}(ii) to detect exact contiguous class boundaries and recording birth prefix $t_h$ on each merge ($O(k_v d_v) \le O(k_v L')$ per node, $O(KL')$ total).
+Splicing the local trees back onto the coarse children completes the exact forests.
+On the $O(n^{-12})$ verification-failure branch, treating each full task as one interval $[r_a, r_b]$ costs $O(K\log(n+2) + KL')$, contributing $o(1)$ to the expectation.
+\end{proof}
+
+% ==============================================================================
+\section{Sublogarithmic Expected-Time Sorting of Linear-Bitwidth Integer \texorpdfstring{$X+Y$}{X+Y}}\label{sec:lin-int}
+
+We now establish our third core engine (\Cref{thm:lin-int-sort}): sorting linear- (or up to quadratic-) bitwidth nonnegative integer sumsets stored in exact real registers in sublogarithmic expected time without invoking floor.
+
+\begin{theorem}[Sublogarithmic expected-time sorting of linear-bitwidth integer sumsets]\label{thm:lin-int-sort}
+Let $A_1,\dots,A_n$ and $B_1,\dots,B_n$ ($n \ge 2$) be nonnegative integers stored in exact real registers with all pairwise sums $A_i + B_j < 2^W$ for a given integer $1 \le W \le n^2$.
+On the standard exact real RAM without floor, there is a uniform randomized algorithm such that:
+\begin{enumerate}[label=(\roman*)]
+  \item all $n^2$ sums (with original positions and multiplicities) are sorted exactly in $O\bigl(nW + n^2\log(n+2)/(1+\log\log(n+4))\bigr)$ expected time;
+  \item more generally, any given list of $K \le n^2$ distinct candidate grid positions is sorted exactly in
+  \[
+    O\!\left(nW + n + \frac{K\log(n+2)}{1 + \log\log(n+4)}\right)
+  \]
+  expected time and $O\bigl(n + K\log(n+2)\bigr)$ worst-case time.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Constant-Time Truncations and \texorpdfstring{$2$-Adic}{2-Adic} Valuations}\label{subsec:trunc-v2}
+
+\begin{lemma}[Constant-time truncation, modular residue, and $2$-adic valuation queries]\label{lem:trunc-v2}
+Let $A_1,\dots,A_n$ and $B_1,\dots,B_n$ be nonnegative integers in exact real registers with $S_{ij} = A_i + B_j < 2^W$, where $1 \le W \le n^{O(1)}$.
+Deterministic preprocessing in $O(nW)$ time and space on the exact real RAM without floor supports, for any position $(i,j)$ and any integer $0 \le k \le W$:
+\begin{enumerate}[label=(\roman*)]
+  \item computing the exact real integers $\lfloor S_{ij}/2^k \rfloor$ and $S_{ij} \bmod 2^k$ in $O(1)$ time;
+  \item for a pre-specified $O(\log n)$-bit positive integer $P$, computing $\lfloor S_{ij}/2^k \rfloor \bmod P$ in $O(1)$ time;
+  \item whenever $\lfloor S_{ij}/2^k \rfloor > 0$, computing its $2$-adic valuation $v_2(\lfloor S_{ij}/2^k \rfloor)$ in $O(1)$ time.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Precompute $2^0, 2^1, \dots, 2^{W-1}$ and extract all $W$ binary bits of every $A_i$ and $B_j$ by top-down trial subtraction in $O(nW)$ time (no floor).
+Propagate all quotients $\lfloor A_i/2^k \rfloor$, $\lfloor B_j/2^k \rfloor$, their mod-$P$ residues, and all remainders $A_i \bmod 2^k, B_j \bmod 2^k$ in $O(nW)$ time.
+Given $(i,j)$ and $k$, let $r := (A_i \bmod 2^k) + (B_j \bmod 2^k)$ and $c := \1\{r \ge 2^k\} \in \{0,1\}$.
+Then $\lfloor S_{ij}/2^k \rfloor = \lfloor A_i/2^k \rfloor + \lfloor B_j/2^k \rfloor + c$ and $S_{ij} \bmod 2^k = r - c\cdot 2^k$, and the mod-$P$ residue updates identically, proving (i) and (ii).
+
+For (iii), write $u := \lfloor A_i/2^k \rfloor$ and $v := \lfloor B_j/2^k \rfloor$, so $0 < u + v + c < 2^{W-k}$.
+For $0 \le h \le W - k$, $2^h \mid (u + v + c)$ holds if and only if $u \equiv -(v+c) \pmod{2^h}$, so $v_2(u + v + c)$ equals the longest common prefix (LCP) length of the LSB-first $(W-k)$-bit strings of $u$ and $(-v - c) \bmod 2^{W-k}$.
+Let $\bar{v} := (2^{W-k}-1) - v$ be the bitwise complement of $v$.
+If $c = 1$, then $-(v+1) \equiv \bar{v} \pmod{2^{W-k}}$.
+If $c = 0$, then $-v \equiv \bar{v} + 1 \pmod{2^{W-k}}$: letting $r_0$ be the length of the lowest run of $0$'s in $v$, if $r_0 = W - k$ then $-v \equiv 0$, and otherwise $\bar{v} + 1$ consists of at most three segments---$r_0$ zeros, a single $1$ at bit $r_0$, and the slice of $\bar{v}$ on $[r_0 + 1, W - k - 1]$.
+Precompute zero/one run lengths from every index in $O(nW)$ time, concatenate all $2n$ LSB-first axis bitstrings and all $2n$ complement bitstrings separated by `$2$` into a string of length $T = O(nW) = n^{O(1)}$, build its suffix array via \Cref{fact:sa}, and build the linear-time Kasai LCP array~\cite{KLA+01} and $\pm 1$ RMQ structure~\cite{BF00} (reviewed in \Cref{app:rmq}) in $O(T) = O(nW)$ time.
+Comparing $u$ across the at most three segments takes $O(1)$ time.
+\end{proof}
+
+\subsection{Constant-Time Prefix Correction from an Adjacent Coarse Bucket}\label{subsec:adj-bucket}
+
+\begin{lemma}[Constant-time exact sample-prefix correction]\label{lem:adj-bucket}
+In the setting of \Cref{lem:trunc-v2}, consider an increasing list of local checkpoints formed by evenly subdividing a contiguous range of bit-depths (keeping the top $u$ of $W$ bits, i.e., dropping the low $k = W - u$ bits) into segments of lengths $d$ and $d+1$ with longer segments first (or a suffix thereof).
+Given $t$ sorted sample positions with distinct sums, $O(t\log(W+2))$ preprocessing enables the following query: given a candidate sum $S$, a checkpoint $h$ (dropping $k$ low bits) known to upper-bound the finest checkpoint where $S$ matches any sample, a sample $f$ satisfying $|\lfloor S/2^k \rfloor - \lfloor f/2^k \rfloor| \le 1$, and $O(1)$-time access to the first and last sample in any bucket at checkpoint $h$, one finds in $O(1)$ time the finest local checkpoint where $S$ matches a sample (and a matching sample), or reports that no local match exists.
+\end{lemma}
+
+\begin{proof}
+\textbf{Preprocessing.}
+For each adjacent sample pair $f_{\mathrm{low}} < f_{\mathrm{high}}$, binary-search $\{0,\dots,W\}$ via \Cref{lem:trunc-v2}(i) in $O(\log(W+2))$ time for the least drop count giving equal quotients; subtracting $1$ yields their most significant differing bit $d_0$.
+Set the binary split point $T := \lfloor f_{\mathrm{high}}/2^{d_0} \rfloor \cdot 2^{d_0}$ (so $f_{\mathrm{low}} \le T - 1 < T \le f_{\mathrm{high}}$ and $2^{d_0} \mid T$), and binary-search powers of two to store $\msb(f_{\mathrm{high}} - T)$ and $\msb(T - 1 - f_{\mathrm{low}})$.
+
+\paragraph{Query.}
+Check $S$'s bucket at checkpoint $h$; if nonempty, $h$ is the exact finest match.
+Otherwise $f$ lies in an adjacent bucket.
+Assume $f$'s bucket is immediately to the left, $\lfloor f/2^k \rfloor = \lfloor S/2^k \rfloor - 1$ (the right case is symmetric): let $f_0$ be the largest sample in $f$'s bucket and $g$ be $f_0$'s successor in the full sorted sample order (if any), so $f_0 < S < g$ are $S$'s exact predecessor and successor among all samples.
+Because $\lfloor S/2^k \rfloor = \lfloor f_0/2^k \rfloor + 1$ and the highest differing bit of consecutive positive integers $q, q-1$ is $v_2(q)$, the highest differing bit of $S$ and $f_0$ is $k + v_2(\lfloor S/2^k \rfloor)$, obtained in $O(1)$ time via \Cref{lem:trunc-v2}(iii).
+
+If $g$ exists, retrieve the precomputed $d_0$ and $T$ for $(f_0, g)$.
+Since $f_0$ and $g$ lie on opposite sides of $S$'s empty bucket, $d_0 \ge k$, hence $2^k \mid T$.
+If $S < T$, then $S$ and $g$ lie on opposite sides of $T$, so their highest differing bit is $d_0$.
+If $S \ge T$, then $f_0 < T \le S$ and $2^k \mid T$ force $T = \lfloor S/2^k \rfloor \cdot 2^k$ to be the left endpoint of $S$'s empty bucket, whence $0 \le S - T < 2^k \le g - T < 2^{d_0}$, and the highest differing bit of $S$ and $g$ equals the precomputed $\msb(g - T)$.
+(Symmetrically, when $g < S < f_0$ and $S < T$, $T - 1$ is the right endpoint of $S$'s bucket, so $0 \le T - 1 - S < 2^k \le T - 1 - g < 2^{d_0}$ and the highest differing bit equals $\msb(T - 1 - g)$.)
+Taking the neighbor ($f_0$ or $g$) with smaller highest differing bit achieves the longest common binary prefix across all samples, and constant-time integer division maps that prefix length to the finest matching checkpoint in the $\{d, d+1\}$-segmented list.
+\end{proof}
+
+\subsection{Mod-\texorpdfstring{$P$}{P} Packed Wide-Slot Quantization and Sample Matching}\label{subsec:wide-slot}
+
+\begin{proposition}[Expected $O(1)$-time local sample-prefix matching]\label{prop:sample-match}
+In the setting of \Cref{lem:trunc-v2} with $1 \le W \le 2n^2$, let $L := \lceil \log_2(n+2) \rceil$ and $b := \max(2, \lfloor L^{1/8} \rfloor)$.
+Given a family of checkpoint lists satisfying \Cref{lem:adj-bucket} of total length $O(W)$, each of length at most $b$, shared preprocessing in $O(nW + n)$ expected time returns a prime $P \in [n^{30}, 2n^{30}]$ such that:
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Global collision-free prime:} with probability $1 - O(n^{-12})$, for all grid pairs $(e,f)$ and all cuts $0 \le k \le W$, distinct exact quotients (including full sums at $k=0$) remain distinct mod $P$, and all nonzero integer differences below remain nonzero mod $P$.
+  \item \textbf{Local queries:} given one list and $t = O(b\log(b+2))$ sample positions with distinct sums, after $\log^{O(1)}(n+2)$ task preparation, any fixed query (or query in a task determined solely by exact partitions and independent coins) is answered exactly in $O(1)$ expected time on the good-prime event, returning the finest matching local checkpoint and sample bucket (or reporting none). Every answer is verified exactly; worst-case query time is $O(1 + t\log(b+2))$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{Shared preprocessing and global prime $P$.}
+Draw $P \in [n^{30}, 2n^{30}]$ uniformly via \Cref{fact:prime} and build \Cref{lem:trunc-v2} for $P$ in $O(nW)$ time.
+Write $A_e^{(k)} := \lfloor A_i/2^k \rfloor$, $B_e^{(k)} := \lfloor B_j/2^k \rfloor$, and $Q_e^{(k)} := \lfloor S_e/2^k \rfloor = A_e^{(k)} + B_e^{(k)} + c_e^{(k)}$.
+The good-prime event requires that for all pairs $(e,f)$, cuts $0 \le k \le W$, $\eta \in \{0,1\}$, and $\delta \in \{-1,0,1\}$, every nonzero difference among $A_e^{(k)} + B_e^{(k)} + \eta - Q_f^{(k)}$ and $Q_e^{(k)} - Q_f^{(k)} + \delta$ remains nonzero mod $P$.
+Each difference has magnitude at most $2^{W+2}$, hence $O(W/\log n)$ prime factors in $[n^{30}, 2n^{30}]$; summing over $O(n^4 W)$ candidates with $W \le 2n^2$ bounds failure probability by $O(n^4 W^2 / n^{30}) = O(n^{-22}) \le O(n^{-12})$.
+
+\paragraph{Wide-slot quantization and word packing.}
+Let $G$ be the least power of two at least $L^{50}$, draw independent uniform $\gamma_k \in \F_P$ for each $0 \le k \le W$ ($O(W\log(n+2)) = O(nW)$ expected time), and define $\phi_k(x) := \lfloor G [(\gamma_k x) \bmod P] / P \rfloor \in [0, G-1]$.
+For fixed $(e,f,k,\eta)$, test whether $\bigl(\phi_k(A_e^{(k)}) + \phi_k(B_e^{(k)}) + \phi_k(\eta) - \phi_k(Q_f^{(k)})\bigr) \bmod G$ has circular distance at most $4$ from $0 \pmod G$.
+If $A_e^{(k)} + B_e^{(k)} + \eta - Q_f^{(k)} = 0$, the fractional sum is a multiple of $G$ and the four rounding errors sum to a value in $(-3, 1)$, so the test always passes (hence every true match passes for $\eta = c_e^{(k)}$).
+If the difference is nonzero mod $P$, uniformity of $\gamma_k$ bounds the pass probability by $O(1/G + 1/P)$.
+
+Pack the axis values along each list into words with slot width $\log_2 G + 5$ bits (leaving guard bits against inter-slot carries), taking $O(nW)$ time.
+Repeating a candidate word $t$ times (by multiplying by a fixed geometric-sum mask) and subtracting the concatenated $t$-sample word yields a single word of width $O(tb\log L) = O(L^{1/4}\log^2 L) = o(\log n)$.
+For sufficiently large $n$, this width is at most $(\log_2 n)/4$, allowing an $O(n)$-time precomputed lookup table that returns in $O(1)$ time the finest passing $(k, f)$ across all $t$ samples (tested for $\eta = 0, 1$, taking the finer; small $n$ handled directly).
+
+\paragraph{Task preparation and query correction.}
+Sort the $t$ samples by exact sum, build exact buckets at each checkpoint, index each checkpoint's buckets by $Q_f^{(k)} \bmod P$ using $2$-universal chaining hash tables~\cite{CW79} of size $\Theta(t)$ (verifying exact quotients on collisions and aborting if two distinct quotients share a mod-$P$ key), and run \Cref{lem:adj-bucket} preprocessing, taking $\log^{O(1)}(n+2)$ total time.
+Given query $e$, if neither $\eta \in \{0,1\}$ table lookup finds a pass, report no local match.
+Otherwise take the finest pass $(k, f)$ and fetch exact $Q_e^{(k)}, Q_f^{(k)}$ and mod-$P$ keys via \Cref{lem:trunc-v2}.
+If $|Q_e^{(k)} - Q_f^{(k)}| \le 1$, probe the checkpoint-$k$ hash table for $Q_e^{(k)} \bmod P$ (expected $O(1)$ chain length on good $P$, verified exactly) and invoke \Cref{lem:adj-bucket} in $O(1)$ time.
+If $|Q_e^{(k)} - Q_f^{(k)}| > 1$, fall back to binary-searching exact equality against all $t$ samples in $O(t\log(b+2))$ time; on good $P$, this fallback occurs with probability $O(tb(1/G + 1/P)) = O(L^{1/4}\log L \cdot L^{-50})$, contributing $o(1)$ expected time per query.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:lin-int-sort}}{Theorem 7.1}}\label{subsec:proof-lin-int}
+
+\begin{proof}[Proof of \Cref{thm:lin-int-sort}]
+We prove (ii), which implies (i) when $K = n^2$; $K \le 1$ is trivial.
+Set $L := \lceil \log_2(n+2) \rceil$, $g := \max(1, \lceil L/(1 + \log_2 L) \rceil)$, and $b := \max(2, \lfloor L^{1/8} \rfloor)$.
+If $W < g$, then $2^W \le 2^{g-1} = O(n)$, so extracting $W$-bit integers and counting-sorting finishes in $O(nW + n + K)$ deterministic time.
+Assume $W \ge g$ and zero-pad to the smallest multiple $W'$ of $g$ with $W \le W' < W + g \le 2W \le 2n^2$.
+
+Place coarse checkpoints every $g$ bits from bit-depth $0$ to $W'$, and build a balanced $b$-way segment tree on $[0, W'/g]$ splitting each length-$d$ interval into $\min(b, d)$ subintervals of lengths differing by at most $1$ (longer first).
+Register each internal node's subinterval right-endpoint list and all of its suffixes; total registered length is $O(b W'/g) = O(W')$ since $b \ll g$.
+Run \Cref{prop:sample-match} preprocessing in $O(nW + n)$ expected time, obtaining prime $P$.
+Deduplicate the $K$ candidates by full sum mod $P$ via constant base-$\Theta(n)$ radix passes ($O(n + K)$ time), checking exact equality within each key group (falling back to comparison sorting on any collision) and retaining one representative per distinct sum.
+
+Recursively sort tasks $([a, z], S)$ where all $M = |S| \ge 2$ representatives share their bit-prefix at $a$ and are distinct at $z$.
+Choose small-task threshold $M_0 := L^{C_2}$ with $C_2$ larger than the polylog exponent of \Cref{prop:sample-match}(ii) preparation.
+\begin{itemize}
+  \item \emph{Terminal tasks:} If $M \le M_0$, comparison-sort directly in $O(M\log(L+2))$ time. If $[a, z]$ spans a single $g$-bit segment, then $M \le 2^g$ and comparison sorting takes $O(Mg) = O(M\log(n+2)/(1+\log\log(n+4)))$ time.
+  \item \emph{Large tasks:} Draw $t := \lceil C_3 b \log_2(b+2) \rceil$ uniform samples with replacement ($C_3 \ge 4$), prepare \Cref{prop:sample-match}(ii) in $O(M)$ time, and query each member $e$ for its finest sample-matched local checkpoint $h(e)$ in $O(1)$ expected time.
+  Group members with $h(e) < z$ by $(h^+(e),\, Q_e^{(h^+(e))} \bmod P)$ via fresh $2$-universal chaining hash tables (verifying exact quotients and aborting to comparison sort on any mod-$P$ collision).
+  If any unsampled child has size exceeding $M/b$, resample independently; a union bound over at most $b^2$ classes of size $> M/b$ gives resampling probability at most $b^2 (1 - 1/b)^t \le 1/4$ for $C_3 \ge 4$.
+  Abort to comparison sorting if any task resamples more than $\lceil 10L \rceil$ times.
+  Otherwise spawn \emph{strip tasks} for each sampled parent's children (one representative per child) and \emph{suffix tasks} for unsampled children of size $\ge 2$, assembling the final order by a linear tree traversal.
+\end{itemize}
+
+Strip tasks descend one segment-tree level and suffix tasks shrink $M$ by at least $b$, bounding recursion depth by $D_{\mathrm{rec}} = O(\log(n+2)/(1+\log\log(n+4)))$.
+At every level $\sum (M - 1) \le K - 1$, and across all terminal tasks $\sum (M - 1) \le K - 1$.
+Conditioning on the $1 - O(n^{-12})$ good prime $P$ and fixing the ideal execution driven by exact partitions and independent resampling coins, the probability that any of the $O(N\log n)$ tasks exceeds $\lceil 10L \rceil$ resamples is $O(n^{-12})$, and geometric summation over resamples gives $O(M)$ expected work per large task, hence $O(K\log(n+2)/(1+\log\log(n+4)))$ expected recursive time.
+Dovetailing the entire algorithm from the start with direct comparison sorting caps the worst-case time at $O(n + K\log(n+2))$, so the $O(n^{-12})$ failure event contributes $o(1)$ to the expectation.
+\end{proof}
+
+% ==============================================================================
+\section{Deterministic Sublogarithmic Algorithms for Structured Families}\label{sec:det-families}
+
+While deterministic $o(n^2\log n)$ sorting for general real inputs remains open, we now prove \Cref{thm:det-int,thm:det-gap,thm:det-local} on the same exact real RAM without floor using completely deterministic techniques.
+
+\subsection{Subpolynomial-Bitwidth Integer Sumsets (Proof of \texorpdfstring{\Cref{thm:det-int}}{Theorem 1.3})}\label{subsec:det-int}
+
+\begin{lemma}[Intra-block-pair exact MSB queries]\label{lem:block-msb}
+Given nonnegative integers $A_i, B_j$ ($i, j \in [n]$, $n \ge 2$) in exact real registers with $A_i + B_j < 2^W$ ($1 \le W \le n^{O(1)}$) and a block count $1 \le d \le n$, partition each axis into $d$ contiguous blocks of size at most $\lceil n/d \rceil$.
+Deterministic preprocessing in $O\bigl(nW + (n + n^2/d)\log(n+2)\bigr)$ time and space enables, for any two positions $(i,j)$ and $(p,q)$ in the same block pair, comparing $S = A_i + B_j$ and $F = A_p + B_q$ in $O(1)$ time and, if $S \ne F$, returning $\msb(|S - F|)$ and the most significant differing bit of $S$ and $F$ in $O(1)$ time.
+When $W = O(n)$ and $d = \min(n, \lceil \log_2(n+2) \rceil)$, preprocessing takes $O(n^2)$ time, and merging $d^2$ sorted block-pair streams via a heap takes $O(n^2(1 + \log\log(n+4)))$ time.
+\end{lemma}
+
+\begin{proof}
+Build \Cref{lem:trunc-v2} ($O(nW)$) and powers $2^0,\dots,2^{W+2}$.
+List all intra-block directed differences $A_i - A_p$ and $B_q - B_j$ (including zeros), totaling $s \le 2n\lceil n/d \rceil = O(n + n^2/d)$ records, merge-sort them into a nondecreasing array $X[1\dots s]$ in $O(s\log(s+2))$ time, and store each difference's index in $X$.
+Compute $\msb(X[a+1] - X[a])$ by binary search over powers of two ($O(s\log(W+2))$), and build a sparse table $M[a, \ell] := \msb(X[a + 2^\ell] - X[a])$ in $O(s\log(s+2))$ time: when doubling spans, if the two halves have maximum exponent $h$, their sum lies in $[2^h, 2^{h+2})$, resolved by one comparison against $2^{h+1}$.
+For any $a < b$, letting $r$ be the largest power of two at most $b - a$, the overlapping/adjacent spans $[a, a+r]$ and $[b-r, b]$ satisfy $\max(\Delta_1, \Delta_2) \le X[b] - X[a] \le \Delta_1 + \Delta_2$, yielding $\msb(X[b] - X[a])$ in $O(1)$ time.
+
+For any $(i,j), (p,q)$ in the same block pair, $S - F = (A_i - A_p) - (B_q - B_j)$ gives $k := \msb(|S - F|)$ in $O(1)$ time when $S \ne F$.
+Truncating $S, F$ by $k + 1$ bits via \Cref{lem:trunc-v2}(i) yields quotients $U_S, U_F$ with $|U_S - U_F| \in \{0,1\}$: if $U_S = U_F$, the highest differing bit is $k$; if $|U_S - U_F| = 1$ with larger quotient $U \ge 1$, the highest differing bit is $k + 1 + v_2(U)$, found in $O(1)$ time via \Cref{lem:trunc-v2}(iii).
+\end{proof}
+
+\begin{lemma}[Shared short-word carry ranks across all bit cuts]\label{lem:carry-rank}
+Given nonnegative integers $A_i, B_j$ ($i, j \in [n]$) in exact real registers with $A_i + B_j < 2^W$ ($1 \le W \le n^2$), let $c_{ij}(k) := \1\{(A_i \bmod 2^k) + (B_j \bmod 2^k) \ge 2^k\}$ ($0 \le k \le W$).
+In deterministic $O(nW)$ time on the exact real RAM without floor, one can assign each axis element at each cut $k$ a rank in $[2n]$ such that $c_{ij}(k) = 1 \iff \operatorname{rk}_k^{\mathrm{L}}(i) > \operatorname{rk}_k^{\mathrm{R}}(j)$.
+Partitioning the $2n$ ranks at each cut into $Q$ contiguous buckets of size at most $\lceil 2n/Q \rceil$ leaves at most $Q\lceil 2n/Q \rceil^2 = O(n^2/Q)$ grid positions with equal left and right buckets at any fixed cut $k$.
+\end{lemma}
+
+\begin{proof}
+Extract all $W$ bits of $A_i$ and $D_j := (-B_j) \bmod 2^W$ ($0$ if $B_j = 0$, else $2^W - B_j$) in $O(nW)$ time, recording $v_2(B_j)$ ($W+1$ if $B_j = 0$).
+Maintain the $2n$ items sorted by $(A_i \bmod 2^k, D_j \bmod 2^k)$ with $D_j$ preceding equal $A_i$: advancing from $k$ to $k+1$ takes one $O(n)$ stable radix split on bit $k$.
+At cut $k$, carry occurs iff $A_i \bmod 2^k \ge 2^k - (B_j \bmod 2^k)$; this threshold equals $D_j \bmod 2^k$ when $k > v_2(B_j)$, and equals $2^k$ (never met) when $k \le v_2(B_j)$.
+Temporarily filtering right items with $k \le v_2(B_j)$ to the end and numbering $1,\dots,2n$ assigns exact carry ranks in $O(n)$ time per cut.
+The bucket-tie bound follows because each bucket holds at most $\lceil 2n/Q \rceil$ items.
+\end{proof}
+
+\begin{lemma}[Short bit-table carry enumeration for subpolynomial bit-width]\label{lem:bit-enum}
+In the setting of \Cref{lem:carry-rank} with $L := \lceil \log_2(n+2) \rceil$, given $1 \le b \le 2\max(2, \lfloor L^{1/8} \rfloor)$ and $1 \le W \le 2^{\lfloor L/(64b) \rfloor}$, there is a deterministic data structure on the exact real RAM without floor with $O(n^2)$ preprocessing that supports adaptively \emph{registering} any strictly decreasing bit-index list $J \subseteq \{0,\dots,W-1\}$ of length at most $b$, and \emph{querying} the packed bitstring of $A_i + B_j$ on $J$ for any $(i,j)$.
+Across $A$ registrations and $S$ queries in which each grid position is queried at most $O(L)$ times, the total deterministic time is $O(n^2 + bA + S)$.
+\end{lemma}
+
+\begin{proof}
+Handle finitely many small $n$ directly; assume $n$ is large enough that $g := \lfloor L/(8b) \rfloor \ge 1$ and $b(g+2) \le L/4$.
+Set $Q := 2^g$ and run \Cref{lem:carry-rank} in $O(nW) = o(n^2)$ time to assign $g$-bit bucket IDs and exact ranks at every cut.
+Encode each bit index $k$ as $k+1$ and zero-pad to length $b$, numbering all tuples in base $W+1$; there are at most $(W+1)^b \le 2^{b + L/64} = O(n^{1/32})$ tuples.
+Precompute for every tuple and every axis item the $b$-slot bucket word (each slot $g+1$ bits including $1$ guard bit, total width $\le L/4$) and $b$-slot bit word in $O(n b 2^{b + L/64}) = o(n^2)$ time; registering $J$ computes its tuple ID in $O(b)$ steps.
+
+On a query $(i,j)$ for $J$, two guarded word subtractions between the precomputed left and right bucket words yield exact carry bits for all non-tied slots plus a bitmask of tied slots; precomputed $L/4$-bit chunk tables ($O(2^{L/2}\poly(L)) = o(n^2)$ time) compress non-tied bits and iterate over tied slots in $O(1)$ time per tied slot, resolving each tie via \Cref{lem:carry-rank}'s exact ranks, and XORing with the axis bit words yields the exact sum bits.
+At any fixed cut $k \in \{0,\dots,W-1\}$, at most $O(n^2/Q)$ grid positions tie; each position is queried at most $O(L)$ times and each strictly decreasing $J$ contains $k$ at most once.
+Summing over all $W$ cuts, total tie resolutions are at most $O(n^2 W L / Q) = O(n^2 L \cdot 2^{L/(64b) - L/(8b)}) = o(n^2)$, giving $O(n^2 + bA + S)$ total time.
+\end{proof}
+
+\begin{proposition}[Deterministic multi-way tree sorting for short subpolynomial bit-widths]\label{prop:det-short}
+In the setting of \Cref{lem:bit-enum}, given $2 \le t \le \max(2, \lfloor L^{1/8} \rfloor)$ with $b := 2t$ and $1 \le W \le 2^{\lfloor L/(64b) \rfloor}$, a deterministic algorithm on the exact real RAM without floor sorts all $n^2$ sums (preserving positions and multiplicities) in worst-case time $O\bigl(n^2(1 + L/\log_2(t+1))\bigr)$.
+\end{proposition}
+
+\begin{proof}
+Assume $n$ is sufficiently large.
+Run \Cref{lem:block-msb} with $d := \min(n, L)$ ($O(n^2)$ time) and \Cref{lem:bit-enum} ($O(n^2)$ time).
+Within each block pair, maintain a $(t, 2t)$-B-tree of distinct sum pivots (attaching duplicates to existing pivots) as all positions are inserted.
+Each node with $m \le 2t$ sorted pivots computes the deduplicated decreasing list $J$ of adjacent-pivot highest differing bits via \Cref{lem:block-msb} ($|J| < 2t = b$), reads pivot bits on $J$ via \Cref{lem:trunc-v2} ($O(t^2)$), and registers $J$ with \Cref{lem:bit-enum}.
+Because $J$ contains the highest differing bit of every pair of pivots, the compressed binary trie on $J$ has a fixed-length $O(t\log(t+2))$-bit description; paired with a $2t$-bit query string, the total lookup width is $O(t\log(t+2)) = O(L^{1/8}\log L) = o(\log n)$, enabling a global shared direct lookup table built in $2^{O(t\log(t+2))}\poly(t) = o(n)$ time that returns the descended leaf pivot $F$ in $O(1)$ time.
+Each node also stores for every leaf pivot and prefix length the contiguous rank interval of pivots sharing that projection prefix ($O(t^3)$ time), plus an identical second local compressed trie over the short-word keys $J$ (with $L/4$-bit chunk tables built in $o(n^2)$ time) to compute $r_h := |\{j \in J : j > h\}|$ in $O(1)$ time ($O(t^3)$ node build time).
+
+To route a query $S$ at a node: fetch $S$'s projection on $J$ via \Cref{lem:bit-enum} and look up leaf pivot $F$ in $O(1)$ time.
+If $S = F$, append to $F$'s duplicate list and finish.
+Otherwise find the exact highest differing bit $h$ of $S$ and $F$ via \Cref{lem:block-msb}, compute $r_h$ in $O(1)$ time, and retrieve the precomputed pivot interval $K$ sharing the top $r_h$ bits of $J$ with $F$.
+By the standard fusion-tree property~\cite{FW93}, $K$ consists precisely of all pivots sharing all true bits above $h$ with $F$, and every pivot in $K$ agrees with $F$ at bit $h$; hence $S$ belongs immediately before $K$ (if $S < F$) or immediately after $K$ (if $S > F$).
+Node splits on overflow at $2t+1$ maintain tree height $O(1 + L/\log_2(t+1)) \le O(L)$ (satisfying \Cref{lem:bit-enum}'s per-position bound).
+Across at most $n^2$ insertions and $O(n^2)$ splits, total node rebuilds and registrations are $A = O(n^2)$, costing $O(n^2(1 + t + t^3 + L/\log_2(t+1))) = O(n^2(1 + L/\log_2(t+1)))$ since $t^3 \le L^{3/8} = o(L/\log(t+1))$.
+Merging the $d^2$ sorted block-pair streams via \Cref{lem:block-msb} adds $O(n^2(1 + \log L))$ time.
+\end{proof}
+
+\thmdetint*
+
+\begin{proof}[Proof of \Cref{thm:det-int}]
+Compute $A_W = \max(1, \lceil \log_2 W \rceil)$ by integer doubling and set $u := L / A_W$.
+If $u < 256$, comparison sorting runs in $O(n^2 L)$ time, matching the bound.
+Otherwise set $t := \min\{\max(2, \lfloor L^{1/8} \rfloor), \lfloor u/128 \rfloor\}$ and $b := 2t$ (computed by short-word integer search without floor).
+Then $t \ge 2$ and $64b = 128t \le L/A_W$, so $\lfloor L/(64b) \rfloor \ge A_W \ge \lceil \log_2 W \rceil$ and hence $W \le 2^{\lfloor L/(64b) \rfloor}$.
+For sufficiently large $n$, since $u \le L$, we have $\log_2(t+1) = \Theta(1 + \log_2(1 + u))$; applying \Cref{prop:det-short} yields the stated worst-case time (with small $n$ handled by comparison sort).
+When $W = n^{o(1)}$, $A_W = o(L)$, so $u \to \infty$ and the bound is $o(n^2\log n)$.
+\end{proof}
+
+\subsection{Subpolynomially Many Distinct Adjacent Gaps (Proof of \texorpdfstring{\Cref{thm:det-gap}}{Theorem 1.4})}\label{subsec:det-gap}
+
+\begin{lemma}[Sparse heterochromatic strict-difference generator]\label{lem:hetero-gen}
+Given $X, Y \in \R^n$ ($n \ge 2$) each partitioned into $1 \le d \le n$ contiguous blocks of sizes differing by at most $1$, a deterministic algorithm on the exact real RAM without floor runs in $O\bigl((n + n^2/d)\log(n+2)\bigr)$ time and outputs $M = O(n + n^2/d)$ position-difference rows ordered by nondecreasing positive weights $|S_e - S_f| > 0$, each coming from two positions in the same block pair with unequal exact sums, such that for every $w > 0$ the rows of weight at most $w$ span (even as $\pm 1$-weighted directed path sums) every intra-block-pair difference row $v_e - v_f$ with $0 < |S_e - S_f| \le w$.
+\end{lemma}
+
+\begin{proof}
+List all intra-block directed left differences $(i,p)$ (value $x_i - x_p$, vector $e_i - e_p$, color $0$) and right differences $(q,j)$ (value $y_q - y_j$, vector $e_{n+j} - e_{n+q}$, color $1$), including zeros, totaling $O(n + n^2/d)$ records.
+Merge-sort all records by value, group by $(\text{color}, \text{value})$, and pick one representative per nonempty group.
+In two linear sweeps (forward and backward), connect only records of opposite colors and unequal values by two rules:
+(1) connect each representative to the nearest two distinct-value opposite-color representatives strictly below it and the nearest two strictly above it;
+(2) connect every record (including representatives) to its nearest unequal-value opposite-color representative, using a consistent tie-breaker across each equal-value group.
+
+We prove by induction on the number of distinct values crossed that any two opposite-color representatives $a, b$ with values $x < y$ are connected by a path of positive-weight edges each of weight at most $y - x$.
+Let $c$ be the least-value opposite-color representative strictly above $x$ (same color as $b$) and $f$ be the greatest-value opposite-color representative strictly below $y$ (same color as $a$); edges $ac$ and $fb$ are retained by rule (1).
+If $c = b$ or $f = a$, edge $ab$ is already retained.
+Otherwise both $c, f$ lie in $(x, y)$ and have opposite colors.
+If $\text{val}(c) \ne \text{val}(f)$, induction connects $c$ and $f$ with edges of weight at most $|\text{val}(c) - \text{val}(f)| < y - x$, yielding $a - c \leadsto f - b$.
+If $\text{val}(c) = \text{val}(f) = z \in (x, y)$, ask whether there is a representative $g$ in $(z, y)$ of the same color as $b$: if so, induction connects $a \leadsto g$ and $g \leadsto f$ (each crossing strictly fewer distinct values), followed by $fb$; if not, then $y$ is the second distinct value strictly above $x$ of color opposite to $a$, so rule (1) already retained $ab$.
+For non-representative endpoints $a, b$ of an opposite-color edge of weight $w > 0$, rule (2) connects $a$ and its group representative $\bar{a}$ to the same nearest opposite-color representative within distance $w$ (and similarly $b$ and $\bar{b}$), splicing onto $\bar{a} \leadsto \bar{b}$ to express $v_a - v_b$ as a $\pm 1$ path sum of weight-$\le w$ edges.
+Sorting the $O(n + n^2/d)$ generated edges by weight yields the time bound.
+\end{proof}
+
+\begin{proposition}[Multiscale compressed order-preserving integer proxy]\label{prop:small-proxy}
+Given integers $k \ge 1, 1 \le r \le k, B \ge 2$, linearly independent integer rows $a_1,\dots,a_r \in \Z^k$ with $\|a_i\|_2 \le B$, a real vector $x \in \R^k$, and nondecreasing positive weights $\omega_1 \le \cdots \le \omega_r$ with $|a_i \cdot x| \le \omega_i$, let $U_i := \Span_\R(a_1,\dots,a_i)$.
+A deterministic algorithm on the exact real RAM without floor constructs in $O(k^3 + k^2\log(B+2))$ time an integer vector $u \in \Z^k$ with coordinates of bit-length $O(k\log(B+2))$ such that for every $w \ge \omega_1$ (letting $i$ be the largest index with $\omega_i \le w$) and every $q \in U_i$ with $\|q\|_2 \le B$ and $|q \cdot x| = w$, the dot product $q \cdot u$ has the same strict sign as $q \cdot x$.
+\end{proposition}
+
+\begin{proof}
+Compute unnormalized exact Gram--Schmidt residuals $g_1,\dots,g_r$ and prefix orthogonal projections $y_i := P_{U_i} x = y_{i-1} + (\langle x, g_i \rangle / \|g_i\|_2^2) g_i$ ($y_0 = 0$) in $O(k^3)$ time without square roots.
+Set $H_0 := 256B$, $H_1 := 4096B$, and $\kappa_1 := 1/\omega_1$.
+For $i = 1,\dots,r$, maintain $w'_i := \kappa_i \omega_i$, $t_i := \sum_{j=1}^i \kappa_j(y_j - y_{j-1})$, and $M_i := \max(w'_i, \|t_i\|_2)$: for $i \ge 2$, keep $\kappa_i := \kappa_{i-1}$ if $\omega_i \le H_1 \max(\omega_{i-1}, \|y_{i-1}\|_2)$, and otherwise let $\widehat{M}$ be the least power of two at least $M_{i-1}$ and rescale $\kappa_i := H_0 \widehat{M} / \omega_i$ (using squared-norm comparisons).
+
+By induction, $\kappa_i$ is nonincreasing, $w'_i \ge 1$ is nondecreasing, and $\|t_i - \kappa_i y_i\|_2 \le w'_i / (128B)$:
+the base case $i = 1$ has zero error; given step $i-1$, the error bound implies $M_{i-1} \le 2\kappa_{i-1}\max(\omega_{i-1}, \|y_{i-1}\|_2)$.
+Without rescaling, monotonicity and the error bound persist trivially.
+On rescaling, $\widehat{M} \le 2 M_{i-1}$ yields $\kappa_i < (4H_0/H_1)\kappa_{i-1} = \tfrac{1}{4}\kappa_{i-1}$, $w'_i = H_0 \widehat{M} > w'_{i-1} \ge 1$, and $\|t_i - \kappa_i y_i\|_2 = \|t_{i-1} - \kappa_i y_{i-1}\|_2 \le \widehat{M} + \kappa_i \omega_i / H_1 = (1/H_0 + 1/H_1) w'_i < w'_i/(128B)$.
+
+Writing $\alpha_i := \|g_i\|_2 \le B$, the positive integer Gram determinant $\prod_{j \le i} \alpha_j^2 \ge 1$ gives $\prod_{j \le i} 1/\min(1, \alpha_j) \le B^i$.
+Since $\|y_i - y_{i-1}\|_2 \le (\omega_i + B\|y_{i-1}\|_2)/\alpha_i$, $\kappa_i\|y_{i-1}\|_2 \le 2M_{i-1}$, and $w'_i \le 2H_1 M_{i-1}$ in both branches, we obtain $M_i \le C_0 B M_{i-1} / \min(1, \alpha_i)$ for an absolute constant $C_0$ (with $M_1 \le 1/\min(1,\alpha_1)$), hence $M_r \le (C_0 B^2)^r$.
+Precomputing powers of two up to $(C_0 B^2)^k \cdot 256 k B$ takes $O(k\log(B+2))$ steps.
+Set $J := 128 k B$ and round $J t_r$ coordinate-wise via top-down trial subtraction to an integer vector $u \in \Z^k$ with $\|u - J t_r\|_\infty < 1$ in $O(k^2\log(B+2))$ time (bit-length $O(k\log(B+2))$).
+For every legal $q \in U_i$, $q \cdot t_r = q \cdot t_i$ (as $y_j - y_{j-1} \perp U_i$ for $j > i$) and $q \cdot y_i = q \cdot x$, so
+\[
+  \left|q \cdot \frac{u}{J} - \kappa_i (q \cdot x)\right|
+  \;\le\; \|q\|_2\frac{\sqrt{k}}{J} + \|q\|_2\|t_i - \kappa_i y_i\|_2
+  \;\le\; \frac{1}{128} + \frac{w'_i}{128}
+  \;\le\; \frac{\kappa_i w}{64} \;<\; |\kappa_i (q \cdot x)|,
+\]
+ensuring that $q \cdot u$ has the same sign as $q \cdot x$.
+\end{proof}
+
+\thmdetgap*
+
+\begin{proof}[Proof of \Cref{thm:det-gap}]
+Sort $X$ and $Y$ in $O(n\log(n+2))$ time and collect all distinct nonzero adjacent gaps into $g \in \R^k$ (if $k = 0$, all sums are equal).
+If $k^4 > n$, then $\log(k+2) = \Omega(L)$ and comparison sorting suffices.
+Assume $1 \le k \le n^{1/4}$ and precompute cumulative gap-count vectors $f_i, h_j \in \Z_{\ge 0}^k$ ($\|f_i\|_1, \|h_j\|_1 < n$) in $O(nk)$ time so that $x_i = x_1 + f_i \cdot g$ and $y_j = y_1 + h_j \cdot g$.
+
+Set $d := \min\bigl(n, \max(L^3, k^2 L^2)\bigr)$ and build the sparse generator of \Cref{lem:hetero-gen} of length $M = O(n + n^2/d)$.
+If it is empty, every block pair has constant sums and merging finishes directly.
+Otherwise map each generated difference row $(i,j) - (p,q)$ linearly to $a := f_i - f_p + h_j - h_q \in \Z^k$ of positive weight $|a \cdot g|$ and $\|a\|_2 \le 2n$, and extract a nested independent basis in $\R^k$ via \Cref{lem:prefix-span}(iii): this takes $O(k^2 M + k^2 + M\log(M+2)) = O(n^2)$ time because $k^2 n \le n^{1.5}$ and $d \ge k^2 L^2, L^3$.
+Invoke \Cref{prop:small-proxy} with $B = 2n$ ($O(k^3 + k^2 L) = O(n^2)$ time) to obtain an integer proxy $u \in \Z^k$ of coordinate bit-length $O(kL)$.
+By \Cref{lem:hetero-gen} and \Cref{prop:small-proxy}, the shifted nonnegative integer axes $f_i \cdot u, h_j \cdot u$ strictly preserve all strict intra-block-pair sum comparisons, with bit-width bound $W = O((k+1)L) = O(n^{1/4} L)$ and $\lceil \log_2 W \rceil = O(A_k)$.
+Sort all $n^2$ proxy sums via \Cref{thm:det-int}, split stably into $d^2$ sorted block-pair streams, and merge by exact sums via a $d^2$-way heap ($O(n^2(1 + \log d)) = O(n^2(1 + \log(k+2) + \log L))$ time).
+\end{proof}
+
+\subsection{Adaptive Block-Local Resolution (Proof of \texorpdfstring{\Cref{thm:det-local}}{Theorem 1.5})}\label{subsec:det-local}
+
+\begin{lemma}[Dynamic $4$-approximate peeling of too-close intra-block pairs]\label{lem:peeling}
+Given $X, Y \in \R^n$ ($n \ge 2$) each partitioned into $1 \le d \le n$ contiguous blocks of sizes differing by at most $1$ and thresholds $\delta_{P,Q} \ge 0$ per block pair $(P,Q)$, call two positions in $P \times Q$ \emph{too close} if $0 < |S_e - S_f| < \delta_{P,Q}$, and let $\tau_{P,Q}$ be the minimum number of axis coordinates hitting the nonzero support of every too-close difference row $(e_i - e_{n+j}) - (e_p - e_{n+q})$ in $P \times Q$.
+
+A deterministic algorithm on the exact real RAM without floor, oblivious to $\tau_{P,Q}$, finds for every $(P,Q)$ at most $4\tau_{P,Q}$ coordinates to peel so that no too-close pair remains among unpeeled positions, in worst-case time
+\[
+  O\!\left(n^2 + \left(n + \frac{n^2}{d}\right)\log(n+2) + \log(n+2)\sum_{P,Q}(|P|+|Q|)\tau_{P,Q}\right).
+\]
+In a budgeted variant with nonnegative integer budget $K$ (charging $|P|+|Q|$ per peeled coordinate in $(P,Q)$), the algorithm halts before exceeding $K$ and reports budget exhaustion; letting $R$ be the actual charge incurred, the sum term becomes $(1+R)\log(n+2)$ with $R \le \min\bigl\{K,\, 4\sum_{P,Q}(|P|+|Q|)\tau_{P,Q}\bigr\}$, and completion is guaranteed whenever $4\sum_{P,Q}(|P|+|Q|)\tau_{P,Q} \le K$.
+\end{lemma}
+
+\begin{proof}
+Sort all directed intra-block differences (including self-differences, color $0$ on left, color $1$ on right) across all blocks in $O((n + n^2/d)\log(n+2))$ time.
+For each block pair $(P,Q)$, linearly merge the left and right difference lists, collapsing equal values into single leaves (no strict positive differences within a leaf), and build a balanced binary tree over these leaves in $O(|P|^2 + |Q|^2)$ time ($O(n^2)$ total across all pairs).
+Each leaf maintains doubly linked lists of active records per color, cross-linked to deletion lists per axis coordinate.
+Each internal node maintains in $O(1)$ space the active minimum and maximum values (and witness records) of each color in its subtree, plus one too-close witness pair if any exists: since every leaf in the left child is strictly smaller than every leaf in the right child, a cross-child witness exists iff either $\min_1(\text{right}) - \max_0(\text{left}) < \delta_{P,Q}$ or $\min_0(\text{right}) - \max_1(\text{left}) < \delta_{P,Q}$, enabling $O(1)$-time bottom-up updates.
+
+While the root holds a too-close witness pair $(i,j), (p,q)$, peel all coordinates in the nonzero support $S$ of $v_{ij} - v_{pq}$ ($|S| \le 4$) and delete every difference record mentioning any coordinate in $S$ (at most $2\max(|P|,|Q|)$ records per coordinate, updating ancestor summaries in $O(\log(n+2))$ time per deletion).
+Because every subsequent witness uses only active nonzero difference records, the nonzero supports $S$ across successive rounds are pairwise disjoint; any minimum hitting set of size $\tau_{P,Q}$ must pick at least one coordinate per round, bounding the number of rounds by $\tau_{P,Q}$ and peeled coordinates by $4\tau_{P,Q}$.
+Checking whether adding $|S|(|P|+|Q|)$ exceeds $K$ before executing each round immediately yields the budgeted variant.
+\end{proof}
+
+\begin{proposition}[Block-pair sorting at a fixed local resolution]\label{prop:fixed-local}
+Given $X, Y \in \R^n$ ($L = \lceil \log_2(n+2) \rceil$) and $1 \le w \le \lceil \sqrt{n} \rceil$, partition each axis into $d = \min(n, L^2)$ contiguous blocks with thresholds $\delta_{P,Q} = 2^{-w} H_{P,Q}$.
+A deterministic algorithm sorts all $n^2$ exact sums in worst-case time
+\[
+  O\!\left(n^2\!\left[1 + \log_2 L + \frac{L}{1 + \log_2(1 + L/\log_2(w+2))}\right]
+  + \log(n+2)\sum_{P,Q}(|P|+|Q|)\tau_{P,Q}(w)\right).
+\]
+If valid peeling sets $\{D_{P,Q}\}$ are provided in advance, \Cref{lem:peeling} is skipped and the second term becomes $\log(n+2)\sum_{P,Q}(|P|+|Q|)|D_{P,Q}|$.
+\end{proposition}
+
+\begin{proof}
+Run \Cref{lem:peeling} unless $\{D_{P,Q}\}$ is given ($O(n^2)$ initialization since $d = \min(n, L^2)$).
+For each block pair $(P,Q)$ with $H_{P,Q} > 0$, compute integer keys $A_i := \lfloor 4(x_i - \min P)/\delta_{P,Q} \rfloor$ and $B_j := \lfloor 4(y_j - \min Q)/\delta_{P,Q} \rfloor$ for all unpeeled coordinates by top-down trial subtraction against precomputed powers $2^0,\dots,2^{w+3}$ ($O(w+1)$ per coordinate per block pair, totaling $O(nd(w+1)) = O(n^{3/2} L^2) = o(n^2)$).
+All unpeeled sums satisfy $A_i + B_j \le 2^{w+2} < 2^{w+3}$, and any two unpeeled positions with unequal exact sums differ by at least $\delta_{P,Q}$, so after scaling by $4/\delta_{P,Q}$ they differ by at least $4$, which strictly dominates the rounding error $< 2$; thus $A_i + B_j$ strictly preserves all strict unpeeled comparisons.
+Pad each unpeeled block pair to size $s = \max(2, |P|, |Q|) = \Theta(n/L^2)$ and sort via \Cref{thm:det-int} with $W = w + 3$ (summing $s^2$ over block pairs gives $O(n^2)$).
+Comparison-sort the at most $(|P|+|Q|)|D_{P,Q}|$ peeled positions in each block pair, linearly merge with the unpeeled stream, and merge all $d^2$ block-pair streams via a heap in $O(n^2(1 + \log L))$ time.
+\end{proof}
+
+\thmdetlocal*
+
+\begin{proof}[Proof of \Cref{thm:det-local}]
+Handle small $n$ directly.
+For large $n$, test doubling parameters $j = 4, 8, 16, \dots \le L$ ($O(\log L)$ trials) with resolution $w_j := 2^{\lfloor L/j \rfloor} \le \lceil \sqrt{n} \rceil$ and budget $K_j := \lfloor n^2 / j^2 \rfloor$, running the budgeted variant of \Cref{lem:peeling} at each trial (generating $2^{-w_j}$ by repeated squaring in $O(L)$ steps) and retaining the last successful peeling sets and $w_j$ until the first budget exhaustion.
+If no trial succeeds, run comparison sorting; otherwise invoke \Cref{prop:fixed-local} with the last successful peeling sets and resolution.
+
+In general, $O(\log L)$ initializations cost $O(n^2\log L)$, trial deletions cost $O\bigl(L \sum_j (1 + \min\{K_j, 4T(w_j)\})\bigr) \le O(L \sum_j n^2/j^2) = O(n^2 L)$, and the final sort costs $O(n^2 L)$, giving $O(n^2\log n)$ worst-case time.
+If an input family admits $w_* = n^{o(1)}$ with $T(w_*) = o(n^2)$, then for any fixed power-of-two $J \ge 4$ and every $j \le J$, eventually $w_j = n^{\Theta(1/j)} \ge w_*$, so $4 T(w_j) \le 4 T(w_*) = o(n^2) \le K_j$ and all trials $j \le J$ succeed.
+Thus the last successful index $j_{\max} \ge J$ diverges as $n \to \infty$; trial deletions total $o_J(n^2 L) + O(n^2 L / J^2)$, which is $o(n^2 L)$ as $J$ is arbitrary; and in \Cref{prop:fixed-local}, $\log_2(w_{j_{\max}}+2) \le L/j_{\max} + 2$ implies $L / \log_2(w_{j_{\max}}+2) = \Omega(j_{\max}) \to \infty$ while the peeled charge is at most $K_{j_{\max}} \le n^2/j_{\max}^2 = o(n^2)$.
+Hence both terms in the final sort are $o(n^2 L)$, establishing $o(n^2\log n)$ worst-case time.
+\end{proof}
+
+% ==============================================================================
+\section{Precision Audit, Model Boundaries, and Open Problems}\label{sec:discussion}
+
+\subsection{Module-by-Module Exact Real Register Precision Audit}\label{subsec:precision-audit}
+
+All algorithms in this paper adhere strictly to the standard \emph{unit-cost exact real RAM without floor}: no real floor/ceiling or real-to-address conversion is ever invoked, and every integer machine word remains strictly within $O(\log n)$ bits.
+At the same time, our algorithms rely essentially on unit-cost exact arithmetic in real registers over super-logarithmic magnitudes.
+To make this model boundary completely transparent, \Cref{tab:precision-audit} audits the exact real register magnitudes constructed in every module of the paper.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabularx}{\textwidth}{@{}
+    >{\raggedright\arraybackslash}p{0.20\textwidth}
+    >{\raggedright\arraybackslash}p{0.31\textwidth}
+    >{\raggedright\arraybackslash}p{0.31\textwidth}
+    >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Module & Exact Object in Real Registers & Magnitude / Bit-Width ($d=2n$) & Input-Span Dependent? \\
+    \midrule
+    Prefix-span tester \& nested basis (\Cref{lem:prefix-span}) &
+      $M(t)=I_d+\sum_{i=1}^s t^{s+1-i} a_i a_i^\top$, $t=64(J+1)^2$ &
+      $t = 2^{\Theta(n^2\log n)}$; weights $t^s = 2^{\Theta(n^3\log n)}$ (batched $s = O(n)$) &
+      No (dimension only) \\
+    CG determinant squared (\Cref{lem:cg-det}) &
+      Diagonal scaling $D=\operatorname{diag}(1,L_0,\dots,L_0^{d-1})$, $L_0 = A^d+2$, $\det S$ &
+      $L_0^{d-1} = 2^{\Theta(n^2\log n)}$; $\det S = 2^{\Theta(n^3\log n)}$ &
+      No \\
+    Multi-checkpoint fingerprints (\Cref{lem:mod-code}) &
+      Prime powers $Q_h = p^h$, $Z = (\det B)^2 B^{-1} w$ ($m=O(n/\log\log n)$) &
+      $Q_m = p^m = 2^{\Theta(n\log n/\log\log n)}$ (or $p^b = 2^{\Theta(n)}$ for $\Theta(\log n)$-blocks) &
+      No \\
+    Weighted Lanczos projections (\Cref{sec:lanczos}) &
+      $B=\sum_{i=1}^r T^{r-i} q_i q_i^\top$, $T=F(2+\|x'\|_1/\eps)$, unnormalized $v_i \sim B^i g$ &
+      Base $T = 2^{\Theta(n^2\log n)}(1+\|x'\|_1/\eps)$; matrix weights $T^{O(n)}$; $v_i$ up to $T^{O(n^2)}$ &
+      \textbf{Yes} (via $\|x'\|_1/\eps$) \\
+    Bucketed integer sumsets (\Cref{sec:main-dispatch,sec:lin-int}) &
+      Bucket quotients $A_i, B_j < 2^{W'_b}$ with $\sum_b W'_b = O(n)$ &
+      Up to $2^{\Theta(n)}$ in a single bucket &
+      No (normalized by $\lambda_b$) \\
+    Deterministic subpolynomial families (\Cref{sec:det-families}) &
+      $W, w = n^{o(1)}$-bit ints (\Cref{thm:det-int,thm:det-local}); $k$-dim basis \& GS proxy (\Cref{thm:det-gap}) &
+      \Cref{thm:det-int,thm:det-local}: $2^{n^{o(1)}}$; \Cref{thm:det-gap}: proxy $2^{O(k\log n)}$, basis $2^{O(k^3\log n)}$ &
+      \Cref{thm:det-int,thm:det-local}: No; \Cref{thm:det-gap}: GS uses $g$ \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Module-by-module audit of exact real register magnitudes. Throughout the paper, all integer machine words remain strictly within $O(\log n)$ bits, and no real floor, ceiling, or real-to-address conversion is ever used.}
+  \label{tab:precision-audit}
+\end{table}
+
+\Cref{tab:precision-audit} clarifies the exact theoretical scope of our contribution.
+Within the standard \emph{unit-cost exact real RAM without floor}, \Cref{thm:main} shows that prohibiting floor and unbounded integer words does not lock $X+Y$ sorting at $\Theta(n^2\log n)$: exact algebraic operations over real registers can exploit the additive structure of $X+Y$ to achieve a genuine sublogarithmic expected-time speedup.
+Conversely, under \emph{log-cost bit complexity} or \emph{bounded-precision arithmetic}, manipulating numbers of magnitude $2^{\Theta(n)}$ to $2^{\Theta(n^2\log n)}$ (and $T^{O(n^2)}$ in unnormalized Lanczos vectors) incurs polynomial bit-level overhead, so the speedup does not transfer to those models.
+Likewise, our use of exact real multiplication and division places the algorithm outside the weaker \emph{addition-and-comparison-only} real RAM.
+
+\subsection{Open Problems}\label{subsec:open-problems}
+
+\begin{openproblem}[Deterministic $o(n^2\log n)$ sorting of general real $X+Y$]\label{prob:det-general}
+Does there exist a \textbf{deterministic} uniform algorithm on the standard exact real RAM without floor that sorts $X+Y$ for arbitrary real inputs $X, Y \in \R^n$ in worst-case $o(n^2\log n)$ time?
+\end{openproblem}
+
+Comparing our randomized main algorithm with \Cref{sec:det-families} isolates two concrete bottlenecks to derandomization:
+(i) extending \Cref{thm:det-int} deterministically from subpolynomial bit-width $W = n^{o(1)}$ to \emph{linear bit-width} $W = \Theta(n)$ (matching \Cref{thm:lin-int-sort} deterministically); and
+(ii) constructing either the full prefix equivalence forest (\Cref{thm:forest}) or an intra-block order-preserving linear-bitwidth integer proxy deterministically in $o(n^2\log n)$ time without prime fingerprints or random separator sampling.
+
+\begin{openproblem}[Bounded bit-complexity or addition-and-comparison-only models]\label{prob:restricted-model}
+Does $X+Y$ sorting admit a uniform $o(n^2\log n)$-time algorithm in the addition-and-comparison-only real RAM (without multiplication, division, or floor), or in a real RAM whose intermediate real values have polynomially bounded bit complexity?
+\end{openproblem}
+
+\begin{openproblem}[Improving beyond $O(n^2\log n / \log\log n)$ toward $O(n^2)$]\label{prob:faster}
+Even allowing randomization on the exact real RAM without floor, can the expected running time of \Cref{thm:main} be improved from $O(n^2\log n / \log\log n)$ to $O(n^2 \sqrt{\log n})$, $O(n^2 \polyloglog n)$, or the optimal $O(n^2)$ originally asked by Berlekamp and Fredman?
+\end{openproblem}
+
+The $1/\log\log n$ factor in \Cref{thm:main} arises from two word-packing ceilings: packing $b = (\log n)^{\Theta(1)}$ checkpoints into single-word weak tag strings (\Cref{sec:forest}) and packing $b = (\log n)^{\Theta(1)}$ bit cuts with $t = O(b\log b)$ samples into wide-slot lookup words (\Cref{sec:lin-int}).
+Breaking the $\log\log n$ recursion depth barrier remains an intriguing challenge.
+
+% ==============================================================================
+\section*{Acknowledgments}
+The author acknowledges the assistance of AI-assisted mathematical research workflows during proof exploration, counterexample screening, and modular verification; all mathematical proofs, precision audits, and external citations have been independently verified.
+
+% ==============================================================================
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+% ==============================================================================
+\clearpage
+\appendix
+
+\section{Self-Contained Verification of Routine Subroutines}\label{app:routine}
+
+\subsection{Inductive Verification of Exact Conjugate Gradients (\texorpdfstring{\Cref{lem:cg}}{Lemma 3.3})}\label{app:cg}
+
+\begin{proof}[Self-contained proof of \Cref{lem:cg}]
+Initialize $x_0 := 0$ and $r_0 := b$.
+If $r_0 = 0$, halt and return $x_0$.
+Otherwise set $p_0 := r_0$, and while $r_k \ne 0$, update
+\[
+  \alpha_k := \frac{r_k^\top r_k}{p_k^\top B p_k}, \qquad
+  x_{k+1} := x_k + \alpha_k p_k, \qquad
+  r_{k+1} := r_k - \alpha_k B p_k;
+\]
+if $r_{k+1} \ne 0$, set $\beta_k := (r_{k+1}^\top r_{k+1}) / (r_k^\top r_k)$ and $p_{k+1} := r_{k+1} + \beta_k p_k$.
+Clearly $r_k = b - B x_k$ throughout.
+We verify by induction on $k$ that as long as $r_0,\dots,r_k$ are nonzero, the search directions $p_0,\dots,p_k$ are nonzero and pairwise $B$-orthogonal ($p_i^\top B p_j = 0$ for $i \ne j$), and $r_k$ is Euclidean-orthogonal to $p_0,\dots,p_{k-1}$.
+
+The base case $k = 0$ is immediate.
+Assuming the invariant at $k$, the direction recurrence gives $r_k^\top p_k = r_k^\top r_k > 0$, so $p_k \ne 0$ and $p_k^\top B p_k > 0$.
+For $j < k$, $r_{k+1}^\top p_j = r_k^\top p_j - \alpha_k p_k^\top B p_j = 0$, and for $j = k$, $r_{k+1}^\top p_k = r_k^\top r_k - \alpha_k p_k^\top B p_k = 0$.
+Hence $r_{k+1} \perp \Span(p_0,\dots,p_k)$, which also contains $r_0,\dots,r_k$.
+If $r_{k+1} \ne 0$, then for every $j < k$, using $B p_j = (r_j - r_{j+1})/\alpha_j$ yields $r_{k+1}^\top B p_j = 0$ and thus $p_{k+1}^\top B p_j = 0$; for $j = k$,
+\[
+  p_{k+1}^\top B p_k
+  \;=\; r_{k+1}^\top \frac{r_k - r_{k+1}}{\alpha_k} + \beta_k p_k^\top B p_k
+  \;=\; -\frac{r_{k+1}^\top r_{k+1}}{\alpha_k} + \frac{r_{k+1}^\top r_{k+1}}{r_k^\top r_k}\cdot\frac{r_k^\top r_k}{\alpha_k} \;=\; 0,
+\]
+completing the induction.
+Since at most $d$ nonzero vectors in $\R^d$ can be pairwise $B$-orthogonal, after at most $d$ steps $r_d$ is orthogonal to $\Span(p_0,\dots,p_{d-1}) = \R^d$ and must vanish, giving the exact solution in $O(d\tau)$ time.
+\end{proof}
+
+\subsection{Linear-Time LCP Array and \texorpdfstring{$\pm 1$}{+/-1} RMQ (\texorpdfstring{\Cref{lem:trunc-v2}}{Lemma 7.2})}\label{app:rmq}
+
+Given a string $S[1\dots T]$ of length $T = O(nW) = n^{O(1)}$ over a three-symbol alphabet together with its suffix array $\mathrm{SA}[1\dots T]$ (\Cref{fact:sa}) and inverse suffix array $\mathrm{ISA}[1\dots T]$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Kasai's LCP construction~\cite{KLA+01}:} Set $\mathrm{LCP}[r] := \lcp(S[\mathrm{SA}[r-1]\dots], S[\mathrm{SA}[r]\dots])$ ($2 \le r \le T$).
+  Scanning $i = 1,\dots,T$, maintain a lower bound $h := \max(0, h_{\mathrm{prev}} - 1)$ on $\mathrm{LCP}[\mathrm{ISA}[i]]$ (setting $h = 0$ when $\mathrm{ISA}[i] = 1$) and increment $h$ while $S[i+h] = S[\mathrm{SA}[\mathrm{ISA}[i]-1] + h]$.
+  Because deleting the first character from the previous suffix and its predecessor preserves lexicographic order and reduces their common prefix by $1$, the lower bound is always valid; since $h$ drops by at most $1$ per step and stays at most $T$, total character comparisons are at most $2T$, taking $O(T)$ time.
+  \item \textbf{Cartesian tree and $\pm 1$ RMQ~\cite{BF00}:} Build the min-heap Cartesian tree of $\mathrm{LCP}[2\dots T]$ in $O(T)$ time via a monotone stack and record its Euler-tour depth array $E[1\dots 2T-1]$, where $|E[t+1] - E[t]| = 1$.
+  Partition $E$ into blocks of length $b_0 := \max(1, \lfloor \tfrac{1}{4}\log_2(T+2) \rfloor)$, giving $T' = \lceil (2T-1)/b_0 \rceil$ blocks.
+  A power-of-two sparse table over block minima takes $O(T'\log T') = O(T)$ time and space; there are at most $2^{b_0 - 1} \le T^{1/4}$ normalized $\pm 1$ block patterns, and precomputing all $O(b_0^2)$ in-block RMQ answers per pattern takes $O(T^{1/4}\log^2(T+2)) = o(T)$ time.
+  Each arbitrary LCP query reduces to at most two in-block lookups and one sparse-table lookup, answering in deterministic $O(1)$ time.
+\end{enumerate}
+
+\end{document}

@@ -12,6 +12,7 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 | 2026-12 | **An $O(n^{3/2})$ Average-Case Upper Bound for Three-Pass Shellsort** | Algorithms | [PDF](2026-12-three-pass-shellsort/three-pass-shellsort.pdf) · [TeX](2026-12-three-pass-shellsort/three-pass-shellsort.tex) |
 | 2026-12 | **Cutoff for the Adjacent Beta Resampling Chain on the Simplex in the Non-Log-Concave Regime** | Probability | [PDF](2026-12-simplex-beta-resampling-cutoff/simplex-beta-cutoff-en.pdf) · [TeX](2026-12-simplex-beta-resampling-cutoff/simplex-beta-cutoff-en.tex) |
 | 2026-12 | **Popular Differences for Mixed-Rank Three-Point Matrix Patterns in Integer Grids** | Additive Combinatorics | [PDF](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.pdf) · [TeX](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.tex) |
+| 2026-12 | **Sorting $X+Y$ in $O(n^2 \log n / \log\log n)$ Expected Time on the Exact Real RAM without Floor** | Algorithms | [PDF](2026-12-x-plus-y-sorting/xy-sorting-en.pdf) · [TeX](2026-12-x-plus-y-sorting/xy-sorting-en.tex) |
 
 ---
 
@@ -42,3 +43,10 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 - **Main result:** For every $\alpha \in (0, 1]$, $\varepsilon > 0$, sufficiently large $N$, and $A \subseteq \{1,\dots,N\}^2$ with $|A| \ge \alpha N^2$, there exists $d \in \mathbb{Z}^2$ with $M_1 d \ne 0$ and $M_2 d \ne 0$ such that $|\{x \in \mathbb{Z}^2 : x, x + M_1 d, x + M_2 d \in A\}| > (\alpha^3 - \varepsilon) N^2$.
 - **Keywords:** additive combinatorics, popular differences, three-point matrix patterns, mixed-rank matrices, Khintchine-type recurrence, Ackelsberg–Bergelson–Shalom conjecture, arithmetic regularity lemma, Bohr sets, Fourier analysis.
 - **Files:** [mixed-rank-popular-differences-en.pdf](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.pdf) · [LaTeX source](2026-12-mixed-rank-popular-differences/)
+
+### Sorting $X+Y$ in $O(n^2 \log n / \log\log n)$ Expected Time on the Exact Real RAM without Floor
+- **Author:** Wenjie Jian
+- **Open problem addressed:** Uniform time complexity of sorting pairwise sums $X+Y$ for arbitrary real inputs (**Harper–Payne–Savage–Straus 1975**; **Berlekamp / Fredman 1976**; **The Open Problems Project, Problem 41**; **Lambert 1992**; **Steiger–Streinu 1995**; **Kane–Lovett–Moran 2019**), breaking the naive $O(n^2 \log n)$ uniform time barrier in the standard unit-cost exact real RAM model without floor.
+- **Main result:** An exact Las Vegas randomized algorithm on the standard unit-cost exact real RAM without floor sorting $X+Y$ for arbitrary real inputs in $O(n^2 \log(n+2)/(1 + \log\log(n+4)))$ expected time for every fixed input and $O(n^2 \log(n+2))$ worst-case time, alongside deterministic worst-case $o(n^2 \log n)$ algorithms for three structured input families. *(Scope note: deterministic $o(n^2 \log n)$ for arbitrary real inputs remains open, and the algorithm uses unit-cost exact arithmetic on super-logarithmic real register magnitudes audited explicitly in the paper.)*
+- **Keywords:** $X+Y$ sorting, pairwise sums, Fredman (1976), Open Problems Project Problem 41, real RAM without floor, Las Vegas algorithm, Lanczos projection, backwards analysis, integer sumsets.
+- **Files:** [xy-sorting-en.pdf](2026-12-x-plus-y-sorting/xy-sorting-en.pdf) · [LaTeX source](2026-12-x-plus-y-sorting/)
