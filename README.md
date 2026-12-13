@@ -16,6 +16,7 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 | 2026-12 | **Decidability of the Skolem Problem for Integer Linear Recurrence Sequences** | Number Theory / Computability | [PDF](2026-12-skolem-decidability/skolem-decidability-en.pdf) · [TeX](2026-12-skolem-decidability/skolem-decidability-en.tex) |
 | 2026-12 | **Effective Noncancellation and Positivity for Simple Linear Recurrences** | Number Theory / Computability | [PDF](2026-12-simple-lrs-positivity/simple-lrs-positivity-en.pdf) · [TeX](2026-12-simple-lrs-positivity/simple-lrs-positivity-en.tex) |
 | 2026-12 | **Uniform Decidability of the Simple Continuous Skolem Problem in Arbitrary Dimension** | Dynamical Systems / Computability | [PDF](2026-12-simple-continuous-skolem/simple-continuous-skolem-en.pdf) · [TeX](2026-12-simple-continuous-skolem/simple-continuous-skolem-en.tex) |
+| 2026-12 | **Effective Separation on Mixed Exponential Orbits: Skolem Problems, Positivity, and Semialgebraic Reachability with a Shared Clock** | Number Theory / Dynamical Systems / Computability | [PDF](2026-12-mixed-exponential-orbits/mixed-exponential-orbits-en.pdf) · [TeX](2026-12-mixed-exponential-orbits/mixed-exponential-orbits-en.tex) |
 
 ---
 
@@ -78,3 +79,11 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 - **AI disclosure and draft status** — GPT-6.3 Astra produced the core proof of the main results. The manuscript has not been formally verified in Lean.
 - **Keywords** — continuous Skolem problem, exponential sums, continuous linear dynamical systems, torus trichotomy, Kronecker approximation, level-four Kummer path systems, affine-frame conjugation, Henkin–ultrapower proof search.
 - **Files** — [PDF](2026-12-simple-continuous-skolem/simple-continuous-skolem-en.pdf) · [LaTeX source](2026-12-simple-continuous-skolem/)
+
+### Effective Separation on Mixed Exponential Orbits: Skolem Problems, Positivity, and Semialgebraic Reachability with a Shared Clock
+- **Authors** — Kun He and Wenjie Jian
+- **Problem** — One linear system updates at integer times while another evolves continuously. When does their joint state reach a semialgebraic target?
+- **Main result** — For diagonalizable systems with real algebraic data, the paper gives an unconditional algorithm to decide whether every sufficiently late interval of some fixed length contains a visit. When this holds, the algorithm computes a waiting bound.
+- **Arithmetic input** — Using the finite-precision comparison theorem in OpenAI's preprint *Effective Zilber–Pink for Mixed Shimura Varieties*, the authors also decide whether the target is ever reached and compute a cutoff when visit times are bounded. The same separation estimate yields algorithms for the discrete Skolem problem, Positivity for simple recurrences, and the simple continuous Skolem problem. Arithmetic Input 14.3 specifies the dependency.
+- **AI disclosure and draft status** — GPT-6.3 Astra produced the core mathematical arguments. The manuscript is a research draft and has not been formally verified.
+- **Files** — [PDF, 63 pages](2026-12-mixed-exponential-orbits/mixed-exponential-orbits-en.pdf) · [LaTeX source](2026-12-mixed-exponential-orbits/)

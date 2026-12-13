@@ -1,0 +1,245 @@
+\section{Boolean sign conditions on bounded intervals}\label{sec:bounded}
+
+On a bounded interval the continuous Skolem problem asks whether one
+function has a zero. The hybrid problem can require several equalities and inequalities
+to hold at the \emph{same} time. Even the pair $1-\cos t,\sin t$ illustrates
+two difficulties. Every zero of the first function has even multiplicity,
+and only some zeros of the second are shared with the first. We use
+\Cref{cor:transc} to replace all inputs by a common list of real functions
+with simple, pairwise disjoint positive zeros. At each such zero, the
+factorization tells us exactly which input functions vanish.
+
+\begin{theorem}[Bounded sign conditions]\label{thm:bounded}
+Assume \Cref{in:comparison}. Let $I$ be a bounded interval with rational endpoints, each of which may
+be included or excluded. Given finitely many real functions
+\[
+ f_k(t)=\sum_j e^{a_{kj}t}
+     \bigl(c_{kj}\cos(b_{kj}t)+d_{kj}\sin(b_{kj}t)\bigr),
+ \qquad 1\le k\le l,
+\]
+with real algebraic parameters $a_{kj},b_{kj},c_{kj},d_{kj}$, and a Boolean
+combination of the tests $f_k(t)>0$ and $f_k(t)=0$, one can decide whether
+the combination holds at some $t\in I$.
+\end{theorem}
+
+\subsection{A finite certificate for all attained signs}
+
+We first specify what the factorization must supply. We allow the
+auxiliary sums $\sum_\nu A_\nu e^{\nu t}$ to have complex algebraic
+coefficients and exponents, provided their values are real for real $t$.
+
+\begin{lemma}[Simple zeros with their incidence sets]\label{lem:bounded-incidence}
+From the functions in \Cref{thm:bounded} one can compute the set $I_0$
+of indices of identically zero functions and a finite list of real-valued
+exponential sums $g_p$ with nonempty sets
+$J_p\subseteq\{1,\ldots,l\}\setminus I_0$ such that the following hold.
+\begin{enumerate}
+\item Every positive zero of a $g_p$ is simple and irrational.
+      Distinct members of the list have no common positive zero.
+\item For every $t>0$ we have
+\[
+ \{k:f_k(t)=0\}=I_0\ \cup\!
+    \bigcup_{\{p:g_p(t)=0\}} J_p .
+\]
+\end{enumerate}
+\end{lemma}
+
+For the pair above, we can take $2\sin(t/2)$ with incidence set
+$\{1,2\}$ and $2\cos(t/2)$ with incidence set $\{2\}$. The first
+function now changes sign at each positive zero of $1-\cos t$.
+We explain how to use such a list before proving the lemma.
+
+\begin{proof}[Proof of \Cref{thm:bounded} assuming \Cref{lem:bounded-incidence}]
+We compute all sign vectors attained in $I$. We can split at the origin
+and reflect the negative part by $t\mapsto -t$, which negates the
+parameters $a_{kj},b_{kj}$ and preserves the input form. We therefore
+treat intervals with nonnegative endpoints $a\le b$. Empty intervals
+require no tests.
+
+We will use upper bounds for derivatives and approximations with certified
+absolute error. For a term $A e^{\nu t}$ on $[0,b]$, take integers
+$M\ge |A|$ and $N\ge |\nu|b$. Its modulus is at most $M3^N$, and truncating
+the exponential series before degree $u\ge 1$ gives error at most
+$M3^N N^u/u!$. The same estimates apply to the $j$th derivative upon
+replacing $A$ by $A\nu^j$. At rational points the truncated expressions
+are algebraic, so \Cref{sec:prelim} gives rational approximations to any
+required precision. In particular, we can read all signs at a positive
+rational point by successive refinement. Indeed, only the inputs indexed
+by $I_0$ can vanish there, and we know these indices from
+\Cref{lem:bounded-incidence}. At zero, direct evaluation is exact.
+This also deals with singleton intervals. Henceforth $a<b$.
+
+\paragraph{The origin.}
+If $a=0$, record the sign vector at zero exactly when $0\in I$.
+For each $k\notin I_0$, find the first $m_k\ge 0$ with
+$f_k^{(m_k)}(0)\ne 0$. These derivatives are real algebraic.
+For a sum of $v$ terms with distinct exponents and nonzero coefficients,
+the first $v$ derivatives, starting with order zero, cannot all vanish
+at zero. Their vector is the product of a nonsingular Vandermonde
+matrix with the coefficient vector. Take an integer $L_k\ge 1$ bounding
+$|f_k^{(m_k+1)}|$ on $[0,b]$ and choose a common rational $0<q<b$ with
+\[
+ qL_k<|f_k^{(m_k)}(0)|\qquad(k\notin I_0).
+\]
+The derivative of order $m_k$ keeps its strict sign on $[0,q]$. All
+lower derivatives vanish at zero, so repeated integration gives the
+same sign for $f_k$ throughout $(0,q]$. Record this vector, with zeros
+on $I_0$. If $a>0$, simply set $q=a$.
+
+\paragraph{Separating the zeros of the auxiliary sums.}
+Compute an integer $L\ge 1$ bounding both $|g_p'|$ and $|g_p''|$ on
+$[q,b]$ for all $p$. At stage $j\ge 1$, subdivide $[q,b]$ into $2^j$
+closed intervals of length $\ell_j=(b-q)2^{-j}$. On each interval
+with midpoint $x$, approximate each $G=g_p$ and $G=g_p'$ by a rational
+number $A_G$ within $2^{-j}$ of $G(x)$. The test
+\begin{equation}\label{eq:bounded-cert}
+ |A_G|>2^{-j}+L\ell_j
+\end{equation}
+certifies that $G$ has a strict sign throughout the interval.
+Accept the subdivision if on every interval all $g_p$ pass this test,
+with at most one exception, and in case of an exception its derivative
+passes the test.
+
+Some stage succeeds. Otherwise choose a failed interval at each stage.
+Along a subsequence the midpoints converge to a point of $[q,b]$ and
+the same two functions fail \eqref{eq:bounded-cert}, either $g_p,g_{p'}$
+with $p\ne p'$ or $g_p,g_p'$. Both functions vanish at the limit,
+since failure gives $|G(x)|\le 2^{1-j}+L\ell_j$. Both alternatives
+contradict \Cref{lem:bounded-incidence}, as $q>0$.
+
+\paragraph{Reading the signs.}
+All subdivision points are positive rationals. On each accepted
+interval read the input sign vectors at its two endpoints. If there is
+an exceptional $g_p$, it is strictly monotone there. It has a zero
+precisely when its endpoint signs differ, and then the zero is unique
+and lies strictly between the endpoints. The input signs on either
+side agree with those at the respective endpoints. At the zero itself
+we obtain the vector by setting the entries in $J_p$ of the left vector
+to zero and leaving every other entry unchanged. If no $g_p$ vanishes,
+the inputs have constant signs on the entire interval.
+
+Even when a positive endpoint of $I$ is excluded, its vector occurs
+arbitrarily close to it on the inside, since every input outside $I_0$
+is nonzero there. Thus our list contains exactly the attained vectors,
+and evaluating the given Boolean formula on the list concludes the proof.
+\end{proof}
+
+\subsection{Factorization along an exponential curve}
+
+Take rational bases separately for the real exponents $a_{kj}$ and the
+frequencies $b_{kj}$. For each list, divide its basis vectors by a common
+denominator of the coordinates of the input numbers in that basis.
+All the new coordinates are integers. Multiply the second basis by $\ii$
+and concatenate the two lists to obtain $\lambda_1,\ldots,\lambda_r$.
+They are linearly independent over $\Q$ by separation of real and imaginary
+parts. With
+\[
+ Z(t)=(e^{\lambda_1t},\ldots,e^{\lambda_rt}),\qquad
+ \mathcal A=\Qbar[X_1^{\pm1},\ldots,X_r^{\pm1}],
+\]
+expanding the trigonometric functions gives $f_k(t)=F_k(Z(t))$ with
+$F_k\in\mathcal A$. Distinct monomials $X^v$ have distinct exponents
+$v\cdot\lambda$. The Vandermonde argument at zero therefore identifies
+$I_0$ exactly by the formal tests $F_k=0$. When $r=0$ every function
+is constant and the empty list of $g_p$ suffices.
+
+For $r\ge 1$ the crucial algebraic restriction on $Z(t)$ is the following.
+
+\begin{lemma}\label{lem:bounded-coprime}
+Two coprime polynomials in $\Qbar[X_1,\ldots,X_r]$ cannot both vanish
+at $Z(t)$ for any $t>0$. At every positive rational $t$, even a single
+nonzero polynomial in this ring cannot vanish at $Z(t)$.
+\end{lemma}
+
+\begin{proof}
+By \Cref{cor:transc}, at least $r$ coordinates of $(t,Z(t))$ are
+algebraically independent over $\Qbar$, so at least $r-1$ can be taken
+from $Z(t)$. When $t$ is rational all $r$ must come from $Z(t)$,
+proving the second assertion.
+
+For the first assertion fix $t>0$. Denote variables for $r-1$ independent
+coordinates by $Y$ and the last variable by $W$. Coprime polynomials
+$P,Q$ remain coprime over $\Qbar(Y)[W]$, since localization of the
+polynomial ring only makes some of its prime factors units.
+Clearing denominators in a univariate B\'ezout identity yields
+\[
+ U P+V Q=D(Y),\qquad
+ U,V\in\Qbar[Y,W],\quad 0\ne D\in\Qbar[Y].
+\]
+Evaluation at $Z(t)$ gives a nonzero right-hand side, a nonzero
+constant when $r=1$. This use of independence requires no algorithm
+for selecting the independent coordinates.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{lem:bounded-incidence}]
+We continue with the representation above and restrict to $k\notin I_0$.
+
+\paragraph{Common irreducible factors.}
+Multiply each $F_k$ by a monomial so the minimum exponent of every
+variable in its support is zero. The resulting ordinary polynomial
+has no variable factor. Factor it over $\Qbar$, normalize each
+irreducible factor to have leading coefficient one in a fixed monomial
+order, and keep one copy of each distinct factor $p$ across the whole
+family. Let $J_p$ consist of the indices in whose factorization it
+occurs, regardless of multiplicity.
+
+For completeness, this factorization can be carried out with real
+quantifier elimination alone. For a polynomial of total degree $D\ge2$,
+try factors of degrees $j$ and $D-j$ for $1\le j<D$. Equality of the
+product to the given polynomial and the degree requirements are
+polynomial conditions on the real and imaginary parts of unknown
+coefficients. If a solution exists, one can find an algebraic solution
+by projecting to one coordinate, choosing a real algebraic point in
+that projection, and iterating after substitution. Indeed, a nonempty
+quantifier-free solution set on the line over real algebraic coefficients
+contains a rational point or a root of a nonzero defining polynomial,
+since truth is locally constant away from these roots. Thus enumerating
+real algebraic numbers and testing membership finds a witness. Recursive
+factorization decreases total degree. Unique factorization in the polynomial ring
+also gives the factorization in $\mathcal A$ upon inverting the variables.
+Its units are exactly $cX^v$ with $c\ne0$. The normalized factors
+remain irreducible and pairwise nonassociate, as none has a variable
+factor and each has minimum exponent zero in each variable.
+
+\paragraph{Simplicity.}
+Distinct factors have no common positive zero along $Z$ by
+\Cref{lem:bounded-coprime}. To exclude multiple zeros of a single
+factor, define
+\[
+ \mathcal D=\sum_{j=1}^r \lambda_j X_j\partial_{X_j},
+ \qquad
+ \frac{d}{dt}p(Z(t))=(\mathcal Dp)(Z(t)).
+\]
+If $p$ divided $\mathcal Dp$, then $\mathcal Dp=cp$ for some constant
+$c$, possibly zero, since $\mathcal D$ does not increase total degree.
+The eigenvalues $v\cdot\lambda$ of $\mathcal D$ on monomials $X^v$
+are distinct. This would force $p$ to be a monomial, impossible for
+a nonconstant irreducible factor with no variable factor. Hence $p$
+and $\mathcal Dp$ are coprime. By \Cref{lem:bounded-coprime} each
+positive zero of $p(Z(t))$ is simple, and none is rational.
+
+\paragraph{Real functions for detecting the zeros.}
+The factors can be complex. Define an involution $*$ on $\mathcal A$
+by conjugating coefficients and inverting just the variables for
+purely imaginary $\lambda_j$. For real $t$ it gives
+$p^*(Z(t))=\overline{p(Z(t))}$. If $p^*$ and $p$ are nonassociate,
+normalizing $p^*$ as above gives an irreducible polynomial coprime to
+$p$. Any positive zero of $p(Z(t))$ would be common to both, so we
+can discard this factor.
+
+In the remaining case write $p^*=cX^v p$. To test this equality,
+the difference of the coordinatewise minimum exponents fixes $v$,
+and coefficient comparison determines and checks $c$. Applying $*$
+again gives $|c|=1$ and $v_j=0$ for the real $\lambda_j$. Thus
+$\mu=v\cdot\lambda$ is purely imaginary or zero. Choose an algebraic
+square root $h$ of $c$ and set
+\[
+ g_p(t)=h e^{\mu t/2}p(Z(t)).
+\]
+Since $\overline h c=h$, conjugating the right-hand side gives
+$\overline h e^{-\mu t/2}c e^{\mu t}p(Z(t))=g_p(t)$.
+The new prefactor never vanishes, so all zeros and their multiplicities
+are preserved. Each $F_k$ is a unit times a product of powers of its
+factors. The discarded factors have no positive zeros, which proves
+the asserted incidence formula for the retained list.
+\end{proof}

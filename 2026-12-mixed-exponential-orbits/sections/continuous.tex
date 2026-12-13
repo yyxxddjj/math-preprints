@@ -1,0 +1,480 @@
+\section{Zeros of simple exponential sums on the half-line}\label{sec:continuous}
+
+To prove \Cref{thm:continuous}, we must decide which inputs have zeros
+arbitrarily far along the half-line. We separate the oscillations of the
+sum from its real exponential rates. This gives a linear flow on a torus
+and a family of zero sets moving towards a computable limit $K$. A
+projection test on $K$ determines the answer. In one direction we use
+\Cref{thm:sep} to exclude exponentially close approaches to $K$. In the
+other direction we lift a section of $K$ to a continuous family of
+sections of the moving sets and apply the short arc construction of
+\Cref{sec:geometry}.
+
+\subsection{The moving zero set and the projection test}
+
+Write the input as a sum of complex exponentials. Each quadruple
+$(a_j,b_j,c_j,d_j)$ gives the two exponents $a_j\pm\ii b_j$ with
+respective coefficients $(c_j\mp\ii d_j)/2$. Combine equal exponents
+and remove zero coefficients to obtain
+\[
+         f(t)=\sum_{\lambda\in\Lambda} q_\lambda e^{\lambda t}.
+\]
+This handles both zero frequencies and opposite frequencies. The sum
+vanishes identically exactly when $\Lambda$ is empty, by the Vandermonde
+system obtained from the derivatives at zero. Assume for now that
+$\Lambda$ is nonempty.
+
+List the distinct real parts as $\alpha_0>\cdots>\alpha_\ell$ and
+set $\delta_j=\alpha_0-\alpha_j$ for $1\le j\le\ell$. Taking a rational
+basis for the imaginary parts and dividing the basis vectors by a common
+denominator gives $\Q$-linearly independent real algebraic frequencies
+$\omega_1,\ldots,\omega_r$ such that
+$\ImPart\lambda=m_\lambda\cdot\omega$ with $m_\lambda\in\Z^r$. Define
+\begin{equation}\label{eq:ct-family}
+\begin{aligned}
+  F_j(z)&=\sum_{\lambda\in\Lambda,\,\RePart\lambda=\alpha_j}
+                  q_\lambda z^{m_\lambda} \qquad (0\le j\le\ell),\\
+  H_t(z)&=F_0(z)+\sum_{j=1}^{\ell}e^{-\delta_j t}F_j(z),
+     & \gamma(t)&=(e^{\ii\omega_k t})_{k=1}^r,\\
+  f(t)&=e^{\alpha_0 t}H_t(\gamma(t)),
+     & Z_t&=\{z\in\T^r:H_t(z)=0\}.
+\end{aligned}
+\end{equation}
+The monomials in each $F_j$ are distinct and conjugate exponents have
+conjugate coefficients. Thus each $F_j$ is a nonzero Laurent polynomial
+with algebraic coefficients and real values on the torus. No nonzero
+Laurent polynomial vanishes on a nonempty open part of the torus.
+Indeed, after clearing negative powers, vanishing on a product of open
+arcs forces the polynomial to be zero by applying the univariate root
+bound one coordinate at a time.
+
+Set
+\begin{equation}\label{eq:ct-limit}
+       K=\bigcap_{u>0}\overline{\bigcup_{t>u} Z_t}
+          \ \subseteq\ \{z\in\T^r:F_0(z)=0\}.
+\end{equation}
+The inclusion follows from uniform convergence of $H_t$ to $F_0$.
+In particular $K$ has empty interior, and $K=\varnothing$ if $r=0$.
+When $\ell=0$ the family is constant and the inclusion is an equality.
+
+\begin{example}\label{ex:ct-limit}
+On one circle, the two families $1-\RePart z\pm e^{-t}$ have the same
+leading polynomial. With the plus sign every zero set is empty. With the
+minus sign there are two zeros for each $t\ge0$ and both tend to $1$.
+The limit in \eqref{eq:ct-limit} distinguishes these two cases.
+\end{example}
+
+For $r\ge1$, let $\pi_j$ delete the $j$th circle coordinate. The following
+criterion uses the whole projection onto $\T^{r-1}$, with $\T^0$ a
+singleton when $r=1$.
+
+\begin{proposition}[Projection test for the continuous tail]\label{prop:ct-tail}
+Assume \Cref{in:comparison}. For a nonzero input one can compute a semialgebraic description of $K$.
+The nonnegative zeros of $f$ are unbounded if and only if $r\ge1$ and
+$\pi_j(K)$ has nonempty interior for some $1\le j\le r$.
+\begin{enumerate}
+\item If such a projection exists, one can compute positive integers
+$A,L$ such that for every $a\ge A$ and every $p\in\T^r$ some $t\in[a,a+L]$
+satisfies $H_t(p\gamma(t))=0$.
+\item Otherwise one can compute a positive integer $T$ such that
+$f(t)\ne0$ for every real $t\ge T$.
+\end{enumerate}
+\end{proposition}
+
+We first give the calculation of $K$ and the rate at which $Z_t$
+approaches it. We then prove the second assertion for nonempty $K$
+using just the case $d=0$ of \Cref{thm:sep}. The first assertion
+requires an additional continuity argument because two close sets
+need not meet the same arc.
+
+\paragraph{Degenerate fibers.}
+It is possible for $Z_t$ to be the entire torus at an exceptional time.
+All such times can be confined below a computable threshold. Choose a
+monomial of $F_0$ and take a nonzero real or imaginary component $u_0$
+of its coefficient. Let $u_j$ denote the corresponding component in
+$F_j$, with missing coefficients set to zero. The identity
+$Z_t=\T^r$ implies
+\[
+            u_0+\sum_{j=1}^\ell u_j e^{-\delta_j t}=0.
+\]
+For $\ell>0$, choose an integer $N_0\ge1$ with
+$|u_0|(1+\delta_1 N_0)>\sum_{j=1}^\ell |u_j|$.
+The displayed equation is impossible for $t\ge N_0$ by
+$e^{\delta_1 t}\ge1+\delta_1t$. For $\ell=0$ take $N_0=1$.
+There are at most $\ell$ such real times in total. In fact a sum of
+$k\ge1$ exponentials with distinct real rates and nonzero real
+coefficients has at most $k-1$ distinct real zeros. This holds for
+$k=1$. For $k>1$, dividing by one exponential and differentiating
+reduces the number of terms by one,
+so the claim follows by induction and Rolle's theorem. This already
+settles the tail for $r=0$.
+
+\subsection{Effective limits along real exponential paths}
+
+Put $y(t)=(e^{-\delta_jt})_{j=1}^{\ell}$. The family in
+\eqref{eq:ct-family} has an effective semialgebraic description
+$Z_t=\{z:\Phi(z,y(t))\}$, where $z$ is given by its real and imaginary
+parts. To obtain it, impose the circle equations, replace $z_j^{-1}$
+by $\overline z_j$, and use the real part of the equation for $H_t$.
+We will use the same exponential parameters to test the existence and
+multiplicities of real roots in a chart.
+
+\begin{lemma}[Eventual truth along the parameter path]\label{lem:ct-stable}
+For every semialgebraic condition $\Theta(x,y)$, we can compute a
+semialgebraic condition $B(x)$ giving the eventual truth value of
+$\Theta(x,y(t))$ for every fixed real tuple $x$. We can also compute
+a finite list of polynomials in $x$ such that on every compact set
+where each listed polynomial has constant sign, the truth value
+stabilizes uniformly to a constant. The threshold is computable for a
+given compact semialgebraic set of this kind, in particular when $x$
+is the empty tuple.
+
+Suppose instead that the only additional parameter is a real scalar
+$h$ and that $\Theta(h,y(t))$ holds eventually for every fixed $h>0$.
+Then one can compute a rational $\eta>0$ and an integer $N\ge1$ such
+that $\Theta(e^{-\eta t},y(t))$ holds for every $t\ge N$.
+\end{lemma}
+
+\begin{proof}
+Eliminate quantifiers before substituting $y(t)$. Each polynomial
+tested for sign becomes
+\[
+       \sum_\lambda e^{-\lambda t}Q_\lambda(x),
+       \qquad \lambda=\sum_{j=1}^\ell n_j\delta_j,\quad n_j\in\Z_{\ge0}.
+\]
+Combine terms of equal rate by exact algebraic arithmetic and discard
+identically zero coefficients. Use all remaining $Q_\lambda$ as the
+list. In increasing order of $\lambda$, the first nonzero coefficient
+at $x$ gives the eventual sign. If there is no such coefficient, the
+test polynomial vanishes for every $t$. These are finite sign rules
+and give $B$.
+
+On a compact set as in the statement, the leading index of each sum
+is fixed whenever the sum is nonzero. The ratio of the sum of the
+absolute values of the remaining coefficients to the absolute value
+of the leading coefficient is bounded by some integer $C$. For an
+effectively given set, we can check emptiness, determine the signs,
+and find $C$ by testing successive integers with quantifier elimination.
+If there are remaining terms, let $\Delta>0$ be the smallest gap from
+the leading rate to their rates. After normalization by the leading
+term, the remainder has modulus at most $Ce^{-\Delta t}$. An integer
+$N$ with $1+\Delta N>C$ suffices. Take the maximum of these thresholds
+and $1$.
+
+For the last assertion expand $Q_\lambda(h)=\sum_k a_{\lambda k} h^k$.
+Taking the eventual sign first in $t$ and then as $h$ tends to zero
+from above selects the first nonzero $a_{\lambda k}$ in lexicographic
+order of $(\lambda,k)$. Indeed, the first nonzero coefficient polynomial
+has a fixed nonzero sign for all sufficiently small positive $h$.
+The same order holds for the rates $\lambda+\eta k$ if $\eta$ is a
+sufficiently small positive rational. For example, if $D$ bounds the
+powers of $h$ and $g$ is the smallest positive difference between
+distinct rates before this substitution, take
+$0<\eta<g/(D+1)$, using $g=1$ if no such difference exists.
+The diagonal substitution $h=e^{-\eta t}$ therefore gives the same
+eventual truth value as the iterated limit. The first part with no
+free parameters supplies the threshold.
+\end{proof}
+
+\begin{lemma}[Effective approximation of the limit]\label{lem:ct-limit}
+One can compute a semialgebraic description of $K$, a rational
+$\eta>0$ and an integer $N\ge N_0$ such that for all $t\ge N$,
+\begin{align*}
+ &\forall z\in Z_t\ \exists x\in K       &&\|z-x\|<e^{-\eta t},\\
+ &\forall x\in K\ \exists z\in Z_t       &&\|z-x\|<e^{-\eta t}.
+\end{align*}
+In particular, if $K$ is empty, $Z_t$ is empty for every $t\ge N$.
+\end{lemma}
+
+\begin{proof}
+By \Cref{lem:ct-stable}, compute $B(x,h)$ giving the eventual truth of
+\[
+     \exists z\ \bigl(\Phi(z,y(t))\ \land\ \|x-z\|^2<h^2\bigr).
+\]
+For fixed $x$ and $h>0$, the ball meets $Z_t$ for arbitrarily large
+$t$ exactly when it meets $Z_t$ for all sufficiently large $t$.
+Consequently \eqref{eq:ct-limit} is equivalent to the formula
+$x\in K\ \Longleftrightarrow\ \forall h>0\ B(x,h)$.
+
+Let $\Theta(h,y)$ assert the two approximations with radius $h$ and
+with $\Phi(z,y)$ defining the fiber. It is semialgebraic by the formula
+just obtained. Fix $h>0$. If the first approximation failed for
+arbitrarily large $t$, some sequence of counterexamples
+$z_i\in Z_{t_i}$ with $t_i\to\infty$ would have a convergent subsequence
+by compactness of the torus. Its limit would belong to $K$, a
+contradiction even if $K$ were empty. For the other approximation,
+cover the compact set $K$ by finitely many open balls of radius $h/2$
+centered in $K$. All these balls meet every sufficiently late fiber,
+so the triangle inequality gives the desired bound. The last part of
+\Cref{lem:ct-stable} now supplies $\eta$ and the threshold, which we
+increase to at least $N_0$.
+\end{proof}
+
+\subsection{Excluding zeros when every projection has empty interior}
+
+Suppose $K\ne\varnothing$ and every $\pi_j(K)$ has empty interior.
+Then $r\ge2$, since a nonempty set projects onto $\T^0$. We need a
+polynomial for each possible deletion. Which deletion occurs in
+\Cref{thm:sep} may depend on $t$.
+
+\begin{lemma}[Effective avoidance]\label{lem:ct-avoid}
+Under these assumptions one can compute a positive integer $T$ with
+$f(t)\ne0$ for all $t\ge T$.
+\end{lemma}
+
+\begin{proof}
+For each $j$, compute by \Cref{lem:ct-envelope} a nonzero polynomial
+$R_j$ in the $r-1$ retained coordinates vanishing on $\pi_j(K)$.
+We can compute a common integer $C\ge1$ for which
+\[
+     |R_j(\pi_j(z))|\le C\|z-x\|
+        \qquad(z\in\T^r,\ x\in K,\ 1\le j\le r).
+\]
+Indeed, for a monomial of total degree $k$, changing the factors one
+at a time costs at most $k\|z-x\|$ on the torus. Sum these bounds
+weighted by the absolute values of the coefficients. If $f(t)=0$
+and $t\ge N$ from \Cref{lem:ct-limit}, then $\gamma(t)\in Z_t$, so
+all values are bounded by $Ce^{-\eta t}$. In particular, with
+$c=\eta/2$, every such zero with $t\ge C/c$ satisfies
+\begin{equation}\label{eq:ct-upper}
+       \max_{1\le j\le r}|R_j(\pi_j(\gamma(t)))|\le e^{-ct}.
+\end{equation}
+
+Use \Cref{thm:sep} with $d=0$, $s=r$ and $\beta_k=\ii\omega_k$. Compute
+an integer $H\ge2$ bounding the total degrees of the $R_j$, the
+absolute logarithmic heights of their coefficients and of the $\beta_k$,
+and the degree of a common number field for all these algebraic numbers.
+For instance, one may multiply the individual degrees for the field
+bound and use upper bounds for the moduli of the conjugates in the
+minimal polynomial formula for height. For each real $t\ge3^H$ take
+$X=\log t$. Then $X\ge H$, the time and its inverse have moduli at most
+$e^X$, and all the exponentials and their inverses have modulus one.
+
+Write $b=B(0,r)$. The $r$ coordinates retained by \Cref{thm:sep}
+from $(t,\gamma(t))$ include every coordinate of $\pi_j(\gamma(t))$
+for at least one $j$. If time was deleted we may take any $j$.
+On these $r$ coordinates the corresponding polynomial $R_j$, extended
+by ignoring the extra coordinate, is still nonzero and within all
+complexity bounds. Hence
+\[
+       \max_{1\le j\le r}|R_j(\pi_j(\gamma(t)))|
+                      >\exp\bigl(-(\log t)^b\bigr).
+\]
+The algorithm need not identify the retained coordinates. Since
+$\log t\le2b\,t^{1/(2b)}$ for $t\ge1$, the choice
+\[
+    T=\max\left\{N,\ \left\lceil C/c\right\rceil,\ 3^H,\
+             \left\lceil\left((2b)^b/c\right)^2\right\rceil\right\}
+\]
+ensures $(\log t)^b\le ct$ for all $t\ge T$. The strict lower bound
+contradicts \eqref{eq:ct-upper} at any zero in this range.
+\end{proof}
+
+\subsection{Lifting a section of the limit to the moving zero sets}
+
+Now suppose one of the projections has interior and permute the
+coordinates so that $\pi_r(K)$ has interior. Apply \Cref{lem:ct-graph}
+to obtain a chart $\Psi$ and a continuous semialgebraic function $h$ on
+a rational open box $U\subseteq\R^{r-1}$ such that
+$\Psi(x,h(x))\in K$ for every $x\in U$.
+
+The estimate in \Cref{lem:ct-limit} gives nearby zeros, but the base
+coordinate of a nearby zero may differ from $x$. We need zeros over
+the \emph{same} base point and a choice continuous in both $t$ and $x$.
+A simple-root assumption here would exclude sums such as
+\[
+       (\sin t-e^{-t})^2
+         =\tfrac12-\tfrac12\cos(2t)-2e^{-t}\sin t+e^{-2t}.
+\]
+This is an admissible input whose zeros have even multiplicity. We
+will keep track of two numbers in a fixed interval, the number of
+distinct real roots and the sum of their multiplicities.
+
+In the coordinates of \eqref{eq:ct-chart}, choose a common denominator
+$Q(x,v)$ for the $F_j\circ\Psi$, a product of powers of $1+w_i^2$
+where $w=(x,v)$. Put
+\begin{equation}\label{eq:ct-poly}
+ \begin{aligned}
+      P_j(x,v)&=Q(x,v)F_j(\Psi(x,v)) \qquad(0\le j\le\ell),\\
+      P(x,v,y)&=P_0(x,v)+\sum_{j=1}^\ell y_j P_j(x,v).
+ \end{aligned}
+\end{equation}
+Each $P_j$ has real algebraic coefficients, since $F_j$ takes real
+values on the torus. The chart is dense in the torus, so $P_0$ is nonzero.
+By \eqref{eq:ct-limit} we have $P_0(x,h(x))=0$ on $U$. The positive
+denominator ensures that the real roots of $P(x,\cdot,y(t))$ give
+exactly the points of $Z_t$ above $x$ in the chart.
+
+\begin{lemma}[A continuous family of roots]\label{lem:ct-moving}
+One can compute a rational closed box $D\subseteq U$ with nonempty
+interior, a rational open interval $I$ and a positive integer $A_0$
+such that for $x\in D$ and $t\ge A_0$ the polynomial
+$P(x,\cdot,y(t))$ has a real root in $I$. Its least root there, denoted
+$u(t,x)$, is jointly continuous on $[A_0,\infty)\times D$. Given any
+rational $\rho>0$ one can compute an integer $A\ge A_0$ such that
+\[
+            |u(t,x)-h(x)|<\rho
+                 \qquad(t\ge A,\ x\in D).
+\]
+\end{lemma}
+
+\begin{proof}
+We first search for a box and interval on which both root counts
+stabilize. We then show why these two counts suffice for continuity.
+
+\paragraph{Finite conditions on an interval.}
+For a candidate box $D$ and interval $I$, require that for every
+$x\in D$ the only distinct real root of $P_0(x,\cdot)$ in $\overline I$
+is $h(x)$ and that $h(x)\in I$. In addition, for integers
+$1\le k\le m\le\deg_v P$, let $\Theta_{k,m}(x,y)$ express that
+$P(x,\cdot,y)$ is nonzero at both endpoints of $I$ and has exactly
+$k$ distinct real roots in $I$ with total multiplicity $m$.
+This is a semialgebraic condition. List the roots in increasing order,
+exclude all other roots in $I$, and prescribe the multiplicities by
+successive derivatives in $v$, taking the disjunction over the finitely
+many assignments with sum $m$.
+
+Enumerate $D,I,k,m$. Test the condition on $P_0$ by quantifier
+elimination. Use \Cref{lem:ct-stable} with no free parameters to test
+the eventual truth of
+\begin{equation}\label{eq:ct-counts}
+           \forall x\in D\quad \Theta_{k,m}(x,y(t)).
+\end{equation}
+In case of success take $A_0$ to be a threshold for this assertion.
+
+\paragraph{Existence of a successful test.}
+As in the proof of \Cref{lem:ct-graph}, choose $x_*\in U$ with
+coordinates algebraically independent over $\Qbar$. The polynomial
+$P_0(x_*,\cdot)$ is nonzero. Take a rational open interval $I$ about
+$h(x_*)$ whose closure contains no other root. The required condition
+on $P_0$ holds throughout a neighborhood of $x_*$, by quantifier
+elimination and the choice of $x_*$.
+
+For this fixed $I$, apply \Cref{lem:ct-stable} to all the
+$\Theta_{k,m}$, this time with $x$ free. Every nonzero polynomial
+in the resulting lists has strict sign at $x_*$. Hence we can take
+a rational closed box $D$ about $x_*$ in the preceding neighborhood
+with $x_*$ in its interior and all listed signs constant on $D$.
+For each pair $(k,m)$ the condition $\Theta_{k,m}(x,y(t))$ now has
+one constant truth value throughout $D$ for all sufficiently large $t$.
+
+To see that one of these values is true, use the defining property
+$\Psi(x_*,h(x_*))\in K$. There are $t_i\to\infty$ and points of
+$Z_{t_i}$ tending to this point. Eventually they lie in the open
+chart, with coordinates
+\[
+          (x_i,v_i)\longrightarrow (x_*,h(x_*)),\qquad
+          P(x_i,v_i,y(t_i))=0 .
+\]
+In particular $x_i\in D$ and $v_i\in I$ for all sufficiently large $i$.
+At both endpoints of $I$ the values of $P_0$ are bounded away from
+zero on $D$ by compactness, and $P(\cdot,\cdot,y(t))$ tends to $P_0$
+uniformly on $D\times\overline I$. The polynomials at $(t_i,x_i)$
+therefore meet one of the positive root counts for large $i$.
+Uniform stabilization gives \eqref{eq:ct-counts} for that pair.
+This proves termination of the search, including when the base has
+dimension zero.
+
+\paragraph{Continuity at finite times.}
+For any successful test, let $(t_i,x_i)$ converge to $(t,x)$ in
+$[A_0,\infty)\times D$. Along a subsequence the $k$ ordered roots
+$r_{i,1}<\cdots<r_{i,k}$ in $I$ converge to limits $r_j\in\overline I$
+and their respective multiplicities are fixed integers $m_j$.
+All limits lie in $I$ since the endpoints are not roots at $(t,x)$.
+Moreover,
+\[
+          \prod_{j=1}^k(v-r_j)^{m_j}
+                       \ \text{divides}\ P(x,v,y(t)).
+\]
+Indeed, this divisibility holds before taking limits, and the remainder
+on division by a monic polynomial of fixed degree depends continuously
+on the coefficients when the dividend has bounded degree. This follows
+by successively subtracting the highest degree terms in long division.
+
+The displayed factor already accounts for total multiplicity $m$ in
+$I$. Any coalescence of its roots would leave fewer than $k$ distinct
+roots there, contrary to \eqref{eq:ct-counts}. Thus the limits are
+precisely the ordered roots at $(t,x)$. Every subsequence admits such
+a further subsequence, proving joint continuity of the least root.
+This argument places no restriction on roots outside $I$ or on a
+possible drop in degree.
+
+\paragraph{Uniform approximation.}
+Every root in $I$ tends uniformly to $h(x)$ as $t\to\infty$ with
+$x\in D$. Otherwise compactness gives $t_i\to\infty$, $x_i\to x\in D$
+and roots $v_i\to v\in\overline I$ with $|v_i-h(x_i)|\ge\rho$ for
+some $\rho>0$. Then $P_0(x,v)=0$, so $v=h(x)$, contrary to continuity
+of $h$. For any specified rational $\rho>0$ apply \Cref{lem:ct-stable}
+to the assertion
+\[
+  \forall x\in D\ \forall v\in I\qquad
+       P(x,v,y(t))=0\ \Longrightarrow\ |v-h(x)|<\rho .
+\]
+It supplies a threshold, which we increase to at least $A_0$.
+Only the parameters at a single time occur in this test.
+\end{proof}
+
+\subsection{From short arcs to a decision procedure}
+
+We can now use a fixed open set of starting phases even though the
+target continues to move during the crossing.
+
+\begin{lemma}[Recurrent zeros with a computable waiting time]\label{lem:ct-recurrence}
+If $\pi_r(K)$ has interior, the integers $A,L$ in the first part of
+\Cref{prop:ct-tail} are computable.
+\end{lemma}
+
+\begin{proof}
+Use the chart, $h$, $D$ and $u$ above. Apply \Cref{lem:ct-arc} with
+$d=0$, $s=r$ and the restriction of $h$ to the open box
+$\operatorname{int}D$. This gives $O,b,\rho,\alpha$. Choose $A$ by
+\Cref{lem:ct-moving} for this $\rho$. For any absolute time $t_0\ge A$
+and any $z^0\in O$, write
+\[
+     (x(\sigma),v(\sigma))=\Psi^{-1}(z^0\gamma(\sigma))
+                         \qquad(0\le\sigma\le b).
+\]
+By \eqref{eq:ct-endpoints} the coordinates exist and $x(\sigma)$ lies
+in $\operatorname{int}D$ throughout. Consider the continuous function
+\[
+      \sigma\longmapsto
+              \alpha\bigl(v(\sigma)-u(t_0+\sigma,x(\sigma))\bigr).
+\]
+Its endpoint signs are negative and positive, respectively. Indeed, the
+corresponding differences with $h$ have these signs with margin $\rho$,
+and the approximation bound applies at both $t_0$ and $t_0+b$.
+At some $0<\sigma<b$ the displayed function vanishes, so
+$z^0\gamma(\sigma)\in Z_{t_0+\sigma}$. The sign change used here is
+that of the coordinate difference. The original sum may have the same
+sign on both sides of the zero.
+
+Compute a uniform entry bound $M$ for $O$ by \Cref{lem:ct-entry}.
+Given $a\ge A$ and $p\in\T^r$, start at $p\gamma(a)$ and enter
+$O$ at an absolute time $t_0\in[a,a+M]$. Applying the preceding
+argument with $z^0=p\gamma(t_0)$ gives the conclusion with $L=M+1$,
+since $b<1$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{prop:ct-tail}]
+Compute $K$ and $N$ by \Cref{lem:ct-limit}. If $K$ is empty take
+$T=N$. This includes $r=0$. Otherwise test the interiors of the
+projections by quantifier elimination. If all have empty interior use
+\Cref{lem:ct-avoid}. If one has interior, permute the frequencies and
+coordinates together to put the deleted circle last, and use
+\Cref{lem:ct-recurrence}. Taking $p=\mathbf 1$ in the latter case
+gives arbitrarily large zeros by \eqref{eq:ct-family}.
+\end{proof}
+
+\continuousthm*
+
+\begin{proof}[Proof of \Cref{thm:continuous}]
+Combine equal exponents as in \eqref{eq:ct-family}. If the sum vanishes
+identically, its zero set is the whole half-line and we can take
+$A=L=1$. Otherwise apply \Cref{prop:ct-tail}, even when the direct
+test $f(0)=\sum_j c_j=0$ has already established nonemptiness. The
+unbounded case returns both a positive answer to the existence question
+and the computed $A,L$. In the bounded case return the computed $T$
+and apply \Cref{thm:bounded} to $f(t)=0$ on $[0,T]$. This interval
+contains every nonnegative zero. All calls use data obtained from the input,
+including the frequency rank $r$ used in $B(0,r)$.
+\end{proof}

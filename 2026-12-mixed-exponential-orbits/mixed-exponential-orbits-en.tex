@@ -1,0 +1,152 @@
+% Compile from this directory with latexmk -pdf mixed-exponential-orbits-en.tex.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\usepackage{enumitem,booktabs,graphicx,array}
+\setlist{leftmargin=1.95em,itemsep=3pt,topsep=4pt,parsep=0pt}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,patterns}
+\definecolor{ink}{HTML}{12385A}
+\definecolor{sea}{HTML}{006863}
+\definecolor{clay}{HTML}{9F431D}
+\definecolor{leaf}{HTML}{176442}
+\definecolor{wine}{HTML}{8E2630}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=wine,citecolor=leaf,urlcolor=ink,
+ linktocpage=true,pagebackref=true,bookmarksopen=true,bookmarksopenlevel=1,
+ bookmarksnumbered=true,pdfauthor={Kun He and Wenjie Jian},
+ pdftitle={Effective Separation on Mixed Exponential Orbits: Skolem Problems, Positivity, and Semialgebraic Reachability with a Shared Clock},
+ pdfsubject={Skolem problems, positivity, and semialgebraic reachability with a shared clock}]{hyperref}
+\usepackage{bookmark}
+\renewcommand*{\backref}[1]{}
+\renewcommand*{\backrefalt}[4]{\ifcase #1\relax\or
+  \textcolor{gray}{\footnotesize(Cited on p.~#2.)}\else
+  \textcolor{gray}{\footnotesize(Cited on pp.~#2.)}\fi}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\usepackage{thmtools,thm-restate}
+\declaretheorem[name=Theorem,numberwithin=section]{theorem}
+\declaretheorem[name=Lemma,sibling=theorem]{lemma}
+\declaretheorem[name=Proposition,sibling=theorem]{proposition}
+\declaretheorem[name=Corollary,sibling=theorem]{corollary}
+\declaretheorem[name=Claim,sibling=theorem]{claim}
+\declaretheorem[name=Definition,sibling=theorem,style=definition]{definition}
+\declaretheorem[name=Example,sibling=theorem,style=definition]{example}
+\declaretheorem[name=Remark,sibling=theorem,style=remark]{remark}
+\declaretheorem[name=Arithmetic Input,sibling=theorem,style=definition]{arithinput}
+\crefname{arithinput}{Arithmetic Input}{Arithmetic Inputs}
+\Crefname{arithinput}{Arithmetic Input}{Arithmetic Inputs}
+\crefname{claim}{Claim}{Claims}
+\crefname{example}{Example}{Examples}
+\crefname{remark}{Remark}{Remarks}
+\renewcommand{\theHtheorem}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHlemma}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHproposition}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHcorollary}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHclaim}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHdefinition}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHexample}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHremark}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHarithinput}{\theHsection.\arabic{theorem}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\id}{\mathrm{id}}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\DeclareMathOperator{\Lie}{Lie}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\trdeg}{trdeg}
+\hyphenation{OpenAI Vandermonde}
+\setlength{\emergencystretch}{1.8em}
+\clubpenalty=8000 \widowpenalty=8000
+\raggedbottom
+
+\title{\textbf{Effective Separation on Mixed Exponential Orbits}\\[6pt]
+  {\large\bfseries Skolem Problems, Positivity, and Semialgebraic Reachability\\[-2pt] with a Shared Clock}}
+\author{Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}}
+\date{}
+
+\begin{document}
+\pagenumbering{roman}
+\pdfbookmark[0]{Title and abstract}{front}
+\maketitle
+\thispagestyle{empty}
+\input{sections/abstract}
+\clearpage
+\pdfbookmark[0]{Contents}{contents}
+\setcounter{tocdepth}{2}
+\begingroup\small\tableofcontents\endgroup
+\vfill
+\begin{center}
+\begin{minipage}{.93\linewidth}
+\small
+\noindent\textcolor{ink}{\rule{\linewidth}{.45pt}}\par\medskip
+\noindent\textbf{Reading guide}\par\smallskip
+\noindent\textit{Which visits can be certified by geometry alone?}
+For \Cref{thm:wait}, start with the short arcs in \Cref{sec:geometry}.
+Use the phase coordinates of \Cref{sec:hybrid}, then follow
+\Cref{sec:windows,sec:selection,sec:avoidance} up to the proof of
+\Cref{thm:wait}. This route skips the arithmetic estimate.
+\par\medskip
+\noindent\textit{Where does a bound on the last possible visit come from?}
+Take \Cref{thm:sep} as given. At integer indices, use
+\Cref{sec:sampling,sec:discrete}. For a continuous zero set, use
+\Cref{sec:continuous}. For the shared clock, \Cref{sec:tail-exclusion}
+excludes late visits when the waiting test fails. Both real-time
+algorithms use \Cref{sec:bounded} on the remaining prefix.
+\par\medskip
+\noindent\textit{Why is the bound computable?}
+\Cref{sec:search,sec:comparison,sec:extraction} prove \Cref{thm:sep}
+directly from \Cref{in:comparison}, independently of the applications.
+\Cref{app:affine} isolates a weaker sufficient hypothesis.
+\end{minipage}
+\end{center}
+\vfill
+\clearpage
+\pagenumbering{arabic}
+
+\input{sections/introduction}
+\input{sections/overview}
+\input{sections/prelim}
+\input{sections/sampling}
+\input{sections/discrete}
+\input{sections/bounded}
+\input{sections/geometry}
+\input{sections/continuous}
+\input{sections/hybrid}
+\input{sections/windows}
+\input{sections/selection}
+\input{sections/avoidance}
+\input{sections/search}
+\input{sections/comparison}
+\input{sections/extraction}
+\input{sections/conclusion}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup
+\small
+\bibliographystyle{alphaurl}
+\bibliography{refs}
+\endgroup
+\clearpage
+\appendix
+\crefalias{section}{appendix}
+\input{sections/affine}
+\end{document}

@@ -1,0 +1,282 @@
+\section{Introduction}\label{sec:intro}
+
+Consider two clocks. One advances by multiplication by
+$a=(3+4\ii)/5$ at each integer, and the other moves continuously at
+one radian per unit time. At time $t\ge0$ their readings are
+\[
+                    x(t)=a^{\lfloor t\rfloor},\qquad z(t)=e^{\ii t}.
+\]
+Will the readings agree again? Will the first clock return to its initial
+position? Both tests ask for an exact hit on a curve in the product of
+two circles. Yet the first target, $z=x$, is visited with bounded waiting
+time, and the second target, $x=1$, is visited only on $[0,1)$.
+The distinction is visible if one projects each target onto the
+\emph{discrete} circle (\Cref{fig:two-circles}). For one target the
+projection is the entire circle. For the other it is a point.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,x=2.2cm,y=1.48cm]
+\foreach \offset/\which in {0/0,3/1}{
+ \begin{scope}[shift={(\offset,0)}]
+  \fill[ink!2] (-1,-1) rectangle (1,1);
+  \draw[black!45] (-1,-1) rectangle (1,1);
+  \draw[black!13] (-1,0)--(1,0);
+  \ifnum\which=0
+    \node[above,ink] at (0,1.03) {$z=x$};
+    \draw[clay,very thick] (-1,-1)--(1,1);
+    \draw[clay,line width=2pt] (-1,-1.31)--(1,-1.31);
+    \node[below] at (0,-1.38) {Projection is the full circle};
+  \else
+    \node[above,ink] at (0,1.03) {$x=1$};
+    \draw[clay,very thick] (0,-1)--(0,1);
+    \draw[black!40,line width=.5pt] (-1,-1.31)--(1,-1.31);
+    \fill[clay] (0,-1.31) circle[radius=2.6pt];
+    \node[below] at (0,-1.38) {Projection is a point};
+  \fi
+  \foreach \n in {1,2,4,5,6,7,8,74,76,81,161}{
+    \pgfmathsetmacro{\xx}{mod(0.2951672353*\n+1,2)-1}
+    \pgfmathsetmacro{\yy}{mod(0.3183098862*\n+1,2)-1}
+    \fill[sea] (\xx,\yy) circle[radius=1pt];
+    \draw[sea,line width=.73pt,-{Stealth[length=3.5pt]}] (\xx,\yy)--(\xx,{\yy+0.3183098862});
+  }
+  \node[below left,scale=.82] at (-1,-.98) {$-\pi$};
+  \node[below right,scale=.82] at (1,-.98) {$\pi$};
+  \node[left,scale=.85] at (-1,1) {$\pi$};
+  \node[rotate=90,ink] at (-1.35,0) {$\arg z$};
+  \node[below,scale=.84,ink] at (0,-.98) {$\arg x$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{Two targets (thick lines) for the same trajectory. Opposite edges
+are identified. Each arrow shows the motion during one selected unit
+interval, with the discrete coordinate fixed. The marks below the plots
+show what remains of each target when the moving coordinate is deleted.
+The projection criterion proved in \Cref{prop:projection} explains why
+even the dimensions of the two targets do not distinguish their long-term
+behavior.}\label{fig:two-circles}
+\end{figure}
+
+Density gives useful information about visits to open sets. It gives
+little information by itself about hitting a lower-dimensional set, or
+about the last time a rotation can be exponentially close to one.
+Both issues also arise in the Skolem and Positivity problems. For
+example, in a simple linear recurrence, division by the largest surviving
+modulus raised to the $n$th power leaves a fixed Laurent polynomial
+evaluated on a rotation and an exponentially decaying remainder. At
+a zero of the sequence the value of this polynomial must be
+exponentially small. The analogous continuous problem has an extra possibility.
+The orbit can pass through an entire family of zero sets as these sets
+move towards a limiting surface.
+
+We give a joint treatment of these questions. The arithmetic step
+retains every discrete phase and permits the loss of a single coordinate
+among time and the continuous exponentials. This asymmetry dictates
+the projection in the two-clock example. Its quantitative form also
+separates exponential rates of decay from the possible cancellations
+among the leading terms of a recurrence.
+
+\subsection{Decision problems and results}\label{sec:results}
+
+All input dimensions are finite and unbounded. We write
+$\N=\{0,1,\ldots\}$, $\Qbar$ for the algebraic numbers in $\C$, and
+$\T=\{w\in\C:|w|=1\}$. Real algebraic numbers are specified by
+polynomials and isolating intervals, and complex algebraic numbers by
+their real and imaginary parts. All semialgebraic input sets have real
+algebraic coefficients. By an algorithm we mean one Turing machine
+halting on every input satisfying the stated hypotheses.
+
+\paragraph{The shared clock.}
+Let $B,A$ be real algebraic square matrices, possibly of different
+sizes, each diagonalizable over $\C$. Let $x,y$ be real algebraic
+initial vectors of the corresponding sizes, and let $S$ be a
+semialgebraic set in the product of the state spaces. Define
+\begin{equation}\label{eq:joint}
+ H=\{t\ge0:(B^{\lfloor t\rfloor}x,e^{tA}y)\in S\},\qquad B^0=I .
+\end{equation}
+At an integer the new discrete state takes effect immediately. The flow
+continues across the update. The target can mix coordinates of the two
+states, including by exact equality and negation. It has no extra time
+coordinate. No restriction is placed on the moduli of the eigenvalues
+of $B$ or on the growth rates of the flow.
+
+\begin{restatable}[Effective dichotomy for a shared clock]{theorem}{generalthm}\label{thm:general}
+Under \Cref{in:comparison}, one can decide whether $H$ in \eqref{eq:joint}
+is empty and distinguish the following alternatives, computing the
+integers indicated.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item There is an integer $T\ge1$ such that $H\cap[T,\infty)=\varnothing$.
+\item There are integers $T,L\ge1$ such that $H\cap[b,b+L]\ne\varnothing$
+for every real $b\ge T$.
+\end{enumerate}
+\end{restatable}
+
+The first alternative includes the empty set and does not require a
+last visit. The second says much more than unboundedness. We call it
+\emph{eventual bounded waiting}. This property admits its own decision
+procedure using only classical results.
+
+\begin{restatable}[Bounded waiting without the comparison theorem]{theorem}{waitthm}\label{thm:wait}
+For the data in \eqref{eq:joint}, one can decide unconditionally
+whether eventual bounded waiting holds. If it does, the algorithm
+computes $T,L$ as in \Cref{thm:general}\textup{(ii)}. Otherwise, given
+positive integers $A_0,L_0$, it computes an integer $c\ge A_0$ with
+$H\cap[c,c+L_0]=\varnothing$.
+\end{restatable}
+
+The gap construction alone leaves open the possibility of arbitrarily
+late visits. The arithmetic estimate rules these out. A second use of the estimate
+then decides the remaining bounded interval.
+
+\paragraph{Arithmetic dependence.}
+The full dichotomy and the zero and sign results below use
+\Cref{in:comparison}, extracted from the December 11, 2026 preprint
+of OpenAI~\cite[Sections~6--7 and~10.1, Theorem~7.6]{OAI}. The proof
+uses its small rational basis bound and rank equality in the setting
+for proof search. We give the argument using a representative on
+the comparison graph and explain in \Cref{app:affine} how a weaker
+hypothesis about an affine representative suffices. The application
+sections use this input only through \Cref{thm:sep}.
+\Cref{thm:wait} uses neither comparison nor mixed separation.
+
+\paragraph{Discrete dynamics.}
+An integer linear recurrence sequence (LRS) is given by $k\ge1$,
+$b_0,\ldots,b_{k-1}\in\Z$ with $b_0\ne0$ and initial values
+$u_0,\ldots,u_{k-1}\in\Z$. For all $n\in\N$ the sequence satisfies
+\begin{equation}\label{eq:recurrence}
+ u_{n+k}=\sum_{j=0}^{k-1}b_j u_{n+j}.
+\end{equation}
+The characteristic polynomial is $X^k-\sum_{j=0}^{k-1} b_j X^j$.
+The input is \emph{simple} if this polynomial has no repeated root.
+The recurrence need not have minimal order. Positivity means
+nonnegativity, including at index zero.
+
+\begin{restatable}[Discrete Skolem]{theorem}{zerothm}\label{thm:zero}
+Under \Cref{in:comparison}, given an integer LRS as in
+\eqref{eq:recurrence}, one can compute a
+positive integer $p$, a set $Z\subseteq\{0,\ldots,p-1\}$ and a finite
+set $E\subseteq\N$ such that
+\[
+       \{n\in\N:u_n=0\}=E\ \cup\ \bigcup_{h\in Z}(h+p\N).
+\]
+In particular one can decide whether a zero exists. Arbitrary root
+multiplicities are allowed.
+\end{restatable}
+
+\begin{restatable}[Positivity]{theorem}{posthm}\label{thm:pos}
+Under \Cref{in:comparison}, given a simple integer LRS, one can
+decide whether $u_n\ge0$ for all
+$n\in\N$ and return a negative term's index when the answer is no.
+\end{restatable}
+
+The algorithms use the same progression decomposition and cutoff.
+In \Cref{sec:discrete} we specify the slightly larger class on which
+the sign test works. The test depends on the surviving terms in each
+progression, since cancellation can expose a previously subdominant root.
+
+\paragraph{Continuous dynamics.}
+For $a_j,b_j,c_j,d_j\in\R\cap\Qbar$ consider
+\begin{equation}\label{eq:continuous-input}
+ f(t)=\sum_{j=1}^m e^{a_jt}\bigl(c_j\cos(b_jt)+d_j\sin(b_jt)\bigr).
+\end{equation}
+Here simplicity means that, after combining equal complex exponents,
+the coefficients of the exponentials are constants. A zero of the
+\emph{function} can have high multiplicity. We impose no bound on
+the number of real parts or on the dimension of the rational span of
+the frequencies.
+
+\begin{restatable}[Simple continuous Skolem]{theorem}{continuousthm}\label{thm:continuous}
+Under \Cref{in:comparison}, given \eqref{eq:continuous-input}, one
+can decide whether its set of
+zeros on $[0,\infty)$ is empty and whether it is bounded. If bounded,
+one can compute an integer $T\ge1$ such that no $t\ge T$ is a zero.
+If unbounded, one can compute integers $A,L\ge1$ such that every
+$[a,a+L]$ with real $a\ge A$ contains a zero.
+\end{restatable}
+
+This decides hyperplane reachability for $\dot x=Ax$ with $A$ real
+algebraic and diagonalizable over $\C$, an algebraic initial state and
+a homogeneous real algebraic linear test. Diagonalization and pairing
+conjugates give \eqref{eq:continuous-input}. Conversely, use the blocks
+$\left(\begin{smallmatrix}a_j&-b_j\\ b_j&a_j\end{smallmatrix}\right)$
+started at $(1,0)$ and the linear functional with block coefficients
+$(c_j,d_j)$. The zero functional is dealt with immediately.
+
+\paragraph{The rotation case.}
+For rotations there is a more direct description of which targets are
+visited at arbitrarily late times. We prove this special case separately
+to identify the projection that survives in the presence of growth.
+
+\begin{restatable}[Mixed rotations]{theorem}{hybridthm}\label{thm:hybrid}
+Let $B,A$ be real algebraic square matrices, both diagonalizable over
+$\C$, with real algebraic initial vectors $x,y$ of the corresponding
+dimensions. Every nonzero eigenvalue of $B$ has modulus one and every
+eigenvalue of $A$ has real part zero. Given a semialgebraic set $S$ in
+the product of the state spaces, put
+\[
+ H=\{t\ge0:(B^{\lfloor t\rfloor}x,e^{tA}y)\in S\},\qquad B^0=I.
+\]
+Under \Cref{in:comparison}, one can decide whether $H$ is empty and
+whether it is bounded. In the
+bounded case one can compute an integer $T\ge1$ with
+$H\cap[T,\infty)=\varnothing$. In the unbounded case one can compute
+integers $T,L\ge1$ such that $H$ meets every $[b,b+L]$ with real $b\ge T$.
+\end{restatable}
+
+For this problem the algorithm gives a geometric criterion. Split the
+integer part of time into progressions, remove torsion and use independent
+coordinates for the two sets of phases. The target then has one description
+$K_h\subseteq\T^d\times\T^s$ per progression after the initial unit
+interval. If $s>0$, unbounded visits are equivalent to the existence of
+an $h$ and a projection of $K_h$ with interior obtained by dropping one
+continuous circle. If $s=0$, test $K_h$ itself. All interiors are relative
+to the indicated tori. \Cref{prop:projection,ex:circles} give the precise
+statement and resolve the opening example. With general growth rates,
+one must project while retaining all amplitudes and only then take the
+leading signs of the projected polynomial tests. \Cref{ex:shrink}
+shows why changing this order gives a wrong answer.
+
+\subsection{An estimate with one omitted coordinate}\label{sec:sep-statement}
+
+For an integer vector $v$ write $a^v=\prod_i a_i^{v_i}$. A tuple
+is \emph{multiplicatively independent modulo torsion} if $a^v$ is
+never a root of unity for $v\ne0$. Write $h$ for absolute logarithmic
+height, defined in \Cref{sec:prelim}. Bounds on degrees of number
+fields always mean absolute degrees.
+
+\begin{restatable}[Mixed separation]{theorem}{septhm}\label{thm:sep}
+Under \Cref{in:comparison} there is a total computable function
+$B:\N^2\to\Z_{\ge1}$ with the following property. Fix $d,s\in\N$,
+put $b=B(d,s)$, and let $X\ge2$ be real.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Let $a=(a_1,\ldots,a_d)\in(\Qbar\cap\T)^d$ be multiplicatively
+independent modulo torsion. If $d>0$ take an integer $n$ with
+$X^b\le n\le e^X$. If $d=0$ omit $n$ and its constraints.
+\item Let $\beta_1,\ldots,\beta_s\in\Qbar$ be linearly independent
+over $\Q$. For $t\in\C\setminus\{0\}$ suppose
+$|t|,|t|^{-1}\le e^X$ and $|e^{\pm\beta_jt}|\le e^X$ for all $j$.
+\item All the $a_i,\beta_j$ belong to one number field of degree at
+most $X$, and each has height at most $X$.
+\end{enumerate}
+Write $w=(t,e^{\beta_1t},\ldots,e^{\beta_st})$. There is a set
+$I\subseteq\{0,\ldots,s\}$ of size $s$ such that
+\begin{equation}\label{eq:mixed-bound}
+   \left|P\bigl(a_1^n,\ldots,a_d^n,w_I\bigr)\right|>\exp(-X^b)
+\end{equation}
+simultaneously for all nonzero polynomials $P$ in $d+s$ variables of
+total degree at most $X$ whose coefficients have height at most $X$
+and belong to a common number field of degree at most $X$.
+This coefficient field may depend on $P$. The choice of $I$ is
+independent of $P$. The empty tuple is allowed, in which case a nonzero
+polynomial in zero variables means a nonzero constant.
+\end{restatable}
+
+The exponent $B(d,s)$ is computed from $d,s$ alone and is unrelated
+to the matrix $B$ in \eqref{eq:joint}. The algorithm need not find $I$.
+The estimate concerns polynomials of bounded complexity, which is
+essential because every $a_i^n$ is algebraic. When $s=0$ the coordinate
+dropped is $t$. When $d=0$ a polynomial relation can force us to keep
+time and omit an exponential instead. For example, at $s=1$,
+$\beta_1=1$ and $t=2\pi\ii$, the exponential is $1$.
+
+\input{sections/related}

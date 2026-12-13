@@ -1,0 +1,291 @@
+\section{Semialgebraic reachability with a shared clock}\label{sec:hybrid}
+
+During the unit interval $[n,n+1)$ the discrete state is fixed and the
+continuous state moves along an arc. An equality involving a moving
+coordinate can become true strictly inside a step, while an equality
+on the fixed coordinates alone must already hold at the
+start of the interval. We make this distinction precise by projecting
+away one moving circle, keeping \emph{every} discrete circle. When a
+projection has interior, classical transcendence and density suffice to
+reach an open set of starting points for a crossing. When all projections
+have empty interior, we use \Cref{thm:sep} at real times to exclude late
+visits.
+
+\hybridthm*
+
+\subsection{The projection criterion and the algorithm}
+
+For $d,s\ge0$, consider a vector $a\in\T^d$ of algebraic numbers
+such that $a^v$ is not a root of unity for any $0\ne v\in\Z^d$, and
+$\Q$-linearly independent real algebraic frequencies
+$\omega_1,\ldots,\omega_s$. Write
+\[
+ a^m=(a_1^m,\ldots,a_d^m),\qquad
+ \gamma(t)=(e^{\ii\omega_1t},\ldots,e^{\ii\omega_st}).
+\]
+Here $m$ is a scalar integer, while a vector exponent denotes a
+monomial. For $J\subseteq\{1,\ldots,s\}$ let
+$\pi_J(u,z)=(u,(z_j)_{j\in J})$ on $\T^d\times\T^s$. The projections we
+will test are indexed by
+\[
+ \mathcal J_s=
+ \begin{cases}
+ \bigl\{\{1,\ldots,s\}\setminus\{j\}:1\le j\le s\bigr\},&s\ge1,\\
+ \{\varnothing\},&s=0.
+ \end{cases}
+\]
+In particular, when $s=0$ the only projection is the identity on $\T^d$.
+
+\begin{proposition}[Projection criterion]\label{prop:projection}
+From the data of \Cref{thm:hybrid} one can compute an integer $p\ge1$,
+vectors $a,\omega$ as above, and semialgebraic sets
+$K_h\subseteq\T^d\times\T^s$ over the real algebraic numbers, indexed
+by $0\le h<p$, such that
+\begin{equation}\label{eq:hybrid-reduction}
+ t\in H\quad\Longleftrightarrow\quad (a^m,\gamma(t))\in K_h
+ \qquad\text{if }\lfloor t\rfloor=pm+h\ge1 .
+\end{equation}
+Under \Cref{in:comparison}, the set $H$ is unbounded if and only if
+for some $h$ and some
+$J\in\mathcal J_s$ the projection $\pi_J(K_h)$ has nonempty interior
+in $\T^{d+|J|}$.
+
+More precisely, for a fixed $h$ put
+\[
+ W_h=\{m\in\Z_{\ge0}:\exists t\in[pm+h,pm+h+1)
+                         \ \ (a^m,\gamma(t))\in K_h\}.
+\]
+If the interior test succeeds for some $J$, one can compute an integer
+$D_h\ge1$ such that $W_h$ meets $[M,M+D_h)$ for every integer $M\ge0$.
+If the test fails for every $J$, one can compute an integer $N_h\ge1$
+such that $W_h\cap[N_h,\infty)=\varnothing$.
+\end{proposition}
+
+The set $W_0$ describes the reduced torus problem even at $m=0$.
+The actual dynamics on $[0,1)$ can differ there when $B$ has a zero
+eigenvalue. The restriction in \eqref{eq:hybrid-reduction} allows us
+to treat this interval separately.
+
+\begin{proof}[Proof of \Cref{thm:hybrid} assuming \Cref{prop:projection}]
+Each interior test is decidable by real quantifier elimination.
+It asks for a torus point and a positive radius such that every torus
+point in the corresponding open ball has a lift to $K_h$.
+
+If one test succeeds, take the corresponding $h,D_h$. Given any real
+$b\ge1$, set $M=\lceil b/p\rceil\ge1$. Choose
+$m\in W_h\cap[M,M+D_h)$ and the associated $t$. We have $pm+h\ge1$,
+so \eqref{eq:hybrid-reduction} gives $t\in H$, with
+\[
+ b\le pM\le pm+h\le t<pm+h+1
+     \le p(M+D_h)\le b+p(D_h+1).
+\]
+We return that $H$ is nonempty and unbounded, with $T=1$ and
+$L=p(D_h+1)$.
+
+If all tests fail, let $N=\max_{0\le h<p}N_h$ and $T=pN$. Every
+$t\ge T$ has $\lfloor t\rfloor=pm+h$ with $m\ge N$, so no such time
+belongs to $H$. It remains to decide emptiness on $[0,T)$. For each
+integer $0\le n<T$ substitute the exact algebraic vector $B^n x$ into
+the defining formula of $S$, using $B^0 x=x$. Diagonalization expresses
+each entry of $e^{tA}y$ as a sum of exponentials with algebraic
+coefficients and purely imaginary algebraic exponents. Finite products
+and sums preserve this form. Taking real parts of the resulting
+real-valued expressions gives exactly the inputs of \Cref{thm:bounded}.
+Apply that theorem on $[n,n+1)$ and return nonempty if and only if one
+of these tests succeeds. Each jump time is thus tested with its new
+discrete state. This proves both algorithmic assertions.
+\end{proof}
+
+\subsection{Reduction to the torus}
+
+Diagonalize $B$ and $A$ over $\Qbar$. We can find all roots of the
+characteristic polynomials and bases of their eigenspaces by algebraic
+arithmetic, since the input guarantees diagonalizability. Write
+$x_\lambda$ and $y_\mu$ for the corresponding components of the initial
+vectors. We have
+\[
+ B^n x=\sum_{\lambda\ne0}\lambda^n x_\lambda\quad(n\ge1),
+ \qquad
+ e^{tA}y=\sum_\mu e^{\ii(\ImPart\mu)t}y_\mu .
+\]
+The component of $x$ for $\lambda=0$, if present, contributes to
+$B^0x$ and vanishes for every $n\ge1$. The eigenvalue $\mu=0$ of
+$A$, if present, contributes the constant $y_0$ at every time.
+
+Apply \Cref{lem:basis} to the nonzero eigenvalues of $B$, all of
+modulus one. This gives $p,a$ and integer vectors $v_\lambda$ with
+$\lambda^p=a^{v_\lambda}$. For the imaginary parts of the eigenvalues
+of $A$, take a rational basis and divide its members by a common
+denominator as in \Cref{sec:bounded}. We obtain $\omega$ and integer
+vectors $u_\mu$ with $\ImPart\mu=u_\mu\cdot\omega$. Both lists of
+independent parameters may be empty. Define
+\[
+ \Phi_h(u)=\RePart\sum_{\lambda\ne0}\lambda^h u^{v_\lambda}x_\lambda,
+ \qquad
+ \Theta(z)=\RePart\sum_\mu z^{u_\mu}y_\mu .
+\]
+The real parts are taken componentwise. On the tori, negative powers
+use complex conjugation, so these are polynomial maps in real and
+imaginary coordinates with real algebraic coefficients. At the actual
+orbit points the sums are already real. Indeed, for $n=pm+h\ge1$,
+\[
+ \lambda^n=\lambda^h(a^m)^{v_\lambda},\qquad
+ e^{\ii(\ImPart\mu)t}=\gamma(t)^{u_\mu}.
+\]
+It follows that
+\[
+ K_h=\{(u,z)\in\T^d\times\T^s:(\Phi_h(u),\Theta(z))\in S\}
+\]
+satisfies \eqref{eq:hybrid-reduction}. Since this is a joint preimage,
+it preserves all tests in $S$ that mix the two states.
+
+\subsection{Excluding late hits when all projections have empty interior}
+
+Fix $h$ and abbreviate $K=K_h$. We seek a single threshold valid at
+\emph{every} time in each sufficiently late unit interval. The coordinate
+omitted by \Cref{thm:sep} may vary even within one interval. We prepare
+a polynomial for each possible omission before choosing the threshold.
+
+\begin{lemma}\label{lem:hybrid-avoid}
+If $\pi_J(K)$ has empty interior for all $J\in\mathcal J_s$, one can
+compute $N_h$ as in \Cref{prop:projection}.
+\end{lemma}
+
+\begin{proof}
+For each $J$ use \Cref{lem:ct-envelope} to obtain a nonzero polynomial
+$P_J$ over $\Qbar$ in $d+|J|$ variables that vanishes on $\pi_J(K)$.
+This works also when the projected torus is a point, in which case
+the projected set must be empty.
+
+Put $\beta_j=\ii\omega_j$ and $\kappa=B(d,s)$ from \Cref{thm:sep}.
+Compute an integer $C\ge2$ bounding the total degrees of the $P_J$,
+the absolute logarithmic heights of all their coefficients and of the
+$a_i,\beta_j$, and the degree of one number field containing all these
+numbers. For instance, for each algebraic number one can enumerate
+nonzero integer polynomials until finding one that vanishes there.
+The product of the degrees bounds the field degree. If the largest
+absolute coefficient of such a polynomial is $V$, the leading
+coefficient of the primitive minimal polynomial has modulus at most
+$V$ by Gauss's lemma, and all conjugates have modulus at most $1+V$
+by the polynomial root bound. Hence $2V$ bounds the absolute logarithmic
+height, since $\log V+\log(1+V)\le 2V$.
+
+Take
+\[
+ N_h=\max\{C^\kappa,\,2p(2\kappa)!\}.
+\]
+For $m\ge N_h$ and $pm+h\le t<pm+h+1$, set $X=m^{1/\kappa}\ge C$.
+Then
+\[
+ e^X\ge\frac{X^{2\kappa}}{(2\kappa)!}
+      =\frac{m^2}{(2\kappa)!}\ge 2pm,\qquad
+ 1\le m\le t<p(m+1)\le 2pm.
+\]
+Thus both $t$ and $1/t$ satisfy the required modulus bound, and
+$|e^{\pm\beta_jt}|=1$. When $d>0$ we take $n=m=X^\kappa\le e^X$.
+When $d=0$ the integer parameter of \Cref{thm:sep} is absent.
+The independence hypotheses hold by construction.
+
+Apply \Cref{thm:sep} with these data. Its retained tuple contains
+all of $a^m$ and all but one of the entries of $(t,\gamma(t))$.
+If a moving phase is omitted, choose $J$ consisting of the other
+moving indices. If time is omitted, choose any $J\in\mathcal J_s$,
+including $J=\varnothing$ when $s=0$. In both cases $P_J$ can be
+viewed as a nonzero polynomial on the retained tuple by ignoring any
+unused variables. Our common choice of $C$ makes it admissible, so
+\[
+ \big|P_J\big(\pi_J(a^m,\gamma(t))\big)\big|
+       >\exp(-X^\kappa)>0 .
+\]
+Membership in $K$ would force this value to be zero. The argument
+does not require finding the omitted coordinate and excludes every
+$m\ge N_h$ from $W_h$.
+\end{proof}
+
+\subsection{Recurrent crossings within unit intervals}
+
+Now assume that one of the projections has interior. A crossing must
+occur before the discrete state changes. The short arcs from
+\Cref{sec:geometry} meet this timing constraint. To apply them, we
+must reach the correct starting points at times $pm+h$ while the
+discrete phase is exactly $a^m$.
+
+\begin{lemma}\label{lem:hybrid-return}
+If $\pi_J(K)$ has nonempty interior for some $J\in\mathcal J_s$, one
+can compute $D_h$ as in \Cref{prop:projection}.
+\end{lemma}
+
+\begin{proof}
+First we construct a nonempty relatively open semialgebraic set
+$O\subseteq\T^d\times\T^s$ with
+\begin{equation}\label{eq:hybrid-starts}
+ \forall (u,z)\in O\quad
+ \exists \sigma\in[0,1)\quad (u,z\gamma(\sigma))\in K .
+\end{equation}
+When $s=0$ we may take the interior of $K$ and $\sigma=0$.
+For $s\ge1$ reorder the moving coordinates so that the omitted one
+is last. The hypothesis of \Cref{lem:ct-graph} now holds, and we
+obtain a chart and a continuous graph lying in $K$. In these coordinates
+let $G$ be the last coordinate minus the value of the graph over the
+other coordinates. By \Cref{lem:ct-arc}, for some rational $0<\delta<1$
+and every starting point $(u,z)$ in a computable nonempty open set $O$,
+the arc
+\[
+ [0,\delta]\ni \sigma\longmapsto (u,z\gamma(\sigma))
+\]
+stays in the domain of $G$ and has opposite strict signs of $G$ at
+its ends. At an intermediate time $G$ is zero, so the point lies on
+the graph and hence in $K$. This proves \eqref{eq:hybrid-starts},
+even for a target that is neither open nor closed.
+
+The successive starting points for residue $h$ differ by the single
+rotation
+\[
+ g=(a,\gamma(p))\in\T^{d+s}.
+\]
+By the classical argument in \Cref{lem:rates}, $g^k\ne 1$ for every
+$0\ne k\in\Z^{d+s}$. In particular no extra independence assumption
+linking $a$ to $\omega$ is needed.
+
+The rotation $g$ is computable. By \Cref{lem:ct-entry} we can find
+$D_h\ge1$ such that from every initial phase, one of the first $D_h$
+iterates, counting the initial phase, belongs to $O$. If $d=s=0$
+we can simply take $D_h=1$. Given $M\ge0$, start at
+$w=(a^M,\gamma(pM+h))$. For the resulting integer $0\le j<D_h$ put
+$m=M+j$. Then
+\[
+ wg^j=(a^m,\gamma(pm+h))\in O.
+\]
+By \eqref{eq:hybrid-starts} there is a $\sigma\in[0,1)$ such that
+$t=pm+h+\sigma$ witnesses $m\in W_h$. The strict upper bound on
+$\sigma$ keeps the discrete phase fixed until the hit.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{prop:projection}]
+The torus reduction gives \eqref{eq:hybrid-reduction}. For each
+residue the two alternatives and the corresponding computable bounds
+follow from \Cref{lem:hybrid-avoid,lem:hybrid-return}. A successful
+test gives arbitrarily large $m\in W_h$ and hence arbitrarily large
+times in $H$. If every test fails, the union over the finitely many
+residues accounts for only bounded times, even after including
+$[0,1)$. This proves the equivalence.
+\end{proof}
+
+\begin{example}[A diagonal and a coordinate circle]\label{ex:circles}
+Let $a=(3+4\ii)/5$, $x(t)=a^{\lfloor t\rfloor}$ and
+$z(t)=e^{\ii t}$. In real coordinates these are the orbits from
+$(1,0)^{\mathsf T}$ of the matrix for multiplication by $a$ and the
+continuous generator for multiplication by $\ii$, respectively.
+The number $a$ has infinite order. Indeed, if $a^m=1$ for $m\ge1$,
+then $(3+4\ii)^m=5^m$. The homomorphism
+$\Z[\ii]\to\Z/5\Z$ sending $\ii$ to $2$ is well defined because
+$2^2\equiv-1\pmod 5$, and sends the two sides to $1$ and $0$.
+Thus we can use $p=1$, with one discrete and one moving circle.
+
+The targets $z=x$ and $x=1$ are both circles in $\T^2$. The first
+projects onto the full discrete circle, so \Cref{prop:projection}
+gives hits with a computable uniform waiting bound. The second
+projects onto the singleton $\{1\}$, and in fact $x(t)=1$ holds
+exactly on $[0,1)$. The two targets have the same dimension but
+different projections onto the coordinate held fixed during a step.
+\end{example}

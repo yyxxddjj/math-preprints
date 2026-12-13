@@ -1,0 +1,110 @@
+\section{Extracting a bound by proof search}\label{sec:search}
+
+We turn to the proof of \Cref{thm:sep}. A bound for one fixed list of
+complex numbers would be insufficient. The input to the search will
+consist only of the two dimensions. Even the number fields, the test
+polynomials and the scale occur inside a putative counterexample.
+We explain here how such witnesses can yield a computable bound.
+
+\subsection{The logical setting}
+
+Work externally in ordinary set theory. Write $Z$ for ZFC with the
+Replacement scheme omitted, retaining full Separation and Choice.
+The language is the first-order language of membership and equality.
+A bar on a natural number in a formula denotes its standard numeral.
+We use the usual encodings of integers, fields, matrices and polynomials.
+In particular, a finite table of elements of a set $A$ is a graph in
+$\mathcal P(\N\times A)$. Recursions taking values in a specified set
+can be coded by their finite initial segments, with their graphs obtained
+by Separation. A model's internally finite lists may have nonstandard
+lengths.
+
+A model is countably saturated here if a countable family of formulas
+over countably many parameters is simultaneously realized whenever
+each finite subfamily is. We may allow countably many variables
+altogether. The use of saturation and the distinction between standard
+and internal objects are external to the theory being searched.
+
+\begin{lemma}[A common witness]\label{lem:search}
+Let $F$ be a fixed finite list of true sentences of set theory and let
+$\mathcal B(a,k,w)$ be a fixed formula. Suppose that for each allowed
+standard natural input $a$, no countably saturated model of $Z\cup F$
+contains a single $w$ satisfying $\mathcal B(\bar a,\bar k,w)$ for
+every standard $k\ge1$. Then one can uniformly compute, for each such
+$a$, a positive integer $b$ for which
+\[
+        \neg\exists w\ \bigwedge_{1\le k\le b}\mathcal B(a,k,w)
+\]
+holds in the ordinary universe. If the witness conditions decrease
+with $k$, this rules out $\mathcal B(a,b,w)$ for every $w$.
+\end{lemma}
+
+\begin{proof}
+Adjoin a constant $c$ and search for a finite first-order refutation
+from
+\begin{equation}\label{eq:searchtheory}
+       Z\cup F\ \cup\
+       \{\mathcal B(\bar a,\bar k,c): k=1,2,\ldots\}.
+\end{equation}
+The base axioms can be enumerated syntactically, and the additional
+finite list is fixed before $a$. Dovetail enumeration of the premises
+with enumeration of proofs, retaining the indices of the witness
+conditions used in each proof. Return the largest of those indices
+and $1$ upon finding a contradiction.
+
+\paragraph{Why an output is valid.}
+Suppose there were an ordinary witness for all the indicated indices
+through $b$. A model of set size satisfying the premises of the proof
+and containing this witness can be obtained by reflecting the finite
+list $F$ and the witness formula, including their subformulas. For this step write all formulas using
+only $\neg,\wedge,\exists$ and atomic formulas.
+Here are the details needed for the unrestricted Separation scheme.
+Start at a rank $V_{\alpha_0}$ containing the witness and $\omega$.
+For each existential subformula and each tuple of parameters in
+$V_{\alpha_j}$ for which a witness exists in the universe, take the
+least possible rank of such a witness. By Replacement in the external
+universe these ranks admit a common bound. Choose $\alpha_{j+1}$
+strictly larger than $\alpha_j$ and sufficiently large to include such
+witnesses. At $\lambda=\sup_j\alpha_j$, induction on the formulas
+shows agreement between $V_\lambda$ and the universe for this list.
+In particular the chosen witness works there.
+
+Every subset of an element of this limit rank belongs to it. Thus
+$V_\lambda$ satisfies full Separation, and the remaining axioms of $Z$
+hold by the rank construction, including Choice since choice functions
+have graphs of bounded rank above their input. Its natural numbers
+are the ordinary ones. Interpreting $c$ by the witness contradicts
+soundness of the proof. Equivalently, the search here requires truth
+only for a fixed finite list beyond the base theory.
+
+\paragraph{Why the search stops.}
+If no refutation were found, completeness would give a model of
+\eqref{eq:searchtheory}. To see the passage to saturation explicitly,
+take its ultrapower by a nonprincipal ultrafilter on $\N$, interpreting
+$c$ by its constant sequence. Truth in the ultrapower is truth on a
+set of coordinates in the ultrafilter. This follows by formula induction,
+choosing witnesses coordinatewise for the existential step.
+
+Given a countable finitely satisfiable list of formulas in the
+ultrapower, choose sequence representatives for its parameters. For each
+$r\ge1$ the set of coordinates $j\ge r$ where the first $r$ formulas
+can be realized simultaneously belongs to the ultrafilter. At each
+$j$ choose a realization of the longest such initial segment of length
+at most $j$, permitting the empty segment. Supply arbitrary values for
+unused variables. The resulting sequences realize every formula in the
+list. Forgetting the new constant now leaves a countably saturated model
+of $Z\cup F$ with a single witness for every standard $k$. This is
+excluded by hypothesis.
+\end{proof}
+
+\subsection{What must be uniform}
+
+The conclusion is an existence statement about a Turing machine.
+Given codes of $F$ and $\mathcal B$ the search procedure is effective.
+The finiteness and input independence of $F$ allow its code to be
+part of one fixed machine. We never enumerate all true sentences.
+In particular, a different unprovided finite list for each pair
+$(d,s)$ would not give the required conclusion. In the next section
+we specify which uniformity from the comparison theorem is used.
+In \Cref{sec:extraction} we check that failure of all candidate
+exponents is expressible with just one witness.

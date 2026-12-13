@@ -1,0 +1,175 @@
+\section{Zeros and signs at integer indices}\label{sec:discrete}
+
+We prove \Cref{thm:zero,thm:pos} from the case $s=0$ of
+\Cref{thm:sample}. A single computation produces both the arithmetic
+progressions of zeros and a point beyond which the sign on every other
+progression agrees strictly with the sign of its dominant part. Repeated
+roots cause no difficulty in this computation. The sign test after the
+computation is where we use the simplicity hypothesis.
+
+\subsection{Exact decomposition}
+
+Write the distinct characteristic roots of \eqref{eq:recurrence} as
+$\lambda_j=\rho_j z_j$ with $\rho_j>0$ and $z_j\in\T$, and their
+multiplicities as $e_j$. The roots are nonzero since $b_0\ne0$.
+The sequence has a computable representation
+\begin{equation}\label{eq:expansion}
+             u_n=\sum_j P_j(n)\rho_j^n z_j^n,\qquad
+             P_j\in\Qbar[M],\quad \deg P_j<e_j,
+\end{equation}
+where we drop zero polynomials. Indeed, for the forward shift $E$,
+\[
+ (E-\mu)(P(n)\lambda^n)=
+               \lambda^n\bigl(\lambda P(n+1)-\mu P(n)\bigr).
+\]
+The polynomial degree drops when $\lambda=\mu$, with constants
+annihilated, and is preserved for nonzero $P$ when $\lambda\ne\mu$.
+Thus each displayed term satisfies the recurrence. If the first $k$
+values of a combination vanish, all values vanish. Applying
+$\prod_{l\ne j}(E-\lambda_l)^{e_l}$ would isolate any nonzero term
+at $\lambda_j$ and preserve its degree, a contradiction. The linear
+map from the $k$ coefficients to the first $k$ values is therefore
+invertible. This proves the representation and gives the algorithm.
+Uniqueness implies conjugate symmetry of roots and coefficients.
+
+Apply \Cref{lem:basis} to the phases. For the returned $p,a,v_j$ and
+$0\le h<p$, put
+\[
+ Q_{\rho,h}(M,Y)=\sum_{\rho_j=\rho}
+               \rho^h z_j^h P_j(pM+h)Y^{v_j}.
+\]
+Collect monomials exactly and discard identically zero polynomials.
+Then
+\begin{equation}\label{eq:dis-branch}
+                   u_{pm+h}=\sum_{\rho}(\rho^p)^m Q_{\rho,h}(m,a^m).
+\end{equation}
+The formula includes $m=0$ and $d=0$. Two phases with the same $p$th
+power have identical exponent vectors by independence of $a$. Conversely,
+any root-of-unity quotient of phases gives equal $p$th powers, since
+$a^{v_i-v_j}$ cannot be torsion unless $v_i=v_j$. This accounts for
+every collision within a modulus.
+
+For real $M$ and $Y\in\T^d$ each $Q_{\rho,h}$ is real-valued. Conjugate
+phases have opposite exponent vectors by the same independence argument.
+A real phase has vector zero. Thus terms pair with their conjugates
+on the entire torus. Crucially, the largest modulus is selected only
+\emph{after} collection on a given progression.
+
+\subsection{One cutoff for the two problems}
+
+\begin{proposition}[Strict sign on the tail]\label{prop:sign}
+Let $Z$ consist of the residues whose list in \eqref{eq:dis-branch} is
+empty. For $h\notin Z$ let $\rho_*$ be the largest remaining modulus
+on that residue and $Q_h=Q_{\rho_*,h}$. Under \Cref{in:comparison},
+one can compute $M_*\ge1$
+such that for all $h\notin Z$,
+\begin{equation}\label{eq:strictsign}
+                   u_{pm+h} Q_h(m,a^m)>0\qquad(m\ge M_*).
+\end{equation}
+In particular these progressions have only finitely many zeros.
+\end{proposition}
+
+\begin{proof}
+On a fixed nonempty progression divide \eqref{eq:dis-branch} by
+$(\rho_*^p)^m$ to get $Q_h(m,a^m)+E_h(m)$. Choose a rational
+$\eta\in(0,1)$ greater than every remaining ratio
+$(\rho/\rho_*)^p$ for $\rho<\rho_*$. If there are none take $\eta=1/2$.
+Because all monomials in the phase variables have modulus one,
+\[
+             |E_h(m)|\le A m^D\eta^m\qquad(m\ge1)
+\]
+for computable positive $A\in\N$ and $D\in\N$, by bounding the sum of
+absolute coefficients and the degrees in $M$. We can take $A=1,D=0$
+for an empty remainder.
+
+Set $q=(1+\eta)/2$ and $c=1-q$. We can find $m_0\ge1$ with
+$A m^D\eta^m<q^m$ for all $m\ge m_0$. Indeed, for $r=\eta/q$ test
+successive $m_0$ until $r(1+1/m_0)^D\le(1+r)/2$ and
+$A m_0^D r^{m_0}<1$. The first condition eventually holds and ensures
+geometric decay thereafter. Since $Q_h$ is nonzero,
+\Cref{thm:sample} at $s=0$ now gives a computable $N_h$ such that
+for $m\ge\max(N_h,m_0)$,
+\[
+      |E_h(m)|<q^m\le e^{-cm}<|Q_h(m,a^m)|.
+\]
+Both terms are real. This proves \eqref{eq:strictsign} by taking
+the maximum over the resulting cutoffs and $1$, even if all lists
+are empty.
+\end{proof}
+
+\zerothm*
+\begin{proof}
+Compute $p,Z,M_*$ as above. Evaluate the original recurrence exactly
+for $0\le n<pM_*$ and collect the zero indices outside the classes
+in $Z$ into $E$. The progressions with residues in $Z$ are identically
+zero. By \eqref{eq:strictsign} no other progression has a zero at
+$m\ge M_*$. This gives precisely the stated union.
+\end{proof}
+
+\posthm*
+\begin{proof}
+First check the same prefix for a negative term. On a simple input
+all $P_j$ are constant, so each $Q_h$ with $h\notin Z$ is independent
+of $M$. Decide by real quantifier elimination whether $Q_h(Y)<0$
+somewhere on $\T^d$, using conjugates to replace negative powers.
+An affirmative test gives a nonempty relatively open set. By
+\Cref{lem:density}, an exact search starting at $m=M_*$ finds a visit
+of $a^m$ and \eqref{eq:strictsign} gives a negative term with index
+$pm+h$. If all tests fail, every such branch is strictly positive
+on its tail. The other branches are zero. Together with the prefix
+check this proves the assertion, including when $u_0=0$.
+\end{proof}
+
+The same proof applies whenever each $Q_h$ that survives as a leading
+term is independent of $M$. This is an effective condition on the
+collected expressions. For instance, in
+$u_n=(1+(-1)^n)(2^n-4n)$ the odd progression vanishes and the even
+one has constant normalized leading term $2$. In
+$u_n=(1+(-1)^n)2^n+n$, the root $1$ is also initially subdominant,
+but the odd progression is $2m+1$. It fails the constant-coefficient
+test. This illustrates the need to apply the test separately to
+each progression.
+
+\subsection{The size of a nondegenerate sum}\label{sec:growth}
+
+We record the quantitative consequence of the same argument for complex
+sums. This also specifies which part of the proof can be reused when
+one wants growth instead of a sign.
+
+\begin{corollary}\label{cor:growth}
+Assume \Cref{in:comparison}. Let $\lambda_1,\ldots,\lambda_l\in\Qbar^\times$ have pairwise nontorsion
+quotients, and let $P_j\in\Qbar[M]$ be nonzero. For
+$R=\max_j|\lambda_j|$ and $l\ge1$ one can compute positive integers
+$K,b,N$ such that
+\[
+     \left|\sum_j P_j(n)\lambda_j^n\right|
+                   > R^n\exp\bigl(-(K\log n)^b\bigr)\qquad(n\ge N).
+\]
+\end{corollary}
+\begin{proof}
+Apply the decomposition \eqref{eq:dis-branch} to this sum, without any
+reality assumption. In the $R$-layer the vectors $v_j$ are pairwise
+distinct, since equal vectors would give a torsion quotient. Thus the
+top polynomial survives on every residue. Apply \Cref{thm:sample} to
+$Q_{R,h}/R^h$ with $s=0$, obtaining $K_h,N_h$ for each branch
+with the choice of $c$ below. The exponent $b=B(d,0)$ is common as the phases were
+decomposed together. After division by $R^{pm+h}$, the remainder
+has the preceding bound $A m^D\eta^m$ with adjusted $A$. In the
+ratio test use $2A$ in place of $A$ and the same $c=1-q$ for
+\Cref{thm:sample} on this branch. We get a lower bound
+$\tfrac12\exp(-(K_h\log m)^b)$ for $m\ge\max(N_h,m_{0,h})$, where
+$m_{0,h}$ is the resulting ratio-test threshold. Take
+$K=2\max_h K_h$ and $N=p\max_h\{3,N_h,m_{0,h}\}$.
+For $n=pm+h\ge N$ the factor $1/2$ is absorbed since $n\ge m\ge3$,
+proving the claim.
+\end{proof}
+
+In particular, for rational $0<\xi<1$ the sum eventually has modulus
+strictly between $(\xi R)^n$ and $(R/\xi)^n$, with a computable starting
+index. Use $(K\log n)^b\le(2bK)^b\sqrt n\le(1-\xi)n$ eventually for
+the lower bound and apply the ratio test to a polynomial times $\xi^n$
+for the upper bound. Here the $P_j$ are fixed. The proof does not
+supply the same conclusion uniformly over arbitrary coefficients of
+logarithmic height proportional to $n$. Indeed the direct use of
+\Cref{thm:sep} with $d>0$ limits its coefficient heights to
+$X\le n^{1/B(d,0)}$.

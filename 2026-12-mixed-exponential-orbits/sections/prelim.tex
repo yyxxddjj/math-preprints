@@ -1,0 +1,201 @@
+\section{Effective operations and rotations}\label{sec:prelim}
+
+We record the finite computations used in our algorithms. We will
+test exact polynomial conditions on algebraic data and certify strict
+inequalities on some computable transcendental data. Keeping those two
+uses distinct matters at tangencies and at the boundaries of unit
+intervals.
+
+\subsection{Algebraic and analytic data}
+
+A real algebraic number is encoded by a nonzero polynomial in $\Z[X]$
+and an open interval with rational endpoints isolating one distinct
+real root. A complex algebraic number is a pair of these codes.
+Throughout, a semialgebraic description uses real algebraic constants.
+A subset of a torus is given in real and imaginary parts with the circle
+equations understood. Interior and closure on a torus are relative,
+and $\T^0$ is a single point.
+
+We use effective real quantifier elimination~\cite[Section~2.1]{Basu}.
+Each coded constant can be introduced through its defining equation
+and interval. This decides comparisons of real algebraic numbers and
+equality of complex ones. To enumerate a finite solution set defined
+over the algebraic numbers, project onto each coordinate and eliminate
+quantifiers. Every point in the finite projection is a zero of a nonzero
+test polynomial, since otherwise the signs would persist on an interval.
+Enumerate the resulting real roots by isolating descriptions, keeping
+exactly the tuples satisfying the original formula. One can test
+completeness before enumeration and after each new point by asking if
+any point remains. This gives exact field operations, conjugation,
+moduli, positive square roots and the list of distinct complex roots of
+a nonconstant polynomial. Polynomial division determines multiplicities.
+For a nonempty semialgebraic set one can also find an algebraic point.
+For the first coordinate, a nonempty projection contains a rational
+number or a root of a nonzero test polynomial. Fix such a value and
+repeat. These procedures include zero-dimensional ambient spaces.
+
+A finite list of algebraic numbers can be put in one number field with
+an explicit rational basis. For instance, enumerate an algebraic number
+$\theta$ together with rational polynomials expressing all the entries in
+$\theta$. Equality is decidable and the primitive element theorem ensures
+success. The minimal polynomial of $\theta$ can be obtained by factoring
+a defining polynomial over $\Q$ and testing the factors. Such
+factorization only needs a finite search. For a primitive integer
+polynomial of degree $m$ choose $m+1$ distinct integers where it does
+not vanish. A primitive integral factor has an integer divisor of the
+corresponding value at each of these points. Interpolate all possibilities
+and test divisibility, using Gauss's lemma. Rational linear algebra in
+the power basis now finds a basis of the $\Q$-span of any list. Dividing
+these basis elements by a common denominator of the coordinates gives
+$\Q$-linearly independent algebraic numbers in terms of which the original
+entries have \emph{integer} coordinates. This operation on real frequencies
+will be used also on lists containing zero.
+
+A real or complex number is computable if we can obtain rational
+approximations within any prescribed positive rational error. For a
+computable argument the exponential series has computable remainders.
+With a rational bound $L>|z|$ on the argument, the tail starting at
+term $m$ is bounded by $2L^m/m!$ when $m+1\ge2L$. This also handles
+sines, cosines and the finitely many derivatives of exponential sums
+used below. Strict comparisons can be certified whenever true, by
+refining error bounds. Searches using such tests run in parallel, so
+equality in one test cannot block a successful test elsewhere.
+
+\begin{lemma}[Certifying an open condition]\label{lem:cover}
+Let $P,K$ be compact semialgebraic sets, $U\subseteq P\times K$ a
+relatively open semialgebraic set and $p\in P$ computable. There is a
+procedure that certifies $\{p\}\times K\subseteq U$ if this inclusion
+holds, and never certifies it otherwise.
+\end{lemma}
+\begin{proof}
+The parameters for which the inclusion fails form the projection of
+the compact complement of $U$, hence a closed set. Search for a rational
+open ball containing $p$ whose closure, intersected with $P$, lies
+entirely in the good set. Use strict comparison for membership of $p$
+and real quantifier elimination for the universal condition. Every
+good parameter admits such a ball.
+\end{proof}
+
+\subsection{Heights and finite complexity bounds}
+
+In a number field $K$ of degree $D$ use absolute values extending the
+usual ones of $\Q$, with $|p|_p=p^{-1}$. For $v$ above $w$ give it
+weight $n_v=[K_v:\Q_w]/D$. The absolute logarithmic height of a tuple
+is
+\[
+ h(x_1,\ldots,x_l)=\sum_v n_v\log\max(1,|x_1|_v,\ldots,|x_l|_v).
+\]
+For each $w$ the weights above it sum to one. The local degree formula
+makes this height independent of enlarging $K$. In particular,
+$h(a/b)=\log\max(|a|,b)$ for a reduced rational with $b>0$, and
+$h(0)=0$. We use the product formula, giving $h(x^{-1})=h(x)$ for
+$x\ne0$, and
+\[
+ \log^+|x|_v\le D h(x),\qquad
+ h(x_1,\ldots,x_l)\le\sum_j h(x_j),\qquad
+ h(xy)\le h(x)+h(y).
+\]
+Here $\log^+ r=\log\max(1,r)$ for $r\ge0$. The inequalities follow
+by bounding the local maxima, using $n_v\ge1/D$. For a polynomial
+we distinguish the heights of the individual coefficients from the
+joint height of their tuple.
+
+The degree of a field containing given algebraic numbers is bounded by
+twice the product of the degrees in their real and imaginary codes,
+by adjoining the components and $\ii$. To bound $h(\xi)$ from above
+find a nonzero integer polynomial of degree $l\ge1$ vanishing at
+$\xi$ and let $L\ge1$ bound its coefficient moduli. At infinity every
+conjugate has modulus at most $1+L$ by the geometric sum bound. At a
+finite place a root of modulus greater than one has modulus at most
+the inverse absolute value of the leading coefficient. Summation gives
+$h(\xi)\le\log(1+L)+\log L$. These computations also give uniform
+bounds for finite lists with repetitions.
+
+\subsection{Removing multiplicative relations}\label{sec:basis}
+
+For $a\in\T^d$ and a scalar integer $m$ write $a^m=(a_1^m,\ldots,a_d^m)$.
+For $v\in\Z^d$, $a^v$ denotes a single monomial as in \Cref{sec:sep-statement}.
+We give an elementary procedure for the form of relation elimination
+we need. Its bounds are intentionally crude.
+
+\begin{lemma}[A basis after passing to progressions]\label{lem:basis}
+Given $z_1,\ldots,z_l\in\T\cap\Qbar$, one can compute an integer $p\ge1$,
+a tuple $a\in(\T\cap\Qbar)^d$ multiplicatively independent modulo
+torsion, and vectors $v_j\in\Z^d$ such that $z_j^p=a^{v_j}$ for all $j$.
+The tuple may be empty.
+\end{lemma}
+\begin{proof}
+First we decide whether $z^q=1$ for some $0\ne q\in\Z^l$. A relation
+modulo torsion gives such a relation by taking a further power.
+We assume $l\ge1$. Choose $D$ bounding the degree of a common number
+field, an integer $D_0\ge1$ making every $D_0 z_j^{-1}$ integral, and
+an integer $L\ge1$ bounding the moduli of all conjugates of the
+$z_j^{-1}$. These are effective by the preceding bounds and by
+multiplying each root by the leading coefficient of an integer equation
+for it.
+
+Suppose that a nonzero relation $q$ exists. After a change of sign,
+$q_k=M=\max_j|q_j|>0$ for some $k$. For $t\in\N$ set
+\[
+ e_j(t)=\lfloor tq_j/M\rfloor,\quad
+ \delta_j(t)=tq_j-Me_j(t),\quad y_t=D_0^l z^{e(t)}.
+\]
+Since $0\le\delta_j(t)<M$ and $z^q=1$, we have
+\[
+ y_t^M=D_0^{lM-\sum_j\delta_j(t)}
+                  \prod_j (D_0 z_j^{-1})^{\delta_j(t)}.
+\]
+Thus $y_t$ is an algebraic integer and all its conjugates have modulus
+at most $(D_0L)^l$. Its monic minimal polynomial has degree at most
+$D$ and coefficients bounded by $H=(1+(D_0L)^l)^D$ by expansion in
+the roots. The number of possible $y_t$ is at most
+$J=D^2(2H+1)^D$, by counting all these polynomials and their roots.
+Two of $y_0,\ldots,y_J$ agree. Their exponent vectors differ in
+coordinate $k$, where $e_k(t)=t$, and their difference has maximum
+norm at most $2J$. Hence searching this finite box decides existence
+and supplies a relation when one exists.
+
+If there is no relation, take $a=z$ and $p=1$. Otherwise choose a
+relation $u$ with $u_k>0$, and apply the lemma recursively after deleting
+$z_k$. If $z_j^{p'}=a^{w_j}$ for the remaining entries, put
+\[
+ p=u_kp',\qquad v_j=u_k w_j\ (j\ne k),\qquad
+ v_k=-\sum_{j\ne k}u_j w_j .
+\]
+The relation gives $z_k^p=a^{v_k}$. The recursion ends at an independent
+tuple or at the empty tuple, where $p=1$ suffices.
+\end{proof}
+
+\subsection{Density and a uniform finite cover}
+
+\begin{lemma}[Rotation of a torus]\label{lem:density}
+Suppose $g\in\T^m$ satisfies $g^k\ne1$ for every $0\ne k\in\Z^m$.
+For every $w\in\T^m$ and $a\in\N$ the points $wg^j$, $j\ge a$, are
+dense. If $g$ is computable and $O\subseteq\T^m$ is a nonempty relatively
+open semialgebraic set, one can compute $J\ge1$ such that every $w$
+has $wg^j\in O$ for some $0\le j<J$.
+\end{lemma}
+\begin{proof}
+For $m=0$ take $J=1$. Otherwise, given any nonempty open $O$, fix
+$z\in O$. The function
+\[
+              V(y)=\prod_{\nu=1}^m
+              \frac{2+\bar z_\nu y_\nu+z_\nu y_\nu^{-1}}{4}
+\]
+takes values in $[0,1]$ and is one only at $z$. For a positive integer
+$l$, the constant Laurent coefficient of $V^l$ is at least
+$(l+1)^{-m}$. In one coordinate it is the sum of the squares of the
+$l+1$ coefficients of $2^{-l}(1+X)^l$, so Cauchy--Schwarz gives
+this bound after multiplication. The mean of $V^l(wg^j)$ over
+$j=a,\ldots,a+N-1$ tends to this constant coefficient as $N\to\infty$.
+For each nonconstant monomial the geometric sum divided by $N$ tends to
+zero. If the orbit avoided $O$, its mean would be at most $\delta^l$
+for some $\delta<1$ by compactness of the complement. Taking $l$ large
+proves density.
+
+The sets $Og^{-j}$, $j\ge0$, cover the compact torus. A finite initial
+segment covers it. To find one, run \Cref{lem:cover} in parallel for
+each length $J$, taking the computable parameter to be
+$(1,g,\ldots,g^{J-1})$ in the product of $J$ tori and the open test
+to be that at least one of the $J$ translates of $w$ belongs to $O$.
+\end{proof}
