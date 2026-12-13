@@ -15,7 +15,6 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 | 2026-12 | **Sorting $X+Y$ in $O(n^2 \log n / \log\log n)$ Expected Time on the Exact Real RAM without Floor** | Algorithms | [PDF](2026-12-x-plus-y-sorting/xy-sorting-en.pdf) · [TeX](2026-12-x-plus-y-sorting/xy-sorting-en.tex) |
 | 2026-12 | **Decidability of the Skolem Problem for Integer Linear Recurrence Sequences** | Number Theory / Computability | [PDF](2026-12-skolem-decidability/skolem-decidability-en.pdf) · [TeX](2026-12-skolem-decidability/skolem-decidability-en.tex) |
 | 2026-12 | **Effective Noncancellation and Positivity for Simple Linear Recurrences** | Number Theory / Computability | [PDF](2026-12-simple-lrs-positivity/simple-lrs-positivity-en.pdf) · [TeX](2026-12-simple-lrs-positivity/simple-lrs-positivity-en.tex) |
-| 2026-12 | **Computable Many-One $\Sigma^0_1$-Completeness of Exact Entropic Recognizability** | Information Theory / Computability | [PDF](2026-12-entropic-recognition/entropic-recognition-en.pdf) · [TeX](2026-12-entropic-recognition/entropic-recognition-en.tex) |
 | 2026-12 | **Uniform Decidability of the Simple Continuous Skolem Problem in Arbitrary Dimension** | Dynamical Systems / Computability | [PDF](2026-12-simple-continuous-skolem/simple-continuous-skolem-en.pdf) · [TeX](2026-12-simple-continuous-skolem/simple-continuous-skolem-en.tex) |
 
 ---
@@ -70,15 +69,6 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 - **Arithmetic input** — The argument uses the logarithmic Jacobian inequality for algebraic charts in OpenAI's preprint on Vojta's conjecture. The manuscript specifies this input in Section 4.1.
 - **AI disclosure and draft status** — GPT-6.3 Astra produced the core proof of the main theorem. The authors plan to revise the manuscript over the next few weeks.
 - **Files** — [PDF](2026-12-simple-lrs-positivity/simple-lrs-positivity-en.pdf) · [LaTeX source](2026-12-simple-lrs-positivity/)
-
-### Computable Many-One $\Sigma^0_1$-Completeness of Exact Entropic Recognizability
-- **Authors** — Kun He and Wenjie Jian
-- **Problem** — Exact entropic recognizability (Abo Khamis–Kolaitis–Ngo–Suciu, ICALP 2020): given positive integer triples $(a_S, b_S, c_S)$ for all $S \subseteq \{1,\dots,n\}$, decide whether $h(S) = c_S^{-1}\log_2(a_S/b_S)$ is the exact joint Shannon entropy vector of finite-valued random variables on a common finite probability space with arbitrary real probabilities and unbounded alphabets.
-- **Main result** — An explicit, elementary, total computable many-one reduction from the Halting Problem (and uniformly from finite-image separation in any finitely presented monoid with absorbing zero) to a single tagged connected loopless rank-$3$ matroid entropy table with entries in $\{0,1,2,3,4\}$. This unconditionally establishes $\Sigma^0_1$-completeness of the tagged fragment $L_{\mathrm{mark}}$ (which admits a purely finite combinatorial semi-decision witness) and $\Sigma^0_1$-many-one hardness of $L_{0:4}$ and the full language $L$. Under the real Schanuel property $\mathrm{SC}_{\mathbb{R}}$, first-order encoding in the real exponential field together with Berarducci and Gallinaro's completeness theorem places $L$ and $L_{0:4}$ in $\Sigma^0_1$, completing their computable many-one $\Sigma^0_1$-completeness.
-- **External transcendental input (upper bound only)** — The single-table reduction, many-one hardness of $L$ and $L_{0:4}$, and $\Sigma^0_1$-completeness of $L_{\mathrm{mark}}$ are completely unconditional and self-contained. Only the $\Sigma^0_1$ upper bound for general real-probability tables $L$ and $L_{0:4}$ invokes $\mathrm{SC}_{\mathbb{R}}$ via Berarducci–Gallinaro (`arXiv:2603.08365v3`) and OpenAI's complex Schanuel preprint (`openai/math`, commit `0a7d702ba75db81ba09de7600adeefcd637588c1`), whose exact scope is documented in Remark 3.9.
-- **AI disclosure and draft status** — GPT-6.3 Astra produced the core proof of the main results. The manuscript has not been formally verified in Lean.
-- **Keywords** — Shannon entropy, entropic region, exact entropic recognizability, $\Sigma^0_1$-completeness, computable many-one reduction, partial Dowling geometry, vertex gauge perturbation, real exponential field.
-- **Files** — [PDF](2026-12-entropic-recognition/entropic-recognition-en.pdf) · [LaTeX source](2026-12-entropic-recognition/)
 
 ### Uniform Decidability of the Simple Continuous Skolem Problem in Arbitrary Dimension
 - **Authors** — Kun He and Wenjie Jian
