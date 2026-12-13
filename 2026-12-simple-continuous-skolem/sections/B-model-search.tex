@@ -1,0 +1,49 @@
+\section{Uniform Computable Bounds from Countably Saturated Models}\label{app:model-search}
+
+This appendix provides a self-contained proof of the model-theoretic refutation-search principle used in \Cref{sec:kummer}, combining weak set theory, Henkin completeness~\cite{Henkin49}, L\'evy reflection, and countable saturation of nonprincipal ultrapowers~\cite{Los55,CK90} (cf.~\cite[Lemma~7.1]{OpenAIZP26}).
+
+\begin{proposition}[Uniform Henkin--Ultrapower Refutation Search over Weak Set Theory]\label{prop:model-search}
+In ordinary set theory, let $Z$ denote $\ZFC$ without the Replacement schema (retaining Extensionality, Foundation, Empty Set, Pairing, Union, Power Set, Infinity, full Separation, and Choice). Fix a finite list $F$ of true first-order sentences of set theory in $\{\in, =\}$ and a formula $B(a, n, x)$ with three free variables, and put $T := Z \cup F$. Here $a, n$ range over natural numbers with standard numerals $\bar a, \bar n$, and $x$ ranges over arbitrary sets. Given a class of admissible standard natural number inputs $a$, assume that for every admissible $a$, no countably saturated model $M \models T$ contains a \emph{single} element $x \in M$ satisfying $M \models B(\bar a, \bar n, x)$ for all external standard integers $n \ge 1$.
+
+Then there exists a uniform Turing machine (constructible from the syntax of $F$ and $B$) that halts on every admissible input $a$ and outputs a standard integer $N \ge 1$ such that, in the standard set-theoretic universe,
+\[
+  \neg\exists x\; \bigwedge_{1 \le n \le N} B(a, n, x).
+\]
+In particular, if $B(a, n, x)$ is decreasing in $n$, then no $x$ satisfies $B(a, N, x)$ in the standard universe. Neither decidability of admissibility nor decidability of $B$ at standard parameters is required; if $F$ is known only to exist without being listed explicitly, the conclusion still yields existence of a uniform halting Turing machine.
+\end{proposition}
+
+\begin{proof}
+Standard numerals $\bar k$ are uniquely defined from $\varnothing$ by iterating $s \mapsto s \cup \{s\}$ (justified by Extensionality, Empty Set, Pairing, and Union). Since $Z$'s Separation schema is recursively enumerable and $F$ is finite, for any input $a$ we can effectively enumerate the sentence set (with a fresh constant symbol $d$)
+\[
+  \Gamma := T \cup \bigl\{B(\bar a, \bar n, d) : n = 1, 2, \dots\bigr\}.
+\]
+
+\paragraph{Step 1: Finite Boolean refutation search.}
+Express all formulas using $\neg, \wedge, \exists$. Put $L_0 := \{\in, =, d\}$; inductively define $L_{j+1}$ by adding a fresh Henkin witness constant $e_{j,\sigma}$ for every existential $L_j$-sentence $\sigma = \exists y\,\varphi(y)$, and set $L_\infty := \bigcup_{j \ge 0} L_j$ (effectively enumerable). Assign a Boolean variable $p_\rho \in \{0, 1\}$ to every $L_\infty$-sentence $\rho$, and interleave an enumeration of three families of finite Boolean constraints:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $p_\rho = 1$ for every $\rho \in \Gamma$, tagging any constraint coming from $B(\bar a, \bar n, d)$ with its index $n$;
+  \item equality and congruence axioms on all $L_\infty$-constants: $p_{e = e} = 1$, $p_{e = f} = p_{f = e}$, $p_{e = f} p_{f = g} \le p_{e = g}$, and whenever $p_{e = f} = p_{e' = f'} = 1$ we have $p_{e \in e'} = p_{f \in f'}$;
+  \item Boolean and Henkin witness axioms: $p_{\neg\rho} = 1 - p_\rho$ and $p_{\rho \wedge \eta} = p_\rho p_\eta$ for all $L_\infty$-sentences $\rho, \eta$; for every existential $L_j$-sentence $\sigma = \exists y\,\varphi(y)$, $p_{\varphi(e)} \le p_\sigma$ for every $L_\infty$-constant $e$ (substituting only free occurrences of $y$) and $p_\sigma \le p_{\varphi(e_{j,\sigma})}$.
+\end{enumerate}
+At stage $k = 1, 2, \dots$, list the first $k$ constraints and exhaustively check all truth assignments to the finitely many Boolean variables occurring in them. As soon as a stage is unsatisfiable, halt and output $N := \max(\{1\} \cup \{n : B(\bar a, \bar n, d) \text{ appears in the first } k \text{ constraints}\})$.
+
+\paragraph{Step 2: Soundness via single-rank L\'evy reflection.}
+Suppose the search halts on an admissible input $a$ and outputs $N \ge 1$, yet in the standard universe some $x$ satisfies $\bigwedge_{1 \le n \le N} B(a, n, x)$. Close the finite list $F$ together with the formula $B(v_1, v_2, v_3)$ (or the finitely many instances $B(\bar a, \bar n, v_3)$ for $1 \le n \le N$, rewritten in $\{\neg, \wedge, \exists\}$) under subformulas to obtain a finite set $\mathcal{S}$ of formulas. Starting from a cumulative rank $V_{\alpha_0}$ containing $x$ and $\omega$, inductively construct a strictly increasing sequence of ordinals $\alpha_0 < \alpha_1 < \cdots$: at step $i$, for each existential formula $\exists y\,\psi(y, \vec{u}) \in \mathcal{S}$ and each parameter tuple $\vec{u} \in V_{\alpha_i}$ that admits a witness in the universe, take the least ordinal $\beta$ with a witness in $V_\beta$; external Replacement bounds these $\beta$ for each $\psi \in \mathcal{S}$, and taking the maximum over finite $\mathcal{S}$ yields $\alpha_{i+1} > \alpha_i$ so that $V_{\alpha_{i+1}}$ contains witnesses for all true existential instances over $V_{\alpha_i}$. Put $\alpha := \sup_{i \ge 0} \alpha_i > \omega$.
+
+By induction on formula complexity, $V_\alpha$ reflects the truth of every formula in $\mathcal{S}$ (atomic formulas and Boolean connectives are absolute; existential formulas reflect by the witness construction), and its standard numerals agree with the external ones. Thus $V_\alpha \models F$ and $V_\alpha \models \bigwedge_{1 \le n \le N} B(\bar a, \bar n, x)$. Moreover, $V_\alpha \models Z$: transitivity and $\alpha$ being a limit ordinal $> \omega$ verify Extensionality, Foundation, Empty Set, Pairing, Union, Power Set ($\operatorname{rank}(\calP(y)) = \operatorname{rank}(y) + 1 < \alpha$), and Infinity; any subset separated from $u \in V_\alpha$ has rank $\le \operatorname{rank}(u) < \alpha$ and lies in $V_\alpha$; and for any family $\mathcal{F} \in V_\alpha$ of nonempty sets, an external choice function $f : \mathcal{F} \to \bigcup\mathcal{F}$ has graph rank at most $\operatorname{rank}(\mathcal{F}) + 3 < \alpha$, so $f \in V_\alpha$.
+
+Interpreting $d$ as $x \in V_\alpha$ and recursively interpreting each Henkin constant $e_{j,\sigma} \in V_\alpha$ as a witness when $V_\alpha \models \sigma$ (and an arbitrary element otherwise) induces a truth assignment satisfying all constraints of the halting stage, contradicting unsatisfiability.
+
+\paragraph{Step 3: Non-halting produces a countably saturated model.}
+Suppose instead that every stage $k \ge 1$ has a satisfying assignment $v_k$ (extended arbitrarily to unused variables). Enumerate all Boolean variables as $p_{\rho_1}, p_{\rho_2}, \dots$ and inductively choose nested infinite sets of stages $S_0 := \Z_{\ge 1} \supseteq S_1 \supseteq S_2 \supseteq \cdots$ on which $v_k(p_{\rho_m})$ takes a constant value $v(p_{\rho_m})$. Since each constraint involves finitely many variables, the limit assignment $v$ satisfies every constraint.
+
+Quotient the $L_\infty$-constants by the equivalence relation $e \sim f \iff v(p_{e = f}) = 1$ to form a nonempty domain $M_0$, with $[e] \in^{M_0} [f] \iff v(p_{e \in f}) = 1$ (well-defined by constraint~(2)). Structural induction shows $M_0 \models \rho \iff v(p_\rho) = 1$ for every $L_\infty$-sentence $\rho$: atomic and Boolean steps are immediate, and for $\sigma = \exists y\,\varphi(y) \in L_j$, if $M_0 \models \sigma$ then $M_0 \models \varphi([e])$ for some constant $e$, giving $1 = v(p_{\varphi(e)}) \le v(p_\sigma)$ by~(3), while $v(p_\sigma) = 1$ gives $v(p_{\varphi(e_{j,\sigma})}) = 1$ and hence $M_0 \models \varphi([e_{j,\sigma}])$. Forgetting all constants except $d$ yields $M_0 \models \Gamma$.
+
+Well-ordering $\calP(\N)$ externally via Choice and starting from the cofinite filter, successively adjoin subsets preserving the finite intersection property (generating filters and taking unions at limit stages) to obtain a nonprincipal ultrafilter $\calU$ extending the cofinite filter. Form the ultrapower $M := M_0^{\N} / \calU$ with constant sequence $[d]_{\calU}$ interpreting $d$. By {\L}o\'s's theorem~\cite{Los55} (structural induction), $M \models \Gamma$.
+
+Finally, we verify that $M$ (after forgetting $d$) is countably saturated. Given a countable family of formulas in countably many variables with countable parameters $\vec{c}$ that is finitely satisfiable in $M$ (if finite, it is realized directly; otherwise list it as an infinite sequence $\psi_1, \psi_2, \dots$), fix representative sequences $\vec{c}(j)$ in $M_0$, set $A_0 := \N$, and for $n \ge 1$ define
+\[
+  A_n := \Bigl\{j \in \N : j \ge n \;\wedge\; M_0 \models \exists \vec{y}_n \bigwedge_{i=1}^n \psi_i(\vec{y}_n, \vec{c}(j))\Bigr\},
+\]
+where $\vec{y}_n$ is the finite tuple of free variables occurring in $\psi_1, \dots, \psi_n$. By {\L}o\'s's theorem and cofinite membership, $A_n \in \calU$ and $A_0 \supseteq A_1 \supseteq A_2 \supseteq \cdots$. For each $j \in \N$, let $n(j) := \max\{n \le j : j \in A_n\}$; if $n(j) \ge 1$, pick in $M_0$ a simultaneous solution to $\psi_1, \dots, \psi_{n(j)}$ at coordinate $j$ (filling unused variables arbitrarily), and otherwise fill arbitrarily. The resulting equivalence classes in $M$ satisfy every $\psi_m$, since $j \in A_m \in \calU$ implies $j \ge m$ and hence $n(j) \ge m$. Thus $M \models T$ is countably saturated, and $x := [d]_{\calU} \in M$ satisfies $M \models B(\bar a, \bar n, x)$ for all standard $n \ge 1$, contradicting the hypothesis. Therefore the search must halt and output a valid $N$.
+\end{proof}

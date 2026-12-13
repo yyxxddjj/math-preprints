@@ -1,0 +1,235 @@
+\section{Technical Overview}\label{sec:overview}
+
+This section presents a self-contained roadmap of our proof without assuming specialized background in algebraic geometry or model theory.
+We first illustrate with a concrete three-frequency example why classical two-frequency methods stall at rank $r \ge 3$, then explain the four mechanisms that dismantle this barrier, and finally give the top-down assembly proving \Cref{thm:main} from \Cref{thm:dim-transcendence,thm:trichotomy} and \Cref{prop:bounded-decision}.
+The high-level module architecture is depicted in \Cref{fig:architecture}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.72cm and 1.5cm,
+    every node/.style={font=\small},
+    uncond/.style={draw=citegreen!80!black, thick, rounded corners=3pt, fill=greenbg, align=center, inner sep=5.5pt, text width=5.6cm},
+    ext/.style={draw=accentred!85!black, thick, rounded corners=3pt, fill=accentbg, align=center, inner sep=5.5pt, text width=5.6cm},
+    trans/.style={draw=linkblue!85!black, thick, rounded corners=3pt, fill=boxbg, align=center, inner sep=5.5pt, text width=5.6cm},
+    mainbox/.style={draw=black!85, very thick, rounded corners=4pt, fill=warmbg, align=center, inner sep=6.5pt, text width=5.6cm},
+    arr/.style={-{Latex[length=2.4mm]}, thick, draw=black!75}
+  ]
+    % Left column: unconditional geometry
+    \node[uncond] (qe) {Real Algebraic Arithmetic \&\\Hermite QE (\Cref{app:real-qe})};
+    \node[uncond, below=of qe] (tail) {Torus Normalization, Exponential Limits\\\& High-Codim Envelopes $P_I$ (\Cref{sec:torus-tail})};
+    \node[uncond, below=of tail] (codim1) {Continuous Root Graphs, Quantitative\\Kronecker \& Waiting Bound (\Cref{sec:codim1})};
+    \node[uncond, below=of codim1] (trich) {\textbf{\Cref{thm:trichotomy}}\\Unconditional Effective Trichotomy};
+
+    % Right column: arithmetic-geometric transcendence
+    \node[ext, right=1.55cm of qe] (fpc) {\textbf{\Cref{assump:fpc} (Sole External Input)}\\Affine-Rep Comparison in Model $\ModelR$};
+    \node[trans, below=of fpc] (kummer) {Level-4 Kummer Sums, Winding Numbers\\\& Affine-Frame Conjugation (\Cref{sec:kummer})};
+    \node[trans, below=of kummer] (search) {Dimension-Only Henkin--Ultrapower\\Refutation Search (\Cref{app:model-search})};
+    \node[trans, below=of search] (dimb) {\textbf{\Cref{thm:dim-transcendence} \& \Cref{cor:qual-transcendence}}\\Dimension-Only $B(r)$ \& Qualitative Bound};
+
+    % Bottom row: strictly column-aligned with identical vertical center
+    \node[mainbox, below=1.05cm of trich] (main) {\textbf{\Cref{thm:main} \& \Cref{cor:lds}}\\Uniform Simple Continuous Skolem\\Decision \& Boundedness Classification};
+    \node[trans, right=1.55cm of main] (bounded) {\textbf{\Cref{prop:bounded-decision}}\\Squarefree Sign-Change Search\\(\Cref{sec:bounded-main})};
+
+    % Arrows
+    \draw[arr] (qe) -- (tail);
+    \draw[arr] (tail) -- (codim1);
+    \draw[arr] (codim1) -- (trich);
+    \draw[arr] (fpc) -- (kummer);
+    \draw[arr] (kummer) -- (search);
+    \draw[arr] (search) -- (dimb);
+    \draw[arr] (trich.south) -- (main.north);
+    \draw[arr] (dimb.south) -- (bounded.north);
+    \draw[arr] ($(dimb.south)+(0,-0.46)$) -| ($(main.north)+(1.6,0)$);
+    \draw[arr] (bounded.west) -- (main.east);
+
+    % Subtle grouping frames (fitting all four boxes in each column)
+    \begin{scope}[on background layer]
+      \node[draw=citegreen!50, dashed, rounded corners=5pt, fit=(qe)(tail)(codim1)(trich), inner sep=7pt, label={[font=\footnotesize\bfseries, text=citegreen!85!black]above:Unconditional Geometric Pipeline}] {};
+      \node[draw=linkblue!45, dashed, rounded corners=5pt, fit=(fpc)(kummer)(search)(dimb), inner sep=7pt, label={[font=\footnotesize\bfseries, text=linkblue!90!black]above:Arithmetic-Geometric Engine}] {};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Top-down dependency architecture of the paper. The entire left branch (green dashed box) is unconditional and produces the effective torus trichotomy and codimension-one waiting bound (\Cref{thm:trichotomy}). The right branch (blue dashed box) starts from the sole external input \Cref{assump:fpc} (coupled with the unconditional proof-search reduction of \Cref{app:model-search}) to derive the uniform dimension-only exponent $B(r)$ (\Cref{thm:dim-transcendence}) and qualitative orbit transcendence (\Cref{cor:qual-transcendence}). Together, \Cref{thm:trichotomy}, \Cref{thm:dim-transcendence}, and \Cref{prop:bounded-decision} (driven by \Cref{cor:qual-transcendence}) close \Cref{thm:main}.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Warm-Up and Concrete Barrier: Why Two-Frequency Methods Stall at Rank Three}\label{subsec:overview-barrier}
+
+After factoring out the largest surviving real part $\alpha_0$ and choosing a $\Q$-linearly independent generating tuple $\omega = (\omega_1, \dots, \omega_r)$ for the surviving frequencies, any non-identically-zero constant-coefficient exponential sum $f(t)$ takes the torus form $f(t) = e^{\alpha_0 t} H_t(\gamma(t))$, where $\gamma(t) = (e^{i\omega_1 t}, \dots, e^{i\omega_r t}) \in \T^r$ and
+\[
+  H_t(z) = F_0(z) + \sum_{\ell=1}^s e^{-\delta_\ell t} F_\ell(z), \qquad 0 < \delta_1 < \cdots < \delta_s.
+\]
+By Kronecker's theorem~\cite{Cassels57}, the linear flow $\gamma(t)$ is dense on $\T^r$. As $t \to +\infty$, the moving zero set $Z_t = \{z \in \T^r : H_t(z) = 0\}$ converges to a limit set $K \subseteq \{z \in \T^r : F_0(z) = 0\}$.
+
+Asymptotically, the behavior of large zeros is governed by the projection dimension $d = \dimproj(K)$:
+\begin{itemize}
+  \item If $K = \varnothing$, then $Z_t$ becomes empty for large $t$, ruling out large zeros.
+  \item If $d = r - 1$ (codimension one), the dense one-dimensional flow $\gamma(t)$ ought to cross $Z_t$ infinitely often, yielding unbounded zeros.
+  \item If $d \le r - 2$ (codimension at least two), $\gamma(t)$ passes arbitrarily close to $K$ yet should not be able to stay within exponential distance $e^{-ct}$ of $K$ at arbitrarily large times $t$.
+\end{itemize}
+
+When $r = 2$, codimension at least two forces $d = 0$, so $K \subset \T^2$ is a finite set of algebraic points. Each point $(e^{i\phi_1}, e^{i\phi_2}) \in K$ enforces two independent linear phase congruences $\omega_1 t \equiv \phi_1 \pmod{2\pi}$ and $\omega_2 t \equiv \phi_2 \pmod{2\pi}$, which Baker--W\"ustholz bounds~\cite{BW93} (see \cite[Lemma~2.3]{COW23}) immediately separate polynomially: $\max\{1 - \cos(\omega_1 t - \phi_1), 1 - \cos(\omega_2 t - \phi_2)\} > C t^{-N} \gg e^{-ct}$.
+
+At $r = 3$, this reduction breaks down completely. Consider the concrete three-frequency example analyzed in \Cref{subsec:three-freq-barrier}:
+\[
+  f_*(t) = \bigl|e^{it} + e^{i\sqrt{2}t} + e^{i\sqrt{3}t} - \tfrac{1}{2}\bigr|^2 - e^{-t}.
+\]
+Here $r = 3$, $\omega = (1, \sqrt{2}, \sqrt{3})$, $F_0(z) = |z_1 + z_2 + z_3 - \tfrac{1}{2}|^2 \ge 0$, and the limit set $K = \{z \in \T^3 : z_1 + z_2 + z_3 = \tfrac{1}{2}\}$ is a smooth curve of dimension $d = 1 = r - 2$. For every sufficiently large $t$ (in fact whenever $e^{-t/2} < \tfrac{1}{2}$, i.e., $t > 2\ln 2$), the moving zero locus $Z_t = \{z \in \T^3 : |S(z)| = e^{-t/2}\}$ is a two-dimensional tube around $K$ whose dimension collapses from $2$ to $1$ in the limit. As we prove unconditionally in \Cref{prop:three-freq}, the curve $K$ meets \emph{every} nontrivial multiplicative coset $\{z_1^{m_1} z_2^{m_2} z_3^{m_3} = b\}$ ($m \in \Z^3 \setminus \{0\}$) in only finitely many points. Consequently, no finite cover by multiplicative subtori can contain $K$, and classical two-frequency Baker bounds fail. Nor does Schanuel's conjecture suffice on its own, as it excludes exact vanishing $P(e^{i\omega_1 t}, e^{i\omega_2 t}) = 0$ without bounding exponential near-vanishing $|P| \le e^{-ct}$.
+
+\subsection{Four Core Mechanisms}\label{subsec:overview-mechanisms}
+
+We overcome these obstacles through four interlocking mechanisms (two of which are illustrated in \Cref{fig:mechanism}).
+
+\paragraph{Mechanism 1: Effective exponential-path quantifier elimination, two-sided Hausdorff limits, and integer envelopes (\Cref{sec:torus-tail}).}
+Although the oscillatory flow $\gamma(t)$ is not globally o-minimal, the moving family $Z_t = \{z \in \T^r : \Phi(z, y(t))\}$ depends on $t$ solely through the real decaying exponential path $y(t) = (e^{-\delta_1 t}, \dots, e^{-\delta_s t})$.
+Eliminating quantifiers over $\R$ and grouping atomic polynomials by decay rate $\lambda = \alpha \cdot \delta$ (\Cref{prop:exp-path-limit}) shows that every semialgebraic condition stabilizes along $y(t)$, and that the iterated limit $\lim_{h \downarrow 0} \lim_{t \to +\infty} \Phi(x, h, y(t))$ coincides with the diagonal limit $\lim_{t \to +\infty} \Phi(x, e^{-ct}, y(t))$ for every rational rate $0 < c \le c_*$ below a computable gap ratio.
+Two consequences follow immediately:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item The Kuratowski upper and lower limits of $Z_t$ coincide, giving an explicit quantifier-free real algebraic formula for $K$ via $x \in K \iff \forall h > 0\ \text{eventually}\ B(x, h) \cap Z_t \neq \varnothing$.
+  \item Encoding two-sided Hausdorff proximity $d_H(Z_t, K) < h$ as a parameter-free formula $G(h, y)$ yields computable $c > 0$ and $N \ge 1$ such that $d_H(Z_t, K) < e^{-ct}$ for all $t \ge N$ (\Cref{prop:hausdorff-limit}).
+\end{enumerate}
+Whenever $d = \dimproj(K) \le r - 2$, every $(d + 1)$-tuple real-part projection $A_J = \pi_{\Re, J}(K)$ has empty interior; eliminating quantifiers, replacing each nonzero coefficient of the product of nonzero test polynomials independently by all complex roots of a zero-root-free defining polynomial, symmetrizing into $\Z[X_J]$, and substituting $x_j = (z_j + z_j^{-1})/2$ produces nonzero integer polynomials $P_I \in \Z[Z_j : j \in I]$ for all $|I| = r - 1$ satisfying~\eqref{eq:tail-small} at every late zero (\Cref{prop:alg-envelope}).
+
+\paragraph{Mechanism 2: Continuous moving-root graphs and Taylor-certified codimension-one crossing (\Cref{sec:codim1}).}
+In the codimension-one case ($d = r - 1$), a subtle pitfall is \emph{non-sign-changing tangency}: for instance, $H_t(z) = (x_1 - e^{-t})^2 \ge 0$ vanishes without ever becoming negative, defeating direct sign-change tests on $H_t$.
+Instead, we track moving real roots directly in stereographic coordinates $(x, v) \in \R^{r-1} \times \R$ (\Cref{fig:mechanism}(a)):
+\begin{itemize}
+  \item Monitoring Sylvester minors along the exponential path stabilizes the degrees and numbers of distinct complex roots of both $P_0(x, \cdot)$ and $P(t, x, \cdot)$ on a box $D$, producing a $C^1$ limit root graph $h(x)$ and a jointly continuous perturbed real root $u(t, x)$ converging uniformly to $h(x)$ (\Cref{prop:root-selection}).
+  \item The flow velocity field cannot remain tangent to the graph of $h$ throughout $\Int D$, since otherwise $F_0$ would vanish identically along a short flow segment, contradicting Vandermonde invertibility for distinct frequencies $\nu \cdot \omega$. Hence the coordinate difference $v(\sigma) - u(t_0 + \sigma, x(\sigma))$ strictly changes sign on a short interval $[0, b]$ even when $H_t \ge 0$ everywhere.
+  \item To compute $(A_0, L_0)$ effectively, we encode constant root count $(k, m)$ in $I$ together with an $n$-th order Taylor remainder tube bounding the short trajectory into a single-time semialgebraic formula $E(y)$, jointly enumerate all charts and box parameters by total encoding length, and test eventual truth of $E(y(t))$ via Mechanism~1. Coupling a passing certificate with our self-contained quantitative Kronecker hitting-time algorithm---using high even powers $W_q^{2n}$ of a unimodal trigonometric kernel and a Cauchy--Schwarz constant-term lower bound $(2n+1)^{-r}$ (\Cref{prop:kronecker-hitting})---yields the computable uniform waiting bound $L_0 = M + \lceil b \rceil$ (\Cref{thm:codim1-waiting}).
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[font=\small, scale=0.92, transform shape]
+    % Left panel: Codim-1 moving root crossing
+    \begin{scope}[shift={(0,0)}]
+      \draw[rounded corners=4pt, fill=greenbg!50, draw=citegreen!60] (-0.25,-1.05) rectangle (6.25,5.65);
+      \node[font=\footnotesize\bfseries, text=citegreen!85!black] at (3.0,5.28) {(a) Codim-1: Moving Root Crossing};
+      % Axes
+      \draw[-{Latex[length=2mm]}, thick] (0.55,0.25) -- (5.85,0.25);
+      \node[font=\footnotesize] at (5.42,-0.12) {$x \in D$};
+      \draw[-{Latex[length=2mm]}, thick] (0.55,0.25) -- (0.55,4.55);
+      \node[font=\footnotesize] at (0.28,4.45) {$v$};
+      % Limit graph h(x) (lower dashed blue)
+      \draw[thick, dashed, linkblue] plot[smooth] coordinates {(0.85,1.95) (2.2,2.33) (3.7,2.60) (5.45,2.72)};
+      \node[linkblue, font=\footnotesize] at (5.02,2.34) {$v = h(x)$};
+      % Perturbed root u(t,x) (upper solid red)
+      \draw[very thick, accentred] plot[smooth] coordinates {(0.85,2.32) (2.2,2.68) (3.7,2.92) (5.45,3.02)};
+      \node[accentred, font=\footnotesize] at (4.98,3.38) {$v = u(t,x)$};
+      % Short flow trajectory crossing transversely
+      \draw[very thick, citegreen!85!black, -{Latex[length=2.2mm]}] (1.45,1.15) -- (4.35,4.20);
+      \fill[citegreen!85!black] (1.45,1.15) circle (2pt);
+      \node[font=\footnotesize, anchor=north] at (1.72,1.00) {$\sigma=0$ (in $Q$)};
+      \fill[citegreen!85!black] (4.35,4.20) circle (2pt);
+      \node[font=\footnotesize, anchor=east] at (4.12,4.30) {$\sigma=b$};
+      \fill[black] (2.98,2.77) circle (2.4pt);
+      \node[font=\footnotesize, anchor=south east] at (2.82,2.92) {exact hit};
+      % Taylor tube hint
+      \draw[dotted, thick, citegreen!70!black] (1.27,1.33) -- (4.17,4.38);
+      \draw[dotted, thick, citegreen!70!black] (1.63,0.97) -- (4.53,4.02);
+      \node[font=\scriptsize, text=black!75, align=left] at (4.42,1.15) {$v-u$ changes sign\\(handles $H_t \ge 0$ tangency)};
+    \end{scope}
+
+    % Right panel: Affine-frame conjugation (vertical 4-step pipeline)
+    \begin{scope}[shift={(6.85,0)}]
+      \draw[rounded corners=4pt, fill=boxbg!60, draw=linkblue!60] (-0.2,-1.05) rectangle (8.6,5.65);
+      \node[font=\footnotesize\bfseries, text=linkblue!90!black] at (4.2,5.28) {(b) Affine-Frame Conjugation (No On-Graph Lift)};
+
+      \node[draw=black!60, rounded corners=3pt, fill=white, align=center, inner sep=4pt, font=\footnotesize, text width=7.85cm] (p) at (4.2,4.45) {Moderate graph point $p=(x,c(x),w_{\mathrm{aux}})$\\$L_j - L_0 = 4\beta_j w - 4m_j T$};
+
+      \node[draw=black!60, rounded corners=3pt, fill=white, align=center, inner sep=4pt, font=\footnotesize, text width=7.85cm, below=0.48cm of p] (q) {Affine gapped rep.\ $q=(x',\sigma',w'_{\mathrm{aux}})$ (\textbf{no} $\sigma'=c(x')$ required)};
+
+      \node[draw=accentred!75, rounded corners=3pt, fill=accentbg, align=center, inner sep=4pt, font=\footnotesize, text width=7.85cm, below=0.48cm of q] (conj) {True-fiber cocharacter $g_s = c(x')^{-1} D(s) c(x') \in M_X(\C)$\\
+      $\Phi(q)^{-1} g_s \Phi(q) = \sigma(q)^{-1} D(s) \sigma(q) \in M_X(\C)$ ($c(x')$ cancels)};
+
+      \node[draw=linkblue!80, rounded corners=3pt, fill=white, align=center, inner sep=4pt, font=\footnotesize, text width=7.85cm, below=0.48cm of conj] (lie) {$(1, \tfrac{\tau}{b}\beta - m) \in W = \pi\Omega_q(T_q Y)$ ($\Q$-defined)\\
+      $\Longrightarrow\ \rank(dw, dy_1^+,\dots,dy_r^+) \ge r$};
+
+      \draw[-{Latex[length=2.2mm]}, thick] (p.south) -- node[right, font=\scriptsize] {\Cref{assump:fpc}(ii)} (q.north);
+      \draw[-{Latex[length=2.2mm]}, thick] (q.south) -- node[right, font=\scriptsize] {conjugate via $\Phi(q)$} (conj.north);
+      \draw[-{Latex[length=2.2mm]}, thick] (conj.south) -- node[right, font=\scriptsize] {differentiate at $s=1$, apply $\pi$} (lie.north);
+    \end{scope}
+  \end{tikzpicture}
+  \caption{The two central geometric mechanisms. (a) In codimension one, tracking the stereographic moving real root $v = u(t, x)$ inside a Taylor remainder tube detects sign changes of $v - u$ even when $H_t$ never changes sign. (b) In the transcendence engine, conjugating the true-fiber Hodge cocharacter $g_s$ by $\Phi(q) = c(x')^{-1}\sigma(q)$ at an arbitrary affine gapped representative $q$ cancels the unknown true comparison matrix $c(x')$ identically, placing $(1, \frac{\tau}{b}\beta - m)$ into the rational tangent image $W$.}
+  \label{fig:mechanism}
+\end{figure}
+
+\paragraph{Mechanism 3: Level-four Kummer direct sums and affine-frame conjugation (\Cref{sec:kummer}).}
+This is the core arithmetic-geometric innovation of the paper. Working in a countably saturated model $M \models Z \cup F$ (where $Z$ is weak set theory, $\ZFC$ minus Replacement, and $F$ is a single finite list of true first-order sentences) at a positive infinite scale $u$ and precision $g = 0$, let $r \ge 1$ be standard, let $\beta \in \Qbar^r$ be low-complexity and internally $\Q$-linearly independent, and let $t \in \C^\times$ be such that $t, t^{-1}, e^{\pm\beta_j t}$ are all moderate.
+On $U = (\Gm \setminus \mu_4)^{r+1}$, we construct an explicit standard-presentation direct sum of $r + 1$ level-four Kummer path systems $V_j = H^2(A_{Z_j^4})(2)$ ($0 \le j \le r$) plus an independent Tate summand $\Q(1)$ and $1 + 2r$ free auxiliary coordinates $w_{\mathrm{aux}} = (w, y^+, y^-)$ (with $w$ encoding time $t$ and $y_j^{\pm}$ encoding $e^{\pm \beta_j t}$).
+In the frame space, each Kummer block $j$ carries a lower-triangular frame matrix $\left(\begin{smallmatrix} 1 & 0 \\ L_j & T \end{smallmatrix}\right)$ whose bottom-left entry $L_j$ tracks $4\log Z_j$ on the comparison graph, while the Tate coordinate $T$ tracks $\theta = 2\pi i$.
+
+To encode $y_j^+ = e^{\beta_j t}$ by low-complexity equations, we choose the low-height positive integer $M_0 = \lceil 2\max(1, \max_j |e^{-\beta_j t}|) \rceil$ and set $Z_0 = M_0$ and $Z_j = M_0 e^{\beta_j t}$, ensuring $|Z_j| \ge 2$ so that $Z$ lies cleanly inside a product of four fixed semialgebraic sectors with logarithm branches $\ell_j = \log Z_j$ ($|\Im\ell_j| < 2\pi$).
+Because $\exp(\beta_j t) = Z_j / Z_0 = \exp(\ell_j - \ell_0)$, there exist internal integers $m_j$ with $\beta_j t = \ell_j - \ell_0 + m_j \theta$. Taking imaginary parts cancels $\log|Z_j|$ completely, giving $|m_j| \le 2 + |\beta_j t|/(2\pi)$ and hence low logarithmic height $\logp|m_j| \le u^{o(1)}$.
+Thus our moderate graph point $p$ satisfies the low-complexity identities
+\[
+  Z_0 = M_0, \qquad Z_j = M_0 y_j^+, \qquad y_j^+ y_j^- = 1, \qquad
+  L_j - L_0 = 4\beta_j w - 4 m_j T \qquad (1 \le j \le r).
+\]
+
+Now let $q = (x', \sigma', w'_{\mathrm{aux}})$ be \emph{any} affine gapped representative of the residue of $p$ (\Cref{assump:fpc}(ii)), with residue low loci $Y, X$; we do \emph{not} require $q$ to lie on the period graph.
+Write $\tau := w(q) \neq 0$, $b := T(q) \neq 0$, and $z_j := y_j^+(q) \neq 0$.
+At first glance, because $q$ is off-graph, its phase coordinates $z_j$ need not equal $e^{\beta_j \tau}$ and its frame $\sigma_j(q) = \left(\begin{smallmatrix} 1 & 0 \\ L_j(q) & b \end{smallmatrix}\right)$ differs from the true comparison matrix $c_j(x') = \left(\begin{smallmatrix} 1 & 0 \\ a_j & \theta \end{smallmatrix}\right)$.
+The decisive cancellation (\Cref{fig:mechanism}(b)) comes from the true-fiber Hodge cocharacter $g_s \in M_X(\C)$ ($s \in \C^\times$): in de Rham coordinates, $g_s$ is simply the diagonal matrix $D(s) = \diag(1, s)$ on each path block and $s$ on the Tate block, so in Betti coordinates $g_s = c(x')^{-1} D(s) c(x')$.
+Since $\Phi(q) = c(x')^{-1} \sigma(q) \in M_X(\C)$ by \Cref{assump:fpc}(iii), conjugating inside the group $M_X(\C)$ yields
+\[
+  \Phi(q)^{-1} g_s \Phi(q) = \sigma(q)^{-1} D(s) \sigma(q) \in M_X(\C),
+\]
+canceling the unknown true comparison matrix $c(x')$ identically.
+Differentiating at $s = 1$ and applying the rational projection $\pi$ (retaining the Tate entry and taking $((\text{block } j \text{ bottom-left}) - (\text{block } 0 \text{ bottom-left}))/4$) shows that the $\Q$-defined subspace $W := \pi \Lie(M_X)_\C = \pi\Omega_q(T_q Y)$ contains $(1, \frac{\tau}{b}\beta - m)$.
+Evaluating $b\pi\Omega_q = (dT, (\beta_j\,dw - m_j\,dT - dy_j^+/z_j)_{j=1}^r)$ on $T_q Y$, a five-line linear algebra lemma (\Cref{lem:diff-rank}) forces $\rank(dw, dy_1^+, \dots, dy_r^+) \ge r$ on $T_q Y$.
+No nonzero low-complexity polynomial $P$ in those $r$ coordinates can take a negligible value at $p$: otherwise $P(q) = 0$ by gap, and backing off one step from a lowest-order partial derivative of $P$ nonvanishing at $q$ yields a low-complexity polynomial $Q$ vanishing identically on $Y$ with nonvanishing gradient at $q$, contradicting linear independence of the $r$ differentials.
+
+\paragraph{Mechanism 4: Dimension-only Henkin--ultrapower proof search and squarefree bounded search (\Cref{sec:kummer,sec:bounded-main,app:model-search}).}
+To convert model-internal independence into a computable exponent $B(r)$, we bundle $(X, \beta, t, u)$ together with one bad polynomial $P_I$ for each of the $r + 1$ subsets $I \subset \{0, \dots, r\}$ of size $r$ into a \emph{single} counterexample witness requiring $u \ge X^n$ and $|P_I| \le e^{-u}$.
+Because all parameters except $r$ are quantified inside the witness, Henkin--ultrapower refutation search over $Z \cup F$ (\Cref{prop:model-search}) takes only the integer $r$ as input and halts at a computable $B(r) \ge 1$.
+This single bound simultaneously delivers two outputs:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item In Case~3 of \Cref{thm:trichotomy}, setting $\beta_j = i\omega_j$ and $X = \log t$ for sufficiently large $t$ (explicitly~\eqref{eq:tail-T-def} below) guarantees that the good $r$-tuple contains at least $r - 1$ phases $(e^{i\omega_j t})_{j \in I}$; without needing to compute $I$, we obtain $\max_{|I|=r-1} |P_I(\gamma(t)_I)| > \exp(-(\log t)^{B(r)}) \ge e^{-ct}$, contradicting~\eqref{eq:tail-small} and giving an explicit zero upper bound $T$.
+  \item In the bounded cases (Cases~1 and~3), \Cref{cor:qual-transcendence}(i) supplies the qualitative transcendence property $H$ needed to reduce $f$ to a real-valued squarefree Laurent expression $g(t) = e^{\mu t/2} Q(Z(t))$ whose positive real zeros are all simple (\Cref{prop:bounded-decision}). Searching for sign changes on the slightly enlarged interval $[0, T + 1]$ while certifying nonvanishing via a derivative bound $L$ on $[0, T]$ ensures that even a zero at $t = T$ lies in the open interior, eliminating any need for full transcendence degree at rational endpoints.
+\end{enumerate}
+
+\subsection{Top-Down Assembly: Proof of \texorpdfstring{\Cref{thm:main}}{Theorem 1.2}}\label{subsec:top-down-proof}
+
+We now assemble the proof of \Cref{thm:main} directly from \Cref{thm:dim-transcendence,thm:trichotomy} (and \Cref{cor:qual-transcendence}) together with the bounded-interval decision proposition below, so that the top-level closure can be verified upfront.
+
+\begin{proposition}[Bounded-Interval Decision from Pointwise Transcendence $H$, proved in \Cref{subsec:bounded-proof}]\label{prop:bounded-decision}
+Let $H$ denote the assertion that for every integer $n \ge 1$, every $\Q$-linearly independent tuple $\lambda_1, \dots, \lambda_n \in \Qbar$, and every real $t > 0$, at least $n - 1$ of the numbers $e^{\lambda_1 t}, \dots, e^{\lambda_n t}$ are algebraically independent over $\Qbar$.
+Assuming $H$, there exists a uniform Turing machine that takes as input real algebraic 4-tuples defining $f(t)$ in~\eqref{eq:f-def} and a rational $T \ge 0$, halts under the promise that every nonnegative real zero of $f$ satisfies $t \le T$, and correctly decides whether $f$ has a nonnegative real zero.
+\end{proposition}
+
+\begin{proof}[Proof of \Cref{thm:main} assuming \Cref{thm:dim-transcendence,thm:trichotomy} and \Cref{prop:bounded-decision}]
+Given real algebraic 4-tuples $(a_j, b_j, c_j, d_j)$ ($1 \le j \le m$), invoke the unconditional algorithm of \Cref{thm:trichotomy} to test whether $f \equiv 0$.
+If $f \equiv 0$, return that $f$ has a nonnegative zero and an unbounded zero set, outputting $A_0 = L_0 = 1$.
+
+Assume henceforth that $f \not\equiv 0$. \Cref{thm:trichotomy} outputs torus normalization data $(r, s, \alpha_0, (\delta_\ell),\allowbreak (\omega_j),\allowbreak (F_\ell))$, the limit set $K$, its projection dimension $d = \dimproj(K)$, and a threshold $N \ge 1$ (even when $f(0) = 0$, we continue the classification to determine boundedness and output the corresponding certificate).
+We branch on the three mutually exclusive cases of \Cref{thm:trichotomy}(3):
+\begin{itemize}
+  \item \emph{Case~1 ($K = \varnothing$).} Set $T := N$. Then $f(t) \neq 0$ for all real $t \ge T$, so $\calZ_{\ge 0}(f)$ is bounded.
+
+  \item \emph{Case~2 ($K \neq \varnothing$, $r \ge 1$, and $d = r - 1$).} \Cref{thm:trichotomy}(3) outputs integers $A_0, L_0 \ge 1$ such that for every $a \ge A_0$ and initial phase $p = (1, \dots, 1) \in \T^r$, some $t \in [a, a + L_0]$ satisfies $H_t(\gamma(t)) = 0$ and hence $f(t) = e^{\alpha_0 t} H_t(\gamma(t)) = 0$. Return that $f$ has a nonnegative zero and an unbounded zero set, together with $(A_0, L_0)$.
+
+  \item \emph{Case~3 ($K \neq \varnothing$, $r \ge 2$, and $d \le r - 2$).} \Cref{thm:trichotomy}(3) outputs a rational $c > 0$ and nonzero integer polynomials $P_I \in \Z[Z_j : j \in I]$ for all $|I| = r - 1$ satisfying~\eqref{eq:tail-small}. Set $\beta_j := i\omega_j$ ($1 \le j \le r$), so $\beta_1, \dots, \beta_r \in \Qbar$ are $\Q$-linearly independent. Letting $d_j' \ge 1$ and $M_j \ge 1$ denote the degree and maximum coefficient modulus of the isolating integer polynomial of $\omega_j$, degree multiplicativity gives $[\Q(i, \omega_1, \dots, \omega_r) : \Q] \le 2\prod_{j=1}^r d_j'$, and \Cref{lem:height-root}(ii) yields
+  \[
+    h(\beta_j) = h(\omega_j) \le \log(d_j' M_j) + \log M_j \le d_j' M_j + M_j.
+  \]
+  Compute an integer $D \ge 2$ dominating $2\prod_{j=1}^r d_j'$, all $d_j' M_j + M_j$, the total degrees of all $P_I$, and $1 + |a|$ for every integer coefficient $a$ of every $P_I$ (since $h(a) = \log\max(1, |a|) \le |a|$ and $[\Q:\Q] = 1 \le D$). Compute $B := B(r) \ge 1$ using \Cref{thm:dim-transcendence}, and define
+  \begin{equation}\label{eq:tail-T-def}
+    T := \max\Bigl\{N,\ 3^D,\ \bigl\lceil\bigl((2B)^B / c\bigr)^2\bigr\rceil\Bigr\}.
+  \end{equation}
+  We claim that $f(t) \neq 0$ for every real $t \ge T$. Indeed, for any $t \ge T$, put $X := \log t \ge D\log 3 > D \ge 2$. Since $|e^{\pm i\omega_j t}| = 1 < e^X$, $|t| = e^X$, and $|t^{-1}| < 1 < e^X$, condition~\eqref{eq:mod-bound} holds. By \Cref{thm:dim-transcendence}, some $r$-element coordinate subset of $(t, e^{i\omega_1 t}, \dots, e^{i\omega_r t})$ satisfies~\eqref{eq:quant-trans}; omitting at most one coordinate, this $r$-tuple contains $(e^{i\omega_j t})_{j \in I}$ for some $|I| = r - 1$. Viewing $P_I$ as a nonzero polynomial in those $r$ variables (independent of any remaining variable), its degree and heights are at most $D < X$, so~\eqref{eq:quant-trans} gives
+  \[
+    \max_{|I| = r - 1} \bigl|P_I\bigl((e^{i\omega_j t})_{j \in I}\bigr)\bigr|
+    > \exp\!\bigl(-(\log t)^B\bigr).
+  \]
+  From $e^y \ge y$ at $y = (\log t)/(2B) > 0$, we obtain $\log t \le 2B\, t^{1/(2B)}$ and hence $(\log t)^B \le (2B)^B \sqrt{t} \le c t$ for $t \ge ((2B)^B / c)^2$. Therefore
+  \[
+    \max_{|I| = r - 1} \bigl|P_I\bigl((e^{i\omega_j t})_{j \in I}\bigr)\bigr|
+    > \exp\!\bigl(-(\log t)^B\bigr) \ge e^{-ct},
+  \]
+  which contradicts~\eqref{eq:tail-small} if $f(t) = 0$. Hence $\calZ_{\ge 0}(f)$ is bounded and contained in $[0, T]$.
+\end{itemize}
+
+In both bounded branches (Cases~1 and~3), \Cref{cor:qual-transcendence}(i) implies $H$, so invoking \Cref{prop:bounded-decision} with input $(f, T)$ halts and decides whether $f$ has a nonnegative real zero, outputting the decision along with boundedness and $T$. Every step is uniform over all finite inputs, completing the proof of \Cref{thm:main}.
+\end{proof}

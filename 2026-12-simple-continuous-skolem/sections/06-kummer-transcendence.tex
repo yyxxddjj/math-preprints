@@ -1,0 +1,233 @@
+\section{Level-Four Kummer Direct Sums, Affine-Frame Conjugation, and the Dimension-Only Bound}\label{sec:kummer}
+
+In this section we prove \Cref{thm:dim-transcendence} and \Cref{cor:qual-transcendence} under \Cref{assump:fpc}.
+Working top-down, we first state our model-theoretic engine (\Cref{prop:model-indep}) and immediately deduce \Cref{thm:dim-transcendence,cor:qual-transcendence} from it via the uniform Henkin--ultrapower search of \Cref{app:model-search} (\Cref{prop:model-search}). We then prove \Cref{prop:model-indep} across three subsections: explicit level-four Kummer direct sums (\Cref{subsec:kummer-sum}), low-height winding numbers (\Cref{subsec:winding}), and differential rank via affine-frame conjugation (\Cref{subsec:conjugation}).
+
+\thmdimtrans*
+
+\corqualtrans*
+
+\begin{proposition}[Model-Internal Finite-Precision Independence in Model $\ModelR$]\label{prop:model-indep}
+Assuming \Cref{assump:fpc}, there exists a single finite list $F \supseteq T_0$ of true first-order sentences of set theory in the pure language $\{\in, =\}$ (chosen once for all inputs, containing no external cuts or standardness predicates) with the following property.
+In every countably saturated model $M \models Z \cup F$ (where $Z$ is $\ZFC$ minus Replacement, retaining full Separation and Choice), for every positive infinite internal real scale $u$ (at precision $g = 0$), every external standard integer $r \ge 1$, every internal low-complexity algebraic vector $\beta = (\beta_1, \dots, \beta_r)$ whose entries are linearly independent over internal $\Q$, and every nonzero internal complex number $t$ such that
+\[
+  t,\quad t^{-1},\quad e^{\beta_1 t},\quad e^{-\beta_1 t},\quad \dots,\quad e^{\beta_r t},\quad e^{-\beta_r t}
+\]
+are all moderate, there exists an $r$-element coordinate subtuple $v_I$ of $(t, e^{\beta_1 t}, \dots, e^{\beta_r t})$ such that for every nonzero internal low-complexity $r$-variate polynomial $P$ (whose low-degree enclosing coefficient field may vary with $P$), the value $P(v_I)$ is \emph{non-negligible}.
+\end{proposition}
+
+\begin{proof}[Proof of \Cref{thm:dim-transcendence,cor:qual-transcendence}]
+Assuming \Cref{prop:model-indep,prop:model-search}, augment the finite true sentence list $F$ of \Cref{prop:model-indep} with finitely many uniform universal truths concerning complex numbers, exponentiation, number field degrees, absolute logarithmic heights, and finite encodings of multivariate polynomials (still denoted $F$).
+Apply \Cref{prop:model-search} with the single standard natural number input $r \ge 1$ and the formula $B(r, n, x)$ ($n \ge 1$) asserting that $x = (X, \beta, t, u, (P_I)_{|I| = r})$ satisfies:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $X \ge 2$ and $u > 0$ are real numbers with $u \ge X^n$;
+  \item $\beta = (\beta_1, \dots, \beta_r) \in \Qbar^r$ is $\Q$-linearly independent, with all entries in a single number field of degree at most $X$ and each $h(\beta_j) \le X$;
+  \item $t \in \C^\times$ satisfies $\max\{|t|, |t^{-1}|, |e^{\beta_j t}|, |e^{-\beta_j t}| : 1 \le j \le r\} \le e^X$;
+  \item for every $r$-element subset $I \subset \{0, 1, \dots, r\}$, $P_I$ is a nonzero $r$-variate algebraic polynomial of total degree at most $X$ whose coefficients lie in some number field (allowed to vary with $I$) of degree at most $X$ and each satisfy $h \le X$, with
+  \[
+    \bigl|P_I\bigl((t, e^{\beta_1 t}, \dots, e^{\beta_r t})_I\bigr)\bigr| \le e^{-u}.
+  \]
+\end{enumerate}
+Clearly $B(r, n, x)$ is decreasing in $n$.
+
+Suppose for the sake of contradiction that for some standard integer $r \ge 1$, a countably saturated model $M \models Z \cup F$ contains a single witness $x = (X, \beta, t, u, (P_I))$ satisfying $M \models B(\bar r, \bar n, x)$ for all external standard $n \ge 1$.
+Because $X \ge 2$ and $u \ge X^n \ge 2^n$ for every standard $n$, the scale $u$ is positive infinite. For any standard rational $a > 0$, choosing standard $n > 1/a$ gives $X \le u^{1/n} < u^a$, so $X \le u^{o(1)}$. Consequently:
+\begin{itemize}
+  \item $t, t^{-1}, e^{\pm \beta_j t}$ have positive logarithmic moduli at most $X \le u^{o(1)}$, hence are moderate (at $g = 0$);
+  \item $\beta$ has standard length $r$, common field degree at most $X \le u^{o(1)}$, and joint height at most $r X \le u^{o(1)}$ by \Cref{lem:height-root}(i), hence is low;
+  \item each $P_I$ has degree at most $X$, at most $(1 + \lfloor X \rfloor)^r \le u^{o(1)}$ nonzero terms (as $r$ is standard), coefficient field degree at most $X$, and joint affine height at most $(1 + \lfloor X \rfloor)^r X \le u^{o(1)}$, hence is low;
+  \item whenever $P_I((t, e^{\beta t})_I) \neq 0$, we have $\logp(1 / |P_I((t, e^{\beta t})_I)|) \ge u > u^{1/2}$, so every $P_I((t, e^{\beta t})_I)$ is negligible.
+\end{itemize}
+This contradicts \Cref{prop:model-indep}.
+
+By \Cref{prop:model-search}, a uniform halting Turing machine computes on input $r \ge 1$ a standard integer $B(r) \ge 1$ excluding any witness $x$ to $B(r, B(r), x)$ in the standard universe. If \Cref{thm:dim-transcendence} failed for some $(X, \beta, t)$, choosing one violating polynomial $P_I$ for each $|I| = r$ and setting $u := X^{B(r)}$ would witness $B(r, B(r), x)$, a contradiction. This proves \Cref{thm:dim-transcendence}.
+
+For \Cref{cor:qual-transcendence}, fix $r \ge 1$, $\Q$-linearly independent $\beta_1, \dots, \beta_r \in \Qbar$, and $\tau \in \C^\times$. If every $r$-element subset $I \subset \{0, \dots, r\}$ satisfied a nonzero algebraic relation $P_I((\tau, e^{\beta \tau})_I) = 0$, choosing $X \ge 2$ above all finitely many field degrees, polynomial degrees, heights, and $\logp|\tau^{\pm 1}|, \logp|e^{\pm \beta_j \tau}|$ would yield by \Cref{thm:dim-transcendence} some $I$ with $0 = |P_I((\tau, e^{\beta \tau})_I)| > \exp(-X^{B(r)}) > 0$, a contradiction. Dropping $\tau$ if present gives~(i), and when $\tau \in \Qbar^\times$ the $r$ algebraically independent coordinates cannot contain $\tau$, giving~(ii).
+\end{proof}
+
+\subsection{Explicit Level-Four Kummer Direct Sum Presentation}\label{subsec:kummer-sum}
+
+\begin{proposition}[Fixed Presentation, Level-Four Cover, Sectors, and Connection for Kummer Direct Sums]\label{prop:kummer-sum}
+There exists a dimension-independent finite list $F_K$ of true first-order sentences of set theory such that in ordinary mathematics, and in every model of $F_K$ for every external standard integer $n \ge 1$, the construction below satisfies all requirements of~\cite[Sections~6.2, 7.3, and~7.6]{OpenAIZP26} for path-geometric systems, three realizations, standard presentations, level covers, sector markings, and frame spaces.
+
+On $B^n := (\Gm \setminus \{1\})^n$, take the direct sum of the pullbacks of the Kummer path system $V_j = H^2(A_{v_j})(2) \simeq L(v_j)(1)$ (where $L(v) := H^1(\Gm, \{1, v\}; \Q)$) along the $n$ coordinate projections, plus an independent Tate summand $\Q(1)$. The level-four cover base is
+\[
+  U := (\Gm \setminus \mu_4)^n, \qquad v_j = Z_j^4 \quad (1 \le j \le n), \qquad
+  \mu_4 := \{z \in \C : z^4 = 1\}.
+\]
+Finitely many products of open semialgebraic sectors over $\Ralg$ cover all points with $|Z_j| \ge 2$ ($1 \le j \le n$), and each enlarged continuation sector carries a single-valued logarithm branch $\ell_j = \log Z_j$ with $|\Im\ell_j| < 2\pi$. With local boundary coordinates $w_j := 1/Z_j$, the base chart uses the closed affine embedding
+\begin{equation}\label{eq:base-embedding}
+  x(Z) = (Z, w, H), \qquad Z_j w_j = 1, \qquad (1 - w_j^4) H_j = 1 \qquad (1 \le j \le n).
+\end{equation}
+Set $\theta := 2\pi i$. In the Betti basis (path from $1$ to $v_j$, positive loop) and de Rham basis (endpoint multiplicity, integral of $dz/z$), the comparison matrix and regular singular connection on block $j$ are
+\begin{equation}\label{eq:kummer-comp-conn}
+  C_j = \begin{pmatrix} 1 & 0 \\ 4\ell_j & \theta \end{pmatrix}, \qquad
+  \nabla_j = d + \begin{pmatrix} 0 & 0 \\ -4\,dZ_j/Z_j & 0 \end{pmatrix}.
+\end{equation}
+On each path block, the weight-$(-2)$ line is spanned by the loop, the weight-$0$ graded is endpoint multiplicity, and $F^0$ is the kernel of the second de Rham coordinate; the independent Tate summand has comparison $\theta$ and connection $d$. Frame coordinates comprise independent invertible matrices for each summand and their inverses. On the locus where $\sigma_j = \left(\begin{smallmatrix} 1 & 0 \\ L_j & T \end{smallmatrix}\right)$ and the Tate block is $T \neq 0$, the Maurer--Cartan form $\Omega = \sigma^{-1} \nabla \sigma$ has blocks
+\begin{equation}\label{eq:kummer-omega}
+  \Omega_j = \begin{pmatrix} 0 & 0 \\ (dL_j - 4\,dZ_j/Z_j)/T & dT/T \end{pmatrix}, \qquad
+  \Omega_{\mathrm{Tate}} = \frac{dT}{T}.
+\end{equation}
+Any standard finite number of free auxiliary coordinates may be adjoined.
+\end{proposition}
+
+\begin{proof}
+We fix all single-parameter ($n = 1$) data in ordinary mathematics, form finite products by replication, and encode the verification in $F_K$.
+
+\paragraph{Step 1: Affine surface generator and relative snc compactification.}
+Following~\cite[Section~10.1]{OpenAIZP26}, consider over $B = \Gm \setminus \{1\}$ the smooth affine surface family
+\[
+  A_v := \bigl\{(x, y, z) \in \A^2 \times \Gm : x y = (z - 1)(z - v)\bigr\} \qquad (v \in B).
+\]
+Since $\{y = 0\} = \{z = 1, y = 0\} \sqcup \{z = v, y = 0\}$ consists of two disjoint affine lines, the pair sequence gives $H^2(A_v, \{y = 0\}) \xrightarrow{\sim} H^2(A_v)$. Removing the transverse smooth divisor $\{x = 0\} = \{z = 1, x = 0\} \sqcup \{z = v, x = 0\}$ preserves degree-two cohomology because by purity the support terms $H^{q-2}(\A^1, \{0\})^{\oplus 2}(-1)$ vanish for $q = 2, 3$. The remaining pair is isomorphic to $\Gm \times (\Gm, \{1, v\})$, so K\"unneth gives $H^2(A_v)(1) \simeq L(v)$ and hence $H^2(A_v)(2) \simeq L(v)(1)$ compatibly across all three realizations, anchored by the unit triple $\Q(0)$ on a point.
+
+For an explicit relative simple normal crossings (snc) projective compactification, form the projective bundle $\PP_{\PP^1}(\calO(1) \oplus \calO(1) \oplus \calO)$ over $\PP^1_z$ with homogeneous fiber coordinates $[X : Y : D]$. On the finite chart $U_0 = \PP^1 \setminus \{\infty\}$ define $\overline{A}_v$ by $X Y = (z - 1)(z - v) D^2$, and on $U_\infty = \PP^1 \setminus \{0\}$ ($s = 1/z$, $X' = s X$, $Y' = s Y$) by $X' Y' = (1 - s)(1 - v s) D^2$. The open locus $\{D \neq 0, z \neq 0, \infty\}$ is $A_v$. Relative smoothness holds on every chart: on $X = 1$ or $Y = 1$ the other variable is eliminated linearly; on $D = 1$ a singularity forces $X = Y = 0$ and $(z - 1)(z - v) = 2z - 1 - v = 0$, impossible for $v \neq 1$; at $s = 0, D = 1$ we have $X' Y' = 1$. The boundary $\overline{A}_v \setminus A_v$ consists of two disjoint sections $\{D = X = 0\}$, $\{D = Y = 0\}$ and two smooth conics $\{z = 0, X Y = v D^2\}$, $\{s = 0, X' Y' = D^2\}$; at each of the four intersections, normalizing the nonzero coordinate among $X, Y$ yields local coordinates $(z, D)$ or $(s, D)$, verifying relative simple normal crossings.
+
+\paragraph{Step 2: Fixed three realizations and cohomology presentation.}
+On the Betti side, taking the product of the positive $x$-circle with a semialgebraic path (or positive loop) in the $z$-plane from $1$ to $v$ and capping its relative boundary in the two affine lines $\{y = 0\}$ with oriented disks gives flat relative homology cycles varying continuously over sectors; lattices, weight gradeds, polarizations, index bounds, anchor data, and transition matrices are fixed once over $\Ralg$. On the de Rham side, we fix regular differential forms, restriction cones, and finite cohomological relation certificates over the function field as in~\cite[Section~10.1]{OpenAIZP26}, clear denominators, and shrink to a dense open of $B$. On the dyadic \'etale side, a lift of the unit generator is a compatible system of $2$-power roots of $v$: the positive loop (geometric monodromy) shifts these roots by the cyclotomic generator of $\Z_2(1)$, while the Galois action shifts the lift by $2$-adic integers and acts on the loop line through the cyclotomic character, keeping the path lattice dyadically stable over a fixed finite-degree number field. The Tate summand $\Q(1)$ is realized by $H^0(\mathrm{pt})(1)$ with positive-loop period $\theta$.
+
+\paragraph{Step 3: Level-four cover, semialgebraic sectors, and connection.}
+The map $v = Z^4 : U_1 := \Gm \setminus \mu_4 \to B$ is connected finite \'etale. Positive continuation around $Z = 0$ increases $4\ell$ by $4\theta$, right-multiplying $C_j$ by $\exp(N) = \left(\begin{smallmatrix} 1 & 0 \\ 4 & 1 \end{smallmatrix}\right) \equiv I \pmod{4}$ ($N = \left(\begin{smallmatrix} 0 & 0 \\ 4 & 0 \end{smallmatrix}\right)$), thus trivializing the Betti lattice modulo~$4$ (local monodromy at $\mu_4$ is trivial, and Tate monodromy is trivial). Compactifying $U_1$ to $\PP^1$ with boundary $\{0, \infty\} \cup \mu_4$ and coordinates $w = 1/Z$, $H = (1 - w^4)^{-1}$ yields~\eqref{eq:base-embedding}.
+
+In $0 < |w| < 3/5$, take four open sectors centered at $\arg Z \in \{0, \pi/2, \pi, -\pi/2\}$ of half-angle $\pi/3$, enlarging each to $0 < |w| < 3/4$ and half-angle $5\pi/12$. Since $\cos(\pi/3) = 1/2$ and $\cos(5\pi/12) = (\sqrt{6} - \sqrt{2})/4$ lie in $\Ralg$, these sectors are semialgebraic over $\Ralg$ and cover $|Z| \ge 2$. Walking along the unit circle from $1$ to $e^{i\theta_0}$ and then along the straight segment to $Z$ (which stays in an open half-plane avoiding $0$) defines $\ell = \log Z$ with $|\Im\ell| < 2\pi$; raising the path pointwise to the fourth power gives a path from $1$ to $v = Z^4$ along which $\int dz/z = 4\ell$. The remainder of $U_1$ is covered by analogous sectors near $0$, punctured disks around $\mu_4$, and finitely many compact disks avoiding the boundary, giving finite constant transition matrices.
+
+Horizontality $\nabla_j C_j = 0$ gives connection matrix $-(dC_j) C_j^{-1} = \left(\begin{smallmatrix} 0 & 0 \\ -4\,dZ_j/Z_j & 0 \end{smallmatrix}\right)$, proving~\eqref{eq:kummer-comp-conn}. At $w_j = 0$ the residue is nilpotent, $C_{\mathrm{reg}} = C_j \exp(-(\log Z_j) N/\theta) = \left(\begin{smallmatrix} 1 & 0 \\ 0 & \theta \end{smallmatrix}\right)$ is constant invertible, and $F^0$ is constant, confirming the canonical logarithmic frame. Direct matrix computation of $\sigma_j^{-1}(d\sigma_j + \Gamma_j \sigma_j)$ yields~\eqref{eq:kummer-omega}.
+
+\paragraph{Step 4: Standard finite direct sums and $F_K$.}
+For any $n \ge 1$, take the product cover $U = U_1^n$, compactification $(\PP^1)^n$, product charts and sectors, pullbacks along coordinate projections, block direct sum, and $\Q(1)$ (taking the intersection of dense presentation opens; graph points need not lie in that open). The arithmetic field remains the fixed single-coordinate number field. Encoding the chosen single-coordinate and Tate finite data as standard numerals, include in $F_K$ true sentences asserting that these codes define the three realizations, markings, and integral comparisons above, plus one sentence universally quantified over $n$ asserting that finite replication, product, pullback, and direct sum preserve all defining properties and identities~\eqref{eq:base-embedding}--\eqref{eq:kummer-omega} (together with basic coding and arithmetic rules). For every external standard $n \ge 1$, following the finite computation trace certifies externally that all presentation data remain standard, fulfilling~\cite[Section~7.3]{OpenAIZP26}.
+\end{proof}
+
+\subsection{Low-Height Winding Numbers and Moderate Graph Points}\label{subsec:winding}
+
+\begin{lemma}[Residue Stability of Low Polynomials and Orbit Encoding]\label{lem:winding}
+There exists a single finite list $F_L \supseteq F_K$ of true first-order sentences of set theory such that in every model $M \models F_L$ with positive infinite internal scale $u$ (precision $g = 0$):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Residues and low polynomials.)} Moderate numbers are closed under addition and multiplication, and negligible numbers form an ideal of the moderate ring. Every low algebraic number is moderate, and every moderate internal integer is low. If $p, q$ are moderate tuples in the same residue in standard dimension $s$, then for every $s$-variate internal low polynomial $P$ (allowing nonstandard total degree $d \le u^{o(1)}$), $P(q) - P(p)$ is negligible; in particular, if $q$ has gap and $P(p)$ is negligible, then $P(q) = 0$.
+  \item \textup{(Encoding exponential orbits.)} Let $r \ge 1$ be standard, let $\beta = (\beta_1, \dots, \beta_r)$ be an internal low algebraic complex vector, and let $t \in \C^\times$ be such that $t, t^{-1}, z_j^+ := e^{\beta_j t}, z_j^- := e^{-\beta_j t}$ ($1 \le j \le r$) are all moderate. In \Cref{prop:kummer-sum} with $n = r + 1$ path blocks (indexed $0, \dots, r$), independent Tate coordinate $T$, and $1 + 2r$ free auxiliary coordinates $(w, y^+, y^-)$, there exist a low positive integer $M_0$, low integers $m_1, \dots, m_r$, and a moderate point $p$ on the comparison graph with $|Z_j| \ge 2$ ($0 \le j \le r$) and free coordinates $(t, z^+, z^-)$ such that at $p$ and at \emph{every} affine gapped representative $q$ of the residue of $p$, the following low equations hold simultaneously:
+  \begin{equation}\label{eq:low-orbit-eqs}
+    Z_0 = M_0, \quad Z_j = M_0 y_j^+, \quad y_j^+ y_j^- = 1, \quad
+    L_j - L_0 + 4 m_j T = 4 \beta_j w \qquad (1 \le j \le r),
+  \end{equation}
+  along with the closed base embedding~\eqref{eq:base-embedding}, all matrix inverse identities, and $\sigma_j = \left(\begin{smallmatrix} 1 & 0 \\ L_j & T \end{smallmatrix}\right)$ ($0 \le j \le r$). Whenever $q$ has a smallest relatively closed low locus $Y$, all these equations vanish identically on $Y$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Augment $F_K$ with finitely many universal true sentences capturing field arithmetic, exponential addition, $\ker(\exp) = 2\pi i \Z$, logarithms, rational powers, \Cref{lem:height-root}, and polynomial evaluation to form $F_L$.
+
+\paragraph{Verification of~(1).}
+Let $D_{\mathrm{cut}} := \{x \ge 0 : x \le u^{o(1)}\}$. It contains all standard nonnegative constants, is closed under standard finite sums and products, and contains the maximum of any \emph{internal finite} nonempty list (including nonstandard lengths) all of whose entries lie in $D_{\mathrm{cut}}$ (since the maximum is attained at some internal index). A nonzero negligible $b$ satisfies $|b| < \exp(-u^a)$ for some standard rational $a > 0$; multiplying by moderate $c$ ($\logp|c| \le u^{a/2}$) gives $|b c| < \exp(-(u^a - u^{a/2})) < \exp(-u^{a/2})$, still negligible. By \Cref{lem:height-root}(i), every low number $b$ satisfies $\logp|b| \le d_E h(b) \in D_{\mathrm{cut}}$, hence is moderate; every moderate integer $m$ has $h(m) = \log\max(1, |m|) \in D_{\mathrm{cut}}$, hence is low.
+
+For moderate $p, q$ in the same residue (standard dimension $s$) and a low polynomial $P$ of degree $d \in D_{\mathrm{cut}}$, coefficient field degree $d_K \in D_{\mathrm{cut}}$, and joint height $h(P) \in D_{\mathrm{cut}}$, there are at most $(d+1)^s \in D_{\mathrm{cut}}$ nonzero terms, and every coefficient $c_\gamma$ satisfies $\logp|c_\gamma| \le d_K h(c_\gamma) \le d_K h(P) \in D_{\mathrm{cut}}$. Letting $M$ be the maximum of $1$, all coordinate moduli of $p, q$, and all coefficient moduli of $P$, this uniform bound gives $\log M \in D_{\mathrm{cut}}$. Setting $\delta := \max_i |q_i - p_i|$ (negligible), telescoping each monomial of degree $k \le d$ yields
+\[
+  |P(q) - P(p)| \le (d + 1)^s (d + 1) M^{d + 1} \delta.
+\]
+Since $\log\bigl((d+1)^{s+1} M^{d+1}\bigr) \in D_{\mathrm{cut}}$, the prefactor is moderate and $P(q) - P(p)$ is negligible. If $q$ has gap and $P(p)$ is negligible, then $P(q)$ is negligible and hence $P(q) = 0$.
+
+\paragraph{Verification of~(2).}
+Set
+\[
+  M_0 := \bigl\lceil 2\max(1, |z_1^-|, \dots, |z_r^-|) \bigr\rceil, \qquad
+  Z_0 := M_0, \qquad Z_j := M_0 z_j^+ \quad (1 \le j \le r).
+\]
+Then $M_0$ is a moderate, hence low, positive integer, and $|Z_j| \ge 2$ for all $0 \le j \le r$, placing $Z = (Z_0, \dots, Z_r)$ inside a small sector product of \Cref{prop:kummer-sum} (even if some $z_j^+ = 1$). Let $\ell_j := \log Z_j$ be the sector branch ($|\Im\ell_j| < 2\pi$). Since $\exp(\beta_j t) = z_j^+ = Z_j / Z_0 = \exp(\ell_j - \ell_0)$, there exist internal integers $m_j$ with $\beta_j t = \ell_j - \ell_0 + m_j \theta$ ($\theta = 2\pi i$). Taking imaginary parts cancels $\log|Z_j|$ completely, giving
+\[
+  2\pi |m_j| = |\Im(\beta_j t) - \Im\ell_j + \Im\ell_0| \le |\beta_j t| + 4\pi,
+  \qquad \text{hence} \qquad
+  |m_j| \le 2 + \frac{|\beta_j t|}{2\pi}.
+\]
+Because $\beta_j$ is low (hence moderate) and $t$ is moderate, $|\beta_j t|$ is moderate, so $\logp|m_j| \in D_{\mathrm{cut}}$ and each $m_j$ is a low integer. By \Cref{lem:height-root}(i), $4\beta_j$ and $4m_j$ lie in the enclosing field of $\beta$ with low heights, so~\eqref{eq:low-orbit-eqs} are low equations.
+
+At $p$, $|Z_j| \ge 2$ is moderate, $|w_j| \le 1/2$, $|H_j| \le 16/15$, and $|\ell_j| \le \log|Z_j| + 2\pi$ is moderate; hence $C_j, C_j^{-1}, \theta, \theta^{-1}$ are all moderate. Combining these with $(t, z^+, z^-)$ gives a moderate graph point $p$ satisfying all listed low equations. By~(1), every gapped affine representative $q$ satisfies all these equations, and intersecting with each equation zero locus forces them to vanish identically on the minimal low locus $Y$ of $q$ whenever it exists.
+\end{proof}
+
+\subsection{Differential Rank from Rational Tangent Images and Affine-Frame Conjugation}\label{subsec:conjugation}
+
+\begin{lemma}[Differential Rank Lower Bound from a Rational Tangent Image]\label{lem:diff-rank}
+Let $k$ be a field of characteristic zero, $r \ge 1$, $\beta = (\beta_1, \dots, \beta_r) \in k^r$ with entries linearly independent over $\Q$, $m \in \Q^r$, and $\tau, b, z_1, \dots, z_r \in k^\times$. Given linear functionals $dT, dw, dz_1, \dots, dz_r$ on a finite-dimensional $k$-vector space $E$, define
+\[
+  W := \imop\Bigl(E \longrightarrow k^{1+r},\quad
+  v \longmapsto \bigl(dT(v),\; \beta\, dw(v) - m\, dT(v) - (dz_j(v)/z_j)_{j=1}^r\bigr)\Bigr).
+\]
+If $W$ is spanned by vectors in $\Q^{1+r}$ and contains $(1, \frac{\tau}{b}\beta - m)$, then $v \mapsto \beta\, dw(v) - (dz_j(v)/z_j)_{j=1}^r$ surjects onto $k^r$, and consequently $(dw, dz_1, \dots, dz_r)$ has rank at least $r$ on $E$. (The statement holds equally when interpreted internally in a model of set theory with internal $\Q$.)
+\end{lemma}
+
+\begin{proof}
+Set $a := (1, -m) \in \Q^{1+r}$, $v_\beta := (0, \beta) \in k^{1+r}$, $c := \tau / b \in k^\times$, and
+\[
+  U := \imop\Bigl(v \longmapsto \bigl(0,\; \beta\, dw(v) - (dz_j(v)/z_j)_{j=1}^r\bigr)\Bigr) \subseteq \{0\} \times k^r.
+\]
+Then $W \subseteq k a + U$ and $a + c v_\beta \in W$. If $W = k^{1+r}$, then $k^{1+r} = k a + U$ with $U \subseteq \{0\} \times k^r$ immediately gives $U = \{0\} \times k^r$.
+
+Otherwise $W \subsetneq k^{1+r}$. Since $W$ is spanned by $\Q$-vectors, its codimension in $k^{1+r}$ equals $\dim_{\Q} W^\perp_{\Q}$, where $W^\perp_{\Q} := \{(h_0, h) \in \Q \times \Q^r : (h_0, h) \cdot w = 0\ \forall w \in W\}$. For any $(h_0, h) \in W^\perp_{\Q}$, evaluating on $a + c v_\beta \in W$ yields
+\begin{equation}\label{eq:annihilator}
+  (h_0 - h \cdot m) + c (h \cdot \beta) = 0.
+\end{equation}
+Consider the $\Q$-linear map $\psi : W^\perp_{\Q} \to \Q$ given by $(h_0, h) \mapsto h_0 - h \cdot m$. If $(h_0, h) \in \ker\psi$, then $c(h \cdot \beta) = 0$ by~\eqref{eq:annihilator}; since $c \neq 0$ and $\beta$ is $\Q$-linearly independent, $h = 0$ and hence $h_0 = h \cdot m = 0$. Thus $\psi$ is injective, giving $\operatorname{codim}_k W = \dim_{\Q} W^\perp_{\Q} \le 1$, so $\dim_k W = r$. Moreover, any nonzero $(h_0, h) \in W^\perp_{\Q}$ satisfies $(h_0, h) \cdot a = \psi(h_0, h) \neq 0$, so $a \notin W$. Hence $k^{1+r} = k a + W \subseteq k a + U$, forcing $U = \{0\} \times k^r$. Because $v \mapsto \beta\, dw(v) - (dz_j(v)/z_j)_{j=1}^r$ factors through $(dw, dz_1, \dots, dz_r)$, the latter has rank at least $r$.
+\end{proof}
+
+We now complete the proof of \Cref{prop:model-indep} via affine-frame conjugation.
+
+\begin{proof}[Proof of \Cref{prop:model-indep}]
+Combine the fixed finite theory $T_0$ of \Cref{assump:fpc} with $F_L$ of \Cref{lem:winding}, and adjoin finitely many uniform universal truths in $\{\in, =\}$ covering finite-dimensional linear algebra (including \Cref{lem:diff-rank}), rationality of Lie algebras of $\Q$-algebraic groups, tensor filtrations of mixed Hodge structures and the smooth-fiber Hodge tensor convention of~\cite[Section~6.1, Lemma~6.1]{OpenAIZP26}, and formal partial differentiation (\Cref{lem:height-root}(iii)). Call the resulting fixed finite list $F \supseteq T_0$.
+
+Let $M \models Z \cup F$ be countably saturated (hence countably saturated as a $T_0$-model), let $u$ be a positive infinite internal real ($g = 0$), let $r \ge 1$ be standard, let $\beta = (\beta_1, \dots, \beta_r)$ be internal low algebraic and internally $\Q$-linearly independent, and let $t \in \C^\times$ be such that $t, t^{-1}, e^{\pm \beta_j t}$ are all moderate.
+
+\paragraph{Step 1: Affine gapped representative and sector check.}
+Form the moderate graph point $p$ of \Cref{lem:winding}(2) on $n = r + 1$ level-four Kummer path blocks ($0, \dots, r$), independent Tate summand, and $1 + 2r$ auxiliary coordinates $(w, y^+, y^-)$. By \Cref{assump:fpc}(ii), the residue of $p$ admits an affine representative $q = (x', \sigma', w'_{\mathrm{aux}})$ with gap (not required to lie on the comparison graph). By \Cref{lem:winding}(2), $q$ satisfies~\eqref{eq:base-embedding}, all inverse equations, and~\eqref{eq:low-orbit-eqs}. Since $|Z_j| \ge 2$ at $p$ and $Z'_j - Z_j$ is negligible, $(Z'_j - Z_j)/Z_j$ is negligible, keeping $|1/Z'_j| \le 1/2 + o(1) < 3/4$ and $|\arg Z'_j - \arg Z_j|$ negligible, so $x'$ lies strictly inside the enlarged continuation sector.
+
+By \Cref{assump:fpc}(i), the exact low loci $Y$ of $q$ and $X$ of $x'$ are irreducible, $q$ is smooth on $Y$, and $x'$ is smooth on $X$. By \Cref{lem:winding}(2), throughout $Y$ we have
+\begin{equation}\label{eq:Y-identities}
+  Z_0 = M_0, \quad Z_j = M_0 y_j^+, \quad y_j^+ y_j^- = 1, \quad
+  L_j - L_0 = 4 \beta_j w - 4 m_j T, \quad
+  \sigma_j = \begin{pmatrix} 1 & 0 \\ L_j & T \end{pmatrix} \quad (0 \le j \le r),
+\end{equation}
+with independent Tate block $T$. Put $b := T(q) \neq 0$, $\tau := w(q) \neq 0$ (as $\tau - t$ is negligible and $t^{-1}$ is moderate), and $z_j := y_j^+(q) \neq 0$ ($1 \le j \le r$). No relation between $z_j$ and $e^{\beta_j \tau}$ is assumed. By \Cref{assump:fpc}(iii), under the marking continued to $x'$,
+\begin{equation}\label{eq:fpc-at-q}
+  \Phi(q) = c(x')^{-1} \sigma' \in M_X(\C)
+  \qquad \text{and} \qquad
+  \Omega_q(T_q Y) = \Lie(M_X)_\C.
+\end{equation}
+
+\paragraph{Step 2: Conjugation of the true-fiber Hodge cocharacter.}
+At the genuine fiber over $x'$, let $c_j(x') = \left(\begin{smallmatrix} 1 & 0 \\ a_j & \theta \end{smallmatrix}\right)$ ($a_j = 4\ell'_j$, $\theta = 2\pi i$) and $c_{\mathrm{Tate}}(x') = \theta$ be the true comparison matrices. In the Betti basis $(f_j, e_j)$, the subspace $F^0$ is $\C(f_j - (a_j/\theta) e_j)$ (type $(0, 0)$), the weight-$(-2)$ line is $\C e_j$ (type $(-1, -1)$), and the Tate line has type $(-1, -1)$. For any $s \in \C^\times$, let $g_s$ act by $1$ on $F^0$ and by $s$ on $\C e_j$ and the Tate line.
+
+Because $x'$ is a smooth point of $X$, every rational tensor that is generically Hodge on the marked smooth cover of $X$ is Hodge at $x'$ (lies in $W_0 \cap F^0$). In any tensor construction $\bigl(\bigotimes_i V_i^{\otimes n_i}\bigr)(m)$ and finite direct sum thereof, the bidegree-$(k, k)$ component has weight $2k$, $F^0$ selects $k \ge 0$, and $g_s$ acts by $s^{-k}$; thus $W_0 \cap F^0$ consists solely of $k = 0$ and is fixed pointwise by $g_s$. Hence $g_s \in M_X(\C)$.
+
+In the Betti basis $(f_j, e_j)$, we have
+\[
+  g_{s,j} = \begin{pmatrix} 1 & 0 \\ (s - 1) a_j / \theta & s \end{pmatrix}
+  = c_j(x')^{-1} \begin{pmatrix} 1 & 0 \\ 0 & s \end{pmatrix} c_j(x'),
+  \qquad
+  \Phi_j(q) = \begin{pmatrix} 1 & 0 \\ (L_j(q) - a_j)/\theta & b/\theta \end{pmatrix},
+\]
+with $g_{s,\mathrm{Tate}} = s$ and $\Phi_{\mathrm{Tate}}(q) = b/\theta$. Since $\Phi(q) \in M_X(\C)$ by~\eqref{eq:fpc-at-q}, the conjugate $\Phi(q)^{-1} g_s \Phi(q)$ lies in $M_X(\C)$, and the true comparison matrices $c_j(x')$ cancel identically:
+\begin{align*}
+  \Phi_j(q)^{-1} g_{s,j} \Phi_j(q)
+  &= \sigma_j(q)^{-1} \begin{pmatrix} 1 & 0 \\ 0 & s \end{pmatrix} \sigma_j(q)
+  = \begin{pmatrix} 1 & 0 \\ (s - 1) L_j(q) / b & s \end{pmatrix} \qquad (0 \le j \le r), \\
+  \Phi_{\mathrm{Tate}}(q)^{-1} g_{s,\mathrm{Tate}} \Phi_{\mathrm{Tate}}(q) &= s.
+\end{align*}
+
+\paragraph{Step 3: Rational tangent projection and differential rank.}
+Define the $\Q$-linear projection $\pi : \mathfrak{gl}_2^{\oplus(r+1)} \oplus \mathfrak{gl}_1 \to \C^{1+r}$ retaining the Tate entry and mapping the path blocks to $((\text{block } j \text{ bottom-left}) - (\text{block } 0 \text{ bottom-left}))/4$ ($1 \le j \le r$). Set
+\[
+  W := \pi\Omega_q(T_q Y) \stackrel{\eqref{eq:fpc-at-q}}{=} \pi\Lie(M_X)_\C \subseteq \C^{1+r}.
+\]
+Because $M_X$ is defined over internal $\Q$ in the flat Betti marking, $\Lie(M_X)_\C$ and hence $W$ are spanned by internal $\Q$-vectors. Differentiating $\Phi(q)^{-1} g_s \Phi(q) \in M_X(\C)$ at $s = 1$, applying $\pi$, and substituting $L_j(q) - L_0(q) = 4\beta_j \tau - 4 m_j b$ from~\eqref{eq:Y-identities} yields
+\[
+  \left(1,\; \left(\frac{L_j(q) - L_0(q)}{4b}\right)_{j=1}^r\right)
+  = \left(1,\; \frac{\tau}{b}\beta - m\right) \in W.
+\]
+On the other hand, differentiating~\eqref{eq:Y-identities} in~\eqref{eq:kummer-omega} on $E := T_q Y$ (where $dZ_0 = 0$, $dZ_j/Z_j = dy_j^+/z_j$, and $dL_j - dL_0 = 4\beta_j\,dw - 4 m_j\,dT$) gives
+\[
+  b\,\pi\Omega_q = \left(dT,\; \left(\beta_j\,dw - m_j\,dT - \frac{dy_j^+}{z_j}\right)_{j=1}^r\right) \qquad \text{on } E = T_q Y.
+\]
+Scaling by $b \neq 0$ leaves the image $W$ unchanged, so \Cref{lem:diff-rank} implies that $(dw, dy_1^+, \dots, dy_r^+)$ has rank at least $r$ on $E$.
+
+\paragraph{Step 4: Ruling out negligible low polynomials on the selected $r$ coordinates.}
+Select $r$ linearly independent functionals among $(dw, dy_1^+, \dots, dy_r^+)$ on $E = T_q Y$, let $I \subset \{w, y_1^+, \dots, y_r^+\}$ ($|I| = r$) be the corresponding coordinates (with variables denoted $(u_j)_{j \in I}$), and put $v_I := p_I$. Suppose for contradiction that a nonzero internal low polynomial $P$ in $(u_j)_{j \in I}$ has $P(p_I)$ negligible. By \Cref{lem:winding}(1) and gap of $q$, we obtain $P(q_I) = 0$.
+
+Let $D \le u^{o(1)}$ be the total degree of $P$. In characteristic zero, some partial derivative of order at most $D$ is nonzero at $q_I$; by the internal least-number principle, pick a partial derivative $\partial^\alpha P$ of minimal order $|\alpha| \ge 1$ with $\partial^\alpha P(q_I) \neq 0$, select $i \in I$ with $\alpha_i \ge 1$, and set $Q := \partial^{\alpha - e_i} P$. Then $Q(q_I) = 0$ and $\partial_{u_i} Q(q_I) = \partial^\alpha P(q_I) \neq 0$. By \Cref{lem:height-root}(iii) (valid even for nonstandard order $|\alpha - e_i|$), $Q$ lies over the same coefficient field as $P$, does not increase degree or sparsity, and increases joint height by at most $D\log(D+1) \le u^{o(1)}$, so $Q$ is still low. Forming the compositum of the defining fields of $Q$ and $Y$ multiplies degrees to at most $u^{o(1)}$, so $Y \cap \{Q = 0\}$ is a relatively closed low subvariety through $q$. By minimality of $Y$ (\Cref{assump:fpc}(i)), $Q$ vanishes identically on $Y$. Differentiating at the smooth point $q \in Y$ yields $\sum_{j \in I} (\partial_{u_j} Q)(q_I) du_j|_E = 0$, a nontrivial linear relation contradicting the linear independence of $\{du_j|_E : j \in I\}$. This establishes \Cref{prop:model-indep}.
+\end{proof}

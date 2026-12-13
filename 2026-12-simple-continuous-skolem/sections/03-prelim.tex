@@ -1,0 +1,136 @@
+\section{Preliminaries and External Input}\label{sec:prelim}
+
+This section fixes cross-section conventions on algebraic encodings, Weil heights, effective real-algebraic tools, nonstandard scales in setting~$\ModelR$, and our single external input (\Cref{assump:fpc}). Local notation is introduced just in time in subsequent sections; global notation is summarized in \Cref{tab:notation}. Throughout, we set $\N := \Z_{\ge 0} = \{0, 1, 2, \dots\}$.
+
+\subsection{Algebraic Encodings, Weil Heights, and Effective Real Algebra}\label{subsec:alg-heights}
+
+\paragraph{Isolating-interval encoding.}
+A \emph{real algebraic number} $\alpha \in \Ralg := \Qbar \cap \R$ is represented finitely by a pair $(P, (l, u))$, where $P \in \Z[X] \setminus \{0\}$ is a nonzero integer polynomial and $l < u$ are rationals such that the open interval $(l, u)$ contains exactly one distinct real root of $P$, namely $\alpha$ (which may be a multiple root). A \emph{complex algebraic number} $\beta \in \Qbar \subset \C$ is represented by its real and imaginary parts $(\Re\beta, \Im\beta) \in \Ralg^2$. Any other exact encoding effectively interconvertible with isolating intervals yields the same decidability results.
+
+\paragraph{Absolute logarithmic Weil height.}
+Write $\logp x := \max(0, \log x)$ for $x > 0$ and $\logp 0 := 0$. For a number field $K$, let $M_K$ be its set of normalized places with local degrees $n_v := [K_v : \Q_v]$, where each archimedean place $v \mid \infty$ extends the usual absolute value on $\Q$ (so $\sum_{v \mid \infty} n_v = [K:\Q]$) and each finite place $v \mid p$ is normalized by $|p|_v = p^{-1}$. The \emph{absolute logarithmic Weil height} of $\alpha \in K$ is~\cite{BG06}
+\[
+  h(\alpha) := \frac{1}{[K:\Q]} \sum_{v \in M_K} n_v \log\max(1, |\alpha|_v).
+\]
+For a tuple $(\alpha_1, \dots, \alpha_k) \in K^k$, its \emph{joint affine height} is
+\[
+  h(\alpha_1, \dots, \alpha_k) := \frac{1}{[K:\Q]} \sum_{v \in M_K} n_v \log\max\bigl(1, |\alpha_1|_v, \dots, |\alpha_k|_v\bigr),
+\]
+and the height $h(P)$ of a polynomial $P$ over $K$ is the joint affine height of its coefficient tuple. Both quantities are independent of the enclosing number field $K$. For an integer $m \in \Z$, we have $h(m) = \log\max(1, |m|)$.
+
+\begin{lemma}[Elementary Height, Modulus, and Derivative Bounds]\label{lem:height-root}
+Let $K \subset \C$ be a number field of degree $d_K = [K:\Q]$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Single-embedding and multiplicative bounds.)} For all $\alpha, \beta \in K$, we have $\logp|\alpha| \le d_K h(\alpha)$ (and $\logp|\alpha^{-1}| \le d_K h(\alpha)$ if $\alpha \neq 0$) and $h(\alpha\beta) \le h(\alpha) + h(\beta)$. For any tuple $(\alpha_1, \dots, \alpha_k) \in K^k$, we have $h(\alpha_1, \dots, \alpha_k) \le \sum_{j=1}^k h(\alpha_j)$.
+  \item \textup{(Root height from an integer polynomial.)} If $\xi \in \C$ satisfies a nonzero integer equation $\sum_{j=0}^d c_j \xi^j = 0$ with $d \ge 1$, $c_d \neq 0$, and $\max_{0 \le j \le d} |c_j| \le M$ ($M \ge 1$), then
+  \[
+    h(i\xi) = h(\xi) \le \log(d M) + \log M \le d M + M.
+  \]
+  \item \textup{(Height growth under partial differentiation.)} If $P \in K[Y_1, \dots, Y_r]$ has total degree at most $D \ge 0$, then for every multi-index $\alpha \in \N^r$, the formal partial derivative $\partial^\alpha P \in K[Y_1, \dots, Y_r]$ has coefficients in the same field $K$, total degree and number of nonzero terms at most those of $P$, and joint affine height satisfying
+  \[
+    h(\partial^\alpha P) \le h(P) + D \log(D + 1).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textup{(i)} Every place contributes nonnegatively to $h(\alpha)$, and the given complex embedding yields an archimedean place $v_0$ with $n_{v_0} \ge 1$, giving $\logp|\alpha| \le n_{v_0}\log\max(1, |\alpha|_{v_0}) \le d_K h(\alpha)$. When $\alpha \neq 0$, the product formula $\sum_v n_v \log|\alpha|_v = 0$ implies $h(\alpha^{-1}) = h(\alpha)$. The multiplicative and joint inequalities follow place by place from $\max(1, |\alpha\beta|_v) \le \max(1, |\alpha|_v)\max(1, |\beta|_v)$ and $\max(1, |\alpha_1|_v, \dots, |\alpha_k|_v) \le \prod_{j=1}^k \max(1, |\alpha_j|_v)$.
+
+\textup{(ii)} Because $|i|_v = 1$ at every place $v$, we have $h(i\xi) = h(\xi)$. Put $E := \Q(\xi)$. At any archimedean place $v \mid \infty$, if $|\xi|_v > 1$ then $|c_d|\,|\xi|_v^d \le \sum_{j=0}^{d-1} |c_j|\,|\xi|_v^j \le d M |\xi|_v^{d-1}$ with $|c_d| \ge 1$ gives $|\xi|_v \le d M$; thus all archimedean places contribute at most $\log(d M)$ in total. At any finite place $v \nmid \infty$, we have $|c_j|_v \le 1$, so $|\xi|_v > 1$ implies $|c_d|_v |\xi|_v^d \le \max_{0 \le j < d} |c_j|_v |\xi|_v^j \le |\xi|_v^{d-1}$ and hence $\max(1, |\xi|_v) \le |c_d|_v^{-1}$. Summing over finite places via the product formula for $c_d \in \Z \setminus \{0\}$ yields
+\[
+  \frac{1}{[E:\Q]} \sum_{v \nmid \infty} n_v \log\max(1, |\xi|_v)
+  \le \frac{1}{[E:\Q]} \sum_{v \nmid \infty} n_v \log(|c_d|_v^{-1})
+  = \log|c_d| \le \log M.
+\]
+Adding the archimedean and non-archimedean contributions and noting $\log x \le x$ ($x \ge 1$) establishes~(ii).
+
+\textup{(iii)} Applying $\partial^\alpha$ multiplies each surviving monomial $c_\gamma Y^\gamma$ ($\gamma \ge \alpha$, $|\gamma| \le D$) by the positive integer $N_{\gamma,\alpha} := \prod_{j=1}^r \gamma_j! / (\gamma_j - \alpha_j)! \le D^{|\alpha|} \le (D+1)^D$ while keeping distinct surviving exponents distinct. Thus field of definition, total degree, and sparsity do not increase. At finite places $|N_{\gamma,\alpha}|_v \le 1$ leaves the local maximum unincreased; at archimedean places the local maximum increases by at most $(D+1)^D$. Since $\sum_{v \mid \infty} n_v / d_K = 1$, we obtain $h(\partial^\alpha P) \le h(P) + D\log(D+1)$.
+\end{proof}
+
+\paragraph{Effective real-algebraic interface.}
+To keep our unconditional sections self-contained and avoid importing external real-algebraic dimension theorems, we prove the following algorithmic interface in full in \Cref{app:real-qe}.
+
+\begin{proposition}[Effective Real Algebraic Arithmetic, Quantifier Elimination, and Projection Dimension; proved in \Cref{app:real-qe}]\label{prop:real-qe}
+In isolating-interval encoding, there exist uniform halting algorithms (with no a priori bound on the number of variables or polynomial degrees) that:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item perform exact ordered-field arithmetic and comparisons on $\Ralg$, and given finitely many real algebraic numbers, compute a $\Q$-basis of their $\Q$-span consisting of a sublist of the input together with the exact rational coordinates of every input element;
+  \item eliminate all quantifiers over $\R$ from any first-order ordered-ring formula with coefficients in $\Ralg$, outputting an equivalent quantifier-free formula over $\Ralg$ in the same free variables (in particular, deciding sentences over $\Ralg$);
+  \item decide emptiness of any semialgebraic set $S \subseteq \R^n$ defined by such a formula, and when $S \neq \varnothing$ compute its \emph{projection dimension} $\dimproj(S) \in \{0, \dots, n\}$, defined as the maximum integer $d$ for which some $d$-coordinate projection $\pi_J(S)$ has nonempty interior in $\R^d$ (taking $\R^0$ to be a single point, and setting $\dimproj(\varnothing) := -1$).
+\end{enumerate}
+\end{proposition}
+
+\subsection{Scales in Model \texorpdfstring{$\ModelR$}{R} and the Single External Input}\label{subsec:fpc-assumption}
+
+We now record the terminology and exact external input drawn from~\cite[Sections~6.1--6.2, 7.1--7.6, and~10.1]{OpenAIZP26}.
+
+\paragraph{Set-theoretic models in setting $\ModelR$ and scale cuts.}
+Fix a finite list $T_0$ of true first-order sentences of set theory in the pure language $\{\in, =\}$ (including the required finite fragment of set theory and finitely many uniform true statements chosen once for all inputs). In setting~$\ModelR$, we work in an arbitrary \emph{countably saturated model} $M \models T_0$ (meaning every countable collection of formulas in countably many variables with countably many parameters that is finitely satisfiable in $M$ is simultaneously realized in $M$; elementary equivalence to the intended universe is not assumed). Numbers, fields, varieties, finite lists, and analytic constructions are interpreted internally in $M$, whereas standardness, countable saturation, and the scale cuts below are external notions.
+
+Fix an internal positive real $u$ larger than every external standard integer, and fix precision exponent $g = 0$. For nonnegative internal reals $x$, write
+\[
+  x \le u^{o(1)} \quad \Longleftrightarrow \quad x \le u^b \quad \text{for every standard rational } b > 0.
+\]
+In standard ambient dimension, following~\cite[Sections~7.4--7.5]{OpenAIZP26}:
+\begin{itemize}
+  \item \textbf{Low complexity.} An internal list of algebraic data (such as algebraic numbers or polynomials) is \emph{low} if its length, polynomial total degrees, the absolute degree of one enclosing number field, and all absolute logarithmic heights are bounded by $u^{o(1)}$. A constructible or locally closed set is \emph{low} if it admits a Boolean description by a low list of polynomials.
+  \item \textbf{Moderate and negligible.} At precision $g = 0$, an internal complex number $z$ is \emph{moderate} if $\logp|z| \le u^{o(1)}$, and \emph{negligible} if $z = 0$ or $z^{-1}$ is not moderate (equivalently, $|z| < \exp(-u^a)$ for some standard rational $a > 0$). Moderate numbers form a local ring whose maximal ideal is the set of negligible numbers. Two moderate tuples have the same \emph{residue} if their coordinatewise differences are negligible.
+  \item \textbf{Gap.} A moderate tuple $q$ has \emph{gap} if every low polynomial taking a negligible value at $q$ vanishes at $q$.
+  \item \textbf{Exact low locus and residue low locus.} If a point $q$ of a low locally closed variety admits a unique smallest relatively closed low subvariety containing it, we call that subvariety the \emph{exact low locus} of $q$; when all representatives with gap of a residue share the same exact low locus (see \Cref{assump:fpc}(ii)), we also refer to it as the \emph{residue low locus}.
+\end{itemize}
+
+\paragraph{Path-geometric systems and Mumford--Tate groups.}
+Following~\cite[Definitions~6.4, 6.5, and~6.7]{OpenAIZP26}, a \emph{triple} on a smooth connected quasi-projective variety $S$ over $\Q$ consists of: (i) an admissible rational variation of mixed Hodge structure on $S(\C)$ with polarizable weight gradeds, quasi-unipotent local monodromy at infinity, and a full monodromy-stable lattice (with increasing weight filtration $W$, decreasing Hodge filtration $F$, $\Q(1)$ of type $(-1, -1)$, and Hodge vectors $W_0 V_\Q \cap F^0 V_\C$); (ii) a regular singular integrable connection $\nabla$ over $\Q$ with algebraic Hodge filtration and horizontal Betti-to-de Rham comparison $c$ matching filtrations; and (iii) a lisse $\Q_2$-system over a number field identified geometrically with the Betti system via Betti--\'etale comparison.
+A triple is \emph{path-geometric} (PG) if, on a dense open after finite \'etale cover, it is compatibly a subquotient of a finite direct sum of fiber cohomology generators $H^d(A, L)(i)$ of smooth affine families $A$ (with relative simple normal crossings projective compactifications) with coefficients pulled back from pure weight-zero \emph{anchors} $L$ (the unit triple $\Q(0)$ on a point is an anchor).
+
+Passing to \emph{level} means passing to a connected finite \'etale cover trivializing the Betti lattice modulo~$4$, and adjoining an independent Tate summand $\Q(1)$ (whose period on the positive loop is $\theta = 2\pi i$). On a smooth projective simple normal crossings compactification, one fixes algebraic charts, semialgebraic open sectors over $\Ralg$ with slightly larger continuation sectors, flat Betti lattice bases, and algebraic frames of the canonical logarithmic extension. For an irreducible locally closed $X \subseteq S$ marked on the universal cover of its smooth locus, its \emph{generic Mumford--Tate group} $M_X$ (the joint group including the Tate summand) is the pointwise stabilizer of the rational vectors in a fixed finite list of tensor constructions $\bigl(\bigotimes_i V_i^{\otimes n_i}\bigr)(m)$ ($n_i \ge 0$, $m \in \Z$) and their finite direct sums that are Hodge throughout the marked smooth cover (\cite[Section~6.1, Lemma~6.1]{OpenAIZP26}). Hence $M_X$ is defined over $\Q$ in the Betti marking and contains the pointwise Mumford--Tate group of every marked smooth point of $X$.
+
+On a chart, points of the frame space with standardly many free auxiliary coordinates $w_{\mathrm{aux}}$ are written $p = (x, \sigma, w_{\mathrm{aux}})$ in a closed affine embedding containing the inverses of local boundary equations and all inverse frame matrices $\sigma^{-1}$ (with the Tate matrix in its own slot). The comparison graph is $\sigma = c(x)$. The discrepancy matrix and its logarithmic differential (Maurer--Cartan form) are
+\begin{equation}\label{eq:phi-omega-def}
+  \Phi := c(x)^{-1} \sigma, \qquad
+  \Omega := \Phi^{-1} d\Phi = \sigma^{-1} \nabla \sigma,
+\end{equation}
+where $\nabla$ acts columnwise and the second identity follows from horizontality $\nabla c = 0$.
+
+\begin{assumption}[Finite-Precision Comparison at Affine Gapped Representatives in Model $\ModelR$, or Assumption~$\FPC$; {\cite[Sections~7.1--7.6]{OpenAIZP26}}]\label{assump:fpc}
+There exists a single finite list $T_0$ of true first-order sentences of set theory (chosen once for all inputs) such that in every countably saturated model $M \models T_0$, for every positive infinite internal real scale $u$ at precision $g = 0$, and for every finite direct sum of PG systems satisfying the standard-presentation conventions of~\cite[Section~7.3]{OpenAIZP26} (specifically, in this paper we only use the direct sums of $r + 1$ level-four Kummer path blocks plus an independent Tate summand $\Q(1)$ and $1 + 2r$ free auxiliary coordinates constructed in \Cref{subsec:kummer-sum} for each standard integer $r \ge 1$):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Exact low loci and smoothness, \cite[Lemma~7.3]{OpenAIZP26}.)} Every point $q$ of a low locally closed variety has a unique smallest relatively closed low subvariety through it (its exact low locus), which is irreducible; moreover $q$ belongs to every low dense open of its exact low locus (in particular $q$ is a smooth point), and every low polynomial vanishing at $q$ vanishes identically on that locus. If $q$ has gap, then any coordinate projection of $q$ inherits gap and its exact low locus is the relative closure of the projected image.
+  \item \textup{(Affine gapped representatives and residue loci, \cite[Lemma~7.5]{OpenAIZP26}.)} Every moderate point $p = (x, c(x), w_{\mathrm{aux}})$ on the comparison graph admits an \emph{affine} representative $q = (x', \sigma', w'_{\mathrm{aux}})$ of its residue with gap (without requiring $q$ to lie on the comparison graph); all gapped representatives of the same residue share the same exact low locus, called the residue low locus.
+  \item \textup{(Group containment and tangent-image equality, \cite[Theorem~7.6(ii)]{OpenAIZP26}.)} Let $Y$ and $X$ denote the exact low loci of $q$ and $x'$ above (equivalently, the residue low loci of $p$ and $x$), and let $M_X$ be the generic Mumford--Tate group along $X$ (including the independent Tate summand). Under the marking continued to $x'$ in the slightly larger sector, $\Phi|_Y$ maps a germ into $M_X$ and is submersive at $q$; in particular,
+  \begin{equation}\label{eq:fpc-core}
+    \Phi(q) = c(x')^{-1} \sigma' \in M_X(\C)
+    \qquad \text{and} \qquad
+    \Omega_q(T_q Y) = \Lie(M_X)_\C.
+  \end{equation}
+\end{enumerate}
+\end{assumption}
+
+\begin{remark}[Scope of \Cref{assump:fpc} and upstream formalization boundary]\label{rem:formal-boundary}
+Three clarifications are in order. First, parts~(i)--(iii) of \Cref{assump:fpc} correspond to Lemma~7.3, Lemma~7.5, and the affine-representative part of Theorem~7.6(ii) in~\cite{OpenAIZP26} (whose proof, covering $g = 0$, spans Sections~7 and~10--16 of that preprint); we verify in \Cref{subsec:kummer-sum,subsec:winding} that our Kummer direct sums satisfy all presentation hypotheses of~\cite[Sections~6.2 and~7.3]{OpenAIZP26}, while taking Theorem~7.6(ii) itself as an external input without reproving it.
+Second, \Cref{assump:fpc} deliberately \emph{omits} the final sentence of~\cite[Theorem~7.6(ii)]{OpenAIZP26} (existence of a gapped representative $q'$ on the comparison graph itself), since our frame conjugation argument in \Cref{sec:kummer} closes directly from~\eqref{eq:fpc-core} at an arbitrary affine representative $q$.
+Third, inspecting the public Lean~4 Comparator configuration in \texttt{openai/math} (fixed commit \texttt{0a7d702ba75db81ba09de7600adeefcd637588c1}) shows that its verified challenge targets cover only the two main Zilber--Pink theorems for mixed Shimura varieties, whereas intermediate source declarations such as \texttt{Jet.rank}, \texttt{DegreeEstimates.forte}, and \texttt{ReturnEstimates.Bridges.sample} impose additional internal algebraicity, exact comparison, or graph-value algebraicity hypotheses, and \texttt{MumfordTate.gap} addresses filtration gaps for specified weight-zero integral tensors; none directly exposes \Cref{assump:fpc}(iii) as a standalone Comparator target. We therefore present \Cref{assump:fpc} explicitly as a cited external mathematical input rather than a formally verified certificate.
+\end{remark}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}llp{0.56\linewidth}@{}}
+    \toprule
+    \textbf{Symbol} & \textbf{Type} & \textbf{Meaning and First Definition} \\
+    \midrule
+    $\N,\ \Ralg,\ \Qbar$ & Sets / Fields & Natural numbers $\Z_{\ge 0}$, real algebraic numbers $\Qbar \cap \R$, and algebraic numbers $\Qbar \subset \C$ (\Cref{sec:prelim}) \\
+    $h(\alpha),\ \logp x$ & Height & Absolute logarithmic Weil height; $\logp x := \max(0, \log x)$, $\logp 0 := 0$ (\Cref{subsec:alg-heights}) \\
+    $\dimproj(S)$ & Dimension & Projection dimension of a semialgebraic set $S \subseteq \R^n$; $\dimproj(\varnothing) := -1$ (\Cref{prop:real-qe}) \\
+    $\T^r,\ \gamma(t)$ & Torus flow & Compact torus $(S^1)^r \subset \C^r$; linear flow $\gamma(t) = (e^{i\omega_j t})_{j=1}^r$ (\Cref{thm:trichotomy}) \\
+    $H_t(z),\ Z_t,\ K$ & Tail geometry & Normalized torus function, moving zero locus $\{H_t = 0\}$, and exact limit set $\bigcap_{T>0}\overline{\bigcup_{t>T} Z_t}$ (\Cref{thm:trichotomy}) \\
+    $\theta,\ C_j,\ \nabla_j$ & Kummer data & $\theta = 2\pi i$; level-four Kummer comparison matrix and connection (\Cref{subsec:kummer-sum}) \\
+    $\Phi,\ \Omega,\ M_X$ & Comparison & $\Phi = c(x)^{-1}\sigma$, Maurer--Cartan form $\Omega = \sigma^{-1}\nabla\sigma$, generic Mumford--Tate group $M_X$ (\Cref{subsec:fpc-assumption}) \\
+    $u,\ u^{o(1)},\ g = 0$ & Model scales & Positive infinite internal scale, subpower cut, and precision exponent in model~$\ModelR$ (\Cref{subsec:fpc-assumption}) \\
+    $Z$ & Weak set theory & $\ZFC$ minus Replacement, retaining full Separation and Choice (\Cref{app:model-search}) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Summary of cross-section notation. Symbols confined to a single section are defined locally where first used.}
+  \label{tab:notation}
+\end{table}

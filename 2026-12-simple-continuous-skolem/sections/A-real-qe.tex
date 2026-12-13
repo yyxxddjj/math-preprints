@@ -1,0 +1,58 @@
+\section{Effective Real Algebraic Arithmetic and Quantifier Elimination}\label{app:real-qe}
+
+This appendix provides a completely self-contained proof of \Cref{prop:real-qe} (following Tarski's elimination paradigm~\cite{Tarski51} and the Hermite quadratic-form method~\cite{BPR06}), assuming neither an external algebraic-number library nor any a priori bound on the number of variables or polynomial degrees.
+
+\begin{proof}[Proof of \Cref{prop:real-qe}]
+We first construct quantifier elimination over $\R$ for rational-coefficient formulas using only rational arithmetic, and then build real-algebraic field operations, common-field $\Q$-bases, and projection dimension on top of it.
+
+\paragraph{Step 1: One-step existential elimination over $\Q$.}
+Let $x$ be the remaining real variables, $t$ the single variable to eliminate, and $\Phi(x, t)$ a quantifier-free ordered-ring formula over $\Q$. Moving all terms to one side yields polynomials $p_1, \dots, p_s \in \Q[x, t]$ whose sign vector $(\sgn p_1(x, t), \dots, \sgn p_s(x, t)) \in \{-1, 0, 1\}^s$ determines the truth value of $\Phi(x, t)$.
+
+The algorithm builds a finite branching tree over $x$, where each branch records quantifier-free conditions on $x$: for every polynomial viewed in $t$, branch from the leading coefficient downward on whether each coefficient vanishes to fix the exact $t$-degree and leading sign on that branch (substituting $0$ and discarding terms that vanish on the branch; if a coefficient's numerator is already formally the zero polynomial, discard it directly without spawning a nonzero branch, preventing formal division by zero in unrealizable branches). Any rational function $a(x)/b(x)$ arising in the branch has $b(x) \neq 0$ guaranteed, so testing $\sgn(a/b)$ reduces to testing $\sgn(ab)$. Unrealizable branches need not be pruned: it suffices that the tree is finite and every actual $x$ falls into its unique true branch.
+
+Within a branch, let $P(x, t)$ be the product of all $p_i$ of positive $t$-degree (empty product~$1$). As $t \to +\infty$, the sign of each nonzero $p_i$ is its leading sign, and as $t \to -\infty$ it is multiplied by $(-1)^{\deg_t p_i}$ (identically zero $p_i$ get sign~$0$ at both ends); for fixed $x$, both end sign vectors occur at sufficiently large $|t|$. Beyond these two vectors, it suffices to count all sign vectors realized at the distinct real roots of $P$ and $\partial_t P$ (skipping sampling polynomials of degree $\le 0$): if $P$ has no real root then all signs stay constant on $\R$, and otherwise on every bounded open interval between consecutive real roots of $P$, Rolle's theorem places a real root of $\partial_t P$. Hence these sample points capture every realizable sign vector.
+
+\paragraph{Step 2: Hermite quadratic-form signatures and root sign-pattern counts.}
+Within a branch, for any sampling polynomial $F(t)$ of positive $t$-degree, run the Euclidean algorithm (branching on exact degrees of remainders, which strictly drop when nonzero) and divide $F / \gcd(F, \partial_t F)$ by its leading coefficient to obtain a squarefree monic polynomial $f$ of degree $m \ge 1$. In the $m$-dimensional real algebra $B := \R[t]/(f)$ with power basis $1, t, \dots, t^{m-1}$, define for any polynomial $q \in \R[t]$ the symmetric bilinear form
+\[
+  H_q(u, v) := \Tr_{\R}(M_{q u v}), \qquad M_w(z) := w z \quad (z \in B),
+\]
+whose $(i, j)$-entry ($0 \le i, j < m$) is $\Tr_{\R}(M_{q t^{i+j}})$, computable by rational arithmetic in the coefficients. Letting $\sig(H_q)$ denote the signature (positive minus negative inertia index), we claim
+\begin{equation}\label{eq:hermite-sig}
+  \sig(H_q) = \sum_{a \in \R:\, f(a) = 0} \sgn q(a).
+\end{equation}
+Evaluating elements of $B$ at the $r$ real roots of $f$ and one chosen root from each of the $c$ conjugate nonreal pairs ($r + 2c = m$) gives an algebra homomorphism $B \to \R^r \times \C^c$, which is an isomorphism because a real polynomial of degree $< m$ vanishing at these points vanishes at all $m$ distinct complex roots and hence vanishes identically. Taking traces blockwise, each real root $a$ contributes a $1 \times 1$ block $[q(a)]$ of signature $\sgn q(a)$, whereas each nonreal root $b$ with $q(b) = A + i D$ gives the real trace $2\Re(q(b) u v)$, represented in the basis $\{1, i\}$ by $2\left(\begin{smallmatrix} A & -D \\ -D & -A \end{smallmatrix}\right)$, which is zero if $A = D = 0$ and otherwise has determinant $-4(A^2 + D^2) < 0$, hence signature~$0$. This proves~\eqref{eq:hermite-sig}.
+
+The signature $\sig(H_q)$ is computed by finite branching and arithmetic: stop if the matrix is zero; move a nonzero diagonal entry to position $(1, 1)$ if one exists; if all diagonal entries vanish and $h_{ij} \neq 0$, replace basis vector $e_i$ by $e_i + e_j$ to produce nonzero diagonal entry $2 h_{ij}$ and swap it to position $(1, 1)$; eliminate the remaining entries in the first row and column, accumulate $\pm 1$ according to the sign of the pivot, and recurse on the $(m-1) \times (m-1)$ subblock (valid for singular matrices as well by Sylvester's law of inertia).
+
+For every $e \in \{0, 1, 2\}^s$, put $q_e := \prod_{i=1}^s p_i^{e_i}$ (with $p_i^0 = 1$) and compute $S_e := \sig(H_{q_e}) = \sum_{f(a) = 0} \prod_{i=1}^s (\sgn p_i(a))^{e_i}$. Using the indicator polynomials on $\{-1, 0, 1\}$,
+\[
+  I_{-1}(z) := \frac{z^2 - z}{2}, \qquad
+  I_0(z) := 1 - z^2, \qquad
+  I_1(z) := \frac{z^2 + z}{2},
+\]
+expanding $\prod_{i=1}^s I_{\sigma_i}(z_i)$ for any $\sigma \in \{-1, 0, 1\}^s$ and replacing each monomial $\prod_i z_i^{e_i}$ by $S_e$ computes the exact number of distinct real roots of $f$ realizing sign pattern $\sigma$ (valid also if $s = 0$ or some $p_i \equiv 0$).
+
+\paragraph{Step 3: Full quantifier elimination over $\Ralg$.}
+At each leaf branch, check whether either endpoint vector or any sign pattern with positive root count satisfies $\Phi$; disjoining the conditions of accepting branches eliminates $\exists t$. Eliminating quantifiers from innermost outward (rewriting $\forall t$ as $\neg\exists t\,\neg$) eliminates all quantifiers from any rational-coefficient formula, reducing sentences to rational comparisons.
+Given a formula over $\Ralg$ involving algebraic constants $\alpha_1, \dots, \alpha_k$ encoded by $(g_j, (l_j, u_j))$, replace each $\alpha_j$ by a fresh variable $y_j$, conjoin $\bigwedge_{j=1}^k (g_j(y_j) = 0 \wedge l_j < y_j < u_j)$, existentially quantify $y_1, \dots, y_k$ outermost, and apply rational quantifier elimination. Uniqueness of the isolated roots guarantees equivalence and proves \Cref{prop:real-qe}(2).
+
+\paragraph{Step 4: Ordered-field operations and common-field $\Q$-bases.}
+Comparisons follow immediately from~(2). For any $\alpha_1, \dots, \alpha_h \in \Ralg$, the ring $\Q[\alpha_1, \dots, \alpha_h] \subset \R$ is finite-dimensional over $\Q$, hence a field, so every arithmetic result is a real algebraic number with an isolating interval. Given an arithmetic operation (testing nonzero denominators via~(2)), write its defining polynomial equation $E(z)$ and enumerate isolating encodings $(P, (l, u))$ by length, stopping at the first pair certified by~(2) to isolate a unique real root satisfying $E(z)$.
+
+To compute a $\Q$-basis and coordinates for $\alpha_1, \dots, \alpha_h$ (returning empty basis if $h = 0$), replace each $g_j$ by its squarefree monic part $f_j \in \Q[T]$ of degree $d_j \ge 1$ and form the finite-dimensional $\Q$-algebra
+\[
+  A := \Q[T_1, \dots, T_h] / (f_1(T_1), \dots, f_h(T_h)), \qquad N := \prod_{j=1}^h d_j.
+\]
+The $N$ monomials with exponents $< d_j$ form a $\Q$-basis of $A$ (evaluating at the $N$ complex root tuples proves linear independence by induction on $h$), giving an explicit multiplication table. For $k = 1, 2, \dots$, set $w_k := \sum_{j=1}^h k^{j-1} T_j \in A$ and test invertibility of the coordinate matrix of $1, w_k, \dots, w_k^{N-1}$. Each pair of distinct complex root tuples excludes only finitely many $k$, so the search terminates at a primitive element $w \in A$. Rational linear algebra expresses $T_j = B_j(w)$ and a monic degree-$N$ polynomial $M(w) = 0$; letting $\theta := \sum_{j=1}^h k^{j-1}\alpha_j \in \Ralg$, we have $M(\theta) = 0$ and $\alpha_j = B_j(\theta)$.
+
+Factor $M$ into monic irreducibles in $\Q[t]$ via Kronecker's method: clear denominators and divide by content to obtain primitive $H \in \Z[t]$; by Gauss's lemma any proper rational factor yields a primitive integer factor $F$ with $1 \le \deg F < \deg H$. Pick $\deg H + 1$ integers avoiding the roots of $H$, enumerate signed integer divisors of $H$ at these points, recover candidate polynomials $F$ via rational interpolation, check that $F$ has integer coefficients and $1 \le \deg F < \deg H$, and test trial division, recursing on proper factors and normalizing to monic irreducibles. Using~(2), identify the irreducible factor $m_0$ with $m_0(\theta) = 0$; then $1, \theta, \dots, \theta^{\deg m_0 - 1}$ is $\Q$-linearly independent, and reducing each $B_j$ modulo $m_0$ yields exact rational coordinate vectors for $\alpha_j$. Greedy column selection in input order and rational elimination yield the desired $\Q$-basis and coordinates, establishing \Cref{prop:real-qe}(1).
+
+\paragraph{Step 5: Emptiness and projection dimension.}
+For $S \subseteq \R^n$ defined by $\Psi(x)$, test $\exists x\,\Psi(x)$ via~(2). When nonempty, for $d = n, n - 1, \dots, 0$ test all $d$-coordinate projections $\pi_J$ via the sentence
+\[
+  \exists a \in \R^d\ \exists r > 0\ \forall u \in \R^d\;
+  \left(\sum_{i=1}^d (u_i - a_i)^2 < r^2 \;\Longrightarrow\; \exists x \in \R^n\,\bigl(\Psi(x) \wedge \pi_J(x) = u\bigr)\right)
+\]
+(reducing to $\exists x\,\Psi(x)$ at $d = 0$) and return the largest $d$ that succeeds, proving \Cref{prop:real-qe}(3).
+\end{proof}

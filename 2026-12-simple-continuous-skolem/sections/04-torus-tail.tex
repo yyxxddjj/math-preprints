@@ -1,0 +1,224 @@
+\section{Torus Normalization, Limit Geometry, and High-Codimension Envelopes}\label{sec:torus-tail}
+
+This section and \Cref{sec:codim1} establish \Cref{thm:trichotomy} completely unconditionally, relying solely on the effective real-algebraic toolkit of \Cref{prop:real-qe}.
+The dependencies proceed strictly linearly with no forward references:
+\Cref{subsec:torus-norm} proves effective torus normalization and the full-torus degeneration bound;
+\Cref{subsec:exp-path-limit} computes eventual truth values and diagonal limits of semialgebraic formulas along exponential paths;
+\Cref{subsec:hausdorff} deduces a quantifier-free description of the exact limit set $K$ and two-sided exponential Hausdorff convergence;
+and \Cref{subsec:alg-envelope} constructs high-codimension integer algebraic envelopes, establishes canonical invariance under frequency-lattice choices and effective equivalence between distance and polynomial separation, and closes all parts of \Cref{thm:trichotomy} except the codimension-one waiting bound (completed in \Cref{sec:codim1}).
+
+\subsection{Torus Normalization and the Full-Torus Degeneration Bound}\label{subsec:torus-norm}
+
+\begin{proposition}[Effective Torus Normalization and Degeneration Bound]\label{prop:torus-norm}
+Given finitely many real algebraic 4-tuples $(a_j, b_j, c_j, d_j)$ ($1 \le j \le m$, $m \ge 0$) in isolating-interval encoding defining $f(t)$ in~\eqref{eq:f-def}, there exists a uniform halting algorithm deciding whether $f \equiv 0$ and whether $f(0) = 0$.
+When $f \not\equiv 0$, the algorithm computes integers $r, s \ge 0$, a real algebraic number $\alpha_0$, distinct positive real algebraic numbers $0 < \delta_1 < \cdots < \delta_s$, $\Q$-linearly independent real algebraic numbers $\omega_1, \dots, \omega_r$, and complex-algebraic Laurent polynomials $F_0, \dots, F_s$ that are real-valued and non-identically-zero on $\T^r = (S^1)^r$ satisfying~\eqref{eq:torus-norm} (where $r$ is the $\Q$-rank of the surviving imaginary parts, $s + 1$ is the number of distinct surviving real parts, and $\T^0$ is a single point).
+The algorithm also outputs a real-algebraic ordered-ring formula $\Phi(z, y)$ in real-imaginary coordinates $z_k = x_k + i v_k \in \R^{2r}$ and an integer $N_0 \ge 1$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Every $Z_t = \{z \in \T^r : H_t(z) = 0\} = \{z : \Phi(z, (e^{-\delta_\ell t})_{\ell=1}^s)\}$ is compact, and the limit set $K := \bigcap_{T > 0} \overline{\bigcup_{t > T} Z_t}$ satisfies $K \subseteq V_0 := \{z \in \T^r : F_0(z) = 0\}$. Moreover, $V_0$ has empty relative interior in $\T^r$ (and $V_0 = \varnothing$ if $r = 0$), so $K \neq \varnothing$ implies $r \ge 1$ and $\dimproj(K) \le r - 1$.
+  \item There are at most $s$ real numbers $t \in \R$ (including negative times) with $Z_t = \T^r$, and every such time satisfies $t < N_0$. In particular, when $r = 0$ we have $K = \varnothing$ and $f$ has at most $s$ real zeros.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We use only \Cref{prop:real-qe}(1), representing complex algebraic numbers by their real and imaginary parts.
+
+\paragraph{Step 1: Combining exponents and testing identical vanishing.}
+For each $1 \le j \le m$ and $\varepsilon \in \{1, -1\}$, set $\lambda_{j,\varepsilon} := a_j + \varepsilon i b_j$ and $q_{j,\varepsilon} := (c_j - \varepsilon i d_j)/2$, so that $f(t) = \sum_{j,\varepsilon} q_{j,\varepsilon} e^{\lambda_{j,\varepsilon} t}$. Sum coefficients sharing the same complex exponent $\lambda$ to obtain $q_\lambda$, discard terms with $q_\lambda = 0$, and let $\Lambda$ be the surviving finite set of exponents. By construction, $\Lambda$ is closed under complex conjugation and $q_{\bar\lambda} = \overline{q_\lambda}$. Testing $f(0) = \sum_{j=1}^m c_j = 0$ is immediate.
+
+If $\Lambda = \varnothing$ (including $m = 0$), then $f \equiv 0$. Otherwise, pick any $\lambda \in \Lambda$ and let $D := d/dt$. Because $(D - \mu)e^{\nu t} = (\nu - \mu)e^{\nu t}$, we have
+\[
+  \left(\prod_{\mu \in \Lambda \setminus \{\lambda\}} (D - \mu)\right) f(t)
+  = q_\lambda \left(\prod_{\mu \in \Lambda \setminus \{\lambda\}} (\lambda - \mu)\right) e^{\lambda t},
+\]
+which is nonzero at $t = 0$ (empty products equal~$1$), proving $f \not\equiv 0$.
+
+\paragraph{Step 2: Torus normalization and empty interior.}
+Assume $\Lambda \neq \varnothing$. Order the distinct real parts of $\Lambda$ as $\alpha_0 > \alpha_1 > \cdots > \alpha_s$ and put $\delta_\ell := \alpha_0 - \alpha_\ell > 0$ ($1 \le \ell \le s$). Using \Cref{prop:real-qe}(1), compute a $\Q$-basis $\beta_1, \dots, \beta_r$ of the span of $\{u_\lambda := \Im\lambda : \lambda \in \Lambda\}$ and rational coordinates $h_{\lambda k} \in \Q$ with $u_\lambda = \sum_{k=1}^r h_{\lambda k} \beta_k$. Letting $L \ge 1$ be a common denominator of all $h_{\lambda k}$ ($L := 1$ if $r = 0$), set
+\[
+  \omega_k := \beta_k / L \quad (1 \le k \le r), \qquad
+  m_\lambda := (L h_{\lambda k})_{k=1}^r \in \Z^r.
+\]
+Then $\omega_1, \dots, \omega_r$ are $\Q$-linearly independent, $u_\lambda = m_\lambda \cdot \omega$, and $m_{\bar\lambda} = -m_\lambda$. For $0 \le \ell \le s$, define
+\[
+  F_\ell(z) := \sum_{\lambda \in \Lambda:\, \Re\lambda = \alpha_\ell} q_\lambda z^{m_\lambda}, \qquad z^m := \prod_{k=1}^r z_k^{m_k}.
+\]
+Distinct exponents $\lambda \in \Lambda$ with the same real part have distinct imaginary parts and hence distinct vectors $m_\lambda$, so each $F_\ell$ is a nonzero formal Laurent polynomial. On $\T^r$, we have $\overline{z^m} = z^{-m}$, so $q_{\bar\lambda} = \overline{q_\lambda}$ and $m_{\bar\lambda} = -m_\lambda$ ensure $F_\ell(z) \in \R$ on $\T^r$. Substituting $z = \gamma(t) = (e^{i\omega_k t})_{k=1}^r$ and factoring out $e^{\alpha_0 t}$ yields~\eqref{eq:torus-norm}.
+
+Every nonzero Laurent polynomial $F$ has empty relative interior of its zero set in $\T^r$ (and hence each $F_\ell$ is non-identically-zero on $\T^r$). Indeed, multiplying by a monomial reduces to a nonzero ordinary polynomial $P(z_1, \dots, z_r)$ with the same zero set on $\T^r$. If $P$ vanished on a nonempty relative open subset of $\T^r$, it would vanish on a product of nonempty open arcs $J_1 \times \cdots \times J_r$. By induction on $r$ (the base $r = 0$ being a nonzero constant), fixing $(z_2, \dots, z_r) \in J_2 \times \cdots \times J_r$ forces the univariate polynomial $z_1 \mapsto P(z_1, z_2, \dots, z_r)$ to vanish on the infinite set $J_1$, so every coefficient polynomial vanishes on $J_2 \times \cdots \times J_r$, giving $P \equiv 0$ by the induction hypothesis, a contradiction.
+
+\paragraph{Step 3: Real-algebraic formula, limit inclusion, and projection-dimension bound.}
+Writing $z_k = x_k + i v_k$, replace each $z_k^{m_k}$ in $F_\ell$ by $(x_k + i v_k)^{\max(m_k, 0)}(x_k - i v_k)^{\max(-m_k, 0)}$, expand, and take the real part to obtain a real-algebraic polynomial $P_\ell(x, v)$ agreeing with $F_\ell(z)$ on $\T^r$. Define (with empty conjunctions true and empty sums zero, covering $r = 0$ and $s = 0$)
+\[
+  \Phi(z, y) \;\equiv\; \bigwedge_{k=1}^r (x_k^2 + v_k^2 = 1)
+  \;\wedge\; \left(P_0(x, v) + \sum_{\ell=1}^s y_\ell P_\ell(x, v) = 0\right).
+\]
+Each $Z_t$ is closed in compact $\T^r$, hence compact. For any $z \in K$, choose $t_n > n$ and $z_n \in Z_{t_n}$ with $\|z_n - z\| < 1/n$; by boundedness of $F_\ell$ on $\T^r$, $|F_0(z_n)| \le \sum_{\ell=1}^s e^{-\delta_\ell n}\max_{w \in \T^r}|F_\ell(w)| \to 0$, so $F_0(z) = 0$ and $K \subseteq V_0$.
+
+If $K \neq \varnothing$, then $V_0 \neq \varnothing$ and $r \ge 1$. To prove $\dimproj(K) \le r - 1$, it suffices to show that no $r$-coordinate projection $\pi(V_0)$ contains a nonempty open set. If $\pi$ selects both $x_k$ and $v_k$ for some $k$, the relation $x_k^2 + v_k^2 = 1$ precludes an open ball. Otherwise $\pi$ picks one coordinate from each circle. If $\pi(V_0)$ contained a nonempty open box $B \subseteq (-1, 1)^r$, then for each sign vector $\sigma \in \{1, -1\}^r$, assigning $u_k$ to the selected coordinate and $\sigma_k\sqrt{1 - u_k^2}$ to the unselected coordinate defines a continuous open embedding $g_\sigma : B \to \T^r$. Each $g_\sigma^{-1}(V_0)$ is closed with empty interior in $B$; deleting these $2^r$ sets successively from $B$ leaves a nonempty open set at every step, contradicting $B \subseteq \bigcup_\sigma g_\sigma^{-1}(V_0)$.
+
+\paragraph{Step 4: Full-torus degeneration bound.}
+Set $\delta_0 := 0$. Pick a nonzero monomial $z^m$ of $F_0$ and fix either the real or imaginary part so that its coefficient in $F_0$ is nonzero; let $b'_\ell \in \Ralg$ denote that component of the $z^m$-coefficient in $F_\ell$ ($0$ if absent), so $b'_0 \neq 0$. Whenever $Z_t = \T^r$, Step~2 implies $H_t \equiv 0$ as a Laurent polynomial, so $g(t) := \sum_{\ell=0}^s b'_\ell e^{-\delta_\ell t} = 0$. By induction on the number of nonzero terms $k \ge 1$ using Rolle's theorem (after dividing out one exponential factor), a sum of $k$ nonzero real exponentials with distinct exponents has at most $k - 1$ distinct real zeros. Hence $Z_t = \T^r$ holds for at most $s$ real values of $t$. Set $N_0 := 1$ if $s = 0$; otherwise use \Cref{prop:real-qe}(1) to choose an integer $N_0 \ge 1$ with $|b'_0|(1 + \delta_1 N_0) > \sum_{\ell=1}^s |b'_\ell|$. Since $e^{\delta_1 t} \ge 1 + \delta_1 t$ and $\delta_\ell \ge \delta_1$, we have $\sum_{\ell=1}^s |b'_\ell| e^{-\delta_\ell t} < |b'_0|$ for all $t \ge N_0$, forcing $g(t) \neq 0$.
+\end{proof}
+
+\subsection{Eventual Truth and Diagonal Limits Along Exponential Paths}\label{subsec:exp-path-limit}
+
+\begin{proposition}[Eventual Truth, Iterated Limits, and Diagonal Limits]\label{prop:exp-path-limit}
+Given integers $n, s \ge 0$, real algebraic numbers $\delta_1, \dots, \delta_s \in \Ralg$ (not required to be $\Q$-linearly independent), and a first-order ordered-ring formula $\Phi(x, h, y)$ over $\Ralg$ with $x \in \R^n$, $h \in \R$, $y \in \R^s$, put $y(t) := (e^{-\delta_i t})_{i=1}^s$ ($t \in \R$). There is a uniform halting algorithm that:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item computes a quantifier-free formula $B(x, h)$ over $\Ralg$ such that for every fixed $(x, h) \in \R^n \times \R$, the truth value of $\Phi(x, h, y(t))$ eventually equals $B(x, h)$ as $t \to +\infty$ (omitting $h$ if $\Phi$ does not depend on $h$);
+  \item computes a quantifier-free formula $D(x)$ over $\Ralg$ and a rational $c_* > 0$ such that for every fixed $x \in \R^n$, $B(x, h)$ equals $D(x)$ for all sufficiently small $h > 0$, and for every fixed $0 < c \le c_*$, the diagonal specialization $\Phi(x, e^{-ct}, y(t))$ eventually equals $D(x)$ as $t \to +\infty$;
+  \item outputs finite lists $\mathcal{L}_1(x, h)$ and $\mathcal{L}_2(x)$ of nonzero polynomials over $\Ralg$ such that on any compact subset where the respective list has a constant sign pattern (each polynomial positive, negative, or zero), the stabilization in~(1) and~(2) is \emph{uniform} (for each fixed $c \in (0, c_*]$ in the diagonal case). Whenever the compact subset is given by a real-algebraic formula (or taken to be a single point when no corresponding free parameters occur), the algorithm further computes a uniform threshold integer $N \ge 1$ valid for all $t \ge N$ (or $0 < h \le 1/N$), taking a real algebraic $c \in (0, c_*]$ as input in the diagonal case.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Eliminate quantifiers from $\Phi(x, h, y)$ via \Cref{prop:real-qe}(2) to express it as a Boolean combination of polynomial sign tests. Substituting $y = y(t)$ into each atomic polynomial and collecting terms with equal exponent $\lambda = \sum_{i=1}^s \alpha_i \delta_i \in \Ralg$ ($\alpha \in \N^s$) yields finite sums
+\[
+  \sum_{\lambda} e^{-\lambda t} Q_\lambda(x, h), \qquad
+  Q_\lambda(x, h) = \sum_{k} A_{\lambda k}(x) h^k,
+\]
+where comparisons, mergers, and deletion of identically zero $Q_\lambda, A_{\lambda k}$ are performed via \Cref{prop:real-qe}(1) (empty sums have sign~$0$).
+
+\paragraph{Construction of $B(x, h)$, $D(x)$, and $c_*$.}
+For fixed $(x, h)$, as $t \to +\infty$ the sign of each atomic sum eventually agrees with the sign of $Q_\lambda(x, h)$ for the \emph{smallest} $\lambda$ at which $Q_\lambda(x, h) \neq 0$ (or $0$ if all vanish). Replacing every atomic test by this finite Boolean rule yields $B(x, h)$, with $\mathcal{L}_1$ consisting of all nonzero $Q_\lambda$.
+Similarly, for fixed $x$ and sufficiently small $h > 0$, the sign of $Q_\lambda(x, h)$ is that of the smallest-$k$ nonzero $A_{\lambda k}(x)$, so replacing every atomic test by the \emph{lexicographically smallest} $(\lambda, k)$ with $A_{\lambda k}(x) \neq 0$ produces $D(x)$, with $\mathcal{L}_2$ consisting of all nonzero $A_{\lambda k}$.
+
+Let $g > 0$ be the minimum positive difference $|\lambda - \lambda'|$ among all exponents appearing across all atoms ($g := 1$ if fewer than two distinct exponents appear), and let $L := \max(\{0\} \cup \{k\})$ over all appearing $h$-exponents. Choose a rational $c_* \in (0, g / (1 + L))$ via \Cref{prop:real-qe}(1). For any $0 < c \le c_*$ and any pair $(\lambda_1, k_1) <_{\mathrm{lex}} (\lambda_2, k_2)$ with $0 \le k_1, k_2 \le L$: if $\lambda_1 = \lambda_2$ then $\lambda_1 + c k_1 < \lambda_2 + c k_2$; if $\lambda_1 < \lambda_2$ then $\lambda_2 - \lambda_1 \ge g > \frac{gL}{1+L} \ge c_* L \ge c(k_1 - k_2)$, again giving $\lambda_1 + c k_1 < \lambda_2 + c k_2$. Thus substituting $h = e^{-ct}$ preserves the strict lexicographic order of $(\lambda, k)$, proving that $\Phi(x, e^{-ct}, y(t))$ eventually agrees with $D(x)$.
+
+\paragraph{Uniform stabilization and effective thresholds.}
+On any nonempty compact set $C$ with constant sign pattern for $\mathcal{L}_1$ (or $\mathcal{L}_2$), the leading nonzero term index of every atomic exponential sum (or $h$-power sum, or diagonal sum) is constant on $C$. Whenever a leading term exists, the ratio of the sum of absolute values of the remaining coefficients to the absolute value of the leading coefficient is continuous on compact $C$, hence bounded by some integer $M \ge 1$. When $C$ is specified by a real-algebraic formula, \Cref{prop:real-qe}(2) tests emptiness, determines the constant sign pattern, and finds a valid $M$ by checking $M = 1, 2, \dots$ via universal sentences. For an exponential sum (including diagonal specialization) with minimum positive gap $\Delta > 0$ between the leading exponent and all subsequent exponents, choosing an integer $N \ge 1$ with $1 + \Delta N > M$ guarantees $M e^{-\Delta t} \le M / (1 + \Delta N) < 1$ for all $t \ge N$; for a positive $h$-power sum, choosing $N > M$ ensures $M/N < 1$ for $0 < h \le 1/N$. Taking the maximum over finitely many atoms yields the uniform threshold $N$.
+\end{proof}
+
+\subsection{The Exact Limit Set \texorpdfstring{$K$}{K} and Two-Sided Exponential Convergence}\label{subsec:hausdorff}
+
+\begin{proposition}[Effective Limit Set and Two-Sided Exponential Hausdorff Approximation]\label{prop:hausdorff-limit}
+Given integers $n, s \ge 0$, real algebraic numbers $\delta_1, \dots, \delta_s \in \Ralg$, and a first-order ordered-ring formula $\Phi(z, y)$ over $\Ralg$ ($z \in \R^n$, $y \in \R^s$), let $y(t) := (e^{-\delta_i t})_{i=1}^s$, $Z_t := \{z \in \R^n : \Phi(z, y(t))\}$, and $K := \bigcap_{T > 0} \overline{\bigcup_{t > T} Z_t}$. There exists a uniform halting algorithm that:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item outputs a quantifier-free formula over $\Ralg$ defining $K$, decides emptiness of $K$ and computes $\dimproj(K)$ when nonempty, and decides whether $\{Z_t\}$ is eventually uniformly bounded (i.e., whether there exist $R, T > 0$ such that $Z_t \subseteq B(0, R)$ for all $t \ge T$);
+  \item whenever $\{Z_t\}$ is eventually uniformly bounded (in particular, when $Z_t \subseteq \T^r$ for all $t$), guarantees that $K$ is compact and outputs a rational $c > 0$ and an integer $N \ge 1$ such that for every real $t \ge N$,
+  \begin{equation}\label{eq:two-sided-hausdorff}
+    \forall z \in Z_t\ \exists x \in K\ \|z - x\| < e^{-ct}
+    \qquad \text{and} \qquad
+    \forall x \in K\ \exists z \in Z_t\ \|z - x\| < e^{-ct}.
+  \end{equation}
+  In particular, $Z_t = \varnothing$ for all $t \ge N$ if $K = \varnothing$, and $Z_t \neq \varnothing$ for all $t \ge N$ if $K \neq \varnothing$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Apply \Cref{prop:exp-path-limit}(1) to $\psi(x, h, y) \equiv \exists z\,(\Phi(z, y) \wedge \|z - x\|^2 < h^2)$ to obtain a quantifier-free formula $\Theta(x, h)$. Because $\psi(x, h, y(t))$ stabilizes as $t \to +\infty$, the open ball $B(x, h)$ meets $Z_t$ for unboundedly many $t$ if and only if it meets $Z_t$ for all sufficiently large $t$, i.e., if and only if $\Theta(x, h)$ holds. Hence $x \in K \iff \forall h > 0\ \Theta(x, h)$. Applying \Cref{prop:real-qe}(2)--(3) gives the quantifier-free formula, emptiness test, and $\dimproj(K)$. Applying \Cref{prop:exp-path-limit}(1) to $\forall z\,(\Phi(z, y) \Rightarrow \|z\|^2 < R^2)$ yields $E(R)$, and deciding $\exists R > 0\ E(R)$ via \Cref{prop:real-qe}(2) decides eventual uniform boundedness.
+
+Now suppose $\{Z_t\}$ is eventually uniformly bounded; then $K$ is closed and bounded, hence compact. Form the parameter-free formula $G(h, y)$ asserting $h > 0$ together with
+\[
+  \bigl(\forall z\,(\Phi(z, y) \Rightarrow \exists x \in K\ \|z - x\|^2 < h^2)\bigr)
+  \;\wedge\;
+  \bigl(\forall x \in K\ \exists z\,(\Phi(z, y) \wedge \|z - x\|^2 < h^2)\bigr).
+\]
+Fix any $h > 0$. If the first conjunct failed at arbitrarily large times $t_j \to +\infty$, picking $z_j \in Z_{t_j}$ with $\dist(z_j, K) \ge h$ and passing to a convergent subsequence (by uniform boundedness) would produce a limit $z^* \in K$ with $\|z_j - z^*\| \ge h$, a contradiction (this applies also when $K = \varnothing$). For the second conjunct (vacuous if $K = \varnothing$), cover compact $K$ by finitely many balls $B(x_i, h/2)$ ($x_i \in K$). Since $\Theta(x_i, h/2)$ holds for each $i$, every such ball meets $Z_t$ for all sufficiently large $t$, and the triangle inequality establishes the second conjunct. Thus $G(h, y(t))$ is eventually true for every fixed $h > 0$. Invoking \Cref{prop:exp-path-limit}(2)--(3) on $G(h, y)$ yields $c := c_* > 0$ and $N \ge 1$ satisfying~\eqref{eq:two-sided-hausdorff}.
+\end{proof}
+
+\subsection{High-Codimension Integer Envelopes, Frequency-Lattice Invariance, and Separation Equivalence}\label{subsec:alg-envelope}
+
+\begin{proposition}[Effective Low-Dimensional Integer Algebraic Envelopes on the Torus]\label{prop:alg-envelope}
+Let $r \ge 1$, and let $K \subseteq \T^r$ be a nonempty set defined by a real-algebraic ordered-ring formula in coordinates $x_j = \Re z_j, y_j = \Im z_j$, with $d := \dimproj(K)$. Then $0 \le d \le r$ is computable, and there exists a uniform halting algorithm outputting an integer $L \ge 1$ and, for every $(d + 1)$-element subset $J \subseteq \{1, \dots, r\}$, a nonzero integer polynomial $P_J \in \Z[Z_j : j \in J]$ (an empty family if $d = r$) such that:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item every $P_J$ vanishes identically on $K$, and for all $z \in \T^r$,
+  \[
+    \bigl|P_J(z_J)\bigr| \le L \dist(z, K)
+  \]
+  (for either Euclidean or $\ell_\infty$ complex-coordinate distance); in particular, if $c > 0$ and $\dist(z, K) \le e^{-ct}$, then $|P_J(z_J)| \le e^{-ct/2}$ whenever $t \ge 2L/c$;
+  \item in any field $F$ of characteristic zero, every $w \in F^r$ satisfying $P_J(w_J) = 0$ for all $|J| = d + 1$ has $\trdeg_{\Q}\Q(w_1, \dots, w_r) \le d$;
+  \item writing $V := \{w \in \C^r : P_J(w_J) = 0\ \forall |J| = d + 1\}$, the maximum size $|I|$ of a coordinate set whose projection is Zariski dense in $\C^{|I|}$ equals $d$ for all three sets $K$, $\overline{K}^{\mathrm{Zar}}$, and $V$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $x_j^2 + y_j^2 = 1$ prevents any projection containing both $x_j$ and $y_j$ from having interior, $d \le r$ and $d$ is computed by \Cref{prop:real-qe}(3). If $d = r$, all claims hold trivially (with~(3) verified as below). Assume $0 \le d \le r - 1$ and fix $|J| = d + 1$.
+
+\paragraph{Constructing integer polynomials from real-part projections.}
+The real-part projection $A_J := \pi_{\Re, J}(K) \subseteq [-1, 1]^J$ has empty interior by maximality of $d$. Eliminate quantifiers from $A_J$ via \Cref{prop:real-qe}(2), discard identically zero test polynomials, and let $H(X_J) \neq 0$ be the product of all remaining nonzero real-algebraic test polynomials. At every point of $A_J$, at least one factor vanishes (else all signs would stay constant on a neighborhood, creating an interior point), so $H|_{A_J} = 0$.
+
+For each nonzero coefficient $\alpha_t$ of $H$, divide out all powers of $U$ from its isolating integer polynomial and normalize to a monic rational polynomial $g_t \in \Q[U]$ with $g_t(0) \neq 0$ and $g_t(\alpha_t) = 0$. Replacing each nonzero coefficient $\alpha_t$ independently by all complex roots of $g_t$ (counted with multiplicity) and multiplying all resulting polynomials produces $\widetilde{H}(X_J)$. Every factor is nonzero and $H$ is one of the factors, so $\widetilde{H} \neq 0$ and $\widetilde{H}|_{A_J} = 0$. Moreover, each coefficient of $\widetilde{H}$ is symmetric in each block of roots separately, hence is effectively expressible via the fundamental theorem of symmetric polynomials (eliminating lexicographically leading monomials in finitely many steps) as a rational polynomial in the coefficients of the $g_t$. Clearing denominators yields a nonzero integer polynomial $H_J \in \Z[X_J]$ vanishing on $A_J$.
+
+Set $N_J := \deg H_J$ and define
+\[
+  P_J(Z_J) := 2^{N_J} \left(\prod_{j \in J} Z_j^{N_J}\right)
+  H_J\Bigl(\bigl((Z_j + Z_j^{-1})/2\bigr)_{j \in J}\Bigr) \in \Z[Z_J].
+\]
+Then $P_J|_K = 0$. If $P_J \equiv 0$, evaluating at $Z_j = e^{i\theta_j} \in \T^{d+1}$ would force $H_J \equiv 0$ on $[-1, 1]^J$, contradicting $H_J \neq 0$.
+
+\paragraph{Verification of~(1)--(3).}
+Writing $P_J(Z) = \sum_\nu a_{J,\nu} Z^\nu$, set $L := 1 + \sum_{J,\nu} |a_{J,\nu}| \sum_{j=1}^r \nu_j \ge 1$. For any $z, b \in \T^r$, telescoping monomials gives $|z^\nu - b^\nu| \le \bigl(\sum_j \nu_j\bigr)\max_j |z_j - b_j|$, so $|P_J(z_J)| = |P_J(z_J) - P_J(b_J)| \le L \max_j |z_j - b_j| \le L \|z - b\|$; taking the infimum over $b \in K$ yields~(1) (with $e^{ct/2} \ge 1 + ct/2 > L$ for $t \ge 2L/c$).
+Part~(2) is immediate: any $d + 1$ algebraically independent coordinates $w_j$ would violate $P_J(w_J) = 0$.
+For~(3), $K \subseteq \overline{K}^{\mathrm{Zar}} \subseteq V$ and the equations $P_J = 0$ bound the maximum Zariski-dense projection size of all three sets by $d$. Conversely, choose $d$ real-imaginary coordinates (necessarily from $d$ distinct circles, indexed by $I$) whose projection of $K$ contains an open box. For any nonzero $Q \in \C[Z_I]$, let $E$ be the countable field generated over $\Q(i)$ by the coefficients of $Q$; pick real coordinates $u$ in the box inductively algebraically independent over $E$, and lift to $z \in K$. Since $x_j = (z_j + z_j^{-1})/2$ and $y_j = (z_j - z_j^{-1})/(2i)$, we have $u \subset E(z_I)$, so $z_I$ is algebraically independent over $E$ and $Q(z_I) \neq 0$ (trivially for $d = 0$), proving~(3).
+\end{proof}
+
+With \Cref{prop:hausdorff-limit,prop:alg-envelope} in place, we establish canonical invariance of the torus classification under arbitrary frequency-lattice choices (\Cref{thm:trichotomy}(2)) with no forward references.
+
+\begin{proposition}[Minimal Integer Frequency Lattice and Covering Invariance]\label{prop:lattice-invariance}
+In the setting of \Cref{prop:torus-norm} with $f \not\equiv 0$, let $\Gamma := \sum_{\lambda \in \Lambda} \Z\Im\lambda$ (of rank $r \ge 0$). There is a uniform halting algorithm computing a $\Z$-basis $\nu = (\nu_1, \dots, \nu_r)$ of $\Gamma$.
+More generally, for any $\Q$-linearly independent tuple $\omega = (\omega_1, \dots, \omega_r) \in \Ralg^r$ with $\Gamma \subseteq \sum_{j=1}^r \Z\omega_j$, let $H_t^\eta, Z_t^\eta, K^\eta \subseteq \T^r$ be the resulting torus objects for $\eta \in \{\omega, \nu\}$. One can compute a nonsingular integer matrix $B \in \Z^{r \times r}$ with $\nu = B\omega$ such that the monomial map $p(z) := \bigl(\prod_{j=1}^r z_j^{B_{ij}}\bigr)_{i=1}^r : \T^r \to \T^r$ is a surjective finite covering map satisfying
+\[
+  H_t^\omega = H_t^\nu \circ p, \qquad
+  Z_t^\omega = p^{-1}(Z_t^\nu), \qquad
+  K^\omega = p^{-1}(K^\nu).
+\]
+In particular, both $K^\omega$ and $K^\nu$ are defined by real-algebraic formulas, they are simultaneously empty or nonempty, $\dimproj(K^\omega) = \dimproj(K^\nu)$ when nonempty, and replacing the cleared-denominator basis $\xi$ of \Cref{prop:torus-norm} by $\nu$ preserves all conclusions of \Cref{prop:torus-norm}.
+\end{proposition}
+
+\begin{proof}
+When $r = 0$, $\Gamma = \{0\}$ and all claims are trivial; assume $r \ge 1$.
+
+\paragraph{Computing a $\Z$-basis of $\Gamma$.}
+Let $\xi$ be the cleared-denominator frequency tuple from \Cref{prop:torus-norm}. Stacking the integer coordinate rows of $u_\lambda = \Im\lambda$ in $\xi$ forms an integer matrix $M$ of full column rank $r$, whose row lattice $L \subseteq \Z^r$ is isomorphic to $\Gamma$ via $a \mapsto a \cdot \xi$. Performing standard unimodular row operations (swaps, sign flips, and Euclidean row reductions) from column~$1$ to column~$r$ reduces $M$ to an upper-triangular nonsingular $r \times r$ integer matrix $U$ (with zero rows below) whose rows generate $L$ over $\Z$. Thus $\nu := U\xi$ is a $\Z$-basis of $\Gamma$.
+
+\paragraph{Finite covering and inheritance of \Cref{prop:torus-norm}.}
+For any admissible $\omega$, \Cref{prop:real-qe}(1) computes the unique integer matrix $B$ with $\nu = B\omega$, and $D := \det B \neq 0$ by $\Q$-independence of $\nu$. Unique coordinate representations give $m_\lambda^\omega = m_\lambda^\nu B$ and hence $p(z)^{m_\lambda^\nu} = z^{m_\lambda^\omega}$, yielding $F_\ell^\omega = F_\ell^\nu \circ p$, $H_t^\omega = H_t^\nu \circ p$, and $Z_t^\omega = p^{-1}(Z_t^\nu)$.
+
+Writing $E(\theta) := (e^{i\theta_j})_{j=1}^r$, we have $p(E(\theta)) = E(B\theta)$, so $p$ is surjective. Setting $C := \adj(B)$, any $w = p(z)$ satisfies $z_j^D = \prod_{k=1}^r w_k^{C_{jk}}$, so the kernel $G = \ker p$ consists of $|D|$-th roots of unity and is finite. Over a small product of open arcs $V$ with continuous argument branch $\theta(w)$, setting $s_V(w) := E(B^{-1}\theta(w))$ yields mutually inverse homeomorphisms $V \times G \leftrightarrow p^{-1}(V)$, showing that $p$ is a finite covering map and hence open. Continuity and openness yield $p^{-1}(\overline{S}) = \overline{p^{-1}(S)}$ for every $S \subseteq \T^r$; applying this to $\bigcup_{t > T} Z_t^\nu$ gives $K^\omega = p^{-1}(K^\nu)$ and, by surjectivity, $p(K^\omega) = K^\nu$.
+
+Specializing to $\omega = \xi$ (with $B = U$), surjectivity and openness of $p$ imply that each $F_\ell^\nu$ is real-valued and non-identically-zero on $\T^r$, $\{F_0^\nu = 0\}$ has empty relative interior in $\T^r$, and $Z_t^\nu = \T^r \iff Z_t^\xi = \T^r$, preserving the full-torus degeneration bound $s$ and threshold $N_0$.
+
+\paragraph{Semialgebraicity and invariance of $\dimproj$.}
+For each $\eta \in \{\omega, \nu\}$, applying Step~3 of \Cref{prop:torus-norm} to $\Re F_0^\eta(z) + \sum_{\ell=1}^s y_\ell \Re F_\ell^\eta(z) = 0$ on $\T^r$ yields a real-algebraic parametric formula $\Phi^\eta(z, y)$ defining the compact family $Z_t^\eta$ (parameter-free if $s = 0$). By \Cref{prop:hausdorff-limit}(1), both $K^\omega$ and $K^\nu$ are defined by quantifier-free real-algebraic formulas.
+
+We now verify that every nonempty set $S \subseteq \T^r$ defined by a real-algebraic formula satisfies
+\begin{equation}\label{eq:proj-trdeg}
+  \dimproj(S) = \max_{z \in S} \trdeg_{\Q}\Q(z_1, \dots, z_r).
+\end{equation}
+The upper bound $\le$ follows directly from \Cref{prop:alg-envelope}(1)--(2). For the lower bound, let $d = \dimproj(S)$, pick an open box inside a $d$-coordinate projection of $S$, select real coordinates sequentially transcendental over $\Q$ and prior choices, and lift to $z \in S$; since $\Re z_j, \Im z_j \in \Q(i, z_1, \dots, z_r)$ and adjoining $i$ preserves transcendence degree, $\trdeg_{\Q}\Q(z_1, \dots, z_r) \ge d$ (trivially for $d = 0$).
+
+Finally, whenever $K^\omega, K^\nu \neq \varnothing$, every $z \in K^\omega$ and its image $w = p(z) \in K^\nu$ satisfy $\Q(w) \subseteq \Q(z)$ and $z_j^{|D|} \in \Q(w)$, so $\Q(z)/\Q(w)$ is algebraic and both have the same transcendence degree over $\Q$. Together with $p(K^\omega) = K^\nu$ and~\eqref{eq:proj-trdeg}, this yields $\dimproj(K^\omega) = \dimproj(K^\nu)$ (and hence $\dimproj(K^\nu) \le r - 1$ upon setting $\omega = \xi$).
+\end{proof}
+
+We also record that for high-codimension semialgebraic torus targets, distance separation and polynomial separation are algorithmically equivalent.
+
+\begin{proposition}[Effective Equivalence of Distance and Polynomial Separation]\label{prop:dist-poly-equiv}
+Let $r \ge 2$ and let $\omega_1, \dots, \omega_r \in \Ralg$ be $\Q$-linearly independent, with $\gamma(t) := (e^{i\omega_j t})_{j=1}^r$. Consider two auxiliary inputs and nonnegative functions $A(t)$:
+\begin{itemize}
+  \item \emph{Polynomial form:} an integer $0 \le d \le r - 2$ and nonzero polynomials $P_J \in \Z[Z_j : j \in J]$ for every $|J| = d + 1$, with $A_P(t) := \max_{|J| = d + 1} |P_J(\gamma(t)_J)|$;
+  \item \emph{Distance form:} a nonempty set $K \subseteq \T^r$ defined by a real-algebraic formula with $\dimproj(K) \le r - 2$, with $A_K(t) := \dist(\gamma(t), K)$ (Euclidean or $\ell_\infty$ complex-coordinate distance).
+\end{itemize}
+For each of the following two separation tasks, uniform algorithms for the two forms reduce to one another using at most one oracle call:
+\textup{(a)} output integers $B \ge 1, N \ge 3$ such that $A(t) > \exp(-(\log t)^B)$ for all $t \ge N$;
+\textup{(b)} given additionally a rational $c > 0$, output an integer $T \ge 1$ such that $A(t) > e^{-ct}$ for all $t \ge T$.
+Moreover, in either form, \textup{(a)} effectively implies \textup{(b)} with $T = \max\{N, \lceil((2B)^B/c)^2\rceil\}$.
+\end{proposition}
+
+\begin{proof}
+The reduction from distance form to polynomial form is immediate from \Cref{prop:alg-envelope}(1): compute $d, P_J, L$ so that $A_P(t) \le L A_K(t)$. For~(a), when $t \ge \max(N, 3L)$ we have $s := \log t \ge 1 + \log L$ and hence $s^{B+1} - s^B \ge \log L$, yielding $A_K(t) > L^{-1} e^{-s^B} \ge e^{-s^{B+1}}$; for~(b), query the polynomial algorithm at $c/2$ and raise the threshold to at least $\lceil 2L/c \rceil$.
+
+Conversely, given $\{P_J\}$, let $D(z) := \max_J |P_J(z_J)|$ and $K := \{z \in \T^r : D(z) = 0\}$. If $K = \varnothing$, search via \Cref{prop:real-qe}(2) for an integer $m \ge 1$ with $D(z) > 1/m$ on $\T^r$, set $B = 1$ and $N = \max(3, m)$ for~(a), and apply the final conversion for~(b). If $K \neq \varnothing$, the transcendence argument of \Cref{prop:alg-envelope}(3) ensures $\dimproj(K) \le d \le r - 2$. Eliminate quantifiers via \Cref{prop:real-qe}(2) from
+\[
+  \exists z \in \T^r\ \bigl(\dist(z, K) \ge h \;\wedge\; D(z) \le v\bigr) \qquad (h, v > 0).
+\]
+For every fixed $h > 0$, compactness renders this formula false for sufficiently small $v > 0$. Pick an integer $k \ge 1$ strictly larger than all $h$-degrees of nonzero atomic test polynomials in the quantifier-free output; substituting $v = h^k$ preserves the lexicographic order $(j, i)$ on monomials $h^i v^j$, so there exists an integer $m \ge 1$ (computable by testing $m = 1, 2, \dots$ via \Cref{prop:real-qe}(2)) such that for all $0 < h \le 1/m$ and $z \in \T^r$, $\dist(z, K) \ge h \implies D(z) > h^k$. For~(a), take $t \ge \max(N, m, 3^k)$ and $h = e^{-s^B} \le 1/t \le 1/m$ ($s = \log t \ge k \ge 1$) to get $A_P(t) > e^{-k s^B} \ge e^{-s^{B+1}}$; for~(b), query the distance algorithm at $c/k$ and raise the threshold to at least $\lceil km/c \rceil$. Finally, $e^{s/(2B)} \ge s/(2B)$ yields $s^B \le (2B)^B \sqrt{t} \le c t$ for $t \ge ((2B)^B/c)^2$.
+\end{proof}
+
+\paragraph{Closing parts~(1), (2), and Cases~1 and~3 of \Cref{thm:trichotomy}.}
+Given a non-identically-zero input $f$, \Cref{prop:torus-norm} computes the torus normalization, formula $\Phi(z, y)$, and degeneration threshold $N_0$ (establishing \Cref{thm:trichotomy}(1)), while \Cref{prop:lattice-invariance} establishes canonical invariance (\Cref{thm:trichotomy}(2)). Applying \Cref{prop:hausdorff-limit} to the compact family $Z_t \subseteq \T^r$ computes $K$, tests emptiness, outputs $d = \dimproj(K)$, and yields $b \in \Q_{>0}$ and $N_1 \ge 1$. Set $N := \max(N_0, N_1)$:
+\begin{itemize}
+  \item If $K = \varnothing$ (including $r = 0$), \Cref{prop:hausdorff-limit}(2) directly gives Case~1 ($Z_t = \varnothing$ for all $t \ge N$).
+  \item If $K \neq \varnothing$ and $d \le r - 2$ (so $r \ge 2$), put $c := b/2 > 0$ and apply \Cref{prop:alg-envelope} to obtain $L \ge 1$ and nonzero integer polynomials $Q_J$ for all $|J| = d + 1$. For each $|I| = r - 1$, let $J \subset I$ be its smallest $d + 1$ indices and view $Q_J$ as $P_I \in \Z[Z_j : j \in I]$. Increasing $N$ to $\max(N, \lceil 2L/b \rceil)$ ensures that every zero $t \ge N$ satisfies $\dist(\gamma(t), K) < e^{-bt} = e^{-2ct}$ and $|P_I(\gamma(t)_I)| \le e^{-bt/2} = e^{-ct}$ for all $|I| = r - 1$, giving Case~3.
+\end{itemize}
+The remaining Case~2 ($K \neq \varnothing$ and $d = r - 1$) is proved unconditionally in \Cref{sec:codim1}.

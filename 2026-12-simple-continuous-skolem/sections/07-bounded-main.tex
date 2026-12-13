@@ -1,0 +1,165 @@
+\section[Bounded-Interval Decision, Main Completion, and the Three-Frequency Barrier]{Squarefree Bounded-Interval Decision, Main Completion, and the Three-Frequency Barrier}\label{sec:bounded-main}
+
+This section supplies the remaining piece of the top-down assembly---the squarefree bounded-interval decision procedure (\Cref{prop:bounded-decision})---completes the proof of \Cref{cor:lds}, and gives a self-contained analysis of the three-frequency curve $S(z) = z_1 + z_2 + z_3 - \tfrac{1}{2}$ explaining why multiplicative subtorus covers cannot resolve $r \ge 3$.
+
+\subsection{Squarefree Laurent Reduction and Bounded Sign-Change Search}\label{subsec:bounded-proof}
+
+\begin{theorem}[Squarefree Bounded-Interval Decision for Simple Exponential Sums, including \Cref{prop:bounded-decision}]\label{thm:bounded-full}
+Write $k := \Qbar \subset \C$. For every integer $n \ge 1$ and every $\Q$-linearly independent tuple $\lambda_1, \dots, \lambda_n \in k$, consider the two pointwise assertions:
+\begin{itemize}[leftmargin=*]
+  \item[$H$:] for every real $t > 0$, at least $n - 1$ of the numbers $e^{\lambda_1 t}, \dots, e^{\lambda_n t}$ are algebraically independent over $k$;
+  \item[$H_+$:] for every rational $t \in \Q_{>0}$, all $n$ numbers $e^{\lambda_1 t}, \dots, e^{\lambda_n t}$ are algebraically independent over $k$.
+\end{itemize}
+There exist uniform halting Turing machines taking real algebraic 4-tuples $(a_j, b_j, c_j, d_j)$ ($1 \le j \le m$, $m \ge 0$) defining $f(t)$ in~\eqref{eq:f-def} and a rational $T \in \Q_{\ge 0}$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Half-line decision under $H$ alone, i.e., \Cref{prop:bounded-decision})} Assuming $H$ and the promise that all nonnegative real zeros of $f$ lie in $[0, T]$, the algorithm halts and decides whether $f$ has a nonnegative real zero.
+  \item \textup{(Arbitrary bounded interval under $H$ and $H_+$)} Assuming $H$ and $H_+$, without any promise outside $[0, T]$, the algorithm halts and decides whether $f$ has a zero in $[0, T]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+First test $f(0) = \sum_{j=1}^m c_j = 0$ via \Cref{prop:real-qe}(1). If $f(0) = 0$ (covering $f \equiv 0$), return YES; otherwise if $T = 0$, return NO. Assume henceforth $f(0) \neq 0$ and $T > 0$.
+
+\paragraph{Step 1: Mixed integer exponent coordinates and involution.}
+Using \Cref{prop:real-qe}(1), compute $\Q$-bases separately for $\{a_j\}$ and $\{b_j\}$ and divide each basis by a common denominator of its coordinates. Concatenate the real basis with $i$ times the frequency basis to form $\lambda = (\lambda_1, \dots, \lambda_n) \in k^n$, which is $\Q$-linearly independent (separating real and imaginary parts). If $n = 0$, then $f(t) \equiv f(0) \neq 0$; return NO. Otherwise every $a_j \pm i b_j$ is a computable integer combination of $\lambda$. Set $Z(t) := (e^{\lambda_1 t}, \dots, e^{\lambda_n t})$ and $A := k[X_1^{\pm 1}, \dots, X_n^{\pm 1}]$. Expanding cosines and sines and merging equal exponents yields $f(t) = F(Z(t))$ with $F \in A$. Define the ring involution $*$ on $A$ conjugating coefficients, fixing variables with real $\lambda_j$, and inverting variables with purely imaginary $\lambda_j$. By construction $F^* = F$, and $G^*(Z(t)) = \overline{G(Z(t))}$ for all $G \in A$ and $t \in \R$.
+
+\paragraph{Step 2: Effective squarefree reduction for the derivation $D$.}
+Multiply $F$ by a Laurent monomial to obtain $P \in k[X_1, \dots, X_n]$ not divisible by any variable $X_j$. If $P$ is constant, then $F$ is a unit of $A$ and never vanishes; return NO. Otherwise define the $k$-derivation
+\[
+  D := \sum_{j=1}^n \lambda_j X_j \partial_{X_j},
+\]
+which satisfies $\frac{d}{dt}(G(Z(t))) = (DG)(Z(t))$. Compute $Q_0 := P / \gcd(P, DP)$ effectively in the UFD $k[X_1, \dots, X_n]$ by induction on the number of variables (extracting content over the lower polynomial ring $B$, running univariate Euclidean algorithm over $\operatorname{Frac}(B)$, clearing denominators and content, and multiplying by the content gcd; all $k$-arithmetic runs in real and imaginary parts via \Cref{prop:real-qe}(1)).
+
+For every irreducible factor $p$ of $P$, we have $p \nmid Dp$: otherwise $\deg Dp \le \deg p$ forces $Dp = c p$ for some $c \in k$, whereas $D$ acts on each monomial $X^v$ by the distinct eigenvalues $v \cdot \lambda$ (by $\Q$-independence of $\lambda$), forcing $p$ to be a single monomial, contradicting $X_j \nmid P$ and nonconstancy of $p$. If $P = p^a h$ with $p \nmid h$, then $DP = p^{a-1}(a (Dp) h + p Dh)$ is divisible by $p^{a-1}$ and no higher power of $p$. Thus $Q_0$ retains each distinct irreducible factor of $P$ with multiplicity~$1$. Since $P(1, \dots, 1) = f(0) \neq 0$, define the normalized squarefree polynomial
+\[
+  Q := \frac{Q_0}{Q_0(1, \dots, 1)} \in k[X_1, \dots, X_n].
+\]
+The same calculation gives $\gcd(Q, DQ) = 1$, and $Q$ and $F$ have identical zero sets in $(\C^\times)^n$.
+
+\paragraph{Step 3: Self-conjugate real normalization.}
+Units in $A$ are nonzero scalars times Laurent monomials. Because $F^* = F$, the involution $*$ permutes the irreducible factors of $F$ in $A$ up to associates, so $Q^* = c X^v Q$ for some $c \in k^\times$ and $v \in \Z^n$. Evaluating at $(1, \dots, 1)$ gives $c = 1$. Applying $*$ again yields $(X^v)^* X^v = 1$, so $v_j = 0$ whenever $\lambda_j$ is real. Comparing coordinatewise minimum exponents of $Q^*$ and $Q$ computes $v$ effectively. Setting $\mu := v \cdot \lambda \in i\R$, the smooth function
+\[
+  g(t) := e^{\mu t / 2} Q(Z(t))
+\]
+satisfies $\overline{g(t)} = e^{-\mu t/2} Q^*(Z(t)) = e^{-\mu t/2} e^{\mu t} Q(Z(t)) = g(t)$ for all $t \in \R$, has $g(0) = 1$, and shares the exact real zero set of $f$.
+
+\paragraph{Step 4: Simplicity of all positive real zeros from $H$.}
+Suppose for contradiction that $g(t) = g'(t) = 0$ for some real $t > 0$. Since $e^{\mu t/2} \neq 0$, we have $Q(Z(t)) = 0$ and $(DQ)(Z(t)) = 0$. By $H$, pick $n - 1$ coordinates of $Z(t)$ algebraically independent over $k$, denoting their variables by $Y$ and the remaining variable by $W$ ($Y$ is empty if $n = 1$). If $Q \in k[Y] \setminus \{0\}$, then $Q(Z(t)_Y) = 0$ directly contradicts algebraic independence of $Z(t)_Y$. Otherwise $Q$ has positive degree in $W$; since $\gcd(Q, DQ) = 1$ in the UFD $k[Y, W]$, Gauss's lemma preserves coprimality in the PID $k(Y)[W]$, yielding a B\'ezout identity which after clearing denominators reads
+\[
+  U Q + V\, DQ = B(Y), \qquad U, V \in k[Y, W], \quad B \in k[Y] \setminus \{0\}.
+\]
+Evaluating at $Z(t)$ gives $0 = B(Z(t)_Y)$, again contradicting algebraic independence of $Z(t)_Y$. (Notice that selecting the $n - 1$ independent coordinates first avoids both $t = 0$ and the leading-coefficient degeneration issue in direct elimination; cf.~\cite[Proposition~3.4]{COW23}.)
+
+\paragraph{Step 5: Sign-change and derivative-bound grid search.}
+Expand $g(t) = \sum_b h_b e^{\nu_b t}$ ($h_b, \nu_b \in k$). Compute integers $M_b \ge |h_b \nu_b|$ and $N_b \ge |\nu_b|(T + 1)$ via \Cref{prop:real-qe}(1), and set $L := 1 + \sum_b M_b 3^{N_b}$, so $|g'(t)| \le L$ on $[0, T + 1]$. At any rational $t \in [0, T + 1]$, truncating the Taylor series of $e^{\nu_b t}$ after $s$ terms (error at most $3^{N_b} N_b^s / s!$) computes $g(t)$ to any prescribed rational error.
+
+For $j = 1, 2, \dots$, evaluate $g$ to error at most $2^{-j}$ at the $2^j + 1$ uniformly spaced grid points of the search interval:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item On $[0, T + 1]$ in case~(1) (and on $[0, T]$ in case~(2)), if two grid approximations exceed $2^{-j}$ and fall below $-2^{-j}$ respectively, halt and return YES.
+  \item On $[0, T]$, if every grid approximation has absolute value exceeding $2^{-j} + L T 2^{-j}$, halt and return NO.
+\end{enumerate}
+\emph{Soundness} follows from the intermediate value theorem for~(a) and from $|g'| \le L$ plus grid spacing $T 2^{-j}$ (and the tail promise in case~(1)) for~(b).
+\emph{Termination}: if $g$ has no zero on $[0, T]$, compactness yields $\min_{[0, T]} |g| > 0$, triggering~(b) for large $j$. If $g$ has a zero $t_* \in [0, T]$, then $t_* > 0$ (since $g(0) = 1$); in case~(1) we have $t_* \in (0, T] \subset (0, T + 1)$, while in case~(2) $H_+$ forces $Q(Z(T)) \neq 0$ and hence $t_* \in (0, T)$. In both cases $t_*$ is an interior simple zero by Step~4, flanked by strict sign-change intervals, triggering~(a) for large $j$.
+\end{proof}
+
+\subsection{Completion of \texorpdfstring{\Cref{thm:main,cor:lds}}{Theorem 1.2 and Corollary 1.3}}\label{subsec:proof-main}
+
+In \Cref{subsec:top-down-proof}, we proved \Cref{thm:main} assuming \Cref{thm:dim-transcendence,thm:trichotomy} and \Cref{prop:bounded-decision}. All three pillars have now been established (\Cref{thm:trichotomy} unconditionally in \Cref{sec:torus-tail,sec:codim1}, \Cref{thm:dim-transcendence,cor:qual-transcendence} under \Cref{assump:fpc} in \Cref{sec:kummer}, and \Cref{prop:bounded-decision} as \Cref{thm:bounded-full}(1)). We complete the proof of \Cref{cor:lds} by giving an effective reduction from diagonalizable real algebraic continuous linear dynamical systems to~\eqref{eq:f-def}.
+
+\corlds*
+
+\begin{proof}
+Given $n \ge 1$, a real algebraic matrix $A \in \Ralg^{n \times n}$ diagonalizable over $\C$, and vectors $x_0, c \in \Ralg^n$ in isolating-interval encoding, proceed in two effective steps.
+
+\paragraph{Step 1: Computing all distinct complex eigenvalues.}
+Compute the characteristic polynomial $\chi_A(X) := \det(X I_n - A) \in \Ralg[X]$. Substituting $X = \alpha + i\beta$ ($\alpha, \beta \in \R$) separates real and imaginary parts into real-algebraic bivariate polynomials $U(\alpha, \beta) := \Re\chi_A(\alpha + i\beta)$ and $V(\alpha, \beta) := \Im\chi_A(\alpha + i\beta)$. The zero set
+\[
+  \Sigma := \bigl\{(\alpha, \beta) \in \R^2 : U(\alpha, \beta) = 0 \;\wedge\; V(\alpha, \beta) = 0\bigr\}
+\]
+is finite (at most $n$ points), and every $(\alpha, \beta) \in \Sigma$ belongs to $\Ralg^2$ (as $\lambda = \alpha + i\beta$ is a root of $\chi_A$, so $\alpha = (\lambda + \bar\lambda)/2$ and $\beta = (\lambda - \bar\lambda)/(2i)$ are real algebraic).
+
+Enumerate pairs $(\alpha, \beta)$ of isolating-interval real algebraic numbers by total encoding length (verifying unique-root isolation via \Cref{prop:real-qe}(2)), collect distinct pairs satisfying $U(\alpha, \beta) = V(\alpha, \beta) = 0$, and after each discovery test via \Cref{prop:real-qe}(2) whether any element of $\Sigma$ remains unlisted. Because $\Sigma \subset \Ralg^2$ is finite, this search halts with the complete list of distinct complex eigenvalues $\lambda_1, \dots, \lambda_k \in \Qbar$ ($1 \le k \le n$).
+
+\paragraph{Step 2: Lagrange spectral projections to a simple exponential sum.}
+Since $A$ is diagonalizable over $\C$, its minimal polynomial is $\prod_{j=1}^k (X - \lambda_j)$ (indeed, diagonalizability of an arbitrary input $A \in \Ralg^{n \times n}$ over $\C$ is itself effectively testable by checking $\prod_{j=1}^k (A - \lambda_j I_n) = 0$), and $\C^n = \bigoplus_{j=1}^k \ker(A - \lambda_j I_n)$. Using \Cref{prop:real-qe}(1) on real and imaginary parts, compute the Lagrange interpolation matrices (spectral projections)
+\[
+  E_j := \prod_{\substack{1 \le \ell \le k \\ \ell \neq j}} \frac{A - \lambda_\ell I_n}{\lambda_j - \lambda_\ell} \in \Qbar^{n \times n} \qquad (1 \le j \le k),
+\]
+taking $E_1 := I_n$ when $k = 1$. On every eigenvector $v \in \ker(A - \lambda_r I_n)$ we have $E_j v = \delta_{jr} v$, so $\sum_{j=1}^k E_j = I_n$, $E_j E_r = \delta_{jr} E_j$, and $A E_j = \lambda_j E_j$. Consequently, for all $t \ge 0$,
+\[
+  e^{At} = \sum_{j=1}^k e^{\lambda_j t} E_j,
+  \qquad \text{hence} \qquad
+  f(t) := c^\top e^{At} x_0 = \sum_{j=1}^k \gamma_j e^{\lambda_j t},
+\]
+where $\gamma_j := c^\top E_j x_0 \in \Qbar$. Because $A, c, x_0$ are real, the eigenvalues are closed under complex conjugation with $\gamma_{j'} = \overline{\gamma_j}$ whenever $\lambda_{j'} = \overline{\lambda_j}$. Grouping real eigenvalues ($b_j = 0$, $\gamma_j \in \Ralg$) and conjugate pairs ($\lambda_j = a_j + i b_j$, $b_j > 0$, $\gamma_j = p_j + i q_j$, contributing $e^{a_j t}(2p_j\cos(b_j t) - 2q_j\sin(b_j t))$) yields an instance of~\eqref{eq:f-def}, to which \Cref{thm:main} applies directly.
+\end{proof}
+
+\subsection{Concrete Barrier Analysis: A Three-Frequency Curve Escaping Subtorus Covers}\label{subsec:three-freq-barrier}
+
+We conclude this section with a self-contained proof of the properties of the three-frequency barrier highlighted in \Cref{sec:overview}, showing concretely why high-codimension torus targets at rank $r \ge 3$ lie beyond finite covers by multiplicative subtori and two-frequency Baker estimates.
+
+\begin{proposition}[Three-Frequency Curve, Explicit Bivariate Certificate, and Coset Finiteness]\label{prop:three-freq}
+On $\T^3 = \{z \in \C^3 : |z_j| = 1\}$, define
+\[
+  S(z) := z_1 + z_2 + z_3 - \tfrac{1}{2}, \qquad
+  K := \{z \in \T^3 : S(z) = 0\},
+\]
+together with the integer polynomial and certificate function
+\[
+  P(X, Y) := (1 - 2X - 2Y)(XY - 2X - 2Y) - 4XY \in \Z[X, Y], \qquad
+  D(z) := \max_{1 \le i < j \le 3} |P(z_i, z_j)|.
+\]
+The following assertions hold unconditionally:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textup{(Codimension-two curve escaping all multiplicative cosets.)} The set $K$ surjects onto each single circle factor and satisfies $\dimproj(K) = 1 = 3 - 2$. Moreover, for \emph{every} nonzero integer vector $m = (m_1, m_2, m_3) \in \Z^3 \setminus \{0\}$ and every $b \in \C$, the intersection $K \cap \{z \in \T^3 : z_1^{m_1} z_2^{m_2} z_3^{m_3} = b\}$ is \emph{finite}.
+  \item \textup{(Explicit two-sided bounds.)} For every $z \in \T^3$, if $|S(z)| \le 1$ then $D(z) \le 12|S(z)|$; if $D(z) \le 1$ then $|S(z)| \le 2 D(z)$. Furthermore, in any field of characteristic zero, $P(z_1, z_2) = P(z_1, z_3) = P(z_2, z_3) = 0$ implies $\trdeg_{\Q}\Q(z_1, z_2, z_3) \le 1$.
+  \item \textup{(Effective tail positivity.)} Put $\gamma(t) := (e^{it}, e^{i\sqrt{2}t}, e^{i\sqrt{3}t})$. If an integer $N \ge 0$ guarantees $D(\gamma(t)) > e^{-t/4}$ for all $t \ge N$, then $|S(\gamma(t))|^2 - e^{-t} > 0$ for all $t \ge \max(N, 48)$. In particular, under \Cref{assump:fpc}, \Cref{thm:dim-transcendence} computes an integer $T_*$ such that $|S(\gamma(t))|^2 - e^{-t} > 0$ for all $t \ge T_*$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We verify the three assertions in turn.
+
+\paragraph{Verification of~(1).}
+Fix $z_1 = w = e^{i\theta}$ ($\theta \in [0, 2\pi]$) and set $B := \tfrac{1}{2} - w$, $c := \cos\theta$, $q := |B|^2 = \tfrac{5}{4} - c \in [\tfrac{1}{4}, \tfrac{9}{4}]$, $r := \sqrt{q} \in [\tfrac{1}{2}, \tfrac{3}{2}]$, and $\alpha := \arccos(r/2) \in (0, \pi/2)$. Multiplying $z_2 + z_3 = B$ ($z_2, z_3 \in S^1$) by $\overline{B}/r$ yields two unit complex numbers summing to $r > 0$, hence having common real part $r/2$ and opposite imaginary parts. Thus $K$ is parametrized by the two smooth branches ($\varepsilon \in \{1, -1\}$)
+\[
+  z_1 = w, \qquad z_2 = (B/r) e^{i\varepsilon\alpha}, \qquad z_3 = (B/r) e^{-i\varepsilon\alpha}.
+\]
+In particular $K$ surjects onto each circle. Since each branch has continuous bounded first derivative on $[0, 2\pi]$ (say bounded by $L \ge 1$), subdividing $[0, 2\pi]$ into $n$ subintervals covers any two-coordinate real projection by squares of total area at most $2n(4\pi L/n)^2 \to 0$, precluding any interior point and proving $\dimproj(K) = 1$.
+
+Fix a branch $\varepsilon$ and $m \in \Z^3 \setminus \{0\}$, and set $M(\theta) := z_1^{m_1} z_2^{m_2} z_3^{m_3} \in S^1$. Using $B'/B = i(1 - w/2)/q$, $(B/r)'/(B/r) = i\Im(B'/B)$, and $\alpha' = -\sin\theta / (2\sqrt{q}\sqrt{4 - q})$, the real-valued angular velocity $H(\theta) := M'(\theta)/(i M(\theta))$ equals
+\[
+  H(\theta) = m_1 + (m_2 + m_3)\frac{1 - c/2}{q} - \varepsilon(m_2 - m_3)\frac{\sin\theta}{2\sqrt{q}\sqrt{4 - q}}.
+\]
+If $M(\theta) = b$ ($|b| = 1$) held at infinitely many parameters on this branch, taking a strictly monotone convergent sequence to $\theta_*$ would make $\Re(\overline{b} M(\theta)) > 0$ near $\theta_*$; applying Rolle's theorem to $\Im(\overline{b} M(\theta))$ between consecutive solutions gives infinitely many zeros of its derivative $H(\theta)\Re(\overline{b} M(\theta))$, hence infinitely many distinct values of $c = \cos\theta$ where $H = 0$. Isolating the radical, squaring, and clearing denominators yields the polynomial identity
+\[
+  4(4 - q)\bigl[m_1 q + (m_2 + m_3)(1 - c/2)\bigr]^2 = (m_2 - m_3)^2 (1 - c^2) q
+\]
+(with $q = \tfrac{5}{4} - c$) for infinitely many $c$, hence identically in $c$. Evaluating at $c = 1$ ($q = \tfrac{1}{4}$) and $c = -1$ ($q = \tfrac{9}{4}$) gives $m_1 + 2(m_2 + m_3) = 0$ and $3m_1 + 2(m_2 + m_3) = 0$, forcing $m_1 = m_2 + m_3 = 0$; evaluating at $c = 0$ then forces $m_2 - m_3 = 0$, contradicting $m \neq 0$.
+
+\paragraph{Verification of~(2).}
+For $\{i, j, k\} = \{1, 2, 3\}$ and $z \in \T^3$, write $S := S(z)$ and $\langle u, v \rangle := \Re(u \overline{v})$. Direct expansion gives
+\[
+  P(z_i, z_j)
+  = 4 z_i z_j \Bigl[\bigl(\tfrac{1}{2} - z_i - z_j\bigr)\bigl(\tfrac{1}{2} - z_i^{-1} - z_j^{-1}\bigr) - 1\Bigr]
+  = 4 z_i z_j \bigl(|z_k - S|^2 - 1\bigr).
+\]
+Putting $E_k := |z_k - S|^2 - 1 = |S|^2 - 2\langle S, z_k \rangle$, we have $D(z) = 4\max_k |E_k|$. If $|S| \le 1$, then $|E_k| \le |S|^2 + 2|S| \le 3|S|$ and $D(z) \le 12|S|$.
+
+Conversely, suppose $D(z) \le 1$. Then $|z_k - S|^2 \le 5/4$ for each $k$, so $|z_i + z_j| \le \tfrac{1}{2} + |z_k - S| \le (1 + \sqrt{5})/2 < \sqrt{3}$ and hence $|z_i - z_j|^2 = 4 - |z_i + z_j|^2 > 1$ for all $i \neq j$. Setting $a := z_2 - z_1$ and $d := z_3 - z_1$, using $\overline{a} = -a/(z_1 z_2)$ and $\overline{d} = -d/(z_1 z_3)$ yields
+\[
+  2|\det(a, d)| = |\overline{a} d - a \overline{d}| = \left|\frac{a d (z_2 - z_3)}{z_1 z_2 z_3}\right| > 1.
+\]
+From $E_2 - E_1 = -2\langle S, a \rangle$ and $E_3 - E_1 = -2\langle S, d \rangle$, we have $|\langle S, a \rangle|, |\langle S, d \rangle| \le D(z)/4$. Solving this $2 \times 2$ real linear system (with $|a|, |d| \le 2$) gives
+\[
+  |S| \le \frac{D(z)(|a| + |d|)}{4|\det(a, d)|} \le 2 D(z).
+\]
+For the transcendence bound, observe that the $Y^2$-coefficient of $P(X, Y)$ is $-2(X - 2)$ while $P(2, Y) \equiv 12 \neq 0$. Thus $P(z_1, z_2) = P(z_1, z_3) = P(z_2, z_3) = 0$ forces $z_1 \neq 2$ and exhibits $z_2, z_3$ as roots of the nonzero quadratic $P(z_1, Y)$, so $\Q(z_1, z_2, z_3)/\Q(z_1)$ is algebraic and has transcendence degree at most~$1$ over $\Q$.
+
+\paragraph{Verification of~(3).}
+For any $t \ge \max(N, 48)$, if $|S(\gamma(t))| > 1$ then $|S(\gamma(t))|^2 > e^{-t}$ holds trivially; otherwise~(2) and $e^{t/4} \ge 1 + t/4 \ge 13 > 12$ yield
+\[
+  |S(\gamma(t))| \ge \frac{D(\gamma(t))}{12} > \frac{e^{-t/4}}{12} > e^{-t/2},
+\]
+and squaring gives $|S(\gamma(t))|^2 - e^{-t} > 0$. Since $(1, \sqrt{2}, \sqrt{3})$ is $\Q$-linearly independent, \Cref{thm:dim-transcendence} (as in Case~3 of \Cref{subsec:top-down-proof} with $r = 3, c = 1/4$) computes a valid threshold $T_*$ under \Cref{assump:fpc}.
+\end{proof}

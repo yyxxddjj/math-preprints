@@ -1,0 +1,159 @@
+\section{Effective Codimension-One Crossing and Uniform Waiting Bounds}\label{sec:codim1}
+
+This section completes the unconditional proof of \Cref{thm:trichotomy} by handling Case~2: whenever $K \subseteq \T^r$ has a projection onto some $r - 1$ real-imaginary coordinates with nonempty interior ($K \neq \varnothing$ when $r = 1$), a uniform halting algorithm computes positive integers $A_0, L_0$ guaranteeing that every trajectory $t \mapsto p\gamma(t)$ hits $Z_t$ in every interval $[a, a + L_0]$ ($a \ge A_0$), even in the presence of arbitrary non-sign-changing tangencies.
+\Cref{subsec:root-selection} constructs continuous moving real-root graphs; \Cref{subsec:kronecker-hitting} establishes quantitative Kronecker hitting times; and \Cref{subsec:codim1-waiting} combines flow transversality with joint Taylor-certificate enumeration to prove \Cref{thm:codim1-waiting}.
+
+\subsection{Jointly Continuous Real Root Selection for Perturbed Polynomials}\label{subsec:root-selection}
+
+\begin{proposition}[$C^1$ Limit Root Graphs and Continuous Perturbed Roots]\label{prop:root-selection}
+Let $d, s \ge 0$ be integers, $P_0, \dots, P_s \in \R[x_1, \dots, x_d, v]$ with $P_0 \not\equiv 0$, and $\delta_1, \dots, \delta_s > 0$. Set
+\[
+  P(t, x, v) := P_0(x, v) + \sum_{\ell=1}^s e^{-\delta_\ell t} P_\ell(x, v).
+\]
+Suppose $B \subseteq \R^d$ is a bounded nonempty open box such that for every $x \in B$, there exist real sequences $t_n \to +\infty$, $x_n \to x$, and $v_n \to v_*$ ($v_* \in \R$ allowed to depend on $x$) with $P(t_n, x_n, v_n) = 0$. Then there exist a closed box $D \subset B$ with nonempty interior, a threshold $T > 0$, a $C^1$ real function $h$ defined on an open neighborhood of $D$, and a jointly continuous real function $u : (T, \infty) \times D \to \R$ satisfying
+\[
+  P_0(x, h(x)) = 0, \quad
+  P(t, x, u(t, x)) = 0 \ \ (x \in D,\ t > T), \quad
+  \sup_{x \in D} |u(t, x) - h(x)| \to 0 \ \ (t \to +\infty).
+\]
+(When $d = 0$, $\R^0$ is a single point and all boxes and interiors equal that point; $s = 0$, repeated rates $\delta_\ell$, persistent multiple roots, and degree drops in $v$ as $t \to +\infty$ are all permitted.)
+\end{proposition}
+
+\begin{proof}
+Treat $v$ as the polynomial variable and $x$ or $(t, x)$ as parameters.
+
+\paragraph{Step 1: Fixing degrees and distinct complex root counts on a box.}
+Let $N := \max_\ell \deg_v P_\ell$. For $Q \in \{P_0, P\}$, consider two families of test quantities:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item all coefficients $[v^j]Q$ ($0 \le j \le N$);
+  \item for each $1 \le k \le N$, letting $Q_k := \sum_{j=0}^k ([v^j]Q) v^j$, all positive-order minors (in the power basis) of the Sylvester map
+  \[
+    \C[v]_{<k-1} \oplus \C[v]_{<k} \longrightarrow \C[v]_{<2k-1}, \qquad
+    (A, C) \longmapsto A Q_k + C \partial_v Q_k,
+  \]
+  where $\C[v]_{<0} := \{0\}$.
+\end{enumerate}
+Collect equal exponential terms in each test quantity as $\sum_a e^{-at} F_a(x)$ ($a \ge 0$, $F_a \in \R[x]$), drop zero terms, and extract the leading coefficient $F_{a_0}(x)$ of smallest exponent $a_0$ from each nonempty sum. The product of all these nonzero $F_{a_0}$ is a nonzero polynomial (empty product~$1$), hence cannot vanish identically on $B$; by continuity, pick a closed box $J \subset B$ with nonempty interior ($J := B$ if $d = 0$) on which this product never vanishes.
+
+On compact $J$, each $|F_{a_0}|$ has a positive lower bound while higher-exponent coefficients are bounded, so after multiplying by $e^{a_0 t}$ every test quantity converges uniformly to $F_{a_0}$ on $J$. Hence there exists $T_0 > 0$ such that for all $(t, x) \in (T_0, \infty) \times J$, each test quantity is either identically zero or everywhere nonzero. In particular, $P_0(x, \cdot)$ has constant degree $k_0$ on $J$; taking limits in the hypothesized sequences gives $P_0(x, v_*) = 0$, so $k_0 \ge 1$, and $P(t, x, \cdot)$ has constant degree $k_1 \ge k_0$ on $(T_0, \infty) \times J$.
+
+For any fixed complex polynomial $Q$ of degree $k \ge 1$ with $q$ distinct complex roots, $G := \gcd(Q, \partial_v Q)$ has degree $g = k - q$. Writing $Q = G L$ and $\partial_v Q = G M$ with $\gcd(L, M) = 1$, the kernel of $(A, C) \mapsto A Q + C \partial_v Q$ consists precisely of $(H M, -H L)$ with $\deg H < g$, so the Sylvester map has rank $(2k - 1) - g = k - 1 + q$. Since all minor patterns are fixed, $P_0$ on $J$ and $P$ on $(T_0, \infty) \times J$ each have a constant number of distinct complex roots (not required to coincide).
+
+\paragraph{Step 2: Local root continuity under fixed degree and distinct root count.}
+Suppose a real univariate polynomial varies continuously over a parameter space with constant degree $k \ge 1$ and constant number $q$ of distinct complex roots. At a fixed parameter, surround its $q$ distinct roots by open disks with pairwise disjoint closures, keeping nonreal disks disjoint from $\R$. Normalizing to monic form, all roots along a convergent parameter sequence stay uniformly bounded by $1 + M$ (where $M$ bounds the nonleading coefficients); by compactness and linear factorization, every disk retains the same multiplicity sum in a sufficiently small relative neighborhood. Since the total number of distinct roots remains $q$, each disk contains \emph{exactly one} distinct root of unchanged multiplicity, with no roots outside the disks. Shrinking the disks shows that each distinct root varies continuously; disks around real roots are conjugation-symmetric, so their unique roots remain real. In particular, if a fixed open real interval has no roots at its endpoints, the number of distinct real roots inside it is locally constant, and the smallest real root (when present) is locally continuous.
+
+\paragraph{Step 3: Constructing the $C^1$ limit graph $h$ and perturbed root $u$.}
+Fix $a \in \Int J$ and a hypothesized sequence $t_n \to +\infty$, $x_n \to a$, $v_n \to b$ with $P(t_n, x_n, v_n) = 0$; then $P_0(a, b) = 0$. Pick $\rho > 0$ so that $\overline{D}(b, \rho)$ contains no other root of $P_0(a, \cdot)$. By Step~2, on an open neighborhood $U \subset \Int J$ of $a$, $P_0(x, \cdot)$ has a unique distinct real root $h(x)$ in $[b - \rho, b + \rho]$, lying in $I := (b - \rho, b + \rho)$ with constant multiplicity $m \ge 1$ and varying continuously (and no roots at $b \pm \rho$). Putting $F := \partial_v^{m-1} P_0$, we have $F(x, h(x)) = 0$ and $\partial_v F(x, h(x)) \neq 0$. For $x, y \in U$, the mean value theorem gives
+\[
+  \partial_v F(y, \xi)\bigl(h(y) - h(x)\bigr) = -\bigl(F(y, h(x)) - F(x, h(x))\bigr)
+\]
+for some $\xi$ between $h(x)$ and $h(y)$; letting $y \to x$ yields $h \in C^1(U)$ with derivative $D h(x) = -D_x F(x, h(x)) \allowbreak / \partial_v F(x, h(x))$ (vacuous if $d = 0$).
+
+Choose a closed box $D \subset U$ containing $a$ in its interior. Since $|P_0(x, b \pm \rho)|$ has a positive lower bound on compact $D$ and $P(t, x, v) \to P_0(x, v)$ uniformly on $D \times \overline{I}$, there exists $T \ge T_0$ such that $P(t, x, b \pm \rho) \neq 0$ for all $(t, x) \in (T, \infty) \times D$. By Step~2, the number of distinct real roots of $P(t, x, \cdot)$ in $I$ is locally constant, hence constant, on connected $(T, \infty) \times D$; large $n$ puts $(t_n, x_n, v_n) \in (T, \infty) \times D \times I$, so this count is at least~$1$. Defining $u(t, x)$ as the smallest real root of $P(t, x, \cdot)$ in $I$ gives a jointly continuous map on $(T, \infty) \times D$. If uniform convergence to $h$ failed, a sequence $t_j \to +\infty$, $x_j \in D$ with $|u(t_j, x_j) - h(x_j)| \ge \varepsilon$ would admit a subsequence with $x_j \to x \in D$ and $u(t_j, x_j) \to w \in \overline{I}$ satisfying $P_0(x, w) = 0$, forcing $w = h(x)$ and contradicting continuity of $h$.
+\end{proof}
+
+\subsection{Quantitative Kronecker Hitting Times for Open Torus Targets}\label{subsec:kronecker-hitting}
+
+\begin{proposition}[Computable Uniform Hitting Time for Semialgebraic Open Torus Targets]\label{prop:kronecker-hitting}
+Let $r \ge 1$, let $\omega_1, \dots, \omega_r \in \Ralg$ be $\Q$-linearly independent, and let $O \subseteq \T^r$ be a nonempty relatively open set defined by a real-algebraic ordered-ring formula in real-imaginary coordinates. There exists a uniform halting algorithm outputting an integer $M \ge 1$ such that for \emph{every} initial phase $p \in \T^r$, there exists $\sigma \in [0, M]$ with $p\gamma(\sigma) \in O$, where $\gamma(\sigma) := (e^{i\omega_j \sigma})_{j=1}^r$ and multiplication is coordinatewise.
+\end{proposition}
+
+\begin{proof}
+For any $q \in \T^r$, define the real-valued unimodal trigonometric kernel
+\[
+  W_q(z) := 1 - \frac{1}{4r} \sum_{j=1}^r |z_j - q_j|^2 \qquad (z \in \T^r).
+\]
+We have $0 \le W_q(z) \le 1$, with $W_q(z) = 1$ if and only if $z = q$.
+
+\paragraph{Step 1: Finding a rational center $q \in O$ and exterior bound $c \in (0, 1)$.}
+Enumerate by increasing height all pairs $(q, c)$ where $q \in \T^r$ has rational real and imaginary parts and $c \in \Q \cap (0, 1)$, testing via \Cref{prop:real-qe}(2) the sentence
+\[
+  \forall z \in \T^r\ \bigl(z \notin O \;\Longrightarrow\; W_q(z) \le c\bigr),
+\]
+and stop at the first passing pair. This search terminates: stereographic projection $u \mapsto \bigl(\frac{1-u^2}{1+u^2}, \frac{2u}{1+u^2}\bigr)$ sends $\Q$ to a dense subset of $S^1$, so nonempty open $O$ contains a rational point $q$; if $\T^r \setminus O \neq \varnothing$, compactness ensures $\max_{z \notin O} W_q(z) < 1$, yielding a valid $c \in \Q \cap (0, 1)$ (any $c$ works if $O = \T^r$).
+
+\paragraph{Step 2: Power amplification and time-average bound.}
+Putting $u_j := z_j / q_j \in S^1$ gives $|z_j - q_j|^2 = 2 - u_j - u_j^{-1}$, so
+\[
+  W_q(z) = B(u), \qquad B(u) := \frac{1}{2} + \frac{1}{4r} \sum_{j=1}^r (u_j + u_j^{-1}).
+\]
+For any integer $n \ge 1$, expanding $B(u)^n = \sum_{k \in [-n, n]^r} b_k u^k$ gives $b_k \ge 0$, $b_{-k} = b_k$, and $\sum_k b_k = B(1, \dots, 1)^n = 1$. By Cauchy--Schwarz, the constant term $a_0$ of $B(u)^{2n} = \sum_k a_k u^k$ satisfies
+\[
+  a_0 = \sum_{k \in [-n, n]^r} b_k b_{-k} = \sum_{k \in [-n, n]^r} b_k^2 \ge (2n + 1)^{-r}.
+\]
+Since $(2n + 1)^r c^{2n} \to 0$, testing $n = 1, 2, \dots$ finds the first $n$ with $(2n + 1)^r c^{2n} < 1$, ensuring $a_0 - c^{2n} > 0$. Fix this $n$ and expand $B(u)^{2n} = \sum_k a_k u^k$ ($a_k \ge 0$). For every $k \neq 0$ in the support, $\Q$-independence of $\omega$ guarantees $\lambda_k := k \cdot \omega \neq 0$. Compute the real algebraic number $D := 2 \sum_{k \neq 0,\, a_k \neq 0} a_k / |\lambda_k|$ via \Cref{prop:real-qe}(1), and search $M = 1, 2, \dots$ until $M(a_0 - c^{2n}) > D$. For any $p \in \T^r$, termwise integration gives
+\[
+  \frac{1}{M} \int_0^M W_q(p\gamma(\sigma))^{2n}\, d\sigma
+  = a_0 + \sum_{k \neq 0,\, a_k \neq 0} a_k (p/q)^k \frac{e^{i\lambda_k M} - 1}{i\lambda_k M}.
+\]
+Because $|(p/q)^k| = 1$ and $|e^{i\lambda_k M} - 1| \le 2$, the integral differs from $a_0$ by at most $D/M < a_0 - c^{2n}$, hence strictly exceeds $c^{2n}$. If $p\gamma(\sigma)$ remained outside $O$ throughout $[0, M]$, we would have $0 \le W_q \le c$ on $[0, M]$ and an average at most $c^{2n}$, a contradiction.
+\end{proof}
+
+\subsection{Flow Transversality, Taylor Certificates, and Uniform Waiting Bounds}\label{subsec:codim1-waiting}
+
+We now combine \Cref{prop:exp-path-limit,prop:root-selection,prop:kronecker-hitting} to prove Case~2 of \Cref{thm:trichotomy}.
+
+\begin{theorem}[Effective Uniform Waiting Bound in Codimension One]\label{thm:codim1-waiting}
+Given integers $r \ge 1, s \ge 0$, $\Q$-linearly independent real algebraic numbers $\omega_1, \dots, \omega_r \in \Ralg$, positive $\delta_1, \dots, \delta_s \in \Ralg$, and complex-algebraic Laurent polynomials $F_0, \dots, F_s$ real-valued on $\T^r$ with $F_0 \not\equiv 0$ on $\T^r$, define $H_t, Z_t, K$ as in~\eqref{eq:torus-norm}.
+If $K$ has a projection onto some $r - 1$ real-imaginary coordinates with nonempty interior ($K \neq \varnothing$ when $r = 1$), then a uniform halting algorithm outputs positive integers $A_0, L_0 \ge 1$ such that
+\[
+  \forall a \ge A_0\ \forall p \in \T^r\ \exists t \in [a, a + L_0]\qquad H_t(p\gamma(t)) = 0.
+\]
+The algorithm also outputs a rational ordered-ring formula for a nonempty relatively open set $O \subset \T^r$ and a rational $b > 0$ such that for all $t_0 \ge A_0$ and $z^0 \in O$, some $\sigma \in (0, b)$ satisfies $H_{t_0 + \sigma}(z^0 \gamma(\sigma)) = 0$.
+\end{theorem}
+
+\begin{proof}
+We present the joint certificate enumeration algorithm, prove soundness, and prove termination.
+
+\paragraph{Step 1: Joint enumeration of crossing certificates.}
+Pack all chart choices and box parameters into a single candidate tuple and enumerate candidates \emph{jointly by increasing total encoding length} (finitely many candidates per length, guaranteeing every chart is visited without stalling on a fruitless chart):
+\begin{itemize}
+  \item a permutation $\pi$ of the $r$ circles and a sign tuple $\epsilon = (\epsilon_1, \dots, \epsilon_r) \in \{1, -1\}^r$;
+  \item a bounded rational-endpoint closed box $D \subset \R^{r-1}$ with nonempty interior (a single point when $r = 1$), a bounded rational open interval $I = (l, u)$, and integers $1 \le k \le m$;
+  \item a bounded rational-endpoint closed box $Q \subset \R^r$ with nonempty interior, a rational duration $b > 0$, a sign $\alpha \in \{1, -1\}$, and a Taylor order $n \in \Z_{\ge 1}$.
+\end{itemize}
+For each candidate, reorder the circles according to $\pi$---relabeling the torus coordinates, frequencies $\omega_j$, and Laurent polynomials $F_\ell$ accordingly for the candidate test, and transporting $O = \Psi(\Int Q)$ back to the original coordinate ordering upon output---and define the stereographic chart $\Psi : \R^{r-1} \times \R \to \prod_{j=1}^r (S^1 \setminus \{-\epsilon_j\})$ and its inverse by
+\[
+  \Psi(x, v)_j := \epsilon_j \frac{1 + i w_j}{1 - i w_j}, \qquad
+  w_j = \frac{\Im(\epsilon_j z_j)}{1 + \Re(\epsilon_j z_j)}, \qquad w = (x, v) \in \R^{r-1} \times \R.
+\]
+Clearing denominators with a positive product $\prod_{j=1}^r (1 + w_j^2)^{N_j}$ turns $F_\ell \circ \Psi$ into real-algebraic polynomials $P_\ell(x, v)$ ($P_0 \not\equiv 0$ by density of the chart image); set $P(x, v, y) := P_0(x, v) + \sum_{\ell=1}^s y_\ell P_\ell(x, v)$ and $y(t) := (e^{-\delta_\ell t})_{\ell=1}^s$ (skip the candidate if $m > \deg_v P$). Compute $B := \lfloor b \max_j |\omega_j| \rfloor + 1 > b \max_j |\omega_j|$ via \Cref{prop:real-qe}(1). For $0 \le \sigma \le b$ and $z^0 \in \Psi(Q)$, consider the Taylor remainder tube for $z \in \T^r$:
+\begin{equation}\label{eq:taylor-tube}
+  \left|z_j - z_j^0 \sum_{d=0}^n \frac{(i\omega_j \sigma)^d}{d!}\right|
+  \le \frac{B^{n+1}}{(n + 1)!} \qquad (1 \le j \le r).
+\end{equation}
+By Taylor's theorem with integral remainder and $|(d/d\sigma)^{n+1} e^{i\omega_j \sigma}| = |\omega_j|^{n+1}$, every true short trajectory $z^0 \gamma(\sigma)$ satisfies~\eqref{eq:taylor-tube}, and any point satisfying~\eqref{eq:taylor-tube} lies within coordinatewise distance $2 B^{n+1}/(n+1)!$ of $z^0 \gamma(\sigma)$.
+
+Conjoin the following two conditions into a single real-algebraic ordered-ring formula $E(y)$ with free tuple $y$:
+\begin{enumerate}[label=\textup{(E\arabic*)}, leftmargin=*]
+  \item For every $x \in D$, $P(x, l, y) \neq 0$, $P(x, u, y) \neq 0$, and $P(x, \cdot, y)$ has exactly $k$ distinct real roots in $I$ of total multiplicity $m$ (written as the finite disjunction over compositions $m_1 + \cdots + m_k = m$, certifying multiplicities via partial derivatives and excluding additional roots).
+  \item For all $\sigma \in [0, b]$, all $z^0 \in \Psi(Q)$, and all $z \in \T^r$ satisfying~\eqref{eq:taylor-tube}, $z$ lies in the chart ($z_j \neq -\epsilon_j$) with inverse coordinates $(x, v)$ satisfying $x \in \Int D$; moreover, at $\sigma = 0$ every root $w \in I$ of $P(x, \cdot, y)$ satisfies $\alpha(v - w) < 0$, while at $\sigma = b$ every such root satisfies $\alpha(v - w) > 0$.
+\end{enumerate}
+For each candidate, invoke \Cref{prop:exp-path-limit}(1) and~(3) (parameter-free case) to decide whether $E(y(t))$ holds eventually. At the first passing candidate, obtain the computable threshold $A_0 \ge 1$ such that $E(y(t))$ holds for all $t \ge A_0$, set $O := \Psi(\Int Q)$, compute the hitting time $M \ge 1$ for $O$ via \Cref{prop:kronecker-hitting}, and halt outputting $A_0$, $L_0 := M + \lceil b \rceil$, $O$, and $b$.
+
+\paragraph{Step 2: Soundness.}
+Suppose a candidate passes with threshold $A_0$. For $(t, x) \in [A_0, \infty) \times D$, let $w_1(t, x)$ be the smallest real root of $P(x, \cdot, y(t))$ in $I$. We verify joint continuity of $w_1$: given $(t_\nu, x_\nu) \to (t, x)$, write the $k$ ordered roots in $I$ as $r_{\nu,1} < \cdots < r_{\nu,k}$ with multiplicities $m_{\nu,j}$ summing to $m$. Passing to a subsequence with constant $m_{\nu,j} = m_j$ and $r_{\nu,j} \to r_j \in \overline{I}$, the monic degree-$m$ polynomial $\prod_{j=1}^k (v - r_{\nu,j})^{m_j}$ divides $P(x_\nu, v, y(t_\nu))$ of bounded degree; because monic polynomial remainder coefficients are continuous in the coefficients of dividend and divisor, $\prod_{j=1}^k (v - r_j)^{m_j}$ divides $P(x, v, y(t))$. Endpoint nonvanishing forces all $r_j \in I$; since the limit multiplicity sum is at least $\sum m_j = m$ while \textup{(E1)} requires total multiplicity $m$ with $k$ distinct roots, no two roots can merge, so $r_1 < \cdots < r_k$ are all $k$ roots and $r_{\nu,1} \to r_1 = w_1(t, x)$.
+
+Now take any $a \ge A_0$ and $p \in \T^r$. By \Cref{prop:kronecker-hitting}, $p\gamma(t_0) =: z^0 \in O$ for some $t_0 \in [a, a + M]$. For $\sigma \in [0, b]$, the true trajectory $z^0 \gamma(\sigma)$ satisfies~\eqref{eq:taylor-tube}, so \textup{(E2)} keeps it in the chart with $x(\sigma) \in \Int D \subset D$. The continuous map
+\[
+  \sigma \longmapsto \alpha\bigl(v(\sigma) - w_1(t_0 + \sigma, x(\sigma))\bigr) \qquad (\sigma \in [0, b])
+\]
+is strictly negative at $\sigma = 0$ by $E(y(t_0))$ and strictly positive at $\sigma = b$ by $E(y(t_0 + b))$ (as $t_0 + b \ge A_0$). By the intermediate value theorem, $v(\sigma) = w_1(t_0 + \sigma, x(\sigma))$ for some $\sigma \in (0, b)$, giving $H_{t_0 + \sigma}(p\gamma(t_0 + \sigma)) = 0$ with $t_0 + \sigma \in [a, a + L_0]$.
+
+\paragraph{Step 3: Termination (existence of a passing certificate).}
+By hypothesis, $K$ has a projection $\pi_0$ onto $r - 1$ real-imaginary coordinates (necessarily from $r - 1$ distinct circles) with nonempty interior; choose the permutation $\pi$ placing the omitted circle last. Covering $\T^r$ by the $2^r$ closed chart patches $[-1, 1]^r$ and splitting each base coordinate $x_j$ into $[-1, 0]$ and $[0, 1]$ makes each projected coordinate strictly monotone on each patch. Since $K$ is compact and a finite union of closed sets with empty interior has empty interior, some patch $\Psi(I_0 \times [-1, 1])$ has $\pi_0(K \cap \Psi(I_0 \times [-1, 1]))$ containing an open box. On $I_0$, $\pi_0 \circ \Psi$ depends only on $x$ and is injective, so the preimage contains a nonempty open box $B_0 \subset \Int I_0$ where every $x \in B_0$ admits $v_* \in [-1, 1]$ with $\Psi(x, v_*) \in K$ (a point if $r = 1$).
+
+By definition of $K$, every $x \in B_0$ admits sequences $t_n \to +\infty$ and $z_n \in Z_{t_n}$ converging to $\Psi(x, v_*)$, whose inverse coordinates converge to $(x, v_*)$. \Cref{prop:root-selection} yields a closed box $D_0 \subset B_0$ with nonempty interior, $T > 0$, a $C^1$ limit root graph $h$, and a jointly continuous perturbed root $u(t, x) \to h(x)$ uniformly on $D_0$.
+
+Differentiating $\psi(w) = (1 + iw)/(1 - iw)$ gives the flow velocity $w_j' = b_j(w_j) := \omega_j(1 + w_j^2)/2$. Define the transversality function
+\[
+  G(x) := b_r(h(x)) - \sum_{j=1}^{r-1} \partial_j h(x) b_j(x_j) \qquad (x \in \Int D_0).
+\]
+We claim $G$ does not vanish identically on $\Int D_0$ (automatic for $r = 1$ since $b_1 \neq 0$). Otherwise, starting from $q = \Psi(x_0, h(x_0))$ ($x_0 \in \Int D_0$), the chain rule gives $\frac{d}{d\sigma}\arctan h(x(\sigma)) = \omega_r/2 = \frac{d}{d\sigma}\arctan v(\sigma)$ with equal initial value, forcing $F_0(q\gamma(\sigma)) = 0$ on an open interval; differentiating $F_0(q\gamma(\sigma)) = \sum_\nu c_\nu q^\nu e^{i(\nu \cdot \omega)\sigma}$ up to $|\supp F_0| - 1$ times yields an invertible Vandermonde system (since $\nu \cdot \omega$ are distinct), a contradiction.
+
+Thus there is a nonempty open set $U_1 \subseteq \Int D_0$ where $G \neq 0$ and some coefficient of $P_0(x, \cdot)$ never vanishes. Pick $x_* \in U_1$ minimizing the multiplicity $m_0 \ge 1$ of $h(x)$ as a root of $P_0(x, \cdot)$. Since $\partial_v^{m_0} P_0(x_*, h(x_*)) \neq 0$, there exist a rational open interval $I = (l, u)$ and a nonempty open box $U \subset U_1$ such that $h(x) \in I$ for all $x \in U$ and $\partial_v^{m_0} P_0 \neq 0$ on $U \times \overline{I}$. By repeated Rolle's theorem (applied $m_0$ times), $h(x)$ is the unique real root of $P_0(x, \cdot)$ in $\overline{I}$ for every $x \in U$.
+
+Apply \Cref{prop:exp-path-limit}(1) and~(3) to the finite family of single-fiber root-count formulas $\varphi_{k,m}(x, y)$ ($1 \le k \le m \le \deg_v P$) on $I$. Choose a rational-endpoint closed box $D \subset U$ with nonempty interior avoiding the zero loci of all finitely many nonzero $x$-polynomials in the final formulas and sign tables $\mathcal{L}_1$. Then every $\varphi_{k,m}(x, y(t))$ stabilizes uniformly to a constant truth value on $D$. Because $P(\cdot, \cdot, y(t)) \to P_0$ uniformly on $D \times \overline{I}$ and $u(t, x) \to h(x) \in I$, a unique pair $(k, m)$ with $1 \le k \le m$ satisfies \textup{(E1)} for all sufficiently large $t$; moreover, by compactness and uniqueness of $h(x)$ in $\overline{I}$, \emph{all} real roots of $P(x, \cdot, y(t))$ in $I$ converge uniformly to $h(x)$ on $D$.
+
+Finally, pick $x_0 \in \Int D$. Along the short trajectory through $q = \Psi(x_0, h(x_0))$, the derivative of $v - h(x)$ at $\sigma = 0$ is $G(x_0) \neq 0$, so there exist a small rational $b > 0$ and sign $\alpha \in \{1, -1\}$ keeping the trajectory in the chart with $x(\sigma) \in \Int D$ on $[-b/2, b/2]$ and making $\alpha(v - h(x))$ strictly negative at $-b/2$ and strictly positive at $+b/2$. By compactness and continuity, pick a rational-endpoint closed box $Q \subset \R^r$ containing $\Psi^{-1}(q\gamma(-b/2))$ in its interior and $\rho > 0$ such that every true short trajectory from $\Psi(Q)$ on $[0, b]$ stays at positive distance from the chart complement and $\partial D$ ($\partial D = \varnothing$ when $r = 1$), with $\alpha(v - h(x)) \le -\rho$ at $\sigma = 0$ and $\ge \rho$ at $\sigma = b$. Again by compactness and continuity of the chart inverse and $z \mapsto \alpha(v(z) - h(x(z)))$, choose $\delta > 0$ such that the coordinatewise $\delta$-neighborhood of this compact trajectory family stays inside the chart with $x \in \Int D$, satisfies $\alpha(v(z) - h(x(z))) \le -\rho/2$ on the $\delta$-neighborhood of $\Psi(Q)$, and satisfies $\alpha(v(z) - h(x(z))) \ge \rho/2$ on the $\delta$-neighborhood of $\Psi(Q)\gamma(b)$. Choosing $n \ge 1$ so that $2 B^{n+1}/(n+1)! < \delta$ and taking $t$ large enough that every root $w \in I$ satisfies $|w - h(x)| < \rho/4$ ensures \textup{(E2)} holds for all sufficiently large $t$. Thus the joint enumeration terminates.
+\end{proof}
