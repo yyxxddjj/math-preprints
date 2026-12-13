@@ -14,6 +14,7 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 | 2026-12 | **Popular Differences for Mixed-Rank Three-Point Matrix Patterns in Integer Grids** | Additive Combinatorics | [PDF](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.pdf) · [TeX](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.tex) |
 | 2026-12 | **Sorting $X+Y$ in $O(n^2 \log n / \log\log n)$ Expected Time on the Exact Real RAM without Floor** | Algorithms | [PDF](2026-12-x-plus-y-sorting/xy-sorting-en.pdf) · [TeX](2026-12-x-plus-y-sorting/xy-sorting-en.tex) |
 | 2026-12 | **Decidability of the Skolem Problem for Integer Linear Recurrence Sequences** | Number Theory / Computability | [PDF](2026-12-skolem-decidability/skolem-decidability-en.pdf) · [TeX](2026-12-skolem-decidability/skolem-decidability-en.tex) |
+| 2026-12 | **Effective Noncancellation and Positivity for Simple Linear Recurrences** | Number Theory / Computability | [PDF](2026-12-simple-lrs-positivity/simple-lrs-positivity-en.pdf) · [TeX](2026-12-simple-lrs-positivity/simple-lrs-positivity-en.tex) |
 
 ---
 
@@ -59,3 +60,11 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 - **AI disclosure and draft status** — GPT-6.3 Astra produced the core proof of the main theorem. The Lean verification covers the four-terminal crossing lemma. The authors plan to revise the entire manuscript over the next few weeks.
 - **Keywords** — Skolem problem, linear recurrence sequences, decidability, arithmetic tensor geometry, Witt vectors, proof search.
 - **Files** — [skolem-decidability-en.pdf](2026-12-skolem-decidability/skolem-decidability-en.pdf) · [LaTeX source](2026-12-skolem-decidability/)
+
+### Effective Noncancellation and Positivity for Simple Linear Recurrences
+- **Authors** — Kun He and Wenjie Jian
+- **Problem** — Given an integer linear recurrence sequence with distinct, nonzero characteristic roots, is every term nonnegative?
+- **Main result** — This preprint gives an alternative proof of decidability in arbitrary order. It reduces the search for a cutoff to at most one lower-bound query for the squared modulus of a power sum on the unit circle. The proof uses a single derivation and Vandermonde inversion to control cancellation at a prescribed complex embedding.
+- **Arithmetic input** — The argument uses the logarithmic Jacobian inequality for algebraic charts in OpenAI's preprint on Vojta's conjecture. The manuscript specifies this input in Section 4.1.
+- **AI disclosure and draft status** — GPT-6.3 Astra produced the core proof of the main theorem. The authors plan to revise the manuscript over the next few weeks.
+- **Files** — [PDF](2026-12-simple-lrs-positivity/simple-lrs-positivity-en.pdf) · [LaTeX source](2026-12-simple-lrs-positivity/)

@@ -1,0 +1,203 @@
+\section{Deciding the sign of a recurrence}\label{sec:decision}
+
+We first prove \cref{thm:main} assuming \cref{thm:power}. The algorithm has two search stages. The first resolves the sign of the dominant part on its
+orbit closure. Only when that sign is nonnegative and a smaller exponential
+remains do we need the second search, for a cutoff in \eqref{eq:power}.
+All its inputs are known before it begins.
+
+\subsection{Exact tests and orbit certificates}
+
+We use effective quantifier elimination for real closed fields
+\cite[Section~2.1]{Basu}. For an isolated real root, introduce a variable
+satisfying its polynomial and interval conditions. Complex numbers are
+pairs of real variables. In this way we can compare real algebraic
+numbers, test equality, and compute the four field operations, conjugation
+and absolute values. To output the elements of a finite set of algebraic
+solutions, enumerate tuples of isolating descriptions, testing uniqueness,
+membership and equality by quantifier elimination. Before starting and after each addition,
+test whether a further solution exists. For a nonconstant polynomial with algebraic coefficients the roots are
+algebraic, as are their real and imaginary parts. Thus the procedure
+lists all distinct roots.
+
+We will also use a crude uniform torsion bound. In a field of degree
+at most $D$ over $\Q$, any root of unity has order at most
+\begin{equation}\label{eq:torsion}
+                 L(D)=\sum_{j=1}^D j(2^{D+1}+1)^j .
+\end{equation}
+Indeed, each power is an algebraic integer of degree at most $D$ with
+all conjugates on the unit circle. Its monic minimal polynomial has
+integer coefficients of absolute value at most $2^D$, by expansion in
+the roots. Counting all roots of the possible polynomials gives
+\eqref{eq:torsion}. For finitely many complex algebraic inputs, twice the
+product of the degrees in their real and imaginary descriptions bounds
+the field degree, by adjoining the components and $i$. We can therefore
+test torsion and find its order by checking successive powers.
+
+For $z\in\T^s$, where $\T=\{w\in\C:|w|=1\}$, write
+$z^{[m]}=(z_1^m,\ldots,z_s^m)$ and $z^h=\prod_i z_i^{h_i}$ for $h\in\Z^s$.
+Set
+\[
+ \Lambda_z=\{h\in\Z^s:z^h=1\},\qquad
+ T_z=\{w\in\T^s:w^h=1\text{ for all }h\in\Lambda_z\}.
+\]
+The set $T_z$ need not be connected. We include a short proof of the
+density statement to make the search independent of quantitative bounds
+on a basis of $\Lambda_z$.
+
+\begin{lemma}[Two certificates for the orbit test]\label{lem:orbit}
+The closure of $\{z^{[m]}:m\ge a\}$ is $T_z$ for every $a\in\N$.
+For algebraic $z$ and a real polynomial $f$ in the real and imaginary
+coordinates with real algebraic coefficients, an algorithm returns one of two certificates.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item a finite subset of $\Lambda_z$ whose equations on $\T^s$ imply $f\ge0$,
+\item a rational $\delta>0$ such that, for any supplied $a\in\N$, one
+can find $m\ge a$ with $f(z^{[m]})<-\delta$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+All orbit points belong to $T_z$. Fix $w\in T_z$ and a positive integer
+$k$. For $v\in\T^s$ the Laurent polynomial
+\[
+ P_k(v)=\prod_{j=1}^s\left(\frac{2+v_j+v_j^{-1}}{4}\right)^k
+       =\sum_{h\in[-k,k]^s\cap\Z^s}a_h v^h
+\]
+has nonnegative coefficients. The central coefficient of each factor is
+$4^{-k}\binom{2k}{k}\ge(2k+1)^{-1}$, since it is the largest among $2k+1$
+coefficients summing to one. With coordinatewise multiplication, geometric
+summation gives
+\[
+ \lim_{N\to\infty}\frac1N\sum_{m=a}^{a+N-1}P_k(z^{[m]}\bar w)
+     =\sum_{h\in\Lambda_z\cap[-k,k]^s}a_h
+     \ \ge\ (2k+1)^{-s}.
+\]
+Indeed, the terms with $z^h\ne1$ have mean zero, and $w^h=1$ for the
+others. If $w$ lay outside the closure, one coordinate of each point of
+the tail would be at distance at least some fixed $\eta\in(0,2)$ from the
+corresponding coordinate of $w$. Since $(2+v+v^{-1})/4=1-|1-v|^2/4$
+on $\T$, every summand of the average would be at most
+$(1-\eta^2/4)^k$. Taking $k$ large gives a contradiction.
+
+At stage $j=0,1,\ldots$, test all relations in $[-j,j]^s\cap\Z^s$ and
+decide whether the equations found imply $f\ge0$ on $\T^s$. Negative
+powers are replaced by powers of the conjugate. At the same stage test
+whether $f(z^{[j]})<0$. In that case choose $0<\delta<-f(z^{[j]})$
+rational. The relatively open set $f<-\delta$ in $T_z$ then meets every
+tail, so enumeration from any given $a$ finds the required index.
+
+If $f$ has a negative value on $T_z$, density and continuity ensure success
+of the second test. Otherwise the first test succeeds as soon as the box
+contains generators of $\Lambda_z$. Every subgroup of $\Z^s$ is finitely
+generated, by induction on $s$ using the projection onto the last coordinate
+and its kernel. There is no need to detect the stage at which the relations
+generate the subgroup.
+\end{proof}
+
+\subsection{The decision procedure}
+
+\positivitythm*
+\begin{proof}[Proof of \cref{thm:main} assuming \cref{thm:power}]
+Let $\lambda_1,\ldots,\lambda_d$ be the distinct, nonzero characteristic
+roots. The first $d$ values give an invertible Vandermonde system for the
+coefficients of $u_n=\sum_j A_j\lambda_j^n$. This formula holds for all
+$n\ge0$ by the recurrence. Uniqueness implies conjugate symmetry of the
+coefficients.
+
+\paragraph{Split before choosing the dominant modulus.}
+Let $p$ be the least common multiple of the orders of all torsion quotients
+$\lambda_i/\lambda_j$ for $i<j$, with $p=1$ if there are none. On the
+class $r\in\{0,\ldots,p-1\}$ form
+\[
+ u_{pm+r}=\sum_{\mu} B_{r,\mu}\mu^m,\qquad
+ B_{r,\mu}=\sum_{j:\lambda_j^p=\mu} A_j\lambda_j^r .
+\]
+Delete all zero coefficients on this class. An empty sum is identically
+zero. Two different surviving bases have nontorsion quotient, since any
+torsion quotient after powering was already torsion before powering and
+would have been killed by $p$.
+
+For a nonempty class let $\rho$ be the largest surviving modulus. Divide
+by $\rho^m$ to obtain
+\begin{equation}\label{eq:split}
+ \rho^{-m}u_{pm+r}
+   =\underbrace{\sum_{|\mu|=\rho} B_{r,\mu}(\mu/\rho)^m}_{S(m)}
+    +\underbrace{\sum_{|\mu|<\rho} B_{r,\mu}(\mu/\rho)^m}_{E(m)} .
+\end{equation}
+Each sum is real by conjugate symmetry. If the remainder is nonempty,
+choose rationals $q,b,A$ with
+\[
+ \max_{|\mu|<\rho}|\mu|/\rho<q<b<1,\qquad
+ A>\sum_{|\mu|<\rho}|B_{r,\mu}|.
+\]
+Then $|E(m)|\le A q^m$. With an empty remainder take $A=0$ and $q=1/2$.
+
+\paragraph{Test the dominant sum.}
+Write $S(m)=\sum_i c_i z_i^m$ and apply \cref{lem:orbit} to
+$f(w)=\RePart\sum_i c_i w_i$. In case (ii) choose $a$ with $Aq^a<\delta$.
+The index $m\ge a$ given by that lemma yields $u_{pm+r}<0$.
+In case (i) we have $S(m)\ge0$ for every $m$. If $A=0$, this class is
+finished. Otherwise record the query $(S,b)$ for \cref{thm:power}.
+
+\paragraph{Bound and inspect the prefix.}
+Unless a negative term has already been found, run the recorded queries.
+For an answer $M$ choose $t\ge0$ with $A(q/b)^t<1$. For every
+$m\ge N_r=\max(M,t)$, nonnegativity of $S$ and \eqref{eq:power} give
+\[
+       \rho^{-m}u_{pm+r}\ \ge\ S(m)-Aq^m\ >\ b^m-Aq^m\ >0.
+\]
+Put $N_r=0$ on every class already certified nonnegative. For
+$N=p\max_r N_r$ all indices $n\ge N$ are covered. Check $0\le n<N$
+by the integer recurrence, reporting any negative index. If none occurs,
+return yes. This includes $N=0$.
+\end{proof}
+
+\subsection{One squared modulus suffices}\label{sec:batch}
+
+The number of progression classes can be large. The following
+normalization isolates how little of \cref{thm:power} is logically needed.
+It is a reduction in the number of queries and can increase their size.
+
+\begin{proposition}\label{prop:batch}
+Any nonempty finite batch of instances $(S_\ell,b_\ell)$ of
+\cref{thm:power} reduces effectively to one instance $(P,1/2)$.
+The bases of $P$ generate a torsion-free group, the coefficient at $1$
+is $1$, and $P(n)$ is the squared absolute value of a power sum with
+algebraic coefficients and unit-modulus bases. Any valid answer for this
+instance gives a common cutoff for the batch.
+\end{proposition}
+\begin{proof}
+Let there be $t$ instances. Take a field containing all the bases with
+degree bounded by $D$ as above. Choose a positive multiple $p$ of $L(D)!$
+so large that $2b_\ell^{2p}<1$ for all $\ell$. The group $\Gamma$ generated
+by the $p$th powers of the bases is torsion-free. Indeed, a torsion element
+in it is $v^p$ with $v$ already torsion in the field, so $v^p=1$.
+
+Form the product over \emph{all} residues,
+\[
+        Q(n)=\prod_{\ell=1}^t\prod_{r=0}^{p-1} S_\ell(pn+r).
+\]
+Each factor has distinct bases and nonzero coefficients. After expansion
+and collection at least one term survives. To see this, order the finitely
+generated torsion-free abelian group $\Gamma$ by transporting the
+lexicographic order from a free abelian basis. The product of the largest
+bases in the factors occurs uniquely. No such ordering need be computed.
+Write the result as $\sum_j a_j v_j^n$ with distinct $v_j$ and nonzero
+$a_j$, and set
+\[
+   A=\sum_j |a_j|^2,\qquad
+   P(n)=\frac{|Q(n)|^2}{A}
+       =\sum_{j,k}\frac{a_j\bar a_k}{A}(v_j/v_k)^n .
+\]
+Only diagonal terms contribute at $1$. Collecting and deleting zero
+coefficients gives a valid instance, since all bases lie in $\Gamma$.
+The square is that of $|Q(n)/\sqrt A|$.
+
+Choose a rational $B\ge1$ bounding the sum of the absolute coefficients
+in each original sum. If $P(n)>2^{-n}$ for $n\ge M$, then
+\[
+ B^{2(tp-1)}|S_\ell(pn+r)|^2\ \ge\ |Q(n)|^2\ >\ A2^{-n}
+\]
+for each factor. By exact comparison find $M'\ge M$ with
+$(2b_\ell^{2p})^{M'}< A/B^{2(tp-1)}$ for all $\ell$. For $n\ge M'$ the
+display gives $|S_\ell(pn+r)|^2>b_\ell^{2pn}\ge b_\ell^{2(pn+r)}$.
+Thus $pM'$ works for the whole batch.
+\end{proof}

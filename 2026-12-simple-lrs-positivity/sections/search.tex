@@ -1,0 +1,123 @@
+\section{A finite search for a tail bound}\label{sec:search}
+
+The algorithm for \cref{thm:power} enumerates formal proofs. To justify
+its output, we need only to interpret a calculation at a \emph{standard}
+index correctly. To prove termination, we need a separate estimate at
+an \emph{infinite} index. We give the two requirements separately so that
+the scope of the arithmetic input is explicit.
+
+\subsection{The search principle}
+
+Write $\mathsf Z$ for ZFC with the Replacement scheme removed, retaining
+full Separation and Choice. Work externally in ordinary set theory.
+For a model $\mathcal M$ of $\mathsf Z$, a star denotes the external
+interpretation of an internal object, for example $\sN$ or $\sQ$.
+An element of $\sN$ is \emph{infinite} if it exceeds every standard
+integer. An internally finite list may have infinite length in this
+sense. A model is countably saturated if every finitely satisfiable
+countable type over countably many parameters is realized.
+
+The following special case of the search principle of
+\cite[Lemma~2.1]{OAI} records exactly what is enumerated. A bar on a
+natural number in a formula denotes its numeral.
+
+\begin{lemma}[Searching for a cutoff]\label{lem:search}
+Fix a computably enumerable first-order theory $\Th\supseteq\mathsf Z$
+in the language of sets. Suppose a finite input $a$ effectively specifies
+a formula $B_a(m)$. Let $D_a\subseteq\N$ be a set with the following
+properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For each $n\in D_a$, some model of $\Th$ satisfies $B_a(\bar n)$.
+\item No countably saturated model of $\Th$ satisfies $B_a(H)$ at any
+infinite $H\in\sN$.
+\end{enumerate}
+Then one can uniformly compute $M\in\N$ with $D_a\cap[M,\infty)=\varnothing$.
+\end{lemma}
+\begin{proof}
+Introduce a new constant $c$ and enumerate finite refutations from
+\begin{equation}\label{eq:theory}
+ \Th\ \cup\ \{c\in\omega,\ B_a(c)\}
+     \ \cup\ \{c>\bar n:n\in\N\}.
+\end{equation}
+At stage $j$ use the axioms seen in the first $j$ enumeration steps and
+check proofs of length at most $j$ in a fixed finite-alphabet coding.
+Stop at the first refutation and return one plus the largest $n$ among
+the lower bounds used, or zero if none was used. If $m\in D_a$ were at
+least this output, interpret $c$ by $\bar m$ in the model from (i).
+It satisfies every premise used, which contradicts soundness of the
+proof calculus.
+
+If the search never stops, first-order completeness gives a model of
+\eqref{eq:theory}. Take a countably saturated elementary extension,
+retaining $c$. For completeness, one can take the ultrapower over
+$\N$ by a nonprincipal ultrafilter. Truth is determined on a set in the
+ultrafilter by induction on formulas, choosing existential witnesses
+coordinatewise. For a finitely satisfiable list of formulas with parameters
+in the ultrapower, fix representatives for the parameters. The set of
+coordinates $j\ge n$ at which the first $n$ formulas are simultaneously
+realizable belongs to the ultrafilter. At coordinate $j$, realize the
+longest such initial segment of length at most $j$, assigning unused
+variables arbitrarily. The resulting sequences realize the full list.
+Now the reduct to the original language contradicts (ii) at the element
+interpreting $c$.
+\end{proof}
+
+\subsection{Fixing the input embedding}\label{sec:embedding}
+
+For the input $a=(c_i,z_i,b)$ of \cref{thm:power} take
+$D_a=\{m:|S(m)|\le b^m\}$. The formula $B_a(m)$ requires $m\in\omega$
+and asserts the existence of complex pairs $C_i,Z_i$ satisfying all the
+given isolating descriptions and
+\begin{equation}\label{eq:bad}
+  \left(\RePart\sum_i C_i Z_i^m\right)^2+
+  \left(\operatorname{Im}\sum_i C_i Z_i^m\right)^2\le (b^m)^2 .
+\end{equation}
+A power is specified by a table of length $m+1$ starting at $1$ and
+repeatedly multiplying by the given base. All tests use rational data.
+In particular the formula has no predicate for standardness, heights,
+or derivations.
+
+Let $K\subset\C$ be a standard finite Galois extension of $\Q$ containing
+$i$ and all roots of the description polynomials. By the primitive element theorem and scaling by a nonzero integer,
+we can present it by an integral primitive element $\theta$ with monic irreducible polynomial $P\in\Z[T]$,
+and write $\sK=\sQ[T]/(P)$. We use the same letters for standard field
+elements and their copies in the power basis. The facts about preservation of
+this presentation inside the model are proved in \cref{app:local}.
+
+\begin{lemma}[Interpretation of the data]\label{lem:embedding}
+In every model of $\mathsf Z$ there is an internal $\sQ$-embedding
+$\iota:\sK\to\sC$ that preserves complex conjugation on standard elements
+and the order on $K\cap\R$. In this embedding the unique pairs allowed
+in \eqref{eq:bad} are $C_i=\iota(c_i)$ and $Z_i=\iota(z_i)$.
+In particular $|Z_i|=1$. For each standard $n$, the model satisfies
+$B_a(\bar n)$ exactly when $n\in D_a$.
+\end{lemma}
+\begin{proof}
+Put $F=K\cap\R$ and choose an integral primitive element $\gamma$ of $F$.
+Fix a rational isolating interval for $\gamma$ as a root of its minimal
+polynomial. The internal real field is real closed, since the usual
+construction by Dedekind cuts proves the intermediate value property for
+polynomials and gives positive square roots. Consequently every fixed
+rational sentence of ordered fields true in $\R$ is true in $\sR$, by
+real closed field quantifier elimination. This applies to existence and
+uniqueness of the isolated root $\gamma'$ and, separately for each
+standard rational polynomial $q$, to the sign of $q(\gamma')$.
+By \cref{lem:field}, the minimal polynomial remains irreducible over
+$\sQ$. Hence sending $\gamma$ to $\gamma'$ defines an internal embedding
+of $\mathord{{}^*}F$ preserving the signs of all standard elements.
+
+Since $K=F(i)$, the rational change of basis between the power basis of
+$K$ and the basis consisting of the powers of $\gamma$ and $i$ times
+those powers remains invertible internally. Extend the embedding by
+sending $i$ to the internal imaginary unit. It respects real and imaginary
+parts, so the images satisfy their descriptions. Uniqueness follows
+from the same rational sentences, even for a multiple root. The identities
+$z_i\bar z_i=1$ are preserved. At a standard index $n$ all powers are
+finite standard products, and the difference of the sides in
+\eqref{eq:bad} is the image of an element of $F$. Its sign, including
+equality, is preserved.
+\end{proof}
+
+The real closed field argument here only concerns fixed finite formulas.
+It gives no comparison of the two sides of \eqref{eq:bad} at an infinite
+index. We now specify the input used to obtain that comparison.

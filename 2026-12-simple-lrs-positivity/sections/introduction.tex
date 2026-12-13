@@ -1,0 +1,277 @@
+\begin{abstract}
+The Positivity Problem asks whether every term of an integer linear
+recurrence sequence is nonnegative. For recurrences with distinct
+characteristic roots, the classical test for eventual nonnegativity leaves
+open how much of the sequence to inspect. We give an alternative proof
+of decidability in arbitrary order for this class, using at most one
+lower-bound query for the squared modulus of a power sum with bases on
+the unit circle. Our arithmetic input is the logarithmic Jacobian inequality
+for algebraic charts in OpenAI's preprint on Vojta's conjecture. Over a
+field of small-height rationals in a nonstandard model, we construct one
+derivation that acts diagonally on the summands and controls logarithmic
+derivatives at a prescribed complex embedding. Vandermonde inversion
+then bounds every summand in terms of the sum, even when the sum has
+many new prime factors. A finite first-order refutation yields a computable
+cutoff, with no running-time estimate.
+\end{abstract}
+
+\begingroup\small
+\noindent\textbf{AI disclosure and status of this draft.}
+GPT-6.3 Astra produced the core proof of the main theorem.
+Over the next few weeks, we will revise the entire manuscript for clarity,
+precision, and consistency.
+\par\endgroup
+
+\section{Introduction}\label{sec:intro}
+
+Suppose a program reports that an integer sequence has only finitely many
+negative terms. How far should we run the recurrence to find out whether
+there are any? For linear recurrences with distinct characteristic roots,
+this question separates two decision problems on the same input. Write $\N=\{0,1,\ldots\}$.
+\emph{Positivity} asks whether $u_n\ge 0$ for every $n\in\N$.
+\emph{Ultimate Positivity} asks whether there exists an $N$ such that
+$u_n\ge 0$ for every $n\ge N$.
+
+Ouaknine and Worrell decided Ultimate Positivity for simple recurrences of
+every order~\cite[Theorem~4.3]{OWultimate}. Their test determines the sign
+of a continuous function on the closure of a rotation orbit. A theorem on
+sums of $S$-units ensures that the test gives the correct eventual answer.
+As they point out, the argument leaves $N$ unspecified. An effective
+bound on $N$ would turn the same test into a decision procedure for
+Positivity. We give such a procedure, using a different proof of the
+growth estimate needed by the test.
+
+\subsection{Results and scope}
+
+An integer linear recurrence sequence (LRS) is specified by an order $d\ge1$,
+coefficients $a_0,\ldots,a_{d-1}\in\Z$ with $a_0\ne0$, and initial values
+$u_0,\ldots,u_{d-1}\in\Z$. It satisfies
+\begin{equation}\label{eq:lrs}
+  u_{n+d}=\sum_{j=0}^{d-1}a_j u_{n+j}\qquad(n\in\N).
+\end{equation}
+We call the input \emph{simple} if $X^d-\sum_{j<d}a_jX^j$ has distinct
+complex roots. The presentation need not have minimum order.
+
+\begin{restatable}[Positivity]{theorem}{positivitythm}\label{thm:main}
+There is a single algorithm that, given a simple integer LRS of arbitrary
+order, decides whether $u_n\ge0$ for all $n\in\N$. On a negative answer it
+returns an index $n$ with $u_n<0$.
+\end{restatable}
+
+The order is part of the input. Zeros are allowed, including entire
+arithmetic progressions of zeros. The algorithm will either find a
+negative term or produce a bound beyond which nonnegativity is guaranteed
+and check the remaining finite prefix.
+
+Here is the arithmetic problem that determines how long that prefix must be.
+We give a complex algebraic number by specifying its real and imaginary
+parts, each by a nonzero rational polynomial and a rational open interval
+isolating one distinct real root. A power sum is \emph{nondegenerate} if
+the quotient of any two bases with different indices is not a root of unity.
+
+\begin{restatable}[Effective noncancellation]{theorem}{powerthm}\label{thm:power}
+Given $s\ge1$, nonzero complex algebraic numbers $c_i,z_i$ with $|z_i|=1$,
+and a rational $0<b<1$, suppose $S(m)=\sum_{i=1}^s c_i z_i^m$ is
+nondegenerate. One can compute $M\in\N$ such that
+\begin{equation}\label{eq:power}
+                 |S(m)|>b^m \qquad\text{for every integer }m\ge M.
+\end{equation}
+\end{restatable}
+
+The embedding specified by the input matters. A different conjugate of a
+base can even have modulus greater than one. The strict inequality in
+\eqref{eq:power} also excludes exact zeros, with no preliminary search for
+vanishing subsums.
+We show in \cref{prop:batch} that any nonempty finite batch of these
+computations reduces to a single instance with $b=1/2$, in which $S$ is
+a squared modulus and the coefficient of the base~$1$ is~$1$.
+In particular the entire decision procedure needs at most one call to
+the cutoff algorithm, regardless of the number of residue classes.
+
+\paragraph{Arithmetic input and concurrent work.}
+Both theorems use an intermediate result of \mbox{OpenAI}~\cite[Sections~2 and~8]{OAI},
+stated precisely as \cref{in:charts}. It concerns logarithmic Jacobians
+in models of a fixed recursive theory. We take this result, including the
+existence of a model of the theory, from the cited preprint.
+We give an alternative proof of a decision result also obtained in two
+contemporaneous manuscripts~\cite{Astra,Anon}.
+In particular, the work of GPT-6.3 Astra, piloted by
+Francesco Baccetti~\cite[Corollary~3.3 and Theorem~6.1]{Astra},
+gives a more general local growth estimate and a uniform bound for
+Positivity. Our contribution is a proof of \eqref{eq:power} that starts
+from an inequality over rational places and recovers all summands by a
+single Vandermonde inversion. We also give the reduction to one
+normalized square. Neither manuscript is used as a premise.
+
+\subsection{A zero curve in an order-ten example}\label{sec:example}
+
+Consider the example of Bacik et al.~\cite[Section~8.4, Eq.~(16)]{Survey}.
+Put $\alpha=-4+7i$, $\beta=8+i$ and
+\[
+   w_n=\alpha^n+\bar\alpha^n+2\beta^n+2\bar\beta^n,\qquad
+   u_n=w_n^2-2^n .
+\]
+Both bases have modulus $\sqrt{65}$. Squaring produces eight distinct
+nonreal bases (the four products $\alpha^2,\beta^2,\alpha\beta,
+\alpha\bar\beta$ and their conjugates) and the real base $65$.
+All have nonzero coefficients. The base $2$ brings the order to ten.
+The roots are Gaussian integers closed under conjugation, so their monic
+product polynomial has integer coefficients, and the initial values are
+integers.
+
+With $x=\arg\alpha$ and $y=\arg\beta$ we have
+\[
+ \frac{u_n}{65^n}=
+ \bigl(2\cos(nx)+4\cos(ny)\bigr)^2-\left(\frac{2}{65}\right)^n .
+\]
+The square attains zero along two curves on the torus
+(\cref{fig:torus}). In fact the orbit is dense. To see this, write
+$\alpha=(1+2i)(2+3i)$ and $\beta=(1+2i)(2-3i)$. If
+$(\alpha/\sqrt{65})^h(\beta/\sqrt{65})^k=1$, square the equation and
+use $65=(1+2i)(1-2i)(2+3i)(2-3i)$. Comparing the exponents of the
+Gaussian primes $1+2i$ and $2+3i$ gives $h+k=h-k=0$.
+The density assertion follows from \cref{lem:orbit}. The same calculation
+proves nondegeneracy of the four normalized bases, since any torsion
+relation gives an exact relation after raising to a power.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=.028cm,y=.0105cm,font=\small]
+  \fill[DarkBlue!2] (0,0) rectangle (360,360);
+  \foreach \x in {90,180,270} {
+    \draw[black!12] (\x,0)--(\x,360);
+    \draw[black!12] (0,\x)--(360,\x);
+  }
+  \draw[black!50,thin] (0,0) rectangle (360,360);
+  \draw[clay,line width=1.15pt] plot[domain=0:360,samples=121]
+     (\x,{acos(-cos(\x)/2)});
+  \draw[clay,line width=1.15pt] plot[domain=0:360,samples=121]
+     (\x,{360-acos(-cos(\x)/2)});
+  \foreach \n in {0,...,99} {
+     \fill[sea] ({mod(119.7448813*\n,360)},{mod(7.12501635*\n,360)}) circle[radius=1.25pt];
+  }
+  \foreach \x/\s in {0/0,90/{\pi/2},180/\pi,270/{3\pi/2},360/{2\pi}} {
+    \node[below] at (\x,0) {$\s$};
+    \node[left] at (0,\x) {$\s$};
+  }
+  \node[above] at (0,365) {$Y$};
+  \node[right] at (362,0) {$X$};
+\end{tikzpicture}
+\caption{For $x=\arg(-4+7i)$ and $y=\arg(8+i)$, the dots show
+$(nx,ny)$ modulo $2\pi$ for $0\le n<100$. Opposite edges are identified.
+The curves are the zeros of $f(X,Y)=2\cos X+4\cos Y$. A term $u_n$ is
+negative exactly when $|f(nx,ny)|<(2/65)^{n/2}$. Density alone gives
+no comparison at this scale.}
+\label{fig:torus}
+\end{figure}
+
+Apply \cref{thm:power} to $w_n/65^{n/2}$ with $b=1/5$.
+Beyond the returned cutoff we get $w_n^2>(65/25)^n\ge 2^n$.
+This reduces the example to a finite calculation. We have not run that
+calculation. The point is that the same argument works with an arbitrary
+number of phases and without any restrictions on the shape of the zero set.
+
+\subsection{Proof overview}
+
+\paragraph{From an orbit to a cutoff.}
+After splitting indices into residue classes and combining equal bases, a
+nonzero class, divided by its dominant modulus to the appropriate power,
+has the form $S(m)+E(m)$ with $S$ real and $|E(m)|\le A q^m$, $q<1$.
+If the dominant sum is negative on an open patch of its orbit closure,
+arbitrarily late visits produce negative terms. Otherwise $S(m)\ge0$
+everywhere along the orbit. Choosing $q<b<1$ in \eqref{eq:power} then
+gives $S(m)>b^m>Aq^m$ beyond a computable point. In \cref{sec:decision}
+we recognize the two cases without needing to certify that we have found
+every multiplicative relation among the phases.
+
+\paragraph{From a cutoff to one infinite index.}
+For a proposed counterexample $m$, the inequality $|S(m)|\le b^m$ is a
+finite calculation on algebraic numbers. We search for a contradiction
+from this inequality together with $m>0,m>1,\ldots$ in a fixed theory.
+Every contradiction uses only finitely many lower bounds. If the search
+failed, compactness would supply a single infinite counterexample $H$ in
+a countably saturated model (\cref{sec:search}). All the remaining work
+is to exclude this one index.
+
+\paragraph{Recovering the individual terms.}
+At scale $H$, the internal rationals of logarithmic height $o(H)$ form a field $k$.
+The quantities $y_i=z_i^H$ are still units outside a fixed finite set
+of primes. Their pairwise quotients are transcendental over $k$.
+We construct a derivation $D$ with $Dy_i=\lambda_i y_i$, where the
+$\lambda_i$ are distinct and algebraic over $k$. For two terms,
+if $F=c_1y_1+c_2y_2$, then
+\[
+        (\lambda_1-\lambda_2)c_1y_1=DF-\lambda_2 F .
+\]
+Thus a small $F$ forces a small summand provided that $DF$ cannot be
+much larger than $F$. With $s$ terms we recover each $c_i y_i$ from
+$F,DF,\ldots,D^{s-1}F$ by inverting a Vandermonde matrix.
+
+\paragraph{Why a logarithmic derivative is small.}
+The primes dividing a sum can be unrelated to those dividing its terms.
+Requiring $F$ to be a unit outside the original primes would therefore
+lose the main case. In \cref{sec:arithmetic,sec:derivation} we construct a
+matrix of logarithmic differentials of all the conjugate terms.
+Ratios of nonzero maximal minors turn out to be algebraic over $k$.
+The resulting logarithmic coordinates are therefore killed by differentiation.
+For any nonzero $g$ in the generated field we add charts containing $g$
+and retain their gain at the prescribed complex embedding. A separate finite list of charts offsets
+the cost of the primes at which an original minor is large. The product
+formula leaves only nonnegative contributions, including the one that
+bounds $|Dg/g|$. This argument applies successively to $F,DF,\ldots$.
+In \cref{sec:inversion} it yields $\log |F|=o(H)$, contradicting
+$|F|\le b^H$.
+
+\subsection{Related work}
+
+\paragraph{Signs and growth.}
+Ouaknine and Worrell proved decidability of Positivity through order
+five in general~\cite[Theorem~4.1]{OWlow} and through order nine for simple
+sequences~\cite[Theorem~1]{OWsimple}. Their unbounded-order test for
+Ultimate Positivity~\cite[Propositions~3.5 and~4.2]{OWultimate} supplies
+the starting point for our reduction. The classical arithmetic estimates
+include Evertse's theorem on sums of $S$-units~\cite[Theorem~2]{Evertse}.
+For qualitative growth bounds see Fuchs and Heintze~\cite[Theorem~6]{FH}
+and Karimov et al.~\cite[Theorem~2]{Power}. Noubissie~\cite{Noubissie}
+bounds the number of exceptional indices for an integer growth problem.
+A bound on their number alone leaves the location of the last exception
+undetermined. Effective growth in low-order divergence problems was
+studied by Almagor et al.~\cite{Divergence}.
+
+\paragraph{Decidability and verification.}
+The role of the prefix can also be seen in verification.
+Almagor et al.~\cite{Signs} decide prefix-independent $\omega$-regular
+properties of sign sequences of simple LRS. Karimov et al.~\cite[Theorems~3,
+4 and~12]{Power} relate growth cutoffs and model checking to Positivity
+oracles. In particular, \cref{thm:main} supplies the simple integer
+oracle in their result for diagonalizable linear systems over the real
+algebraic numbers with semialgebraic partitions. To align the oracle
+conventions, if a simple sequence is given by a nonminimal integer
+recurrence, pass to the squarefree part of its monic polynomial. This
+still annihilates the sequence because its minimal polynomial is squarefree.
+A factor $X$ can be removed by checking $u_0$ separately and shifting
+once, with an identically zero tail if no factor remains.
+The quantifiers change again for robust Positivity, where a neighborhood
+of initial states is tested~\cite{Robust}. Our algorithm treats the
+specified initial state.
+
+\paragraph{Recent statements and proofs.}
+The archive released by Alp\"oge~\cite{Alpoge} states the decision result
+and an explicit iterated-exponential cutoff in
+\texttt{SkolemProblem.lean}. That archive contains statements without
+proofs. Goel gives sign agreement~\cite[Corollary~3.4]{GoelSign} and more
+general explicit growth bounds~\cite[Theorem~1.1]{GoelGrowth}, using the
+announced effective Subspace Theorem in the general case. Our argument
+does not require this announcement and gives no comparable explicit bound.
+
+The two concurrent proofs use different forms of the recent arithmetic
+results. The anonymous manuscript~\cite[Theorem~3 and Section~8]{Anon}
+allows polynomial coefficients on subdominant terms and applies an
+effective truncated Vojta inequality after marking the zero locus.
+The argument in~\cite[Lemmas~2.2 and~2.3]{Astra} uses a number-field
+Jacobian estimate, distinguishes small support from control at one place,
+and descends on the number of terms. We work over $k$, which makes
+the logarithmic coordinates constants for differentiation, and recover
+all terms by one matrix inversion. The negative-visit bound
+in~\cite[Lemma~6.3]{Astra} uses a second proof search. Here the
+orbit test is a direct search for one of two finite certificates.
