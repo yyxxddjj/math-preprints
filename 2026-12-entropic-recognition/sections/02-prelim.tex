@@ -1,0 +1,72 @@
+\section{Preliminaries}\label{sec:prelim}
+
+We collect here only the conventions and elementary facts shared across multiple sections; specialized algebraic, graphical, and model-theoretic notation is introduced locally where needed.
+Throughout, $\N := \{0,1,2,\dots\}$ denotes the set of natural numbers, and for $n \in \N$ we write $[n] := \{1,\dots,n\}$ (with $[0] := \varnothing$).
+
+\subsection{Input Encoding and Sublanguages}\label{subsec:prelim-encoding}
+
+Fix a canonical computable total order on the power set $2^{[n]}$ for each $n \in \N$ (for instance, ordered by cardinality and then lexicographically).
+A \emph{valid entropy-table encoding} consists of an integer $n \ge 0$ together with a list $\tau = ((a_S, b_S, c_S))_{S \subseteq [n]} \in (\Z_{>0}^3)^{2^n}$ in this fixed order, representing the target function
+\[
+  h(S) := \frac{1}{c_S} \log_2 \frac{a_S}{b_S} \qquad (S \subseteq [n]).
+\]
+Given a finite probability space $(\Omega, \mu)$---where $\Omega$ is finite and $\mu : \Omega \to [0,1]$ is an arbitrary real-valued probability mass function with $\sum_{\omega \in \Omega} \mu(\omega) = 1$---and finite-valued random variables $X_1,\dots,X_n$ on $(\Omega, \mu)$, the joint Shannon entropy in bits of $X_S := (X_i)_{i \in S}$ is
+\[
+  \Ent(X_S) := -\sum_{x :\, \Prob(X_S = x) > 0} \Prob(X_S = x) \log_2 \Prob(X_S = x),
+\]
+with the conventions $0 \log_2 0 := 0$ and $\Ent(X_\varnothing) := 0$ (the empty tuple takes a single empty value with probability $1$).
+We say that $(X_1,\dots,X_n)$ \emph{realizes $h$ exactly} if $\Ent(X_S) = h(S)$ for every $S \subseteq [n]$.
+
+Using a standard effective prefix-free binary encoding, all malformed strings are rejected from the following languages:
+\begin{itemize}
+  \item $\Lfull$: the set of valid entropy-table encodings realized exactly by some finite-valued random variables on a common finite probability space;
+  \item $\Lfour$: the subset of $\Lfull$ consisting of encodings whose target values all lie in $\{0,1,2,3,4\}$ (i.e., for each $S \subseteq [n]$ there exists $j_S \in \{0,1,2,3,4\}$ with $a_S = b_S 2^{j_S c_S}$);
+  \item $\Lmark$: the subset of $\Lfull$ consisting of encodings with $n \ge 1$ for which there exists a loopless, connected, rank-$3$ matroid on $F := [n-1]$ with rank function $r$ such that every triple is literally
+  \[
+    (a_S, b_S, c_S) = \bigl(2^{r(S \cap F) + \ind_{S \ne \varnothing}},\, 1,\, 1\bigr) \qquad (S \subseteq [n]).
+  \]
+\end{itemize}
+
+\subsection{Equality Cases of Finite Shannon Entropy}\label{subsec:prelim-entropy}
+
+Both of our inverse arguments rely on the exact probabilistic structure forced by equality in basic Shannon inequalities. For completeness, we record their elementary proofs.
+
+\begin{lemma}[Chain Rule, Subadditivity, and Equality Conditions]\label{lem:entropy-basics}
+Let $(V_i)_{i \in I}$ be a finite family of finite-valued random variables on a common finite probability space.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Chain rule and determinism.)} For any finite-valued random tuples $U, W$,
+  \[
+    \Ent(U, W) = \Ent(U) + \sum_{u :\, \Prob(U=u) > 0} \Prob(U = u)\, \Ent(W \mid U = u) \ge \Ent(U),
+  \]
+  where $\Ent(W \mid U = u)$ is the Shannon entropy of $W$ conditioned on the event $\{U = u\}$. Equality $\Ent(U, W) = \Ent(U)$ holds if and only if for every $u$ with $\Prob(U = u) > 0$, the conditional distribution of $W$ given $U = u$ is a point mass (that is, $W$ is a deterministic function of $U$ on the positive-probability support). In particular, adjoining a deterministic function of existing coordinates leaves joint entropy unchanged.
+  \item \textup{(Subadditivity and mutual independence.)} We have $\Ent(V_I) \le \sum_{i \in I} \Ent(V_i)$, with equality if and only if the variables $(V_i)_{i \in I}$ are mutually independent (in which case their joint positive-probability support is the Cartesian product of their marginal positive-probability supports).
+\end{enumerate}
+The same properties hold on the conditional probability space obtained by conditioning on any positive-probability event.
+\end{lemma}
+
+\begin{proof}
+For (i), substituting $\Prob(U=u, W=w) = \Prob(U=u)\,\Prob(W=w \mid U=u)$ into the definition of $\Ent(U,W)$ yields the chain rule. Each conditional entropy $\Ent(W \mid U = u)$ is nonnegative and vanishes if and only if the distribution is supported on a single point; since each weight $\Prob(U=u)$ is strictly positive, the sum vanishes if and only if every term vanishes.
+
+For (ii), let $P$ denote the joint law of $V_I$ and let $Q$ denote the product of its marginal laws. Whenever $P(v) > 0$, every marginal probability at $v$ is strictly positive, so $Q(v) > 0$. Applying the inequality $-\ln t \ge 1 - t$ for $t > 0$ (with equality if and only if $t = 1$), we obtain
+\begin{align*}
+  \sum_{i \in I} \Ent(V_i) - \Ent(V_I)
+  &= \sum_{v :\, P(v) > 0} P(v) \log_2 \frac{P(v)}{Q(v)}
+   = \frac{1}{\ln 2} \sum_{v :\, P(v) > 0} P(v) \Bigl(-\ln \frac{Q(v)}{P(v)}\Bigr) \\
+  &\ge \frac{1}{\ln 2}\Bigl(1 - \sum_{v :\, P(v) > 0} Q(v)\Bigr)
+   \ge 0.
+\end{align*}
+If the left-hand side is zero, then equality holds in the first inequality at every $v$ with $P(v) > 0$, giving $Q(v) = P(v)$ on $\{P > 0\}$. Since $\sum_{P(v)>0} Q(v) = \sum_{P(v)>0} P(v) = 1$, $Q$ vanishes outside $\{P > 0\}$ as well, so $P = Q$ everywhere, meaning $(V_i)_{i \in I}$ are mutually independent. The converse is immediate.
+\end{proof}
+
+\subsection{Matroid and Computability Conventions}\label{subsec:prelim-matroid-comp}
+
+We follow Oxley~\cite{Oxl11} for standard matroid terminology.
+A \emph{matroid} on a finite ground set $F$ is specified equivalently by its family of independent sets $\mathcal{I} \subseteq 2^F$ (nonempty, hereditary, and satisfying the augmentation axiom) or by its rank function $r : 2^F \to \N$ (satisfying $0 \le r(A) \le |A|$, monotonicity, and submodularity $r(A \cup B) + r(A \cap B) \le r(A) + r(B)$).
+A \emph{basis} of $A \subseteq F$ is a maximal independent subset of $A$ (of size $r(A)$); a \emph{circuit} is an inclusion-minimal dependent subset.
+A matroid is \emph{loopless} if every singleton is independent ($r(\{i\}) = 1$ for all $i \in F$), and \emph{connected} if the equivalence relation on $F$ generated by ``$i = j$ or $i, j$ lie in a common circuit'' has at most one equivalence class (vacuously satisfied when $|F| \le 1$).
+For any circuit $C$ and any $i \in C$, the set $C \setminus \{i\}$ is a basis of $C$ of size $|C| - 1 = r(C)$.
+
+We follow Soare~\cite{Soa16} for computability conventions.
+A language $A \subseteq \{0,1\}^*$ lies in $\SigmaOne$ (is computably enumerable / semi-decidable) if $A = \{x : \exists t \in \N,\, \Pi(x, t)\}$ for a decidable predicate $\Pi$ (equivalently, some Turing machine halts and accepts on input $x$ if and only if $x \in A$), and lies in $\PiOne$ if its complement lies in $\SigmaOne$.
+A language $A$ \emph{computably many-one reduces} to $B$ (written $A \mred B$) if there exists a \emph{total computable} function $f : \{0,1\}^* \to \{0,1\}^*$ such that $x \in A \iff f(x) \in B$ for all $x$.
+A language $B$ is \emph{$\SigmaOne$-hard} (under computable many-one reductions) if $A \mred B$ for every $A \in \SigmaOne$, and \emph{$\SigmaOne$-complete} if in addition $B \in \SigmaOne$. Every $\SigmaOne$-hard language is undecidable and outside $\PiOne$.

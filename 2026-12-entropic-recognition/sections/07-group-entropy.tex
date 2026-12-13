@@ -1,0 +1,222 @@
+\section{Bidirectional Group--Entropy Equivalence via Vertex Gauge Perturbation}\label{sec:group-entropy}
+
+This section completes the proof of \Cref{thm:mod-annulus}. For the multigraph, triangular data $(S, R)$, and loopless connected rank-$3$ matroid $r$ constructed in \Cref{sec:annulus} from $(\langle T \mid W \rangle, s)$, it remains to prove the bidirectional equivalence in \Cref{thm:mod-annulus}(ii):
+\begin{itemize}
+  \item \Cref{subsec:backward-entropy} proves the backward direction, extracting an injective legal assignment $g : S \to \Sym(U_1)$ from any proportional finite entropic representation $\lambda r$ (\Cref{prop:entropy-to-group}) and deducing $\phi(s) \ne 1$.
+  \item \Cref{subsec:forward-linear} proves a self-contained linear criterion over $\F_q$ realizing the exact prescribed partial Dowling rank table $r$ (\Cref{prop:matrix-to-entropy}).
+  \item \Cref{subsec:gauge} proves the vertex gauge perturbation and finite-field specialization lemma (\Cref{prop:gauge-perturbation}), simultaneously eliminating all accidental non-relator triples.
+  \item \Cref{subsec:forward-complete} combines the left regular representation, a generic diagonal matrix, and \Cref{prop:annulus-assign,prop:gauge-perturbation,prop:matrix-to-entropy} to complete the forward direction.
+\end{itemize}
+
+\subsection{Backward Direction: Separating All Formal Symbols from Finite Entropy}\label{subsec:backward-entropy}
+
+The following proposition applies to arbitrary symmetric triangular data and requires no prior knowledge of whether distinct symbols in $S$ remain distinct in any group.
+
+\begin{proposition}[Injective Finite-Group Extraction from Proportional Entropy]\label{prop:entropy-to-group}
+Let $S$ be a finite set with an involution $a \mapsto a^*$ and a distinguished symbol $e = e^*$, and let $R \subseteq S^3$ be closed under cyclic shifts and contain $a a^* e$ for all $a \in S$ (including $eee$). Define the candidate rank table $r$ on $F = \{B_1, B_2, B_3\} \cup \{a_i : a \in S,\, 1 \le i \le 3\}$ by \Cref{eq:dowling-lines}. If there exist $\lambda > 0$ and finite-valued random variables on a common finite probability space realizing $\lambda r$ in bits on all subsets of $F$, then there exist a finite group $K$ and an \emph{injective} map $g : S \to K$ such that $g(e) = 1_K$, $g(a^*) = g(a)^{-1}$ for all $a \in S$, and $g(c) g(b) g(a) = 1_K$ for every $cba \in R$.
+\end{proposition}
+
+\begin{proof}
+Write $X_1, X_2, X_3$ for the random variables at $B_1, B_2, B_3$, and $Y_{i,a}$ for the variable at $a_i$, with finite positive-probability supports $U_i := \supp(X_i)$ and $V_{i,a} := \supp(Y_{i,a})$. Indices $i$ are taken modulo $3$, and function composition acts right-to-left: $(P Q)(u) := P(Q(u))$.
+
+By definition of $r$, every singleton has entropy $\lambda > 0$ and every pair of distinct points has joint entropy $2\lambda$, so any two distinct points correspond to independent variables by \Cref{lem:entropy-basics}(ii). The three basepoints $\{B_1, B_2, B_3\}$ lie on no designated line (long lines contain only two basepoints; transversal lines contain none), so $\Ent(X_1, X_2, X_3) = 3\lambda = \Ent(X_1) + \Ent(X_2) + \Ent(X_3)$; hence by \Cref{lem:entropy-basics}(ii), $X_1, X_2, X_3$ are mutually independent with joint positive-probability support $U_1 \times U_2 \times U_3$. Conversely, any three distinct points on a designated line have joint entropy $2\lambda$, equal to the joint entropy of any two of them, so by \Cref{lem:entropy-basics}(i) any two determine the third on the positive-probability support.
+
+On the long line $L_i$, since $(X_i, X_{i+1})$ has full support $U_i \times U_{i+1}$ and determines $Y_{i,a}$, there exists a function
+\[
+  F_{i,a} : U_i \times U_{i+1} \longrightarrow V_{i,a}
+\]
+such that $Y_{i,a} = F_{i,a}(X_i, X_{i+1})$ on the positive-probability support. For any fixed $y \in V_{i,a}$, the relation $F_{i,a}(u, v) = y$ defines a bijection between $U_i$ and $U_{i+1}$: for each $u \in U_i$, independence of $X_i$ and $Y_{i,a}$ gives $\Prob(X_i = u, Y_{i,a} = y) > 0$, yielding some $v \in U_{i+1}$ with $F_{i,a}(u, v) = y$; if $F_{i,a}(u, v') = y$, then $(u, v') \in U_i \times U_{i+1}$ has positive probability, so $(u, v', y)$ occurs with positive probability and determinism of $X_{i+1}$ from $(X_i, Y_{i,a})$ forces $v' = v$. Symmetrically, each $v \in U_{i+1}$ corresponds to a unique $u \in U_i$ via independence of $X_{i+1}, Y_{i,a}$ and determinism of $X_i$.
+
+Fix a triple $(u_1^0, u_2^0, u_3^0) \in U_1 \times U_2 \times U_3$. Simultaneously for all $i \in \{1,2,3\}$ and $a \in S$, set
+\[
+  y_{i,a}^0 := F_{i,a}(u_i^0, u_{i+1}^0) \in V_{i,a},
+\]
+and define the bijection $\phi_{i,a} : U_i \to U_{i+1}$ by
+\[
+  \phi_{i,a}(u) = v \iff F_{i,a}(u, v) = y_{i,a}^0.
+\]
+Because the event $\{X_1 = u_1^0, X_2 = u_2^0, X_3 = u_3^0\}$ has positive probability, all variables $Y_{i,a}$ take the values $y_{i,a}^0$ simultaneously with positive probability.
+
+Now let $cba \in R$. Then $\{a_1, b_2, c_3\}$ is a transversal line, so $(Y_{1,a}, Y_{2,b})$ determines $Y_{3,c}$ on positive-probability realizations; in particular, whenever $(Y_{1,a}, Y_{2,b}) = (y_{1,a}^0, y_{2,b}^0)$ occurs with positive probability, we must have $Y_{3,c} = y_{3,c}^0$. For any $u \in U_1$, put $v := \phi_{1,a}(u) \in U_2$ and $w := \phi_{2,b}(v) \in U_3$. Since $(X_1, X_2, X_3) = (u, v, w)$ has positive probability and yields $Y_{1,a} = y_{1,a}^0$ and $Y_{2,b} = y_{2,b}^0$, it forces $F_{3,c}(w, u) = Y_{3,c} = y_{3,c}^0$, i.e., $\phi_{3,c}(w) = u$. Because $u \in U_1$ is arbitrary,
+\begin{equation}\label{eq:phi-triple}
+  \phi_{3,c}\, \phi_{2,b}\, \phi_{1,a} = \id_{U_1} \qquad (\forall\, cba \in R).
+\end{equation}
+
+Let $K := \Sym(U_1)$, a finite group. Define bijections $J_i : U_1 \to U_i$ by
+\[
+  J_1 := \id_{U_1}, \qquad J_2 := \phi_{1,e}, \qquad J_3 := \phi_{2,e}\, \phi_{1,e},
+\]
+and set $J_4 := J_1$. Because $eee \in R$, \Cref{eq:phi-triple} gives $\phi_{3,e} J_3 = \id_{U_1} = J_4$. Defining
+\[
+  P_i(a) := J_{i+1}^{-1}\, \phi_{i,a}\, J_i \in K \qquad (i \in \{1,2,3\},\ a \in S),
+\]
+we have $P_1(e) = P_2(e) = P_3(e) = 1_K$, and cancelling intermediate $J_2, J_3$ in \Cref{eq:phi-triple} gives
+\begin{equation}\label{eq:P-triple}
+  P_3(c)\, P_2(b)\, P_1(a) = 1_K \qquad (\forall\, cba \in R).
+\end{equation}
+
+For every $a \in S$, cyclic closure of $R$ ensures $a a^* e, e a a^*, a^* e a \in R$. Substituting these three triples into \Cref{eq:P-triple} with $P_i(e) = 1_K$ yields
+\[
+  P_3(a) P_2(a^*) = 1_K, \qquad P_2(a) P_1(a^*) = 1_K, \qquad P_3(a^*) P_1(a) = 1_K.
+\]
+Replacing $a$ by $a^*$ in the first identity gives $P_3(a^*) P_2(a) = 1_K$; comparing with the third yields $P_2(a) = P_1(a)$. The first and second identities then give $P_3(a) = P_2(a^*)^{-1} = P_1(a^*)^{-1} = P_2(a)$. Thus $P_1(a) = P_2(a) = P_3(a) =: g(a)$ for all $a \in S$, satisfying $g(e) = 1_K$, $g(a^*) = g(a)^{-1}$, and $g(c) g(b) g(a) = 1_K$ for every $cba \in R$.
+
+Finally, suppose $a \ne a'$ in $S$ satisfy $g(a) = g(a')$. Then $P_1(a) = P_1(a')$, hence $\phi_{1,a} = \phi_{1,a'}$. Up to a probability-zero event, the event $E_a := \{Y_{1,a} = y_{1,a}^0\}$ coincides with $\{X_2 = \phi_{1,a}(X_1)\}$, and therefore coincides with $E_{a'} := \{Y_{1,a'} = y_{1,a'}^0\}$, giving $\Prob(E_a \cap E_{a'}) = \Prob(E_a) = \Prob(E_{a'})$. On the other hand, $a_1 \ne a'_1$ in $F$, so $Y_{1,a}$ and $Y_{1,a'}$ are independent, giving $\Prob(E_a \cap E_{a'}) = \Prob(E_a)\Prob(E_{a'})$. Hence $\Prob(E_a) = \Prob(E_a)^2$. Since $\Prob(E_a) > 0$, this forces $\Prob(E_a) = 1$, contradicting $\Ent(Y_{1,a}) = \lambda > 0$. Therefore $g$ is injective.
+\end{proof}
+
+\begin{proof}[Proof of the backward direction of \Cref{thm:mod-annulus}\textup{(ii)}]
+Suppose there exists $\lambda > 0$ such that $\lambda r$ is realized in bits on a finite probability space. The data $(S, R)$ and line convention \Cref{eq:dowling-lines} of \Cref{sec:annulus} satisfy the hypotheses of \Cref{prop:entropy-to-group}, yielding a finite group $K$ and an injective legal assignment $g : S \to K$. Since $x$ and $y$ are distinct symbols in $S$, injectivity yields $g(x) \ne g(y)$, i.e., $g(x) g(y)^{-1} \ne 1_K$. By \Cref{prop:annulus-assign}(i) and (iii), $g$ induces a homomorphism $\phi : G \to K$ and $D \in K$ such that $g(x) g(y)^{-1}$ is conjugate in $K$ to $D \phi(s) D^{-1} \phi(s)^{-1}$. If $\phi(s) = 1_K$, this commutator would be $1_K$, a contradiction. Hence $\phi(s) \ne 1_K$.
+\end{proof}
+
+\subsection{Forward Engine 1: Exact Linear Realization over a Finite Field}\label{subsec:forward-linear}
+
+To realize the \emph{exact prescribed} rank table $r$ (without collapsing to a subordinate quotient), we record the finite-field linear representation criterion (corresponding in context to the fixed-matroid finite-field form of~\cite[Theorem~5.4]{KY26}).
+
+\begin{proposition}[Finite-Field Matrices Yield Exact Proportional Entropy]\label{prop:matrix-to-entropy}
+Let $S$ be a finite set, let $R \subseteq S^3$, and define the candidate rank table $r$ on $F$ by \Cref{eq:dowling-lines}. Let $q$ be a prime power, let $D \ge 1$ be an integer, set $W := \F_q^D$, and suppose each $a \in S$ is assigned a matrix $M_a \in \GL(W)$ satisfying:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item For all distinct $a, t \in S$, the matrix $M_a - M_t$ is invertible.
+  \item For all $c, t, a \in S$ (allowing repetitions), $M_c M_t M_a = I$ if $cta \in R$, and $M_c M_t M_a - I$ is invertible if $cta \notin R$.
+\end{enumerate}
+Let $u = (u_1, u_2, u_3)$ be uniformly distributed on $W^3$, and define $X_{B_i} := u_i$ and $X_{a_i} := u_{i+1} - M_a u_i$ (indices $i \in \{1,2,3\}$ modulo $3$). Then simultaneously for all $A \subseteq F$,
+\[
+  \Ent\bigl((X_x)_{x \in A}\bigr) = D (\log_2 q)\, r(A).
+\]
+\end{proposition}
+
+\begin{proof}
+For each $A \subseteq F$, let $T_A : W^3 \to W^A$ output the tuple of vectors indexed by $A$, and put $d_A := \dim_{\F_q} \im(T_A) = 3D - \dim_{\F_q} \ker T_A$. Since every fiber of $T_A$ over $\im(T_A)$ is a coset of $\ker T_A$, the output $(X_x)_{x \in A} = T_A(u)$ is uniformly distributed on $\im(T_A)$ of size $q^{d_A}$, so $\Ent((X_x)_{x \in A}) = d_A \log_2 q$. It therefore suffices to verify $d_A = D r(A)$ for every $A \subseteq F$.
+
+Each non-basepoint belongs to a unique long line $L_i$, and each basepoint belongs to two adjacent long lines. We consider two cases:
+
+\paragraph{Case 1: $A$ contains two distinct points of the same long line $L_i$.}
+We claim that setting their outputs to zero forces $u_i = u_{i+1} = 0$. If both points are basepoints $B_i, B_{i+1}$, this is immediate; if they are one basepoint and $a_i$, then $u_{i+1} = M_a u_i$ with one side zero, so invertibility of $M_a$ makes the other side zero; if they are distinct non-basepoints $a_i, t_i$ ($a \ne t$), then $u_{i+1} - M_a u_i = 0 = u_{i+1} - M_t u_i$ implies $(M_a - M_t) u_i = 0$, so condition (1) forces $u_i = 0$ and hence $u_{i+1} = M_a u_i = 0$. Conversely, $u_i = u_{i+1} = 0$ annihilates every point on $L_i$.
+
+Hence if $A \subseteq L_i$, then $\ker T_A = \{u \in W^3 : u_i = u_{i+1} = 0\}$ has dimension $D$, giving $d_A = 2D = D r(A)$ (both for $|A| = 2$ and for $|A| \ge 3$). If $A$ also contains a point $x \notin L_i$, then $x$ is $B_{i+2}$, some $t_{i+1}$, or some $t_{i+2}$; under $u_i = u_{i+1} = 0$, the output at $x$ is $u_{i+2}$, $u_{i+2}$, or $-M_t u_{i+2}$, respectively, each of which vanishes only when $u_{i+2} = 0$. Thus $\ker T_A = \{0\}$ and $d_A = 3D$. Moreover $|A| \ge 3$, and because every other long line meets $L_i$ in a single basepoint while every transversal line meets $L_i$ in a single non-basepoint, $A$ lies in no designated line, so $r(A) = 3$.
+
+\paragraph{Case 2: $A$ contains at most one point on each long line $L_i$.}
+For $A = \varnothing$, $d_\varnothing = 0 = D r(\varnothing)$. For $|A| = 1$, $T_A$ is surjective (projection for $B_i$; set $u_i = 0$ and vary $u_{i+1}$ for $a_i$), so $d_A = D = D r(A)$.
+
+Assume now $|A| \ge 2$. If $B_i \in A$, then no other point of $L_{i-1} \cup L_i$ may belong to $A$, leaving $A = \{B_i, t_{i+1}\}$; setting $u_i = v$, $u_{i+1} = 0$, $u_{i+2} = w$ achieves any target $(v, w) \in W^2$, so $d_A = 2D = D r(A)$.
+
+If $A$ contains no basepoints, then $|A| \le 3$. When $|A| = 2$, cyclically relabeling gives $A = \{a_i, t_{i+1}\}$; setting $u_{i+1} = 0$, $u_i = -M_a^{-1} v$, $u_{i+2} = w$ realizes any target $(v, w) \in W^2$, so $d_A = 2D = D r(A)$.
+
+The sole remaining case is $A = \{a_1, t_2, c_3\}$ (allowing repeated symbols in $S$). The kernel equations $T_A(u) = 0$ are
+\[
+  u_2 = M_a u_1, \qquad u_3 = M_t u_2, \qquad u_1 = M_c u_3.
+\]
+The first two equations uniquely determine $u_2, u_3$ from $u_1$, and substituting into the third gives
+\[
+  (M_c M_t M_a - I) u_1 = 0.
+\]
+By condition (2): if $cta \in R$, then $M_c M_t M_a = I$, so $u_1 \in W$ is arbitrary, $\dim \ker T_A = D$, $d_A = 2D$, and $A$ is a transversal line ($r(A) = 2$). If $cta \notin R$, then $M_c M_t M_a - I$ is invertible, so $u_1 = 0$, $d_A = 3D$, and because the three copies of $S$ are disjoint, $A$ uniquely determines $(c, t, a) \notin R$ and lies on neither a long line nor a transversal line ($r(A) = 3$).
+\end{proof}
+
+\subsection{Forward Engine 2: Vertex Gauge Perturbation and Finite-Field Specialization}\label{subsec:gauge}
+
+We now prove the core algebraic perturbation lemma that destroys all accidental non-relator triples simultaneously.
+
+\begin{proposition}[Vertex Gauge Perturbation and Finite-Field Specialization]\label{prop:gauge-perturbation}
+Let $\Gamma = (V, E)$ be any finite loopless undirected multigraph. Let $S$ consist of both orientations of each edge together with an identity symbol $e$ (writing $a^{-1}$ for reversal and $e^{-1} = e$). Select a family of $3$-cycles as faces (each with three distinct vertices and specified edges), and let $R \subseteq S^3$ be the closure under cyclic shifts and full-word inversion of all face boundary $3$-words, $eee$, and all $a a^{-1} e$ ($a \in S$).
+
+Let $D \ge 2$ be an integer, and let $(M_a)_{a \in S} \subseteq \GL_D(\Q)$ satisfy $M_e = I$ and $M_{a^{-1}} = M_a^{-1}$ as well as:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item For any two distinct parallel directed edges $a, b$ sharing the same start and end vertices, $M_a - M_b$ is invertible.
+  \item Every selected face has boundary product $I$, and every $3$-cycle \emph{not} selected as a face has boundary product $H$ with $H - I$ invertible.
+\end{enumerate}
+Then there exist rational invertible matrices $P_u \in \GL_D(\Q)$ ($u \in V$) such that, setting $N_e := I$ and $N_a := P_u M_a P_v^{-1}$ for each directed edge $a : u \to v$, the family $(N_a)_{a \in S}$---both over $\Q$ and after simultaneous reduction modulo any sufficiently large prime $p$ into $\GL_D(\F_p)$---satisfies:
+\begin{itemize}
+  \item Every $N_a$ is invertible, $N_{a^{-1}} = N_a^{-1}$, and $N_a - N_b$ is invertible for all distinct $a, b \in S$.
+  \item For every ordered triple $(a, b, c) \in S^3$ (allowing repetitions), $N_a N_b N_c = I$ if $abc \in R$, and $N_a N_b N_c - I$ is invertible if $abc \notin R$.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+For any vertex gauge $(P_u)_{u \in V} \in \GL_D(\Q)^V$, an edge $a : u \to v$ and its reverse $a^{-1} : v \to u$ satisfy $N_{a^{-1}} = P_v M_a^{-1} P_u^{-1} = N_a^{-1}$, and any $3$-cycle $u \xrightarrow{a} v \xrightarrow{b} w \xrightarrow{c} u$ conjugates to $N_a N_b N_c = P_u (M_a M_b M_c) P_u^{-1}$. Hence $N_a N_b N_c = I$ holds identically for all $abc \in R$. Moreover, conjugacy, cyclic shifts, and inversion ($H^{-1} - I = -H^{-1}(H - I)$) all preserve invertibility of $H - I$.
+
+Notice also that the pairwise difference condition follows automatically from the triple condition: for any distinct $a, b \in S$, we have $(a, b^{-1}, e) \notin R$ (every word in $R$ containing $e$ is either $eee$ or a cyclic shift of a mutual-inverse pair with $e$, whereas $a \ne b$ prevents $a$ and $b^{-1}$ from being mutual inverses and prevents both from being $e$), so invertibility of $N_a N_{b^{-1}} N_e - I = N_a N_b^{-1} - I$ implies invertibility of
+\[
+  N_a - N_b = (N_a N_b^{-1} - I) N_b
+\]
+(including comparisons with $e$). It therefore suffices first to exhibit, for each fixed non-relator triple $(a, b, c) \in S^3 \setminus R$, a single rational gauge $(P_u)$ with $\det(N_a N_b N_c - I) \ne 0$, and then pass to a simultaneous rational choice and modulo-$p$ specialization.
+
+\paragraph{Step 1: Eliminating a single non-relator triple $(a, b, c) \notin R$.}
+Ignoring occurrences of $e$ in $(a, b, c)$, define at each vertex $u \in V$ the net out-degree $k_u := \deg^+(u) - \deg^-(u) \in \Z$ counting starts minus ends of directed edges in $(a, b, c)$ with multiplicity.
+
+\begin{itemize}
+  \item \textbf{Case 1: Some vertex $v \in V$ has $k_v \ne 0$ (unbalanced triple).}
+  Set $P_v := t I$ ($t \in \Q^\times$) and $P_w := I$ for all $w \ne v$. Since scalar matrices commute with all matrices, every edge starting at $v$ contributes a factor $t$ and every edge ending at $v$ contributes $t^{-1}$, giving $N_a N_b N_c = t^{k_v} H$ where $H := M_a M_b M_c \in \GL_D(\Q)$. The univariate polynomial $q(X) := \det(X H - I)$ has constant term $(-1)^D \ne 0$, hence at most $D$ roots. Since $k_v \ne 0$, the set $\{t^{k_v} : t \in \Q^\times\}$ is infinite; choosing $t \in \Q^\times$ so that $t^{k_v}$ avoids all roots of $q$ gives $\det(N_a N_b N_c - I) \ne 0$.
+
+  \item \textbf{Case 2: Every vertex satisfies $k_u = 0$ (balanced triple).}
+  Classify by the number $\ell \in \{0,1,2,3\}$ of non-$e$ edges in $(a, b, c)$:
+  \begin{itemize}
+    \item $\ell = 0$: impossible, since $eee \in R$.
+    \item $\ell = 1$: impossible, because $\Gamma$ is loopless, so a single edge $u \to v$ ($u \ne v$) has $k_u = 1 \ne 0$.
+    \item $\ell = 2$: two balanced non-loop edges must form an oriented $2$-cycle $u \xrightarrow{f} v \xrightarrow{g} u$ ($u \ne v$), so $f$ and $b' := g^{-1}$ are parallel edges $u \to v$. Because $R$ contains all cyclic shifts of $f f^{-1} e$ and $f^{-1} f e$ (all $6$ permutations of $\{f, f^{-1}, e\}$), $(a, b, c) \notin R$ implies $f \ne b'$. Taking $P_w := I$ everywhere, the product $M_a M_b M_c$ is $M_f M_g$ or $M_g M_f$ (conjugate), and by assumption (1),
+    \[
+      M_f M_g - I = M_f M_{b'}^{-1} - I = (M_f - M_{b'}) M_{b'}^{-1}
+    \]
+    is already invertible.
+    \item $\ell = 3$: the three directed edges form a balanced loopless directed multigraph. Following outgoing edges until the first repeated vertex extracts a directed simple cycle of length at least $2$; the remaining edges remain balanced and number at most $1$, hence must be empty. Thus the three edges form a single directed simple $3$-cycle $f : u \to v$, $g : v \to w$, $h : w \to u$ on three distinct vertices, with original product $H := M_f M_g M_h$.
+    \begin{enumerate}[label=(\alph*)]
+      \item If $(a, b, c)$ is a cyclic shift of $f g h$, then $(a, b, c) \notin R$ means this $3$-cycle is not a selected face; by assumption (2), $H - I$ is invertible, so $P_z := I$ everywhere works.
+      \item Otherwise, $(a, b, c)$ is a cyclic shift of the \emph{wrong-order triple} $f h g$ (namely $f h g$, $h g f$, or $g f h$, all mutually conjugate). Fix $P_u := I$ and $P_z := I$ for all $z \notin \{u, v, w\}$. For any chosen matrices $A, B \in \GL_D(\Q)$, set
+      \[
+        P_v := A^{-1} M_f, \qquad P_w := B^{-1} P_v M_g.
+      \]
+      Direct substitution gives $N_f = P_u M_f P_v^{-1} = A$, $N_g = P_v M_g P_w^{-1} = B$, and
+      \[
+        N_h = P_w M_h P_u^{-1} = B^{-1} A^{-1} M_f M_g M_h = B^{-1} A^{-1} H.
+      \]
+      If the $3$-cycle is \emph{not} a selected face, choose $A := I$ and $B := I$; then $N_f = N_g = I$ and $N_h = H$, so $N_f N_h N_g = H$, and $H - I$ is invertible by assumption (2). If the $3$-cycle \emph{is} a selected face, then $H = I$, so $N_h = B^{-1} A^{-1}$ and
+      \[
+        N_f N_h N_g = A B^{-1} A^{-1} B.
+      \]
+      Index the standard basis of $\Q^D$ as $(e_0, \dots, e_{D-1})$ modulo $D$. Let $A$ be the $D$-cycle permutation matrix ($A e_j := e_{j+1 \bmod D}$) and let $B := \diag(\beta_0, \dots, \beta_{D-1})$ with pairwise distinct nonzero rational entries. Then
+      \[
+        (A B^{-1} A^{-1} B) e_j = \frac{\beta_j}{\beta_{j-1 \bmod D}}\, e_j \qquad (0 \le j < D).
+      \]
+      Because $D \ge 2$ ensures $j - 1 \not\equiv j \pmod{D}$, every diagonal eigenvalue $\beta_j / \beta_{j-1 \bmod D}$ differs from $1$, whence $\det(N_f N_h N_g - I) \ne 0$.
+    \end{enumerate}
+  \end{itemize}
+\end{itemize}
+
+\paragraph{Step 2: Simultaneous rational non-vanishing and modulo-$p$ reduction.}
+Treat the $D^2 |V|$ entries of $(P_u)_{u \in V}$ as independent indeterminates $X$ over $\Q$. Since $P_v^{-1} = (\det P_v)^{-1} \adj(P_v)$, for each $(a, b, c) \in S^3 \setminus R$ the determinant $\det(N_a N_b N_c - I)$ is a rational function of $X$ whose denominator is a product of nonnegative powers of $\det P_u$ ($u \in V$); denote its numerator polynomial by $F_{abc}(X) \in \Q[X]$. Step 1 demonstrates that each $F_{abc}(X)$ is a nonzero polynomial. Therefore the finite product
+\[
+  \Phi(X) := \Bigl(\prod_{u \in V} \det P_u\Bigr) \cdot \prod_{(a,b,c) \in S^3 \setminus R} F_{abc}(X) \in \Q[X]
+\]
+is a nonzero polynomial over the infinite field $\Q$. By induction on the number of variables (choosing a nonzero coefficient of the last variable, making it nonzero by the inductive hypothesis, and avoiding finitely many roots in $\Q$), there exists a rational tuple $(P_u)_{u \in V} \in \GL_D(\Q)^V$ with $\Phi(P) \ne 0$. At this rational point, all $P_u$ are invertible and $\det(N_a N_b N_c - I) \ne 0$ holds simultaneously for all $(a, b, c) \notin R$.
+
+Finally, exclude the finitely many primes dividing any denominator of any entry of $M_a$, $P_u$, $P_u^{-1}$, $N_a$, or $N_a^{-1}$, or of any $\det N_a$ or $\det(N_a N_b N_c - I)$ ($(a, b, c) \notin R$), as well as any prime dividing the numerator of any nonzero determinant $\det N_a$ or $\det(N_a N_b N_c - I)$ ($(a, b, c) \notin R$). For every remaining prime $p$, reducing all entries modulo $p$ in the local ring $\Z_{(p)}$ preserves matrix addition, multiplication, inverses, all identities $N_a N_b N_c = I$ ($abc \in R$), and all non-vanishing determinants $\det(N_a N_b N_c - I) \not\equiv 0 \pmod{p}$ ($abc \notin R$), yielding the desired matrices in $\GL_D(\F_p)$.
+\end{proof}
+
+\subsection{Completing the Forward Direction of \texorpdfstring{\Cref{thm:mod-annulus}}{the Single Annulus Equivalence}}\label{subsec:forward-complete}
+
+\begin{proof}[Proof of the forward direction of \Cref{thm:mod-annulus}\textup{(ii)}]
+Suppose there exist a finite group $K$ and a homomorphism $\psi : G \to K$ such that $g := \psi(s) \ne 1_K$; hence $D := |K| \ge 2$. Index a basis $(e_k)_{k \in K}$ of $\Q^D$ by $K$ and define the left regular representation $\phi : G \to \GL_D(\Q)$ by
+\[
+  \phi(t)\, e_k := e_{\psi(t) k} \qquad (t \in G,\ k \in K).
+\]
+One checks $\phi(t)\phi(t') e_k = \phi(t) e_{\psi(t')k} = e_{\psi(t)\psi(t')k} = \phi(tt') e_k$, so $\phi$ is a group homomorphism. For the fresh letter $d$, choose a diagonal matrix $L \in \GL_D(\Q)$ defined by $L e_k := \ell_k e_k$ with pairwise distinct nonzero rational entries $(\ell_k)_{k \in K}$. The test commutator matrix $J := L \phi(s) L^{-1} \phi(s)^{-1}$ acts on the basis by
+\[
+  J e_k = L \phi(s) L^{-1} e_{g^{-1} k} = L \phi(s)\bigl(\ell_{g^{-1} k}^{-1} e_{g^{-1} k}\bigr) = \frac{\ell_k}{\ell_{g^{-1} k}}\, e_k.
+\]
+Since $g \ne 1_K$, we have $g^{-1} k \ne k$ for every $k \in K$, so $\ell_k / \ell_{g^{-1} k} \ne 1$ for every $k \in K$, proving that $J - I$ is invertible.
+
+Applying \Cref{prop:annulus-assign}(ii) and (iii) with target group $\GL_D(\Q)$ extends $(\phi, L)$ to a legal assignment $(M_a)_{a \in S} \subseteq \GL_D(\Q)$ on the annulus complex of \Cref{sec:annulus}. Thus:
+\begin{itemize}
+  \item $M_e = I$, $M_{a^{-1}} = M_a^{-1}$, and every listed triangular face has boundary product $I$;
+  \item $M_x M_y^{-1}$ is conjugate to $J$, and the \emph{only} two non-face $3$-cycles (\Cref{prop:annulus-matroid}(i)) have boundary products conjugate to $J$ or $J^{-1}$, whose differences with $I$ are therefore invertible (since $J^{-1} - I = -J^{-1}(J - I)$);
+  \item the only two parallel directed pairs $\{x, y\}$ and $\{x^{-1}, y^{-1}\}$ satisfy
+  \[
+    M_x - M_y = (M_x M_y^{-1} - I) M_y,
+    \qquad
+    M_x^{-1} - M_y^{-1} = -M_x^{-1}(M_x - M_y) M_y^{-1},
+  \]
+  and are therefore both invertible.
+\end{itemize}
+By \Cref{prop:annulus-matroid}(i), the multigraph, faces, $(S, R)$, and $(M_a)_{a \in S}$ satisfy all hypotheses of \Cref{prop:gauge-perturbation} (with $D \ge 2$). Applying \Cref{prop:gauge-perturbation} yields a rational vertex gauge and a sufficiently large prime $p$ such that the reduced matrices $(N_a)_{a \in S} \subseteq \GL_D(\F_p)$ satisfy invertibility of $N_a - N_b$ ($a \ne b$), $N_c N_b N_a = I$ for all $cba \in R$, and invertibility of $N_c N_b N_a - I$ for all $cba \notin R$.
+
+This matches \Cref{eq:dowling-lines} ($\{a_1, b_2, c_3\} \Leftrightarrow cba \in R$) exactly. Applying \Cref{prop:matrix-to-entropy} over $\F_p$ produces finite-valued random variables $X_{B_i} = u_i$ and $X_{a_i} = u_{i+1} - N_a u_i$ on $(\F_p^D)^3$ whose joint Shannon entropies realize $D(\log_2 p)\, r$ on the \emph{exact prescribed} rank table $r$ from \Cref{sec:annulus}, with $\lambda := D \log_2 p > 0$. Notice that $K$, $D$, $(P_u)$, and $p$ enter solely in this existence argument and never in the construction of $r$. Combining \Cref{prop:annulus-matroid}, \Cref{subsec:backward-entropy}, and the forward argument above completes the proof of \Cref{thm:mod-annulus}.
+\end{proof}

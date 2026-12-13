@@ -1,0 +1,213 @@
+\section{Top-Down Assembly of the Main Theorems and \texorpdfstring{$\Sigma^0_1$}{Sigma01} Upper Bounds}\label{sec:assembly}
+
+This section organizes the global architecture of the paper top-down.
+In \Cref{subsec:top-down}, we state the four modular reduction engines (\Cref{thm:mod-clocked,thm:mod-commutator,thm:mod-annulus,thm:mod-tagging}) together with the two $\SigmaOne$ upper-bound theorems (\Cref{thm:upper-finite,thm:upper-rexp}), and immediately deduce \Cref{thm:uniform-monoid,thm:unconditional,thm:complete}.
+We then prove both upper bounds in \Cref{subsec:finite-witness,subsec:rexp-upper}; the four unconditional reduction engines are proved in \Cref{sec:clocked-monoid,sec:commutator,sec:annulus,sec:group-entropy,sec:tagging}.
+
+\subsection{Modular Pipeline and Top-Level Proofs of the Main Theorems}\label{subsec:top-down}
+
+We first record the four unconditional reduction engines.
+
+\begin{theorem}[Clocked Monoid Finite-Image Halting; proved in \Cref{sec:clocked-monoid}]\label{thm:mod-clocked}
+There exist a fixed finitely presented monoid with absorbing zero $P$ (specified by a finite alphabet $T_U$, an absorbing zero letter $o_U \in T_U$, and a finite list of relations $D_U$, with the empty word as identity) and a total computable map $(M, x) \mapsto w(M, x) \in T_U^*$ such that for every Turing machine and input $(M, x)$,
+\begin{align*}
+  &M \text{ halts on } x \\
+  &\quad\Longleftrightarrow\quad
+  \exists\,\text{finite monoid with zero } Q \text{ and } \{1,0\}\text{-preserving } \pi : P \to Q,\quad \pi(w(M,x)) \ne 0_Q.
+\end{align*}
+\end{theorem}
+
+\begin{theorem}[Uniform Lifting from Monoids with Zero to Finitely Presented Groups; proved in \Cref{sec:commutator}]\label{thm:mod-commutator}
+There exists a uniform total computable algorithm that, given any finite alphabet $T$, distinguished zero letter $o \in T$, and finite relation list $D_0 \subseteq T^* \times T^*$ (augmented by two-sided absorption $ot = o = to$ to present a monoid with zero $P$), outputs a finite group presentation $\cG = \langle B \mid W \rangle$, and on any further input word $w \in T^*$ computably outputs a single nonempty freely reduced word $s(w) \in (B^{\pm 1})^*$ such that
+\begin{align*}
+  &\exists\,\text{finite monoid with zero } Q \text{ and } \{1,0\}\text{-preserving } \pi : P \to Q,\quad \pi(w) \ne 0_Q \\
+  &\quad\Longleftrightarrow\quad
+  \exists\,\text{finite group } K \text{ and group homomorphism } \rho : \cG \to K,\quad \rho(s(w)) \ne 1_K.
+\end{align*}
+\end{theorem}
+
+\begin{theorem}[Bidirectional Equivalence for a Single Annulus Rank-$3$ Matroid; proved in \Cref{sec:annulus,sec:group-entropy}]\label{thm:mod-annulus}
+There exists a uniform total computable algorithm that, given any finite group presentation $\cG = \langle B \mid W \rangle$ and any nonempty freely reduced word $s \in (B^{\pm 1})^*$, outputs a single rank table $r : 2^F \to \{0,1,2,3\}$ on a finite ground set $F = [m]$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every valid input $(\cG, s)$, the table $r$ is the rank function of a nonempty, loopless, connected, rank-$3$ matroid.
+  \item There exists a real number $\lambda > 0$ such that $\lambda r$ is realized in bits as the joint Shannon entropy table of finite-valued random variables on a common finite probability space (with arbitrary real probabilities) if and only if there exist a finite group $K$ and a homomorphism $\rho : \cG \to K$ with $\rho(s) \ne 1_K$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[One-Bit Tagging for Exact Scaling; proved in \Cref{sec:tagging}]\label{thm:mod-tagging}
+Let $r$ be the rank function of a loopless connected matroid on a nonempty finite set $F$, and let $z \notin F$ be a fresh tag element. Define the target table $h$ on $F \cup \{z\}$ by
+\[
+  h(S) := r(S \cap F) + \ind_{S \ne \varnothing} \qquad (S \subseteq F \cup \{z\}).
+\]
+Then $h$ is realized exactly in bits by finite-valued random variables on a common finite probability space (with arbitrary real probabilities) if and only if there exists a real number $\lambda > 0$ such that $\lambda r$ has such a realization. The transformation $r \mapsto h$ is computable, and whenever $r(F) \le 3$ every entry of $h$ lies in $\{0,1,2,3,4\}$.
+\end{theorem}
+
+We next state the two upper-bound theorems, proved in \Cref{subsec:finite-witness,subsec:rexp-upper}.
+
+\begin{theorem}[Purely Finite Combinatorial Witness for Tagged Rank-$3$ Matroids; proved in \Cref{subsec:finite-witness}]\label{thm:upper-finite}
+Let $r$ be a loopless, connected, rank-$3$ matroid on a nonempty finite set $F$, let $z \notin F$, and set $h(S) := r(S \cap F) + \ind_{S \ne \varnothing}$. Then $h$ is realized exactly by finite-valued random variables with arbitrary real probabilities if and only if there exist an integer $q \ge 2$ and a nonempty subset $P \subseteq [q]^F$ such that for every $A \subseteq F$, the coordinate projection $\pi_A : P \to [q]^A$ has image size $|\pi_A(P)| = q^{r(A)}$ and all nonempty fibers of equal size (equivalently, $|P| = q^3$ and every nonempty fiber has size $q^{3 - r(A)}$). Consequently, $\Lmark \in \SigmaOne$ unconditionally (without $\SCR$ or the real exponential field).
+\end{theorem}
+
+\begin{theorem}[Fixed-Alphabet Decidability and General $\SigmaOne$ Upper Bound; proved in \Cref{subsec:rexp-upper}]\label{thm:upper-rexp}
+Assume the real Schanuel property $\SCR$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Given a valid entropy-table encoding and a positive integer $N \ge 1$, it is decidable whether the table is realized exactly by $[N]$-valued random variables with arbitrary real probabilities.
+  \item Both $\Lfull$ and $\Lfour$ belong to $\SigmaOne$.
+\end{enumerate}
+\end{theorem}
+
+Assuming \Cref{thm:mod-clocked,thm:mod-commutator,thm:mod-annulus,thm:mod-tagging,thm:upper-finite,thm:upper-rexp}, we now establish our three main theorems in dependency order: first \Cref{thm:uniform-monoid}, then \Cref{thm:unconditional}, and finally \Cref{thm:complete}.
+
+\thmuniform*
+
+\begin{proof}[Proof of \Cref{thm:uniform-monoid} assuming \Cref{thm:mod-commutator,thm:mod-annulus,thm:mod-tagging}]
+Given $(T, o, D_0)$ and $w \in T^*$, run the uniform algorithm of \Cref{thm:mod-commutator} to obtain a finite group presentation $\cG$ and a nonempty freely reduced word $s(w)$.
+Next, feed $(\cG, s(w))$ into \Cref{thm:mod-annulus} to obtain a single rank table $r$ on $F = [m]$, which is guaranteed to be a nonempty, loopless, connected, rank-$3$ matroid.
+Set $n := m + 1$, designate $z := n$ as the tag coordinate, and enumerate all subsets $A \subseteq [n]$ in the fixed order to output the triples
+\[
+  \bigl(2^{j_A}, 1, 1\bigr), \qquad j_A := r(A \cap F) + \ind_{A \ne \varnothing}.
+\]
+Every step is a deterministic finite computation requiring no search for finite quotients or entropic realizations, and since $0 \le r(A \cap F) \le 3$ with $r(\varnothing) = 0$, every target value lies in $\{0,1,2,3,4\}$. Combining the equivalences of \Cref{thm:mod-commutator,thm:mod-annulus,thm:mod-tagging} yields
+\begin{align*}
+  &\exists\,\{1,0\}\text{-preserving }\pi : P \to Q \text{ ($Q$ finite) with } \pi(w) \ne 0_Q \\
+  &\quad\Longleftrightarrow\quad \exists\,\text{homomorphism }\rho : \cG \to K \text{ ($K$ finite) with } \rho(s(w)) \ne 1_K \\
+  &\quad\Longleftrightarrow\quad \exists\,\lambda > 0 \text{ such that } \lambda r \text{ is entropic over a finite space} \\
+  &\quad\Longleftrightarrow\quad h \in \Lfull.\qedhere
+\end{align*}
+\end{proof}
+
+\thmuncond*
+
+\begin{proof}[Proof of \Cref{thm:unconditional} assuming \Cref{thm:uniform-monoid,thm:mod-clocked,thm:upper-finite}]
+Fix the presentation $(T_U, o_U, D_U)$ of $P$ and the total computable map $(M, x) \mapsto w(M, x)$ given by \Cref{thm:mod-clocked}.
+If the ambient string encoding admits malformed machine descriptions, check syntactic validity first and replace any invalid input by a fixed never-halting machine and fixed input.
+On each pair $(M, x)$, compute $w(M, x)$ and apply the uniform algorithm of \Cref{thm:uniform-monoid} to $(T_U, o_U, D_U)$ and $w(M, x)$, denoting the resulting entropy-table encoding by $f(M, x)$.
+Then $f$ is total computable and always outputs a valid encoding in tagged matroid format (and hence also in $\{0,1,2,3,4\}$-bit format), even when $M$ does not halt on $x$.
+
+By \Cref{thm:mod-clocked,thm:uniform-monoid}, for every $(M, x)$ we have
+\[
+  M \text{ halts on } x \iff f(M, x) \in \Lfull.
+\]
+Because $f(M, x)$ always obeys the syntactic restrictions of $\Lmark$ and $\Lfour$, membership in $\Lmark$, $\Lfour$, and $\Lfull$ coincides on the range of $f$:
+\[
+  f(M, x) \in \Lmark \iff f(M, x) \in \Lfour \iff f(M, x) \in \Lfull.
+\]
+For any $\SigmaOne$ language $A = \{x : \exists t \in \N,\, \Pi(x, t)\}$ with decidable predicate $\Pi$, let $M_A$ be a fixed Turing machine that on input $x$ tests $t = 0, 1, 2, \dots$ sequentially and halts upon finding the first $t$ with $\Pi(x, t)$ true. Then $x \mapsto f(M_A, x)$ is simultaneously a computable many-one reduction from $A$ to $\Lmark$, to $\Lfour$, and to $\Lfull$. Hence all three languages are $\SigmaOne$-hard.
+
+Together with $\Lmark \in \SigmaOne$ from \Cref{thm:upper-finite}, this establishes that $\Lmark$ is $\SigmaOne$-complete.
+Finally, let $L' \in \{\Lmark, \Lfour, \Lfull\}$. If $L'$ were decidable, composing a decider for $L'$ with $f$ would decide the Halting Problem; constructing a machine that on input machine code $e$ loops forever if $e$ halts on $e$ and halts otherwise, and feeding it its own code, yields a contradiction.
+Moreover, if $L' \in \PiOne$, then the complement of $L'$ lies in $\SigmaOne$; composing with the total computable reduction $f$ places the complement of the Halting Problem in $\SigmaOne$ (i.e., the Halting Problem lies in $\PiOne$). Running semi-deciders for the Halting Problem and its complement in parallel would then decide the Halting Problem, again a contradiction.
+\end{proof}
+
+\thmcomplete*
+
+\begin{proof}[Proof of \Cref{thm:complete} assuming \Cref{thm:unconditional,thm:upper-rexp}]
+Part (i) and the memberships $\Lfull, \Lfour \in \SigmaOne$ are given directly by \Cref{thm:upper-rexp}. Combining these upper bounds with the unconditional $\SigmaOne$-hardness of \Cref{thm:unconditional}(ii) proves that both $\Lfull$ and $\Lfour$ are $\SigmaOne$-complete under computable many-one reductions.
+For the final assertion, the field embedding $\R \hookrightarrow \C$ preserves $\Q$-linear independence and agrees with the complex exponential on $\R$, and the subfield $\Q(x_1,\dots,x_m, e^{x_1},\dots,e^{x_m}) \subseteq \R$ is isomorphic to the same subfield inside $\C$ and thus has the same transcendence degree over $\Q$. Hence the recently announced complex Schanuel result~\cite{OAI26} directly implies $\SCR$ (see \Cref{rem:schanuel-scope}).
+\end{proof}
+
+\subsection{Purely Finite Witness for Tagged Rank-\texorpdfstring{$3$}{3} Matroid Tables}\label{subsec:finite-witness}
+
+We now prove \Cref{thm:upper-finite}. The structural phenomenon driving this unconditional $\SigmaOne$ upper bound is that on a connected rank-$3$ matroid, circuits of size at least $3$ force every proportional entropic realization---even with arbitrary real probabilities---to have uniform marginal distributions on a common alphabet size $q \ge 2$.
+
+\begin{proof}[Proof of \Cref{thm:upper-finite}]
+By \Cref{thm:mod-tagging}, $h$ is realized exactly if and only if there exist $\lambda > 0$ and finite-valued random variables $(Y_i)_{i \in F}$ on a common finite probability space satisfying $\Ent(Y_A) = \lambda r(A)$ for all $A \subseteq F$.
+
+\paragraph{Sufficiency.}
+Suppose there exist an integer $q \ge 2$ and a nonempty subset $P \subseteq [q]^F$ such that for every $A \subseteq F$, the projection $\pi_A : P \to [q]^A$ has image size $q^{r(A)}$ and all nonempty fibers have equal size. Endow $P$ with the uniform probability measure and let $Y_i$ be the $i$-th coordinate projection. Because all nonempty fibers of $\pi_A$ have equal size, $Y_A = \pi_A(Y_F)$ is uniformly distributed on $\pi_A(P)$, yielding
+\[
+  \Ent(Y_A) = \log_2 |\pi_A(P)| = (\log_2 q)\, r(A)
+\]
+for all $A \subseteq F$. Taking $\lambda := \log_2 q > 0$ gives the desired realization (in particular, $A = F$ forces $|P| = q^{r(F)} = q^3$, so every nonempty fiber of $\pi_A$ has size $q^{3 - r(A)}$).
+
+\paragraph{Necessity.}
+Conversely, let $(Y_i)_{i \in F}$ satisfy $\Ent(Y_A) = \lambda r(A)$ with $\lambda > 0$. For each $i \in F$, let $U_i := \supp(Y_i)$ be the positive-probability support of $Y_i$ and let $p_i$ be its probability mass function on $U_i$. By \Cref{lem:entropy-basics} and looplessness ($r(\{i\}) = 1$):
+\begin{itemize}
+  \item for every independent set $I \subseteq F$, we have $\Ent(Y_I) = \lambda |I| = \sum_{i \in I} \Ent(Y_i)$, so $(Y_i)_{i \in I}$ are mutually independent;
+  \item for every $A \subseteq F$ and any basis $B$ of $A$, we have $\Ent(Y_A) = \lambda r(A) = \lambda |B| = \Ent(Y_B)$, so $Y_B$ uniquely determines $Y_A$ on the positive-probability support.
+\end{itemize}
+
+Consider any circuit $C \subseteq F$ and any positive-probability tuple $y = (y_j)_{j \in C}$ of $Y_C$. For each $i \in C$, the set $C \setminus \{i\}$ is a basis of $C$, so its coordinates are mutually independent and determine $Y_i$. Consequently,
+\[
+  \Prob(Y_C = y) = \Prob(Y_{C \setminus \{i\}} = y_{C \setminus \{i\}}) = \prod_{j \in C \setminus \{i\}} p_j(y_j) > 0.
+\]
+Comparing two elements $i, k \in C$ and cancelling the positive common product $\prod_{j \in C \setminus \{i,k\}} p_j(y_j)$ gives
+\begin{equation}\label{eq:circuit-mass-eq}
+  p_i(y_i) = p_k(y_k).
+\end{equation}
+
+\begin{claim}\label{claim:circuit-ge3}
+The matroid contains at least one circuit of size at least $3$.
+\end{claim}
+\begin{proof}
+Suppose to the contrary that every circuit has size at most $2$. Since the matroid is loopless, there are no $1$-circuits, so every circuit has size $2$. For any $2$-circuit $\{i, j\}$, we have $r(\{i, j\}) = 1$, hence $\Ent(Y_i, Y_j) = \lambda = \Ent(Y_i)$, meaning $Y_i$ and $Y_j$ determine each other. By connectedness of the matroid, any two elements of $F$ are linked by a chain of $2$-circuits, so fixing any $i_0 \in F$, the single variable $Y_{i_0}$ determines the entire tuple $Y_F$. This forces $\Ent(Y_F) = \Ent(Y_{i_0}) = \lambda$, contradicting $\Ent(Y_F) = 3\lambda$ (since $\lambda > 0$).
+\end{proof}
+
+Pick a circuit $C_0$ with $|C_0| \ge 3$ by \Cref{claim:circuit-ge3}. For any distinct $i, k \in C_0$, the pair $\{i, k\}$ is a proper subset of $C_0$ and hence independent, so $Y_i$ and $Y_k$ are independent. Thus for every $u \in U_i$ and every $v \in U_k$, we have $\Prob(Y_i = u, Y_k = v) = p_i(u) p_k(v) > 0$, so $(u, v)$ extends to a positive-probability realization $y$ of $Y_{C_0}$. By \Cref{eq:circuit-mass-eq}, $p_i(u) = p_k(v)$ for all $u \in U_i$ and $v \in U_k$. Hence both $Y_i$ and $Y_k$ are uniform on supports of equal size.
+
+We now propagate uniformity across all of $F$. Suppose $i \in F$ is already known to be uniform on a support of size $q$ (so $p_i(u) = 1/q$ for all $u \in U_i$), and suppose $k \in F$ shares a circuit $C$ (possibly a $2$-circuit) with $i$. For any $v \in U_k$, there exists a positive-probability realization $y$ of $Y_C$ with $y_k = v$; then $y_i \in U_i$, and \Cref{eq:circuit-mass-eq} yields $p_k(v) = p_i(y_i) = 1/q$. Since $v \in U_k$ is arbitrary, $Y_k$ is also uniform on a support of size $q$. By connectedness, every coordinate $Y_i$ ($i \in F$) is uniform on a support of the same size $q$, and $\Ent(Y_i) = \lambda > 0$ implies $q \ge 2$.
+
+Relabel each support $U_i$ bijectively with $[q]$, and set $P := \supp(Y_F) \subseteq [q]^F$. For any $A \subseteq F$, pick a basis $B$ of $A$. Since $B$ is independent and each coordinate is uniform on $[q]$, the tuple $Y_B$ is uniform on $[q]^B$ of size $q^{|B|} = q^{r(A)}$. Moreover, because $B \subseteq A$, $Y_A$ determines $Y_B$ via coordinate projection, while $Y_B$ uniquely determines $Y_A$ on the positive-probability support; hence coordinate projection restricts to a probability-preserving bijection between $\pi_A(P)$ and $[q]^B$. Therefore $Y_A$ is uniform on $\pi_A(P)$ with $|\pi_A(P)| = q^{r(A)}$ (covering $A = \varnothing$ and $A = F$ as well). Taking $A = F$ shows that $Y_F$ is uniform on $P$ with $|P| = q^3$, so every nonempty fiber of $\pi_A : P \to \pi_A(P)$ has the exact same size $|P| / |\pi_A(P)| = q^{3 - r(A)}$.
+
+\paragraph{Purely finite semi-decision procedure for $\Lmark$.}
+Given an input string, first check syntactic validity, $n \ge 1$, and that every triple equals $(2^{j_S}, 1, 1)$ with $j_\varnothing = 0$ and $j_S \in \{1,2,3,4\}$ for $S \ne \varnothing$. Set $F := [n-1]$, read off the candidate function $r(A) := j_{A \cup \{n\}} - 1$ for $A \subseteq F$, and verify finitely:
+\begin{enumerate}[label=(\arabic*)]
+  \item $j_S = r(S \cap F) + \ind_{S \ne \varnothing}$ for all $S \subseteq [n]$;
+  \item $r$ satisfies the matroid rank axioms ($0 \le r(A) \le |A|$, monotonicity, submodularity), looplessness ($r(\{i\}) = 1$), and rank $3$ ($r(F) = 3$);
+  \item enumerating all circuits (inclusion-minimal nonempty $C \subseteq F$ with $r(C) < |C|$), the equivalence relation on $F$ generated by ``$i = j$ or $i, j$ lie in a common circuit'' has a single equivalence class.
+\end{enumerate}
+If any check fails, reject immediately. Otherwise, iterate over $q = 2, 3, \dots$; for each $q$, enumerate all subsets $P \subseteq [q]^F$ of size $q^3$ and verify by exact integer counting whether $|\pi_A(P)| = q^{r(A)}$ and every nonempty fiber has size $q^{3 - r(A)}$ for all $A \subseteq F$, halting and accepting upon finding such a $P$. By the equivalence above, this semi-decides $\Lmark$ using purely finite integer computation.
+\end{proof}
+
+\subsection{First-Order Encoding in the Real Exponential Field}\label{subsec:rexp-upper}
+
+We now prove \Cref{thm:upper-rexp}. We rely on the following completeness theorem of Berarducci and Gallinaro~\cite{BG26}.
+
+\begin{theorem}[{\cite[Definition~4.5 and Theorem~14.4]{BG26}}]\label{thm:bg26}
+In the first-order language $\Lexp = \{\le, 0, 1, +, \cdot, \exp\}$, let $\Texpdc$ be the theory whose models are definably complete expansions of ordered fields equipped with an everywhere differentiable function $\exp$ satisfying $\exp(0) = 1$ and $\exp'(x) = \exp(x)$ for all $x$ (where definable completeness asserts that every nonempty, bounded-above, $\Lexp$-definable subset with parameters has a supremum). Assuming $\SCR$, the theory $\Texpdc$ is complete.
+\end{theorem}
+
+\begin{proof}[Proof of \Cref{thm:upper-rexp}]
+We first observe that completeness of $\Texpdc$ implies decidability of $\mathrm{Th}(\Rexp)$, where $\Rexp = (\R, \le, 0, 1, +, \cdot, \exp)$. Clearly $\Rexp \models \Texpdc$, so $\Texpdc$ is consistent. Its axioms are recursively enumerable:
+\begin{enumerate}[label=(\arabic*)]
+  \item the finitely many ordered-field axioms together with $\exp(0) = 1$;
+  \item the first-order $\eps$--$\delta$ sentence asserting $\exp' = \exp$ everywhere (subtraction and absolute value being standard eliminable shorthands in the ordered-field language):
+  \[
+    \forall x\,\forall \eps > 0\,\exists \delta > 0\,\forall t\,
+    \bigl(0 < |t| < \delta \implies |\exp(x+t) - \exp(x) - t\exp(x)| < \eps |t|\bigr);
+  \]
+  \item the definable completeness axiom schema, obtained by enumerating all $\Lexp$-formulas $\varphi(v, \bar{y})$ (with arbitrary finite parameter tuples $\bar{y}$), universally quantifying $\bar{y}$, and asserting that if $\{v : \varphi(v, \bar{y})\}$ is nonempty and has an upper bound $u$, then it has a least upper bound $s$ (where ``$u$ is an upper bound'' is $\forall v\,(\varphi(v, \bar{y}) \implies v \le u)$).
+\end{enumerate}
+By soundness and completeness of first-order logic, given any $\Lexp$-sentence $\sigma$, we enumerate formal proofs from $\Texpdc$ in parallel for $\sigma$ and $\neg\sigma$. By \Cref{thm:bg26} and $\Rexp \models \Texpdc$, exactly one proof is found in finite time, and that formula is true in $\Rexp$. Hence $\mathrm{Th}(\Rexp)$ is decidable.
+
+Next, given a valid input $n \ge 0$ with triple table $\tau := ((a_S, b_S, c_S))_{S \subseteq [n]}$ and a uniform alphabet bound $N \ge 1$, we construct an $\Lexp$-sentence $\Phi_{n,\tau,N}$ by existentially quantifying real variables as follows:
+\begin{itemize}
+  \item joint atomic probabilities $p_v$ for $v \in [N]^n$, constrained by $p_v \ge 0$ and $\sum_{v \in [N]^n} p_v = 1$;
+  \item for each $S \subseteq [n]$ and $u \in [N]^S$, the marginal probability $q_{S,u} := \sum_{v \in [N]^n :\, v|_S = u} p_v$ together with an auxiliary variable $f_{S,u}$ satisfying
+  \[
+    (q_{S,u} = 0 \land f_{S,u} = 0)
+    \;\lor\;
+    \bigl(q_{S,u} > 0 \land \exists t\,(\exp(t) = q_{S,u} \land f_{S,u} = q_{S,u}\, t)\bigr);
+  \]
+  \item for each $S \subseteq [n]$, the exact entropy equation
+  \[
+    a_S \exp\Bigl(c_S \sum_{u \in [N]^S} f_{S,u}\Bigr) = b_S.
+  \]
+\end{itemize}
+Each positive integer constant $a_S, b_S, c_S$ is written effectively as a finite sum of $1$'s (note that this formulation does not even require unary minus in the signature $\Lexp$). Thus $\Phi_{n,\tau,N}$ is computably constructed from $(n, \tau, N)$.
+
+In $\Rexp$, any assignment satisfying the first two clauses yields $f_{S,u} = q_{S,u} \ln q_{S,u}$ whenever $q_{S,u} > 0$ and $f_{S,u} = 0$ whenever $q_{S,u} = 0$. Therefore $\sum_{u \in [N]^S} f_{S,u} = -(\ln 2)\,\Ent(X_S)$ for the coordinate projections $X_1,\dots,X_n$ on $[N]^n$, and the final equation is equivalent to
+\[
+  a_S \exp\bigl(-c_S (\ln 2)\, \Ent(X_S)\bigr) = b_S
+  \iff 2^{c_S \Ent(X_S)} = \frac{a_S}{b_S}
+  \iff \Ent(X_S) = \frac{1}{c_S} \log_2 \frac{a_S}{b_S} = h(S).
+\]
+For $S = \varnothing$, $[N]^\varnothing$ contains only the empty tuple with marginal mass $\sum_v p_v = 1$ and $f_{\varnothing,()} = 0$, reducing the equation to $a_\varnothing = b_\varnothing$, i.e., $h(\varnothing) = 0$; the case $n = 0$ works identically. Any realization by random variables with alphabet sizes at most $N$ embeds into $[N]^n$ by relabeling and zero-padding, and conversely any witness to $\Phi_{n,\tau,N}$ gives a realization on $[N]^n$. Invoking the decision procedure for $\mathrm{Th}(\Rexp)$ proves (i).
+
+For (ii), given an input string, verify first that it is a valid encoding $(n, \tau)$ (otherwise reject), and then test $\Phi_{n,\tau,N}$ sequentially for $N = 1, 2, 3, \dots$ via (i), halting and accepting upon the first true sentence. Since any finite collection of finite-valued random variables admits a common finite alphabet bound $N$, this semi-decides $\Lfull$. For $\Lfour$, first verify by exact integer arithmetic that for every $S \subseteq [n]$ there exists $j \in \{0,1,2,3,4\}$ with $a_S = b_S 2^{j c_S}$, and then run the same semi-decision procedure.
+\end{proof}
+
+\begin{remark}[Exact Scope of External Transcendental Inputs]\label{rem:schanuel-scope}
+Among all results in this paper, \emph{only} \Cref{thm:complete,thm:upper-rexp} depend on $\SCR$ and \Cref{thm:bg26}; \Cref{thm:unconditional,thm:uniform-monoid,thm:upper-finite} (encompassing single-table many-one hardness, undecidability, non-$\PiOne$-membership, and full $\SigmaOne$-completeness of $\Lmark$) are completely unconditional.
+Regarding the external inputs invoked at the end of \Cref{thm:complete}---namely the complex Schanuel preprint and Lean formalization of OpenAI~\cite{OAI26} (fixed commit \texttt{0a7d702ba75db81ba09de7600adeefcd637588c1}) and the completeness theorem of Berarducci and Gallinaro~\cite{BG26} (\texttt{arXiv:2603.08365v3})---we explicitly record three scope boundaries: (1) both manuscripts are 2026 preprints that have not yet completed journal peer review; (2) Andrew Sutherland's independent Lean verification report~\cite{Sut26} (dated December 12, 2026, listing standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, while noting ongoing repository-wide replays and tool-version caveats) covers only the complex Schanuel theorem (\texttt{OAI.NumberTheory.Transcendence.schanuel}) itself; and (3) neither the model-theoretic proof of~\cite{BG26}, the real exponential field decidability corollary, nor the reductions in this paper fall within that formal verification.
+\end{remark}

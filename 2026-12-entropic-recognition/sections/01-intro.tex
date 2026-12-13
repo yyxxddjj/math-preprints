@@ -1,0 +1,249 @@
+\section{Introduction}\label{sec:intro}
+
+The \emph{entropic region} $\Gammastar_n \subseteq \R_{\ge 0}^{2^n}$---the set of all joint Shannon entropy vectors arising from $n$ finite-valued random variables on a common finite probability space---is a central geometric object linking information theory, combinatorics, secret sharing, and database theory~\cite{Yeu08,AKNS20pods}.
+For $n \le 3$, the closure $\overline{\Gammastar_n}$ is completely described by the basic Shannon inequalities (the polymatroid axioms).
+For $n \ge 4$, however, Zhang and Yeung~\cite{ZY97,ZY98} discovered conditional and unconditional non-Shannon information inequalities, and Mat\'u\v{s}~\cite{Mat07} proved that $\overline{\Gammastar_n}$ is non-polyhedral for every $n \ge 4$, while Chan and Yeung~\cite{CY02} uncovered a deep connection between entropy functions and finite group theory.
+These structural phenomena motivate a fundamental algorithmic question: where do membership and validity problems for $\Gammastar_n$ and $\overline{\Gammastar_n}$ sit in the arithmetical hierarchy?
+
+Abo Khamis, Kolaitis, Ngo, and Suciu~\cite{AKNS20} initiated a systematic computability-theoretic classification of decision problems in information theory.
+Alongside Boolean information constraints, conditional information inequalities, and conditional independence implication, they formulated in~\cite[Section~5]{AKNS20} the \emph{entropic-recognizability problem} and the \emph{almost-entropic-recognizability problem}.
+Because Shannon entropies of rational distributions are typically rational linear combinations of logarithms of rational numbers rather than rationals themselves, they adopted the following exact finite encoding~\cite[Definition~19]{AKNS20}.
+
+\begin{problem}[Exact Entropic Recognizability~\cite{AKNS20}]\label{prob:exact-entropic}
+Given an integer $n \ge 0$ and, in a fixed effective order on subsets $S \subseteq [n] := \{1,\dots,n\}$, a triple of positive integers $(a_S, b_S, c_S)$ defining the target value
+\[
+  h(S) := \frac{1}{c_S} \log_2 \frac{a_S}{b_S} \qquad (S \subseteq [n]),
+\]
+decide whether there exist finite-valued random variables $X_1,\dots,X_n$ on a common finite probability space such that
+\[
+  \Ent(X_S) = h(S) \qquad \text{for all } S \subseteq [n],
+\]
+where $X_S := (X_i)_{i \in S}$, $\Ent(\cdot)$ denotes joint Shannon entropy in bits (base-$2$ logarithm) with the convention $\Ent(X_\varnothing) = 0$, probabilities are allowed to be arbitrary real numbers, and the alphabet sizes are not bounded a priori.
+\end{problem}
+
+Let $\Lfull$ denote the language of all validly encoded YES instances of \Cref{prob:exact-entropic} (malformed strings are excluded from $\Lfull$).
+Abo Khamis et al.~\cite[Theorem~20]{AKNS20} proved that almost-entropic recognizability (deciding $h \in \overline{\Gammastar_n}$) belongs to $\PiTwo$, and left open the complexity of exact entropic recognizability $\Lfull$.
+They observed~\cite[p.~106:16]{AKNS20} that restricting probabilities to be rational places the problem in $\SigmaOne$ by enumerating finite rational probability spaces, whereas for arbitrary real probabilities the same alphabet-size enumeration places $\Lfull$ in $\SigmaOne$ provided the first-order theory of the real exponential field $\mathrm{Th}(\R, 0, 1, +, \cdot, \exp)$ is decidable.
+
+Recent breakthroughs established undecidability across several core information-theoretic problems.
+Li~\cite{Li23} proved the undecidability of network coding, conditional information inequalities, and conditional independence implication.
+Independently, K\"uhne and Yashfe~\cite{KY26} reduced the uniform word problem for finite groups---undecidable by Slobodskoi's theorem~\cite{Slo81}---to partial Dowling geometries, proving that deciding whether a given matroid admits a proportional entropic representation (i.e., $\lambda r \in \Gammastar_{|F|}$ for some $\lambda > 0$) is undecidable.
+Yashfe~\cite{Yas25} subsequently proved that even for integer vectors, membership in the closure $\overline{\Gammastar_n}$ is undecidable.
+
+Nevertheless, upgrading the undecidability of entropic matroid representability to \emph{computable many-one $\SigmaOne$-completeness} of \Cref{prob:exact-entropic} confronts four substantial obstacles:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{The finite-disjunction barrier.} In K\"uhne and Yashfe's proof~\cite[Theorems~7.1--7.3]{KY26}, a linear group representation of a partial Dowling geometry may incur accidental extra collinearities (collapsing to a subordinate quotient matroid). Consequently, each finite-group word instance reduces only to a \emph{finite disjunction}: whether \emph{at least one} matroid in a finite subordinate family is entropic. While this yields undecidability via a truth-table (disjunctive) reduction, it does not produce a single-instance computable many-one reduction ($\mred$).
+  \item \textbf{The scale-freedom barrier.} Entropic representability of a matroid allows an arbitrary unknown scale factor $\lambda > 0$, whereas exact recognizability $\Lfull$ fixes the exact value $h(S)$ on every subset.
+  \item \textbf{The uniformity and presentation barrier.} Slobodskoi's uniform word problem varies the group presentation with the input, and lifting a monoid to a single fixed finitely presented group via Steinberg groups over associative rings relies on Krsti\'c and McCool's theorem~\cite{KM99}, which only asserts the \emph{existence} of a finite presentation rather than giving an elementary uniform construction.
+  \item \textbf{The real-probability upper-bound boundary.} Because $\Lfull$ permits arbitrary irrational probabilities and unbounded alphabets, one must separate fragments that admit purely combinatorial finite witnesses from the general language $\Lfull$, whose $\SigmaOne$ upper bound hinges on the decidability of the real exponential field.
+\end{enumerate}
+
+In this paper, we overcome all four obstacles and establish the computable many-one complexity of exact entropic recognizability.
+
+\subsection{Our Results}\label{subsec:results}
+
+To isolate the sharpest syntactic fragments at which hardness already occurs, we consider two natural sublanguages of $\Lfull$:
+\begin{itemize}
+  \item Let $\Lfour \subseteq \Lfull$ consist of all YES instances whose target entropies all lie in $\{0,1,2,3,4\}$ bits (equivalently, for each $S \subseteq [n]$ there exists an integer $j_S \in \{0,1,2,3,4\}$ such that $a_S = b_S 2^{j_S c_S}$).
+  \item Let $\Lmark \subseteq \Lfour$ consist of all YES instances in \emph{tagged matroid format}: $n \ge 1$, there exists a loopless, connected, rank-$3$ matroid on ground set $F := [n-1]$ with rank function $r : 2^F \to \{0,1,2,3\}$, and every subset $S \subseteq [n]$ is encoded by the exact triple
+  \[
+    (a_S, b_S, c_S) = \bigl(2^{j_S}, 1, 1\bigr), \qquad j_S := r(S \cap F) + \ind_{S \ne \varnothing}.
+  \]
+\end{itemize}
+We have $\Lmark \subseteq \Lfour \subseteq \Lfull$. Note that many-one hardness does not transfer automatically along language inclusions; our reduction must always output valid instances of the narrowest format $\Lmark$ so that membership in all three languages coincides on the range of the reduction.
+
+Our first main theorem is completely unconditional, elementary, and free of any external transcendental or group-presentation black boxes.
+
+\begin{restatable}[Unconditional Single-Table Hardness and Completeness of $\Lmark$]{theorem}{thmuncond}\label{thm:unconditional}
+There exists a total computable function $f$ mapping every Turing machine and input $(M, x)$ to a single validly encoded entropy table in tagged matroid format (in particular, with every target value in $\{0,1,2,3,4\}$ and every triple of the form $(2^{j_S}, 1, 1)$) such that
+\[
+  M \text{ halts on } x
+  \iff f(M, x) \in \Lmark
+  \iff f(M, x) \in \Lfour
+  \iff f(M, x) \in \Lfull.
+\]
+Consequently:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The tagged sublanguage $\Lmark$ is $\SigmaOne$-complete under computable many-one reductions.
+  \item Both the $\{0,1,2,3,4\}$-bit language $\Lfour$ and the full exact recognizability language $\Lfull$ are $\SigmaOne$-hard under computable many-one reductions; in particular, both are undecidable and neither belongs to $\PiOne$.
+\end{enumerate}
+\end{restatable}
+
+The single-table reduction in \Cref{thm:unconditional} is a special case of a more general uniform algebraic-to-entropic conversion that may be of independent interest.
+
+\begin{restatable}[Uniform Conversion from Monoids with Zero to Single Tagged Entropy Tables]{theorem}{thmuniform}\label{thm:uniform-monoid}
+There exists a uniform total computable algorithm taking as input any finite alphabet $T$, a distinguished absorbing zero letter $o \in T$, a finite list of word relations $D_0 \subseteq T^* \times T^*$ (automatically augmented with two-sided absorption $ot = o = to$ for all $t \in T$, with the empty word as identity, presenting a monoid with zero $P$), and any test word $w \in T^*$, and outputting a single loopless, connected, rank-$3$ matroid rank table $r$ on $F = [m]$ together with the exact entropy table $h$ on $[m+1]$ encoded by $(2^{r(A \cap F) + \ind_{A \ne \varnothing}}, 1, 1)$ such that the following are equivalent:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item There exist a finite monoid with zero $Q$ and an identity- and zero-preserving homomorphism $\pi : P \to Q$ such that $\pi(w) \ne 0_Q$.
+  \item The table $h$ belongs to $\Lfull$ (i.e., $h$ is realized exactly in bits by finite-valued random variables on a common finite probability space with arbitrary real probabilities).
+\end{enumerate}
+\end{restatable}
+
+Crucially, the algorithm of \Cref{thm:uniform-monoid} deterministically outputs a \emph{single} matroid and a \emph{single} valid tagged table on every input---even when the input relations force $1 = 0$ in $P$ or when $w$ collapses in every finite quotient---without ever searching for finite quotients, solving any word problem, or assuming an existence-only group presentation. Moreover, when $P$ is fixed to our universal clocked two-counter monoid (\Cref{sec:clocked-monoid}), the intermediate finitely presented group $\cG$ is itself completely fixed, independent of $(M, x)$.
+
+To complement \Cref{thm:unconditional} with a matching $\SigmaOne$ upper bound for $\Lfull$ and $\Lfour$, we invoke the decidability of the real exponential field. Let $\SCR$ denote the \emph{real Schanuel property}: for every finite $\Q$-linearly independent tuple of real numbers $x_1,\dots,x_m \in \R$, one has $\trdeg_{\Q}\Q(x_1,\dots,x_m, e^{x_1},\dots,e^{x_m}) \ge m$.
+
+\begin{restatable}[$\SigmaOne$-Completeness of Exact Entropic Recognizability]{theorem}{thmcomplete}\label{thm:complete}
+Assume that the real Schanuel property $\SCR$ holds. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For any prescribed uniform alphabet bound $N \ge 1$, deciding whether an input entropy table is realized exactly by $[N]$-valued random variables with arbitrary real probabilities is decidable.
+  \item Both the general exact recognizability language $\Lfull$ and the $\{0,1,2,3,4\}$-bit restriction $\Lfour$ lie in $\SigmaOne$, and are therefore $\SigmaOne$-complete under computable many-one reductions.
+\end{enumerate}
+In particular, combining the recently announced complex Schanuel theorem~\cite{OAI26} (whose Lean proof and statement comparison have been independently kernel-checked~\cite{Sut26}; see \Cref{rem:schanuel-scope}) with the completeness theorem of Berarducci and Gallinaro~\cite[Theorem~14.4]{BG26} for definably complete real exponential fields yields \textup{(i)} and \textup{(ii)}.
+\end{restatable}
+
+\Cref{tab:comparison} situates our theorems within the landscape of information-theoretic decision problems, highlighting both the strengthening from disjunctive to single-table many-one reductions and the exact boundary of external transcendental inputs.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}%
+    >{\raggedright\arraybackslash}p{3.35cm}%
+    >{\raggedright\arraybackslash}p{2.25cm}%
+    >{\raggedright\arraybackslash}p{2.55cm}%
+    >{\raggedright\arraybackslash}p{3.25cm}%
+    >{\raggedright\arraybackslash}p{2.65cm}@{}}
+    \toprule
+    \textbf{Decision Problem} & \textbf{Prob.\ / Scale} & \textbf{Upper Bound} & \textbf{Lower Bound / Reduction} & \textbf{External Input} \\
+    \midrule
+    Conditional independence implication (CII) & Finite discrete & $\PiOne$~\cite{AKNS20} & Undecidable~\cite{Li23,KY26} & None \\
+    Almost-entropic recognizability ($h \in \overline{\Gammastar_n}$) & Real-prob.\ limits & $\PiTwo$~\cite{AKNS20} & Undecidable on $\Z$-vectors~\cite{Yas25} & None \\
+    Proportional matroid entropicity ($\exists \lambda > 0, \lambda r \in \Gammastar$) & Free scale $\lambda$ & $\SigmaOne$ (finite witness for conn.\ rank-$3$, \Cref{thm:upper-finite}) & Undecidable (finite disjunction~\cite{KY26}; improved to $\mred$ here for conn.\ rank-$3$) & None \\
+    Tagged rank-$3$ exact recognizability $\Lmark$ & Arbitrary real, exact $0$--$4$ bits & \textbf{$\SigmaOne$} (\textbf{this paper}, finite witness) & \textbf{$\SigmaOne$-complete} (single-table $\mred$, \textbf{this paper}) & \textbf{Unconditional} \\
+    $0$--$4$-bit $\Lfour$ and full exact recognizability $\Lfull$ & Arbitrary real, unbounded alphabet & \textbf{$\SigmaOne$} (under $\SCR$, via $\Rexp$;~\cite{AKNS20,BG26} and \textbf{this paper}) & \textbf{$\SigmaOne$-hard} ($\mred$, unconditional); \textbf{$\SigmaOne$-complete} (under $\SCR$, \textbf{this paper}) & Hardness unconditional; upper bound via $\SCR$~\cite{BG26,OAI26} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Complexity of decision problems in information theory. Our single-table explicit reduction eliminates both the finite-disjunction barrier and the free-scale barrier of~\cite{KY26}, establishing $\SigmaOne$-completeness of $\Lmark$ and $\SigmaOne$-many-one hardness of $\Lfour$ and $\Lfull$ unconditionally, and full $\SigmaOne$-completeness of $\Lfour$ and $\Lfull$ under $\SCR$ (via~\cite{BG26,OAI26}).}
+  \label{tab:comparison}
+\end{table}
+
+\subsection{Technical Overview}\label{subsec:overview}
+
+We now explain concretely why prior techniques stall at a finite disjunction and present the four mechanisms that compose into the single-table bidirectional pipeline of \Cref{fig:roadmap}.
+
+\paragraph{Why previous approaches stall.}
+In K\"uhne and Yashfe's framework~\cite{KY26}, a group presentation $G = \langle S \mid R \rangle$ with symmetric triangular relations yields a partial Dowling geometry on three basepoints $B_1, B_2, B_3$ and three copies of $S$.
+The backward direction (extracting a finite permutation-group homomorphism from a proportional entropic representation) requires only the prescribed collinearities.
+The obstacle arises in the \emph{forward} direction: given a homomorphism $\psi : G \to K$ separating a test word $s$, one seeks linear maps $X_{B_i} = u_i$ and $X_{a_i} = u_{i+1} - M_a u_i$ (for uniform $u = (u_1,u_2,u_3) \in W^3$, $W = \F_q^D$) realizing the exact geometry.
+For any ordered triple $(c, b, a) \in S^3$, the transversal $\{a_1, b_2, c_3\}$ is collinear (image dimension $2D$, corresponding to rank $2$) if and only if $M_c M_b M_a = I$, while full rank (image dimension $3D$, rank $3$) requires $M_c M_b M_a - I$ to be \emph{invertible} (if $M_c M_b M_a - I$ is merely singular with $M_c M_b M_a \ne I$, the resulting vector is not even proportional to any matroid rank function).
+For a general non-relator triple $(c, b, a) \notin R$, a finite quotient homomorphism $\psi$ neither prevents $M_c M_b M_a$ from collapsing to $I$ (forcing an extra collinearity and landing in a \emph{subordinate quotient matroid}) nor rules out eigenvalue $1$ on wrong-order permutations of triangular faces.
+Because accidental collisions cannot be ruled out a priori in that setup,~\cite[Theorems~5.4 and~7.1--7.3]{KY26} yields only a finite disjunction over all subordinate matroids rather than a single-matroid many-one reduction.
+
+To reach a single exact entropy table directly from the Halting Problem, we also need: (1) a direct finite-image halting reduction to a fixed elementary algebraic structure, (2) a single triangular complex whose non-face $3$-cycles are completely controlled, and (3) a scale-locking mechanism fixing all entropies to $\{0,1,2,3,4\}$ bits.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    stage/.style={draw=linkblue!75, thick, rounded corners=4pt, fill=boxbg, align=center, inner sep=5pt, font=\footnotesize, minimum height=1.65cm, text width=2.65cm},
+    eqnode/.style={font=\scriptsize, color=accentred!90, align=center, inner sep=2pt, minimum height=0.75cm},
+    upper/.style={draw=citegreen!80, thick, rounded corners=4pt, fill=greenbg, align=center, inner sep=6pt, font=\footnotesize, text width=8.1cm, minimum height=1.10cm},
+    arr/.style={-{Latex[length=2.4mm]}, thick, color=linkblue!85},
+    biarr/.style={{Latex[length=2.1mm]}-{Latex[length=2.1mm]}, thick, color=accentred!85}
+  ]
+    % Top row: five uniform-height reduction stages
+    \node[stage] (tm)  at (0.0,   0) {\textbf{Halting Instance}\\$(M, x)$\\{\scriptsize Univ.\ $2$-counter $U$}};
+    \node[stage] (mon) at (4.45,  0) {\textbf{Clocked Monoid}\\$(P,\, w(M,x))$\\{\scriptsize \Cref{sec:clocked-monoid}}};
+    \node[stage] (grp) at (8.90,  0) {\textbf{Five-Index Group}\\$(\cG,\, s(w))$\\{\scriptsize \Cref{sec:commutator}}};
+    \node[stage] (mat) at (13.35, 0) {\textbf{Single Annulus Matroid}\\$r$ (unique table)\\{\scriptsize \Cref{sec:annulus,sec:group-entropy}}};
+    \node[stage] (tab) at (17.80, 0) {\textbf{One-Bit Tagged Table}\\$h \in \{0,1,2,3,4\}^{2^n}$\\{\scriptsize \Cref{sec:tagging}}};
+
+    \draw[arr] (tm)  -- node[above=2pt, font=\scriptsize] {$C(M,x)$} (mon);
+    \draw[arr] (mon) -- node[above=2pt, font=\scriptsize] {explicit} (grp);
+    \draw[arr] (grp) -- node[above=2pt, font=\scriptsize, align=center] {single\\table} (mat);
+    \draw[arr] (mat) -- node[above=2pt, font=\scriptsize] {$+\,\ind_{S\ne\varnothing}$} (tab);
+
+    % Middle row: exact step-by-step equivalences
+    \node[eqnode] (e0) at (0.0,   -1.70) {$M$ halts\\on $x$};
+    \node[eqnode] (e1) at (4.45,  -1.70) {$\exists$ finite image\\$\pi(w) \ne 0_Q$};
+    \node[eqnode] (e2) at (8.90,  -1.70) {$\exists$ finite group\\$\rho(s) \ne 1_K$};
+    \node[eqnode] (e3) at (13.35, -1.70) {$\exists \lambda > 0$\\$\lambda r \in \Gammastar_m$};
+    \node[eqnode] (e4) at (17.80, -1.70) {Exact realization\\$h \in \Lmark \subseteq \Lfull$};
+
+    \draw[biarr] (e0) -- (e1);
+    \draw[biarr] (e1) -- (e2);
+    \draw[biarr] (e2) -- (e3);
+    \draw[biarr] (e3) -- (e4);
+
+    % Bottom row: two independent \Sigma^0_1 upper bounds (well-separated)
+    \node[upper] (u1) at (4.15,  -3.65) {\textbf{Unconditional Finite Witness (\Cref{subsec:finite-witness})}\\$\Lmark \in \SigmaOne$ (circuit uniformity $\Rightarrow$ equal-fiber subset $\subseteq [q]^F$, no $\SCR$)};
+    \node[upper] (u2) at (13.65, -3.65) {\textbf{Real Exponential Field Semi-Decision (\Cref{subsec:rexp-upper})}\\$\Lfull, \Lfour \in \SigmaOne$ (under $\SCR$ via~\cite{BG26,OAI26})};
+
+    \draw[-{Latex[length=2.2mm]}, dashed, color=citegreen!85, thick]
+      (u1.north) -- (4.15, -2.68) -- (17.40, -2.68) -- (17.40, -2.14);
+    \draw[-{Latex[length=2.2mm]}, dashed, color=citegreen!85, thick]
+      (u2.north) -- (13.65, -2.42) -- (18.20, -2.42) -- (18.20, -2.14);
+  \end{tikzpicture}%
+  }
+  \caption{High-level architecture of our proof. The top row (blue) is an explicit, black-box-free, total computable single-table reduction pipeline. The middle row (red double arrows) gives exact step-by-step equivalences without any finite disjunction. The bottom row (green) displays the two independent $\SigmaOne$ upper-bound mechanisms, separating the unconditional completeness of $\Lmark$ from the $\SCR$-dependent upper bound for $\Lfull$ and $\Lfour$.}
+  \label{fig:roadmap}
+\end{figure}
+
+Four self-contained mechanisms resolve all four obstacles:
+
+\paragraph{Mechanism 1: Clocked two-counter monoid and periodic Rees truncation (\Cref{sec:clocked-monoid}).}
+We encode a fixed universal deterministic two-counter machine $U$ (realized as a two-stack machine with unpoppable bottom markers; details in \Cref{app:counter}) into a fixed finitely presented monoid $P$ with absorbing zero $o$.
+The key twist is an invertible \emph{clock} letter $t, t^{-1}$ ($t t^{-1} = t^{-1} t = 1$), a step counter $u$, and an end marker $E$ satisfying $q_i L = q_j R u t$ for each transition and $q_i E = o$, where $E$ commutes with stack symbols and $u$ but \emph{not} with $t, t^{-1}$.
+For the initial word $w = q_{i_0} W_1 W_2 t E$:
+\begin{itemize}
+  \item If $U$ runs forever, then in any finite zero-preserving quotient $Q$, the invertible element $\pi(t)$ has some finite order $d \ge 1$; unrolling $d-1$ transitions cancels $t^d = 1$, allowing $E$ to sweep past $u^{d-1}$ and the stacks to reach the state letter and force $\pi(w) = 0_Q$.
+  \item If $U$ halts in $H \ge 0$ steps at terminal configuration $A_*$, we pass to the auxiliary periodic quotient $P_N := P / \langle t^N = 1 \rangle$ with $N := H + 2$. Even though transition relations are bidirectional (so backward rewrites can branch to non-trajectory predecessors), determinism enforces three invariants on every zero-free rewrite path from $w$: a unique state left of $E$, net $t$-exponent between state and $E$ congruent to $n+1 \pmod{N}$ (where $n$ counts $u$'s), and remaining halting distance $H - n$ to $A_*$. Since $1 \le n+1 \le H+1 < N$, the state and $E$ can never become adjacent, so $w \ne 0$ in $P_N$. Moreover, the remaining $H - n$ steps pop at most $H - n$ stack letters, so the total count of non-$\{t,t^{-1}\}$ letters in every representative of $w$ is uniformly bounded by $(m_* + H - n) + n + 2 = m_* + H + 2$ (with $n$ cancelling out). Hence the two-sided factor set $D_s$ of $w$ in $P_N$ is finite, and collapsing its complementary ideal $I = P_N \setminus D_s$ to zero yields a finite Rees quotient separating $w$ from zero.
+\end{itemize}
+
+\paragraph{Mechanism 2: Five-index short-word commutator lifting (\Cref{sec:commutator}).}
+To lift any finitely presented monoid with zero $P$ uniformly to a finitely presented group $\cG$, we avoid both additive ring relations and Krsti\'c--McCool's non-constructive finite-presentation theorem for $\St_4(R)$~\cite{KM99}.
+Instead, on five indices $I = \{1,2,3,4,5\}$ we introduce generators $X_{ij}(u)$ ($i \ne j$, $|u| \le 2$) subject to short-word commutation relations $\mathrm{C}$ and multiplicative commutator relations $\mathrm{M}$: $[X_{ij}(u), X_{jk}(v)] = X_{ik}(uv)$ (without any additive ring relations, together with the monoid and zeroing relations in $\cG$).
+Using an elementary Hall--Witt-type associativity identity $[x, [y, z]] = [[x, y], z]$, simultaneous induction on word length proves that these finitely many short-word relations \emph{uniquely extend} to all word lengths while preserving full $\mathrm{C}$ and $\mathrm{M}$.
+Five indices serve two exact purposes: three available middle indices make the $(\text{cut}, \text{middle index})$ comparison graph connected for all $|w| \ge 3$, and a fifth index $p \notin \{i,j,k,l\}$ is always available to lift commutation relations.
+This immediately yields an explicit finite presentation $\cG$ and a nonempty freely reduced test word $s(w)$ (prefixed by a dummy generator $d_0 = 1$), sending finite monoid quotients $Q$ into $\GL_5(\F_2[Q]/\F_2[0_Q])$ and extracting a finite-index two-sided congruence of size at most $|K|^{20}$ from any finite group quotient $K$.
+
+\paragraph{Mechanism 3: Single annulus complex with parallel-diagonal trap and vertex gauge perturbation (\Cref{sec:annulus,sec:group-entropy}).}
+This is the engine that eliminates the finite-disjunction barrier.
+Given a finite group presentation $\langle T \mid W \rangle$ and a nonempty freely reduced word $s$, we introduce a fresh generator $d$ and the commutator test word $v = d s d^{-1} s^{-1}$.
+We form a base wedge of oriented $4$-cycles for $T \cup \{d\}$, wrap each cyclically reduced relator walk and the test walk in a triangulated annulus, cap each relator inner cycle with a single apex vertex $o$, and cap the test inner cycle using four sector vertices $p_0, p_1, p_2, p_3$ together with \emph{two parallel diagonals} $x, y : p_0 \to p_2$, assigning $x$ exclusively to $(p_0, p_1, p_2)$ and $y$ exclusively to $(p_0, p_3, p_2)$ (\Cref{fig:annulus}).
+\begin{itemize}
+  \item The resulting loopless graph has $\{x, y\}$ as its only parallel pair, and every $3$-cycle is a listed face with \emph{exactly two exceptions}---the two end faces with $x$ and $y$ swapped. Every ordered pair of symbols has at most one completion in $R$, ensuring that the associated candidate rank table $r$ is \emph{always} a single loopless connected rank-$3$ matroid.
+  \item \emph{Backward:} Any proportional finite entropic representation $\lambda r$ yields an injective map $g : S \to \Sym(U_1)$ honoring all triangular relations; hence $g(x) g(y)^{-1} \ne 1$, which is conjugate to $D\phi(s)D^{-1}\phi(s)^{-1}$, forcing $\phi(s) \ne 1$.
+  \item \emph{Forward (eliminating all accidental triples):} Given $\psi : G \to K$ with $\psi(s) \ne 1$ (so $D := |K| \ge 2$), the left regular representation $\phi : G \to \GL_D(\Q)$ paired with a distinct-eigenvalue diagonal matrix $L$ makes $J - I$ invertible, where $J = L\phi(s)L^{-1}\phi(s)^{-1}$. By annulus extension, both parallel-edge differences $M_x - M_y$, $M_x^{-1} - M_y^{-1}$ and both exceptional $3$-cycles (minus $I$) are already invertible. We then apply a \emph{vertex gauge transformation} $N_a = P_u M_a P_v^{-1}$ ($a : u \to v$) with indeterminate matrices $P_u \in \GL_D(\Q)$. Every face relation and inverse relation is preserved identically, while every non-relator triple $(a,b,c) \notin R$ becomes non-singular (minus $I$) at some rational point: unbalanced triples via scalar vertex scaling $P_v = tI$; balanced $2$-edge triples via parallel-edge invertibility; balanced non-face $3$-cycles directly; and \emph{wrong-order face triples} $e_1 e_3 e_2$ (for a face $e_1 e_2 e_3$) by choosing $N_{e_1} = A$, $N_{e_2} = B$, $N_{e_3} = B^{-1}A^{-1}$ to obtain the commutator $A B^{-1} A^{-1} B$, which has no eigenvalue $1$ when $D \ge 2$, $A$ is a $D$-cycle permutation matrix, and $B$ is a distinct-entry diagonal matrix. A single rational point $(P_u)$ avoids the finite union of zero loci over $\Q$, and reduction modulo a sufficiently large prime $p$ yields matrices in $\GL_D(\F_p)$ linearly realizing the \emph{exact prescribed matroid table} $D(\log_2 p)\, r$.
+\end{itemize}
+
+\paragraph{Mechanism 4: One-bit scaling tag and circuit-uniformity witness (\Cref{sec:tagging} and \Cref{subsec:finite-witness}).}
+Appending a tag coordinate $z \notin F$ with $h(S) = r(S \cap F) + \ind_{S \ne \varnothing}$ locks the values into $\{0,1,2,3,4\}$.
+Forward, a $3$-valued random variable $G$ with $\Ent(G) = 1$ and $\Prob(G=0) = p = 1/(k\lambda) \le 1/2$ ($k = \lceil 2/\lambda \rceil$) gates $k$ independent copies of a $\lambda r$-realization to achieve exact entropy $1 + r(A)$ (akin in spirit to Csirmaz's scaling-plus-common-information construction~\cite[Lemma~6]{Csi25}, here realized directly by a single $3$-valued variable).
+Backward, conditioning on $X_z = g$ averages conditional entropies to $r$; zero slack on independent sets and bases plus circuit connectivity forces $H_g = \lambda_g r$ with $\sum_g p_g \lambda_g = 1$, hence some $\lambda_g > 0$.
+Furthermore, for any connected rank-$3$ matroid, every circuit of size at least $3$ forces constant uniform marginal probabilities via pairwise independence, which propagate across all circuits to yield an equal-fiber combinatorial subset $P \subseteq [q]^F$ ($q \ge 2$, $|P| = q^3$). This places $\Lmark$ in $\SigmaOne$ unconditionally via purely finite integer search.
+
+\subsection{Related Work}\label{subsec:related}
+
+\paragraph{The entropic region and information-theoretic decision problems.}
+The geometry of $\Gammastar_n$ has been extensively studied since Zhang and Yeung~\cite{ZY97,ZY98}, Chan and Yeung~\cite{CY02}, Mat\'u\v{s}~\cite{Mat07}, and Yeung~\cite{Yeu08}.
+Geiger and Pearl~\cite{GP93} early on investigated the algorithmic axiomatizability of conditional independence.
+Abo Khamis, Kolaitis, Ngo, and Suciu~\cite{AKNS20,AKNS20pods} connected database bag-query containment to information inequalities, placed conditional independence implication in $\PiOne$ and almost-entropic recognizability in $\PiTwo$, and introduced \Cref{prob:exact-entropic}.
+Undecidability of network coding, conditional information inequalities, and conditional independence implication was established by Li~\cite{Li23} (and independently for CII by K\"uhne and Yashfe~\cite{KY26}); Yashfe~\cite{Yas25} recently established undecidability of almost-entropic recognizability ($h \in \overline{\Gammastar_n}$) even for integer vectors via a Desargues-type theorem for almost-entropic polymatroids.
+Related structural results on scaling entropic vectors by adding common randomness and on two-dimensional faces spanned by a matroid and a rank-one matroid appear in Csirmaz~\cite{Csi25} and He and Chen~\cite{HC26}.
+
+\paragraph{Matroid representability, partitions, and partial Dowling geometries.}
+Dowling geometries originated in Dowling~\cite{Dow73}; almost affine codes and partition representations of matroids were developed by Simonis and Ashikhmin~\cite{SA98} and Mat\'u\v{s}~\cite{Mat99,Mat09}.
+K\"uhne and Yashfe~\cite{KY26} extended Dowling geometries to partial Dowling geometries of finitely presented groups, proving undecidability of entropic and almost-multilinear matroid representability via a finite disjunction over subordinate matroids.
+Our single-annulus complex and vertex gauge perturbation remove this finite disjunction and lift the hardness to single-table exact entropic recognizability.
+
+\paragraph{Finite-group word problems, counter machines, and Steinberg-type presentations.}
+Universality of deterministic two-counter machines is due to Minsky~\cite{Min61}, and undecidability of the uniform word problem for finite groups is due to Slobodskoi~\cite{Slo81}.
+For noncommutative finitely presented unital rings $R$, Krsti\'c and McCool~\cite{KM99} (see also Ershov and Jaikin-Zapirain~\cite[Section~6]{EJZ10}) proved that the Steinberg group $\St_n(R)$ ($n \ge 4$) is finitely presented.
+While combining $\St_4$ over a contracted monoid algebra with~\cite{KM99} yields an existence-based reduction to a fixed group, our five-index short-word commutator lifting (\Cref{sec:commutator}) eliminates additive relations and yields a completely elementary, uniform finite presentation.
+
+\paragraph{Decidability of the real exponential field and Schanuel's conjecture.}
+Following Tarski's decision procedure for the real closed field~\cite{Tar51}, Wilkie~\cite{Wil96} established model completeness of $\Rexp = (\R, \le, 0, 1, +, \cdot, \exp)$, and Macintyre and Wilkie~\cite{MW96} proved that $\mathrm{Th}(\Rexp)$ is decidable assuming Schanuel's conjecture~\cite{Lan66}.
+Recently, Berarducci and Gallinaro~\cite{BG26} proved that under the real Schanuel property $\SCR$, the complete theory of $\Rexp$ is axiomatized by the recursively enumerable theory $\Texpdc$ of definably complete exponential fields satisfying $\exp' = \exp$.
+In December 2026, OpenAI~\cite{OAI26} released a preprint and Lean formalization of complex Schanuel's conjecture, whose formal statement comparison and kernel checks were independently reported by Sutherland~\cite{Sut26} (not yet peer reviewed).
+Throughout this paper, we keep a strict separation between our unconditional results (\Cref{thm:unconditional,thm:uniform-monoid,thm:upper-finite}) and the upper bound of \Cref{thm:complete} that relies on $\SCR$ and~\cite{BG26,OAI26}.
+
+\subsection{Organization}\label{subsec:org}
+
+The remainder of this paper is organized top-down.
+\Cref{sec:prelim} records the formal encoding of $\Lfull, \Lfour, \Lmark$, elementary Shannon entropy characterizations, and matroid and computability conventions.
+\Cref{sec:assembly} states the four modular reduction engines and two upper-bound theorems, immediately deduces \Cref{thm:uniform-monoid,thm:unconditional,thm:complete}, and then proves both upper bounds (\Cref{subsec:finite-witness,subsec:rexp-upper}).
+\Cref{sec:clocked-monoid,sec:commutator,sec:annulus,sec:group-entropy,sec:tagging} prove the four unconditional reduction engines in sequence: the clocked two-counter monoid (\Cref{sec:clocked-monoid}), five-index short-word commutator lifting (\Cref{sec:commutator}), the single annulus complex and its rank-$3$ matroid (\Cref{sec:annulus}), the bidirectional group--entropy equivalence via vertex gauge perturbation (\Cref{sec:group-entropy}), and one-bit exact scaling (\Cref{sec:tagging}).
+\Cref{sec:conclusion} discusses open problems and the scope of verification.
+The explicit register-machine and prime-power encoding of the universal two-counter machine is deferred to \Cref{app:counter}.

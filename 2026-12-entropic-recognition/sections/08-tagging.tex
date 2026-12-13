@@ -1,0 +1,75 @@
+\section{Exact Scaling via One-Bit Tagging}\label{sec:tagging}
+
+This section proves \Cref{thm:mod-tagging}, converting scale-free proportional entropic representability ($\lambda r$ for an unknown $\lambda > 0$) of a loopless connected matroid into \emph{exact} entropic realizability of the tagged table $h(S) = r(S \cap F) + \ind_{S \ne \varnothing}$ (whose entries lie in $\{0,1,2,3,4\}$ whenever $r(F) \le 3$). In the forward direction, a single $3$-valued $1$-bit tag variable rescales any $\lambda > 0$ cleanly to coefficient $1$ (in the spirit of Csirmaz's common-information scaling lemma~\cite[Lemma~6]{Csi25}, here realized directly in one step); in the backward direction, conditioning on the tag recovers a positive multiple $\lambda_g r$ via zero-slack averaging and circuit connectivity.
+
+\begin{proof}[Proof of \Cref{thm:mod-tagging}]
+We establish the forward construction, the backward extraction, and computability of the transformation in turn.
+
+\paragraph{Forward direction: from $\lambda r$ to an exact realization of $h$.}
+Let $\lambda > 0$ and let $(Y_i)_{i \in F}$ be finite-valued random variables on a common finite probability space satisfying $\Ent(Y_A) = \lambda r(A)$ for all $A \subseteq F$. Set
+\[
+  k := \lceil 2/\lambda \rceil \ge 1, \qquad p := \frac{1}{k \lambda} \in \bigl(0, \tfrac{1}{2}\bigr].
+\]
+We first construct a $\{0,1,2\}$-valued random variable $G$ with $\Prob(G = 0) = p$ and $\Ent(G) = 1$. Consider the binary entropy function
+\[
+  b(t) := -t \log_2 t - (1 - t) \log_2 (1 - t) \qquad \bigl(t \in [0, \tfrac{1}{2}]\bigr).
+\]
+This function is continuous on $[0, 1/2]$ with $b(0) = 0$, $b(1/2) = 1$, and derivative $b'(t) = \log_2((1 - t)/t) > 0$ on $(0, 1/2)$. Because $p \in (0, 1/2]$, we have $-\log_2 p \ge 1$, whence $b(p) \ge -p \log_2 p \ge p$. Together with $b(p) \le 1$ and $1 - p > 0$, this yields
+\[
+  0 \le \frac{1 - b(p)}{1 - p} \le 1.
+\]
+By the intermediate value theorem, there exists $q \in [0, 1/2]$ with $b(q) = (1 - b(p))/(1 - p)$. Define $G$ on $\{0, 1, 2\}$ with probabilities $p$, $(1 - p)q$, and $(1 - p)(1 - q)$, respectively. Grouping by the indicator $\ind_{G = 0}$ via the chain rule (\Cref{lem:entropy-basics}(i)) gives
+\[
+  \Ent(G) = b(p) + (1 - p)\, b(q) = 1.
+\]
+
+On a finite product probability space, take $k$ mutually independent copies $(Y_i^{(1)})_{i \in F}, \dots,\allowbreak (Y_i^{(k)})_{i \in F}$ of $(Y_i)_{i \in F}$, all jointly independent of $G$. Fix a constant symbol $\star$, and define $(X_e)_{e \in F \cup \{z\}}$ by
+\[
+  X_z := G, \qquad X_i := (G, W_i) \quad (i \in F),
+\]
+where $W_i := (Y_i^{(1)}, \dots, Y_i^{(k)})$ when $G = 0$, and $W_i := \star$ when $G \in \{1, 2\}$.
+
+For $S = \varnothing$, our convention gives $\Ent(X_\varnothing) = 0 = h(\varnothing)$. For any nonempty $S \subseteq F \cup \{z\}$, put $A := S \cap F$. Because every coordinate of $X_S$ carries $G$, the tuples $X_S$ and $(G, W_A)$ determine each other (when $S = \{z\}$, $A = \varnothing$ and $W_\varnothing$ is the empty tuple). Applying the chain rule (\Cref{lem:entropy-basics}(i)),
+\begin{align*}
+  \Ent(X_S) = \Ent(G, W_A)
+  &= \Ent(G) + \Prob(G = 0)\, \Ent(W_A \mid G = 0) \\
+  &\quad + \sum_{g \in \{1, 2\} :\, \Prob(G = g) > 0} \Prob(G = g)\, \Ent(W_A \mid G = g).
+\end{align*}
+Conditioned on $\{G = 0\}$, the tuple $W_A$ is a coordinate rearrangement of $k$ independent copies of $Y_A$, so its conditional entropy is $k \Ent(Y_A) = k \lambda r(A)$; conditioned on $\{G = g\}$ for $g \in \{1, 2\}$, $W_A$ is constant and has conditional entropy $0$. Substituting $\Ent(G) = 1$ and $\Prob(G = 0) = p = 1/(k\lambda)$ gives
+\[
+  \Ent(X_S) = 1 + p \cdot k \lambda r(A) = 1 + r(A) = h(S).
+\]
+
+\paragraph{Backward direction: extracting a positive multiple $\lambda_g r$ from $h$.}
+Conversely, let $(X_e)_{e \in F \cup \{z\}}$ realize $h$ exactly on a finite probability space. Set $G := X_z$, $T := \{g : \Prob(G = g) > 0\}$, $p_g := \Prob(G = g) > 0$, and $\Ent_g(A) := \Ent(X_A \mid G = g)$ for $g \in T$ and $A \subseteq F$. Since $\Ent(G) = h(\{z\}) = 1$, the chain rule (\Cref{lem:entropy-basics}(i)) yields, for every $A \subseteq F$,
+\begin{equation}\label{eq:cond-avg}
+  \sum_{g \in T} p_g\, \Ent_g(A) = \Ent(X_A, G) - \Ent(G) = h(A \cup \{z\}) - 1 = r(A).
+\end{equation}
+(Note that this direction uses only the entries of $h$ containing $z$.)
+
+For any independent set $I \subseteq F$, each term $\sum_{i \in I} \Ent_g(\{i\}) - \Ent_g(I)$ is nonnegative by \Cref{lem:entropy-basics}(ii), and by \Cref{eq:cond-avg} and looplessness ($r(\{i\}) = 1$) its $p_g$-weighted average equals
+\[
+  \sum_{g \in T} p_g \Bigl(\sum_{i \in I} \Ent_g(\{i\}) - \Ent_g(I)\Bigr)
+  = \sum_{i \in I} r(\{i\}) - r(I) = |I| - |I| = 0.
+\]
+Since every $p_g > 0$, every term vanishes:
+\begin{equation}\label{eq:cond-indep}
+  \Ent_g(I) = \sum_{i \in I} \Ent_g(\{i\}) \qquad (\forall\, g \in T,\ \forall\,\text{independent } I \subseteq F).
+\end{equation}
+
+Next, take any $A \subseteq F$ and any basis $B \subseteq A$ ($B$ independent with $|B| = r(A)$). For every $g \in T$, $\Ent_g(A) - \Ent_g(B) \ge 0$ by \Cref{lem:entropy-basics}(i), and its $p_g$-weighted average is $r(A) - r(B) = 0$ by \Cref{eq:cond-avg}. Combining with \Cref{eq:cond-indep} yields
+\begin{equation}\label{eq:cond-basis}
+  \Ent_g(A) = \Ent_g(B) = \sum_{i \in B} \Ent_g(\{i\}) \qquad (\forall\, g \in T).
+\end{equation}
+
+Fix any $g \in T$. For any circuit $C \subseteq F$ and any $i, j \in C$, both $C \setminus \{i\}$ and $C \setminus \{j\}$ are bases of $C$. Applying \Cref{eq:cond-basis} to $A = C$ with each basis gives
+\[
+  \sum_{k \in C \setminus \{i\}} \Ent_g(\{k\}) = \Ent_g(C) = \sum_{k \in C \setminus \{j\}} \Ent_g(\{k\}),
+\]
+and cancelling common terms forces $\Ent_g(\{i\}) = \Ent_g(\{j\})$. By connectedness of the matroid, the singleton conditional entropy $\Ent_g(\{i\})$ takes a common nonnegative value $\lambda_g \ge 0$ across all $i \in F$ (trivially so if $|F| = 1$). By \Cref{eq:cond-basis}, $\Ent_g(A) = \lambda_g |B| = \lambda_g r(A)$ for every $A \subseteq F$.
+
+Since $F$ is nonempty and loopless, pick $i_0 \in F$; then $r(\{i_0\}) = 1$, and \Cref{eq:cond-avg} gives $\sum_{g \in T} p_g \lambda_g = 1$. Hence there exists $g^* \in T$ with $\lambda_{g^*} > 0$. Conditioning the finite probability space on $\{G = g^*\}$ and renormalizing yields a finite probability space on which $(X_i)_{i \in F}$ realizes $\lambda_{g^*} r$ exactly.
+
+\paragraph{Computability and target range.}
+Enumerating all subsets $S \subseteq F \cup \{z\}$ and computing $r(S \cap F) + \ind_{S \ne \varnothing}$ is manifestly computable without knowing $\lambda$ or any realizing distribution. Whenever $r(F) \le 3$, since $r(\varnothing) = 0$ and $r(A) \in \{0,1,2,3\}$, every target value belongs to $\{0,1,2,3,4\}$.
+\end{proof}
