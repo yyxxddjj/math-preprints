@@ -1,0 +1,187 @@
+\pagenumbering{roman}
+\thispagestyle{empty}
+\pdfbookmark[0]{Decidability of the Skolem problem}{cover}
+\noindent{\small\sffamily\color{teal}\bfseries RESEARCH DRAFT\hfill 13 DECEMBER 2026}\par
+\noindent{\color{teal}\rule{\linewidth}{.8pt}}
+\vspace{16pt}
+
+\begin{center}
+{\fontsize{23}{27}\selectfont\bfseries\color{ink}
+Decidability of the Skolem Problem\\[4pt]
+for Integer Linear Recurrence Sequences\par}
+\vspace{16pt}
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}cc@{}}
+\large Wenjie Jian & \large Kun He\\[3pt]
+\small Beijing Institute of Technology & \small Renmin University of China\\
+\small\texttt{1120233310@bit.edu.cn} & \small\texttt{hekun2023@ruc.edu.cn}
+\end{tabular*}
+\end{center}
+\vspace{12pt}
+\begin{center}
+\begin{minipage}{.91\linewidth}
+\small
+{\large\bfseries\color{ink}Abstract}\par\smallskip
+We study how to certify that an integer linear recurrence has no further
+zeros after a given index. We present a uniform algorithm for computing
+its complete zero set in arbitrary order, including repeated roots.
+After splitting the recurrence into residue classes, the algorithm enumerates
+proofs of upper bounds for the exceptional indices. Failure of this search
+would yield an infinite zero in a saturated model. At the scale of this zero
+the polynomial coefficients have small height, while distinct exponential
+terms remain independent over the relative algebraic closure of the
+small-height field. We derive this independence from a joint count of
+primes on marked rational lines. The count is enforced by an enumerable
+family of finite matrix obstructions, using Witt vector interpolation and
+a geometric comparison of rational tensors. The geometric input begins with
+a single computer-checked assertion excluding a four-terminal crossing rule.
+The argument gives no practical running-time bound.
+\end{minipage}
+\end{center}
+\vspace{12pt}
+
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},flow/.style={-{Stealth[length=5pt]},draw=teal,thick},
+ box/.style={draw=rulecolor,fill=ink!3,rounded corners=2pt,align=center,minimum height=32pt,text width=4cm,inner sep=3pt}]
+\node[box] (a) at (0,1.75) {Failure of the\\crossing rule};
+\node[box] (b) at (5,1.75) {Euclidean plane and\\tensor height bound};
+\node[box] (c) at (10,1.75) {Witt congruences and\\matrix obstructions};
+\node[box] (d) at (10,0) {Joint prime count in\\saturated models};
+\node[box] (e) at (5,0) {Independence at an\\infinite index};
+\node[box,fill=teal!8,draw=teal] (f) at (0,0) {Proof search and\\the complete zero set};
+\draw[flow] (a)--(b);\draw[flow] (b)--(c);\draw[flow] (c)--(d);
+\draw[flow] (d)--(e);\draw[flow] (e)--(f);
+\end{tikzpicture}
+\end{center}
+
+\vfill
+\noindent{\color{rulecolor}\rule{\linewidth}{.5pt}}\par
+\noindent\small\textbf{\color{ink}AI disclosure and status of this draft.}
+GPT-6.3 Astra produced the core proof of the main theorem.
+Over the next few weeks, we will revise the entire manuscript for clarity,
+precision, and consistency.
+\par\smallskip
+\noindent The geometric and arithmetic arguments are presented in condensed
+form. Only the crossing lemma is imported from Lean. The full argument
+remains subject to independent mathematical review.
+\normalsize
+\clearpage
+\pdfbookmark[0]{Contents}{contents}
+\begingroup
+\linespread{1}\fontsize{9.8}{10.65}\selectfont
+\tableofcontents
+\endgroup
+\clearpage
+
+\pagenumbering{arabic}
+\section{The zero-set problem}\label{sec:intro}
+
+Consider the sequence determined by $d\ge1$, integers $a_0,\ldots,a_{d-1}$
+with $a_0\ne0$, and initial integers $u_0,\ldots,u_{d-1}$ through
+\begin{equation}\label{eq:input}
+ u_{n+d}=\sum_{j=0}^{d-1} a_j u_{n+j},\qquad n\in\N=\{0,1,2,\ldots\}.
+\end{equation}
+Computing successive terms finds a zero whenever one exists. What could make
+that computation stop when no zero exists? The Skolem--Mahler--Lech
+theorem describes the zero set as a finite union of arithmetic progressions
+and a finite exceptional set \cite{survey,bilu}. The description alone
+does not tell us how far away the last exception might be.
+
+\begin{theorem}[Uniform computation of the zero set]\label{thm:main}
+There is a Turing machine that, on every input \eqref{eq:input}, halts with
+an integer $A\ge1$, a set $R\subseteq\{0,\ldots,A-1\}$ and an explicit finite
+set $F\subseteq\N$ such that
+\[
+ \{n\in\N:u_n=0\}=F\ \cup\ \bigcup_{r\in R}(r+A\N).
+\]
+The machine is independent of the order $d$.
+\end{theorem}
+\begin{corollary}\label{cor:decision}
+The Skolem problem for integer linear recurrences is decidable.
+\end{corollary}
+\begin{proof}
+Accept exactly when $R$ or $F$ is nonempty. A vanishing initial value is
+covered, including one at index zero.
+\end{proof}
+
+Two elementary extensions are useful. If the characteristic polynomial
+is $X^j g(X)$ with $g(0)\ne0$, test the first $j$ terms directly and apply
+the theorem to the tail starting at $j$ with characteristic polynomial $g$.
+If $g=1$ the tail vanishes identically. For rational data take a positive
+common denominator $D$ and set $v_n=D^{n+1}u_n$. Its initial values and
+coefficients $a_iD^{d-i}$ are integral, and the zero set is unchanged.
+
+\subsection{The choice of certificate}
+
+Bilu, Luca, Nieuwveld, Ouaknine, Purser and Worrell \cite{bilu} give
+certificates for simple recurrences and establish termination under
+the exponential local--global principle and a $p$-adic Schanuel hypothesis.
+Another approach restricts the indices to universal Skolem sets. Luca,
+Maynard, Noubissie, Ouaknine and Worrell \cite{bh} construct such a set of
+lower density at least $1/8$. Luca, Ouaknine and Worrell \cite{low} reach
+density one and prove a conditional result for unrestricted indices under
+a strengthened prime-gap hypothesis. An exceptional zero can still lie in a
+set of density zero. This is the issue addressed here by a different kind of
+certificate.
+
+After grouping roots whose ratios are roots of unity, fix one surviving
+branch $\sum_iP_i(m)\beta_i^m$. The certificate consists of a natural
+number $B$ and a formal derivation that the sum is nonzero for $m>B$.
+A proposed proof can be checked using finitely many enumerated axioms.
+Its existence is a much stronger demand than finiteness of the set of
+standard zeros. For instance, a consistent theory could fail to rule out
+solutions beyond \emph{every} standard bound in some model. We must
+exclude precisely those solutions.
+
+Suppose such a solution occurs at an infinite integer $N$. The crucial
+asymmetry is
+\[
+ h(N)=\log N=o(N),\qquad
+ h(\text{each rational coordinate of }\beta_i^N)=O(N).
+\]
+The first estimate makes the repeated-root factors $P_i(N)$ coefficients
+over a small field. The second leaves room for the exponentials to be
+independent over that field. The primes supporting the powers belong to a
+fixed finite set. The main arithmetic work is to turn this support condition
+into linear independence.
+
+\subsection{How the arithmetic enters the search}
+
+We first prove the logical reduction in \cref{sec:algorithm}. The remaining
+sections construct a theory meeting its hypothesis. Here are the three
+changes of viewpoint that make this possible.
+\begin{enumerate}
+\item \textbf{Tensor cost.} A bit shared between two sites is assigned the
+distance between them. A crossing between opposite corners of a unit
+square then costs $2\sqrt2$ in distance units, whereas a pairing along two
+opposite edges costs $2$. To turn the gap into a comparison under errors we
+need a Euclidean plane in the appropriate spectrum. \Cref{sec:crossing,sec:spectra,sec:height}
+obtain the plane and a simultaneous height inequality.
+\item \textbf{Finite sentences.} A short description of certain integer
+matrices would allow a marked tensor factor to be moved between positions
+with incompatible costs. The six-point configuration in \cref{sec:four}
+detects the move. The construction in \cref{sec:witt} performs it with
+controlled errors using interpolation in truncated Witt coordinates. What
+survives for the algorithm is an enumeration of parameter tuples for which
+the matrices cannot exist.
+\item \textbf{Counting and independence.} In \cref{sec:count}, simultaneous
+contacts of several rational points with marked sections are counted once
+per prime. A violation would give exactly the forbidden matrices in the
+model. A logarithmic Jacobian estimate converts this count into the
+independence needed in \cref{sec:algorithm}. The theory's consistency and
+its behavior in nonstandard models have separate proofs.
+\end{enumerate}
+
+\paragraph{Sources and scope.}
+The geometric and arithmetic methods here draw extensively on OpenAI's
+work on Euclidean tensor geometry \cite{eg}, arithmetic tensor geometry
+\cite{atg}, adelic tensor comparison \cite{adelic}, and the constructions
+in its manuscripts on the $abc$ conjecture and Vojta's conjecture
+\cite{abc,vojta}. In particular the use of a spectral plane, the block
+comparison, the Witt interpolation method and the proof-search viewpoint
+have antecedents in those manuscripts. We give a specialized route to
+recurrences, with the rational line count as an intermediate goal. We
+do not invoke the announced general Diophantine conclusions as theorems.
+The exact imported proof term and its mathematical interpretation are
+specified in \cref{sec:crossing}. Throughout, $\log$ is natural unless a
+base is indicated. A site is a position at which all local tensor indices
+are grouped together.

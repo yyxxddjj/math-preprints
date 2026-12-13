@@ -13,6 +13,7 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 | 2026-12 | **Cutoff for the Adjacent Beta Resampling Chain on the Simplex in the Non-Log-Concave Regime** | Probability | [PDF](2026-12-simplex-beta-resampling-cutoff/simplex-beta-cutoff-en.pdf) · [TeX](2026-12-simplex-beta-resampling-cutoff/simplex-beta-cutoff-en.tex) |
 | 2026-12 | **Popular Differences for Mixed-Rank Three-Point Matrix Patterns in Integer Grids** | Additive Combinatorics | [PDF](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.pdf) · [TeX](2026-12-mixed-rank-popular-differences/mixed-rank-popular-differences-en.tex) |
 | 2026-12 | **Sorting $X+Y$ in $O(n^2 \log n / \log\log n)$ Expected Time on the Exact Real RAM without Floor** | Algorithms | [PDF](2026-12-x-plus-y-sorting/xy-sorting-en.pdf) · [TeX](2026-12-x-plus-y-sorting/xy-sorting-en.tex) |
+| 2026-12 | **Decidability of the Skolem Problem for Integer Linear Recurrence Sequences** | Number Theory / Computability | [PDF](2026-12-skolem-decidability/skolem-decidability-en.pdf) · [TeX](2026-12-skolem-decidability/skolem-decidability-en.tex) |
 
 ---
 
@@ -50,3 +51,11 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 - **Main result:** An exact Las Vegas randomized algorithm on the standard unit-cost exact real RAM without floor sorting $X+Y$ for arbitrary real inputs in $O(n^2 \log(n+2)/(1 + \log\log(n+4)))$ expected time for every fixed input and $O(n^2 \log(n+2))$ worst-case time, alongside deterministic worst-case $o(n^2 \log n)$ algorithms for three structured input families. *(Scope note: deterministic $o(n^2 \log n)$ for arbitrary real inputs remains open, and the algorithm uses unit-cost exact arithmetic on super-logarithmic real register magnitudes audited explicitly in the paper.)*
 - **Keywords:** $X+Y$ sorting, pairwise sums, Fredman (1976), Open Problems Project Problem 41, real RAM without floor, Las Vegas algorithm, Lanczos projection, backwards analysis, integer sumsets.
 - **Files:** [xy-sorting-en.pdf](2026-12-x-plus-y-sorting/xy-sorting-en.pdf) · [LaTeX source](2026-12-x-plus-y-sorting/)
+
+### Decidability of the Skolem Problem for Integer Linear Recurrence Sequences
+- **Authors** — Wenjie Jian and Kun He
+- **Open problem addressed** — The Skolem problem asks whether a given integer linear recurrence sequence has a zero term.
+- **Main result** — This research draft presents a uniform algorithm for computing the complete zero set of an integer linear recurrence of arbitrary order, including repeated characteristic roots. It represents the zeros as a finite set and finitely many arithmetic progressions.
+- **AI disclosure and draft status** — GPT-6.3 Astra produced the core proof of the main theorem. The Lean verification covers the four-terminal crossing lemma. The full argument awaits independent mathematical review. The authors plan to revise the entire manuscript over the next few weeks.
+- **Keywords** — Skolem problem, linear recurrence sequences, decidability, arithmetic tensor geometry, Witt vectors, proof search.
+- **Files** — [skolem-decidability-en.pdf](2026-12-skolem-decidability/skolem-decidability-en.pdf) · [LaTeX source](2026-12-skolem-decidability/)

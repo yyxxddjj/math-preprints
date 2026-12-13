@@ -1,0 +1,304 @@
+\section{Finding an upper bound by enumerating proofs}\label{sec:algorithm}
+
+There are two logically separate tasks. We can decide by finite algebra which
+residue classes vanish identically. For every other class we need a stopping
+rule. We first give the rule under a precise hypothesis on a theory $T$.
+This isolates the arithmetic assertion the rest of the paper must supply.
+
+\subsection{Removing torsion without removing multiplicities}\label{sec:branches}
+\begin{lemma}[Effective branches]\label{lem:branches}
+One can compute a finite Galois extension $K/\Q$, an integer $A>0$ and,
+for $0\le r<A$, a finite list of nonzero polynomials $P_{ri}\in K[X]$ of
+degree less than $d$ and nonzero algebraic integers $\beta_{ri}\in K$ with
+\begin{equation}\label{eq:branch}
+ u_{Am+r}=\sum_{i=1}^{t_r} P_{ri}(m)\beta_{ri}^{m} \qquad (m\in\N).
+\end{equation}
+Within a list, the quotient of two distinct indexed bases is never a root of
+unity. The subsequence is identically zero exactly when its list is empty.
+\end{lemma}
+\begin{proof}
+Write $f(X)=X^d-\sum_{j<d}a_jX^j$. We give a deliberately slow algorithm
+to specify the representation used later in the logical language.
+Enumerate monic irreducible $g\in\Z[X]$ together with rational power-basis
+coordinates of complete splittings of both $f$ and $g$ over
+$K=\Q[\theta]=\Q[X]/(g)$. Bound degrees, coefficients, numerators and
+denominators simultaneously at each stage. The tests use rational arithmetic
+and reduction modulo $g$. A monic rational factor of a monic integral
+polynomial is integral, since primitive integer polynomials have primitive
+product by reduction modulo each prime. Evaluate at $\deg g+1$ distinct
+integers where $g$ does not vanish. A monic factor must take signed divisor
+values there. Interpolate all possibilities and test division and degrees.
+
+For existence take the splitting field of $f$. Each embedding of a partial
+tower of root adjunctions extends in as many ways as the degree of the next
+step, by separability and splitting. For distinct roots $\alpha_1,\ldots,\alpha_l$,
+two different embeddings agree on $\sum_j b^{j-1}\alpha_j$ for only finitely
+many integers $b$, since their difference is a nonzero polynomial in $b$.
+Avoiding these choices gives an element with as many conjugates as the degree
+of the field. It generates the field and an integer multiple has monic integral
+minimal polynomial. This supplies the witnesses. The search returns a Galois
+field even if the first successful presentation is larger than necessary.
+
+Let $e_j$ be the multiplicity of $\alpha_j$ and $E$ the shift of sequences.
+All roots are nonzero by $a_0\ne0$. In
+\[
+ (E-\lambda)(\alpha^nP(n))
+       =\alpha^n\big(\alpha P(n+1)-\lambda P(n)\big)
+\]
+the degree drops for $\lambda=\alpha$ and is preserved otherwise.
+Thus $\alpha_j^n n^k$ for $0\le k<e_j$ are solutions. They are independent,
+since applying $\prod_{i\ne j}(E-\alpha_i)^{e_i}$ to an identity isolates
+the $j$th group and preserves the degree of any nonzero polynomial in it.
+A nonzero polynomial cannot vanish at all nonnegative integers.
+The solution space has dimension $d$ by initial conditions. Solving the
+first $d$ equations gives $u_n=\sum_j\alpha_j^n Q_j(n)$ in this basis.
+
+For $D=[K:\Q]$ every root of unity in $K$ has order at most
+\[
+ D\sum_{e=1}^D(2^{D+1}+1)^e .
+\]
+Indeed, all its distinct powers have monic integral minimal polynomials of
+degree at most $D$ and coefficients of modulus at most $2^D$ by the unit
+circle bound on their conjugates. Count possible polynomials and then their
+roots. Testing up to this bound determines all torsion quotients
+$\alpha_i/\alpha_j$ and their orders. Take $A$ to be the least common
+multiple of the orders, with empty least common multiple one. Group indices
+with the same $\alpha_j^A=\beta_G$ and put
+\[
+ P_{rG}(X)=\sum_{j\in G}\alpha_j^r Q_j(AX+r).
+\]
+Delete zero polynomials. If two remaining bases had torsion quotient, the
+original quotient would already have had order dividing $A$. The same
+shift argument now proves the last assertion.
+\end{proof}
+
+\begin{example}[An infinite branch and an isolated zero]\label{ex:branch}
+Take $u_n=(1+(-1)^n)(n-4)2^n$. The annihilating polynomial
+$(X^2-4)^2$ gives $u_{n+4}=8u_{n+2}-16u_n$ with initial values
+$(-8,0,-16,0)$. The two roots merge after squaring. The odd list is empty,
+whereas the even list gives $u_{2m}=4(m-2)4^m$. The output is
+$(1+2\N)\cup\{4\}$. Even here, discarding the polynomial factor
+on the surviving branch would lose a zero.
+\end{example}
+
+\subsection{The exact hypothesis used by the search}
+
+Write $\ZC$ for ZFC with the schema of replacement removed, retaining full
+separation and choice. Work externally with a first-order model $M$ of this
+theory. A star denotes the objects or operations of $M$ viewed from outside.
+At an internal real $H$ greater than every standard integer, write $O(H)$ for
+an absolute bound by some standard multiple of $H$, and $o(H)$ for a bound
+by every positive standard rational multiple. For a reduced internal rational
+$a/b$ put $h(a/b)=\log\max(|a|,|b|)$, and form the external fields
+\[
+ k=\{x\in{}^*\Q:h(x)=o(H)\},\qquad L=\{x\in{}^*\Q:h(x)=O(H)\}.
+\]
+The product and sum bounds for rational heights give closure. For a
+standard finite Galois extension $K/\Q$ presented in the rational power basis
+$1,\theta,\ldots,\theta^{[K:\Q]-1}$ of an algebraic integer $\theta$
+generating $K$, let
+$k'$ be the relative algebraic closure of $k$ in $^*K$.
+The irreducibility test in \cref{lem:branches} also works inside $M$ for
+each fixed standard monic integral polynomial. All divisors of a nonzero
+standard integer are standard, so interpolation turns any internal
+factorization into a standard one. Scaling the variable gives the same
+conclusion for monic rational polynomials.
+
+\begin{definition}[Small support]\label{def:support}
+A theory $T\supseteq\ZC$ has property $\mathsf{S}$ if the following holds
+in every countably saturated model of $T$ at every such $H$ and for every
+such $K$. Let $y_1,\ldots,y_t\in({}^*K)^\times$ be a standard finite
+family whose rational coordinates lie in $L$. Suppose there is an internally
+finite set $S_0$ of rational places containing infinity, with
+\[
+ s(S_0)=\sum_{p\in S_0,\ p<\infty}\log p=o(H),
+\]
+such that $|y_i|_v=1$ at every internal extension of every finite place outside
+$S_0$. If $y_i/y_j\notin k'$ for $i\ne j$, then the $y_i$ are linearly
+independent over $k'$.
+\end{definition}
+
+Countable saturation means that each countable, finitely satisfiable
+type with parameters is realized. The property is a statement \emph{about}
+models. There is no predicate for $k$ or for standardness in the search
+language. Only a single instance $H=N$ at a hypothetical infinite zero $N$
+will be needed.
+
+\subsection{Powers at an infinite index}
+
+\begin{lemma}\label{lem:power}
+If $N\in{}^*\N$ exceeds every standard integer and $\alpha\in K^\times$
+is standard and has infinite multiplicative order, then $\alpha^N$ is
+transcendental over $k$ at scale $H=N$.
+\end{lemma}
+\begin{proof}
+Suppose otherwise. Clearing the finitely many denominators in a relation
+over $k$ gives
+\[
+ P(\alpha^N)=0,\quad P(Y)=bY^s+\sum_{i<s}b_iY^i,\quad
+ b\in{}^*\N_{>0},\quad b_i\in{}^*\Z,\quad
+ \log B=o(N),\quad B=\max(b,\max_{i<s}|b_i|).
+\]
+The degree $s$ is standard. Write $f=X^q+c_1X^{q-1}+\cdots+c_q$ for the
+standard monic minimal polynomial of $\alpha$. By internal irreducibility,
+$f$ divides $P(X^N)$ internally. For each complex conjugate $\lambda$ of
+$\alpha$ we have $P(\lambda^N)=0$ in the internal complex numbers.
+Internally, existence of the roots follows by minimizing the modulus of a
+polynomial on a sufficiently large square, outside which the leading term
+dominates. Successive bisections in both coordinates preserve the infimum
+on some subsquare and give a common point by completeness. At a nonzero
+minimum, divide by the value and write the expansion as $1+az^j+\cdots$.
+For $j=2^h l$ with $l$ odd choose $v\in\{\pm1,\pm i\}$ with
+$\Re(av^l)<0$ and take $h$ successive square roots of $v$. A sufficiently
+small positive multiple of the resulting direction decreases the modulus
+squared. One can now factor out a linear term and repeat.
+
+First we show $c_j\in\Z$. Take the positive internal real $w$ with $w^N=b$.
+Every $w\lambda$ satisfies the monic integral equation
+\[
+ X^{Ns}+\sum_{i<s} b_i b^{s-1-i} X^{Ni}=0 .
+\]
+Hence $w^jc_j$ is integral over $^*\Z$ in the internal sense, by elementary
+symmetric functions. To justify closure under sums and products even for
+this degree, a finite list of integral elements generates a ring spanned as
+a module by the monomials with each exponent below its monic degree.
+Multiplication on this generating list is represented by an integer matrix.
+The list includes $1$, so the adjugate identity for the matrix minus the
+multiplier times the identity gives a monic equation for the multiplier.
+Determinants use finite sums over permutations, valid for internal sizes by
+induction. The rational algebraic integer $(w^jc_j)^N=b^jc_j^N$ is
+therefore an integer. A standard reduced denominator $d_j>1$ of $c_j$
+would imply $d_j^N\mid b^j$ and $N\log 2\le j\log b$, which is impossible.
+
+Now set $R=q(2\cdot 3^q+1)^q+1$. If all $q$ roots $\lambda_i$ satisfied
+$|\lambda_i|\le1+1/(2R)$, then $|\lambda_i^m|\le2$ for $1\le m\le R$
+by the binomial expansion. The monic polynomials
+\[
+ F_m(X)=\prod_{i=1}^q(X-\lambda_i^m)
+\]
+have integral coefficients. Indeed they are the characteristic polynomials
+of multiplication by $X^m$ in the power basis modulo $f$, as is seen by
+diagonalizing via evaluation at the distinct roots. Evaluation at
+$\alpha$ gives a nonzero left eigenvector with eigenvalue $\alpha^m$,
+so $F_m(\alpha^m)=0$. Each coefficient has
+modulus at most $3^q$. The resulting polynomials can accommodate at most
+$q(2\cdot3^q+1)^q$ distinct roots in $^*K$, yet $\alpha,\ldots,\alpha^R$
+are distinct by standard finite computations. Thus some
+$|\lambda_i|>1+1/(2R)$. The leading term of $P$ bounds every root by
+$1+sB$ in modulus. We get
+\[
+ N\log(1+1/(2R))<\log|\lambda_i^N|\le\log(1+sB)=o(N),
+\]
+a contradiction.
+\end{proof}
+
+The internal constructions just used require no replacement. Separation
+on $\omega$ gives induction for formulas with parameters. Finite computations
+using a fixed set of states $U$ can be coded by subsets of $\omega\times U$,
+and a unique sequence of states can be collected by separation. Matrices,
+permutations and lists use finitely many such power sets. Dedekind cuts and
+unions of bounded families of cuts give the internal completeness used above.
+
+\subsection{Termination and correctness are different assertions}
+
+\begin{theorem}[Proof search]\label{thm:search}
+Given an enumerator for a consistent, computably enumerable first-order
+theory $T\supseteq\ZC$ with property $\mathsf S$, one can uniformly compute
+the complete zero set in \cref{thm:main}.
+\end{theorem}
+\begin{proof}
+Fix a nonempty list from \eqref{eq:branch} and drop $r$ from its coefficients.
+Write $\Phi_r(m)$ for the set-theoretic formula that all rational coordinates
+of $\sum_iP_i(m)\beta_i^m$ vanish. The power basis and multiplication table
+are fixed rational data. A witness for powering is the table of successive
+products starting with $1$ and ending after $m$ multiplications. All fixed
+data can thus be encoded by numerals. We do not need $T$ to establish
+the branch decomposition. The search target, for a standard integer $B\ge0$,
+is a proof in $T$ of
+\begin{equation}\label{eq:certificate}
+ \sigma_r(B)\ :=\ \forall m\in\omega\,
+   \big(m>\overline B\ \Longrightarrow\ \neg\Phi_r(m)\big).
+\end{equation}
+
+\paragraph{Excluding infinite witnesses.}
+Take any countably saturated $M\models T$ and any infinite $N\in{}^*\N$.
+Put $H=N$ and $y_i=\beta_i^N$. Write the matrix of multiplication by $\beta_i$
+as $D_i/q_i$ with $D_i$ integral and $q_i>0$. For a standard integer $C\ge2$
+dominating all $q_i$ and all absolute row sums of the $D_i$, the coordinates
+of $D_i^Ne_1/q_i^N$ have height at most $N\log C$ by internal induction.
+Here $e_1$ represents $1$. Thus these coordinates lie in $L$.
+
+Let $S_0$ consist of infinity and the denominator primes of the coordinates
+of $\beta_i$ and $\beta_i^{-1}$ for every $i$. This standard finite set has
+$s(S_0)=o(N)$. At any internal extension of a finite place outside $S_0$, the
+integral generator $\theta$ has absolute value at most one by its monic
+equation. The ultrametric inequality follows also for an extension initially
+given as an absolute value, by expanding $(a+b)^m$, taking $m$th roots
+and letting $m$ grow internally. Both $\beta_i$ and its inverse therefore have
+absolute value at most one. This gives the unit condition for $y_i$.
+Finally \cref{lem:power} applied to $\beta_i/\beta_j$ shows that
+$y_i/y_j\notin k'$ for $i\ne j$.
+
+By property $\mathsf S$ the $y_i$ are independent over $k'$. Since
+$\log N=o(N)$, the integer $N$ lies in $k$, so $P_i(N)\in k'$.
+A nonzero rational coordinate polynomial of $P_i$ cannot vanish at $N$,
+as its leading term dominates all lower terms beyond a standard threshold.
+Consequently $M\models\neg\Phi_r(N)$. This argument includes a one-term list.
+
+\paragraph{Why some proof exists.}
+If no $\sigma_r(B)$ were provable, the theory with a fresh constant $c$
+\[
+ T\ \cup\ \{c\in\omega,\Phi_r(c)\}\ \cup\
+           \{c>\overline j:j\in\N\}
+\]
+would be consistent. A finite contradiction would use only finitely many
+lower bounds. Taking their maximum (or zero) and generalizing on the fresh
+constant would give \eqref{eq:certificate}. By completeness the extended
+theory has a model $M_0$. Explicitly, decide the sentences in a countable
+language with spare constants one at a time, preserving consistency, and
+add a fresh witness for each existential sentence chosen. A contradiction
+using that witness would generalize to the negation of the chosen sentence.
+The union stays consistent by finiteness of proofs. Closed terms modulo
+provable equality give the model, by induction on formulas using the
+witnesses at the existential step.
+
+Take a nonprincipal ultrafilter $\mathcal U$ on the external $\N$ extending
+the cofinite filter. The ultrapower $M_0^\N/\mathcal U$ satisfies the same
+sentences by induction on formulas, choosing witnesses coordinatewise at
+the existential step. For saturation, represent all parameters of a finitely
+satisfiable list $\psi_1,\psi_2,\ldots$ by sequences. Let $A_n$ consist of
+coordinates $j\ge n$ where the first $n$ formulas have a common witness.
+The $A_n$ decrease and belong to $\mathcal U$. At $j$ choose a witness
+for the largest such $n\le j$, allowing $n=0$. The resulting sequence
+satisfies each $\psi_n$ at least on $A_n$. Forgetting the constant leaves
+a countably saturated model of $T$ in which its former value is an infinite
+zero, contrary to the preceding paragraph.
+
+\paragraph{Why every proof found is safe.}
+If some standard $m>B$ satisfied $\Phi_r(m)$, its finite tables would give
+a proof in $\ZC$ of $\Phi_r(\overline m)$ and of $\overline m>\overline B$.
+This contradicts consistency of $T$ whenever $T\vdash\sigma_r(B)$.
+The argument uses no general soundness assumption about the arithmetic of $T$.
+
+\begin{figure}[htbp]
+\hrule\smallskip
+\noindent\textbf{Algorithm 1.}\quad Complete zero set, with a fixed enumerator for $T$
+\begin{enumerate}[label=\arabic*.,leftmargin=1.65em]
+\item Compute the lists of \cref{lem:branches}. Initialize $F=R=\varnothing$.
+\item For each $0\le r<A$, if the list is empty, insert $r$ in $R$ and continue.
+\item Otherwise, at stage $j=0,1,\ldots$, use axioms seen in the first $j$ steps
+of the enumerator. Check all proof codes and bounds $B$ at most $j$ for
+a derivation of \eqref{eq:certificate}. Stop this search on its first success.
+\item For this $r$, evaluate $u_{Am+r}$ exactly for $0\le m\le B$ and insert
+the vanishing indices $Am+r$ in $F$. Continue with the next list.
+\item Return $(A,R,F)$, including $A$ even when $R$ is empty.
+\end{enumerate}
+\hrule
+\end{figure}
+
+Every required proof is finite and each of its finitely many axioms eventually
+appears. Thus each search terminates. The bounds are valid by consistency,
+the prefix tests use the original recurrence, and the empty lists are exact
+by \cref{lem:branches}. This proves the claim.
+\end{proof}
+

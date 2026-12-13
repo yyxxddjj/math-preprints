@@ -1,0 +1,138 @@
+\section{The four-terminal input}\label{sec:crossing}
+
+The one imported formal result is a statement about integer tables.
+We give its quantifiers before introducing any spectral machinery.
+Set $[w]_2=\{0,\ldots,2^w-1\}$ for $w\in\N$. For $x\in[w]_2^4$
+put $X(x)=\ind_{x_1=x_3,\ x_2=x_4}$.
+A term $t$ of width $w$ consists of two nonnegative integers $u,v$
+with $u+v\le w$, an integer $e_t$ and four tables
+$t_k:[w]_2\times[u]_2\times[v]_2\to\Z$. Define
+\[
+ U_t(x)=\sum_{i,j\in[u]_2}\sum_{a,b\in[v]_2}
+ t_1(x_1,i,b)t_2(x_2,i,a)t_3(x_3,j,a)t_4(x_4,j,b).
+\]
+Call a term $C$-bounded if $|e_t|\le Cw$ and all table entries
+have modulus at most $2^{Cw}$. One may take $u=0$ or $v=0$ since
+a zero-width index has one value.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+ site/.style={draw=ink,fill=white,circle,minimum size=16pt,inner sep=1pt,font=\small},
+ edge/.style={line width=1.15pt,draw=teal}]
+\foreach \x/\n in {0/L,7/R}{
+ \coordinate (\n1) at (\x,2.2);
+ \coordinate (\n2) at (\x+3.25,2.2);
+ \coordinate (\n3) at (\x+3.25,0);
+ \coordinate (\n4) at (\x,0);}
+\draw[edge] (L1)--(L3);
+\draw[edge,preaction={draw=white,line width=4pt}] (L2)--(L4);
+\draw[edge] (R1)--node[above]{$i$}(R2)--node[right]{$a$}(R3)
+  --node[below]{$j$}(R4)--node[left]{$b$}(R1);
+\foreach \i in {1,2,3,4}{
+ \node[site] at (L\i) {$x_{\i}$};
+ \node[site] at (R\i) {$t_{\i}$};}
+\node at (1.625,-.83) {\small Two independent labels};
+\node at (8.625,-.83) {\small A square contraction};
+\end{tikzpicture}
+\caption{On the left the crossing is not a vertex. On the right each
+table sees one external label and the two incident edge labels. Opposite
+edges have equal widths.}\label{fig:cross}
+\end{figure}
+
+\begin{definition}[Crossing rule $\Xrule$]\label{def:crossing}
+For all integers $A\ge0$ and $D\ge1$ there exist integers $C,w_0\ge0$
+such that, for every $w\ge w_0$, there is a list of $C$-bounded width-$w$
+terms of length $r\le 2^{\lfloor w/D\rfloor}$ for which
+\begin{equation}\label{eq:crossing}
+ \forall x\in[w]_2^4\ \exists z\in\Z\qquad
+ \left|X(x)-\sum_{\nu=1}^r 2^{e_{t_\nu}} U_{t_\nu}(x)-2^{Aw}z\right|
+ \le 2^{-Aw}.
+\end{equation}
+The list may be empty and may contain repetitions.
+\end{definition}
+
+\begin{lemma}[Computer-assisted input, OpenAI]\label{lem:machine}
+The rule $\Xrule$ is false. In particular there are positive integers
+$A,D$ such that, for every $C$ and $w_0$, some $w\ge w_0$ defeats
+\emph{all} the permitted lists. For each such list there is an $x$ at
+which the left side of \eqref{eq:crossing} exceeds $2^{-Aw}$ for every $z$.
+\end{lemma}
+
+\begin{proof}[Identification of the proof term]
+In the Lean files of \cite{lean}, all names below are relative to
+\begin{center}\small\texttt{OAI.NumberTheory.Transcendence.Tensor.Diagonal}.\end{center}
+\noindent In \texttt{PatchCrossing.lean},
+\texttt{Label w} is the finite type of size $2^w$ and the four internal
+pairs of \texttt{Term.contract} are $(i,b),(i,a),(j,a),(j,b)$ in that order.
+The bounds in \texttt{Term.Small} are non-strict. The exponent of the
+coefficient is signed, so negative exponents give dyadics. Natural division
+in the length bound is floor division. Eventual truth at the top of $\N$
+gives the common threshold $w_0$. The list is chosen before the four
+external labels, the integer $z$ afterwards. This identifies
+\texttt{CrossingRule} with \cref{def:crossing}, including both errors.
+
+The class \texttt{NoCrossing} has one field,
+$\mathtt{impossible}:\neg\mathtt{CrossingRule}$. The assembly step
+in \texttt{Final.lean} takes five inputs. In \texttt{PadicLogarithms/Theorems.lean}
+the closed term \texttt{NoCrossing.assembled} supplies all five, using
+the assembled terms for the following five propositions.
+\begin{center}
+\small\ttfamily
+\begin{tabular}{@{}ll@{}}
+HostDiagonal & CompressionImpliesPhaseA\\
+CrossingImpliesPatch & CompressionImpliesPhaseB\\
+PatchImpliesCompression & \\
+\end{tabular}
+\end{center}
+\noindent The field of index zero of the closed term proves the
+required negation. The export check described below covers this projection.
+Negating \eqref{eq:crossing} with the preceding quantifiers yields the
+stated order of witnesses. The case $A=0$ always works by taking the
+empty list and $z=0$, so a witness to failure has $A>0$.
+\end{proof}
+
+\subsection{What the export check establishes}\label{sec:replay}
+
+The export used here is the solution file from the MIT archive \cite{mit},
+with metadata Lean 4.34.1 and export format 3.1.0. The relevant subproof
+is independent of the statement that names the archive. We record enough
+information to distinguish the extraction from a check of that statement.
+
+\begin{enumerate}
+\item Start at \texttt{NoCrossing.assembled}. Follow constants occurring
+in types, definitions and proofs, retaining each referenced inductive
+family with its constructors and recursors and retaining the quotient
+records together. This gives 25,184 declaration blocks. The only axioms are
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
+\item Renumber names, universes and expressions in their original order.
+Append the theorem \texttt{PFcheckNoCrossingField}, whose value is
+projection zero of the closed term and whose type is the actual field
+domain in the constructor. The resulting file has 158,198,099 bytes.
+Both \texttt{con-leche --verified --jobs=2} and
+\texttt{leanchecker --from-export} of Lean 4.36.0 accepted it.
+The first checker models the \texttt{Lean.Syntax} inductive block in process.
+\item For a separate check on the vocabulary of the statement, traverse
+just the definition of \texttt{CrossingRule}. Of its 6,431 blocks, 14
+are local to the OpenAI development. Canonicalize the remaining blocks and
+the challenge export with the same structural numbering. Of the 6,417
+library blocks, 6,412 agree and five are absent from the challenge.
+The five implement equality on \texttt{Fin}, branching on equality of the
+underlying natural numbers. No shared name has a different declaration.
+\end{enumerate}
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Object & SHA-256 of uncompressed data\\\midrule
+Solution & \texttt{b79c97f7d5e9717965b87f8d491e9661642ddad8f9949be8b7815ecffeb54556}\\
+Challenge & \texttt{9bfa6f50ceaf5420107453e7ed71a693e91cab78e1d8488b74f575a2f87cc400}\\
+With projection & \texttt{ab806d8089609874a9b2a8e4cadaf6f0c04120d647216e4e01442cf2e7129c52}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The inference accepts the usual classical interpretation of Lean's logic,
+its standard number systems and finite sums, and the checkers on these
+specific terms. It makes no claim about a recompilation of the whole
+development. Everything that follows is an ordinary mathematical argument.
