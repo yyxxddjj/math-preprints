@@ -56,6 +56,6 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 - **Authors** — Wenjie Jian and Kun He
 - **Open problem addressed** — The Skolem problem asks whether a given integer linear recurrence sequence has a zero term.
 - **Main result** — This research draft presents a uniform algorithm for computing the complete zero set of an integer linear recurrence of arbitrary order, including repeated characteristic roots. It represents the zeros as a finite set and finitely many arithmetic progressions.
-- **AI disclosure and draft status** — GPT-6.3 Astra produced the core proof of the main theorem. The Lean verification covers the four-terminal crossing lemma. The full argument awaits independent mathematical review. The authors plan to revise the entire manuscript over the next few weeks.
+- **AI disclosure and draft status** — GPT-6.3 Astra produced the core proof of the main theorem. The Lean verification covers the four-terminal crossing lemma. The authors plan to revise the entire manuscript over the next few weeks.
 - **Keywords** — Skolem problem, linear recurrence sequences, decidability, arithmetic tensor geometry, Witt vectors, proof search.
 - **Files** — [skolem-decidability-en.pdf](2026-12-skolem-decidability/skolem-decidability-en.pdf) · [LaTeX source](2026-12-skolem-decidability/)
