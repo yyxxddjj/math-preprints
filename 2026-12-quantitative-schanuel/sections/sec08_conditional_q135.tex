@@ -1,0 +1,309 @@
+\section{Second Derivation of Arithmetic Distance from Fixed-Precision Lifting Alone}\label{sec:cond-q135}
+
+In this section we prove \Cref{thm:distance-fixed}: fixed-precision common exact lifting~\eqref{eq:fixed-lifting} alone, combined with the purely algebraic elimination input (\Cref{in:algebraic}), already implies the quantitative arithmetic distance lower bound (at a changed dimension-dependent recursive exponent).
+\emph{Nothing in this section assumes \Cref{in:comparison} (Theorem~7.6 of~\cite{OAI}) or the arbitrary-precision lifting statement \Cref{thm:main-lifting}.}
+
+\subsection{Effective elimination and upgrading fixed-precision lifting}\label{sec:lifting-upgrade}
+
+Say that a nonzero algebraic polynomial has \emph{budget $H$} if its total degree, the absolute logarithmic Weil height of every coefficient, and the absolute degree of some number field containing all of its coefficients are each at most $H$.
+
+\begin{lemma}[Companion-matrix elimination from separated base coordinates]\label{lem:companion-elim}
+Let $k\in\N$, $m\in\Z_{\ge 1}$, $N=k+m$, $Y\ge 2$, $K=Y^{8(N+1)}$, and $T\ge K^4$.
+Let $x=(y,v)\in\C^k\times\C^m$ satisfy $\|x\|_\infty\le e^Y$, and assume that every $k$-variate budget-$K$ polynomial $G$ satisfies $|G(y)|>e^{-T}$ (when $k=0$, this applies to nonzero algebraic constants of budget $K$).
+For each $1\le j\le m$, let $f_j(B,Z_j)$ be a budget-$Y$ polynomial in $k+1$ variables with $\deg_{Z_j}f_j\ge 1$.
+Suppose $x'=(y',v')\in\C^k\times\C^m$ satisfies
+\[
+  \|x'-x\|_\infty \le e^{-8T}, \qquad f_j(y',v'_j)=0 \quad (1\le j\le m).
+\]
+Then for \emph{every} $N$-variate budget-$Y$ polynomial $P$ (over any varying budget-$Y$ number field),
+\[
+  |P(x)|\le e^{-8T} \implies P(x')=0.
+\]
+\end{lemma}
+
+\begin{proof}
+Fix such a polynomial $P$. The compositum of the coefficient fields of $f_1,\dots,f_m,P$ has absolute degree at most $Y^{m+1}\le K$.
+Put $D=\lfloor Y\rfloor$, $d_j=\deg_{Z_j}f_j\ge 1$, and write
+\[
+  f_j(B,Z_j) = c_j(B)Z_j^{d_j} + \sum_{a<d_j} f_{j,a}(B)Z_j^a,
+  \qquad F = \prod_{j=1}^m c_j^D,
+  \qquad R = \prod_{j=1}^m d_j \le Y^N,
+\]
+where each leading coefficient $c_j(B)$ is nonzero.
+
+\emph{Elimination polynomial.}
+On the $R$-dimensional space with basis indexed by multi-indices $a=(a_1,\dots,a_m)$ ($0\le a_j<d_j$, representing $Z^a$), define $R\times R$ polynomial matrices $A_j(B)$ representing multiplication by $c_j(B)Z_j$ modulo $f_j$ on the column basis (so the $a$-th column gives the image of $e_a$): the $a$-th column of $A_j(B)$ is $c_j(B)e_{a+e_j}$ when $a_j+1<d_j$, and $-\sum_{b<d_j} f_{j,b}(B) e_{a+(b-a_j)e_j}$ when $a_j+1=d_j$.
+Let $\lambda$ be the row vector with entries $(v')^a$ (whose $0$-th entry is $1$).
+Since $f_j(y',v'_j)=0$, multiplying $\lambda$ on the right by $A_j(y')$ evaluates each column inner product and gives $\lambda A_j(y') = c_j(y')v'_j\lambda$ for all $1\le j\le m$.
+Writing $P(B,Z)=\sum_{\alpha,\beta} p_{\alpha,\beta} B^\alpha Z^\beta$ and multiplying matrices in increasing order of $j$, put
+\begin{align*}
+  A(B) &= \sum_{\alpha,\beta} p_{\alpha,\beta} B^\alpha \prod_{j=1}^m c_j(B)^{D-\beta_j} A_j(B)^{\beta_j},\\
+  H(B,W) &= \det\bigl(W F(B)I_R - A(B)\bigr) = \sum_{a=0}^R G_a(B)W^a.
+\end{align*}
+Then $G_R = F^R\not\equiv 0$, $\lambda A(y') = F(y')P(x')\lambda$, and hence $H(y',P(x'))=0$ (requiring neither $c_j(y')\ne 0$ nor simplicity of roots).
+
+\emph{Budget check.}
+We verify that every nonzero $G_a(B)$ has budget $K$.
+Set $V=(D+1)^N\le Y^{2N}$, and treat all coefficients of $f_1,\dots,f_m,P$ as at most $(m+1)V$ independent formal indeterminates.
+Each entry of $A(B)$ has $B$-degree at most $D+mD^2$ and total degree in the coefficient indeterminates at most $1+mD$, so $G_a(B)$ has $B$-degree at most $R(D+mD^2)\le K$ and coefficient-indeterminate degree at most $R(1+mD)$.
+For integer formal polynomials, the $\ell^1$-norm (sum of absolute values of coefficients) is subadditive and submultiplicative.
+Each $c_j$ and each entry of $A_j$ has $\ell^1$-norm at most $V$.
+Multiplying $mD$ scalar or matrix factors (size $R\times R$) gives entry $\ell^1$-norm at most $(RV)^{mD}$ (also covering $\beta=0$, where $V^{mD}\le(RV)^{mD}$); summing over the at most $V$ terms of $P$, adding $WF I_R$, and expanding the $R\times R$ determinant yields an $\ell^1$-norm bound
+\[
+  S = R!\bigl(2V(RV)^{mD}\bigr)^R
+\]
+for every coefficient of $G_a(B)$ viewed as an integer polynomial in the input coefficients.
+Evaluating an integer polynomial of total degree $\le J$ and $\ell^1$-norm $\le S$ at algebraic numbers $\gamma_i$ yields a value of height at most $\log S + J\sum_i h(\gamma_i)$ (archimedean places give $S\prod_i\max(1,|\gamma_i|_v)^J$; non-archimedean places drop $S$).
+Thus each coefficient of $G_a$ has height at most $\log S + R(1+mD)(m+1)VY$.
+Using $\log(R!)\le R\log R$, $\log 2 - 1 - mD < 0$, and $1+\log(RV)\le RV$, we have $\log S \le R(1+mD)(1+\log(RV)) \le R(1+mD)RV$.
+Since $V\le Y^{2N}$, $R\le Y^N$, $m+1\le N+1\le 2^N\le Y^N$, and $1+mD\le (N+1)Y\le Y^{N+1}$, the height bound is at most
+\[
+  Y^N Y^{N+1}\bigl(Y^{3N} + Y^{3N+1}\bigr) \le Y^{5N+3} < Y^{8(N+1)} = K.
+\]
+Hence every nonzero $G_a$ has budget $K$.
+
+\emph{From small value to exact zero.}
+For any $N$-variate budget-$K$ polynomial $Q$, each coefficient has modulus at most $e^{K^2}$ by~\eqref{eq:height-embed}, and $\|x\|_\infty,\|x'\|_\infty\le e^Y+1\le e^{2K}$.
+Since $Q$ has at most $(K+1)^N$ monomials of degree $\le K$ and $N\le K$ (as $K=Y^{8(N+1)}\ge 2^{8N+8}$), both $|Q(x)|,|Q(x')|\le (K+1)^N e^{K^2} e^{2K^2} \le e^{5K^2}$ and $|Q(x)-Q(x')|\le K(K+1)^N e^{3K^2}\|x-x'\|_\infty\le e^{5K^2}\|x-x'\|_\infty$, with $5K^2\le T$.
+Let $a_0$ be the smallest index with $G_{a_0}\not\equiv 0$.
+By base-coordinate separation and the perturbation bound, $|G_{a_0}(y')|>e^{-T}-e^{5K^2-8T}>e^{-T}/2$, while $|G_b(y')|\le e^{5K^2}\le e^T$ for all $b$.
+If $|P(x)|\le e^{-8T}$, then $|P(x')|\le e^{-8T}+e^{5K^2-8T}<e^{-6T}$.
+Were $P(x')\ne 0$, dividing $H(y',P(x'))=0$ by $P(x')^{a_0}$ and isolating $G_{a_0}(y')$ would yield
+\[
+  |G_{a_0}(y')| \le R e^T |P(x')| < K e^T e^{-6T} < e^{-T}/2,
+\]
+contradicting $|G_{a_0}(y')|>e^{-T}/2$. Hence $P(x')=0$.
+\end{proof}
+
+\begin{lemma}[Conjugate norm and denominator clearing]\label{lem:norm-clear}
+Let $N\in\N$, $Y\ge 2$, and $K=Y^{8(N+1)}$.
+For every nonzero $N$-variate budget-$Y$ polynomial $P$, there exists a nonzero integer polynomial $P^*\in\Z[X_1,\dots,X_N]$ such that:
+\begin{enumerate}
+\item[\textup{(i)}] $P^*$ has total degree and every coefficient height at most $K$, and each variable appears with positive degree in $P^*$ if and only if it does in $P$;
+\item[\textup{(ii)}] for every $x\in\C^N$ with $\|x\|_\infty\le e^Y$, we have $|P^*(x)|\le e^K|P(x)|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $E\subset\C$ be the budget-$Y$ coefficient field of $P$, of degree $l=[E:\Q]\le Y$, and form the product over all embeddings $Q=\prod_{\sigma:E\hookrightarrow\C}\sigma(P)$.
+Working in a finite Galois closure of $E/\Q$, every automorphism permutes the embeddings, so $Q\in\Q[X_1,\dots,X_N]$ is nonzero and preserves positive degree in every variable, with total degree at most $lY\le Y^2$.
+Set $V=(1+\lfloor Y\rfloor)^N\le Y^{2N}$. Each coefficient $q$ of $Q$ is a sum of at most $V^l$ products of $l$ conjugates of coefficients of $P$; bounding archimedean places by $V^l$ times the product of $\max(1,|\sigma(c)|_v)$ and non-archimedean places by maxima (using Galois invariance of Weil height) gives
+\[
+  h(q) \le l\log V + l V Y \le 2 Y^{2N+2} \le Y^{2N+3}
+\]
+(using $\log V\le V\le VY$, also valid when $N=0$).
+Since $Q$ has at most $(1+Y^2)^N\le Y^{3N}$ monomials and each rational coefficient $q=a/b$ (reduced) has $\log|b|\le h(q)$, the product $D$ of all positive denominators satisfies $\log D\le Y^{3N}\cdot Y^{2N+3}=Y^{5N+3}$.
+Set $P^*=DQ\in\Z[X_1,\dots,X_N]$; its coefficients have height at most $Y^{5N+3}+Y^{2N+3}\le K$.
+At every embedding $\sigma$, \eqref{eq:height-embed} gives $|\sigma(c)|\le e^{lY}\le e^{Y^2}$, and each monomial of $x$ has modulus at most $e^{Y^2}$, so $|\sigma(P)(x)|\le V e^{2Y^2}$.
+Factoring out the identity embedding gives
+\[
+  |P^*(x)| \le |P(x)|\exp\bigl(Y^{5N+3} + l(\log V + 2Y^2)\bigr) \le |P(x)|e^K,
+\]
+since $Y^{5N+3}+Y^{2N+1}+2Y^3\le 4Y^{5N+3}\le Y^{5N+5}\le K$.
+\end{proof}
+
+\begin{proposition}[Equivalence of single-integer-test lifting and full-coordinate protection]\label{prop:lifting-upgrade}
+Using \Cref{def:public-data} and writing $x=(U,w(z))$, $x'=(U,w(z'))$, say that $(z',q)$ satisfies the \emph{standard lifting bounds} for $(d,s,r,X,b)$ if $s\ge 1$, $z'\in\C^s$ (keeping $a,\alpha,n,M$ and the formula for $V$ fixed), and $0\ne q\in\Z^s$ satisfy
+\[
+  q\cdot z'=0,\qquad L(q)\le X^{b/8},\qquad
+  \|z'-z\|_\infty \le \frac{\exp(-(X+s+L(q))^4)}{s(2+\|q\|_\infty)}
+\]
+(when $s=0$, assertions demanding $(z',q)$ mean that the small-value covering hypothesis is impossible).
+Then the following statements (each asserting the existence of a total recursive function $b:\N^3\to\Z_{\ge 8}$ valid for all $(d,s,r)$, all $X\ge 2$, and all public data) are equivalent:
+\begin{enumerate}
+\item[\textup{(1)}] Whenever each $I\in\cI_s$ is assigned exactly one admissible \emph{integer-coefficient} test $P_I$ with $|P_I(U,w_I(z))|\le e^{-X^b}$, there exist $(z',q)$ satisfying the standard lifting bounds with $P_I(U,w_I(z'))=0$ for all $I\in\cI_s$.
+\item[\textup{(2)}] For every finite small-value covering family $\cF$ (every $I\in\cI_s$ appearing at least once, $|P(U,w_I(z))|\le e^{-X^b}$ for all $(I,P)\in\cF$), there exist $(z',q)$ satisfying the standard lifting bounds~\eqref{eq:fixed-lifting} with $P(U,w_I(z'))=0$ for all $(I,P)\in\cF$.
+\item[\textup{(3)}] For every finite small-value covering family $\cF$, there exist $(z',q)$ satisfying the standard lifting bounds such that \emph{every} $(d+2s)$-variate budget-$X$ polynomial $P$ (over any varying budget-$X$ number field, not required to belong to $\cF$) satisfies
+\[
+  \min\bigl\{|P(x)|,\,|P(x')|\bigr\} \le e^{-X^b} \implies P(x')=0.
+\]
+\end{enumerate}
+Moreover, the total recursive exponent for~\textup{(3)} at $(d,s,r)$ is computed explicitly from the exponents of~\textup{(1)} at $(d,s,r)$ and $(d,0,r)$ alone, with no external transcendence input.
+\end{proposition}
+
+\begin{proof}
+$(3)\Rightarrow(2)\Rightarrow(1)$ is immediate (embedding $(d+s)$-variate tests into $d+2s$ variables).
+Assume~(1), and denote its recursive exponents at $(d,s,r)$ and $(d,0,r)$ by $B\ge 8$ and $B_0\ge 8$.
+Put $N=d+2s$ and $a=8(N+1)$, and define powers of $X$ by
+\[
+  R_0 = X,\qquad S_i = R_i^a\ (0\le i\le s),\qquad R_{i+1}=S_i^a\ (0\le i<s),
+\]
+\[
+  T_s = X S_s^{B_0},\qquad T_i = X T_{i+1}^B\ (i=s-1,\dots,0),\qquad X^b = T_0.
+\]
+The exponent $b\ge 8$ is a total recursive integer function of $(d,s,r,B,B_0)$ independent of $X$, satisfying $T_i\ge R_i^4$, $T_i\ge 16T_{i+1}$, $T_{i+1}\ge R_{i+1}^4\ge S_i$, and $T_i-S_i\ge T_{i+1}^B$ for all $i<s$.
+
+Fix a public datum for this $b$ and a small-value covering family $\cF$.
+Call $J\subseteq\{1,\dots,2s\}$ \emph{separated at level $i$} ($0\le i\le s$) if $|G(U,w_J(z))|>e^{-T_i}$ for every $(d+|J|)$-variate budget-$R_i$ polynomial $G$.
+Separation passes to subsets, and level-$(i+1)$ separation implies level-$i$ separation.
+We claim $\varnothing$ is separated at level $s$: otherwise, pick a $d$-variate budget-$R_s$ polynomial $G$ with $|G(U)|\le e^{-T_s}$, and apply \Cref{lem:norm-clear} to obtain a budget-$S_s$ integer polynomial $G^*$ with $|G^*(U)|\le e^{S_s-T_s}\le e^{-S_s^{B_0}}$ (as $|U_i|=1$).
+Passing to the $(d,0,r)$ datum with parameter $S_s\ge X$ (valid since $n_i\ge T_0\ge S_s^{B_0}$) contradicts~(1) at $(d,0,r)$ (including $d=0$ constants).
+
+On the other hand, $\cF$ implies that no subset $J$ of size $\ge s$ is separated at any level.
+If $s=0$, this already contradicts separation of $\varnothing$.
+Assume $s\ge 1$. Let $t_i$ be the maximum size of a level-$i$ separated subset, so $s-1\ge t_0\ge t_1\ge\cdots\ge t_s\ge 0$.
+By the pigeonhole principle, there exists $0\le i<s$ with $t_i=t_{i+1}$.
+Pick a level-$(i+1)$ separated subset $J$ of size $t=t_{i+1}=t_i$, and set $y=(U,w_J(z))$.
+For each $j\notin J$, $J\cup\{j\}$ is not level-$i$ separated, so there is a budget-$R_i$ polynomial $g_j(y,w_j)$ with $|g_j(y,w_j(z))|\le e^{-T_i}$; it must have positive degree in $w_j$ by level-$i$ separation of $J$.
+By \Cref{lem:norm-clear}, $f_j=g_j^*$ is a budget-$S_i$ integer polynomial of positive degree in $w_j$ with $|f_j(y,w_j(z))|\le e^{S_i-T_i}\le e^{-T_{i+1}^B}$.
+
+Arrange the $m=2s-t$ indices of $\{1,\dots,2s\}\setminus J$ in cyclic order.
+For each $j\notin J$, let $I_j$ be the union of $J$ with the $s-t$ consecutive indices starting at $j$.
+Because $1\le s-t<m$, $j$ is the unique element of $I_j\setminus J$ whose cyclic predecessor lies outside $I_j\setminus J$, so the sets $I_j$ ($j\notin J$) are pairwise distinct.
+Assign $f_j$ (embedded into $I_j$) to each $I_j$, and for every remaining $I\in\cI_s$ pick one $(I,P)\in\cF$ and assign $P^*$ (from \Cref{lem:norm-clear} at budget $R_i$), which satisfies $|P^*(U,w_I(z))|\le e^{S_i-T_0}\le e^{-T_{i+1}^B}$.
+Applying~(1) at parameter $T:=T_{i+1}\ge S_i$ and exponent $B$ (valid since $n_i\ge T_0\ge T^B$) yields $(z',q)$ satisfying the standard lifting bounds for $T$---hence also for $X\le T$, as $L(q)\le T^{B/8}\le X^{b/8}$ and replacing $T$ by $X$ only relaxes the distance bound---such that $f_j(y',w_j(z'))=0$ for all $j\notin J$, where $y'=(U,w_J(z'))$.
+
+Finally, $\|z'-z\|_\infty\le e^{-T^4}$, and since $V_j(z')=V_j(z)e^{z'_j-z_j}$ and $|e^w-1|\le |w|e^{|w|}$, we get $\|x'-x\|_\infty \le e^{X+1-T^4}\le e^{-10T} < 1$ (using $X\le T$, $T\ge 4$), so $\|x'\|_\infty\le e^X+1\le e^{2K}$ for $K=R_{i+1}=S_i^a$.
+For any $(d+2s)$-variate budget-$X$ polynomial $P$, the perturbation bound of \Cref{lem:companion-elim} shows $|P(x)-P(x')|\le e^{5K^2}\|x'-x\|_\infty\le e^{5K^2-10T}$ (with $5K^2\le T$).
+Thus $\min\{|P(x)|,|P(x')|\}\le e^{-T_0}$ implies $|P(x)|\le e^{-T_0}+e^{5K^2-10T}\le e^{-8T}$.
+Applying \Cref{lem:companion-elim} with $k=d+t$, $m=2s-t$, $Y=S_i$, $K=R_{i+1}$, and $T=T_{i+1}\ge K^4$ (using level-$(i+1)$ separation of $J$) gives $P(x')=0$.
+\end{proof}
+
+\subsection{Initial real-imaginary gap point from fixed-precision lifting alone}\label{sec:c109}
+
+\begin{proposition}[Constructing a $1$-gap real graph point without Theorem~7.6]\label{prop:initial-gap-from-fixed}
+Assume fixed-precision common exact lifting (\Cref{prop:lifting-upgrade}\textup{(2)}) holds for some total recursive function $b_2$, together with \Cref{in:algebraic}.
+Fix the total recursive exponent machine $M_0$ for \Cref{prop:lifting-upgrade}\textup{(3)}, and add its universal truth sentence and Turing-computation axioms (\Cref{rem:turing-theory})---along with the standard universal truths of internal compactness of closed bounded balls, elementary complex analysis, contraction mapping, and \Cref{sec:alg-analysis,sec:refinement}---to the finite true theory of \Cref{in:algebraic}.
+In any countably saturated model $\cM$ of this combined theory, at infinite scale $u$ with cut $D=\{t\ge 0: t\le u^{o(1)}\}$ and precision $\lambda=1$:
+
+Let $d,r\ge 0$ and $s\ge 1$ be standard. Let $(a,\alpha)$ be a low tuple of nonzero algebraic numbers with $|a_i|=1$ and $a^v$ not a root of unity for any internal $0\ne v\in\Z^d$.
+Let $n_i\ge u$ ($1\le i\le d$) and $M\in\Z^{s\times r}$ be logarithmically bounded internal integers, and let $x=(U,z,V(z))$ with $U_i=a_i^{n_i}$, $V_j(z)=e^{z_j}\prod_\ell \alpha_\ell^{M_{j\ell}}$ have $z,V(z),V(z)^{-1}$ all $1$-moderate.
+Suppose every $I\in\cI_s$ admits a nonzero low polynomial taking a $1$-negligible value at $(U,w_I(z))$.
+Then there exists a graph point $x_0=(U,z_0,V(z_0))$ (preserving $a,\alpha,n,M$ and $V$) such that $x_0\equiv_1 x$ and $(\RePart x_0,\ImPart x_0)$ has $1$-gap.
+\end{proposition}
+
+\begin{proof}
+Write $p=(\RePart x,\ImPart x)\in\R^{2(d+2s)}$, and let $Y=Y_1\subseteq\C^{2(d+2s)}$ be the $1$-residue low locus of $p$ given by \Cref{prop:real-gap} (without using \Cref{in:comparison}).
+Fix an internal finite list of low defining equations of $Y$ (\Cref{in:algebraic}(ii)).
+
+\emph{Step 1: Doubled system and compactness minimum-distance trick.}
+Form a doubled continuous system of dimensions $(d,2s,2r)$ keeping the \emph{same} $d$ discrete bases $a_1,\dots,a_d$ and exponents $n_1,\dots,n_d$ (preserving multiplicative independence!), doubling the shift bases to $(\alpha,\bar\alpha)$ (whose compositum field with $a$ has degree at most the square of the original degree), taking shift matrix $\operatorname{diag}(M,M)$, and taking continuous coordinates $(z,\bar z)$.
+Write $(w^+,w^-)$ for the two halves of the $4s$ continuous coordinates (at the input, $(w,\bar w)$ where $w=(z,V(z))$).
+Every $2s$-element subset $I'\subseteq\{1,\dots,4s\}$ meets either the first $2s$ or the last $2s$ coordinates in at least $s$ indices.
+If it meets the first half in $I\in\cI_s$, assign the given small polynomial $P_I(U,w^+_I)$ (embedded into $I'$).
+If it meets the second half in $I\in\cI_s$, take the conjugate-coefficient polynomial $\overline{P_I}(U^{-1},w^-_I)$ (using $\bar U_i=U_i^{-1}$ since $|a_i|=1$) and multiply by $\prod_{i=1}^d U_i^{\deg P_I}$ to clear negative powers of $U$; since $|U_i|=1$, the modulus is unchanged, and multiplying by a monomial preserves nonzeroness (the map on monomial exponents is injective).
+This produces a finite list of low covering polynomials for the $(d,2s,2r)$ system taking $1$-negligible values at the input.
+
+Using the formal substitution $x^+=(U,w^+)$, $x^-=(U^{-1},w^-)$, $B(x^+,x^-)=\bigl(\frac{x^++x^-}{2},\frac{x^+-x^-}{2\ii}\bigr)$, pull back every defining equation of $Y$ along $B$, clear negative $U$-powers by multiplying by $\prod_i U_i^{\deg}$, and omit any equation that becomes formally identically zero (any formally vanishing equation already holds identically whenever $U$ is fixed and $x^-=(U^{-1},w^-)$, so omitting it does not affect recovering membership in $Y$).
+Every remaining equation is a nonzero $(d+4s)$-variate low polynomial (by \Cref{lem:cut-arith}(v) for the linear substitution $B$, while replacing $U^{-1}$ and multiplying by $\prod_{i=1}^d U_i^{\deg}$ multiplies degrees by at most $d+1$ and merges at most $(1+\deg)^{2(d+2s)}$ monomials, increasing $\haff$ by a term in $D$) taking a $1$-negligible value at $(U,w(z),\overline{w(z)})$.
+Let $\mathcal E$ be the internal finite list combining these nonzero pulled-back defining equations of $Y$ with the doubled covering list.
+
+Inside the closed ball $\overline B_\infty((z,\bar z),1)\subset\C^{2s}$, let $\mathcal S$ be the internal closed bounded set of all $(z^+,z^-)$ where every polynomial in $\mathcal E$ vanishes at $(U,w^+(z^+),w^-(z^-))$.
+Notice that $\mathcal S$ is defined purely internally \emph{without} mentioning any budget parameter $A$.
+Now take any sufficiently large $A\in D$ exceeding the budgets of all data and all polynomials in $\mathcal E$ (an internal finite list, so the maximum budget lies in $D$) as well as $\log^+ n_i,\log^+|M_{j\ell}|,\log^+|z_j|,\log^+|V_j(z)^{\pm 1}|$.
+Because $(d,2s,2r)$ is standard, the internal output $c=M_0(d,2s,2r)$ equals a standard integer (\Cref{rem:turing-theory}), so $A^c\in D$, giving $A^c\le u\le n_i\le e^A$ and $|P|\le e^{-A^c}$ for every $P\in\mathcal E$.
+Applying \Cref{prop:lifting-upgrade}(3) at parameter $A$ produces a point $(z^+,z^-)\in\mathcal S$ at distance at most $e^{-A^4}\le 1$ from $(z,\bar z)$.
+Hence $\mathcal S$ is nonempty, and its minimum distance $d_{\min}$ to $(z,\bar z)$ satisfies $d_{\min}\le e^{-A^4}$ for every sufficiently large $A\in D$.
+Therefore $d_{\min}$ is $1$-negligible!
+Pick a minimizing point $(z_*^+,z_*^-)\in\mathcal S$; then $x_*^+=(U,w^+(z_*^+))$ and $x_*^-=(U^{-1},w^-(z_*^-))$ differ $1$-negligibly from $(U,w(z))$ and $(U^{-1},\overline{w(z)})$, so $b_*=B(x_*^+,x_*^-)$ belongs to $Y$ and satisfies $b_*\equiv_1 p$.
+By \Cref{prop:real-gap}(iii), the (possibly complex) point $b_*$ has $1$-gap.
+
+\emph{Step 2: Restoring reality by conjugate-symmetric contraction.}
+Allow $b\in\C^{2(d+2s)}$ with $B^{-1}(b)=(x^+,x^-)$, and on a ball around $p$ of $1$-moderate inverse radius define
+\[
+  \phi_x(U',z',V') = \Bigl(\log\frac{U'}{U},\ z'-z-\log\frac{V'}{V(z)}\Bigr),
+  \qquad
+  \Phi(b) = B\bigl(\phi_x(x^+),\,\phi_{\bar x}(x^-)\bigr),
+\]
+so $\Phi(\bar b)=\overline{\Phi(b)}$, $\Phi(b_*)=0$, $\Phi=0$ is equivalent to both exact graph equations, $\dd\Phi$ is low rational, and $D\Phi,D^2\Phi$ are $1$-moderate on a shrunk ball.
+Apply \Cref{lem:regular-chart} (which uses only \Cref{in:algebraic}) to any real $1$-gap representative $a\in\R^{2(d+2s)}$ of $p$ (whose complex exact low locus is $Y=Y_1$ by \Cref{prop:real-gap}(i)) to obtain $c=2(d+2s)-\dim Y$ low \emph{real-algebraic} defining equations $P$ and a low real-algebraic polynomial $g$ cutting out $Y$ smoothly on $\{g\ne 0\}$; since $b_*$ is low-generic on $Y$, we have $g(b_*)\ne 0$.
+Set $G=(P,\Phi)$; pick a maximal nonzero minor of $DG(b_*)$ with selected rows $F$ (containing all of $P$) and selected columns $J$, and denote the unselected columns by $K$.
+Because $b_*$ has $1$-gap, $A=D_J F(b_*)$ has $1$-moderate inverse, and every higher minor vanishes identically on $Y$.
+Choose $R_0\in(0,1]$ with $1$-moderate inverse so that on $\overline B_\infty(b_*,R_0)$ all open conditions hold (including $g\ne 0$ and membership in the domain of $\Phi$), $F=0$ implies $P=0$ and $\ker DF=\ker DG$, and $\|A^{-1}(D_J F(b)-A)\|\le 1/2$.
+
+Decompose points as $b=(v,u_{\mathrm{free}})$ along $(J,K)$, writing $b_*=(v_*,u_*)$ and $p=(v_p,u_p)$ (both $v_p,u_p$ real).
+For each $\tau\in[0,1]$, set $u(\tau)=(1-\tau)u_*+\tau u_p$ (so $\|u(\tau)-u_*\|_\infty$ is $1$-negligible), and iterate $v\mapsto v - A^{-1}F(v,u(\tau))$ on the closed ball $B_v=\overline B_\infty(v_*,R_0/2)$.
+This is a contraction of ratio $\le 1/2$ with $1$-negligible first step from $v_*$, giving a unique $C^1$ path $v(\tau)\in B_v$ with $F(v(\tau),u(\tau))=0$ and $\|v(\tau)-v_*\|_\infty$ being $1$-negligible.
+Since $\ker DF=\ker DG$ along $\{F=0\}$, $G(v(\tau),u(\tau))$ stays constant and equals $G(b_*)=0$.
+Set $b_1=(v(1),u_p)$, so $\overline{b_1}=(\overline{v(1)},u_p)$ because $u_p$ is real.
+Moreover, because $v_p$ is real,
+\[
+  \|\overline{v(1)}-v_*\|_\infty
+  \le \|\overline{v(1)}-v_p\|_\infty + \|v_p-v_*\|_\infty
+  = \|v(1)-v_p\|_\infty + \|v_p-v_*\|_\infty
+  \le \|v(1)-v_*\|_\infty + 2\|v_p-v_*\|_\infty,
+\]
+which is $1$-negligible and hence strictly less than $R_0/2$, so $\overline{v(1)}\in B_v$ and $\overline{b_1}\in\overline B_\infty(b_*,R_0)$ lies in the domain of $F$.
+Therefore $F(\overline{b_1})=\overline{F(b_1)}=0$, and uniqueness of the fixed point in $B_v$ forces $\overline{v(1)}=v(1)$, so $b_1\in Y(\R)$ is real, satisfies $G(b_1)=0$ and $b_1\equiv_1 p$, hence has $1$-gap (\Cref{prop:real-gap}(iii)).
+Applying $B^{-1}$ yields $x_0=(U,z_0,V(z_0))$ with all desired properties. (When $J$ or $K$ is empty, the same argument applies with empty blocks.)
+\end{proof}
+
+\subsection{Proof of the conditional reduction and comparison of the two routes}\label{sec:proof-c111}
+
+\begin{proof}[Proof of \Cref{thm:distance-fixed}]
+By \Cref{prop:lifting-upgrade}, fix a halting Turing machine $M_0$ computing the exponent function for full-coordinate protection~\textup{(3)}.
+Take the finite true theory $T_{\mathrm{cond}}$ combining \Cref{in:algebraic}, the universal truth sentence for $M_0$ and Turing-machine arithmetic (\Cref{rem:turing-theory}), the elementary set-theoretic axioms for numerals and order required by \Cref{lem:extraction}, and the universal truths of internal compactness, elementary complex analysis, and \Cref{sec:alg-analysis,sec:refinement,sec:diff-proj}.
+Express the target assertion of \Cref{thm:distance-fixed} as a pure first-order set-theoretic formula $H_{\mathrm{dist}}((d,s,r),b)$ (containing no external notions).
+By \Cref{lem:extraction}, fix standard $d,s,r\in\N$, a countably saturated model $\cM\models T_{\mathrm{cond}}$, an infinite internal integer $b$, and a public datum $(a,\alpha,n,M,z)$ with parameter $X\ge 2$; set $u=H=X^b$ and $D=\{t\ge 0: t\le u^{o(1)}\}$.
+Then $X\in D$, $n_i\ge u$, and $n_i,M_{j\ell},z_j,V_j(z)^{\pm 1}$ are logarithmically bounded.
+
+Since $\Delta_R(z)\in[0,1]$ is nonincreasing in $R$ (with $\Delta_R(z)=1$ when $s=0$) and $H^{1/8}\le H$, $H^{1/4}\le H$, the second inequality $e^{-H}\Delta_{H^{1/8}}(z)^{H^{1/4}}\ge e^{-H}\Delta_H(z)^H$ is automatic, and when $\delta:=\Delta_{u^{1/8}}(z)=0$ any $I\in\cI_s$ works.
+Assume $\delta>0$ and suppose for contradiction that for every $I\in\cI_s$ there exists an admissible test $P_I$ satisfying
+\[
+  |P_I(U,w_I(z))| \le e^{-H}\delta^{H^{1/4}} = e^{-T},
+  \qquad T := u - u^{1/4}\log\delta \ge u.
+\]
+Set $\Lambda = T/u^{1/4} = u^{3/4} - \log\delta \ge 1$.
+Since $T/\Lambda = u^{1/4}>D$, every $P_I(U,w_I(z))$ is $\Lambda$-negligible (and in particular $1$-negligible).
+
+\emph{Step 1: Discrete separation ($U$ satisfies no $1$-negligible low equation).}
+Suppose a nonzero low $d$-variate polynomial $Q$ had $Q(U)$ being $1$-negligible.
+Pick $Y\in D$ sufficiently large to exceed the budget of $Q$ and of $(a,\alpha)$, as well as $\log^+ n_i$.
+For the standard triple $(d,0,r)$, $c_0 = M_0(d,0,r)$ is standard, so $Y^{c_0}\in D$, giving $Y^{c_0}\le u\le n_i\le e^Y$ and $|Q(U)|\le e^{-Y^{c_0}}$, contradicting \Cref{prop:lifting-upgrade}(3) at $(d,0,r)$.
+In particular, if $s=0$ then $P_\varnothing(U)$ already gives a contradiction. Assume $s\ge 1$ henceforth.
+
+\emph{Step 2: Cross-precision locus chain and monomial compression.}
+By \Cref{prop:initial-gap-from-fixed}, the $1$-negligible covering $\{P_I\}$ produces a $1$-congruent real-imaginary $1$-gap graph point $x_0=(U,z_0,V(z_0))$.
+Applying \Cref{thm:refinement-engine}(i)--(ii) at precision $\Lambda$ gives a $\Lambda$-congruent $\Lambda$-gap real graph point $x_\Lambda=(U,z_\Lambda,V(z_\Lambda))$ together with a standard finite chain $X_0\subseteq X_1\subseteq\cdots\subseteq X_m\subseteq\G_m^d\times\A^s\times\G_m^s$ from the complex exact low locus $X_0$ of $x_0$ to the complex exact low locus $X_m$ of $x_\Lambda$ (using \Cref{in:algebraic}(iii) for $\pi$), satisfying constant transport~\eqref{eq:chain-transport}.
+Because $P_I(U,w_I(z))$ is $\Lambda$-negligible and $x_\Lambda$ has $\Lambda$-gap, each $P_I$ vanishes identically on $X_m$.
+The projection of $X_m$ to $\G_m^d$ is dominant (otherwise \Cref{in:algebraic}(ii) would give a nonzero low equation vanishing on $U$, contradicting Step~1).
+If $\dim X_m\ge d+s$, then in $\C(X_m)$ the $d$ algebraically independent coordinates $U_1,\dots,U_d$ could be extended by $s$ coordinates from $(z,V)$ to an algebraically independent set, contradicting $P_I|_{X_m}\equiv 0$.
+Thus $\dim X_m < d+s$.
+
+Apply \Cref{thm:chain-monomial-proj}(i) to $X_0\subseteq\cdots\subseteq X_m$ with $L=\Q^s$: we obtain $0\le h\le s$, a full-row-rank \emph{small} integer matrix $B_0\in\Z^{h\times s}$ (entries having absolute value in $D$), and the low irreducible closure $Z=\overline{\psi(X_0)}\subseteq\G_m^d\times\A^h\times\G_m^h$ ($\dim Z<d+h$) on which $(\dd U/U,\ \dd\xi-\dd W/W)$ is injective on a low smooth dense open subset, while every logarithmically bounded integer row $q'\in\Z^h$ satisfies $(q'B_0 z)|_{X_0}\equiv 0 \implies (q'B_0 z)|_{X_m}\equiv 0$.
+
+Set $\xi = B_0 z_0$, $W = V(z_0)^{B_0} = \exp(\xi)\,\alpha^{B_0 M}$, and $y=(U,\xi,W)$.
+Then $Z$ is the complex exact low locus of $y$ (\Cref{in:algebraic}(iii)), $U,\xi,W^{\pm 1}$ are $1$-moderate, and the shift matrix $B_0 M\in\Z^{h\times r}$ is logarithmically bounded (because $B_0$ has \emph{small} entries).
+Moreover, $y$ has $1$-gap: pulling back any low polynomial $P$ of degree $l\in D$ along $\psi=(U,B_0 z,V^{B_0})$ and multiplying by $V^e$ (each $e_j=l\max|B_0|\in D$) yields an ordinary low polynomial in $(U,z,V)$ (since $B_0$ has small entries), while $V^e(x_0)$ and its inverse are $1$-moderate; thus $P(y)$ being $1$-negligible forces $(V^e\cdot P\circ\psi)(x_0)=0$, hence $P(y)=0$.
+Since $\dim Z<d+h$, \Cref{in:algebraic}(ii) gives a nonzero low polynomial vanishing on $(U,(\xi,W)_I)$ for every $I\in\cI_h$.
+If $h=0$, this gives a nonzero low polynomial vanishing on $U$, contradicting Step~1; thus $h\ge 1$.
+
+\emph{Step 3: Local uniqueness at $y$ and transfer back to $x_\Lambda$.}
+Because $y$ is low-generic on $Z$, the forms $(\dd U/U,\ \dd\xi-\dd W/W)$ are injective on $T_y Z$.
+By \Cref{in:algebraic}(ii), choose $c_Z=d+2h-\dim Z$ low defining equations of $Z$ near $y$ whose differentials cut out $T_y Z$ precisely.
+Restrict these equations to the holomorphic map $\Gamma(t)=(U,t,W\exp(t-\xi))$ ($t\in\C^h$).
+If $v\in\C^h$ lies in the kernel of $D(\text{equations}\circ\Gamma)(\xi)$, then $(0,v,Wv)\in T_y Z$ (coordinatewise product $Wv$), which is annihilated by $(\dd U/U,\ \dd\xi-\dd W/W)$, forcing $v=0$.
+Select $h$ of these equations whose restricted map $F:\C^h\to\C^h$ has invertible Jacobian $DF(\xi)$.
+Its determinant is a low polynomial in $(U,\xi,W)$ (since $\frac{\partial}{\partial t_i}$ corresponds to $\partial_{\xi_i}+W_i\partial_{W_i}$), nonzero at the $1$-gap point $y$, so $\|DF(\xi)^{-1}\|$ is $1$-moderate.
+On the unit ball $\overline B_\infty(\xi,1)$, $|e^{t_i-\xi_i}|\le e$ and $W$ is $1$-moderate, so $\|D^2F\|$ is bounded by a $1$-moderate constant.
+Let $M_0'\ge 1$ be a common $1$-moderate upper bound for $\|DF(\xi)^{-1}\|$ and $\sup_{\overline B_\infty(\xi,1)}\|D^2F\|$.
+For any $v\in\C^h$ with $0<\|v\|_\infty<\frac{1}{2(M_0')^2}<1$ (so $\xi+v\in\overline B_\infty(\xi,1)$), Taylor's integral remainder
+\[
+  F(\xi+v) - F(\xi) - DF(\xi)v = \int_0^1 \bigl(DF(\xi+\tau v)-DF(\xi)\bigr)v\,\dd\tau
+\]
+shows that $F(\xi+v)=0$ would imply $\|v\|_\infty \le \|DF(\xi)^{-1}\|\cdot\frac{1}{2}M_0'\|v\|_\infty^2 \le \frac{1}{2}(M_0')^2\|v\|_\infty^2 < \frac{1}{4}\|v\|_\infty$, impossible.
+Thus $t=\xi$ is the \emph{unique} zero of $F$ in $\{t\in\C^h : \|t-\xi\|_\infty < 1/(2(M_0')^2)\}$.
+
+Now choose an internal budget $A\in D$ large enough to bound the public data of $y=(U,\xi,W)$ (with shift matrix $B_0 M$), the $\binom{2h}{h}$ exact zero covering equations on $Z$, and the $h$ full-coordinate low equations defining $F$ (a standard finite collection), and also satisfying $e^{-A^4}<1/(2(M_0')^2)$ (possible since $\log(2(M_0')^2)\in D$).
+For the standard triple $(d,h,r)$, $c_h=M_0(d,h,r)$ is standard, so $A^{c_h}\in D$ and $A^{c_h}\le u\le n_i\le e^A$.
+Applying \Cref{prop:lifting-upgrade}(3) to the exact zero covering at $y$ produces $\xi'\in\C^h$ and $0\ne q'\in\Z^h$ with $q'\cdot\xi'=0$, $L(q')\le A^{c_h/8}\in D$, $\|\xi'-\xi\|_\infty\le e^{-A^4}<1/(2(M_0')^2)$, and all $h$ equations of $F$ vanishing at $\xi'$.
+By local uniqueness, $\xi'=\xi$, whence $q'\cdot\xi = (q'B_0)\cdot z_0 = 0$.
+
+Set $q = q'B_0\in\Z^s$. Because $B_0$ has full row rank $h$ and $q'\ne 0$, we have $q\ne 0$.
+Since $q'$ is logarithmically bounded ($L(q')\in D$) and $B_0$ has small entries, $L(q)\in D$, and in particular $L(q)\le u^{1/8}$.
+Moreover, $q\cdot z = (q'B_0)\cdot z$ vanishes at $x_0$, hence identically on $X_0$, and therefore identically on $X_m$ by \Cref{thm:chain-monomial-proj}(i)(b).
+In particular, $q\cdot z_\Lambda = 0$.
+Since $z-z_\Lambda$ is $\Lambda$-negligible and $q$ is $1$-moderate, $q\cdot z = q\cdot(z-z_\Lambda)$ is $\Lambda$-negligible.
+Yet $0\ne q\in\Z^s$ satisfies $L(q)\le u^{1/8}$, so $|q\cdot z|\ge\delta$, giving $-\log|q\cdot z|\le -\log\delta = \Lambda - u^{3/4} < \Lambda\in\Lambda D$, contradicting $\Lambda$-negligibility.
+Finally, \Cref{lem:extraction} (taking the maximum with $8$) yields $B_{\mathrm{dist}}(d,s,r)$.
+\end{proof}
+
+\begin{remark}[Comparison of the two arithmetic distance derivations]\label{rem:compare-q135}
+Both \Cref{cor:distance-arbitrary} and \Cref{thm:distance-fixed} recover the full same-scale arithmetic distance inequality $|P(U,w_I(z))|\ge e^{-H}\Delta_H(z)^H$ as well as the sharper distance exponent $H^{1/4}$ (strict when the relevant distance is positive).
+They differ in three structural respects:
+\begin{enumerate}
+\item \emph{Row budget:} \Cref{cor:distance-arbitrary} inherits the shared-column budget of \Cref{thm:main-lifting}(iv), sharpening the row threshold to $R_*=kX+b\log X$ ($k=\min(\max\{s-1,0\},d+r+1)$), whereas \Cref{thm:distance-fixed} yields $R=H^{1/8}$.
+\item \emph{Threshold reuse:} \Cref{cor:distance-arbitrary} explicitly reuses $B(d,s,r)$ via $b_1=\max\{B,8(s+1)\}$, whereas \Cref{thm:distance-fixed} extracts a new existential threshold $B_{\mathrm{dist}}$ via \Cref{lem:extraction}.
+\item \emph{External assumptions:} \Cref{thm:distance-fixed} is completely independent of \Cref{in:comparison} (Theorem~7.6 of~\cite{OAI}), demonstrating that the arithmetic distance specification is already a purely algebraic consequence of fixed-precision common exact lifting (\Cref{cor:fixed-lifting}).
+\end{enumerate}
+\end{remark}

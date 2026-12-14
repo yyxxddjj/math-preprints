@@ -1,0 +1,150 @@
+\section{Proof of the Main Lifting Theorem and First Derivation of Arithmetic Distance}\label{sec:main-thm}
+
+We now assemble the coarse-scale arithmetic results of \Cref{sec:kummer} with the arbitrary-precision refinement and projection engines of \Cref{sec:refinement,sec:diff-proj} to prove \Cref{thm:main-lifting}, \Cref{cor:fixed-lifting}, and \Cref{cor:distance-arbitrary}.
+
+\subsection{Proof of the arbitrary-precision lifting theorem}\label{sec:proof-main-lifting}
+
+\begin{proof}[Proof of \Cref{thm:main-lifting}]
+Take the union of the fixed finite true lists of set-theoretic sentences required by \Cref{in:algebraic,in:comparison} and \Cref{sec:alg-analysis,sec:refinement,sec:diff-proj,sec:kummer}, together with the elementary universal truths governing complex conjugation, heights, elementary real/complex functions, and finite polynomial operations.
+This produces a single finite true list $T_{\mathrm{all}}$ independent of all dimensions and inputs.
+Formulate the conclusion of \Cref{thm:main-lifting} as a single pure first-order set-theoretic formula $H((d,s,r),b)$ in which the public data and $T\ge u=X^b$ are universally quantified first, followed by the existential choice of the single point $z'\in\C^s$, followed by universal quantification over all $2(d+2s)$-variate budget-$X$ polynomials $P$, all short exact integer rows $v$, and all $0\le h\le s$ with their covering families.
+No external concepts (standardness, lowness, cut $D$, or gap) appear in $H((d,s,r),b)$.
+
+By \Cref{lem:extraction} (taking the maximum of the extracted recursive threshold with $8$), it suffices to fix standard integers $d,s,r\in\N$, an arbitrary countably saturated model $\cM\models T_{\mathrm{all}}$, and an arbitrary internal integer $b\in\omega^{\cM}$ exceeding every standard natural number, and prove $H((d,s,r),b)$ in $\cM$.
+
+Fix any internal public datum $(a,\alpha,n,M,z)$ with parameter $X\ge 2$ and any internal real number $T\ge u := X^b$.
+Set $D=\{t\in\R_{\ge 0} : t\le u^{o(1)}\}$.
+Since $X\ge 2$ and $b$ is infinite, $u$ exceeds every standard natural number, $X\in D$ (as $X=u^{1/b}\le u^\epsilon$ for every standard rational $\epsilon>0$), and $\log u = b\log X\in D$ (as $b\log X\le u^\epsilon$ for every standard $\epsilon>0$).
+Define the internal precision parameter
+\[
+  \Lambda = \frac{T}{u^{1/4}} \ge u^{3/4} \ge 1.
+\]
+Note that $\Lambda$ may be arbitrarily large (far outside any standard power of $u$).
+Every high-precision step below uses the cut $\Lambda D$ via \Cref{thm:refinement-engine}; \Cref{in:comparison} is never invoked at precision $\Lambda$.
+
+\emph{Step 1: Arbitrary-precision lifting, two-sided separation, and short exact relations.}
+The tuple $(a,\alpha)$ is low, $n_i\ge u$ and $M_{j\ell}$ have $\log^+$ bounded by $X\in D$, $|U_i|=1$, and $z_j,V_j(z)^{\pm 1}$ have $\log^+$ bounded by $X\in D$.
+Applying \Cref{prop:real-imag-gap-graph} at $g=0$ gives a $1$-congruent real-imaginary $1$-gap graph point for $(U,\eta)$ ($\eta_j=\prod_\ell\alpha_\ell^{M_{j\ell}}$).
+Applying \Cref{thm:refinement-engine}(i) at precision $\Lambda$ yields a $\Lambda$-gap real graph point $p_\Lambda\equiv_\Lambda p(z)$, whose complex coordinates form $x'=(U,z',V(z'))$ with $a,\alpha,n,M$ and the formula for $V$ completely unchanged.
+
+Since the real and imaginary parts of $x'-x$ are $\Lambda$-negligible, \Cref{lem:cut-arith}(i) gives that every coordinate of $x'-x$ is $\Lambda$-negligible, hence
+\[
+  \|x'-x\|_\infty \le e^{-\Lambda} = \exp(-T/u^{1/4}),
+\]
+proving~\textup{(i)}.
+
+Let $P$ be any $2(d+2s)$-variate budget-$X$ polynomial.
+It has at most $(1+\lfloor X\rfloor)^{2(d+2s)}$ coefficients, each with logarithmic height at most $X$, lying in a number field of degree at most $X$, so its affine height is at most $(1+\lfloor X\rfloor)^{2(d+2s)} X \in D$; thus $P$ is low.
+By \Cref{lem:cut-arith}(v), rewriting $P(x,\bar x)$ in the real and imaginary coordinates $p(z)=(\RePart x,\ImPart x)$ yields a low polynomial $P_{\R}$ (over a varying number field, without requiring any joint field across different $P$).
+By \Cref{thm:refinement-engine}(i), $P(x',\overline{x'})=0$ holds if and only if $P(x,\bar x)$ is $\Lambda$-negligible.
+Consequently:
+\begin{itemize}
+\item if $P(x',\overline{x'})=0$, then $P(x,\bar x)$ is $\Lambda$-negligible, so $|P(x,\bar x)|\le e^{-\Lambda}=e^{-T/u^{1/4}}$;
+\item if $P(x',\overline{x'})\ne 0$, then both $P(x,\bar x)$ and $P(x',\overline{x'})$ have $\Lambda$-moderate inverses; hence $\log^+|P(x,\bar x)^{-1}|$ and $\log^+|P(x',\overline{x'})^{-1}|$ belong to $\Lambda D$, so each is at most $\Lambda u^{1/16} < \Lambda u^{1/8} = T/u^{1/8}$, giving
+\[
+  \min\bigl\{|P(x,\bar x)|,\,|P(x',\overline{x'})|\bigr\} > e^{-T/u^{1/8}}.
+\]
+\end{itemize}
+Taking the contrapositive of the second implication immediately yields the threshold $|P(x,\bar x)|\le e^{-T/u^{1/8}}\implies P(x',\overline{x'})=0$ (which in particular covers $|P(x,\bar x)|\le e^{-T}$). This proves~\textup{(ii)}.
+
+For~\textup{(iii)}, let $0\ne v\in\Z^s$ satisfy $v\cdot z=0$ and $L(v)\le sX+b\log X$.
+Since $sX+b\log X\in D$, the linear polynomial $v\cdot\zeta$ is low (degree $1$, rational coefficients with $\log^+\le L(v)\in D$) and vanishes at $z$, so it is $\Lambda$-negligible at $x$ and hence vanishes at $x'$, giving $v\cdot z'=0$.
+
+\emph{Step 2: Shared-column row budget under $h$-tuple covering.}
+Suppose $0\le h\le s$ and every $h$-element subset $I\subseteq\{1,\dots,2s\}$ admits a nonzero $(d+h)$-variate budget-$X$ polynomial $P_I$ (without conjugates) satisfying $|P_I(U,w_I(z))|\le e^{-T}$.
+Viewing each $P_I$ as a $2(d+2s)$-variate budget-$X$ polynomial (independent of the remaining coordinates and conjugates), \textup{(ii)} yields $P_I(U,w_I(z'))=0$ for every $I$.
+
+Since $\|x'-x\|_\infty\le e^{-\Lambda}$, we have $|z'_j|\le e^X+1$, $|V_j(z')|\le e^X+1$, and $|V_j(z')|\ge e^{-X}-e^{-\Lambda}\ge e^{-X}/2$, so $U_i^{\pm 1},z'_j,V_j(z')^{\pm 1}$ are all logarithmically bounded.
+Applying \Cref{thm:exact-locus-rank-defect} directly to $x'=(U,z',V(z'))$ shows that $h\ge 1$ (which already excludes $h=0$ when $s=0$), and that on the complex exact low locus $Z$ of $x'$, setting $p=h-1$, we have
+\[
+  \delta_Z(\Q^s) = d + s - \rk_Z\Bigl(\frac{\dd U}{U},\ \dd z - \frac{\dd V}{V}\Bigr) \ge s - h + 1 = s - p.
+\]
+
+Now consider the doubled tuple $\widehat x'=(U,(z',-z'),(V(z'),V(z')^{-1}))$ at $x'$ (with shift matrix $\binom{M}{-M}$).
+Applying \Cref{prop:real-imag-gap-graph} at $g=0$ to $\widehat x'$ supplies a $1$-congruent real-imaginary $1$-gap graph point for $\widehat x'$, fulfilling the hypothesis of \Cref{thm:chain-monomial-proj}(ii) at $x'$.
+Applying \Cref{thm:chain-monomial-proj}(ii) to $x'$ with $L=\Q^s$ produces a subspace $L_*\subseteq\Q^s$ admitting a \emph{small} integer $\Q$-basis such that, writing $Z_0$ for the $g=0$ complex residue low locus of $x'$:
+\begin{itemize}
+\item $\delta_{Z_0}(L_*) = \delta_Z(\Q^s) \ge s-p$; and
+\item every logarithmically bounded integer row $q\in L_*$ with $(q\cdot z)|_{Z_0}\equiv 0$ satisfies $(q\cdot z)|_Z\equiv 0$, hence $q\cdot z'=0$.
+\end{itemize}
+(Notice that this step does \emph{not} assume $x'$ has $g=0$-gap; $x'$ only has $\Lambda$-gap.)
+
+Apply \Cref{prop:base-shared-rows}(ii) at $g=0$ to $x'$ and $L_*$.
+We obtain $s-p$ linearly independent integer rows $q_1,\dots,q_{s-p}\in L_*$ over $\Q$ such that $(q_i\cdot z)|_{Z_0}\equiv 0$ (hence $q_i\cdot z'=0$ by the transfer property above) and
+\[
+  \prod_{i=1}^{s-p}(2+\|q_i\|_\infty) \le u^{o(1)} \prod_{\nu=1}^k A'_\nu,
+\]
+where $k=\min(p,d+r+1)$ and $A'_1\ge\cdots\ge A'_{d+r+1}$ is the descending rearrangement using $\max(1,\|z'\|_\infty)$ in place of $\max(1,\|z\|_\infty)$.
+Because $\|z'-z\|_\infty\le e^{-\Lambda}\le 1$, we have $\max(1,\|z'\|_\infty)\le 2\max(1,\|z\|_\infty)$, so the largest $k$-term subproduct $\prod_{\nu=1}^k A'_\nu$ is at most $2\prod_{\nu=1}^k A_\nu$.
+Absorbing the factor $2$ into $u^{o(1)}$, relaxing $u^{o(1)}\le u = X^b$, and taking logarithms gives
+\[
+  \sum_{i=1}^{s-p} L(q_i) \le \sum_{\nu=1}^k \log A_\nu + b\log X \le kX + b\log X \le u^{1/8} = X^{b/8},
+\]
+since $A_\nu\le e^X$ and $kX+b\log X\in D$.
+Finally, for each $1\le i\le s-p$ (with $s\ge h\ge 1$), $(X+s+L(q_i))^4+\log s+L(q_i)\in D$, hence is strictly less than $u^{1/2}<u^{3/4}\le\Lambda$, so
+\[
+  \|z'-z\|_\infty \le e^{-\Lambda} \le \frac{\exp(-(X+s+L(q_i))^4)}{s(2+\|q_i\|_\infty)}.
+\]
+This completes the proof of~\textup{(iv)} and of \Cref{thm:main-lifting}.
+\end{proof}
+
+\subsection{Immediate corollaries: fixed-precision lifting and separation dichotomy}\label{sec:fixed-cor}
+
+\begin{proof}[Proof of \Cref{cor:fixed-lifting}]
+Set $b_2(d,s,r)=B(d,s,r)$ from \Cref{thm:main-lifting}, let $b\ge b_2(d,s,r)$, and apply \Cref{thm:main-lifting} with $T=u=X^b$.
+Given a finite small-value covering family $\cF$, for each $(I,P)\in\cF$ we have $|P(U,w_I(z))|\le e^{-u}$; embedding each $P(U,w_I)$ into the $2(d+2s)$-variate variables $(x,\bar x)$ (independent of unused coordinates and conjugates) preserves nonzeroness, degree, heights, and coefficient field, so \Cref{thm:main-lifting}(ii) yields $P(U,w_I(z'))=0$ for every $(I,P)\in\cF$ simultaneously.
+Taking $h=s$ in \Cref{thm:main-lifting}(iv) forces $s\ge 1$ (excluding any covering family when $s=0$) and yields $s-(s-1)=1$ nonzero integer row $q=q_1\in\Z^s$ satisfying~\eqref{eq:fixed-lifting}.
+
+For the dichotomy, fix a public datum with $b\ge b_2(d,s,r)$.
+If no $I\in\cI_s$ satisfies $|P(U,w_I(z))|>e^{-X^b}$ for all admissible tests $P$, pick one counterexample $P_I$ for each of the $\binom{2s}{s}$ subsets $I\in\cI_s$; this forms a finite small-value covering family $\cF$.
+By the first part, $s\ge 1$ and there exist $z'\in\C^s$ and $0\ne q\in\Z^s$ satisfying~\eqref{eq:fixed-lifting}, whence
+\[
+  |q\cdot z| = |q\cdot(z-z')| \le s\|q\|_\infty\|z-z'\|_\infty
+  \le \frac{\|q\|_\infty}{2+\|q\|_\infty}\exp(-(X+s+L(q))^4) < \exp(-(X+s+L(q))^4). \qedhere
+\]
+\end{proof}
+
+\subsection{First derivation of the arithmetic distance lower bound}\label{sec:first-q135}
+
+\begin{proof}[Proof of \Cref{cor:distance-arbitrary}]
+Set $b_1(d,s,r)=\max\{B(d,s,r),8(s+1)\}$, fix an integer $b\ge b_1(d,s,r)$ and a public datum with $X\ge 2$, and write $H=X^b$, $k=\min(\max\{s-1,0\},d+r+1)$, and $R_* = kX + b\log X$.
+
+We first verify $R_*\le H$. Since $k\le s$, $b\ge 8(s+1)\ge 8$, and $X\ge 2$, we have
+\[
+  kX \le sX \le 2^{s} X \le \tfrac{1}{2} X^{8(s+1)} \le \tfrac{1}{2} H,
+  \qquad
+  b\log X \le \tfrac{1}{2} X^b = \tfrac{1}{2} H
+\]
+(for the second bound, $g(b,X)=\frac{1}{2}X^b - b\log X$ satisfies $g(8,2)=128-8\log 2>0$ and $\partial_b g = (\frac{1}{2}X^b-1)\log X > 0$, $\partial_X g = \frac{b}{X}(\frac{1}{2}X^b - 1)>0$ for all $b\ge 8, X\ge 2$).
+Hence $R_*\le H$.
+For every finite $R\ge 0$, the set $\{q\in\Z^s : L(q)\le R\}$ is finite, so $\Delta_R(z)\in[0,1]$ is nonincreasing in $R$ (with $\Delta_R(z)=1$ when $s=0$).
+Since $R_*\le H$ and $H^{1/4}\le H$, the second inequality $e^{-H}\Delta_{R_*}(z)^{H^{1/4}}\ge e^{-H}\Delta_H(z)^H$ follows immediately (including when $\Delta_{R_*}(z)=0$).
+If $\Delta_{R_*}(z)=0$, any $I\in\cI_s$ satisfies the first inequality trivially.
+
+Assume now that $\delta := \Delta_{R_*}(z)>0$, and set
+\[
+  T = H - H^{1/4}\log\delta \ge H.
+\]
+Suppose for contradiction that for every $I\in\cI_s$ there exists an admissible $(d+s)$-variate test $P_I$ (without conjugates, over possibly varying number fields) such that
+\[
+  |P_I(U,w_I(z))| \le e^{-H}\delta^{H^{1/4}} = e^{-T}.
+\]
+Apply \Cref{thm:main-lifting}(iv) with $u=H$, precision $T\ge H$, and $h=s$ (noting that $n_i\ge H$ is unchanged and never required to exceed $T$).
+If $s=0$, \Cref{thm:main-lifting}(iv) immediately contradicts the existence of a covering test $P_\varnothing$.
+If $s\ge 1$, then $p=s-1$, $k=\min(s-1,d+r+1)$, and every $A_\nu\le e^X$, so \Cref{thm:main-lifting}(i) and~\textup{(iv)} yield a lifted point $z'\in\C^s$ and a single nonzero integer row $q=q_1\in\Z^s$ satisfying
+\[
+  q\cdot z'=0,\qquad L(q)\le kX + b\log X = R_*,\qquad L(q)\le X^{b/8}=H^{1/8},
+\]
+and
+\[
+  \|z'-z\|_\infty \le e^{-T/H^{1/4}} = e^{-H^{3/4}}\,\delta.
+\]
+(In particular, \Cref{thm:main-lifting}(iv) itself enforces $L(q)\le R_*$ and $L(q)\le H^{1/8}$, so no extra minimum with $H^{1/8}$ is needed in the definition of $R_*$.)
+Because $0\ne q\in\Z^s$ has $L(q)\le R_*$, the definition of $\Delta_{R_*}(z)$ gives
+\[
+  \delta \le |q\cdot z| = |q\cdot(z-z')| \le s\|q\|_\infty\|z-z'\|_\infty
+  \le s\exp(H^{1/8}-H^{3/4})\,\delta.
+\]
+Setting $v = H^{1/8} = X^{b/8} \ge 2^{s+1}$, we have $\log s + v \le 2v < v^6 = H^{3/4}$ (since $v\ge 4$), whence $s\exp(H^{1/8}-H^{3/4})<1$, contradicting $\delta>0$.
+Therefore some $I\in\cI_s$ satisfies $|P(U,w_I(z))| > e^{-H}\Delta_{R_*}(z)^{H^{1/4}}$ for every admissible test $P$.
+\end{proof}

@@ -1,0 +1,192 @@
+\section{Effective Decision and Topology in Compact Boxes}\label{sec:compact-box}
+
+In this section we combine effective real quantifier elimination (\Cref{prop:effective-qe}, completely unconditional and self-contained) with \Cref{thm:path-lifting,thm:nonzero-margin} to prove \Cref{thm:box-emptiness,thm:box-components}.
+
+\subsection{Effective real quantifier elimination, algebraic budgets, and approximation}\label{sec:qe-budget}
+
+Represent each real algebraic input $\xi\in\R\cap\Qbar$ by a squarefree integer polynomial $f_\xi\in\Z[T]$ together with a rational open interval $(a_\xi,b_\xi)$ containing $\xi$ as its unique real root (with $f_\xi(a_\xi)\ne 0$, $f_\xi(b_\xi)\ne 0$, hence $f_\xi(a_\xi)f_\xi(b_\xi)<0$ since the root is simple), and represent complex algebraic inputs by their real and imaginary parts.
+
+\begin{proposition}[Self-contained real quantifier elimination and budget computation]\label{prop:effective-qe}
+(Unconditional; uses neither \Cref{in:algebraic} nor \Cref{in:comparison}.)
+Given finite lists of complex algebraic numbers $U_1,\dots,U_d\in\Qbar$ and nonzero complex algebraic numbers $c_1,\dots,c_s\in\Qbar^\times$ (each of which may be specified as an integer-power product of given nonzero algebraic numbers), set
+\[
+  x(z) = (U,z,(c_j e^{z_j})_{j=1}^s),
+  \qquad
+  y(z) = (\RePart z,\ \ImPart z,\ \RePart e^z,\ \ImPart e^z) \in \R^{4s}.
+\]
+Given a real-closed-field formula $\varphi$ with real algebraic coefficients whose free variables are $(\RePart x,\ImPart x)$ (allowing arbitrary additional quantified real variables), there is a uniform halting algorithm that computes a quantifier-free Boolean formula $\widetilde\varphi(y)$ whose atoms are sign conditions on real-algebraic polynomials in $y$ (with coefficients represented as explicit rational polynomial expressions in the input real algebraic numbers) such that $\widetilde\varphi(y(z))\iff\varphi(\RePart x(z),\ImPart x(z))$ holds identically for all $z\in\C^s$ (indeed for all independent complex variables $(z,w)$ replacing $(z,e^z)$).
+
+Moreover, the algorithm computes an integer $X\ge 2$ simultaneously bounding the total degree, every coefficient's absolute logarithmic Weil height, and the absolute degree of a single number field containing all coefficients of all polynomials appearing in $\widetilde\varphi$, together with rational upper bounds on all coefficient moduli and rational approximations to any prescribed rational error $\eta>0$. (The same budget and approximation routines apply after adjoining additional rational polynomials, such as box-face or threshold polynomials.)
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1: Eliminating parameters and quantifiers.}
+Computing integer powers of nonzero complex numbers uses only rational arithmetic in the real algebraic input numbers $\vec\theta=(\theta_1,\dots,\theta_q)$, which collect the real and imaginary parts of all algebraic base/parameter inputs together with all real algebraic coefficients occurring in $\varphi$ (for negative powers, dividing by the positive norm square $u^2+v^2>0$).
+Substituting the affine expressions for $(\RePart x,\ImPart x)$ in terms of $y$ and $\vec\theta$ into $\varphi$, treating $\vec\theta$ as free parameters alongside $y$, and clearing denominators by multiplying each atomic polynomial by an even power of its denominator yields a real-closed-field formula over $\Q$ with free variables $(\vec\theta,y)$.
+Note that every output polynomial after quantifier elimination will have coefficients expressed as rational polynomials in $\vec\theta$, so no zero-test on output coefficients is ever required.
+
+We eliminate quantified real variables from innermost to outermost (converting $\forall$ via $\neg\exists\neg$; cf.~\cite{Tarski51,BPR06}).
+To eliminate a single existentially quantified variable $T$ from a quantifier-free matrix with atomic polynomials $P_1,\dots,P_m\in\Q[\vec\theta,y][T]$:
+branch finitely over all sign combinations ($<0,=0,>0$) of all coefficients of all $P_i$ with respect to $T$ (or at least over zero/nonzero of every coefficient and signs of constant polynomials and leading coefficients of nonconstant polynomials).
+On each branch, every $P_i$ has fixed actual $T$-degree, the signs of all constant $P_i$ are fixed, and the signs of all nonconstant $P_i$ as $T\to\pm\infty$ are fixed.
+If no $P_i$ has positive $T$-degree, the branch is already quantifier-free.
+Otherwise let $F=\prod_{\deg_T P_i\ge 1} P_i$.
+By Rolle's theorem, every sign vector realized by $(P_1,\dots,P_m)$ at some $t\in\R$ is realized at $T\to-\infty$, at $T\to+\infty$, at a real root of $F$, or at a real root of $F'$.
+
+To count the real roots of $FF'$ realizing each sign vector, compute $g=\gcd(FF',(FF')')$ by Euclidean division in $\Q(\vec\theta,y)[T]$, branching finitely over the actual degree (zero/nonzero leading coefficient) of each remainder; all intermediate data are rational functions in $(\vec\theta,y)$ with denominators nonzero on the current branch.
+Then $D = (FF'/g)/\lc(FF'/g)$ divides $FF'$ exactly on the branch, is monic and squarefree, and has $h=\deg_T D\ge 1$ (since $\deg_T F\ge 1$ in characteristic~$0$, we have $\deg_T(FF')=2\deg_T F-1\ge 1$, so $h=\deg_T D\ge 1$).
+For any $Q\in\Q(\vec\theta,y)[T]$, let $A=\R[T]/(D)$ with power basis $1,T,\dots,T^{h-1}$, and form the symmetric $h\times h$ Hermite matrix
+\[
+  H_Q = \bigl(\Tr_A(M_{Q T^{i+j}})\bigr)_{0\le i,j<h},
+\]
+where $M_f$ is multiplication by $f$ modulo $D$, computed explicitly by polynomial remainder.
+We claim that the signature $\sigma(H_Q) = n_+(H_Q)-n_-(H_Q)$ (number of positive minus negative eigenvalues) equals
+\[
+  \sigma(H_Q) = \sum_{t\in\R:\,D(t)=0} \sgn Q(t).
+\]
+Indeed, since $D$ is squarefree, evaluation at the real roots of $D$ and at one representative from each complex conjugate pair of nonreal roots induces an $\R$-algebra isomorphism $A\simeq \R^{r_1}\times\C^{r_2}$ ($r_1+2r_2=h$, injective because conjugate roots also vanish).
+On a real factor $\R$, the quadratic form $x\mapsto\Tr(Q(t)x^2)=Q(t)x^2$ contributes $\sgn Q(t)$ to the signature; on a complex factor $\C$, writing $w=u+\ii v$ and $Q(\beta)=\alpha_1+\ii\alpha_2$, the trace form is $2\RePart(Q(\beta)w^2)=2\alpha_1(u^2-v^2)-4\alpha_2 uv$, whose $2\times 2$ matrix has determinant $-4|Q(\beta)|^2$: when $Q(\beta)\ne 0$, it has one positive and one negative eigenvalue (signature $0$), and when $Q(\beta)=0$ it is identically zero (signature $0$).
+
+The signature $\sigma(H_Q)$ is computed by finite branching and congruence elimination over $\Q(\vec\theta,y)$: if a nonzero diagonal entry exists, pivot on it; if all diagonal entries vanish but an off-diagonal entry $S_{jk}\ne 0$ exists, replace basis vector $e_j$ by $e_j+e_k$ (creating diagonal entry $2S_{jk}\ne 0$) and pivot; if the remaining matrix is zero, stop (Sylvester's law of inertia guarantees invariance of $(n_+,n_-)$ under congruence).
+Now, for any target sign vector $\epsilon=(\epsilon_1,\dots,\epsilon_m)\in\{-1,0,1\}^m$, the indicator of $v=\epsilon$ on $v_i=\sgn P_i(t)\in\{-1,0,1\}$ is the product of single-coordinate indicators ($1-v_i^2$ for $\epsilon_i=0$, $(v_i^2+v_i)/2$ for $\epsilon_i=+1$, $(v_i^2-v_i)/2$ for $\epsilon_i=-1$).
+Expanding this product expresses the number of real roots of $D$ realizing $\epsilon$ as a $\Q$-linear combination of the signatures $\sigma(H_{Q_a})$ for $Q_a=\prod_{i=1}^m P_i^{a_i}$ ($a_i\in\{0,1,2\}$, with the convention $P_i^0\equiv 1$, so $a=0$ gives $Q_0\equiv 1$ counting all real roots of $D$).
+Retaining the branches where at least one sign vector realized at $\pm\infty$ or at a real root of $D$ satisfies the Boolean matrix, and clearing denominators of all rational-function sign tests via $N/E\gtrless 0 \iff NE\gtrless 0$ (since $E\ne 0$ on the branch) and $N/E=0\iff N=0$, yields an equivalent quantifier-free formula in one fewer variable. Iterating eliminates all quantifiers.
+
+\emph{Step 2: Budget and rational approximation.}
+For each input real algebraic number $\xi$ with squarefree $f_\xi(T)=a T^d+\sum_{i=0}^{d-1}a_i T^i\in\Z[T]$ ($a\ne 0$) and isolating interval $(a_\xi,b_\xi)$, since $f_\xi(a_\xi)f_\xi(b_\xi)<0$, bisection halves the interval at each step (halting immediately if a midpoint is a root), yielding rational approximations to arbitrary precision and isolating nonzero denominators away from $0$ in finite time.
+Thus interval arithmetic on the explicit polynomial expressions in $\vec\theta$ produces rational modulus upper bounds and arbitrary-precision rational approximations for all coefficients of $\widetilde\varphi$.
+
+All $\theta_1,\dots,\theta_q$ lie in a single number field of absolute degree at most $\prod_{j=1}^q \deg f_{\theta_j}$.
+For each $\xi=\theta_j$, multiplying $f_\xi(\xi)=0$ by $a^{d-1}$ shows that $a\xi$ is an algebraic integer, so $|\xi|_v\le |a|_v^{-1}$ at every non-archimedean place $v$.
+At every archimedean place $v$, Cauchy's root bound gives $|\xi|_v\le 1+\max_{0\le i<d}|a_i/a|$ (if $|\xi|_v>1$, then $|a||\xi|_v^d\le \max_{i<d}|a_i|\sum_{i=0}^{d-1}|\xi|_v^i < \max_{i<d}|a_i|\frac{|\xi|_v^d}{|\xi|_v-1}$).
+Summing over all places $v\in M_K$ and using the product formula $\frac{1}{[K:\Q]}\sum_{v\nmid\infty} d_v\log|a|_v^{-1} = \log|a|$ (since $a\in\Z\setminus\{0\}$ has $|a|_v\le 1$ at all finite places and $|a|_v=|a|$ at all infinite places) yields
+\[
+  h(\xi) \le \log|a| + \log\Bigl(1+\max_{0\le i<d}|a_i/a|\Bigr).
+\]
+Applying the elementary rules $h(uv)\le h(u)+h(v)$, $h(u+v)\le h(u)+h(v)+\log 2$, and $h(u^{-1})=h(u)$ ($u\ne 0$) recursively to the explicit rational polynomial expressions for the coefficients of $\widetilde\varphi$ (bounding $\log H\le H$ for $H\ge 1$ when convenient) produces a computable integer $X\ge 2$ bounding all formal total degrees, coefficient heights, and the joint number-field degree.
+\end{proof}
+
+\subsection{Decision algorithm for emptiness in compact boxes}\label{sec:proof-box-emptiness}
+
+\begin{proof}[Proof of \Cref{thm:box-emptiness}]
+Use \Cref{prop:effective-qe} to rewrite $\varphi(\RePart x(z),\ImPart x(z))$ as an equivalent quantifier-free Boolean formula $\widetilde\varphi(y(z))$ in $y(z)=(\RePart z,\ImPart z,\RePart e^z,\ImPart e^z)$, absorbing the fixed $U_i$ and nonzero algebraic shifts $c_j$ into the coefficients.
+Throughout the rest of the proof we apply \Cref{thm:path-lifting} and \Cref{thm:nonzero-margin} with $d=r=0$ (and $k=0$ in \Cref{thm:path-lifting}), permuting the $4s$ real coordinates of $y(z)$ to match $p(z)=(\RePart(z,e^z),\ImPart(z,e^z))$.
+Whenever we compute a budget $X$ via \Cref{prop:effective-qe} for a finite list of real-algebraic polynomials in $y$, we always adjoin the $4s$ box-face polynomials $H\pm\RePart z_j$, $H\pm\ImPart z_j$ ($1\le j\le s$) and enforce $X\ge\max(2,2H)$.
+Then every $z\in K_H$ satisfies $|z_j|\le \sqrt{2}H\le 2H\le e^X$ and $|e^{\pm z_j}|\le e^H\le e^X$, meeting the input size bounds of \Cref{thm:path-lifting,thm:nonzero-margin}.
+
+\emph{Step 1: Halting subroutine for closed conjunctions in $K_H$.}
+We first decide whether a finite conjunction
+\[
+  Q_i(y(z)) = 0\ (i\in I_0),\qquad R_j(y(z))\ge 0\ (j\in I_1),\qquad z\in K_H
+\]
+has a solution, where all $Q_i,R_j$ are real-algebraic polynomials given in the representation of \Cref{prop:effective-qe}.
+Compute a joint budget $X\ge\max(2,2H)$ covering all $Q_i,R_j$ and box-face polynomials.
+Call the existential total recursive function $B_{\mathrm{path}}$ of \Cref{thm:path-lifting} to obtain $b=B_{\mathrm{path}}(0,s,0,0)$, set $u=X^b$, and set $\delta = 2^{-2u-6}$, so $3\delta < e^{-u}$ (as $e<4$).
+
+We compute a rational Lipschitz constant $L\ge 1$ for all $z\mapsto Q_i(y(z))$ and $z\mapsto R_j(y(z))$ on $K_H$ with respect to the real maximum norm $\|z_1-z_2\|_{\R,\infty} = \max_j\max(|\RePart(z_{1,j}-z_{2,j})|,|\ImPart(z_{1,j}-z_{2,j})|)$:
+on $K_H$, every coordinate of $y(z)$ has modulus at most $\max(H,e^H)\le 3^H$ (including $H=0$).
+For $z_j=u_j+\ii v_j$, $\partial_{u_j}(e^{u_j}\cos v_j)$ and $\partial_{v_j}(e^{u_j}\cos v_j)$ satisfy $|\partial_{u_j}|+|\partial_{v_j}|=e^{u_j}(|\cos v_j|+|\sin v_j|)\le \sqrt{2}e^H\le 2\cdot 3^H$, and similarly for $e^{u_j}\sin v_j$; integrating along segments in $K_H$ gives $\|y(z_1)-y(z_2)\|_\infty\le 2\cdot 3^H\|z_1-z_2\|_{\R,\infty}$.
+Telescoping each monomial of degree $m$ gives a factor $m(3^H)^m$; summing over all monomials weighted by the rational coefficient modulus upper bounds from \Cref{prop:effective-qe} and multiplying by $2\cdot 3^H$ yields a computable rational $L\ge 1$.
+
+Cover the real cube $[-H,H]^{2s}$ by a finite rational grid $\mathcal G\subset K_H$ so that every $z\in K_H$ lies at real maximum-norm distance at most $\delta/L$ from some grid point $z_0\in\mathcal G$ (taking the single point $0$ if $s=0$ or $H=0$).
+At each $z_0\in\mathcal G$, compute rational approximations $\widehat Q_i(z_0),\widehat R_j(z_0)$ within error at most $\delta$: coefficients are approximated via \Cref{prop:effective-qe}, and $e^{z_{0,j}}$ is evaluated by truncating the power series at $N$ with $N+2>2A$ (for a rational bound $A\ge\max(1,|z_{0,j}|)$), whose remainder is at most $2A^{N+1}/(N+1)!$, using finite rational interval arithmetic.
+Output \textsc{nonempty} if some $z_0\in\mathcal G$ satisfies
+\[
+  |\widehat Q_i(z_0)|\le 2\delta\ \ (\forall i\in I_0),
+  \qquad
+  \widehat R_j(z_0)\ge -2\delta\ \ (\forall j\in I_1),
+\]
+and \textsc{empty} otherwise.
+
+\emph{Correctness of Step~1.}
+If an exact solution $z\in K_H$ exists, choosing $z_0\in\mathcal G$ with $\|z_0-z\|_{\R,\infty}\le\delta/L$ gives $|Q_i(y(z_0))|\le\delta$ and $R_j(y(z_0))\ge -\delta$, hence $|\widehat Q_i(z_0)|\le 2\delta$ and $\widehat R_j(z_0)\ge -2\delta$, so the algorithm outputs \textsc{nonempty}.
+Conversely, if $z_0\in\mathcal G$ passes the test, then $|Q_i(y(z_0))|\le 3\delta<e^{-u}$ and $R_j(y(z_0))\ge -3\delta>-e^{-u}$.
+Apply \Cref{thm:path-lifting} with center and starting point both equal to $z_0$ and $\eps=e^{-u}$ (in applying \Cref{thm:path-lifting}, restrict attention to those $Q_i,R_j$ that are not identically zero as polynomials in $y$ at the actual algebraic input $\vec\theta$; any identically zero $Q_i$ or $R_j$ vanishes identically at all points and satisfies every requirement automatically without ever needing a zero-test in the algorithm): at the lifted endpoint $z'\in\C^s$,
+\begin{itemize}
+\item because $z_0\in K_H$ and the box-face conditions are closed $(0,X)$-real constraints, \Cref{thm:path-lifting}(i) keeps $z'\in K_H$;
+\item for every $i\in I_0$, $|Q_i(y(z_0))|<e^{-u}$ implies $Q_i(y(z'))=0$ by \Cref{thm:path-lifting}(ii);
+\item for every $j\in I_1$, if $R_j(y(z_0))\ge 0$ then \Cref{thm:path-lifting}(i) keeps $R_j(y(z'))\ge 0$, while if $R_j(y(z_0))<0$ then $|R_j(y(z_0))|<e^{-u}$ implies $R_j(y(z'))=0\ge 0$ by \Cref{thm:path-lifting}(ii).
+\end{itemize}
+Thus $z'\in K_H$ is an exact solution.
+
+\emph{Step 2: General Boolean formulas with strict inequalities and box boundaries.}
+Let $\cP$ consist of all atomic real-algebraic polynomials appearing in $\widetilde\varphi$ together with all $4s$ box-face polynomials $H\pm\RePart z_j$, $H\pm\ImPart z_j$.
+Compute a joint budget $X\ge\max(2,2H)$ for $\cP$ via \Cref{prop:effective-qe}.
+Call the existential total recursive function $B_{\mathrm{mar}}$ of \Cref{thm:nonzero-margin} to compute $b_1 = B_{\mathrm{mar}}(0,s,0,1)$, and set the positive rational margin
+\[
+  \theta = 2^{-2X^{b_1}-1} < e^{-X^{b_1}}.
+\]
+Enumerate all sign assignments $\sigma:\cP\to\{-1,0,+1\}$ that make $\widetilde\varphi$ true and assign $\sigma(f)\in\{0,+1\}$ to every box-face polynomial $f$.
+For each such $\sigma$, form the closed conjunction on $K_H$:
+\begin{align*}
+  \mathcal C_\sigma:\qquad
+  &P(y(z)) = 0 \ \ (\sigma(P)=0),\\
+  &P(y(z))-\theta \ge 0 \ \ (\sigma(P)=+1),\qquad
+  -P(y(z))-\theta \ge 0 \ \ (\sigma(P)=-1).
+\end{align*}
+Notice that if $\sigma$ is realized by some $z\in K_H$ (including when $z$ lies on the boundary of $K_H$, where some box-face polynomials vanish), then any $P\in\cP$ that happens to vanish identically in $y$ at the actual input $\vec\theta$ must satisfy $\sigma(P)=0$ and vanishes identically along every path.
+Applying \Cref{thm:nonzero-margin} to $z$ and the sublist of all \emph{non-identically-zero} polynomials in $\cP$ (which still includes all box-face polynomials!) moves $z$ to $z_*$ while preserving every sign in $\cP$---so zero box faces stay zero and positive box faces stay positive, keeping $z_*\in K_H$---and pushing every nonzero $P\in\cP$ to $|P(y(z_*))|>e^{-X^{b_1}}>\theta$.
+Thus $z_*\in K_H$ satisfies $\mathcal C_\sigma$.
+Conversely, since $\theta>0$, any solution $z\in K_H$ of $\mathcal C_\sigma$ realizes $\sigma$ and hence satisfies $\widetilde\varphi(y(z))$.
+
+Finally, run the Step~1 closed-conjunction subroutine on each $\mathcal C_\sigma$---\emph{recomputing a fresh joint budget $X_{\mathrm{new}}\ge X$ via \Cref{prop:effective-qe} that incorporates the rational threshold $\theta$ in $P-\theta$ and $-P-\theta$}!
+Output \textsc{nonempty} if any $\mathcal C_\sigma$ is nonempty, and \textsc{empty} otherwise.
+Every step performs only finitely many rational operations and comparisons (also valid for $s=0$ and $H=0$), giving a uniform halting decision algorithm.
+\end{proof}
+
+\subsection{Computing connected components, isolated points, and Hausdorff approximations}\label{sec:proof-box-components}
+
+\begin{proof}[Proof of \Cref{thm:box-components}]
+Use \Cref{prop:effective-qe} to convert $\varphi(\RePart x(z),\ImPart x(z))$ to an equivalent quantifier-free Boolean formula $\widetilde\varphi(y(z))$ with atomic real-algebraic polynomials $P_1,\dots,P_m$, and compute a joint budget $X\ge\max(2,2H)$ covering $P_1,\dots,P_m$ and all $4s$ box-face polynomials.
+Call $B_{\mathrm{path}}$ from \Cref{thm:path-lifting} to obtain $b=B_{\mathrm{path}}(0,s,0,0)$, set $u=X^b$, and set the rational threshold $\delta = 2^{-2u} < e^{-u}$.
+
+\emph{Step 1: Nearby points of $Z$ are path-connected inside $Z$.}
+Let $z,v\in Z$ satisfy $\|z-v\|_\infty\le\delta$.
+Since $z\in K_H$, $z$ satisfies the size bounds of \Cref{thm:path-lifting} ($d=r=k=0$), and $\|v-z\|_\infty\le\delta<e^{-u}$.
+Apply \Cref{thm:path-lifting} with center $z$ and $\eps=e^{-u}$ to obtain a common endpoint $z'\in\C^s$ and continuous paths $\gamma_z,\gamma_v:[0,1]\to\C^s$ from $z$ and $v$ to $z'$.
+We claim that both $\gamma_z$ and $\gamma_v$ lie entirely inside $Z$ (even though the ambient semialgebraic set of $\widetilde\varphi$ is not assumed closed).
+
+Let $\gamma$ be either $\gamma_z$ or $\gamma_v$ (so $\gamma(0)\in Z$).
+Because the box $K_H$ is defined by closed $(0,X)$-real constraints, \Cref{thm:path-lifting}(i) guarantees $\gamma([0,1])\subseteq K_H$.
+By \Cref{thm:path-lifting}(i) (applied to those atomic polynomials $P_i$ that are not identically zero in $y$ at the actual input $\vec\theta$; any identically zero $P_i$ stays identically $0$ along $\gamma$ with zero set $[0,1]$), for every $1\le i\le m$ the sign of $t\mapsto P_i(y(\gamma(t)))$ never reverses and, once $0$, remains $0$.
+By continuity, whenever the zero set $\{t\in[0,1] : P_i(y(\gamma(t)))=0\}$ is nonempty, it is a closed interval $[t_i,1]$ for $t_i=\min\{t: P_i(y(\gamma(t)))=0\}$.
+Collect all these finitely many transition times $t_i$ together with $0$ and $1$, and sort them strictly as
+\[
+  0 = s_0 < s_1 < \cdots < s_{r+1} = 1.
+\]
+On each half-open interval $[s_j, s_{j+1})$ ($0\le j\le r$), every atomic polynomial $P_i$ has \emph{constant} sign equal to its sign at the left endpoint $s_j$ (those that already hit $0$ at or before $s_j$ remain $0$; those not yet $0$ at $s_j$ stay nonzero with constant sign until at least $s_{j+1}$).
+We prove $\gamma(s_j)\in Z$ and $\gamma([s_j,s_{j+1}))\subseteq Z$ by induction on $j=0,\dots,r$:
+at $j=0$, $\gamma(0)\in Z$; if $\gamma(s_j)\in Z$, then constancy of all atomic signs on $[s_j,s_{j+1})$ implies $\gamma([s_j,s_{j+1}))\subseteq Z$ (as $\gamma$ stays in $K_H$ and $\widetilde\varphi$ depends only on the signs of $P_1,\dots,P_m$); then because $Z$ is \emph{closed in $K_H$}, letting $t\uparrow s_{j+1}$ gives $\gamma(s_{j+1})\in Z$.
+At $j=r$, taking $t\uparrow 1$ gives $\gamma(1)=z'\in Z$.
+Thus $\gamma_z$ followed by the reverse of $\gamma_v$ connects $z$ to $v$ continuously inside $Z$.
+
+\emph{Step 2: Finiteness of components and exact correspondence with a computable cell graph.}
+By Step~1, any two distinct path-components of $Z$ lie at complex maximum-norm distance strictly greater than $\delta$.
+Subdivide the real box $[-H,H]^{2s}$ into finitely many closed rational cubes $Q$ (allowed to share boundaries) of side length $\ell\le\delta/8$ (taking a single degenerate cell if $s=0$ or $H=0$).
+For any two points $z,w$ in a single cell $Q$, $\|z-w\|_{\R,\infty}\le\ell$, so $\|z-w\|_\infty \le 2\ell\le \delta/4 < \delta$; hence $Q\cap Z$ meets at most one path-component of $Z$.
+Therefore $Z$ has finitely many path-components; because distinct path-components are separated by more than $\delta$, each path-component is both open and closed in $Z$, so the connected components and path-components of $Z$ coincide.
+
+For each cell $Q$, test whether $Q\cap Z\ne\varnothing$ by adjoining the rational linear inequalities defining $Q$ to the original formula $\varphi$ and invoking the halting algorithm of \Cref{thm:box-emptiness}.
+Retain only the cells $Q$ with $Q\cap Z\ne\varnothing$, and form the finite graph $\mathcal G$ whose vertices are the retained cells and whose edges connect pairs of retained cells with nonempty intersection (decided directly by checking overlap of rational intervals in each coordinate).
+If two retained cells $Q_1,Q_2$ share a point, then any $z_1\in Q_1\cap Z$ and $z_2\in Q_2\cap Z$ satisfy $\|z_1-z_2\|_{\R,\infty}\le 2\ell$, whence $\|z_1-z_2\|_\infty\le 4\ell\le\delta/2<\delta$, so $z_1$ and $z_2$ lie in the same connected component of $Z$.
+Consequently, for each connected component $\mathcal K$ of the graph $\mathcal G$, the union $U_{\mathcal K} = \bigcup_{Q\in\mathcal K} Q$ meets $Z$ inside a single connected component of $Z$.
+Conversely, the sets $U_{\mathcal K}$ (as $\mathcal K$ ranges over the connected components of $\mathcal G$) are pairwise disjoint finite closed sets covering $Z$; since no connected component of $Z$ can meet two disjoint closed sets covering $Z$, the connected components of $\mathcal G$ are in exact bijection with the connected components of $Z$.
+This computes the number of connected components $C$ (with $C=0$ when $Z=\varnothing$), and sorting the components of $\mathcal G$ lexicographically by the rational coordinates of their lexicographically smallest cell assigns canonical indices $1,\dots,C$ independent of any approximation tolerance $\epsilon$.
+The $i$-th component $Z_i = Z\cap U_{\mathcal K_i}$ is explicitly cut out inside $K_H$ by $\varphi$ conjoined with the finite disjunction of the rational box constraints of the cells in $\mathcal K_i$.
+
+\emph{Step 3: Isolated points, finiteness, and Hausdorff approximations.}
+For each index $i\in\{1,\dots,C\}$, test whether $Z_i$ contains two distinct points by invoking \Cref{thm:box-emptiness} in continuous dimension $2s$ with two independent copies of the continuous variables $(z^{(1)},z^{(2)})\in K_H\times K_H$, duplicated shift factors $(c,c)$, two copies of the \emph{original} formula $\varphi$ (with quantified variables renamed to avoid clashes) conjoined with $z^{(1)},z^{(2)}\in U_{\mathcal K_i}$, and the strict disequality
+\[
+  \bigvee_{j=1}^s \bigl(\RePart z_j^{(1)}\ne\RePart z_j^{(2)} \lor \ImPart z_j^{(1)}\ne\ImPart z_j^{(2)}\bigr)
+\]
+(when $s=0$, this empty disjunction is false, so a nonempty component is correctly classified as a singleton).
+If $Z_i$ is a singleton, its distance $>\delta$ to every other component makes its unique point an isolated point of $Z$.
+Conversely, if $Z_i$ contains two distinct points, then because $Z_i$ is path-connected, the image of $Z_i$ under some real coordinate projection contains a nondegenerate interval, so $Z_i$ is infinite and contains no isolated points.
+Thus the algorithm computes the exact number of isolated points (equal to the number of singleton components), decides whether $Z$ is finite (iff every component is a singleton), and outputs $|Z|=C$ when $Z$ is finite.
+
+Finally, given any rational $\epsilon>0$, subdivide $[-H,H]^{2s}$ into rational closed fine cells $Q'$ of side length $\ell'<\epsilon/4$.
+For each $i\in\{1,\dots,C\}$, test $Q'\cap Z_i\ne\varnothing$ via \Cref{thm:box-emptiness} and output the finite set $F_i\subset(\Q+\ii\Q)^s$ of centers of all fine cells $Q'$ meeting $Z_i$.
+Every cell $Q'$ has complex maximum-norm diameter at most $2\ell'<\epsilon/2<\epsilon$ (and distance from its center to any point of $Q'$ at most $\ell'<\epsilon/4<\epsilon$).
+Hence every center in $F_i$ lies within $<\epsilon$ of a point of $Z_i$, and every point of $Z_i$ lies in some retained fine cell $Q'$ and thus within $<\epsilon$ of its center in $F_i$.
+Since $Z_i$ is compact and $F_i$ is finite, the complex maximum-norm Hausdorff distance between $F_i$ and $Z_i$ is strictly less than $\epsilon$.
+\end{proof}

@@ -1,0 +1,99 @@
+\section{Path Lifting, Isolated-Solution Separation, and Computable Nonzero Margins}\label{sec:path-margin}
+
+We now apply our real-analytic refinement engine (\Cref{sec:refinement}) together with the coarse-scale arithmetic inputs (\Cref{sec:kummer}) to establish \Cref{thm:path-lifting}, \Cref{cor:isolated-sep}, and the sign-preserving nonzero-margin theorem (\Cref{thm:nonzero-margin}) needed for \Cref{sec:compact-box}.
+
+\subsection{Proof of path lifting and isolated-solution separation}\label{sec:proof-path-lifting}
+
+\begin{proof}[Proof of \Cref{thm:path-lifting}]
+Form the combined finite true theory $T_{\mathrm{path}}$ of \Cref{in:algebraic,in:comparison}, the elementary set-theoretic axioms for numerals and order required by \Cref{lem:extraction}, and \Cref{sec:alg-analysis,sec:refinement,sec:diff-proj,sec:kummer}, together with uniform truths for finite formula encodings, truth evaluation over real closed fields, heights, distances, and continuous curves.
+Encode the conclusions~\textup{(i)}--\textup{(iii)} of \Cref{thm:path-lifting} (with $(d,s,r,k)$ encoded as a single natural number via Cantor pairing, $\eps\in(0,e^{-u}]$ universally quantified, $z'$ chosen before $v$, and $v$ universally quantified over $\|v-z\|_\infty\le\eps$) as a pure first-order set-theoretic formula $H_{\mathrm{path}}((d,s,r,k),b)$.
+By \Cref{lem:extraction} (taking the maximum with $8$), fix standard $d,s,r,k\in\N$, a countably saturated model $\cM\models T_{\mathrm{path}}$, an infinite internal integer $b$, an internal public datum $(a,\alpha,n,M,z)$ with $X\ge 2$, and an arbitrary internal $\eps\in(0,e^{-u}]$ where $u=X^b$.
+
+Set $m=d+2s$, $D=\{t\ge 0: t\le u^{o(1)}\}$ (so $X\in D$), and
+\[
+  \Lambda = (-\log\eps)\,u^{-1/4} \ge u^{3/4} \ge 1.
+\]
+Then $R = \eps^{u^{-1/4}} = e^{-\Lambda}$, $D_* = \eps^{u^{-1/8}} = e^{-\Lambda u^{1/8}}$, and $\eps = e^{-\Lambda u^{1/4}}$ is $\Lambda$-negligible (since every element of $D$ is $<u^{1/4}$).
+Every $\Lambda$-negligible quantity has modulus $<e^{-\Lambda}=R$, and every nonzero number with $\Lambda$-moderate inverse has modulus $\ge e^{-\Lambda u^{1/16}} > 2 D_*$.
+
+Apply \Cref{prop:real-imag-gap-graph} at $g=0$ to $x(z)$ to obtain an initial $1$-gap real graph point $1$-congruent to $p(z)$ for $(U,\eta)$ ($\eta_j=\prod_\ell\alpha_\ell^{M_{j\ell}}$).
+By \Cref{thm:refinement-engine}(i) at precision $\Lambda$, there exists a single $\Lambda$-gap real graph point $p(z')\equiv_\Lambda p(z)$ (with $x(z')=(U,z',V(z'))$ keeping $a,\alpha,n,M$ fixed).
+Now let $v\in\C^s$ be \emph{any} internal point with $\|v-z\|_\infty\le\eps$.
+Because $V_j(v)=V_j(z)\exp(v_j-z_j)$ and $|e^w-1|\le 3|w|$ for $|w|\le 1$, we have
+\[
+  \|x(v)-x(z)\|_\infty \le 3e^X\eps,
+\]
+which is $\Lambda$-negligible; moreover, $v_j,V_j(v)^{\pm 1}$ remain $1$-moderate (even if $v$ slightly exceeds $|z_j|\le e^X$, its $\log^+$ stays $\le X+1\in D$).
+Hence the \emph{same} point $p(z')$ is a $\Lambda$-gap graph point $\Lambda$-congruent to $p(v)$.
+
+\emph{Internal finiteness of all budget-$X$ polynomials and $(k,X)$-real constraint sets.}
+Every atomic polynomial in a $(k,X)$-real constraint set involves only the $2m$ free real coordinates and at most $k$ quantified real variables, hence at most $2m+k$ (standard) variables; it has at most $(1+\lfloor X\rfloor)^{2m+k}$ coefficients and affine height in $D$, so it is individually low.
+Likewise, every $2m$-variate complex budget-$X$ polynomial in $(x,\bar x)$ rewrites as a low polynomial in real-imaginary coordinates (\Cref{lem:cut-arith}(v)).
+We claim that for fixed internal $X$ and standard variable count $N\le 2m+k$, the set of all $N$-variate budget-$X$ polynomials is internally finite:
+if an algebraic number $\xi$ has degree $j\le X$ and $h(\xi)\le X$, then each coefficient of its monic minimal polynomial over $\Q$ is (up to sign) an elementary symmetric polynomial in the $j$ conjugates of $\xi$; at non-archimedean places this is bounded by the product of $\max(1,|\sigma(\xi)|_v)$, and at archimedean places by $2^j$ times the same product, giving height at most $jX + j\log 2$.
+Thus the reduced rational numerators and denominators of the minimal polynomial are uniformly bounded, leaving only internally finitely many possible minimal polynomials and roots, and hence internally finitely many $N$-variate budget-$X$ polynomials.
+Renaming the at most $k$ quantified variables canonically to $t_1,\dots,t_k$, each quantifier prefix admits internally finitely many distinct Boolean combinations of atomic sign conditions (keeping one canonical formula per truth table).
+Thus all closed $(k,X)$-real constraint sets containing $p(v)$, together with all $2m$-variate real budget-$X$ polynomials, form internal finite lists of individually low data (no low bound on list length is needed).
+
+\emph{Proof of (i).}
+Apply \Cref{thm:refinement-engine}(iii) at $p=p(v)$ and $\lambda=\Lambda$ with endpoint $a_0=p(z')$, the internal finite family of all closed $(k,X)$-real constraint sets containing $p(v)$, and the internal finite list $\cQ$ of all $2m$-variate real budget-$X$ polynomials.
+Extracting the $z$-coordinates of the resulting graph path yields a continuous path $\gamma_v:[0,1]\to\C^s$ from $v$ to $z'$ satisfying all closed-set, sign-monotonicity, and complex budget-equation preservation requirements (every complex budget-$X$ polynomial vanishing at $(x(v),\overline{x(v)})$ vanishes on the complex exact low locus of $p(v)$).
+Along the path, $\|p(\gamma_v(t))-p(v)\|_\infty$ is $\Lambda$-negligible, so adding $\|p(v)-p(z)\|_\infty$ and combining real and imaginary parts (at most a factor of $2$) gives $\|x(\gamma_v(t))-x(z)\|_\infty$ is $\Lambda$-negligible, hence $\le e^{-\Lambda}=R$.
+
+\emph{Proof of (ii).}
+Every $2m$-variate budget-$X$ polynomial $P$ (in $p(v)$ or $(x(v),\overline{x(v)})$) is low in real-imaginary coordinates, so $P(y(v))\equiv_\Lambda P(y(z'))$ (\Cref{lem:cut-arith}(iii)).
+By $\Lambda$-gap of $p(z')$, $|P(y(v))|\le\eps$ ($\Lambda$-negligible) implies $P(y(z'))=0$.
+If $P(y(z'))\ne 0$, then both $P(y(z'))$ and $P(y(v))$ have $\Lambda$-moderate inverses, so both moduli are at least $e^{-\Lambda u^{1/16}} > D_*$.
+For any $(k,X)$-real constraint set $S$, if $p(z')\notin\overline S$, \Cref{prop:sylvester-proj}(ii) gives $\tau\in(0,1]$ with $\Lambda$-moderate inverse such that $\overline B_\infty(p(z'),\tau)\cap S=\varnothing$, so $\dist_\infty(p(z'),S)\ge\tau$.
+Because $(\tau/2)^{-1}$ is $\Lambda$-moderate (so $\log(2/\tau)\in\Lambda D$) while $\|p(v)-p(z')\|_\infty$ is $\Lambda$-negligible, we have $\|p(v)-p(z')\|_\infty < \tau/2$.
+The triangle inequality yields $\dist_\infty(p(v),S)\ge \dist_\infty(p(z'),S)-\|p(v)-p(z')\|_\infty > \tau/2$; since $(\tau/2)^{-1}$ is $\Lambda$-moderate, we obtain $\min\{\dist_\infty(p(v),S),\dist_\infty(p(z'),S)\} > \tau/2 \ge e^{-\Lambda u^{1/16}} > 2D_* > D_*$.
+By contrapositive (using $\eps=e^{-\Lambda u^{1/4}}<D_*$), $\dist_\infty(p(v),S)\le\eps$ implies $p(z')\in\overline S$ (with empty $S$ having $\dist_\infty=+\infty$).
+
+\emph{Proof of (iii).}
+If every $I\in\cI_s$ admits $v_I$ with $\|v_I-z\|_\infty\le\eps$ and an admissible test $P_I$ with $|P_I(U,w_I(v_I))|\le\eps$, then~(ii) applied at each $v_I$ yields $P_I(U,w_I(z'))=0$ at the \emph{same} endpoint $z'$.
+Since $z',V(z')^{\pm 1}$ remain logarithmically bounded and $a^v\ne 1$ for all internal $0\ne v\in\Z^d$, \Cref{thm:exact-locus-rank-defect} at $x(z')$ with $h=s$ gives $s\ge 1$ and $0\ne q\in\Z^s$ with $q\cdot z'=0$ and $L(q)\in D$.
+Thus $L(q)\le u^{1/8}=X^{b/8}$ and $(X+s+L(q))^4+\log s+L(q)\in D$, hence strictly less than $u^{3/4}\le\Lambda$, giving $R=e^{-\Lambda}\le \exp(-(X+s+L(q))^4)/(s(2+\|q\|_\infty))$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:isolated-sep}]
+Let $Z = \bigcap_\iota \{v\in\C^s : p(v)\in S_\iota\}$ be the common solution set of the given family of closed $(k,X)$-real constraint sets, and suppose $z$ is an isolated point of $Z$.
+Then $\{z\}$ is both open and closed in $Z$.
+For any $\eps\in(0,e^{-u}]$, let $z'$ be the common endpoint of \Cref{thm:path-lifting}.
+Applying \Cref{thm:path-lifting}(i) with starting point $v=z$ produces a continuous path $\gamma_z:[0,1]\to\C^s$ from $z$ to $z'$ lying entirely in $Z$ (since $p(z)\in S_\iota$ for every $\iota$).
+Because $\gamma_z([0,1])$ is connected and meets the clopen singleton $\{z\}\subset Z$, we must have $\gamma_z([0,1])=\{z\}$, hence $z'=z$.
+In particular, taking $\eps=e^{-u}$, if there existed any $v\in Z$ with $0<\|v-z\|_\infty\le e^{-u}$, then \Cref{thm:path-lifting}(i) would also give a continuous path $\gamma_v:[0,1]\to Z$ from $v$ to $z'=z$, contradicting that $\{z\}$ is clopen in $Z$.
+\end{proof}
+
+\subsection{Sign-preserving paths to computable nonzero margins}\label{sec:nonzero-margin}
+
+\begin{theorem}[Sign-preserving paths to computable nonzero margins]\label{thm:nonzero-margin}
+Conditional on \Cref{in:comparison} (Theorem~7.6 of the unrefereed preprint~\cite{OAI}) and \Cref{in:algebraic}, there exists an existential total recursive function $B_{\mathrm{mar}}:\N^4\to\Z_{\ge 8}$ (with $B_{\mathrm{mar}}(d,s,r,k)>k$; no explicit numerical formula is currently known) with the following property.
+Let $d,s,r,k\in\N$, $b\ge B_{\mathrm{mar}}(d,s,r,k)$, and $X\ge 2$.
+Let $a_1,\dots,a_d,\alpha_1,\dots,\alpha_r\in\C^\times$ be nonzero algebraic numbers in a single number field of degree at most $X$, each of height at most $X$, and let $n_i,M_{j\ell}\in\Z$ satisfy $|n_i|,|M_{j\ell}|\le e^X$.
+(No unit-modulus assumption, multiplicative independence, or lower bound on $n_i$ is required.)
+Set $U_i=a_i^{n_i}$, $V_j(v)=e^{v_j}\prod_{\ell=1}^r \alpha_\ell^{M_{j\ell}}$, $x(v)=(U,v,V(v))$, and $p(v)=(\RePart x(v),\ImPart x(v))\in\R^{2(d+2s)}$.
+Assume $z\in\C^s$ satisfies $|U_i^{\pm 1}|,|z_j|,|V_j(z)^{\pm 1}|\le e^X$.
+
+Given any finite list $\cP$ of $2(d+2s)$-variate real-algebraic budget-$X$ polynomials (each with its own budget-$X$ coefficient field), there exists a continuous path $\gamma:[0,1]\to\C^s$ from $z$ to a single endpoint $z_*\in\C^s$ (moving only the continuous coordinates) such that for all $t\in[0,1]$ and all $P\in\cP$:
+\[
+  \|x(\gamma(t))-x(z)\|_\infty \le e^{-X^k},\qquad
+  \sgn P(p(\gamma(t))) = \sgn P(p(z)),
+\]
+and
+\[
+  P(p(z))\ne 0 \implies |P(p(z_*))| > e^{-X^b}.
+\]
+(Note: $z_*$ is not required to satisfy the original size bounds; to keep $\gamma$ inside a prescribed budget-$X$ box, simply include the box-face linear polynomials in $\cP$.)
+\end{theorem}
+
+\begin{proof}
+Form the combined finite true theory of \Cref{in:algebraic,in:comparison}, the elementary set-theoretic axioms for numerals and order required by \Cref{lem:extraction}, and \Cref{sec:alg-analysis,sec:refinement,sec:kummer}, together with uniform truths for finite lists, real powers, moduli, Weil heights, and continuous curves. Express the conclusion of \Cref{thm:nonzero-margin} as a pure first-order formula $H_{\mathrm{mar}}((d,s,r,k),b)$ (universally quantifying all inputs and $\cP$ after fixing $(d,s,r,k)$ and $b$).
+By \Cref{lem:extraction} (taking the maximum with $\max(8,k+1)$), fix standard $d,s,r,k\in\N$, a countably saturated model $\cM$, and an infinite internal integer $b$, and set $u=X^b$ and $D=\{t\ge 0: t\le u^{o(1)}\}$.
+
+Since $X\ge 2$ and $b$ is infinite, both $X$ and $X^k$ lie in $D$.
+All algebraic inputs $(a,\alpha)$ are low, $n_i,M_{j\ell}$ and $U_i^{\pm 1},z_j,V_j(z)^{\pm 1}$ are logarithmically bounded, and every polynomial in the internal finite list $\cP$ is individually low (having at most $(1+\lfloor X\rfloor)^{2(d+2s)}$ coefficients of height $\le X$).
+Applying \Cref{prop:real-imag-gap-graph} at $g=0$ (which requires no unit-modulus, independence, or lower bound on $n_i$) yields a $1$-congruent real-imaginary $1$-gap graph point for $(U,\eta)$ ($\eta_j=\prod_\ell\alpha_\ell^{M_{j\ell}}$).
+Applying \Cref{prop:sign-margin-model} at $p(z)$ with list $\cP$ and radius $r_0 = \frac{1}{2}e^{-X^k}$ (whose inverse has $\log^+(1/r_0) = X^k+\log 2\in D$, hence is $1$-moderate) produces an internal continuous graph path from $p(z)$ to some $p(z_*)$ along which $\|p(\gamma(t))-p(z)\|_\infty \le \frac{1}{2}e^{-X^k}$ (so $\|x(\gamma(t))-x(z)\|_\infty\le e^{-X^k}$), every $P\in\cP$ keeps constant sign $\sgn P(p(z))$, and every $P\in\cP$ with $P(p(z))\ne 0$ has $|P(p(z_*))|^{-1}$ being $1$-moderate.
+Therefore $\log^+|P(p(z_*))^{-1}|\in D$, hence is strictly less than $u^{1/2}<u=X^b$, giving $|P(p(z_*))|>e^{-X^b}$ uniformly across all internal indices of $\cP$.
+(When $s=0$, the graph is a single point $U$, $p(z)$ already has $1$-gap, and the constant path works.)
+\end{proof}

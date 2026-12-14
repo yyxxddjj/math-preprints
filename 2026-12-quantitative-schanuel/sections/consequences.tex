@@ -1,0 +1,157 @@
+\subsection{Consequences and Applications}\label{sec:applications}
+
+Three specializations of the preceding results illustrate the role of
+precision. With only continuous variables, we can let the precision tend
+to infinity while keeping the set of possible integer relations finite.
+With only discrete powers, one computable precision threshold suffices
+to exclude late zeros of a recurrence. On a real box, two different
+precision thresholds let us distinguish equalities from strict inequalities.
+The arithmetic conclusions below inherit \Cref{in:algebraic,in:comparison}
+through the indicated results. No conclusion of this subsection enters
+the proof of lifting.
+
+\paragraph{Transcendence and exponential towers.}
+The bound on the integer rows in \Cref{thm:main-lifting}(iv) is independent
+of $T$. For exact polynomial relations this removes the need to move
+the point at all. In particular, we recover the pointwise inequality
+also stated in OpenAI's separate preprint on Schanuel's conjecture
+\cite{OAISchanuel}.
+
+\begin{corollary}[Schanuel's inequality]\label{cor:point-schanuel}
+Assume \Cref{thm:main-lifting} for $d=r=0$. For any $z\in\C^m$,
+\[
+  \trdeg_{\Q}\Q(z_1,\ldots,z_m,e^{z_1},\ldots,e^{z_m})
+  \ \ge\ \dim_{\Q}\spn_{\Q}\{z_1,\ldots,z_m\}.
+\]
+\end{corollary}
+
+\begin{proof}
+Choose a basis from the entries of $z$. Passing to these entries
+and their exponentials can only decrease transcendence degree. We may
+therefore assume the $m$ entries are rationally independent, with $m>0$.
+If the transcendence degree were less than $m$, every $m$-coordinate
+projection of $(z,\exp z)$ would satisfy a nonzero rational polynomial
+equation. Choose one equation for each projection and fix a single $X$
+large enough for the point and all these polynomials. Fix also
+$b\ge B(0,m,0)$ and $u=X^b$.
+
+For $T=u+j$, $j=1,2,\ldots$, apply \Cref{thm:main-lifting} with
+$h=s=m$. All the chosen values are zero. We obtain $z^{(j)}\to z$
+and $0\ne q_j\in\Z^m$ with $q_j\cdot z^{(j)}=0$ and
+$L(q_j)\le X^{b/8}$. Only finitely many rows meet this bound. Along a
+subsequence the same nonzero row occurs, so it annihilates $z$, a
+contradiction.
+\end{proof}
+
+\begin{corollary}[A measure for exponential towers]\label{cor:towers}
+Assume \Cref{thm:main-lifting} for $d=r=0$. Put $\xi_0=1$ and
+$\xi_{j+1}=\exp(\xi_j)$. For every $m\ge1$ there is a computable
+integer $A(m)$ such that, for every $X\ge2$ and every nonzero budget-$X$
+polynomial $P$ in $m$ variables,
+\[
+  |P(\xi_1,\ldots,\xi_m)|>\exp(-X^{A(m)}).
+\]
+\end{corollary}
+
+\begin{proof}
+By induction the first $m-1$ positive levels are algebraically independent,
+starting with the empty tuple. Thus $z=(1,\xi_1,\ldots,\xi_{m-1})$ has
+rationally independent entries. Since $\Q(z,\exp z)=\Q(\xi_1,\ldots,\xi_m)$,
+\Cref{cor:point-schanuel} gives algebraic independence of all $m$ levels,
+also over $\Qbar$.
+
+For a computable size bound put $E_0=1$, $E_{j+1}=3^{E_j}$, so
+$\xi_j\le E_j$. Use budget $Y=X^{E_{m-1}}$, which dominates $X$ and
+$\xi_{m-1}$. The hypotheses on $z$ and $\exp(\pm z)$ hold at this budget.
+Set $b=B(0,m,0)$ and $T=u=Y^b$. The equations
+$Z_1-1=0$ and $Z_{j+1}-V_j=0$ for $1\le j<m$ hold exactly, so
+\Cref{thm:main-lifting}(ii) preserves them all. On the exponential graph
+they determine the point uniquely. If $|P(\exp z)|\le e^{-T}$, the
+same lifting would force $P(\exp z)=0$, contradicting independence.
+Take $A(m)=bE_{m-1}$.
+\end{proof}
+
+\paragraph{Linear recurrences.}
+In the specialization $s=r=0$ a single small polynomial value would
+give a covering family with no continuous coordinate. The dichotomy
+in \Cref{cor:fixed-lifting} excludes precisely this possibility.
+
+\begin{corollary}[Effective zero sets]\label{cor:recurrence-zeros}
+Assume the conclusion of \Cref{cor:fixed-lifting} for $s=r=0$, with
+its computable exponent. Given any homogeneous linear recurrence of
+positive order with constant integer coefficients and integer initial
+values, a uniform algorithm computes
+$\{n\ge0:u_n=0\}$ as the union of a finite set and finitely many infinite
+arithmetic progressions. In particular the Skolem problem is decidable
+under these assumptions, allowing repeated and zero characteristic roots.
+\end{corollary}
+
+The proof in Appendix~\ref{app:recurrences} groups characteristic roots by
+modulus on each residue class. Repeated roots introduce polynomial
+coefficients in the index $k$, whose logarithmic heights grow only as
+$O(\log k)$. The resulting lower bound for the dominant group eventually
+exceeds the entire exponentially decaying remainder. This gives a
+different route to the zero-set problem studied in~\cite{HJSkolem}.
+
+\paragraph{Geometry of solution sets.}
+At an isolated solution of closed constraints, any path that stays
+in the solution set must be constant. \Cref{thm:path-lifting} sends
+all sufficiently close starting points to one endpoint, so
+\Cref{cor:isolated-sep} gives an isolation radius without requiring
+one as input. More generally, paths from two nearby solutions to that
+endpoint connect them inside the same closed constraints.
+\Cref{thm:box-emptiness,thm:box-components} turn this control into
+algorithms for compact boxes. Emptiness allows strict inequalities.
+The component count and the componentwise Hausdorff approximations
+in \Cref{thm:box-components} require a closed solution set.
+
+\paragraph{Bit complexity on the real graph.}
+A separate use of \Cref{thm:nonzero-margin} moves a feasible point
+while retaining \emph{all} signs and gives a lower bound on its nonzero
+values. The common endpoint in \Cref{thm:path-lifting} serves a different
+purpose. It turns sufficiently small residuals into zeros while retaining
+closed inequalities. The two operations can use different endpoints.
+
+\begin{corollary}[Fixed-dimensional feasibility]\label{cor:real-polytime}
+Assume \Cref{thm:path-lifting,thm:nonzero-margin} with $d=r=0$.
+For each fixed $s\ge1$ one can decide
+\[
+    \exists t\in[-1,1]^s\quad \Phi(t,\exp t)
+\]
+in deterministic polynomial bit time. Here $\Phi$ is any explicit
+quantifier-free Boolean combination of sign tests on densely encoded
+integer polynomials with binary coefficients. One can also list all
+realizable sign vectors of the given polynomials within the same time bound.
+\end{corollary}
+
+Appendix~\ref{app:signs} proves this by a polynomial-size reduction to real
+algebraic sign determination. The dimension is fixed before the input
+formula is given. The general compact-box algorithm allows variable
+dimension and quantified auxiliary real variables, and carries no such
+time bound.
+
+\begin{corollary}[Fixed definable constants]\label{cor:root-barrier}
+Assume the same inputs as in \Cref{cor:real-polytime} in each dimension.
+Fix a real number $\xi$ definable without parameters in the real
+exponential field. There are integers $c\ge1$ and $k>1$, depending on
+$\xi$, such that every nonconstant $p\in\Z[Y]$ of degree $D$ and
+maximum absolute coefficient $h$ satisfies
+\[
+   p(\xi)=0\qquad\text{or}\qquad
+   \log |p(\xi)|\ge -c\bigl(D+\lceil\log h\rceil\bigr)^k .
+\]
+For this fixed $\xi$, approximation to absolute error $2^{-n}$ for unary $n$ takes time
+polynomial in $n+1$, and the sign of $p(\xi)$, including zero, can
+be decided in polynomial time in the dense binary encoding of $p$.
+\end{corollary}
+
+For $\xi>0$, this polynomial root barrier meets the hypotheses of
+Gallego-Hern\'andez and Mansutti~\cite[Theorem~2.3(2)]{GHM}.
+Thus their triply exponential time bound applies to the existential
+theory of the reals with the single predicate $x\in\xi^{\Z}$.
+We spell out the input conventions in Appendix~\ref{app:signs}. We reserve for separate work two refinements. One supplies an isolated
+root as a witness for each realizable sign vector. The other reduces
+the upper bound for the integer-power predicate to doubly exponential time,
+which requires a bound on integer witnesses after real quantifier
+elimination. These refinements lie outside the results proved here. The constant
+$\xi$ is fixed throughout, so no defining formula is part of the input.

@@ -1,0 +1,175 @@
+\section{Exact computation on a fixed real box}\label{app:signs}
+
+We prove \Cref{cor:real-polytime,cor:root-barrier}. The two geometric
+facts used here are special cases of \Cref{thm:nonzero-margin,thm:path-lifting}.
+We retain their external hypotheses throughout. Fix $s\ge1$, let
+$K=[-1,1]^s$, and write $[P](t)=P(t,\exp t)$.
+
+\subsection{One approximation for a list of sign tests}
+
+For rational tests of budget $X\ge2$, with the numerator and denominator
+in lowest terms, the coefficient height is the logarithm of their maximum
+absolute value. We use two integers $a,b\ge8$ depending only on $s$.
+
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{A margin for nonzero values.}
+For any finite test list and $t\in K$ there is a point of $K$ realizing
+the same signs at which each nonzero value has modulus greater than
+$e^{-X^a}$.
+\item \emph{Simultaneous correction.}
+For any finite test list, $t\in K$, and $0<\varepsilon\le e^{-X^b}$,
+there is a point of $K$ at which every test of initial modulus at most
+$\varepsilon$ vanishes and every initially nonnegative test stays
+nonnegative.
+\end{enumerate}
+
+For (i) use \Cref{thm:nonzero-margin} with $d=r=0$ and $k=1$.
+For (ii) use \Cref{thm:path-lifting} with $d=r=k=0$ and both the centre
+and starting point equal to $t$. In the real and imaginary coordinates
+of these results, use the real parts of the arguments and exponentials
+in each test. Adjoin the equations $\ImPart z_j=0$ and the inequalities
+$1\pm\RePart z_j\ge0$. In (i) these conditions persist by sign
+preservation. In (ii) they persist because they are closed constraints.
+Thus both witnesses are real and remain in $K$. Constant zero tests
+can always be evaluated separately.
+
+\begin{proof}[Proof of \Cref{cor:real-polytime}]
+Let $P_1,\ldots,P_m$ be the integer polynomials occurring in the input.
+Take an integer $X\ge2$ bounding the degrees, numbers of terms per
+polynomial and coefficient bit lengths. With dense input we may take
+$X$ polynomial in the input length. Define
+\[
+ q=2X^a+2,\qquad \theta=2^{-q},\qquad Y=X+q+2,\qquad
+ r_0=2Y^b+4,\qquad \delta=2^{-r_0}.
+\]
+Then $\theta<e^{-X^a}$, $4\delta<\theta$ and
+$2\delta\le e^{-Y^b}$. The larger budget $Y$ covers all tests
+$\pm P_i-\theta$, since shifting the constant term costs at most
+$q+1$ additional bits.
+
+\smallskip\noindent\emph{Approximation.}
+In $2s$ real variables $(t,w)$ impose the box condition and the equations
+\[
+ N!w_j=\sum_{\ell=0}^N (N!/\ell!)t_j^\ell,\qquad 1\le j\le s .
+\]
+On this algebraic graph, $|w_j|\le3$ and
+$|w_j-e^{t_j}|\le 3/(N+1)!$. Replacing one factor at a time in each
+monomial gives
+\[
+ |P_i(t,w)-[P_i](t)|
+ \le 3 X^2 2^X 3^X/(N+1)! .
+\]
+Choose $N$ by increasing it until this rational upper bound is at most
+$\delta$. Since $(N+1)!\ge 2^N$, this needs only $O(r_0+X)$ steps.
+
+\smallskip\noindent\emph{Decoding.}
+For $v_i=P_i(t,w)$ assign signs only in the following three disjoint
+regions:
+\[
+ \begin{array}{c|ccc}
+ \text{sign}&0&+1&-1\\ \hline
+ \text{test}& |v_i|\le\delta&v_i\ge\theta-\delta&
+                         -v_i\ge\theta-\delta .
+ \end{array}
+\]
+Discard a point if any index fails all three tests.
+Every true sign vector occurs in this decoding. Indeed, apply (i)
+to one point realizing it. At the resulting point all nonzero entries
+have modulus greater than $\theta$ and approximation changes every entry
+by at most $\delta$.
+
+Conversely, take an accepted point. A decoded zero gives
+$|[P_i](t)|\le2\delta$. For a decoded sign $\sigma_i=\pm1$ we have
+$\sigma_i[P_i](t)-\theta\ge-2\delta$. Apply (ii) once, at budget $Y$
+and tolerance $2\delta$, to the tests $P_i$ for the zero entries and
+$\sigma_iP_i-\theta$ for the others. A negative shifted value becomes
+zero and a nonnegative one stays nonnegative. Hence a single real
+point in $K$ realizes all the decoded signs, including all strict signs.
+
+\smallskip\noindent\emph{Bit cost.}
+Use Renegar's algorithm~\cite[Proposition~4.1]{RenegarI} on the
+polynomials defining the box, the Taylor equations and the three
+regions, after clearing positive denominators. There are $O(s+m)$
+polynomials in $2s$ variables, of degree at most $\max(N,X)$ and
+coefficient bit length $O(X+r_0+N\log(N+1))$. Their dense encodings
+can be generated in polynomial bit time for fixed $s$. The integers
+$a,b$ may be fixed in the machine, so $q,Y,r_0,N$ themselves are
+polynomially bounded in the input length. Renegar's algorithm lists
+the realizable real algebraic sign vectors in polynomial bit time.
+Filter them as above, discard duplicates, and evaluate the original
+Boolean formula on each vector. This avoids any expansion into disjunctive
+normal form. The empty list gives just the empty vector.
+\end{proof}
+
+\subsection{A polynomial root barrier for each fixed definable number}
+
+\begin{proof}[Proof of \Cref{cor:root-barrier}]
+By Krapp~\cite[Definition~3.1 and Proposition~3.5]{Krapp}, $\xi$ occurs
+as the first coordinate of a nonsingular solution of a square system
+of exponential polynomials over the smallest subring of $\R$ closed
+under exponentiation. Its coefficients are values of closed terms
+formed from integers by ring operations and exponentiation. For each
+occurrence of exponentiation in these coefficients, introduce a variable
+$u_j$ for its argument, in order from inner to outer occurrences.
+The added equations have the form
+$u_j-H_j(e^{u_1},\ldots,e^{u_{j-1}})=0$ for integer polynomials $H_j$.
+Their Jacobian in the new variables is unit lower triangular, and they
+involve none of the original variables. The enlarged system therefore
+has an invertible Jacobian at the enlarged solution $\beta$.
+In particular, for some fixed $s$ and integer polynomial tuple $F$,
+\[
+  F(\beta,\exp\beta)=0,\qquad \beta_1=\xi,
+\]
+and there is a fixed closed rational box $I$ in which $\beta$ is the
+only solution. Invertibility here refers to the derivative of the
+composite map $t\mapsto F(t,\exp t)$.
+
+Choose an integer $M\ge1$ with $I\subseteq[-M,M]^s$. On $K$, impose
+$Mt\in I$ and $F(Mt,(e^{t_j M})_j)=0$. These are rational polynomial
+tests on $(t,\exp t)$, since $M$ is a fixed positive integer. Their
+unique solution is $\beta/M$. Given $p$ as in the statement, add the
+test $p(Mt_1)$. The entire list has budget
+$X=C(D+\lceil\log h\rceil)$ for some fixed integer $C\ge2$, since the
+coefficients of the new test have modulus at most $hM^D$. Applying
+(i) at $\beta/M$ preserves all the defining conditions. Its witness must
+therefore be $\beta/M$ itself. This gives the claimed inequality with
+$k=a$ and $c=C^a$.
+
+For a sign query, adjoin the desired sign test on $p(Mt_1)$ to the
+same fixed system and use \Cref{cor:real-polytime}. The scaling increases
+coefficient bit lengths by $O(D\log(2M))$, and $s$ is fixed. For
+approximation, bisect the first interval of $I$ using rational cuts
+on $Mt_1$. The cuts can be cleared of denominators, and $n+O_I(1)$
+queries of bit length $O_I(n+1)$ give error at most $2^{-n}$. This
+proof makes no uniform claim about extracting the system or isolating
+box from an arbitrary defining formula.
+\end{proof}
+
+\paragraph{A single predicate for integer powers.}
+Take a fixed $\xi>0$ as in \Cref{cor:root-barrier}. We use the existential
+language of ordered real fields with a constant for the base and the
+single predicate $P_\xi(x)$ for $x\in\xi^\Z$. As in~\cite[Section~3]{GHM},
+polynomials are explicit sums of monomials with binary integer coefficients
+and unary exponents, including powers of the base symbol. The language
+contains no general exponential function. The approximation procedure
+above takes $n$ in unary and can return a reduced rational with binary
+numerator and denominator by a final gcd computation.
+
+For $\xi>1$, the approximation procedure and root barrier satisfy
+\cite[Definition~2.2 and Theorem~2.3(2)]{GHM}. For $0<\xi<1$ use the
+definable number $\eta=1/\xi>1$. It has the same set of integer
+powers and its own barrier by \Cref{cor:root-barrier}. A single
+existential variable $v$ with $\eta v=1$ replaces the old constant.
+For $\xi=1$ the predicate reduces to equality with $1$.
+
+For either resulting base $\eta>1$, a negated power predicate can be
+eliminated using
+\[
+ \neg P_\eta(x)\quad\Longleftrightarrow\quad
+ x\le0\ \lor\ \exists y\,\bigl(P_\eta(y)\land y<x<\eta y\bigr).
+\]
+Indeed consecutive powers partition the complement of $\eta^\Z$ in
+the positive reals into these open intervals. Predicates on polynomial
+terms can first be applied to fresh variables constrained to equal the
+terms. These translations have polynomial size and give the stated
+deterministic triply exponential time bound.

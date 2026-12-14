@@ -1,0 +1,201 @@
+\section{Saturated Models, Recursive Extraction, and External Inputs}\label{sec:prelim}
+
+This section sets up the uniform model-theoretic framework used to extract existential total recursive thresholds, establishes the basic arithmetic of the subpower cut $D$ and $\lambda$-precision congruences, and states \Cref{in:algebraic,in:comparison} precisely.
+
+\subsection{Uniform recursive extraction from countably saturated models}\label{sec:extraction}
+
+\begin{lemma}[Uniform recursive threshold extraction]\label{lem:extraction}
+In standard set theory, fix a finite list $T$ of true first-order sentences in the language $\{\in,=\}$ and a fixed first-order formula $H(a,b)$ in $\{\in,=\}$ whose free variables range over natural numbers ($a$ may encode a tuple of natural numbers via a standard computable pairing bijection).
+Assume that $T$ includes the finitely many elementary set-theoretic axioms needed for the existence and uniqueness of finite von Neumann numerals $\bar k$ ($k\in\N$), natural numbers $\omega$, and their standard order.
+Suppose that for every standard $a\in\N$ and every countably saturated model $\cM\models T$, we have $\cM\models H(\bar a, b)$ for every internal $b\in\omega^{\cM}$ exceeding all standard numerals $\bar k$ ($k\in\N$).
+(Here countable saturation means that every countable collection of formulas in countably many free variables with countably many parameters from $\cM$ that is finitely satisfiable in $\cM$ is simultaneously realized in $\cM$.)
+
+Then there exists a total recursive function $B:\N\to\N$ such that in standard mathematics, $H(a,b)$ holds for every $a\in\N$ and every $b\ge B(a)$ (no monotonicity of $H$ in $b$ is assumed).
+Given the explicit syntax of $T$ and $H$, one can write down a Turing machine computing $B$; knowing only that such a finite true list $T$ exists yields the \emph{existence} of a halting Turing machine computing $B$.
+\end{lemma}
+
+\begin{proof}
+Fix a standard input $a\in\N$. Introduce a new constant symbol $c$ and consider the recursively enumerable set of sentences
+\[
+  \Gamma_a = T \cup \{c\in\omega,\ \neg H(\bar a, c)\} \cup \{c>\bar k : k=0,1,2,\dots\},
+\]
+where $\bar k$ is unfolded from the empty set by $k$ successive applications of $x\mapsto x\cup\{x\}$, and $c\in\omega$, $c>\bar k$ are written as pure $\{\in,=\}$-sentences via the elementary definitions in $T$.
+
+Reduce logical connectives to $\{\neg,\land,\exists\}$.
+Build an increasing chain of languages $\mathcal L_0\subset\mathcal L_1\subset\cdots$, where $\mathcal L_0=\{\in,=,c\}$ and $\mathcal L_{n+1}$ is obtained from $\mathcal L_n$ by adjoining a fresh Henkin witness constant $e_\rho$ for every existential sentence $\rho=\exists x\,\varphi(x)$ of $\mathcal L_n$ that has not already been assigned a witness.
+Using layer indices and syntactic encodings, the set of all constants and sentences of $\mathcal L_\infty=\bigcup_{n\ge 0}\mathcal L_n$ is computably enumerable.
+Assign a Boolean variable $v_\sigma\in\{0,1\}$ to each sentence $\sigma$ of $\mathcal L_\infty$, and dovetail an enumeration of the following finite Boolean constraints:
+\begin{enumerate}
+\item $v_\sigma=1$ for each $\sigma\in\Gamma_a$ (recording the index $k$ whenever $c>\bar k$ is enumerated);
+\item equality is an equivalence relation on constants, and substituting equal constants on either side of $\in$ preserves truth values (enumerated over all tuples of constants);
+\item Boolean truth-table clauses for $\neg$ and $\land$, together with $v_{\varphi(t)}\le v_\rho\le v_{\varphi(e_\rho)}$ for every existential sentence $\rho=\exists x\,\varphi(x)$ and every constant $t$ of $\mathcal L_\infty$.
+\end{enumerate}
+At stage $N$, test by exhaustive finite search whether the first $N$ constraints admit a satisfying Boolean assignment.
+At the first stage where no satisfying assignment exists, halt and output $1 + \max(\{0\}\cup\{k : \text{the sentence } c>\bar k \text{ has appeared so far}\})$.
+
+\emph{Termination.}
+Suppose for contradiction that the search never halts.
+For each stage $N$, pick an assignment satisfying the first $N$ constraints (filling unused variables arbitrarily).
+Along the fixed enumeration of all Boolean variables, iteratively thin an infinite set of stages so that each variable eventually stabilizes to a constant truth value.
+Since each constraint involves only finitely many variables, the limit assignment satisfies every constraint.
+Taking the constants of $\mathcal L_\infty$ modulo the true equality relation and interpreting $\in$ by the truth assignment yields a nonempty structure $\cM_0$ in which every element is named by a constant.
+By structural induction on sentences of $\mathcal L_\infty$, the Boolean clauses handle $\neg,\land$ and the witness inequalities handle $\exists$, so $\cM_0\models\Gamma_a$.
+
+To pass to a countably saturated model, well-order $\mathcal P(\N)$ in standard set theory and extend the cofinite filter on $\N$ by transfinite recursion (adjoining each subset whenever it keeps the finite-intersection property, taking unions at limit stages) to obtain a nonprincipal ultrafilter $\cU$ on $\N$.
+Form the ultrapower $\cM = \cM_0^{\N}/\cU$ with constant sequences interpreting constants.
+By induction on formulas (\L o\'s's theorem: Boolean steps use ultrafilter closure, existential steps choose witnesses coordinatewise on a set in $\cU$ and fill remaining coordinates arbitrarily), $\cM\models\Gamma_a$.
+For countable saturation, let $\{\psi_m(\vec x,\vec p)\}_{m\ge 1}$ be a finitely satisfiable countable type over $\cM$ in countably many variables $\vec x$ with parameters $\vec p$.
+Fix representative sequences for all parameters in $\vec p$, and let $A_0=\N$ and, for $m\ge 1$,
+\[
+  A_m = \{j\in\N : j\ge m \text{ and } \cM_0 \models \exists \vec x\ \textstyle\bigwedge_{i=1}^m \psi_i(\vec x,\vec p(j))\}.
+\]
+Each $A_m$ belongs to $\cU$ by finite satisfiability, \L o\'s's theorem, and cofiniteness of $\{j\ge m\}$, and $A_0\supseteq A_1\supseteq\cdots$.
+At each coordinate $j\in\N$, let $m(j)=\max\{m\le j : j\in A_m\}$, choose an assignment in $\cM_0$ simultaneously realizing $\psi_1,\dots,\psi_{m(j)}$ at coordinate $j$, and fill unassigned variables arbitrarily.
+The resulting tuple of sequences realizes every $\psi_m$ on the set $A_m\in\cU$, hence realizes the entire type in $\cM$.
+Forgetting the constant $c$, we obtain a countably saturated model $\cM\models T$ containing an internal natural number $c^{\cM}$ exceeding every standard $\bar k$ with $\cM\models\neg H(\bar a, c^{\cM})$, contradicting the hypothesis.
+Thus the search halts for every standard $a\in\N$.
+
+\emph{Soundness of the output.}
+Suppose in standard mathematics there exists $b\ge B(a)$ for which $H(a,b)$ fails.
+Form the finite subformula closure $\Sigma$ of $T\cup\{H\}$ together with the definitions of numerals and order.
+Starting from a rank level $V_{\alpha_0}$ containing $\omega,a,b$, construct a strictly increasing sequence of ordinals $\alpha_0<\alpha_1<\cdots$ so that for every $\exists x\,\psi(x,\vec y)\in\Sigma$ and every tuple $\vec y\in V_{\alpha_n}$ for which $\exists x\,\psi(x,\vec y)$ holds in the universe, some witness lies in $V_{\alpha_{n+1}}$ (obtained by taking $\alpha_{n+1}>\alpha_n$ above the supremum over $\vec y\in V_{\alpha_n}$ of the least witness rank plus one, using Replacement).
+Let $W=\bigcup_{n\in\N} V_{\alpha_n}$.
+By induction on formulas in $\Sigma$, atomic formulas are preserved by transitivity of $W$ and existential formulas by construction, so $(W,\in)\models T$, standard numerals are preserved, and $(W,\in)\models\neg H(\bar a,b)$.
+Interpreting $c=b$, the structure $(W,\in)$ satisfies every sentence of $\Gamma_a$ used before the search halted (since $b\ge B(a)>k$ for all enumerated $c>\bar k$).
+Interpreting each Henkin constant $e_\rho$ layer by layer as a true witness in $W$ whenever $\rho$ holds in $W$ (and arbitrarily otherwise) produces a satisfying truth assignment for the halting stage's finite constraint set, contradicting unsatisfiability.
+\end{proof}
+
+\begin{remark}[Encoding dimension tuples and conditional hypotheses]\label{rem:turing-theory}
+For tuples $(d,s,r)\in\N^3$ or $(d,s,r,k)\in\N^4$, we encode them as single natural numbers via repeated Cantor pairing $(x,y)\mapsto \frac{1}{2}(x+y)(x+y+1)+x$.
+When proving a conditional reduction such as \Cref{thm:distance-fixed}, we assume a fixed halting Turing machine $M_0$ (with standard code $e$) computes a dimension-dependent threshold $c=M_0(d,s,r)\ge 8$ for which a first-order statement $\Phi(d,s,r,c)$ holds.
+We add to the fixed finite true list $T$ the single universal true sentence asserting that $M_0$ halts on every $(d,s,r)\in\N^3$ and its output $c$ satisfies $\Phi(d,s,r,c)$, together with the elementary arithmetic axioms governing finite Turing machine computations.
+In any model $\cM\models T$ and for any \emph{standard} triple $(d,s,r)$, the standard finite halting trace of $M_0$ on $(d,s,r)$ is reproduced step-by-step internally, so its internal output equals the standard integer $M_0(d,s,r)$.
+\end{remark}
+
+\subsection{Infinite scale, subpower cut, and \texorpdfstring{$\lambda$}{lambda}-precision}\label{sec:subpower}
+
+Throughout \Cref{sec:refinement,sec:diff-proj,sec:kummer,sec:main-thm,sec:cond-q135,sec:path-margin}, we work inside an arbitrary countably saturated model $\cM\models T$ of a single finite true list $T$ of first-order set-theoretic sentences (independent of all dimensions and inputs).
+Following~\cite[\S7.1]{OAI}, we use ordinary notation $\N,\Z,\Q,\R,\C$ for the \emph{internal} number systems of $\cM$, and likewise interpret finite lists, polynomials, algebraic varieties, tangent spaces, and continuous curves internally unless explicitly marked \emph{external} or \emph{standard}.
+We do \emph{not} assume elementary equivalence between $\cM$ and the standard set-theoretic universe.
+
+Fix an internal positive real number $u\in\R$ exceeding every standard natural number, and define the external \emph{subpower cut}
+\[
+  D = \{a\in\R_{\ge 0} : a\le u^\epsilon \text{ for every standard rational } \epsilon>0\}.
+\]
+We write $a\le u^{o(1)}$ as a synonym for $a\in D$.
+Observe that $D$ is closed under standard finite sums and products (given a standard rational $\epsilon>0$, apply the defining bound with smaller positive rational exponents), and that if every entry of a nonempty internal finite list lies in $D$, then its maximum also lies in $D$ (being attained at some internal index).
+We strictly distinguish two notions of size for internal integers $m\in\Z$:
+\begin{itemize}
+\item $m$ is \emph{small} (or \emph{absolutely small}) if $|m|\in D$;
+\item $m$ is \emph{logarithmically bounded} if $\log^+|m|\in D$.
+\end{itemize}
+Similarly, a rational number $r=p/q$ (in lowest terms) is \emph{logarithmically bounded} if $\log^+|p|,\log^+|q|\in D$; a matrix or basis is called small (resp.\ logarithmically bounded) if each entry is.
+
+\begin{definition}[Low data and $\lambda$-precision]\label{def:low-lambda}
+Fix a standard ambient dimension.
+\begin{enumerate}
+\item An internal finite list of algebraic data (numbers, polynomials, equations) is \emph{low} if its length, the degrees of all polynomials, the absolute degree of a single number field containing all coefficients, and all absolute logarithmic heights (using affine height $\haff$ for polynomials) belong to $D$. For a constructible or semialgebraic description, the number of polynomials in the Boolean formula is included in the length. A locally closed variety is \emph{low} if it admits a low description (including the omitted closed part).
+\item Let $\lambda\in\R$ be an internal real number with $\lambda\ge 1$, and form the cut $\lambda D = \{\lambda a : a\in D\}$ (closed under addition and multiplication by elements of $D$).
+  \begin{itemize}
+  \item $z\in\C$ is \emph{$\lambda$-moderate} if $\log^+|z|\in\lambda D$;
+  \item $z\in\C$ is \emph{$\lambda$-negligible} if $z=0$ or $z^{-1}$ is not $\lambda$-moderate (equivalently, $z=0$ or $-\log|z|>\lambda a$ for all $a\in D$);
+  \item two $\lambda$-moderate tuples $x,y$ are \emph{$\lambda$-congruent}, written $x\equiv_\lambda y$, if every coordinate of $x-y$ is $\lambda$-negligible;
+  \item a $\lambda$-moderate tuple $x$ has \emph{$\lambda$-gap} if every low polynomial $P$ (with algebraic coefficients) taking a $\lambda$-negligible value at $x$ satisfies $P(x)=0$ (equivalently, every nonzero value $P(x)$ has $\lambda$-moderate inverse).
+  \end{itemize}
+\end{enumerate}
+Notice that the low-complexity scale $D$ is \emph{fixed} independently of $\lambda$; only the precision threshold $\lambda D$ varies with $\lambda$.
+When $\lambda=1$, $\lambda$-moderate, $\lambda$-negligible, $\lambda$-congruent, and $\lambda$-gap agree with the precision-$g=0$ notions of~\cite[\S7.5]{OAI}; more generally, for any standard $g\ge 0$, taking $\lambda=u^g$ recovers the cut $\{a\ge 0 : a\le u^{g+o(1)}\}$.
+\end{definition}
+
+We collect the elementary closure properties used repeatedly throughout the paper.
+
+\begin{lemma}[Basic arithmetic of $D$ and $\lambda$-precision]\label{lem:cut-arith}
+Let $\lambda\ge 1$ be internal and let the ambient dimension $n$ be standard.
+\begin{enumerate}
+\item[\textup{(i)}] $\lambda$-moderate numbers form a ring and $\lambda$-negligible numbers form its maximal ideal. Every nonzero low algebraic number $c$ satisfies $\log^+|c^{\pm 1}|\in D$, hence is a unit in the $1$-moderate (and every $\lambda$-moderate) ring.
+\item[\textup{(ii)}] A standard finite collection of low lists can be combined into a single low list (the compositum of $k$ number fields of degrees $\le d_i$ has degree $\le \prod_{i=1}^k d_i$).
+\item[\textup{(iii)}] Every low polynomial $P$ in $n$ variables takes $\lambda$-moderate values on $\lambda$-moderate tuples, respects $\lambda$-congruence, and has $\lambda$-moderate partial derivatives of every standard order on any ball of $\lambda$-moderate radius centered at a $\lambda$-moderate point. Specifically, if $\deg P = l\in D$ and $H\ge 1$ bounds the moduli of all coefficients of $P$ and all coordinates of $x,y\in\C^n$, then
+\[
+  |P(x)|\le (l+1)^n H^{l+1},\qquad
+  |P(x)-P(y)|\le (l+1)^{n+1} H^{l+1}\|x-y\|_\infty.
+\]
+\item[\textup{(iv)}] Every partial derivative (even of nonstandard internal order) of a low polynomial $P$ of degree $l$ is low, with the same coefficient field and affine height increased by at most $l\log(l+1)$.
+\item[\textup{(v)}] Composing a low polynomial $P$ of degree $l$ with a fixed linear substitution whose entries lie in $\Q(\ii)$ (such as converting between $(x,\bar x)$ and $(\RePart x,\ImPart x)$) yields a low polynomial over the compositum of the original field with $\Q(\ii)$, with degree at most $l$ and affine height increased by at most a standard polynomial in $l$. Similarly, taking the real or imaginary part of the coefficients of a low polynomial produces a low real-algebraic polynomial.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) If $c_1,c_2\ne 0$ are $\lambda$-moderate, then $\log^+|c_1+c_2|\le \log 2 + \max(\log^+|c_1|,\log^+|c_2|)\in\lambda D$ and $\log^+|c_1c_2|\le\log^+|c_1|+\log^+|c_2|\in\lambda D$.
+If $z\ne 0$ is $\lambda$-negligible and $c\ne 0$ is $\lambda$-moderate, then $-\log|cz| = -\log|z|-\log|c| > \lambda a$ for every $a\in D$ since $\lambda D$ is closed under addition; closure of $\lambda$-negligible numbers under addition follows from $|z_1+z_2|\le 2\max(|z_1|,|z_2|)$, and every non-negligible $\lambda$-moderate number has a $\lambda$-moderate inverse by definition, so the ideal is maximal.
+For a nonzero low algebraic number $c$ in a field $K$ of degree $\le d\in D$ with $h(c)\in D$, \eqref{eq:height-embed} gives $\log^+|c^{\pm 1}|\le d\,h(c)\in D$.
+
+(ii) Follows from multiplicativity of compositum degrees and subadditivity of affine height across standardly many lists.
+
+(iii) There are at most $(l+1)^n$ monomials, each bounded by $H^{l+1}$; telescoping $x^\alpha - y^\alpha$ across at most $l$ factors gives $|x^\alpha - y^\alpha|\le l H^{l-1}\|x-y\|_\infty$, yielding the stated inequalities. Since $n$ is standard and $l\in D$, $(l+1)^{n+1}H^{l+1}$ is $\lambda$-moderate whenever $H$ is. The bound on partial derivatives of every standard order follows immediately by applying the value bound to each partial derivative, which is low by~\textup{(iv)} below (every point in a ball of $\lambda$-moderate radius around a $\lambda$-moderate center is $\lambda$-moderate).
+
+(iv) Differentiating a monomial of degree $\le l$ multiplies its coefficient by an integer of modulus at most $l!\le (l+1)^l$ while keeping distinct surviving monomials distinct, so $\haff$ increases by at most $l\log(l+1)$ and the coefficient field is unchanged.
+
+(v) Let $x=Ly$ be a fixed linear substitution whose entries lie in $\Q(\ii)$ (in standard dimension, such as $x_j=u_j+\ii v_j$, $\bar x_j=u_j-\ii v_j$ or its inverse $(p+q)/2$, $(p-q)/(2\ii)$). Choose a standard positive integer common denominator $M$ clearing all denominators of $L$, and let $C\ge 1$ be a standard bound on the $\ell^1$-norm of each row of $ML$. Composing $P$ with $L$ adjoins at most $\ii$ to the coefficient field (at most doubling its degree) and does not increase total degree. At every non-archimedean place, dividing by $M$ contributes at most $l\log M$ to the height; at archimedean places, expanding each monomial of degree $\le l$ multiplies its archimedean contribution by at most $C^l$ and sums across at most $(l+1)^n$ original monomials, increasing $\haff$ by at most $n\log(l+1)+l\log(MC)\in D$.
+For real and imaginary parts of coefficients, combine the coefficient field $K$ with its complex conjugate $\overline K$ and $\Q(\ii)$ (degree at most $2[K:\Q]^2\in D$); since $(c+\bar c)/2$ and $(c-\bar c)/(2\ii)$ satisfy $h(\RePart c),h(\ImPart c)\le 2h(c)+\log 2$, the resulting real-algebraic polynomial is low.
+\end{proof}
+
+\subsection{External inputs}\label{sec:ext-inputs}
+
+We now state the two external inputs precisely, matching the verified pages of~\cite{OAI} (revision \texttt{0a7d702}).
+
+\begin{extinput}[Low-complexity algebraic elimination, CAD, loci, and implicit coordinates]\label{in:algebraic}
+There exists a single finite list of true first-order set-theoretic sentences (independent of dimensions and inputs) such that in every countably saturated model $\cM$ of this theory, at every infinite scale $u$ with subpower cut $D=\{a\ge 0:a\le u^{o(1)}\}$ and every standard ambient dimension, the following hold with standard exponents in all implicit polynomial complexity bounds~\cite[\S\S7.1--7.2, \S7.4 Lemma~7.2(i)--(iii), Lemma~7.3, and \S7.5]{OAI}:
+\begin{enumerate}
+\item[\textup{(i)}] \textup{(Elimination and real CAD.)}
+Quantifier elimination in algebraically closed fields and (for real algebraic data) in real closed fields preserves lowness whenever the total number of variables in prenex form is standardly bounded.
+For a low list of real algebraic polynomials, cylindrical algebraic decomposition (CAD) along any prescribed variable ordering produces low projection families at every level; over each connected base cell, the actual degree, root multiplicities, and root coincidences of every non-identically-zero polynomial are constant, the ordered real roots form continuous sections, and the decomposition is sign-invariant.
+\item[\textup{(ii)}] \textup{(Closures, components, sampling, and generic \'etale coordinates.)}
+Taking Zariski closures, passing to a single geometric irreducible component, converting between defining equations and Chow forms, and sampling a single point from a nonempty constructible set all preserve lowness. (This does not claim that an unbounded internal list of components or sample points lies in a single low-degree number field.)
+On an irreducible low variety, one can choose a coordinate transcendence basis $t$ such that each remaining coordinate $y$ satisfies an irreducible (squarefree) low defining equation $P_y(t,y)=0$ of the closure of the $(t,y)$-projection; inverting the leading coefficients and discriminants yields generic \'etale coordinates on a low dense open set, on which computing differentials, Jacobian minors, and ranks of low rational functions, and passing between low rational functions and their graphs, preserve lowness.
+\item[\textup{(iii)}] \textup{(Exact low loci.)}
+Every point $p$ in a low locally closed variety lies in a unique smallest relatively closed low subvariety containing $p$, called its \emph{exact low locus}. This locus is irreducible and $p$ lies in every low dense open subset of it (in particular, $p$ is a smooth point). Under a low morphism $f$, the exact low locus of $f(p)$ is the relative closure of the image of the exact low locus of $p$, and the differential of the induced map between exact low loci is surjective at $p$.
+\item[\textup{(iv)}] \textup{(Implicit coordinates at a gap representative.)}
+Fix any standard $g\ge 0$ and take $\lambda=u^g$. At a $\lambda$-gap representative $q$ of a $\lambda$-moderate affine tuple, let $Y$ be its exact low locus, and let $t$ be a coordinate transcendence basis with low projection equations $P_y(t,y)=0$ as in~\textup{(ii)}. Then $\partial_y P_y(q)\ne 0$ has $\lambda$-moderate inverse, and $Y$ admits a local analytic implicit chart $y=\psi(t)$ on a ball centered at $t(q)$ whose radius has $\lambda$-moderate inverse. This implicit graph contains all points of $Y$ sufficiently close to $q$ (within a ball of radius having $\lambda$-moderate inverse), can be taken inside any prescribed low open neighborhood of $q$ in $Y$ (keeping $\lambda$-moderate inverse radius), and after shrinking the radius by a fixed factor has $\lambda$-moderate derivative bounds.
+\end{enumerate}
+\Cref{in:algebraic} involves only fixed-dimension effective algebraic/real-algebraic geometry and local implicit functions; it does \emph{not} invoke Theorem~7.6 of~\cite{OAI} or any arithmetic/transcendence conjecture.
+\end{extinput}
+
+\begin{extinput}[Unrefereed finite-precision comparison and Kummer PG system]\label{in:comparison}
+We take as an external arithmetic hypothesis the following results from the \emph{unrefereed} December~11, 2026 preprint~\cite{OAI} (revision \texttt{0a7d702}) in its computable model setting~$\mathrm R$, over a single finite list of true first-order set-theoretic sentences common to all inputs:
+\begin{enumerate}
+\item[\textup{(i)}] \textup{(Generic Mumford--Tate group detection, \cite[\S6.1 Lemma~6.1 \& \S7.3(ii)]{OAI}.)}
+Let $V=\bigoplus_i V_i \oplus \Q(1)$ be a finite direct sum of admissible rational variations of mixed Hodge structure (with invariant full lattices, polarizable weight gradeds, and quasi-unipotent local monodromy at infinity) together with a separate Tate summand $\Q(1)$ of type $(-1,-1)$.
+On the universal cover of the smooth locus of an irreducible locally closed subvariety $X$ with a flat marking, given the ranks and Hodge index bounds of the summands, there is a fixed finite computable list of representations, each a direct sum of tensor constructions $\bigl(\bigotimes_i V_i^{\otimes n_i}\bigr)(m)$ ($n_i\ge 0$, $m\in\Z$, using the separate Tate block for twists), such that the joint generic Mumford--Tate group $M_X$ (retaining the Tate block) is precisely the pointwise stabilizer in $\prod_i \mathrm{GL}(V_i)\times\mathrm{GL}(\Q(1))$ of all generic Hodge vectors (rational vectors in $W_0\cap F^0$ identically across the marked cover) in these representations. Under the fixed presentation conventions of~\cite[\S7.3]{OAI}, the detection list and degree bounds are standard.
+\item[\textup{(ii)}] \textup{(Kummer path system and PG generators, \cite[Definitions~6.4--6.7 \& \S10.1]{OAI}.)}
+Over $B=\G_m\setminus\{1\}$, the dual (path) Kummer system $L(v)^\vee\simeq L(v)(1)$ (where $L(v)=H^1(\G_m,\{1,v\};\Q)$) is an extension of $\Q(0)$ by $\Q(1)$. In the Betti basis given by a path from $1$ to $v$ followed by a positive loop, and de Rham coordinates given by endpoint multiplicity and $\int\dd z/z$, the Betti-to-de Rham comparison matrix and Hodge filtration are
+\[
+  c(v) = \begin{pmatrix} 1 & 0 \\ \log v & \theta \end{pmatrix},
+  \qquad \theta = 2\pi\ii,
+  \qquad F^0 = \ker\!\left(\int \frac{\dd z}{z}\right),
+\]
+with logarithm computed along the chosen path. In the $2$-adic \'etale realization, a lift of the unit generator is described by compatible $2$-power roots of $v$, acted on by the positive loop via the cyclotomic generator; $\Q(1)$ carries the cyclotomic action and period $\theta$.
+The smooth affine surface family
+\[
+  A_v = \{(x,y,z)\in\A^2\times\G_m : xy=(z-1)(z-v)\}
+\]
+satisfies $H^2(A_v)(1)\simeq L(v)$ compatibly in all three realizations (via the relative pair for $y=0$, excision of $x=0$, and the K\"unneth isomorphism), with explicit rational differential/cone certificates over the function field.
+Under~\cite[Definition~6.7]{OAI}, with unit anchor $\Q(0)$ on a point, integer Tate twists of $H^h$ of smooth affine families of relative dimension $h$ (admitting smooth projective compactifications with relative simple normal crossings boundary over a dense open) are path-geometric (PG) generators; triples realized on a dense open after finite \'etale cover as subquotients of finite direct sums of generators compatibly in all three realizations are PG systems, closed under pullback along projections and direct sum.
+\item[\textup{(iii)}] \textup{(Finite-precision comparison theorem, \cite[\S\S7.3--7.6, Theorem~7.6]{OAI}.)}
+Fix a PG system (or finite direct sum of fixed PG systems with decomposition given in all three realizations) on a smooth base $S$, pass to a connected finite \'etale level cover trivializing the Betti lattice modulo~$4$, include a separate Tate summand $\Q(1)$, and choose algebraic charts on a simple normal crossings compactification, real-algebraic semialgebraic sectors with slightly larger continuation domains, and markings by flat Betti bases and algebraic frames of the canonical logarithmic extensions.
+In setting~$\mathrm R$, assume the triple and PG presentation satisfy all defining properties internally together with the standardness conventions~\cite[\S7.3(i)--(iii)]{OAI}: standard finite presentations for varieties, maps, connections, charts, and subquotients; standard finite semialgebraic Betti topology, markings, and Hodge bounds; arithmetic compatibilities and $2$-adic lattice stability over number fields of standard bounded degree (no standard values are assumed for internal periods).
+Let $u$ be an infinite scale and fix any standard $g\ge 0$ (precision cut $\{|t|\le u^{g+o(1)}\}$).
+  \begin{itemize}
+  \item \textup{(Small Hodge bases.)} For every low irreducible subvariety $X\subset S$ marked at a smooth point in a sector, in each fixed construction by direct sums, tensor products, and Tate twists of either sign, the generic Hodge vectors on $X$ admit a rational basis whose numerators and denominators are bounded in absolute value by $u^{o(1)}$.
+  \item \textup{(Lifting and submersion.)} In a closed affine embedding of the chart containing the sector (including inverses of local boundary equations), let $\sigma$ range over tuples of invertible matrices for each summand (Tate summand separate, including all inverse matrices), and allow standardly many free auxiliary coordinates $w$. Let $p=(x,c(x),w)$ be a moderate point on the comparison graph $\sigma=c(x)$, let $Y$ and $X$ be the residue low loci of $p$ and $x$ (the exact low loci of any gap representatives in their residues), and let $M_X$ be the generic Mumford--Tate group of $X$. Set $\Phi = c(x)^{-1}\sigma$ and $\Omega = \Phi^{-1}\dd\Phi = \sigma^{-1}\nabla\sigma$. Then at every gap representative $q$ in the residue of $p$, $\Phi|_Y$ maps a germ into $M_X$ as a submersion, so
+  \[
+    \Omega_q(T_q Y) = \Lie(M_X)_{\C}
+  \]
+  (using the marking continued to the slightly larger sector). Moreover, there exists a gap representative $(x',c(x'),w')$ in the residue of $p$ lying on the comparison graph itself (with no claim that the free coordinates $w$ stay fixed).
+  \end{itemize}
+\end{enumerate}
+\end{extinput}
+
+\begin{remark}[Independence of the comparison input in \Cref{sec:refinement,sec:diff-proj,sec:cond-q135}]
+We emphasize that \Cref{in:comparison} is never used in \Cref{sec:alg-analysis,sec:refinement,sec:diff-proj,sec:cond-q135} or \Cref{sec:qe-budget}.
+Furthermore, in~\cite{OAI}, Theorem~7.6 is formulated and proved via an arithmetic-tensor argument without invoking complex point Schanuel or Skolem decidability; nevertheless, we treat~\cite{OAI} strictly as an unrefereed external hypothesis throughout.
+\end{remark}

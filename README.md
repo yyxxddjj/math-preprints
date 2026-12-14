@@ -17,6 +17,7 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 | 2026-12 | **Effective Noncancellation and Positivity for Simple Linear Recurrences** | Number Theory / Computability | [PDF](2026-12-simple-lrs-positivity/simple-lrs-positivity-en.pdf) · [TeX](2026-12-simple-lrs-positivity/simple-lrs-positivity-en.tex) |
 | 2026-12 | **Uniform Decidability of the Simple Continuous Skolem Problem in Arbitrary Dimension** | Dynamical Systems / Computability | [PDF](2026-12-simple-continuous-skolem/simple-continuous-skolem-en.pdf) · [TeX](2026-12-simple-continuous-skolem/simple-continuous-skolem-en.tex) |
 | 2026-12 | **Effective Separation on Mixed Exponential Orbits: Skolem Problems, Positivity, and Semialgebraic Reachability with a Shared Clock** | Number Theory / Dynamical Systems / Computability | [PDF](2026-12-mixed-exponential-orbits/mixed-exponential-orbits-en.pdf) · [TeX](2026-12-mixed-exponential-orbits/mixed-exponential-orbits-en.tex) |
+| 2026-12 | **A Quantitative Strengthening of Schanuel's Conjecture** | Transcendence Theory / Computability | [PDF](2026-12-quantitative-schanuel/quantitative-schanuel-en.pdf) · [TeX](2026-12-quantitative-schanuel/quantitative-schanuel-en.tex) |
 
 ---
 
@@ -87,3 +88,12 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 - **Arithmetic input** — Using the finite-precision comparison theorem in OpenAI's preprint *Effective Zilber–Pink for Mixed Shimura Varieties*, the authors also decide whether the target is ever reached and compute a cutoff when visit times are bounded. The same separation estimate yields algorithms for the discrete Skolem problem, Positivity for simple recurrences, and the simple continuous Skolem problem. Arithmetic Input 14.3 specifies the dependency.
 - **AI disclosure and draft status** — GPT-6.3 Astra produced the core mathematical arguments. The manuscript is a research draft and has not been formally verified.
 - **Files** — [PDF, 63 pages](2026-12-mixed-exponential-orbits/mixed-exponential-orbits-en.pdf) · [LaTeX source](2026-12-mixed-exponential-orbits/)
+
+### A Quantitative Strengthening of Schanuel's Conjecture
+- **Authors** — Kun He and Wenjie Jian
+- **Problem** — If several polynomial equations hold approximately on an exponential graph, can a single small change to the arguments make all of them exact?
+- **Main result** — Under the arithmetic assumptions below, the paper gives a simultaneous correction that leaves discrete algebraic powers and multiplicative shifts fixed. When sufficiently many projections satisfy approximate equations, it bounds the total logarithmic length of independent integer relations at the corrected point, independently of the requested precision.
+- **Consequences** — Section 1.5 derives Schanuel's inequality, a quantitative estimate for exponential towers, an algorithm for computing all zeros of an integer linear recurrence, and polynomial-time feasibility for densely encoded sign conditions on the real exponential graph over a unit box of fixed dimension.
+- **Arithmetic input** — The results rely on the finite-precision comparison theorem and supporting results in OpenAI's preprint *Effective Zilber–Pink for Mixed Shimura Varieties*. External Inputs 2.5 and 2.6 specify the assumptions.
+- **AI disclosure and draft status** — GPT-6.3 Astra produced the core proof of the main theorem. The manuscript is a research draft and has not been formally verified.
+- **Files** — [PDF, 75 pages](2026-12-quantitative-schanuel/quantitative-schanuel-en.pdf) · [LaTeX source](2026-12-quantitative-schanuel/)

@@ -1,0 +1,311 @@
+\section{Introduction and Main Results}\label{sec:intro}
+
+\subsection{Motivation and overview}
+
+How much arithmetic information survives when polynomial equations
+hold only approximately? Consider Schanuel's conjecture
+\cite{Lang66,OAISchanuel} in the form
+\[
+ \dim_{\Q}\spn_{\Q}\{z_1,\ldots,z_s\}
+ \ \le\ \trdeg_{\Q}\Q(z_1,\ldots,z_s,e^{z_1},\ldots,e^{z_s}).
+\]
+If every $p+1$ coordinates on the right are algebraically dependent,
+with $0\le p<s$, the conjecture predicts $s-p$ independent integer
+relations among the arguments. How large must their coefficients be?
+If the polynomial equations have small residuals, how far must we
+move the arguments to recover the equations and the integer relations
+at the same point?
+
+We study both questions on the exponential graph and in the presence
+of fixed algebraic powers $U_i=a_i^{n_i}$ and multiplicatively shifted
+exponentials $V_j(z)=e^{z_j}\prod_{\ell=1}^r\alpha_\ell^{M_{j\ell}}$.
+This setting connects transcendence on exponential graphs~\cite{Ax71}
+with the study of linear recurrences and the real exponential
+field~\cite{MW96}. Only the arguments $z_j$ may move.
+
+\Cref{sec:applications} illustrates the two questions with Schanuel's
+inequality, exponential towers, recurrence zeros, and exact feasibility
+on the real exponential graph. Each uses a different feature of the
+lifting results. The recurrence argument uses only the discrete
+specialization. The proof of Schanuel's inequality uses a bound on
+integer relations that stays fixed as the error tends to zero.
+
+In \Cref{thm:main-lifting}, once the discrete exponents satisfy
+$n_i\ge u=X^b$ for a dimension-dependent computable exponent
+$b\ge B(d,s,r)$, we can ask for \emph{any} precision $T\ge u$.
+The displacement is at most $\exp(-T/u^{1/4})$. Each test that is
+nonzero at the corrected point has modulus greater than
+$\exp(-T/u^{1/8})$ at both points.
+At the same time, when every $h$-tuple of continuous coordinates $(z,V(z))$ carries a small test, we obtain $s-h+1$ linearly independent integer relations $q_i\cdot z'=0$ at the \emph{same} lifted point $z'$ whose logarithmic lengths share a single column-truncated budget determined by the largest $\min(h-1,d+r+1)$ scales among $n_i$, the columns of $M$, and $\|z\|_\infty$.
+
+A key architectural feature of our proof is the clean isolation of the arithmetic input.
+The finite-precision comparison theorem from the unrefereed OpenAI preprint~\cite{OAI} (\Cref{in:comparison}) is invoked \emph{only} at the single coarse scale $g=0$ (\Cref{sec:kummer}), where it produces two ingredients: an initial real-imaginary gap point on the exponential graph, and a base-layer rank-defect bound yielding short integer rows with a shared column-truncated budget.
+Everything beyond that single coarse step---raising the precision from $g=0$ to arbitrary $\Lambda = T/u^{1/4}$, constructing continuous graph arcs preserving closed semialgebraic constraints and strict signs, and descending differential rank defects along chains of irreducible low loci---is carried out by a purely algebraic and real-analytic engine (\Cref{sec:alg-analysis,sec:refinement,sec:diff-proj}) that depends only on fixed-dimension low-complexity algebraic elimination (\Cref{in:algebraic}) and never re-invokes Theorem~7.6 of~\cite{OAI}.
+
+This separation of concerns pays an immediate structural dividend in our study of quantitative arithmetic distance lower bounds (bounding polynomial evaluations below in terms of linear-form distances $\Delta_R(z)$).
+We establish these bounds by \emph{two} independent routes:
+\begin{enumerate}
+\item From our arbitrary-precision lifting theorem (\Cref{thm:main-lifting}), a short direct argument (\Cref{cor:distance-arbitrary}) yields the row bound $R_*=kX+b\log X$ and exponent $H^{1/4}$ without changing the threshold function beyond $\max\{B,8(s+1)\}$.
+\item Alternatively, \Cref{thm:distance-fixed} shows \emph{without} invoking Theorem~7.6 of~\cite{OAI} that fixed-precision common lifting alone (\Cref{cor:fixed-lifting}), combined with our purely algebraic refinement and projection engine (\Cref{in:algebraic}), already implies the arithmetic distance bound (at a new total recursive exponent, with row budget $H^{1/8}$ and exponent $H^{1/4}$).
+\end{enumerate}
+
+In the two sections on geometry and algorithms (\Cref{sec:path-margin,sec:compact-box}), the same real-analytic arc engine yields effective geometric and algorithmic applications: path lifting to a common endpoint preserving all closed semialgebraic constraints and isolating every isolated solution (\Cref{thm:path-lifting,cor:isolated-sep}); sign-preserving paths pushing all nonzero polynomial values above a computable threshold (\Cref{thm:nonzero-margin}, \Cref{sec:nonzero-margin}); a halting decision algorithm for emptiness of arbitrary quantified real-closed formulas---including strict inequalities---on shifted exponential graphs inside compact boxes (\Cref{thm:box-emptiness}); and a halting algorithm for computing connected components, isolated points, finiteness, and arbitrary-precision Hausdorff approximations of closed solution sets in compact boxes (\Cref{thm:box-components}).
+
+\subsection{Public data, heights, and basic notation}\label{sec:public-data}
+
+Throughout the paper, $\N=\{0,1,2,\dots\}$, all logarithms are natural logarithms, and $\log^+ t = \max(0,\log t)$ for $t>0$ with $\log^+ 0 = 0$.
+For an algebraic number $\gamma$ lying in a number field $K\subset\C$ (always endowed with its inclusion into $\C$), its \emph{absolute logarithmic Weil height} is
+\[
+  h(\gamma) = \frac{1}{[K:\Q]} \sum_{v\in M_K} d_v \log\max(1, |\gamma|_v),
+\]
+where $M_K$ is the set of places of $K$, $d_v=[K_v:\Q_v]$ is the local degree, and $|\cdot|_v$ extends the standard archimedean or $p$-adic absolute value on $\Q$.
+This definition is independent of the choice of $K\ni\gamma$, satisfies $h(\gamma^{-1})=h(\gamma)$ for $\gamma\ne 0$, $h(m)=\log\max(1,|m|)$ for $m\in\Z$, and for the given complex embedding yields
+\begin{equation}\label{eq:height-embed}
+  \log^+|\gamma| \le [K:\Q]\,h(\gamma),
+  \qquad
+  \log^+|\gamma^{-1}| \le [K:\Q]\,h(\gamma) \quad (\gamma\ne 0).
+\end{equation}
+For a finite tuple $c=(c_1,\dots,c_m)\in K^m$, its \emph{affine logarithmic height} is
+\[
+  \haff(c) = \frac{1}{[K:\Q]}\sum_{v\in M_K} d_v \log\max(1,|c_1|_v,\dots,|c_m|_v)
+  \le \sum_{j=1}^m h(c_j),
+\]
+and the affine height of a polynomial is the affine height of its coefficient vector.
+For vectors we use the maximum norm $\|\cdot\|_\infty$, with the convention that the norm of an empty vector is $0$ and an empty product equals $1$.
+
+\begin{definition}[Public data, budget tests, and arithmetic distance]\label{def:public-data}
+Let $d,s,r\in\N$, $X\ge 2$ be a real number, and $b\in\Z_{\ge 8}$. A \emph{public datum} for $(d,s,r,X,b)$ consists of:
+\begin{enumerate}
+\item Nonzero algebraic numbers $a_1,\dots,a_d,\alpha_1,\dots,\alpha_r\in\C^\times$ lying in a single number field $K\subset\C$ of absolute degree $[K:\Q]\le X$, each with $h(a_i)\le X$ and $h(\alpha_\ell)\le X$. We require $|a_i|=1$ for all $1\le i\le d$ and that $\prod_{i=1}^d a_i^{v_i}$ is not a root of unity for any $0\ne v\in\Z^d$. No unit-modulus or multiplicative independence assumption is placed on $\alpha_1,\dots,\alpha_r$.
+\item Integers $n_1,\dots,n_d$ satisfying $X^b\le n_i\le e^X$ (not required to be distinct), forming $U=(a_1^{n_1},\dots,a_d^{n_d})$, and an integer matrix $M=(M_{j\ell})\in\Z^{s\times r}$ with $|M_{j\ell}|\le e^X$.
+\item A vector $z=(z_1,\dots,z_s)\in\C^s$ defining the shifted exponential coordinates
+\[
+  V_j(z) = e^{z_j}\prod_{\ell=1}^r \alpha_\ell^{M_{j\ell}} \quad (1\le j\le s),
+  \qquad w(z) = (z_1,\dots,z_s,V_1(z),\dots,V_s(z)),
+\]
+and the full point $x(z)=(U,w(z))=(U,z,V(z))\in\C^{d+2s}$, subject to
+\[
+  |z_j|\le e^X,\qquad |V_j(z)|\le e^X,\qquad |V_j(z)|^{-1}\le e^X \qquad (1\le j\le s).
+\]
+No separate bounds are imposed on $e^{z_j}$ or $\prod_\ell \alpha_\ell^{M_{j\ell}}$ individually.
+\end{enumerate}
+When $d=0$, there are no discrete bases or exponents; when $r=0$, the shift products are empty ($=1$); when $s=0$, there are no continuous coordinates or rows of $M$.
+
+A nonzero ordinary polynomial $P$ (in any specified number of variables) with algebraic coefficients is called a \emph{budget-$X$ polynomial} (or \emph{admissible test} when it has $d+s$ variables) if its total degree is at most $X$, each coefficient $\gamma$ satisfies $h(\gamma)\le X$, and all coefficients of $P$ lie in a single number field $K_P\subset\C$ with $[K_P:\Q]\le X$. The field $K_P$ is allowed to vary freely with $P$. When there are $0$ variables, a budget-$X$ polynomial is simply a nonzero algebraic constant satisfying the height and degree bounds.
+
+Write $\cI_s = \{I\subseteq\{1,\dots,2s\}:|I|=s\}$, and for $I\subseteq\{1,\dots,2s\}$ let $w_I(z)$ be the corresponding subtuple of $w(z)$ in its original order; when $s=0$, $\cI_0=\{\varnothing\}$.
+For $0\ne q\in\Z^s$ write $L(q)=\log(2+\|q\|_\infty)$ and $q\cdot z = \sum_{j=1}^s q_j z_j\in\C$ (compared directly in $\C$, not modulo $2\pi\ii\Z$).
+For any real $R\ge 0$, define the \emph{arithmetic distance} at row budget $R$ by
+\[
+  \Delta_R(z) = \min\bigl(\{1\}\cup\{|q\cdot z|: 0\ne q\in\Z^s,\ L(q)\le R\}\bigr),
+\]
+with the convention $\Delta_R(z)=1$ when $s=0$ (or when no nonzero $q$ satisfies $L(q)\le R$).
+\end{definition}
+
+A finite family $\cF$ of pairs $(I,P)$ with $I\in\cI_s$ and $P$ an admissible $(d+s)$-variate test is called a \emph{small-value covering family} (at threshold $e^{-X^b}$) if every $I\in\cI_s$ appears at least once in $\cF$ and $|P(U,w_I(z))|\le e^{-X^b}$ for all $(I,P)\in\cF$.
+
+\subsection{External inputs and existential computability}\label{sec:inputs-overview}
+
+To keep the logical status of every theorem transparent, we separate our external inputs into two explicitly named components, formulated in full detail in \Cref{sec:ext-inputs}:
+\begin{itemize}
+\item \textbf{\Cref{in:algebraic} (Low-complexity algebraic elimination and loci).}
+The fixed-dimension low-complexity algebraic and real-algebraic elimination bounds (quantifier elimination, cylindrical algebraic decomposition, Zariski closures, irreducible components, generic \'etale coordinates, exact low loci, and implicit coordinates at a gap representative) from~\cite[\S\S7.1--7.2, \S7.4 Lemma~7.2(i)--(iii), Lemma~7.3, and \S7.5]{OAI}.
+This component consists solely of effective algebraic and real-algebraic geometry in fixed ambient dimension; it does \emph{not} use Theorem~7.6 of~\cite{OAI}, mixed Shimura varieties, Hodge theory, or any Schanuel/Skolem arithmetic input.
+\item \textbf{\Cref{in:comparison} (Unrefereed arithmetic comparison input).}
+The Kummer path-geometric presentation, generic Mumford--Tate group detection, and finite-precision comparison theorem (Lemma~6.1, Definitions~6.4--6.7, \S7.3, Theorem~7.6(i)--(ii), and \S10.1) from the \emph{unrefereed} December~11, 2026 OpenAI preprint~\cite{OAI} (revision \texttt{0a7d702}), in its computable model setting~$\mathrm R$.
+\end{itemize}
+
+Every total recursive threshold function and halting decision algorithm proved via \Cref{lem:extraction} is an \emph{existential} computability result: it guarantees the existence of a halting Turing machine (uniformly in the dimensions), but because it relies on proof search over a fixed finite true fragment of set theory (including the unrefereed input when \Cref{in:comparison} is used), the argument gives no numerical values for these exponents. In \Cref{app:signs} we use the fact that for fixed dimension they are constants.
+
+\subsection{Statements of main results}\label{sec:main-results}
+
+\begin{theorem}[Arbitrary-precision common exact lifting and shared-column row budget]\label{thm:main-lifting}
+Conditional on \Cref{in:comparison} (Theorem~7.6 of the unrefereed preprint~\cite{OAI}) and \Cref{in:algebraic}, there exists a total recursive function $B:\N^3\to\Z_{\ge 8}$ (existential; no explicit numerical bound is currently known) with the following property.
+Let $d,s,r\in\N$, let $b\ge B(d,s,r)$ be an integer, let $(a,\alpha,n,M,z)$ be a public datum as in \Cref{def:public-data} with parameter $X\ge 2$, and set $u=X^b$ and $x=(U,w(z))$.
+Let $T\ge u$ be an \emph{arbitrary} real number (the discrete exponent lower bound $n_i\ge u$ does not depend on $T$).
+
+Then there exists a single nearby point $z'\in\C^s$---moving only $z$ while keeping $a,\alpha,n,M$ and the formula for $V(z')$ fixed---such that, writing $x'=(U,w(z'))$, the following hold simultaneously:
+\begin{enumerate}
+\item[\textup{(i)}] \textup{(Displacement.)} $\|x'-x\|_\infty \le \exp(-T/u^{1/4})$.
+\item[\textup{(ii)}] \textup{(Arbitrary-precision lifting and two-sided separation with conjugates.)}
+For every $2(d+2s)$-variate budget-$X$ polynomial $P$ (with coefficient field varying arbitrarily with $P$),
+\begin{align*}
+  |P(x,\bar x)| \le e^{-T/u^{1/8}} &\;\Longrightarrow\; P(x',\overline{x'})=0
+    \;\Longrightarrow\; |P(x,\bar x)| \le e^{-T/u^{1/4}},\\
+  P(x',\overline{x'}) \ne 0 &\;\Longrightarrow\;
+    \min\bigl\{|P(x,\bar x)|,\,|P(x',\overline{x'})|\bigr\} > e^{-T/u^{1/8}}.
+\end{align*}
+In particular, $|P(x,\bar x)|\le e^{-T}$ implies $P(x',\overline{x'})=0$.
+\item[\textup{(iii)}] \textup{(Preservation of short exact relations.)}
+Every nonzero integer row $v\in\Z^s$ satisfying $v\cdot z=0$ and $L(v)\le sX+b\log X$ also satisfies $v\cdot z'=0$.
+\item[\textup{(iv)}] \textup{(Shared-column row budget under $h$-tuple covering.)}
+Let $0\le h\le s$, and suppose that for every $h$-element subset $I\subseteq\{1,\dots,2s\}$ there exists a $(d+h)$-variate budget-$X$ polynomial $P_I$ (in the un-conjugated coordinates) with $|P_I(U,w_I(z))|\le e^{-T}$.
+Then $h\ge 1$. Setting $p=h-1$, $k=\min(p,d+r+1)$, and letting $A_1\ge\cdots\ge A_{d+r+1}$ be the descending rearrangement of the $d+r+1$ quantities
+\[
+  n_1,\dots,n_d,\qquad \max\bigl(1,\max_{1\le j\le s}|M_{j\ell}|\bigr)\ (1\le\ell\le r),\qquad \max(1,\|z\|_\infty),
+\]
+there exist $s-p$ linearly independent integer rows $q_1,\dots,q_{s-p}\in\Z^s$ over $\Q$ such that at the \emph{same} lifted point $z'$,
+\begin{align*}
+  q_i\cdot z' &= 0 \qquad (1\le i\le s-p),\\
+  \sum_{i=1}^{s-p} L(q_i) &\le \sum_{\nu=1}^k \log A_\nu + b\log X \le kX + b\log X \le X^{b/8},\\
+  \|z'-z\|_\infty &\le \frac{\exp(-(X+s+L(q_i))^4)}{s(2+\|q_i\|_\infty)} \qquad (1\le i\le s-p).
+\end{align*}
+When $s=0$, \textup{(iv)} asserts simply that no $h=0$ covering test exists (without invoking rows or denominators containing $s$).
+\end{enumerate}
+\end{theorem}
+
+Note that the lifted point $z'$ is not required to satisfy the original size bounds $|z'_j|,|V_j(z')|^{\pm 1}\le e^X$, and the covering hypothesis in~(iv) uses ordinary polynomials in $(U,w_I(z))$ without complex conjugation.
+Specializing \Cref{thm:main-lifting} to $T=u=X^b$ and $h=s$ immediately yields fixed-precision common exact lifting and the fixed-scale separation dichotomy.
+
+\begin{corollary}[Fixed-precision common exact lifting and dichotomy]\label{cor:fixed-lifting}
+Conditional on \Cref{in:comparison} (Theorem~7.6 of the unrefereed preprint~\cite{OAI}) and \Cref{in:algebraic}, let $b_2(d,s,r)=B(d,s,r)$ be the existential total recursive function of \Cref{thm:main-lifting}.
+For any public datum with $b\ge b_2(d,s,r)$ and any finite small-value covering family $\cF$ (each $I\in\cI_s$ appearing at least once, $|P(U,w_I(z))|\le e^{-X^b}$ for all $(I,P)\in\cF$), we must have $s\ge 1$, and there exist a single $z'\in\C^s$ and a single $0\ne q\in\Z^s$ such that
+\begin{equation}\label{eq:fixed-lifting}
+\begin{aligned}
+  L(q) &\le X^{b/8},\qquad q\cdot z'=0,\qquad
+  \|z'-z\|_\infty \le \frac{\exp(-(X+s+L(q))^4)}{s(2+\|q\|_\infty)},\\
+  P(U,w_I(z')) &= 0 \qquad ((I,P)\in\cF).
+\end{aligned}
+\end{equation}
+Consequently, for every public datum with $b\ge b_2(d,s,r)$, either $s\ge 1$ and there exists $0\ne q\in\Z^s$ with $L(q)\le X^{b/8}$ and $|q\cdot z|\le \exp(-(X+s+L(q))^4)$, or there exists $I\in\cI_s$ such that $|P(U,w_I(z))|>\exp(-X^b)$ for every admissible test $P$.
+\end{corollary}
+
+Next we present our two derivations of quantitative arithmetic distance lower bounds.
+The first is a short direct corollary of \Cref{thm:main-lifting} that retains the column-truncated row bound $R_*=kX+b\log X$. The second is a comparison-free conditional reduction from fixed-precision common exact lifting~\eqref{eq:fixed-lifting} alone.
+
+\begin{corollary}[Arithmetic distance lower bound via arbitrary-precision lifting]\label{cor:distance-arbitrary}
+Assume the conclusion of \Cref{thm:main-lifting} with its total recursive threshold $B(d,s,r)$, obtained here under \Cref{in:comparison,in:algebraic}.
+Set the existential total recursive function $b_1(d,s,r)=\max\{B(d,s,r),\,8(s+1)\}$.
+For every $d,s,r\in\N$, every integer $b\ge b_1(d,s,r)$, and every public datum with parameter $X\ge 2$, set
+\[
+  H = X^b,\qquad k = \min\bigl(\max\{s-1,0\},\,d+r+1\bigr),\qquad R_* = kX + b\log X.
+\]
+Then $R_*\le H$, and there exists a single $I\in\cI_s$ such that every admissible $(d+s)$-variate test $P$ satisfies
+\[
+  |P(U,w_I(z))| \ge e^{-H}\Delta_{R_*}(z)^{H^{1/4}} \ge e^{-H}\Delta_H(z)^H,
+\]
+with the first inequality strict whenever $\Delta_{R_*}(z)>0$.
+\end{corollary}
+
+\begin{theorem}[Conditional reduction from fixed-precision lifting to arithmetic distance]\label{thm:distance-fixed}
+Assume \emph{only} that fixed-precision common exact lifting~\eqref{eq:fixed-lifting} holds for some total recursive function $b_2:\N^3\to\Z_{\ge 8}$ (for all $(d,s,r)$, all public data with $b=b_2(d,s,r)$, and all finite small-value covering families $\cF$), together with \Cref{in:algebraic}.
+(This theorem does \emph{not} assume \Cref{in:comparison}, Theorem~7.6 of~\cite{OAI}, or the arbitrary-precision statement \Cref{thm:main-lifting}.)
+Then there exists a total recursive function $B_{\mathrm{dist}}:\N^3\to\Z_{\ge 8}$ (existential; obtained by changing the dimension-dependent exponent) such that for all $d,s,r\in\N$, every integer $b\ge B_{\mathrm{dist}}(d,s,r)$, and every public datum with parameter $X\ge 2$ and $H=X^b$, there exists $I\in\cI_s$ such that every admissible $(d+s)$-variate test $P$ satisfies
+\[
+  |P(U,w_I(z))| \ge e^{-H}\Delta_{H^{1/8}}(z)^{H^{1/4}} \ge e^{-H}\Delta_H(z)^H,
+\]
+with the first inequality strict whenever $\Delta_{H^{1/8}}(z)>0$.
+\end{theorem}
+
+We now state our geometric and algorithmic applications.
+For $v\in\C^s$, write $x(v)=(U,v,V(v))\in\C^m$ with $m=d+2s$, and $p(v)=(\RePart x(v),\ImPart x(v))\in\R^{2m}$.
+For any point $y\in\R^{2m}$ and subset $S\subseteq\R^{2m}$, define $\dist_\infty(y,S)=\inf_{w\in S}\|y-w\|_\infty$, with the convention $\dist_\infty(y,\varnothing)=+\infty$.
+Call a subset $S\subseteq\R^{2m}$ a \emph{$(k,X)$-real constraint set} if it is defined by a prenex first-order formula over the real closed field $\R$ with at most $k$ quantified real variables and arbitrary finite Boolean structure, where every atomic formula is a sign condition ($=0$, $>0$, or $<0$) on a budget-$X$ polynomial with real algebraic coefficients (each polynomial having its own number field of degree at most $X$).
+
+\begin{theorem}[Path lifting to a common endpoint and separation of isolated solutions]\label{thm:path-lifting}
+Conditional on \Cref{in:comparison} (Theorem~7.6 of the unrefereed preprint~\cite{OAI}) and \Cref{in:algebraic}, there exists an existential total recursive function $B_{\mathrm{path}}:\N^4\to\Z_{\ge 8}$ with the following property.
+Let $d,s,r,k\in\N$, $b\ge B_{\mathrm{path}}(d,s,r,k)$, and let $(a,\alpha,n,M,z)$ be a public datum with parameter $X\ge 2$.
+Set $u=X^b$, let $0<\eps\le e^{-u}$ be arbitrary, and put $R=\eps^{u^{-1/4}}$ and $D_*=\eps^{u^{-1/8}}$.
+Then there exists a \emph{single} endpoint $z'\in\C^s$ (keeping $a,\alpha,n,M$ and the formula for $V$ fixed) satisfying the following properties:
+\begin{enumerate}
+\item[\textup{(i)}] For every starting point $v\in\C^s$ with $\|v-z\|_\infty\le\eps$ (not required to satisfy the original size bounds), there is a continuous path $\gamma_v:[0,1]\to\C^s$ from $v$ to $z'$ with $\|x(\gamma_v(t))-x(z)\|_\infty\le R$ for all $t\in[0,1]$, such that:
+  \begin{itemize}
+  \item every \emph{closed} $(k,X)$-real constraint set containing $p(v)$ contains $p(\gamma_v(t))$ for all $t\in[0,1]$;
+  \item for every $2m$-variate real budget-$X$ polynomial $Q$, the sign of $Q(p(\gamma_v(t)))$ never reverses and, once zero, remains zero;
+  \item every $2m$-variate complex budget-$X$ polynomial vanishing at $(x(v),\overline{x(v)})$ vanishes along $(x(\gamma_v(t)),\overline{x(\gamma_v(t))})$ for all $t\in[0,1]$.
+  \end{itemize}
+\item[\textup{(ii)}] For every starting point $v\in\C^s$ with $\|v-z\|_\infty\le\eps$, for $y(v)$ equal to either $p(v)$ or $(x(v),\overline{x(v)})$, and for every $2m$-variate budget-$X$ polynomial $P$, $|P(y(v))|\le\eps$ implies $P(y(z'))=0$, while $P(y(z'))\ne 0$ implies $\min\{|P(y(v))|,|P(y(z'))|\}>D_*$. For every $(k,X)$-real constraint set $S$, $\dist_\infty(p(v),S)\le\eps$ implies $p(z')\in\overline S$, while $p(z')\notin\overline S$ implies $\min\{\dist_\infty(p(v),S),\dist_\infty(p(z'),S)\}>D_*$.
+\item[\textup{(iii)}] If for every $I\in\cI_s$ there exist a point $v_I\in\C^s$ with $\|v_I-z\|_\infty\le\eps$ and an admissible test $P_I$ with $|P_I(U,w_I(v_I))|\le\eps$, then $s\ge 1$, all such tests vanish simultaneously at $z'$, and there exists $0\ne q\in\Z^s$ with $q\cdot z'=0$, $L(q)\le X^{b/8}$, and $R\le \exp(-(X+s+L(q))^4)/(s(2+\|q\|_\infty))$. When $s=0$, \textup{(iii)} asserts simply that no such covering test exists (without using rows or denominators containing $s$).
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Quantitative separation of isolated solutions]\label{cor:isolated-sep}
+Under the hypotheses and notation of \Cref{thm:path-lifting} (conditional on \Cref{in:comparison} and \Cref{in:algebraic}), suppose $z$ is an isolated point of an intersection $\bigcap_{\iota} \{v\in\C^s : p(v)\in S_\iota\}$ of any family of closed $(k,X)$-real constraint sets (in particular, $z$ belongs to the intersection).
+Then every endpoint $z'$ given by \Cref{thm:path-lifting} for any $\eps\in(0,e^{-u}]$ must equal $z$, and no other point $v$ of that common solution set satisfies $0<\|v-z\|_\infty\le e^{-u}$.
+\end{corollary}
+
+For compact-box decision problems we fix algebraic parameters $U_i$ and nonzero algebraic shift factors $c_j$, with no multiplicative independence or exponent lower-bound requirement.
+Represent real algebraic numbers by squarefree integer polynomials together with isolating rational open intervals whose endpoints are not roots, and complex algebraic numbers by their real and imaginary parts.
+For $H\in\N$, write
+\[
+  K_H = \{z\in\C^s : |\RePart z_j|\le H,\ |\ImPart z_j|\le H\ \text{for } 1\le j\le s\},
+  \qquad x(z)=(U,z,(c_j e^{z_j})_{j=1}^s).
+\]
+
+\begin{theorem}[Exact emptiness decision in compact boxes with strict inequalities]\label{thm:box-emptiness}
+Conditional on \Cref{in:comparison} (Theorem~7.6 of the unrefereed preprint~\cite{OAI}) and \Cref{in:algebraic}, there exists an existential uniform halting algorithm (no explicit complexity bound is currently known) for the following problem:
+given dimensions $d,s\in\N$, algebraic numbers $U_1,\dots,U_d\in\Qbar$ and nonzero algebraic numbers $c_1,\dots,c_s\in\Qbar^\times$ (each of which may be specified as an integer-power product of given nonzero algebraic numbers), an integer $H\ge 0$, and a real-closed-field formula $\varphi$ with real algebraic coefficients (allowing arbitrary Boolean combinations, strict inequalities, and quantified auxiliary real variables) whose free variables are the real and imaginary parts of $x(z)$, decide whether the set
+\[
+  Z = \{z\in K_H : \varphi(\RePart x(z),\ImPart x(z))\}
+\]
+is empty.
+\end{theorem}
+
+\begin{theorem}[Computable connected components, isolated points, and Hausdorff approximation]\label{thm:box-components}
+Conditional on \Cref{in:comparison} (Theorem~7.6 of the unrefereed preprint~\cite{OAI}) and \Cref{in:algebraic}, let $d,s,U,c,H,\varphi$ and $Z\subseteq K_H$ be as in \Cref{thm:box-emptiness}, and assume as an input promise that $Z$ is \emph{closed} in $K_H$ (the ambient real semialgebraic set defined by $\varphi$ need not be closed).
+Then $Z$ has finitely many connected components, each of which is path-connected.
+Moreover, there exists an existential uniform halting algorithm that:
+\begin{enumerate}
+\item[\textup{(i)}] computes the number of connected components of $Z$ and the number of isolated points of $Z$, decides whether $Z$ is finite, and outputs $|Z|$ when $Z$ is finite;
+\item[\textup{(ii)}] assigns canonical indices $1,\dots,C$ to the connected components of $Z$ and, given any rational $\epsilon>0$, outputs for each component a finite set of points in $(\Q+\ii\Q)^s$ at complex maximum-norm Hausdorff distance strictly less than $\epsilon$ from that component.
+\end{enumerate}
+\end{theorem}
+
+\input{sections/consequences}
+
+\subsection{Architecture of the proof}\label{sec:architecture}
+
+\Cref{fig:architecture} summarizes the logical structure of the paper and shows how the unrefereed comparison theorem (\Cref{in:comparison}) is isolated inside \Cref{sec:kummer}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=10.5mm and 9mm,
+  box/.style={draw=ink, rounded corners=2pt, fill=paperbg, align=center,
+              font=\footnotesize, inner sep=5pt, minimum width=3.2cm},
+  arith/.style={draw=wine, thick, rounded corners=2pt, fill=wine!6, align=center,
+                font=\footnotesize, inner sep=5pt, minimum width=3.4cm},
+  condres/.style={draw=ink, thick, rounded corners=2pt, fill=ink!7, align=center,
+                  font=\footnotesize, inner sep=5pt, minimum width=3.4cm},
+  res/.style={draw=sea, thick, rounded corners=2pt, fill=sea!6, align=center,
+              font=\footnotesize, inner sep=5pt, minimum width=3.4cm},
+  arr/.style={-{Stealth[length=5pt]}, thick, draw=ink!80},
+  rarr/.style={-{Stealth[length=5pt]}, thick, draw=wine!85}
+]
+\node[box] (alg) {\textbf{\Cref{sec:alg-analysis}}\\Elementary analysis, lattice\\\& differential algebra};
+\node[box, right=12mm of alg] (inA) {\textbf{\Cref{in:algebraic}}\\Low algebraic elimination\\\& CAD (no Thm.~7.6)};
+\node[arith, right=12mm of inA] (inB) {\textbf{\Cref{in:comparison}}\\Unrefereed~\cite{OAI} Thm.~7.6\\\& Kummer PG (\S6)};
+
+\node[box, below=10.5mm of alg] (ref) {\textbf{\Cref{sec:refinement}}\\Real gaps, Sylvester proj.,\\arbitrary-$\Lambda$ arcs (\S4)};
+\node[box, below=10.5mm of inA] (dproj) {\textbf{\Cref{sec:diff-proj}}\\Rank defect \& small\\monomial projection (\S5)};
+\node[arith, below=10.5mm of inB] (kum) {\textbf{\Cref{sec:kummer}}\\Initial $g=0$ gap point\\\& shared-column rows (\S6)};
+
+\node[condres, below=11.5mm of ref] (cond) {\textbf{\Cref{sec:cond-q135}}\\Fixed lifting $\to$ distance\\(\Cref{thm:distance-fixed},\\no \Cref{in:comparison})};
+\node[res, below=11.5mm of dproj] (apps) {\textbf{\Cref{sec:path-margin,sec:compact-box}}\\Path lifting (\Cref{thm:path-lifting}), margins,\\box emptiness \& components};
+\node[res, below=11.5mm of kum] (main) {\textbf{\Cref{sec:main-thm}}\\Arbitrary-precision lifting\\(\Cref{thm:main-lifting}) $\to$ \Cref{cor:distance-arbitrary}};
+
+\draw[arr] (alg) -- (ref);
+\draw[arr] (alg) -- (dproj);
+\draw[arr] (alg.south east) to[out=-12,in=166] (kum.north west);
+\draw[arr] (inA) -- (ref);
+\draw[arr] (inA) -- (dproj);
+\draw[arr] (inA) -- (kum);
+\draw[rarr] (inB) -- (kum);
+
+\draw[arr] (ref) -- (dproj);
+\draw[arr] (dproj) -- (kum);
+\draw[arr] (ref.north east) to[out=18,in=164] (kum.north west);
+
+\draw[arr] (ref) -- (cond);
+\draw[arr] (dproj) -- (cond);
+
+\draw[arr] (ref) -- (apps);
+\draw[rarr] (kum) -- (apps);
+
+\draw[arr] (ref.south east) to[out=-15,in=166] (main.north west);
+\draw[arr] (dproj) -- (main);
+\draw[rarr] (kum) -- (main);
+\end{tikzpicture}
+\caption{Dependency architecture. Blue boxes (including the dark-blue box for \Cref{thm:distance-fixed} in \Cref{sec:cond-q135}) use no comparison theorem; red boxes isolate the single coarse-scale ($g=0$) entry of \Cref{in:comparison} in \Cref{sec:kummer}; teal boxes denote main results and applications that inherit \Cref{in:comparison} exclusively through \Cref{sec:kummer}.}
+\label{fig:architecture}
+\end{figure}

@@ -1,0 +1,125 @@
+\section{Computing the zero set of a recurrence}\label{app:recurrences}
+
+\begin{proof}[Proof of \Cref{cor:recurrence-zeros}]
+We use just one consequence of \Cref{cor:fixed-lifting}.
+For $s=r=0$ the only coordinate set is $\varnothing$, so a single small value would give a forbidden covering family.
+Thus, with $b=b_2(d,0,0)$, whenever the bases satisfy \Cref{def:public-data} at budget $X$ and $X^b\le k\le e^X$, every admissible test $P$ satisfies
+\begin{equation}\label{eq:recurrence-gap}
+  |P(U(k))|>e^{-X^b},\qquad U(k)=(a_1^k,\ldots,a_d^k).
+\end{equation}
+On each of finitely many arithmetic progressions we will apply this bound to the sum contributed by the surviving roots of largest modulus.
+The key point is that repeated roots increase the required budget only logarithmically in $k$.
+
+\smallskip\noindent\textit{Removing the zero root.}
+Write the recurrence as $u_{n+q}=\sum_{j=0}^{q-1}c_j u_{n+j}$ for $n\ge0$.
+Here $q\ge1$.
+Let $\nu$ be the multiplicity of zero in $Y^q-\sum_{j=0}^{q-1}c_jY^j$, and let $\lambda_j$ be its distinct nonzero roots, of multiplicities $m_j$.
+Multiplying the generating series by the reciprocal polynomial gives
+\[
+  \sum_{n\ge0}u_n x^n=\frac{N(x)}{Q(x)},\qquad
+  Q(x)=1-\sum_{j=0}^{q-1}c_jx^{q-j}=\prod_j(1-\lambda_jx)^{m_j},
+  \qquad \deg N<q,
+\]
+since the recurrence cancels all coefficients of degree at least $q$ in the product.
+As $\deg Q=q-\nu$, the polynomial part contributes only at indices $n<\nu$, which we check directly.
+Compute the partial fractions of the proper part by equating coefficients.
+For $1\le i\le m_j$, the coefficient of $x^n$ in $(1-\lambda_j x)^{-i}$ is $\binom{n+i-1}{i-1}\lambda_j^n$.
+We therefore obtain computable $p_j\in\Qbar[Y]$ of degree less than $m_j$ with
+\[
+  u_n=\sum_j p_j(n)\lambda_j^n\qquad(n\ge\nu).
+\]
+An empty sum gives the entire tail as zeros.
+
+\smallskip\noindent\textit{Finding independent phases.}
+Put $\rho_j=|\lambda_j|$ and $\beta_j=\lambda_j/\rho_j$.
+We need a subtuple $a=(a_1,\dots,a_d)$ of these phases, multiplicatively independent modulo roots of unity, an integer $T\ge1$ and vectors $v_j\in\Z^d$ with $\beta_j^T=a^{v_j}=\prod_i a_i^{v_{ji}}$.
+We give the search explicitly.
+
+We work with exact algebraic numbers.
+To isolate the roots of a squarefree rational polynomial $f$ of degree $m$ and leading coefficient $c$, search for $m$ disjoint disks with centers $z\in\Q+\ii\Q$ and arbitrarily small rational radii $r$ satisfying $|f(z)|<|c|r^m$.
+The factorization of $f$ puts a root in each disk, and sufficiently close centers exist by continuity.
+For sums and products, polynomials with the desired roots are obtained by taking all pairwise sums or products of roots and using symmetry.
+After removing repeated factors by a gcd, refinement identifies the desired root.
+Reciprocals, conjugates and positive square roots use reciprocal polynomials, conjugate disks and the substitution $x\mapsto x^2$, respectively.
+To compare two numbers, isolate their difference, test whether it is the root zero and, for a nonzero real difference, refine until its sign is clear.
+
+For any nonempty subtuple $\gamma$ of length $p$, compute an upper bound $D_0$ for $[\Q(\gamma):\Q]$ by multiplying the degrees of defining polynomials.
+Choose an integer $A\ge2$ bounding all conjugate moduli and clearing denominators so that each $A\gamma_i$ is an algebraic integer.
+One can take a sufficiently large multiple of the leading coefficients of integer defining polynomials, since multiplying a root by the leading coefficient gives an algebraic integer.
+The archimedean contribution to $h(\gamma_i)$ is at most $\log A$, and so is the finite contribution since $|\gamma_i|_v\le |A|_v^{-1}$ at finite places.
+Thus $h(\gamma^v)\le2\|v\|_1\log A$ by the height definition and invariance under inversion.
+
+For the search it suffices to construct a finite set $S$ containing every $y$ of degree at most $D_0$ and height at most $2p\log A$.
+Indeed, each coefficient of the monic minimal polynomial of $y$ has height at most $D_0(\log 2+h(y))$.
+At each place its absolute value is bounded by the product of $\max(1,|y'|_v)$ over the conjugates $y'$ in a splitting field, with an extra factor $2^{D_0}$ at archimedean places by the elementary symmetric formulas.
+Summing gives the bound since the Galois group permutes the places with their local degrees.
+For coprime integers $a,b$ with $b>0$, the height of $a/b$ is $\log\max(|a|,b)$ by definition.
+Hence $S$ can consist of all roots of monic rational polynomials of degrees $1$ through $D_0$ whose coefficients have numerators and denominators of absolute value at most $(2A^{2p})^{D_0}$.
+
+For $N=1,2,\dots$, inspect all $v\in\Z^p$ with $\|v\|_\infty=N$.
+Declare dependence if any $\gamma^v=1$, and independence if every $\gamma^v$ on this shell lies outside $S$.
+Indeed, any dependence gives $\gamma^w=1$ for some nonzero $w$ after clearing the order of a root of unity.
+With $t=\|w\|_\infty$, rounding $Nw/t$ coordinatewise gives a vector $v$ on the shell with $\|tv-Nw\|_\infty\le t$.
+Then
+\[
+  t h(\gamma^v)=h(\gamma^{tv-Nw})\le 2pt\log A,
+\]
+so no shell certifies independence.
+In the independent case $v\mapsto\gamma^v$ is injective, so only finitely many vectors map into $S$.
+The search therefore halts in both cases.
+Choose a maximal independent subtuple $a$, possibly empty.
+For each omitted phase, maximality gives a relation with $a$ that must involve that phase with nonzero exponent.
+Search for $\beta_j^{t_j}=a^{w_j}$ with $t_j\ge1$ and $w_j\in\Z^d$, taking $t_j=1$ and the corresponding unit vector for selected phases.
+Take a common multiple $T$ of the $t_j$ and put $v_j=(T/t_j)w_j$.
+
+\smallskip\noindent\textit{Separating the moduli.}
+Fix $0\le t<T$ and write $n=t+Tk$ with $k\in\N$.
+For $n\ge\nu$, summing over the distinct $R=\rho_j^T$ gives
+\[
+  u_{t+Tk}=\sum_R R^k F_R(k,U(k)),\qquad
+  F_R(Y,Z)=\sum_{j:\,\rho_j^T=R}\lambda_j^t p_j(t+TY)Z^{v_j}.
+\]
+Combine equal Laurent monomials and discard each identically zero $F_R$.
+If none remain, output the progression of all $n\ge\nu$ in this residue class.
+Otherwise let $R_0$ be the largest remaining $R$.
+Clear negative powers in $F_{R_0}$ by multiplying by one monomial in $Z$, obtaining a nonzero ordinary polynomial $P(Y,Z)$ with
+$|P(k,U(k))|=|F_{R_0}(k,U(k))|$.
+Choose one nonzero coefficient $\sum_{i=0}^m b_iY^i$ of $P$ viewed as a polynomial in $Z$, with $b_m\ne0$.
+Compute an integer $K_0\ge1$ strictly greater than $\sum_{i<m}|b_i/b_m|$, so the leading term dominates the rest at every $k\ge K_0$.
+Thus $P(k,Z)$ is nonzero for every $k\ge K_0$.
+
+\smallskip\noindent\textit{Computing the cutoff.}
+For each integer $\ell\ge1$, on the block $2^{\ell-1}\le k<2^\ell$ set $X=C\ell$.
+Let $D$ be the maximum $Y$-degree of the remaining $F_R$.
+We detail how to choose an integer $C\ge2$ independent of $\ell$.
+First bound $\deg_Z P$ and the degree of a field containing $a$ and all coefficients of $P$ by $C$, again using a product of degrees for the field.
+Choose integers $A_1,B_1\ge1$ so that $A_1$ clears the algebraic denominators of these numbers and $B_1$ bounds the sum of their moduli under every embedding, counting all coefficient occurrences.
+Each coefficient $\xi$ of $P(k,Z)$ has $A_1\xi$ integral and all conjugates of modulus at most $B_1 2^{D\ell}$.
+Consequently
+\[
+ h(\xi)\le\log A_1+\log B_1+D\ell\log 2.
+\]
+The same bound covers the bases.
+Taking $C\ge A_1+B_1+D$ suffices for these heights.
+
+Increase $C$ so that $2^C$ bounds the sum of absolute values of all coefficients of the $F_R$ with $R<R_0$.
+Choose a rational $0<\eta\le1$ with $R/R_0\le1-\eta$ for these $R$, taking $\eta=1$ if there are none.
+Since each phase has modulus one,
+\[
+ \left|\sum_{R<R_0}(R/R_0)^k F_R(k,U(k))\right|
+ \le 2^{C+D\ell}\exp(-\eta 2^{\ell-1}).
+\]
+Compute $b=b_2(d,0,0)$ and search for the first integer $L\ge2b$ satisfying
+\[
+ 2^{L-1}\ge K_0,\qquad \eta 2^{L-1}>(CL)^b+C+DL.
+\]
+The search terminates and both inequalities persist for $\ell\ge L$, since the right side of the second grows by a factor at most $(1+1/\ell)^b\le e^{1/2}<2$ at each step.
+Thus $X^b\le k<2^\ell\le e^X$ and the normalized sum over smaller moduli has absolute value less than $e^{-X^b}$.
+By \eqref{eq:recurrence-gap} the leading term after division by $R_0^k$ has absolute value greater than $e^{-X^b}$, even when $d=0$ and $P(k,Z)$ is a nonzero constant.
+This excludes every zero with $n\ge\nu$ and $k\ge2^{L-1}$ in this class.
+
+Check all remaining $k<2^{L-1}$ with $t+Tk\ge\nu$ by the original recurrence, including $k=0$ when applicable.
+Together with the initial indices $n<\nu$ and the progressions already found, this gives the full zero set.
+The algorithm is uniform in the order once a machine computing $d\mapsto b_2(d,0,0)$ is fixed.
+No running time bound is asserted.
+\end{proof}
