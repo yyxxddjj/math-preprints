@@ -1,0 +1,232 @@
+\section{How much can a sum lose by cancellation?}\label{sec:sums}
+
+Divide a sum by its largest term and try to bound the quotient away
+from zero. Already $2^N-2^N+1$ rules out a lower bound of the form
+$\exp(-\poly(\log N))$ for this quotient. To identify the correct
+scale we first remove exact cancellations. The following formulation
+also explains which part of the argument proves a transcendence
+measure and which part yields a sign algorithm.
+
+\begin{definition}\label{def:sumdata}
+Let $m\ge1,r\ge0$. Let $c_i,a_j$ be nonzero algebraic numbers,
+$\alpha_i$ algebraic, all of individual degree at most $D\ge1$
+and logarithmic height at most $h\ge0$. For an integer matrix
+$M\in\Z^{m\times r}$ put
+\[
+ w_i=c_i e^{\alpha_i}\prod_{j=1}^r a_j^{M_{ij}},
+ \quad S=\sum_{i=1}^m w_i,\qquad
+ B=2+D+h+\log(2+\max_{i,j}|M_{ij}|).
+\]
+An empty maximum in the last term is zero. For $S\ne0$ put
+\[
+ H_*(w)=\min\left\{\max_{i\in I}|w_i|:
+    I\subseteq\{1,\ldots,m\},\ \sum_{i\in I}w_i=S\right\}.
+\]
+\end{definition}
+
+\begin{theorem}[Relative separation after exact cancellations]\label{thm:relative}
+Under \Cref{gap:freeze}, there is a computable integer $C(m,r)$
+such that, when $S\ne0$,
+\[
+       e^{-B^{C(m,r)}}H_*(w)<|S|\le mH_*(w).
+\]
+More precisely the lower bound holds with $H_*$ replaced by the
+largest modulus in \emph{any} inclusion-minimal set $I$ representing $S$.
+\end{theorem}
+\begin{proof}
+Such an $I$ has no nonempty zero subsum. Work only with its terms,
+renumbered in decreasing order of modulus, and write $l=|I|$. Put
+$\lambda_i=-\log |w_i/w_1|$. A prefix of length $j$ has normalized
+coordinates
+\[
+ V_i=\exp(\alpha_i-\alpha_1)
+       \frac{c_i}{c_1}\prod_{h'=1}^r a_{h'}^{M_{ih'}-M_{1h'}},
+       \qquad 1\le i\le j .
+\]
+The unified list of shift bases consists of the $a$'s and the original
+$c$'s. The extra exponents are differences of unit vectors. All
+algebraic data lie in a field of degree at most $D^{2m+r}$. The
+argument heights are at most $2h+\log2$, and the arguments have
+modulus at most $2e^{Dh}$. A starting budget $R_1=B^{2m+r+4}$
+thus suffices except possibly for the inverse moduli of the ratios.
+
+Choose $b$ at least the exponents in \Cref{gap:freeze} for all prefix
+sizes, with unused slots for shift bases padded by ones. Put
+$R_{j+1}=R_j^b+2m$. Whenever $\lambda_j\le R_j$, all ratios in
+the prefix and their inverses are admissible at budget $R_j$.
+Its sum is nonzero, so its modulus exceeds $e^{-R_j^b}$. This starts
+at $j=1$. If $j=l$, stop. If $\lambda_{j+1}\le R_{j+1}$, the next
+prefix is admissible. Otherwise the tail has modulus at most
+$m e^{-R_j^b-2m}<e^{-R_j^b}/2$, so we may again stop. It follows that
+$|S/w_1|>e^{-R_m^b}/2$. The bound $R_j\le B^{A_j}$ holds with
+$A_1=2m+r+4$ and $A_{j+1}=bA_j+1$. Take $C=bA_m+1$.
+For a set attaining $H_*$ the upper bound follows by the triangle
+inequality. Passing to an inclusion-minimal subset preserves its
+minimum, proving both bounds.
+\end{proof}
+
+\begin{corollary}[Relative Lindemann--Weierstrass estimate with power products]\label{cor:lw}
+For pairwise distinct $\alpha_i$ in \Cref{def:sumdata},
+\[
+ \left|\sum_{i=1}^m c_i e^{\alpha_i}\prod_j a_j^{M_{ij}}\right|
+   > \exp(-B^{C(m,r)})\max_i |w_i| .
+\]
+\end{corollary}
+\begin{proof}
+Lindemann--Weierstrass in its classical linear form
+\cite[Theorem 1.1]{Huang} applies to each nonempty subsum. Despite
+their possibly large heights, the coefficients $c_i\prod_j a_j^{M_{ij}}$
+are nonzero algebraic numbers. Thus only the full set represents $S$.
+Alternatively, choose a rational basis of the exponents and divide
+it by a common denominator, obtaining $\theta_1,\ldots,\theta_j$.
+By \eqref{eq:sc} their exponentials are algebraically independent.
+The exponentials of distinct $\alpha_i$ are distinct Laurent monomials
+in this tuple, giving the same nonvanishing conclusion, also for
+the empty basis.
+\end{proof}
+
+Huang \cite[Theorem 1.2]{Huang} gives explicit absolute estimates.
+Here the normalization and the description of the coefficients matter
+together. The exponent $C$ is independent of $D,h,M$ but its size
+has no practical estimate in this proof. The normalization also
+removes the trivial smallness of a single term such as $e^{-N}$.
+There are two further boundaries.
+First, replacing the integer matrix by rational entries without
+charging denominators fails even on the positive real axis, since
+$2^q-e$ can tend to zero through nonzero values with $1<q<2$.
+Second, a bound $\exp(-(\log q)^C)$ for approximation by rationals
+of denominator $q$ would not by itself give a finite irrationality
+exponent when $C>1$.
+
+\subsection{Numerical operations in the bit model}\label{sec:arithmetic}
+We give details that will also be used for mixed signs and for
+branches of inverse functions. All numerical estimates below mean
+certified absolute errors unless a relative error is specified.
+
+\begin{lemma}[Elementary functions at binary precision]\label{lem:numerics}
+For rational data with at most $K$ bits per component, the real
+logarithm of a positive input and the complex logarithm off its cut
+can be computed to error $2^{-p}$ in $\poly(K+p)$ bit time.
+The same holds for $e^{a+\ii b}$ when $|a|\le K$ and $|b|\le2^K$.
+For a nonzero number supplied by polynomial-time approximation,
+known bounds $2^{-K}\le|z|\le2^K$ suffice for $\log|z|$ and
+$z/|z|$. A continuous branch of the argument on a region separated
+from its cut by $2^{-K}$ has the same approximation property.
+\end{lemma}
+\begin{proof}
+Rescale a positive number by a power of two to put it in $[1,2]$.
+For $v$ in this interval use
+\[
+ \log v=2\sum_{j\ge0}\frac{1}{2j+1}
+           \left(\frac{v-1}{v+1}\right)^{2j+1}.
+\]
+The ratio inside the power is at most $1/3$. Use the same series
+for $\log 2$. Square roots of positive rationals to prescribed
+absolute accuracy follow by bisection. For a complex rational,
+use the signs and the larger component to reduce the argument to
+an arctangent on $[-1,1]$. Halving the angle once replaces $x$ by
+$x/(1+\sqrt{1+x^2})$, of modulus at most $\sqrt2-1$, so its Taylor
+series converges geometrically. This also computes $\pi=4\arctan 1$.
+When working from approximations, use the norm lower bound to
+choose a component of size at least $|z|/3$, and the cut clearance
+to choose an argument chart. The derivatives of normalization and
+of the logarithm are bounded there by $O(2^K)$.
+
+For the real exponential use the series up to order $N=O(K+p+1)$,
+since the remainder is bounded by $e^K K^{N+1}/(N+1)!$.
+To evaluate $e^{\ii b}$ first divide $b$ by $2^{K+1}$. Use the same
+series in the unit disc and square $K+1$ times. At each squaring
+the error is at most three times the previous error plus rounding,
+provided the previous error is below one. Thus $O(K+1)$ extra bits
+suffice, including the final multiplication by $e^a$. Truncating
+all approximants to dyadics of the indicated precision keeps all
+integer operations polynomial. The derivative bounds also cover
+inputs given by sufficiently fine rational approximations.
+\end{proof}
+
+\begin{lemma}[Binary powers with unbounded exponent field]\label{lem:float}
+Let $c,\alpha\ne0$ have polynomial-time approximations and
+$2^{-K}\le |c|,|\alpha|\le2^K$. Given $0\le n<2^K$, one can compute
+a pair $(e,v)$ with $e\in\Z$, $v$ dyadic complex,
+$1\le|v|<2$, such that
+\[
+       |2^e v-c\alpha^n|\le2^{-p}|c\alpha^n|
+\]
+in time polynomial in $K+p$ and the input length.
+\end{lemma}
+\begin{proof}
+Normalize a dyadic number by comparing the squared modulus with
+powers of four. Round its normalized components to $t+2$ binary
+places and normalize once more, exactly, if needed. The relative
+rounding error is at most $2^{-t}$. Binary powering and the final
+multiplication require at most $J=2K+3$ products. With
+$t=p+2J+8$, first approximate the inputs absolutely to
+$2^{-K-t-2}$ and round as above. The initial relative errors are
+at most $2^{1-t}$. At one multiplication errors at most
+$\delta\in[2^{1-t},1/4]$ become at most
+$2\delta+\delta^2+(1+\delta)^2 2^{-t}<4\delta$. Iterating
+gives the asserted accuracy. The magnitude of an exponent field
+at most doubles and increases by a constant at each product,
+so its bit length is $O(K+J)$. All products of exact mantissas
+before rounding have $O(t)$ bits. The case $n=0$ uses the exact
+factor one.
+\end{proof}
+
+\begin{theorem}[Sign of a bounded number of powers]\label{sign:powers}
+Assume \Cref{gap:freeze}. Fix $m$. Let $S=\sum_{i=1}^l c_i\alpha_i^{n_i}$
+be real, with $l\le m$, $0\le n_i<2^K$, all factors nonzero algebraic
+in one field of degree at most $K$, of heights at most $K$, and
+with moduli and inverse moduli at most $2^K$. Suppose $K$ is
+a polynomially bounded integer given or computable in polynomial time, and that
+the factors are approximable to $p$ bits in polynomial time.
+There is a deterministic polynomial bit algorithm returning $\sgn S$,
+including at zero. Equal moduli, dependencies, repeated bases and
+exactly vanishing proper subsums are allowed.
+\end{theorem}
+\begin{proof}
+The empty list returns zero. For each $T_i=c_i\alpha_i^{n_i}$
+obtain the exponent field $e_i$ by \Cref{lem:float} with $p=2$.
+Then $2^{e_i-1}<|T_i|<2^{e_i+2}$. Sort by decreasing $e_i$ and
+work with the first remaining entry. Use
+\[
+ X_1=K+5+\max_i\bits(|e_i|),\qquad
+ V_i=2^{-e_1}T_i,\qquad \Delta_i=e_1-e_i .
+\]
+The common normalization is positive and
+$2^{-\Delta_i-1}<|V_i|<2^{-\Delta_i+2}$.
+A prefix through index $j$ is admissible with any integer
+$X_j\ge\max(X_1,\Delta_j+2)$. Take zero arguments, and shift bases
+$c_i,\alpha_i,2$ with exponents $1,n_i,-e_1$ in the corresponding
+row. Use $b$ at least the freeze exponents for all these dimensions.
+For $H_j=2X_j^b$ and $q_j=2^{-H_j}$,
+\[
+             S_j=\sum_{i\le j}V_i=0
+        \quad\text{or}\quad |S_j|>q_j.
+\]
+Let $A=\lceil\log_2(4m)\rceil$. If a next entry exists and
+$\Delta_{j+1}<H_j+A+3$, enlarge the prefix with
+$X_{j+1}=H_j+A+5$. Otherwise stop expanding. At this point
+\[
+              \sum_{i>j}|V_i|<m2^{-H_j-A-1}\le q_j/8 .
+\]
+Recompute each included term to relative error less than
+$q_j/(32m)$, keeping the original normalization. Their absolute
+errors sum to less than $q_j/8$, and their exponent fields can
+be aligned with a polynomial number of bits because
+$\Delta_i\le X_j$. If the approximate prefix modulus is below
+$q_j/2$, the prefix is exactly zero. Delete it and restart with
+the original starting budget. If the modulus is above that
+threshold, the remaining normalized total has modulus greater than
+$7q_j/8$. The full remaining sum is real, even though its prefix
+need not be. Its sign is the sign of the computed real part of
+the prefix. There is no equality case at the numerical threshold.
+Each run expands at most $m-1$ times and there are at most $m$
+restarts. All demanded precisions are therefore polynomial.
+\end{proof}
+
+The proof gives a usable substitute for the minimization defining
+$H_*$. It discards only blocks certified to sum to zero.
+The usual comparison of two positive rational power products of
+bounded length already has an unconditional polynomial bit algorithm
+\cite[Proposition 3.7]{ESY}. Here the challenge is a signed sum.
+

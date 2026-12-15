@@ -1,0 +1,207 @@
+\section{One predicate for integer powers}\label{sec:predicate}
+
+For a fixed $\xi>0$, write $P_\xi(x)$ for $x\in\xi^\Z$.
+The language consists of the ordered field operations, this
+one predicate and optionally the constant $\xi$. Real variables
+can be unbounded. The input is an existential sentence with
+arbitrary Boolean combinations of atoms, binary integer coefficients
+and polynomials given as explicit sums of monomials with unary
+exponents. The number of variables now varies. We use
+$\exists\R$ for the ordinary real existential decision problem
+in the same encoding, and write $\mathsf{2EXP}$ for deterministic
+time $2^{2^{\poly(N)}}$.
+
+\begin{theorem}[One-base bounds]\label{thm:predicate}
+Suppose $\xi$ is polynomial-time approximable and, for fixed
+integers $c,k\ge1$, satisfies the following root barrier. For
+each nonconstant $p\in\Z[Y]$ of degree $D$ and largest absolute
+coefficient $h$,
+\begin{equation}\label{eq:barrier}
+  p(\xi)=0\quad\text{or}\quad
+  \log|p(\xi)|\ge-c(D+\lceil\log h\rceil)^k.
+\end{equation}
+Then the existential problem with $P_\xi$ belongs to
+$\mathsf{2EXP}$ for $k\ge2$, and to $\mathsf{EXP}$ for $k=1$.
+For a fixed positive algebraic $\xi$, the problem and
+$\exists\R$ are polynomial-time many-one equivalent unconditionally.
+\end{theorem}
+
+For comparison, Gallego-Hern\'andez and Mansutti
+\cite[Theorem 2.3]{GHM} obtain triply exponential time under
+the general polynomial barrier and doubly exponential time in
+the linear case. By \cite[Corollary 1.14]{HJ}, under the inputs
+there, the first assertion of \Cref{thm:predicate} applies to
+each fixed positive real definable without parameters in the
+real exponential field, in particular to $W_0(1)$. An arbitrary
+defining sentence is not an input to this algorithm.
+
+\subsection{A small integral solution with no row-count factor}
+\begin{lemma}\label{lem:slack}
+Let a finite integer inequality system in $n\ge1$ variables have
+coefficient moduli at most $A\ge1$ and right-hand sides of modulus
+at most $B$. If it has an integer solution, it has one with
+$\|x\|_\infty\le L(B+nAL)$, where $L=n!A^n$.
+\end{lemma}
+\begin{proof}
+Choose an orthant containing a solution, flip signs to make it the
+nonnegative orthant and add its inequalities. Choose the
+lexicographically least integer solution there. If the rows
+with slack $<nAL$ have rank $r<n$, choose a nonsingular minor
+of $r$ independent rows. Using one more column, Cramer's rule
+gives a nonzero annihilating integer vector of norm at most
+$r!A^r\le L$ (a unit vector if $r=0$). Adding or subtracting it
+preserves every inequality. One choice decreases the solution
+lexicographically. Thus $n$ independent rows have slack $<nAL$.
+Their actual left-hand values have modulus at most $B+nAL$.
+Cramer's rule, with determinant of modulus at least one,
+gives the result.
+\end{proof}
+
+\subsection{Simultaneous signs by the rank of exponent differences}
+Let $\eta>1$ satisfy \eqref{eq:barrier}, and fix an integer
+$\lambda\ge1$ with $\lambda\log\eta\ge1$. Let $n,D,J$ be positive integers and let $\cP$ be any finite
+list of polynomials in $\Z[z,u_1,\ldots,u_n]$ of total degrees at
+most $D\ge1$ and coefficient sums in absolute value at most
+$2^J$, $J\ge1$. Put
+\begin{align*}
+ d&=n+1,\qquad B=d\,d!D^d,\qquad L=n!D^n,\qquad T_0=1,\\
+ T_{i+1}&=2BT_i+\lambda\{c(BT_i+J)^k+J+1\}\quad(0\le i\le d),\\
+ U&=L(T_{d+1}+D+1+nDL).
+\end{align*}
+
+\begin{lemma}\label{lem:exponents}
+For each $g\in\Z^n$ there exists $g'\in\Z^n$ with
+$\|g'\|_\infty\le U$ for which every polynomial in $\cP$ has the
+same sign at $(\eta,\eta^g)$ and $(\eta,\eta^{g'})$.
+\end{lemma}
+\begin{proof}
+Write $v(x)=(1,x)$. Collect, across the list, all differences
+$a$ of exponent vectors of two monomials in one polynomial.
+Let $E_i$ consist of those with $|a\cdot v(g)|\le T_i$.
+Among $d+1$ inclusions there is a pair $E_j,E_{j+1}$ of equal
+rank. Every element of $E_{j+1}$ is a rational combination of
+a basis from $E_j$ with coefficients of modulus at most $d!D^d$
+by a nonsingular minor. Hence every difference has value in
+absolute magnitude at most $W=BT_j$ or strictly greater than
+$T=T_{j+1}>2W$.
+
+For the small differences impose
+$a\cdot v(x)=a\cdot v(g)$. For the large ones impose
+$\sgn(a\cdot v(g))\, a\cdot v(x)\ge T+1$.
+This system has solution $g$. Moving the constant coordinate
+to the right gives coefficient and right-hand bounds $D$ and
+$T_{d+1}+D+1$. Apply \Cref{lem:slack} to obtain $g'$.
+
+Within each polynomial, group terms whose exponents at $g$ differ
+by at most $W$. This is an equivalence relation since $2W<T$.
+The groups remain ordered with all internal differences unchanged
+at $g'$. Divide a group by $\eta$ to the least exponent in that
+group. The result, at either point, is the same integer polynomial
+in $\eta$ of degree at most $W$ with absolute coefficient sum
+at most $2^J$. Its value is zero or has modulus at least
+$\exp(-c(W+J)^k)$, also for a nonzero integer constant.
+Use the highest group with nonzero value. Relative to its least
+power, all lower terms together have modulus at most
+$2^J\eta^{-T}<\exp(-c(W+J)^k)$ at both points.
+Thus the selected group fixes the sign. If every group vanishes,
+the full value vanishes at both points.
+\end{proof}
+
+\subsection{Compiling a sentence}
+If $\xi=1$ replace the predicate by equality to one.
+For $\xi<1$ put $\eta=1/\xi$, and otherwise $\eta=\xi$.
+In the reciprocal case, a fixed dyadic lower bound on $\xi$
+controls the error of inversion. The reciprocal polynomial
+$x^D p(1/x)$ has no larger degree or height. Evaluating at $\xi$
+and multiplying by $\xi^{-D}$ gives the same barrier for $\eta$,
+including when the reciprocal polynomial is constant.
+
+Introduce a free parameter $z$ for $\eta$. The constant $\xi$ is
+$z$ or a variable $w$ with $zw=1$. Flatten arithmetic subexpressions
+by fresh variables and equations, so that each power atom has
+a variable $t$ as argument. For each occurrence introduce a Boolean
+variable $b_i$ represented by $0,1$ and a new parameter $u_i$.
+Replace the atom by $b_i=1$ and require, outside the Boolean
+matrix,
+\[
+ (b_i=1\land t=u_i)\ \lor\
+ (b_i=0\land(t\le0\ \lor\ (u_i<t\land t<z u_i))).
+\]
+For $z=\eta$ and $u_i=\eta^{g_i}$ this enforces exactly the correct
+truth value by the partition of the positive real line into the
+powers and their intervening intervals. Thus negated atoms cause
+no additional quantifier alternations. The result, adding dummy
+variables if necessary, is
+\begin{equation}\label{eq:compilesentence}
+     \exists g\in\Z^n\ \exists x\in\R^\ell\quad
+                   \Psi(\eta,\eta^g,x),
+\end{equation}
+where $n,\ell$ and the length of the polynomial sign formula are
+polynomial in the original length $N$. Chains for unary powers
+and binary arithmetic gates require degree at most two.
+
+\begin{proof}[Proof of \Cref{thm:predicate}]
+Apply one-block real quantifier elimination to $\exists x\,\Psi(z,u,x)$
+before specializing any parameter. The bit bound of
+\cite[Theorem 1.2]{RealRenegar} for one block is singly exponential.
+For $m$ tests of degree at most $D_0\ge2$, coefficient bit length
+at most $H_0$ and total variable count $v$, a bound of the form
+$(H_0+1)^{O(1)}(2+mD_0)^{v^{O(1)}}$ suffices here, counting
+Boolean evaluations of the input formula at polynomial cost.
+The equivalent explicit quantifier-free formula $\Theta(z,u)$
+thus has size, degrees and coefficient bit lengths at most
+$2^{\poly(N)}$. Dense expansion stays within this bound because
+the number of parameters is polynomial. Hence the parameters $D,J$
+of \Cref{lem:exponents} can both be taken at most $2^{\poly(N)}$.
+The lemma preserves the entire sign vector and thus the truth of
+$\Theta$. It suffices to enumerate $[-U,U]^n\cap\Z^n$.
+
+The number of iterations in the bound on $U$ is $n+2$,
+independent of the number of terms after elimination. We have
+$T_{i+1}\le A T_i^k$ with $A=2B+\lambda(c(B+J)^k+J+1)$ and
+$\log(A+L)=\poly(N)$. Hence
+\[
+ \log T_{d+1}\le (1+k+\cdots+k^d)\log A.
+\]
+The bit length of $U$ is polynomial for $k=1$ and singly exponential
+for fixed $k>1$. The enumeration costs respectively singly and
+doubly exponential time. For each tuple, multiply each specialized
+test by $\eta^{DU}$, a positive factor. Collect equal exponents
+to obtain a dense univariate polynomial of degree at most $2DU$
+and coefficient sum at most $2^J$. Its sign is computable in time
+polynomial in $D,U,J$ and the explicit formula length. Indeed
+a polynomial of degree $d'$ and coefficient bound $H'$ on
+$[0,\eta+1]$ has derivative at most
+$(d'+1)^2 H'(\eta+2)^{d'}$. The barrier and this derivative bound
+give polynomially many accuracy bits in $d'+\log(2+H')$.
+Check formal zeros and constants separately. This proves the
+two time bounds.
+
+Finally let $\eta>1$ be a fixed algebraic number with primitive
+minimal polynomial of leading coefficient $a>0$ and degree $r$.
+For $p(\eta)\ne0$, the norm of the algebraic integer
+$a^D p(\eta)$ has modulus at least one. Indeed $a\eta$ is integral.
+In every embedding its modulus is at most
+$a^D(D+1)h\max(1,\max_{\eta'}|\eta'|)^D$, where $\eta'$ ranges
+over conjugates. Bounding all but the chosen factor proves
+\eqref{eq:barrier} with $k=1$ and a constant depending only on
+$\eta$. Therefore there is a polynomial $m(N)$ with $2^{m(N)}>U$.
+The reduction need only compute this upper bound on the bit length
+using the preceding estimates. It never constructs $\Theta$.
+Retain $\Psi$ in \eqref{eq:compilesentence}, specify $\eta$ by its
+fixed polynomial and an isolating rational interval, and for each
+$u_i$ impose
+\[
+ y_{i,0}=1,\qquad
+ y_{i,j+1}=y_{i,j}^2\ \lor\ y_{i,j+1}=z\,y_{i,j}^2,\qquad
+ u_i=y_{i,m(N)}\ \lor\ u_i y_{i,m(N)}=1
+\]
+with the middle condition imposed for $0\le j<m(N)$. Induction
+shows that each $y_{i,j}$ ranges over precisely $\eta^a$
+for $0\le a<2^j$. These constraints allow every needed exponent
+and only integer powers. They have polynomial length and can be
+existentially quantified. This proves the forward many-one
+reduction. The reverse is inclusion. For $\xi=1$ the initial
+substitution gives the reduction directly.
+\end{proof}
+

@@ -1,0 +1,937 @@
+\section{Connected components on a complex box without a closedness promise}
+\label{compact:start}
+
+Taking the closure can join components. For example, the two parts of
+the real interval $[-1,1]$ cut out by $x\ne0$ have connected union
+after taking closures. An algorithm for closed solution sets must
+therefore be used with some care in the presence of strict inequalities.
+
+We first compute a formula for the closure on the graph. To compute
+the components of the original set we use a different construction.
+Each realized sign vector gives a relatively open subset of an
+equality locus. We cut it down to a compact subset that retains its
+components. To decide which components of different sign vectors
+join, we use a closed subset of a product of two graphs. This tests
+whether the closure of one component meets the other component
+itself, with the direction of incidence specified.
+
+\begin{theorem}[Strict inequalities on complex boxes]\label{compact:main}
+Assume External Inputs~2.5 and~2.6 of~\cite{HJ}. Given $d,s\in\N$,
+algebraic $U_1,\ldots,U_d$, nonzero algebraic $c_1,\ldots,c_s$,
+and an integer $H\ge0$, put
+\[
+ \begin{aligned}
+ K_H&=\{z\in\C^s:|\RePart z_j|,|\ImPart z_j|\le H
+                      \text{ for all }j\},\\
+ x(z)&=(U,z,(c_j e^{z_j})_{j=1}^s),\\
+ Z&=\{z\in K_H:\varphi(\RePart x(z),\ImPart x(z))\}.
+ \end{aligned}
+\]
+Here $\varphi$ is a real-closed-field formula with real algebraic
+coefficients. Quantified auxiliary real variables are allowed.
+Algebraic constants may also be given by integer-power products
+of specified nonzero algebraic numbers. No independence or exponent
+threshold is required for these fixed constants.
+There are uniform halting algorithms with the following outputs.
+\begin{enumerate}
+\item They compute formulas for the relative closure, interior and
+boundary of $Z$ in $K_H$, with free variables the real and imaginary
+parts of $z,e^z$. They decide relative closedness, openness, density
+and nonemptiness of the relative interior. Every closure point is
+the limit at zero of a continuous path lying in $Z$ at positive times.
+\item They decide finiteness, give the cardinality in the finite case,
+and in all cases count and isolate every isolated point by disjoint
+rational closed boxes. Each isolated point can be approximated to any
+positive rational tolerance.
+\item They count and index the connected components of $Z$. There
+are finitely many and each is path connected. Given a rational
+$\eps>0$, for each index they output a finite subset of
+$(\Q+\ii\Q)^s$ whose points are within $\eps$ of that component and
+which comes within $\eps$ of each of its points, in the complex
+maximum norm. The indices remain fixed as $\eps$ changes.
+\end{enumerate}
+\end{theorem}
+
+The input dimension is unrestricted. The algorithms have the
+existential computability status of~\cite[Theorems~1.8 and~1.9]{HJ}.
+We give no time bound. In particular the finite sets in the last
+assertion need not consist of solutions. Even arbitrarily accurate
+two-sided approximations of one set and of its closure can be
+identical.
+
+\subsection{Closed sets as a subroutine}\label{compact:closed}
+
+Represent each real algebraic number by a squarefree integer
+polynomial and a rational open isolating interval with nonroot
+endpoints, and each complex algebraic number by its real and imaginary parts.
+Use~\cite[Proposition~10.1]{HJ} to eliminate the auxiliary quantifiers
+and absorb $U,c$ into the coefficients. We can compute one integer
+budget $X\ge\max(2,2H)$ for all resulting real polynomials, including
+box faces. A formally zero polynomial may be retained with sign zero.
+In the rest of the section the graph is
+\[
+ \Gamma=\{y=(z,V)\in\C^{2s}:V_j=e^{z_j}\},
+\]
+where we regard $y$ as a point in $\R^{4s}$. Norms of real graph
+tuples are real coordinate maximum norms. For the output and for
+distances between arguments we use $\max_j|z_j-z_j'|$.
+The two norms on the argument coordinates differ by a factor at
+most $\sqrt2$. Projection to $z$ is a homeomorphism of $\Gamma$
+onto $\C^s$.
+
+We can decide emptiness for the given box and any real-closed-field
+condition on this graph by~\cite[Theorem~1.8]{HJ}. When the solution
+set $F$ in the box is closed, \cite[Theorem~1.9]{HJ} gives finitely
+many path-connected components and computes their number and
+individual approximations. We will also need a formula selecting
+each component of such an $F$. Here are the details.
+Let $b_0$ be a threshold for \Cref{in:path} in dimension $s$ with
+$d=r=0$ and zero extra quantified variables. Set
+$\delta=2^{-2X^{b_0}}< e^{-X^{b_0}}$.
+Two points of $F$ at argument distance at most $\delta$ have paths
+to the same point, with the box conditions preserved and each
+atomic sign allowed only to become zero, after which it stays zero.
+Indeed the size bounds hold since $|z_j|\le2H$ and $|e^{\pm z_j}|
+\le e^H$. On each path there are only finitely many times when
+a sign first becomes zero. At such a time the preceding interval
+of solutions gives a solution by closedness, and the signs then
+equal those on the next interval. This proves that both paths lie
+in $F$, including when the defining Boolean formula is not a closed
+condition off the graph.
+
+For each component take a rational approximation of accuracy
+$\delta/16$ and intersect $F$ with the union of closed complex
+maximum-norm balls of radius $\delta/4$ about its sample points.
+This gives exactly the component, since distinct components are
+separated by more than $\delta$. The balls are described by squared
+moduli of coordinate differences. Thus we can test intersection
+of a particular closed component with any further graph condition.
+The same procedure works on a product of two boxes of the same
+radius, by doubling $s$.
+
+\subsection{Moving a center and correcting an approximate graph equation}
+\label{compact:tools}
+
+The next three lemmas use the model conventions of
+\Cref{st:compatible}. In particular $\lambda$ may be an arbitrary
+internal real number at least one, and $\lambda$-moderate means
+$\log^+$ of the modulus belongs to $\lambda D$. When the precision
+is omitted we mean $\lambda=1$. Recall that $\lambda$-congruence
+means coordinate differences are $\lambda$-negligible and that
+lowness is always measured using $D$, independently of $\lambda$.
+The degree and coefficient field of each polynomial may be bounded
+separately from those of every other polynomial. All lists, paths,
+open sets and topological notions in the model are internal.
+The fixed finite true theory may be enlarged by the uniform elementary
+statements about real and complex analysis, matrix operations,
+compactness and connectedness used here. For the topological
+assertions about closed sets we also include the universal assertion
+of~\cite[Theorem~1.9]{HJ} on finite path-connected decomposition for
+closed inputs, under the same external inputs. We use the algorithm
+for these sets only after extraction.
+
+\begin{lemma}[A moving center and a variable radius]\label{compact:band}
+Let $S(B,t,y)$ be a Boolean combination of signs of individually
+low real algebraic polynomials in a standard total number of real
+variables, with $t$ scalar. There is an internally finite list
+$\cA(B)$ of individually low polynomials with the following property.
+Suppose $S(b,\rho,p)$ holds, $b$ has $\lambda$-gap, and $\rho>0$
+is $\lambda$-negligible. Given a continuous path $\beta$ from $b$
+to $b'$ preserving the signs of $\cA$ and an upper bound
+$\rho\le\tau\le1$, there is a path in $S$ from $(b,\rho,p)$
+projecting to $\beta$ with possible pauses at the ends, such that
+$0<t\le\tau$ throughout. At $b'$ one may continue with $t$
+decreasing to zero, with no assertion about a limit of $y$.
+If $1\le\Lambda\le\lambda$, $1/\tau$ and $b'$ are
+$\Lambda$-moderate and nonzero values of $\cA$ at $b'$ have
+$\Lambda$-moderate inverses, the path can reach a radius with
+$\Lambda$-moderate inverse at $b'$ before this decrease.
+\end{lemma}
+\begin{proof}
+We adapt the projection in~\cite[Proposition~4.3(iii),(iv)]{HJ}
+to keep both the intermediate radius and the final descent.
+Project out the coordinates of $y$ in reverse order. At each
+step retain all coefficients and all square minors of the Sylvester
+matrices for pairs of possible degree truncations and their first
+derivatives, including each polynomial paired with its derivative.
+A single minor involves at most two coefficient fields. For maximum
+degree $m$ its order is at most $2m$, and its degree at most $2m^2$.
+At finite places use the maximum product bound, and at infinite
+places add to the logarithmic bound the logarithm of the number of
+terms, bounded by $\log((2m)!)+O(m\log(2+m))$ in standard arity.
+The factors from differentiation cost $O(m\log(2+m))$ more.
+Thus each output separately stays low for the standard number of
+steps, with no need to combine all the fields.
+
+Along a path keeping a projection list sign invariant, actual degrees
+are fixed. The degree of a greatest common divisor is the nullity
+of the corresponding Sylvester matrix, by dividing out the common
+factor in $af+bg=0$ with $\deg a<\deg g$, $\deg b<\deg f$.
+This handles common roots and, using derivatives, the number of
+distinct roots. Zero polynomials and constants are treated directly.
+The root multiset varies continuously after making the polynomial
+monic, by the root bound and uniqueness of the limit factorization.
+Locally distinct roots cannot split when their number is fixed.
+Real roots remain real by conjugacy, and coincident roots of two
+polynomials cannot separate since the common divisor degree would
+drop. Hence the real roots have continuous ordered labels with
+constant membership and multiplicity. Starting from a prescribed
+fiber point, follow the corresponding root or keep a fixed fraction
+between bounding roots. With one endpoint use fixed distance from
+it, and with no endpoint keep a constant. Repetition lifts the path
+with all signs preserved.
+
+For every projected polynomial in $(B,t)$ place all its coefficients
+$A_j(B)$ in $\cA$. Along $\beta$ the lowest nonzero index $i$ is
+fixed for each nonzero polynomial. Let $H(B)$ be the maximum of one
+and all $(1+\deg_t P)|A_j(B)/A_i(B)|$ for these polynomials $P$.
+It is continuous along the path. At $b$ it is $\lambda$-moderate
+by gap, and at $b'$ it is $\Lambda$-moderate under the last
+hypotheses. The maximum over the internally finite list is attained
+at an internal index. For $0<t\le1/(2H(B))$ the terms above the
+lowest one have total modulus at most half that of the lowest term.
+At $b$ the given $\rho$ is in this range. First decrease it to
+$\min(\rho,1/(2\max_\beta H))$, follow $\beta$, then change the
+radius to $\min(\tau,1/(2H(b')))$, and if desired let it tend to
+zero there. All signs of the projected list persist. Lifting this
+entire path from the prescribed fiber point proves the assertion.
+\end{proof}
+
+\paragraph{Local graph coordinates.}
+For this argument only we also allow graphs with a fixed vector $U$
+of nonzero complex coordinates, using the equations
+$U=U_*$ and $V_j=e^{z_j}$. We impose no algebraicity on the values
+of $U_*$ in the analytic lemmas. On a small neighborhood of a graph
+point $B$, write $\Phi_B(y)$ for the real and imaginary parts of
+\begin{equation}\label{compact:log}
+ \left(\log\frac{U(y)}{U(B)},\
+ z(y)-z(B)-\log\frac{V(y)}{V(B)}\right),
+\end{equation}
+with componentwise operations and the logarithm at one. The first
+block is omitted on $\Gamma$. Locally $\Phi_B=0$ is exactly the
+graph equation. Its derivative is the real rational matrix $\cL$
+of the forms $\dd U/U,\dd z-\dd V/V$. For any two nearby centers
+on this graph the functions coincide in a common small ball, by
+equality of derivatives and equality at the second center. Write
+$\Phi_{B,N}$ for the rational expression replacing each
+$\log(1+v)$ by $\sum_{h=1}^N(-1)^{h+1}v^h/h$.
+
+At a real graph point $p$ let $Y$ denote the complex exact low locus
+of its \emph{real coordinate tuple} in the complexification of
+the real ambient space. We use the chart of~\cite[Lemma~4.2]{HJ}.
+It provides low real algebraic polynomials $P=(P_1,\ldots,P_c)$
+and $g$ with $g(p)\ne0$. On $g\ne0$ the equations $P=0$ cut out
+$Y$ and $DP$ has rank $c$. The matrix
+\[
+ A=\begin{bmatrix}DP\\ \cL\end{bmatrix}
+\]
+has fixed rank $l$ there on $Y$, and an invertible $l$-square
+submatrix $J$ using all $DP$ rows. All relevant denominators are
+nonzero there. Denote by $E$ the embedding of the selected columns
+and by $F$ the components of $G=(P,\Phi_p)$ in the selected rows,
+so $DF(y)E=J(y)$. The empty block has determinant one.
+
+\begin{lemma}[Continuous correction with moving center]\label{compact:correct}
+Assume the coordinates $U,z,V$ of $p$ and the inverses of $U,V$
+are moderate. Use the preceding chart. Let $Q_i(B,y)$ be any
+internally finite list of individually low polynomials and let
+$K\ge1$ be a small integer. Put $M=K+4$ and $N=16M+4$.
+Consider the semialgebraic conditions
+\begin{equation}\label{compact:witness}
+ \begin{aligned}
+ &t>0,\quad \|y-B\|_\infty\le t,\quad P(y)=0,\quad
+ |g(y)|,|\det J(y)|\ge t^K,\\
+ &\|\Phi_{B,N}(y)\|_\infty\le t^{7M},\qquad Q_i(B,y)\ge t^K
+                    \quad\text{for all }i ,
+ \end{aligned}
+\end{equation}
+with all denominators nonzero. There exists $0<\tau_0\le1/16$ with
+moderate inverse such that any continuous path satisfying
+\eqref{compact:witness}, with $B$ on the graph,
+$\|B-p\|_\infty\le\tau_0$ and $t\le\tau_0$, can be corrected
+continuously in the $y$ variable provided the initial $y$ belongs
+to $Y$ and the graph. The initial $y$ stays fixed, and throughout
+the corrected path
+\[
+ \widehat y\in Y\text{ on the graph},\qquad
+ \|\widehat y-B\|_\infty\le2t,\qquad
+ Q_i(B,\widehat y)\ge t^K/2.
+\]
+If $t\to0$ with fixed final center, the corrected path extends to
+that center.
+\end{lemma}
+
+\begin{proof}
+Every condition in~\eqref{compact:witness} has individually low
+polynomials after clearing denominators. Indeed the Taylor
+polynomial uses only $N!$ and powers of squared moduli of order at
+most $N$ as common denominators. Degrees and logarithmic heights
+grow polynomially in $N$ in standard arity. The center is a variable.
+
+Choose $\tau_0$ so small that in the closed ball of radius
+$4\tau_0$ about $p$, all ratios in~\eqref{compact:log} differ from
+one by less than $1/4$ and all argument differences have modulus
+less than $1/4$. Require the first two derivative norms of $G$,
+the first derivative norms of $g,Q_i$ and the adjugate norm of $J$
+to be at most $\tau_0^{-1}$, using the product ball for $Q_i$.
+Require twice the inverse moduli of $U,V$ to be at most
+$\tau_0^{-1/2}$. These bounds allow a moderate inverse radius by
+the termwise estimates for low polynomials on moderate balls,
+the logarithmic derivatives, and an internal maximum over the list.
+
+Throughout the path $\Phi_B=\Phi_p$, and the Taylor error is at most
+$2t^{(N+1)/2}\le t^{7M+1}$ since the arguments of $\log(1+v)$
+have $|v|\le t^{1/2}$. Hence
+\[
+ \|F(y)\|\le t^{6M},\qquad \|J(y)^{-1}\|\le t^{-K-1}\le t^{-M}.
+\]
+For the selected coordinates iterate, starting at zero,
+\[
+ w\longmapsto w-J(y)^{-1}F(y+Ew).
+\]
+On the ball of radius $t^{4M}$ the first step has size at most
+$t^{5M}$ and the derivative has norm at most
+$t^{-M-1+4M}<1/2$. Iteration converges uniformly along the path to
+a continuous correction of size at most $2t^{5M}<t^{4M}$. It fixes
+any initial point at which $G=0$. The changes in $g,Q_i$ are at
+most $t^{4M-1}<t^K/2$.
+
+The corrected point satisfies $F=0$, hence $P=0$ and $g\ne0$, and
+the selected block remains invertible by the contraction bound.
+On the local sheet $F=0$ the rank of $DG$ is $l$. Taking $F$ and
+the remaining coordinates as local coordinates shows that the
+differential of every component of $G$ along the sheet is zero.
+Thus $G$ is locally constant on the corrected path and equals its
+initial value zero. This is the unselected-equation argument of
+\cite[Lemma~3.2]{HJ}, including the empty block case by rank zero.
+The bound $\|\widehat y-B\|_\infty\le2t$ gives the extension.
+\end{proof}
+
+\subsection{Preserving strict signs at a prescribed precision}
+\label{compact:relative}
+
+A level that we want to preserve may itself be a tiny transcendental
+number. We will encode its defining point in fixed coordinates.
+Those coordinates may fail to have gap at precision one. This is
+why the following version of~\cite[Proposition~4.6]{HJ} starts at an
+arbitrary given precision.
+
+\begin{lemma}[Relative margin]\label{compact:margin}
+In the graph setting of \Cref{compact:correct}, suppose $p$ has a
+$\lambda_0$-congruent $\lambda_0$-gap graph representative for
+some $\lambda_0\ge1$. Let $\Lambda\ge\lambda_0$ be internal and
+$0<r\le1$ with $1/r$ $\Lambda$-moderate. Given any internally finite
+list of individually low real polynomials $Q$, there is a path on
+the graph and the exact low locus of $p$, from $p$ to $p'$ within
+radius $r$ of $p$, preserving all listed signs. Every nonzero value
+$Q(p')$ has $\Lambda$-moderate inverse.
+\end{lemma}
+
+\begin{proof}
+We induct externally on the dimension of the exact low locus $Y_p$.
+If $p$ has $\Lambda$-gap use the constant path. Otherwise $p$
+also lacks $\lambda_0$-gap.
+
+\paragraph{Finding a lower-dimensional center.}
+Start with $\lambda=\lambda_0$ and the given congruent gap graph
+point $a$. As long as $p$ lacks $\lambda$-gap its representative
+has $Y_a\subsetneq Y_p$ by~\cite[Proposition~4.1]{HJ}. Take the
+chart $P_a,g_a,J_a$ there. The nonzero $g_a(a)$ has
+$\lambda$-moderate inverse so $g_a(p)\ne0$. Since $p\notin Y_a$,
+\[
+ \delta=\|P_a(p)\|_\infty>0,\qquad
+ \mu=-\log\delta>\lambda D,\qquad \rho=e^{-\mu/4},
+\]
+where $>\lambda D$ means larger than every member of that cut.
+Here we used preservation of congruence under low polynomial
+evaluation, as in~\cite[Lemma~2.4]{HJ}.
+
+Apply~\cite[Lemma~3.1]{HJ} at $a$ to $G_a=(P_a,\Phi_a)$ and
+the rows selected by $J_a$, with target $p$. To check its radius
+conditions, take a logarithm chart as above. Its derivative bounds
+through order two are moderate. The inverse of $J_a(a)$ is
+$\lambda$-moderate by gap after clearing low denominators. Shrink
+the ball to keep $g_a\ne0$ using its derivative bound and the
+$\lambda$-moderate inverse of $g_a(a)$. For a common
+$\lambda$-moderate bound $M_0\ge1$ on the derivatives and the
+inverse block we may shrink further to radius $R\le(4M_0^2)^{-1}$
+with $\lambda$-moderate inverse. Then
+$\|p-a\|\le R/(8M_0^2)$ by congruence. The rank condition follows
+from $P_a=0$ on the selected zero set. Since $\Phi_a(p)=0$, we
+obtain a graph point $b\in Y_a$ with
+\[
+ \|p-b\|\le2M_0\delta\le\rho^2 .
+\]
+It has $\lambda$-gap by~\cite[Proposition~4.1(iii)]{HJ}.
+
+At precision $\mu$ a component of $P_a(p)$ of modulus $\delta$
+is no longer negligible. Thus the new residue locus strictly
+contains $Y_a$ by~\cite[Proposition~4.1(ii),(iv)]{HJ}.
+That proposition supplies a real $\mu$-gap representative of $p$,
+and~\cite[Proposition~4.4]{HJ}, with the point $b$ just constructed
+and empty sign list, gives a $\mu$-congruent $\mu$-gap point
+\emph{on the same graph}. The hypotheses here require only the
+$\lambda$-gap of $b$, $\mu>\lambda D$ and the displayed distance
+besides the original moderate bounds. No comparison input for a
+graph with arbitrary fixed transcendental coordinates is used.
+We can now continue at $\lambda=\mu$. Strict increase of dimension
+bounds the number of iterations by the standard ambient dimension.
+At the last step $p$ has $\mu$-gap and $b$ belongs to a strictly
+lower-dimensional exact locus. This also covers the induction
+base, since a zero-dimensional locus admits no such strict inclusion.
+
+At this last step we must have $\mu>\Lambda D$, for otherwise
+$\mu D\subseteq\Lambda D$ would give $\Lambda$-gap of $p$.
+Put $\nu=\max(\lambda,\Lambda)$. Then $\rho$ is
+$\nu$-negligible and $b$ has $\nu$-gap, since it has
+$\lambda$-gap and $\nu\ge\lambda$.
+
+\paragraph{Lifting from the center.}
+Take the chart $P,g,J$ at $p$. In~\eqref{compact:witness} use
+the auxiliary list $(\sgn Q(p))Q(y)$ over the $Q$ nonzero at $p$.
+The values $|g(p)|,|\det J(p)|$ and these positive values all
+have $\mu$-moderate inverses. Hence some small integer $K\ge1$
+makes them all at least $\rho^K$. Indeed take one plus the ceiling
+of $4/\mu$ times the maximum of the inverse logarithmic sizes
+$\log^+(1/|v|)$ in question. The denominator in $\det J$ is
+handled by clearing powers of squared moduli. With $M,N$ as
+in \Cref{compact:correct}, the triple $(b,\rho,p)$ satisfies
+\eqref{compact:witness}. The argument difference is at most
+$\rho^2$ in real coordinates and the true logarithm residual is
+zero, so the Taylor estimate applies.
+
+Let $\tau=\min(\tau_0/4,r/8)$ with $\tau_0$ from
+\Cref{compact:correct}. Its inverse is $\Lambda$-moderate, so
+$\rho\le\tau$. Apply the induction hypothesis at $b$ to the
+base list $\cA$ of \Cref{compact:band}, with the original
+$\lambda_0,\Lambda$ and radius $\tau$. This is legitimate since
+$b$ shares the initial $\lambda_0$-gap representative of $p$.
+Lift the resulting path by \Cref{compact:band} at initial precision
+$\nu$, ending at a radius $\rho'$ with $\Lambda$-moderate inverse.
+All centers remain within $\tau+\rho^2$ of $p$. Correction by
+\Cref{compact:correct} yields a graph path starting at $p$ and lying
+in $Y_p$, at distance at most $3\tau+\rho^2<r$. All initially
+zero $Q$ vanish throughout $Y_p$. The others keep their signs
+and have final modulus at least $(\rho')^K/2$, giving the asserted
+inverse bound since $K\in D$. Throughout we used closure of
+$\Lambda D$ under multiplication by $D$ only.
+\end{proof}
+
+On the ordinary graph $\Gamma$, the initial representative at
+$\lambda_0=1$ comes from~\cite[Proposition~6.3]{HJ} with no
+discrete powers or shifts, at $g=0$. We also need the converse
+choice of precision. For any moderate real tuple $a$ there exists
+an internal $\lambda\ge1$ with $\lambda$-gap at $a$. Indeed take
+all polynomials in the required arity of degree at most $\lceil u\rceil$
+whose individual algebraic coefficients have degrees and heights
+at most $\lceil u\rceil$. This is an internally finite list. For
+a coefficient of degree $d'$ and height $h'$ its primitive minimal
+polynomial has coefficients bounded by $2^{d'}e^{d'h'}$, by the
+height formula and elementary symmetric functions. The list includes
+all low polynomials. Take the maximum of one and the $\log^+$ of
+the inverse moduli of all nonzero evaluations there. This $\lambda$
+is only a proof parameter.
+
+\subsection{A finite formula for the closure on the graph}
+\label{compact:formula}
+
+Let $S\subseteq\R^{4s}$ be given by a Boolean condition on the signs
+of real polynomials $Q_i$. Fix $a\in\Gamma$. For a positive integer
+$L$ define the following predicate $\mathcal C_L(a,S)$.
+It holds if $a\in S$, or if there are data as follows.
+\begin{enumerate}
+\item Choose a sign vector $\sigma$ making the Boolean condition
+true. Choose $0\le c\le l\le4s$, real polynomials $P_1,\ldots,P_c,g$
+of degree at most $L$, an $l$-square block $J$ of
+$A=[DP\,;\,\cL]$ with the matrices stacked vertically, using all
+$DP$ rows, and an integer $1\le K\le L$. Set $M=K+4$, $N=16M+4$.
+\item At every real $y$ with $P(y)=0$, $g(y)\ne0$ and all
+$V_j(y)\ne0$, require $\rk A(y)\le l$ and $Q_i(y)=0$ for every
+$i$ with $\sigma_i=0$.
+\item For all sufficiently small positive $t$ there is a real $y$
+satisfying~\eqref{compact:witness} with $B=a$ and auxiliary list
+$\sigma_iQ_i(y)$ for all $i$ with $\sigma_i\ne0$. Require also
+$V_j(y)\ne0$ for all $j$.
+\end{enumerate}
+The coefficients of $P,g$ are existential real variables with no
+height restriction. The predicate is a real-closed-field formula
+with free variable $a$. All discrete choices are finite, rank uses
+minors, and squared moduli clear denominators. The phrase about $t$
+means $\exists t_0>0\ \forall t\in(0,t_0)\ \exists y$.
+In particular the formula never evaluates an exponential at the
+quantified $y$.
+
+\begin{proposition}\label{compact:closure}
+Under the external inputs of \Cref{compact:main} there is a total
+recursive threshold $B(s)\ge8$ such that, for every integer
+$X\ge2$, $b\ge B(s)$, $L=X^b$, every finite Boolean condition on
+budget-$X$ real algebraic polynomials and every $a\in\Gamma$
+with $\max_j|z_j(a)|\le X$,
+\[
+ a\in\overline{S\cap\Gamma}\quad\Longleftrightarrow\quad
+ \mathcal C_L(a,S).
+\]
+The right-to-left implication holds for every $L\ge1$ even with
+arbitrary real coefficients, and yields a continuous path in
+$S\cap\Gamma$ tending to $a$.
+\end{proposition}
+
+\begin{proof}
+\emph{From the finite condition to a genuine path.}
+The case $a\in S$ uses a constant path. Otherwise fix witnesses.
+For all sufficiently small positive $t$ choose a continuous section
+$y(t)$ of the last condition. To see that this is possible, perform
+the finite Sylvester projections in the proof of
+\Cref{compact:band} with $a$ and all real coefficients fixed.
+Choose $(0,\rho]$ avoiding the positive roots of the finitely
+many nonzero polynomials left in $t$, and lift from any witness at
+$\rho$ along the interval towards zero. The continuity proof there
+does not require algebraic coefficients. Then $y(t)\to a$, so
+$P(a)=0$.
+
+The chosen data need not give a regular chart at $a$ itself. Apply
+the correction argument on $0<t\le\rho$ with $G=(P,\Phi_a)$ and
+selected rows $F$. On a fixed small closed ball about $a$ the
+needed derivatives, inverse exponential coordinates and adjugate
+have finite bounds. Shrinking $\rho$ gives the same Taylor,
+inverse block and contraction estimates as in
+\Cref{compact:correct}, since $|\det J(y(t))|\ge t^K$.
+The correction moves the section by less than $t^{4M}$, preserving
+$g\ne0$ and every prescribed strict sign. On the corrected section
+$F=0$ forces $P=0$. The second condition of the predicate supplies
+the rank bound on the surrounding sheet $F=0$ and all prescribed
+zero signs. Thus $G$ is locally constant on the corrected path for
+$t>0$. Its constant value is $G(a)=0$ by continuity at zero.
+The resulting graph path tends to $a$ and lies in $S$ at positive
+times. Linear reparametrization gives the asserted path on $[0,1]$.
+
+\paragraph{From a closure point to bounded degrees.}
+Use the model with standard $s$, infinite integer $b$ and $u=X^b$.
+Suppose $a\notin S$ lies in $\overline{S\cap\Gamma}$. Its arguments
+and exponential coordinates and their inverses have the required
+moderate bounds, where inverses are taken only for exponentials.
+Choose $\lambda$ giving gap at $a$ as above. Pick $p\in S\cap\Gamma$
+with
+\begin{equation}\label{compact:scales}
+ 0<\delta=\|p-a\|_\infty<e^{-\lambda u},\qquad
+ \mu=-\log\delta,\qquad \rho=e^{-\mu/4}.
+\end{equation}
+Then $\rho$ is $\lambda$-negligible. Take $\sigma_i=\sgn Q_i(p)$
+and the low chart $P,g,J$ at $p$. Each $Q_i$ zero at $p$ vanishes
+on $Y_p$, so the second condition holds, and the degrees of $P,g$
+are at most $u$.
+
+Apply \Cref{compact:margin} at $p$ with initial precision one,
+target $\mu$ and radius $\delta$. Use all $Q_i$, $g$ and the
+numerator of $\det J$ after clearing denominators. The endpoint
+$p_*$ stays on $Y_p$ and the graph, with $\|p_*-a\|_\infty\le2\delta$.
+The nonzero values of $g,\det J$ and all nonzero signed tests have
+$\mu$-moderate inverses. As in the proof of \Cref{compact:margin}
+choose a small positive integer $K\le u$ making all their moduli
+at least $\rho^K$. Then $(a,\rho,p_*)$ satisfies the last condition
+at $t=\rho$. Indeed $2\delta\le\rho$, both points are on the graph,
+and the ratios differ from one by at most $\rho^{1/2}$ using the
+moderate inverses at $a$. Thus the Taylor error is at most
+$2\rho^{(N+1)/2}\le\rho^{7M}$.
+
+In these semialgebraic conditions regard $a$ as a variable center.
+Every atom is individually low, including the cleared Taylor
+conditions, and no value from~\eqref{compact:scales} occurs as a
+coefficient. By \Cref{compact:band} with constant center $a$
+and $t$ decreasing to zero there are witnesses at all smaller
+positive radii. This proves necessity internally. The predicate with
+its degree bounds is given by a fixed set-theoretic formula using
+finite coefficient lists, including when $L$ varies. Applying
+\cite[Lemma~2.1]{HJ} gives the stated threshold.
+\end{proof}
+
+\begin{proof}[Proof of parts 1 and 2 of \Cref{compact:main}]
+Include the box faces in $S$ after eliminating auxiliary real
+quantifiers as in \Cref{compact:closed}. The graph is closed and
+projection onto arguments is a homeomorphism. The box is closed,
+so for the closure it suffices to test points in that box.
+Use \Cref{compact:closure} at the computed budget $X\ge2H$.
+The result is a formula for the closure in the claimed free
+variables, and the paths project to argument paths. Apply the
+same procedure to the complement in $K_H$. The complement of
+its closure is the relative interior, and the two closures
+intersect in the relative boundary. Emptiness of the corresponding
+differences or complements decides each property in part 1.
+The closed-set algorithm also computes components of the closure
+and boundary.
+
+A set is finite exactly when its closure is finite and then they
+agree. Their isolated points coincide. Indeed deleting an isolated
+point from an isolating open neighborhood leaves an open set missing
+the original set, hence missing its closure. Conversely every
+isolated point of the closure must be in the original set by density.
+The closed-set algorithm therefore gives the required counts.
+For isolation one can enumerate tuples of pairwise disjoint rational
+closed boxes of that count, allowing the boxes to cross the boundary
+of $K_H$. For each box require a solution in its full-dimensional
+interior and exclude two distinct solutions in the closed box,
+always restricting solutions to $K_H$. These are emptiness tests
+on one or two copies of the graph. Such tuples exist with arbitrarily
+small diameters. A successful box isolates one solution, and the
+count assures completeness. Additional subdivision inside each
+box or a new search restricted to it gives arbitrary accuracy.
+The empty set and $s=0$ use the immediate empty or singleton
+conventions.
+\end{proof}
+
+\subsection{Strict superlevel sets near small positive levels}
+\label{compact:levels}
+
+Write a single sign condition, after changing signs as necessary,
+in the form
+\begin{equation}\label{compact:cell}
+ A=\{y\in\Gamma:P_i(y)=0,\ R_j(y)>0\text{ for all listed }i,j\}.
+\end{equation}
+Here the symbol $A$ denotes a set, distinct from the Jacobian matrix
+in \Cref{compact:tools}. The next lemma explains why making
+the inequalities uniformly strict preserves the number of components.
+It will be important that the two nearby points may be joined by a
+path leaving the small neighborhood.
+
+\begin{lemma}[Local behavior above a negligible level]\label{compact:local}
+In the model let the polynomials in~\eqref{compact:cell} be
+individually low, let $f$ be a low real polynomial, and take $x\in A$
+with moderate $z,V,V^{-1}$. Suppose $f(x)>0$ is negligible. Then
+$x$ belongs to the closure of
+\[
+ A^+=\{y\in A:f(y)>f(x)\},
+\]
+and some neighborhood of $x$ meets just one path component of $A^+$.
+\end{lemma}
+
+\begin{proof}
+\emph{An increasing arc.}
+Take the chart at $x$, denoting its equations by $P^x$ to distinguish
+them from the defining equations of $A$. Write
+$G_x=(P^x,\Phi_x)$. We claim $\dd f(x)$ lies outside the row span
+of $DG_x(x)$. Otherwise all $(l+1)$-minors after adjoining $\dd f$
+vanish at $x$. After clearing low denominators they vanish on $Y_x$.
+Choose a logarithm chart with moderate inverse radius at $x$.
+Apply \Cref{compact:margin} at precision one to $f$ and the chart
+polynomial $g_x$ within this radius. The resulting path lies on the
+graph and $Y_x$, keeps $g_x$ nonzero and ends with $f$ positive
+of moderate inverse. But near any point of this path the sheet
+$F_x=0$ defined by the selected rows lies in $Y_x$ where $g_x\ne0$.
+The rank bound for $DG_x$ augmented by $\dd f$ makes $f$ constant
+on each small connected sheet, by the same coordinate argument as
+in \Cref{compact:correct}. This forces $f$ to equal its original
+negligible value throughout the path, a contradiction.
+
+On a small sheet $F_x=0$ through $x$, $G_x$ is identically zero
+and $f$ has nonzero differential at $x$ along the sheet. Move
+along a short line in local coordinates in a direction of increase.
+This gives an arc $\beta$ starting at $x$ with $f>f(x)$ at every
+positive time. The equalities of $A$ hold on $Y_x$, and strict
+inequalities persist for a short arc. In fact for any further
+internally finite list of individually low polynomials, a sufficiently
+short initial arc preserves every listed sign. Those vanishing at
+$x$ vanish on $Y_x$ and the others keep sign by continuity.
+This proves the closure assertion.
+
+\paragraph{Keeping the level fixed.}
+Choose $\lambda\ge1$ giving gap at $x$. For any $p\in A^+$ with
+$0<\|p-x\|_\infty<e^{-\lambda u}$ take $\delta,\mu,\rho$ from
+\eqref{compact:scales} with $a=x$. The inequality $f(y)>f(x)$
+may involve a level of unbounded arithmetic complexity. To preserve
+it, add $4s$ fixed complex coordinates
+\[
+ U_j=C+x_j,\qquad C=\lceil 3+2\|x\|_\infty\rceil ,
+\]
+where $x_j$ are the real coordinates of $x$. These nonzero real
+values and their inverses are moderate. The integer $C$ has low
+height. The augmented point $(U,x)$ has $\lambda$-gap since the
+substitution $U_j=C+x_j$ in any low polynomial is a low affine
+substitution. It is a $\lambda$-congruent graph representative
+of $(U,p)$ for this graph with $U$ held fixed.
+
+Take the chart $P^p,g_p,J_p$ at $p$ on the original graph.
+Apply \Cref{compact:margin} on the augmented graph with
+$\lambda_0=\lambda$, $\Lambda=\mu$, $r=\delta$, and list the
+tests of $A$, $g_p$, the cleared numerator of $\det J_p$, and
+\[
+ f(y)-f(\RePart U-C\mathbf 1).
+\]
+This last polynomial is low because the affine substitution costs
+at most a polynomial in the degree and $\log(2+C)$ in fixed arity.
+There is no coefficient $f(x)$ in this application. Projecting the
+path back to $y$ keeps it in $A^+$ and on $Y_p$, since the low
+defining equations of $Y_p$ lift to initial equations on the augmented
+locus. The endpoint $p_*$ is at distance at most $\delta$ from $p$.
+The moduli of $g_p(p_*),\det J_p(p_*)$, the positive tests and
+$f(p_*)-f(x)$ have $\mu$-moderate inverses.
+
+\paragraph{Joining two points.}
+For this $p$ use~\eqref{compact:witness} with its original chart
+and auxiliary list $R_j(y)$ and $f(y)-f(B)$. Choose the small
+integer $K$ from the preceding inverse bounds so that all the
+corresponding absolute values are at least $\rho^K$ at $(x,p_*)$.
+As in \Cref{compact:closure}, the triple $(x,\rho,p_*)$ satisfies
+the witness conditions. Obtain a base list from \Cref{compact:band}
+and a radius $\tau_0$ from \Cref{compact:correct}. The latter
+has moderate inverse, so $\rho<\tau_0$ and $\|p-x\|<\tau_0/2$.
+
+Make these choices for any two such nearby points. Shorten the
+same increasing arc at $x$ so that it preserves both base lists
+and remains within half of both allowed radii of $x$. Denote its
+new endpoint by $x'\in A^+$. For each point lift the shortened arc
+by \Cref{compact:band} with upper radius $\tau_0$, continuing at
+$B=x'$ with $t$ tending to zero. The part of that lemma requiring
+a moderate inverse final radius is unnecessary here.
+Correct by \Cref{compact:correct}. Its initial point is $p_*$,
+which belongs to the graph and $Y_p$ even though the chart was
+chosen at $p$. The corrected path stays on $Y_p$, so the equalities
+of $A$ persist. The inequalities are strict and
+$f(\widehat y)>f(B)\ge f(x)$ as long as $t>0$. The path extends
+to $x'$ in $A^+$. Both points therefore join the same $x'$ in
+$A^+$, proving the local assertion.
+\end{proof}
+
+\begin{proposition}[A closed subset representing each sign condition]
+\label{compact:core}
+Assume the external inputs of \Cref{compact:main}. There exists a
+total recursive threshold $B(s)\ge8$ with the following property.
+Suppose $A$ in~\eqref{compact:cell} projects into $K_H$ and
+$X\ge\max(2,2H)$ is an integer budget for its real algebraic
+polynomials \emph{and} for $f=\prod_j R_j$ itself, with empty
+product one. For every integer $b\ge B(s)$ put $\theta=2^{-X^b}$.
+Then
+\[
+ A_\theta=\{y\in A:f(y)\ge\theta\}\hookrightarrow A
+\]
+induces a bijection of path components. In each space these are
+precisely the connected components, and there are finitely many.
+\end{proposition}
+
+\begin{proof}
+For real $t>0$ set $A_t=A\cap\{f\ge t\}$. It is compact, since
+in the closed box the inequalities $R_j\ge0$ and $f\ge t$ already
+force every $R_j>0$. For rational $t>0$ its connected components
+are finite in number and path connected by the closed-set result
+in \Cref{compact:closed}. For arbitrary real $t\ge0$ put
+$A_{>t}=A\cap\{f>t\}$. Its path components are relatively open.
+Indeed around any point of $A_{>t}$ take a small rational closed
+box in the argument coordinates with the point in its interior
+such that all strict inequalities including $f>t$ hold on the
+entire graph over this box. The equality conditions restricted
+to that box form a closed solution set. Use a larger integer box
+with the small box imposed by linear inequalities if necessary.
+The finitely many path-connected components of the closed set
+are relatively open, giving a relative neighborhood in the same
+path component of $A_{>t}$. In particular no algebraic description
+of $t$ was needed. The path components are also relatively closed
+since their complements are open, so they coincide with the
+connected components. This applies to $A=A_{>0}$.
+
+Work now in the model for the extraction argument. All these
+elementary facts are used internally, including the closed-input
+topology statement. Here $\theta=2^{-u}$ is positive rational
+and negligible. Apply \Cref{compact:margin} on $\Gamma$ to each
+point of $A$ at precision one with radius one, listing all defining
+tests and also $f$. Every atom and $f$ individually are low.
+The resulting path stays in $A$, and its endpoint has $f>0$ with
+moderate inverse, hence $f>\theta$. This gives surjectivity.
+
+Suppose $p,q\in A_\theta$ belong to distinct path components there
+but can be joined in $A$. Define the positive number
+\[
+ t_*=\sup_{\gamma:p\leadsto q\text{ in }A}
+                 \min_{0\le v\le1} f(\gamma(v)).
+\]
+A single joining path gives a positive minimum, and $t_*\le\theta$.
+For $j\ge2$ set $t_j=(1-1/j)t_*$. The connected component of
+$A_{t_j}$ containing $p$ also contains $q$, by a path with minimum
+greater than $t_j$. These components are decreasing compact
+connected sets. Their intersection is a connected subset of
+$A_{t_*}$ containing $p,q$. Indeed two disjoint open neighborhoods
+separating a disconnected intersection would cover some term of
+the nested sequence by compactness, contradicting connectedness.
+When $t_*=\theta$ this is already impossible since connected
+components of $A_\theta$ are path connected.
+
+If $t_*<\theta$, label points of $A_{t_*}$ by components of
+$A_{>t_*}$. On the strict superlevel set use the component of
+the point. At equality use \Cref{compact:local} with $f(x)=t_*$,
+which is positive and negligible. Each such point is approached
+by the strict set and has a neighborhood meeting a unique component
+of it. This defines the label independently of the neighborhood.
+The label is locally constant, since every nearby equality point
+is also approached by strict points inside that neighborhood.
+All labels can be defined internally by the neighborhood and path
+conditions. On the connected intersection just constructed the
+labels agree. Thus $p,q$ can be joined in $A_{>t_*}$, giving a
+minimum strictly larger than the supremum. This proves injectivity.
+
+The inclusion and the asserted correspondence are expressible
+by quantification over points and continuous paths. The extraction
+lemma gives the threshold, and finiteness follows from that for
+$A_\theta$.
+\end{proof}
+
+\subsection{Testing an incidence in a product of two boxes}
+\label{compact:incidences}
+
+Take two disjoint sets $A_i$ as in~\eqref{compact:cell}, with
+equations $P_{ih}=0$, inequalities $R_{ij}>0$ and
+$f_i=\prod_j R_{ij}$, for $i=1,2$. Suppose both project into $K_H$.
+Use a common integer budget $X\ge\max(2,2H)$ as in
+\Cref{compact:core} and also require both list lengths at most $X$.
+For $L=X^b$ and $\theta=2^{-L}$, let $C_i$ be any path component
+of $A_i$ and put $D_i=C_i\cap\{f_i\ge\theta\}$. For $b$ large
+enough, these are exactly the corresponding components of the
+closed subsets in \Cref{compact:core}.
+
+\begin{proposition}[Directed incidence]\label{compact:incidence}
+Under the external inputs of \Cref{compact:main}, for $b$ at least
+a total recursive threshold in $s$ we have
+$\overline{C_1}\cap C_2\ne\varnothing$ if and only if
+\begin{equation}\label{compact:double}
+ \begin{aligned}
+ \mathcal K=\{(v,y)\in\Gamma^2:\ &z(v),z(y)\in K_H,\ v\in D_2,\\
+ &P_{1h}(y)=0,\quad R_{1j}(y)\ge\|y-v\|_\infty^L
+                 \text{ for every }h,j\}
+ \end{aligned}
+\end{equation}
+contains a path from a point with $y\in D_1$ to a point with $y=v$.
+The norm in~\eqref{compact:double} uses all real graph coordinates.
+The forward implication admits a path with $v$ fixed.
+\end{proposition}
+
+\begin{proof}
+Given such a path, take its first diagonal point. It occurs at a
+positive time by disjointness. Before that time $y$ satisfies
+all the strict inequalities for $A_1$ and hence remains in $C_1$.
+The first diagonal point has $y=v\in D_2\subseteq C_2$, proving
+incidence.
+
+For the forward implication work in the model and take
+$x\in\overline{C_1}\cap C_2$. Choose $\lambda$ giving gap at $x$
+and $p\in C_1$ with $a=x$ and the scales of~\eqref{compact:scales}.
+As in the proof of \Cref{compact:closure} take the chart at $p$ and
+apply \Cref{compact:margin} with initial precision one, target
+$\mu$, radius $\delta$, and the list of all defining tests of $A_1$,
+the chart polynomial $g_p$ and the cleared determinant of $J_p$.
+The new point $p_*$ lies on $Y_p$ and in $C_1$, since the move
+takes place along a path with all signs preserved. As before,
+for some small positive integer $K$ the triple $(x,\rho,p_*)$
+satisfies~\eqref{compact:witness} with this chart and the auxiliary
+list $R_{1j}(y)$. In particular all these positive values are at
+least $\rho^K$, and $\|p_*-x\|_\infty\le2\delta$.
+
+Take the base polynomials given by \Cref{compact:band} for these
+witness conditions. At $x$ add to that list all the defining
+polynomials of $A_2$ and $f_2$. With $\tau_0$ from
+\Cref{compact:correct}, apply \Cref{compact:margin} at precision
+one and radius $\tau_0/4$. This gives a base path in $C_2$ to
+some $v$ at which all nonzero listed values have moderate inverse.
+In particular $f_2(v)>\theta$, so $v\in D_2$. All its centers
+have distance at most $\tau_0$ from $p$ since $\delta$ is negligible.
+
+Now use \Cref{compact:band} at initial precision $\lambda$,
+with $\Lambda=1$ and upper radius $\tau_0$. Start from
+$(x,\rho,p_*)$, follow the base path and reach a radius $t_1$
+with moderate inverse at $v$. Continue from this very same point
+with center fixed at $v$ and $t$ decreasing to zero.
+\Cref{compact:correct} applies to the entire path before the limit,
+with initial $y=p_*$. The result satisfies
+\[
+ \widehat y\in Y_p\cap\Gamma,\qquad
+ \|\widehat y-B\|_\infty\le2t,\qquad
+ R_{1j}(\widehat y)\ge t^K/2 .
+\]
+In particular the $P_{1h}$ vanish since they vanish on $Y_p$.
+For $t>0$ the corrected point stays in $C_1$. At $t=t_1$ its
+product $f_1$ is at least $(t_1^K/2)^{m_1}$ where $m_1\le X$
+counts the inequalities. This has moderate inverse since $K,X\in D$,
+so that $\widehat y\in D_1$. During the final descent at fixed $v$,
+\[
+ \|\widehat y-v\|_\infty^L\le(2t)^L\le t^K/2
+\]
+because $L=u\ge2K+2$ and $t\le1/16$. Thus this final segment is
+the desired path in~\eqref{compact:double}, on extending it by
+$(v,v)$ at the limit. The initial transport served to put both
+ends of that segment in the required closed subsets.
+
+The statement uses only the given integer budgets, points, closures
+and paths. A path component may be specified by a point and
+existence of a joining path. Uniform threshold extraction applies
+as before. Take the maximum with the threshold of
+\Cref{compact:core}.
+\end{proof}
+
+\subsection{Recovering and approximating the components}
+
+\begin{proof}[Proof of part 3 of \Cref{compact:main}]
+After the reduction of \Cref{compact:closed}, include all face
+polynomials and enumerate sign vectors realizing the Boolean
+condition and the box constraints. Change negative signs to
+positive by reversing the polynomials and discard empty choices
+by the emptiness algorithm. We obtain a finite disjoint union
+of sets $A_i$ of the form~\eqref{compact:cell}, each already
+contained in the box on the graph. Compute a common $X$ for all
+lists, their lengths and the products $f_i$. This is possible
+by~\cite[Proposition~10.1]{HJ} and ordinary multiplication. For
+example, multiplying $m$ polynomials of individual budget $X_1$
+with at most $N=(1+X_1)^{4s}$ coefficients each costs degree
+at most $mX_1$, field degree at most $X_1^m$ and affine height
+at most $mNX_1+m\log N$, by bounding the sum of products at
+the infinite places and using the maximum at finite places.
+Use one $b$ sufficient for \Cref{compact:core,compact:incidence}
+and set $L=X^b$, $\theta=2^{-L}$.
+
+For each $i$ compute the component formulas of the closed set
+$A_i\cap\{f_i\ge\theta\}$ as in \Cref{compact:closed}. These
+components $D_C$ are in bijection with path components $C$ of
+$A_i$. Make one vertex for each $D_C$. For two vertices from
+different sign vectors test both directed incidences by
+\Cref{compact:incidence}. In detail, $\mathcal K$ is closed in
+the product box since $D_2$ is compact and the other conditions
+are closed. The maximum and its $L$-th power are expressible by
+a real-closed-field formula. Compute the component formulas of
+$\mathcal K$ by \Cref{compact:closed}. For each such component
+test separately whether it meets $y\in D_1$ and whether it meets
+the diagonal. Both meetings in a single component give precisely
+the required path, by path connectedness. Join the original two
+vertices by an undirected edge if either direction succeeds.
+
+For an edge the second-coordinate projection of its path, up to
+first contact with the diagonal, joins the two represented components
+inside $Z$ after projection to arguments. Thus each connected part
+of the finite graph represents a path-connected union in $Z$.
+Conversely any relative limit point of this union in $Z$ belongs
+to the closure of one of its finitely many $C$. In the same sign
+condition it belongs to $C$ since that component is relatively
+closed there. In another sign condition it gives one of the tested
+incidences. Thus each represented union is relatively closed, and
+it is relatively open since there are only finitely many such unions.
+This proves that these unions are exactly the connected components
+of $Z$.
+
+Finally give the finite graph components fixed indices, storing for
+each the formula of one nonempty marker $D_C$ among its vertices.
+For any requested accuracy partition the argument box by a rational
+grid of closed boxes of complex maximum-norm diameter less than
+$\eps$, allowing common faces. Add the grid face polynomials and
+all atoms of the quantifier-eliminated marker formulas to the sign
+list, keeping the original Boolean condition for membership in $Z$.
+Repeat the entire computation, including the budget calculation.
+Each new sign condition decides membership in each closed grid box
+and in each marker. Each new graph component meets exactly one
+old marker since both computations give the true components of
+the same $Z$. This restores its index. Output the centers of all
+grid boxes met by its vertices. Each such box contains an actual
+point in the component, and every point of the component lies
+in one of the reported boxes. The diameter bound gives both
+strict approximations. For a degenerate box a single grid cell
+suffices, and an empty set gives no vertices.
+\end{proof}
+
+This construction never uses a comparison theorem at a precision
+depending on a transcendental boundary point. Only the original
+graph needs a precision-one representative from the arithmetic
+input. The relative margin lemma carries out the later changes of
+precision on the fixed graph.

@@ -1,0 +1,161 @@
+% Build using latexmk -pdf main.tex (TeX Live 2025).
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in,headheight=15pt,headsep=17pt]{geometry}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{xcolor,enumitem,array,booktabs,longtable,graphicx,tabularx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,patterns}
+\usepackage{fancyhdr,xurl}
+\definecolor{ink}{HTML}{12385A}
+\definecolor{sea}{HTML}{006863}
+\definecolor{clay}{HTML}{9F431D}
+\definecolor{leaf}{HTML}{176442}
+\definecolor{wine}{HTML}{8E2630}
+\definecolor{paperbg}{HTML}{F7F9FB}
+\usepackage[hypertexnames=false,colorlinks=true,linkcolor=wine,citecolor=leaf,urlcolor=ink,
+ linktocpage=true,pagebackref=true,bookmarksopen=true,bookmarksopenlevel=1,
+ bookmarksnumbered=true,pdfauthor={Kun He and Wenjie Jian},
+ pdftitle={Quantitative Exponential Geometry and Exact Computation},
+ pdfsubject={Small values, sparse real roots, and algorithms on exponential graphs}]{hyperref}
+\usepackage{bookmark}
+% Use the printed page numbers for page backreferences, independently
+% of the globally unique counter used by linked theorem destinations.
+\makeatletter
+\let\QEGPageAnchor\Hy@EveryPageAnchor
+\def\Hy@EveryPageAnchor{\begingroup\Hy@hypertexnamestrue\QEGPageAnchor\endgroup}
+\makeatother
+\renewcommand*{\backref}[1]{}
+\renewcommand*{\backrefalt}[4]{\ifcase #1\relax\or
+ \textcolor{gray}{\footnotesize(Cited on p.~#2.)}\else
+ \textcolor{gray}{\footnotesize(Cited on pp.~#2.)}\fi}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\usepackage{thmtools}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\setlist{leftmargin=2em,itemsep=2pt,topsep=4pt,parsep=0pt}
+\setlength{\emergencystretch}{2.2em}
+\clubpenalty=8000 \widowpenalty=8000
+\raggedbottom
+\declaretheorem[name=Theorem,numberwithin=section]{theorem}
+\declaretheorem[name=Lemma,sibling=theorem]{lemma}
+\declaretheorem[name=Proposition,sibling=theorem]{proposition}
+\declaretheorem[name=Corollary,sibling=theorem]{corollary}
+\declaretheorem[name=Claim,sibling=theorem]{claim}
+\declaretheorem[name=Definition,sibling=theorem,style=definition]{definition}
+\declaretheorem[name=Remark,sibling=theorem,style=remark]{remark}
+\declaretheorem[name=Example,sibling=theorem,style=definition]{example}
+\declaretheorem[name=Assumption,sibling=theorem,style=definition]{hypothesis}
+\declaretheorem[name=Input,sibling=theorem,style=definition]{extinput}
+\crefname{extinput}{input}{inputs}\Crefname{extinput}{Input}{Inputs}
+\crefname{hypothesis}{assumption}{assumptions}\Crefname{hypothesis}{Assumption}{Assumptions}
+\crefname{claim}{claim}{claims}\Crefname{claim}{Claim}{Claims}
+\crefname{example}{example}{examples}\Crefname{example}{Example}{Examples}
+\crefname{remark}{remark}{remarks}\Crefname{remark}{Remark}{Remarks}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\G}{\mathbb G}
+\newcommand{\A}{\mathbb A}
+\newcommand{\Qbar}{\overline{\mathbb Q}}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cI}{\mathcal I}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\cU}{\mathcal U}
+\newcommand{\cY}{\mathcal Y}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\DeclareMathOperator{\Lie}{Lie}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Norm}{N}
+\DeclareMathOperator{\Der}{Der}
+\DeclareMathOperator{\Frac}{Frac}
+\DeclareMathOperator{\trdeg}{trdeg}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\lc}{lc}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\sqfree}{sqfree}
+\DeclareMathOperator{\haff}{h_{aff}}
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\bits}{bits}
+\newcommand{\FP}{\mathsf{FP}}
+\newcommand{\qegpart}[2]{\clearpage\refstepcounter{part}%
+\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+\markboth{#2}{#2}\noindent{\small\sffamily\bfseries\color{sea}PART \thepart}\par
+\vspace{4pt}\noindent{\LARGE\bfseries\color{ink}#1\par}%
+\noindent{\color{sea}\rule{\linewidth}{0.7pt}}\par}
+\fancypagestyle{qeg}{\fancyhf{}
+\fancyhead[L]{\small\textcolor{ink}{\sffamily QEG\quad\textbar\quad\leftmark}}
+\fancyhead[R]{\small\textcolor{ink}{Kun He and Wenjie Jian}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}}
+\renewcommand{\sectionmark}[1]{}
+\renewcommand{\subsectionmark}[1]{}
+\title{\vspace{-1em}\textbf{Quantitative Exponential Geometry\\[3pt] and Exact Computation}}
+\author{Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}}
+\date{}
+\begin{document}
+\pagenumbering{roman}
+\pdfbookmark[0]{Title and abstract}{front}
+\maketitle\thispagestyle{empty}
+\input{sections/abstract}
+\clearpage
+\pdfbookmark[0]{Contents}{contents}
+\setcounter{tocdepth}{2}
+\begingroup\small\setlength{\parskip}{0pt}\linespread{.94}\selectfont\tableofcontents\endgroup
+\clearpage\pagenumbering{arabic}\pagestyle{qeg}\markboth{Introduction}{Introduction}
+\input{sections/intro}
+\qegpart{Lifting and quantitative separation}{Lifting and separation}
+\input{sections/input}
+\input{sections/sums}
+\qegpart{Signs, powers and digits}{Signs, powers and digits}
+\input{sections/digits}
+\qegpart{Counting real roots at fixed sparsity}{Sparse real roots}
+\input{sections/sparse}
+\qegpart{Transcendental constants and mixed expressions}{Constants and mixed expressions}
+\input{sections/constants}
+\input{sections/mixed}
+\qegpart{Real exponential geometry}{Real exponential geometry}
+\input{sections/geometry}
+\input{sections/real}
+\input{sections/oneexp}
+\input{sections/predicate}
+\qegpart{Orbits and time}{Orbits and time}
+\input{sections/discrete}
+\input{sections/continuous}
+\input{sections/clocks}
+\qegpart{Short relations and extremal examples}{Short relations and extremal examples}
+\input{sections/structure}
+\input{sections/extensions}
+\qegpart{Complex boxes and conclusions}{Complex boxes and conclusions}
+\input{sections/compact}
+\input{sections/converse}
+\input{sections/conclusion}
+\clearpage\markboth{References}{References}\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup\small\bibliographystyle{alphaurl}
+\bibliography{refs,real,one}
+\endgroup
+\end{document}
+

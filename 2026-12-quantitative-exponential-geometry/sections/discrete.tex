@@ -1,0 +1,292 @@
+\section{Discrete orbits and simultaneous signs}\label{sec:discrete}
+
+The numerical problem so far has had a specified time. A statement
+about \emph{all} large times also needs to rule out exact cancellations
+of an entire leading layer. For this we use the purely discrete
+specialization of \Cref{in:lift}. We separate the size of a cutoff
+from its bit length.
+
+\subsection{A finite description of tails}
+\begin{lemma}[Choosing phases]\label{lem:phases}
+For a fixed number of unit-modulus algebraic numbers $\beta_i$ of
+bounded degree and polynomial description length one can, in
+polynomial time, choose a subtuple $a$ independent modulo roots
+of unity and find
+\[
+       \beta_i^T=a^{v_i},\qquad
+       1\le T\le\poly(L),\qquad \|v_i\|_\infty\le\poly(L).
+\]
+Here $L$ is the original input length and the bounds on $T,v_i$
+are numerical.
+\end{lemma}
+\begin{proof}
+Use the fixed-cardinality multiplicative relation lattice algorithm
+of \cite[Theorem 1]{OW}, which gives a basis with polynomially
+bounded entries. A relation modulo roots of unity gives a relation
+with product one after multiplication by a positive integer.
+Test subtuples and choose a maximal independent one. In the
+relation basis obtained by adjoining a missing $\beta_i$, one
+row has nonzero last entry, hence gives $\beta_i^{t_i}=a^{w_i}$
+with $t_i>0$ after changing signs. Take the product of these
+$t_i$ for $T$ and scale the rows. For a member of $a$ use $T$
+times the corresponding unit vector. The proof includes the
+empty subtuple and the empty product.
+\end{proof}
+
+We use that every tail of $a^k$ is dense in the full torus
+$\mathbb T^q=(S^1)^q$, $q=|a|$. Indeed the means of every
+nonconstant character are normalized geometric sums with ratio
+different from one and tend to zero. Approximation by trigonometric
+polynomials gives convergence of means to Haar integrals for
+continuous functions. Apply this to a nonnegative function supported
+in any given open set. The same argument gives density for a flow
+with rationally independent velocities by integrating the characters.
+
+\begin{lemma}[A common cutoff]\label{lem:cutoff}
+Assume \Cref{in:lift} for $s=r=0$.
+Consider a polynomial-size table of expressions on arithmetic
+progressions $n=t+Tk$, $0\le t<T$, of the form
+\begin{equation}\label{eq:layers}
+      \sum_\rho \rho^{Tk}F_{t,\rho}(k,a^k),
+\end{equation}
+with distinct positive algebraic $\rho$ and independent phases
+as above. Suppose $T$ is polynomially bounded, all data lie in
+a common field of bounded degree and have polynomial height and
+representation size, and the Laurent polynomials $F$ have explicit
+degrees bounded by a polynomial in $L$. Assume the data are given
+with polynomial-time field arithmetic and order tests. One can
+compute in polynomial time a cutoff of polynomial bit length.
+Above it each entry either vanishes identically on its progression
+or has nonzero leading layer of modulus strictly larger than the
+sum of the moduli of all smaller layers.
+\end{lemma}
+\begin{proof}
+First combine like monomials and remove zero layers. For each
+nonempty entry multiply its leading $F$ by a phase monomial to
+clear negative powers. A nonzero coefficient polynomial in $k$
+remains nonzero for $k>2^Q$ by the Cauchy bound, where $Q$ is
+an effectively chosen polynomial in $L$. Such a polynomial can
+be chosen for the entire table. Increase $Q$ so that on
+$2^{l-1}\le k<2^l$ the budget $X=Q(1+l)$ covers every specialized
+polynomial and all phases, and $k\le e^X$.
+Indeed a polynomial of degree $D$ with polynomial-height coefficients
+evaluated at $k$ has height at most the sum of the coefficient
+heights plus $D\log^+ k$ and the logarithm of its term count,
+by the local triangle inequalities. The phase degree is unchanged.
+
+For each smaller layer of an entry with largest modulus $\rho_*$
+we have $1-\rho/\rho_*\ge2^{-Q}$ after increasing $Q$, by the
+product formula. The sum of their moduli after division by
+$\rho_*^{Tk}$ is at most
+$\exp(Q(1+l)-2^{-Q}2^{l-1})$, also covering polynomially many
+layers. Choose a common discrete exponent $b$ for all the possible
+phase dimensions. For $l\ge2b+2$ find the first $l_0$ with
+\[
+ 2^{l_0-1}>2^Q\big((Q(1+l_0))^b+Q(1+l_0)+1\big).
+\]
+The right hand side grows by a factor at most $e^{1/2}$ per
+step, so the inequality persists, and the search takes
+$O_b(Q+\log(Q+2)+1)$ iterations on polynomial-bit integers.
+It ensures $k>2^Q$ and $k\ge X^b$. The nonzero specialized
+leading polynomial thus has modulus $>e^{-X^b}$ on $a^k$ by
+the discrete input. The clearing factor has modulus one.
+For no phases use the same input for a constant or the algebraic
+height bound. The smaller layers cannot cancel this value.
+A cutoff $T\,2^{l_0}$ in the original index suffices.
+\end{proof}
+
+\begin{theorem}[Effective zeros in fixed order]\label{thm:zeros}
+Under \Cref{gap:freeze,lem:cutoff}, fixed-order integer recurrence
+zero sets can be computed as finite lists of points and infinite
+arithmetic progressions in deterministic polynomial bit time.
+For a binary upper bound one can truncate the lists in polynomial
+time including the bit length of that bound.
+\end{theorem}
+\begin{proof}
+Remove the first $m_0$ terms, where $m_0$ is the multiplicity of
+zero. The shifted recurrence has nonzero trailing coefficient,
+or the remaining tail is identically zero. Use the decomposition
+in \Cref{lem:spectral} with coefficient polynomials $p_i$,
+$\rho_i=|\lambda_i|$ and $\beta_i=\lambda_i/\rho_i$. With
+\Cref{lem:phases}, the layer in \eqref{eq:layers} for the shifted
+sequence is
+\[
+       F_{t,\rho}(k,Z)=
+       \sum_{\rho_i=\rho}\lambda_i^t p_i(t+Tk)Z^{v_i}.
+\]
+All data meet the hypotheses of \Cref{lem:cutoff}. The order
+bounds the splitting-field degree, adjoining moduli requires only
+boundedly many square roots, and $t<T$ is polynomial in numerical
+value. The lemma gives a binary bound $N_*$ and all identically
+zero tail classes. Emit the progressions in those classes starting
+just above the bound.
+
+For the part up to $N_*$ use the deterministic candidate stage of
+Bacik, Ouaknine and Worrell \cite[Section 3, Algorithm 3.1]{BOW}.
+We recall the precise external result being used. For fixed order
+and a nonzero trailing coefficient it produces a list of identically
+zero arithmetic subsequences and polynomially many exceptional
+candidate indices covering all remaining zeros up to a binary
+bound, in time polynomial in the presentation and bound lengths.
+Take the final residue spacing strictly greater than the bound
+and discard representatives outside the interval.
+Test each candidate by \Cref{thm:digits}. An identically zero
+subsequence produced by this stage can be emitted in its entirety.
+Overlaps in the union do not matter. Shift the indices back and
+add the initial exceptions. If the original input has a finite
+horizon, intersect every progression with it.
+\end{proof}
+
+The second arithmetic input is used to bound the exceptional indices.
+For the bounded task the candidate stage and the first input alone
+suffice. The arbitrary-order computability assertion was already
+obtained in \cite[Corollary 1.12]{HJ}. The polynomial-time
+fixed-order zero-set assertion is also stated in
+\cite[Theorem 2]{Anon}. We make no priority claim for that assertion.
+The separate sign algorithm is used below on nonzero terms as well.
+
+\subsection{A Boolean target on a discrete orbit}
+\begin{theorem}\label{thm:bool}
+Fix the dimension. Let $A$ be a rational matrix diagonalizable
+over $\C$ and $\Psi$ an explicit Boolean formula in rational polynomial
+signs of its entries, evaluated at $A^n$. Under
+\Cref{in:lift,gap:freeze}, infinitude and cofinitude of
+$H=\{n\in\N:\Psi(A^n)\}$ can each be decided in polynomial bit
+time. When $H$ is finite, a binary upper bound is computable
+within that cost, and likewise for its complement. Nonemptiness
+is in $\mathsf{NP}$ and equality to $\N$ in $\mathsf{coNP}$.
+The assertions allow elimination of a fixed total number of
+auxiliary real variables.
+\end{theorem}
+\begin{proof}
+Use \Cref{in:rcf} for any elimination. Handle $n=0$ separately.
+For $n>0$ write $A^n=\sum B_i\lambda_i^n$ using its nonzero
+eigenvalues and spectral projectors. Apply \Cref{lem:phases}.
+Each monomial after substitution uses a product of the fixed
+eigenvalues. A power vector $\nu$ gives a layer
+$\rho=\prod_i|\lambda_i|^{\nu_i}$, a factor $\lambda^{t\nu}$
+and phase exponent $\sum_i\nu_i v_i$. Combine equal layers and
+equal phase monomials. The input is explicit and the number of
+eigenvalues fixed, so all degrees, coefficient heights, bit sizes
+and term counts are polynomial, as in \Cref{thm:matrixmix}.
+This gives \eqref{eq:layers} for every atom with a common $a,T$.
+No $F$ depends on $k$. Each layer is real on the orbit because
+conjugate terms have the same modulus. Density makes it real on the
+torus.
+
+Use \Cref{lem:cutoff} for the whole table. On each residue class,
+substitute zero for the atoms with no surviving layer. Replace the
+other polynomials by their highest layers $F$ and conjoin
+$F\ne0$ for \emph{all} of them. The resulting condition, including
+the original Boolean operations, describes a relatively open
+subset of $\mathbb T^q$, since every sign is locally constant
+there. If one such set is nonempty, density gives arbitrarily
+late visits. In fact there is a bounded wait along that class.
+The backward translates of a nonempty open subset cover the
+compact torus and a finite subcover suffices. If every set is empty,
+there is no visit past the cutoff. The proof applies also to the
+one-point torus. The tests are polynomial-time real algebraic
+tests by replacing inverse phases with conjugates. Coefficients
+in the fixed-degree field can be represented in a common power
+basis with a fixed number of real parameters for the chosen
+embedding. Apply the procedure again to $\neg\Psi$ for cofinitude.
+For nonemptiness accept immediately in the infinite case and
+otherwise guess a binary index below or equal to the cutoff and
+use \Cref{thm:matrixmix}. Apply complementation for universality.
+\end{proof}
+
+\begin{corollary}\label{cor:positivity}
+For fixed-order simple integer recurrences, under the same inputs,
+one can decide eventual nonnegativity in polynomial time and in
+the affirmative case give a binary threshold within that time.
+Nonnegativity everywhere is in $\mathsf{coNP}$.
+\end{corollary}
+\begin{proof}
+The companion matrix for a squarefree characteristic polynomial is
+diagonalizable. Use the negative half-space as target. If a finite
+initial part has been stripped, test it separately and translate
+the resulting bound.
+\end{proof}
+Eventual nonnegativity as a decision problem already has an
+unconditional polynomial-time algorithm in fixed order
+\cite{OWU}. Here the cutoff enables the short negative certificate.
+In variable order the same argument with effective algebraic
+computations gives a halting procedure. Alternatively use
+\cite[Theorem 1.4]{HJmix} with its assumptions. For a fixed
+initial point and an algebraic diagonalizable system, a
+semialgebraic partition and a deterministic automaton with an
+$\omega$-regular acceptance condition, the decision reduction of
+\cite[Theorem 12]{PowerPos} now applies. Its oracle asks for
+positivity of simple integer recurrences. Each observation along
+a diagonalizable orbit expands into a finite exponential sum,
+and collecting equal bases preserves simplicity. No polynomial
+bound for the automaton reduction is asserted.
+
+\subsection{Independent coordinate clocks}
+A separate application uses the fact that the discrete input permits
+different large indices. The output here can be much smaller than
+a list of points in a large box.
+
+\begin{theorem}\label{thm:cylinder}
+Assume the purely discrete case of \Cref{in:lift}. Let $d\ge1$,
+let $a_1,\ldots,a_d$ be unit-modulus algebraic numbers independent
+modulo roots of unity, and let $P\ne0$ be an algebraic polynomial.
+Then the set
+\[
+       \{n\in\N^d:P(a_1^{n_1},\ldots,a_d^{n_d})=0\}
+\]
+is an effectively computable finite union of sets fixing some
+coordinates to integer constants and leaving all other coordinates
+free. For fixed $d$ and explicit degrees, with data in a common
+number field given by a polynomial-time power-basis representation
+and polynomial degree and height bounds, this description and
+the number of solutions in $[0,N]^d$ for binary $N$ are computable
+in polynomial bit time.
+\end{theorem}
+\begin{proof}
+Choose $X\ge2$ covering the fields, heights and degree.
+Let $B$ bound the discrete threshold exponents for all dimensions
+at most $d$, $t_0=1$, $t_{j+1}=B(t_j+2d+4)$,
+$c=8\max(B,t_d)^2$. We claim that all indices at least $X^c$
+exclude a zero. We prove the claim by induction on the number of
+variables, keeping $d$ as an ambient upper bound. It is clear for
+a nonzero constant. Let $N_0$ be the maximum index and put
+$T=\max(X,\log N_0)$. We have $N_0\ge T^{t_d}$, immediately when
+$T=X$, and otherwise since $T\ge c\log2>t_d^2$ and
+$\log T\le\sqrt T$. The largest index is outside each of the $d$
+intervals $[T^{t_j},T^{t_{j+1}})$, $0\le j<d$. At least one
+interval is empty.
+
+Specialize the indices below that interval. At least one nonzero
+coefficient polynomial in the small coordinates survives by induction
+with the \emph{original} $X$. The remaining polynomial has budget
+$X'=T^{t_j+2d+4}$. Each coefficient sums at most $(1+X)^d$
+products, each of height at most $X+dX^2 T^{t_j}$, and the
+field degree is at most $X^2$. The local triangle bounds for heights
+give the claimed estimate. In detail,
+$(1+X)^d\le T^{2d}$ and $d\le2^d$. The height contribution
+of the monomial can be bounded by $X^2T^{t_j}$ using its
+\emph{total} degree at most $X$, avoiding the factor $d$.
+All remaining indices are at least $(X')^B$ and at most $e^{X'}$.
+The discrete input excludes a zero, proving the claim.
+
+Every solution therefore fixes at least one coordinate below $X^c$.
+Enumerate the coordinate and the value and specialize recursively,
+updating the budget by the same elementary height bounds.
+An identically zero specialization returns the whole remaining
+coordinate space. A nonzero constant returns the empty set.
+Depth is at most $d$, and for fixed $d$ every budget and branch
+count is polynomial in the initial one. The powers evaluated in
+these specializations have polynomial numerical exponent, so field
+operation costs and coefficient sizes stay polynomial.
+For each coordinate of the box isolate each constant used there
+and group all remaining values in one class. This partitions the
+box into polynomially many Cartesian products, each wholly covered
+or wholly disjoint. Multiply the class sizes and sum over covered
+products. For sufficiently large $N$ this even gives a polynomial
+in $N$ of degree at most $d-1$, since each accepted product fixes
+at least one coordinate.
+\end{proof}
+For dependent bases the diagonal $n_1=n_2$ can occur. For example
+take two copies of a nontorsion base and $P(X,Y)=X-Y$.
+

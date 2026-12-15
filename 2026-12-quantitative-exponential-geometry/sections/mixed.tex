@@ -1,0 +1,378 @@
+\section{Many monomials in a fixed number of generators}\label{sec:mixed}
+
+Fixed sparsity allowed a new precision budget for each additional
+term. Applying that argument to a polynomial number of terms
+could entail a polynomial number of nested powers. We instead
+increase the budget only when the rational rank of an exponent
+matrix increases. We use \Cref{gap:freeze} here. The appeal to a
+zero-or-gap result is made on a whole polynomial of controlled
+degree, so the proof differs from a termwise application of
+\Cref{sign:powers}.
+
+\begin{theorem}[Mixed sign evaluation]\label{thm:rank}
+Fix $s,r$ and let
+\[
+ x_j=\exp(\gamma_j)\prod_{\ell=1}^r a_\ell^{M_{j\ell}}
+ \quad(1\le j\le s),\qquad a_\ell\ne0 .
+\]
+The parameters $\gamma_j,a_\ell$ are algebraic and $M$ is an integer
+matrix in binary. Let $P$ be an explicit polynomial in $s$ variables
+of degree $D$ with rational coefficients. The two signs of the real
+and imaginary parts of $P(x)$ can be computed in deterministic
+polynomial bit time under \Cref{gap:freeze}. The same holds for
+algebraic coefficients given in one effective field as specified
+below. The number of monomials may grow.
+\end{theorem}
+
+Individual algebraic parameters may be specified by dense minimal
+polynomials and isolating data for their chosen embeddings. We use
+standard polynomial-time arithmetic and approximation for algebraic
+numbers \cite[pp.~7--8]{OW}. Equivalently, the theorem requires
+polynomial bounds on the joint degree, individual logarithmic
+heights and the logarithms of moduli and inverse moduli of the
+nonzero data, together with polynomial-time zero tests and
+approximations in the indicated representation. In the common-field
+version these requirements include the results of collecting like
+terms. For a fixed number of parameters the joint degree bound follows by
+multiplication. For many coefficients one can use, for example, a
+power basis of a given primitive element of polynomial degree and
+height with polynomial-bit rational entries. Reduction modulo its
+minimal polynomial is exact, and the basis entries and their
+derivatives have polynomial logarithmic size on its unit neighbourhood.
+These facts give the required bounds by the product formula and
+by evaluation with polynomially many guard bits.
+
+\subsection{A sign gap on an entire rational span}
+We prove the theorem for the real part, using $-\ii P$ for the
+imaginary part. Clear rational denominators by a positive factor if
+desired and remove zero coefficients. Constants can be treated
+directly. Denote the support by $\mathcal A$, the input length by $N$,
+and choose $B=\poly(N+1)$ such that $\sum|c_\nu|\le2^B$. Write
+\[
+ \ell_j=\log|x_j|=\RePart\gamma_j+\sum_\ell M_{j\ell}\log|a_\ell|,
+ \qquad \tau_j=x_j/|x_j|.
+\]
+The dot product $\nu\cdot\ell$ can be evaluated to absolute error
+$1/4$ in polynomial time by \Cref{lem:numerics}. Among terms still
+present choose a maximizer $\nu_0$ of these approximations, breaking
+ties lexicographically. Hence $(\nu-\nu_0)\cdot\ell\le1/2$ for every
+remaining $\nu$. Divide by the positive number $|x^{\nu_0}|$.
+
+Take a list of linearly independent differences $v_i$ of the form
+$\nu-\nu_0$ with $|v_i\cdot\ell|\le R$, initially empty.
+Let $W$ be its rational span, of dimension $q$. Include every term
+with $\nu-\nu_0\in W$. The real part of the normalized sum of these
+terms is
+\[
+       S_W=\RePart\sum_{\nu-\nu_0\in W}
+             c_\nu\tau^\nu\exp((\nu-\nu_0)\cdot\ell).
+\]
+All sums are restricted to still present terms. We claim, for
+$R$ at least a suitable polynomial in $N+1$, that
+\begin{equation}\label{eq:rankgap}
+            S_W=0\qquad\text{or}\qquad |S_W|>2^{-p(R)}
+\end{equation}
+with a fixed polynomial $p$. Suppose $q>0$. Choose a nonzero maximal
+minor of the matrix of rows $v_i$ and let $\Delta$ be its absolute
+value. For every included difference $v$, Cramer's rule gives
+\[
+ \Delta v=\sum_i b_i(v)v_i,\qquad
+ \Delta,\ |b_i(v)|\le q!\max(1,D)^q,\qquad b_i(v)\in\Z.
+\]
+Set $y_i=\exp((v_i\cdot\ell)/\Delta)>0$. Then
+$\exp(v\cdot\ell)=\prod y_i^{b_i(v)}$, with no ambiguity of
+branches. These new generators have arguments
+$v_i\cdot\RePart\gamma/\Delta$ and shift bases
+$|a_j|^{1/\Delta}$ with exponents $(v_i M)_j$. The joint degree
+increases by at most a constant power of $2\Delta$ after adjoining
+the conjugate field. Heights of positive $\Delta$th roots are
+divided by $\Delta$. All algebraic budgets remain polynomial and
+$|\log y_i|\le R$.
+
+Represent $\tau_j$ by argument $\ii\ImPart\gamma_j$ and bases
+$a_\ell/|a_\ell|$. Express $S_W$ by adding the conjugate expression
+and dividing by two. Conjugation inverts $\tau_j$ and fixes $y_i$.
+Introduce inverse coordinates by changing the signs of the arguments
+and exponents. The result is an ordinary polynomial of polynomial
+degree and coefficient height in a fixed number of generators.
+In the case $q=0$ only the phase generators are needed. If the polynomial
+is formally zero so is the value. Otherwise \Cref{gap:freeze} gives
+\eqref{eq:rankgap}. The auxiliary roots are needed only in the proof
+of this bound.
+
+\subsection{Finding the sign}
+Put $g=2^{-p(R)}$. We can enclose $S_W$ with error $<g/8$. Indeed
+$|v\cdot\ell|\le q q!\max(1,D)^q R$ inside the span (zero in rank
+zero). The coefficients and number of operations have logarithms
+bounded by a polynomial in $R$. Use \Cref{lem:numerics} for the
+real exponentials. For the rotations $\tau_j$, use binary powers
+of unit-modulus numbers and the imaginary exponentials. A product
+of two approximate unit-modulus factors with individual errors
+at most $\epsilon\le1$ has error at most $3\epsilon$ before rounding.
+The number of levels of squaring is bounded by the exponent bit
+length. These estimates give the claimed precision in polynomial
+time.
+
+Test $|S_W|$ against $g/2$ using the approximation. If the exact
+value is zero, delete all included terms and restart with the
+original budget. This is safe for the real part since the scaling
+was positive. If no terms remain, return zero. If $S_W\ne0$ and
+no other terms remain, return its sign. Otherwise use the previous
+approximate log moduli. If the maximum excluded approximate difference
+is less than $-p(R)-B-4$, the excluded terms have total modulus
+at most $2^B e^{-p(R)-B-3}<g/4$. The sign is final. If the test
+fails, the maximizing excluded difference lies outside $W$ and
+has absolute log ratio at most $p(R)+B+5$. Append it to the
+independent list and take $R'=R+p(R)+B+6$. In one run this can
+happen at most $s$ times. Every restart deletes at least one term
+and resets all precisions, so the total bit cost is polynomial.
+This proves \Cref{thm:rank}.
+
+\begin{corollary}[Supplied sparse supports]\label{cor:grid}
+The same conclusion holds for a supplied representation of the
+support by
+$\nu=\nu_*+\sum_{j=1}^h b_jv_j$, with $h$ fixed, integer
+$\nu_*,v_j$ in binary and each $b_j\in\Z$ of polynomially bounded absolute value.
+\end{corollary}
+\begin{proof}
+Adjoin $x^{\nu_*},x^{v_j},x^{-v_j}$. Their arguments are integral
+linear combinations of the original $\gamma$'s, their exponent
+matrices have polynomial bit length, and the outer polynomial is
+explicit in this fixed number of variables. Apply \Cref{thm:rank}.
+\end{proof}
+
+\subsection{Matrix products, rational clocks and spectral data}
+\begin{theorem}\label{thm:matrixmix}
+For fixed numbers and dimensions of rational matrices $A_i,B_j$,
+binary $n_i\in\N$ and binary rational $t_j$, an explicit rational
+polynomial in the entries of the list
+\[
+         A_1^{n_1},\ldots,A_k^{n_k},
+           \exp(t_1B_1),\ldots,\exp(t_l B_l)
+\]
+can be signed in deterministic polynomial bit time under
+\Cref{gap:freeze}. There is no diagonalizability requirement.
+\end{theorem}
+\begin{proof}
+Use the primary decomposition over the joint splitting field of
+bounded degree. For a root $\lambda$ and its nilpotent part $N$ of
+index $a$, the discrete block for $\lambda\ne0$ equals
+$\lambda^n\sum_{i<a}\binom ni\lambda^{-i}N^i$. Vanishing binomials
+are exact. A zero eigenvalue contributes zero once $n\ge a$ and
+is handled directly otherwise, including $n=0$. The continuous
+block is $e^{t\lambda}\sum_{i<a}t^iN^i/i!$. Projections and
+nilpotent parts can be found by the polynomial Chinese remainder
+theorem on the primary factors or by fixed-size linear systems.
+The bit estimates in \Cref{lem:spectral} apply after clearing the
+input denominators. All entries are linear combinations of fixed
+many generators with polynomial-bit algebraic coefficients.
+Expansion of a degree-$D$ test requires only polynomially many
+monomials in fixed dimension. To see the bit bound explicitly, clear
+a common denominator for all the linear forms and use one common
+factor of its $D$th power. Each coefficient in the expansion is
+bounded in every embedding by the original coefficient sum times
+the $D$th power of a bound of polynomial logarithmic size. Equivalently,
+multiplication in a fixed power basis with cleared structure
+constants incurs only $O(D)$ factors of these constants. Hence
+polynomial-time dense arithmetic suffices, and \Cref{thm:rank}
+applies.
+\end{proof}
+
+For example, one may compare two entries of transition matrices
+at unrelated rational times, including equality, or apply the
+test $P(X,Y)=X_{12}Y_{23}-Y_{11}$ with one discrete and one
+continuous clock. The clocks here are given. Quantifying a clock
+will require a different analysis.
+
+\begin{proposition}[Rounding a quotient]\label{prop:rounded}
+For two real polynomial values $U,V$ as in \Cref{thm:rank} with shared generators and a joint coefficient representation, one can
+flag $V=0$ and otherwise correctly round $U/V$ in any integer radix
+$b\ge2$ to $p\ge1$ significant digits in polynomial time in input size
+and $p$. Ties use a fixed polynomial-time rule. Exponents have
+unbounded range and binary encoding.
+\end{proposition}
+\begin{proof}
+After zero and sign checks, the last surviving normalized real
+sum in the sign algorithm has modulus at least $3g/4$ and at most
+$e\,2^B$. The reference monomial has absolute log modulus at most
+$2^{\poly(N)}$. Thus the binary length of a radix exponent is polynomial,
+also after division. Compare with $qb^a$ by testing $U-qb^a V$
+and using the denominator sign. Only one additional power generator
+is required, even for negative $a$. First bracket the exponent
+by doubling in the appropriate direction and then bisect. For a
+positive magnitude in $[b^e,b^{e+1})$ the spacing is
+$h=b^{e-p+1}$. Bisect the integer significand in $[b^{p-1},b^p)$,
+then compare with $(q+1/2)h$. Use the sign for a signed tie rule,
+resolving ties on this common grid before handling a carry.
+All queries have polynomial bit length.
+\end{proof}
+
+\begin{theorem}[Root ranks, inertia and singular values]\label{thm:spectra}
+Let $F(Y)=\sum_{i=0}^n f_i(x)Y^i$ be real with explicit coefficients
+in the same fixed generators as in \Cref{thm:rank}. Use a single
+effective coefficient field with polynomial-time power-basis
+arithmetic for all $f_i$ or for all input matrix entries. The degree bound
+$n$ is explicit and may vary. One can count distinct real roots,
+compare a specified distinct real root to $qb^a$ (binary rational $q$, binary integers $b\ge2,a$) and correctly
+round it, in deterministic polynomial bit time with the same
+assumption. For a real symmetric matrix of such entries, even of
+variable size, one can compute inertia and round ordered eigenvalues
+with multiplicities. The corresponding singular value assertion
+holds for rectangular real matrices.
+\end{theorem}
+\begin{proof}
+Remove leading zeros by \Cref{thm:rank}. Report the zero polynomial
+separately and handle a nonzero constant directly. Write $A$ for the
+companion matrix of $F/f_n$. For $g=1$ and $Y-z$, $z=qb^a$, use
+\[
+ H_g=(\Tr(g(A)A^{i+j}))_{0\le i,j<n}.
+\]
+The trace of a polynomial in a Jordan block is its size times its
+value at the eigenvalue. Thus the real quadratic form at a polynomial
+$v$ of degree $<n$ is $\sum_\rho m_\rho g(\rho)v(\rho)^2$ over
+distinct complex roots with multiplicities $m_\rho$.
+Real interpolation permits independent values at real roots and
+independent complex values at one root from each conjugate pair.
+A nonreal pair contributes a form with signature zero, since
+$\RePart(c(x+\ii y)^2)$ is either zero or indefinite. Hence the two
+signatures give $N$, the number of distinct real roots, and $D$,
+the number on the right of $z$ minus the number on the left.
+With $e$ the indicator of $F(z)=0$, the two side counts are
+$(N-e\mp D)/2$. This is the same trace identity as in the local
+root calculation, now in varying matrix size.
+
+Multiply $H_g$ by $f_n^{2n}$, which is positive on this input,
+before forming its characteristic polynomial. The highest matrix
+power needed is $2n-1$, so denominators clear. The resulting
+polynomial matrices are formed symbolically using $f_n A$.
+For a real-rooted polynomial, Descartes' rule is exact for the
+numbers of positive and negative roots. Indeed, after removing a monomial
+factor, the two variation counts together are at most its degree
+by summing the gaps between consecutive nonzero coefficients,
+and the two root counts sum to the degree. Thus signs of the
+characteristic coefficients determine inertia.
+
+For the bit estimate regard the generators and $z$ as formal
+variables. Products of $O(n)$ matrix entries have polynomial degree
+and polynomial logarithm of the coefficient sum after clearing a
+common denominator. The number of summands from matrix powers
+and determinants contributes at most $O(n^2\log(n+1))$ additional
+bits. In fixed dimension one can evaluate on an integer grid of
+degree plus one points per axis, form determinants by exact
+elimination and interpolate with polynomial-bit rational matrices.
+For algebraic coefficients the same bound holds in a power basis
+with the multiplication table cleared, using $O(\poly(n))$ factors
+of its common denominator. The grid evaluation takes place after
+symbolic clearing, so it remains valid where the leading coefficient
+specializes to zero. \Cref{thm:rank} now signs all needed coefficients.
+After stripping the zero roots, the direct and reciprocal Cauchy
+bounds use only coefficient ratios. As in \Cref{prop:rounded} their
+logarithmic sizes are at most $2^{\poly(N')}$ for total input
+length $N'$, which suffices for the rounding search.
+
+For a real symmetric input matrix use inertia after subtraction
+of $zI$ to count eigenvalues with multiplicity. The positive
+eigenvalues of the symmetric matrix with off-diagonal blocks $A,A^\top$
+and zero diagonal blocks are the nonzero singular values, with
+multiplicity, by the singular value decomposition. Complete the
+list with $\min(\#\mathrm{rows},\#\mathrm{columns})-\rk A$ zeros,
+where the rank is the number of positive eigenvalues.
+\end{proof}
+
+\subsection{Real powers of transcendental bases}
+Here the coefficient field of \Cref{thm:rank} would be too restrictive.
+We instead use polynomial equations pinning a collection of auxiliary
+arguments in a prescribed order.
+
+\begin{theorem}\label{thm:osc}
+Take the real data tuple $t$ in \Cref{thm:lambertsign}, optionally
+augmented by a fixed number of successive sine or cosine values of
+explicit rational polynomials of earlier entries. Let $s,r$ be fixed.
+For explicit rational polynomials $C_j,P_j,Q_j,A_\ell,M_{j\ell}$
+one can check $A_\ell(t)>0$ and, for positive bases, sign
+\[
+ \sum_{j=1}^s C_j(t)\exp(P_j(t))\cos Q_j(t)
+                 \prod_{\ell=1}^r A_\ell(t)^{M_{j\ell}(t)}
+\]
+in deterministic polynomial bit time under \Cref{in:path}.
+\end{theorem}
+\begin{proof}
+A new trigonometric argument $R$ uses the two slots $\pm\ii R$,
+whose exponentials have modulus one. Recover sine and cosine by
+the difference and sum, divided by $2\ii$ and $2$, respectively.
+All arguments so far are pinned on the graph. At fixed depth
+and fixed total number of calls, ordinary polynomial expansion
+and composition have polynomial degree and coefficient bit length
+in the fixed number of variables. Each argument has logarithmic
+size polynomial in the input. Therefore the proof of
+\Cref{thm:lambertsign} applies also to these data.
+
+Each positive base has a lower bound $\exp(-\poly(N))$.
+Add slots $l_\ell$ by $e^{l_\ell}=A_\ell(t)$, choosing the real
+logarithm. Along a path with these equations, each logarithm stays
+fixed. We can compute it using polynomially many guard bits by the
+lower bound. Put $h_j=P_j(t)+\sum_\ell M_{j\ell}(t)l_\ell$.
+The $h_j,Q_j(t)$ can have exponential magnitude, but their positive
+logarithmic sizes are polynomial. Sort the $h_j$ in decreasing order by approximations
+of error $1/4$ and let $a$ be first. Divide by $e^{h_a}$.
+
+Start with a one-term prefix and an integer $X$ large enough to
+bound the polynomial data, the log moduli of all arguments, the
+logarithms of the exponential moduli and inverse moduli of the
+already pinned slots, and require $X\ge\log(1+\sum|C_j(t)|)$. For each included
+term introduce
+$z_j^\pm=h_j-h_a\pm\ii Q_j(t)$ by polynomial identities.
+Maintain $|h_j-h_a|\le X$. The pinned system and the test
+$\tfrac12\sum_{\rm prefix} C_j(t)(e^{z_j^+}+e^{z_j^-})$
+meet the conditions of \Cref{gap:isolated} after a fixed polynomial
+enlargement of $X$. Thus the normalized prefix is zero or has
+modulus greater than $g=2^{-p(X)}$ for a fixed polynomial $p$.
+Evaluate to error $g/4$ using \Cref{lem:numerics} and the polynomial
+logarithmic derivative bounds at each level. Delete an exact zero
+prefix and restart. Otherwise stop if the approximate drop from the first remaining $h_a$ to the
+next excluded $h_j$ exceeds $2p(X)+X+4$, since the tail has modulus below $g/4$.
+If it does not, increase the budget to $2p(X)+2X+6$ and include the
+next term. At most a fixed number of steps are needed. No step
+evaluates the unnormalized factor $e^{h_a}$.
+\end{proof}
+For instance, the comparison of
+$(\pi+W_0(a))^{Ne}\cos(MW_0(b))$ and $(e+W_0(c))^{K\pi}$
+is included for positive rational $a,b,c$ and binary integers
+$M,N,K$. So is the sign of $\sin(N\sin M)-\cos(K\cos J)$.
+
+
+\begin{corollary}[Comparisons with implicit coefficients]\label{cor:implicit}
+In \Cref{thm:rank}, let each coefficient of the outer polynomial
+itself be an explicit polynomial in the same real tuple $t$ of
+\Cref{thm:osc}, over the allowed algebraic coefficient field. Keep
+the number of slots for $t$ fixed. Under \Cref{in:path}, both signs
+can still be computed in deterministic polynomial bit time.
+In particular, for a fixed-dimensional rational matrix $A$, a
+binary $n$ and a positive binary rational $a$, one can compare
+a specified entry of $A^n$ with $W_0(a)$ exactly.
+\end{corollary}
+\begin{proof}
+Retain all terms, including those whose coefficient may vanish at
+$t$. Formal zero polynomials may be dropped. A common bound $2^B$
+on the sum of the absolute values of the specialized coefficients
+is obtained by evaluating coefficient norms at an upper bound for
+$1+\|t\|_\infty$. Its logarithm is polynomial since degrees are
+explicit. In the span calculation, adjoin the slots defining $t$
+to the positive modulus generators and the phase generators.
+The first group of slots is pinned by the equations used in
+\Cref{thm:lambertsign,thm:osc}. Fix the arguments of the other
+two groups by individual algebraic equations. The combined point
+is isolated, and the shifted coordinates have the required
+two-sided bounds by the same Cramer estimate as before.
+The real part of a normalized partial sum and its imaginary part
+are budget tests after a polynomial enlargement, using conjugate
+slots as needed. Constantly many algebraic extensions of polynomial
+degree, including the field for all coefficients, suffice. Hence
+\Cref{gap:isolated} gives \eqref{eq:rankgap} for the corresponding
+real test. The coefficient evaluations to the required absolute
+errors use polynomially many bits by the derivative bounds in
+\Cref{thm:osc}. The tail argument and the rank bound are unchanged.
+For the entry comparison use the expansion of
+\Cref{thm:matrixmix} and subtract the single constant coordinate.
+\end{proof}
+

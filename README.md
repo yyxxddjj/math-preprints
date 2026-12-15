@@ -4,6 +4,44 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 
 > **Verification & methodology note:** Manuscripts in this repository were developed with an AI-assisted structured proving workflow and independently checked at the lemma/node level prior to manuscript drafting. Please check individual papers and report any issues or comments via GitHub Issues.
 
+## Quantitative Exponential Geometry
+
+**Kun He and Wenjie Jian** · [QEG I · Foundations (PDF)](2026-12-quantitative-schanuel/quantitative-schanuel-en.pdf) · [QEG II · Exact computation (PDF)](2026-12-quantitative-exponential-geometry/quantitative-exponential-geometry-en.pdf) · [QEG II sources](2026-12-quantitative-exponential-geometry/)
+
+When many polynomial equations on an exponential graph are nearly satisfied, can one small change make them all exact? QEG I gives conditions for such a change. QEG II uses it to decide signs, count real roots and study when dynamical systems reach a target.
+
+> **Status.** These are research preprints. The results in both tables are conditional on the arithmetic inputs specified in the papers. The derivation of the lifting estimates uses [QEG I, External Inputs 2.5–2.6](2026-12-quantitative-schanuel/sections/sec02_prelim.tex#L146-L193) from OpenAI's [*Effective Zilber–Pink for Mixed Shimura Varieties*](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Effective-Zilber-Pink-for-mixed-Shimura-varieties-December-11-2026/paper.pdf). We rank each list by mathematical scope and the reach of the result.
+
+### 1. Open problems with proposed first solutions via QEG
+
+To our knowledge, these are the first proposed solutions covering all inputs in the stated regimes. Each algorithm runs in deterministic polynomial time in the binary input length. The two sparse polynomial results use only [Assumption 3.2](2026-12-quantitative-exponential-geometry/sections/input.tex#L76-L91). The matrix and recurrence results use [Lemma 3.7](2026-12-quantitative-exponential-geometry/sections/input.tex#L162-L173).
+
+| Rank | Published question | Result in QEG II |
+|---|---|---|
+| 1 | **Counting the real roots of a tetranomial** · [Koiran, §5, Q2](https://arxiv.org/pdf/1709.03294v3#page=13) | Count distinct roots and total multiplicity in the worst case, even for arbitrarily close roots. [Theorem 6.1](2026-12-quantitative-exponential-geometry/sections/sparse.tex#L39-L52) covers every fixed term bound. [Proposition 7.2](2026-12-quantitative-exponential-geometry/sections/sparse.tex#L625) gives the direct four-term proof. |
+| 2 | **Matrix powering positivity (PosMatPow)** · [Galby, Ouaknine & Worrell, p. 330](https://drops.dagstuhl.de/storage/00lipics/lipics-vol030-stacs2015/LIPIcs.STACS.2015.329/LIPIcs.STACS.2015.329.pdf#page=2) | Decide $f(M^n)\ge 0$ in every fixed dimension. The integer matrix, linear functional and exponent are all binary inputs. [Theorem 5.2](2026-12-quantitative-exponential-geometry/sections/digits.tex#L89-L106) |
+| 3 | **The sign of a trinomial at a rational point** · [Koiran, §5, Q1](https://arxiv.org/pdf/1709.03294v3#page=13) | Determine the exact sign, including zero, for every rational argument and every fixed number of terms. [Theorem 6.4](2026-12-quantitative-exponential-geometry/sections/sparse.tex#L226) |
+| 4 | **Digit length of a recurrence term** · [Hirvensalo, Karhumäki & Rabinovich, Problem 24](https://www.math.tau.ac.il/~rabinoa/pub/power-algebraic.pdf#page=21) | Compute $\lfloor\log_b u_n\rfloor$ for $u_n>0$. For each fixed order bound, both the integer recurrence and the radix may vary. [Theorem 5.2](2026-12-quantitative-exponential-geometry/sections/digits.tex#L89-L106) also gives leading digits. Problem 25 on the middle digit remains separate. |
+
+**Scope and prior work.** For each fixed term bound, the algorithm uses finite tables independent of the input length. The proof gives no procedure for generating the tables from the term bound. Earlier work gives a [probability-one counting guarantee](https://arxiv.org/pdf/1101.2642#page=2) and a [sign result outside the ill-conditioned case](https://arxiv.org/pdf/2202.06115v2#page=3).
+
+**A related unconditional result.** [Theorem 18.1](2026-12-quantitative-exponential-geometry/sections/predicate.tex#L14-L27) answers the fixed positive algebraic-base case of [Gallego-Hernández & Mansutti's complexity question, §8](https://lmcs.episciences.org/20143/pdf#page=52). Adding a predicate for the integer powers of that base gives a problem polynomial-time equivalent to the existential theory of the reals.
+
+### 2. Alternative QEG proofs and algorithms for major classical problems
+
+These results recover or extend existing arguments. The links in the middle column give other treatments, including contemporaneous preprints. Several routes share upstream arithmetic inputs.
+
+| Rank | Classical problem and other work | QEG route |
+|---|---|---|
+| 1 | **Schanuel's conjecture** · [OpenAI, Theorem 1.1](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Schanuels-conjecture-December-11-2026/build/main.tex#L155) | A bound independent of precision leaves only finitely many possible integer relations. Passing to a limit yields the complex transcendence-degree inequality. [I, Corollary 1.10](2026-12-quantitative-schanuel/sections/consequences.tex#L20-L44) |
+| 2 | **Skolem's problem and effective Skolem–Mahler–Lech** · [OurGoldbachProofs](https://github.com/OurGoldbachProofs/general-skolem-decidability/blob/84394d001887e96981db3c21e7f17722d67af652/paper/main.tex) | Compute the full zero set of an integer linear recurrence of any order, including repeated roots. [I, Corollary 1.12](2026-12-quantitative-schanuel/sections/consequences.tex#L79-L96) gives decidability and [II, Theorem 19.3](2026-12-quantitative-exponential-geometry/sections/discrete.tex#L98) gives polynomial time in fixed order. |
+| 3 | **Tarski's real exponential field problem** · [Macintyre–Wilkie reduction](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Schanuels-conjecture-December-11-2026/build/main.tex#L343-L363) | Apply the reduction to the real case of [I, Corollary 1.10](2026-12-quantitative-schanuel/sections/consequences.tex#L20). The polynomial bound in [II, Theorem 16.1](2026-12-quantitative-exponential-geometry/sections/real.tex#L1015) concerns a unit box with a fixed total number of variables. |
+| 4 | **Four exponentials and algebraic independence of logarithms** · [OpenAI, Corollary 1.3](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Schanuels-conjecture-December-11-2026/build/main.tex#L281) | Apply Schanuel's inequality to logarithms of algebraic numbers, then use the determinant identity for four products. [II, §3.4](2026-12-quantitative-exponential-geometry/sections/input.tex#L245-L273) |
+| 5 | **Positivity for simple linear recurrences** · [Earlier positivity manuscript](2026-12-simple-lrs-positivity/) | Decide nonnegativity at every index for simple integer recurrences of any order. In fixed order, compute an eventual nonnegativity threshold when one exists. [II, Corollary 19.5 and discussion](2026-12-quantitative-exponential-geometry/sections/discrete.tex#L198-L222) |
+| 6 | **Simple continuous Skolem and semialgebraic reachability** · [Mixed exponential orbits](2026-12-mixed-exponential-orbits/) | For diagonalizable real algebraic systems, decide whether visits occur and whether they occur arbitrarily late. Continuous time and integer samples have different dimension thresholds. [II, Theorem 20.1](2026-12-quantitative-exponential-geometry/sections/continuous.tex#L38-L56) |
+| 7 | **Independence of five classical constants** · [OpenAI, Corollary 1.2](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/Schanuels-conjecture-December-11-2026/build/main.tex#L227) | Prove joint algebraic independence of $e,\pi,\log\pi,e^\pi,\pi^e$ with specified Lambert values and exponential cycles, with a quantitative lower bound. [II, Theorem 11.1](2026-12-quantitative-exponential-geometry/sections/constants.tex#L10-L36) |
+| 8 | **Pellarin's question on exponential fixed points** · [Waldschmidt, slide 10](https://webusers.imj-prg.fr/~michel.waldschmidt/articles/pdf/VariationsSchanuel.pdf#page=10) | The known consequence of Schanuel for distinct fixed points extends to finite unions of complete periodic orbits. [II, Theorem 11.1](2026-12-quantitative-exponential-geometry/sections/constants.tex#L10-L45) |
+
 ## Manuscripts
 
 | Date | Title | Area | Files |
@@ -18,6 +56,7 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 | 2026-12 | **Uniform Decidability of the Simple Continuous Skolem Problem in Arbitrary Dimension** | Dynamical Systems / Computability | [PDF](2026-12-simple-continuous-skolem/simple-continuous-skolem-en.pdf) · [TeX](2026-12-simple-continuous-skolem/simple-continuous-skolem-en.tex) |
 | 2026-12 | **Effective Separation on Mixed Exponential Orbits: Skolem Problems, Positivity, and Semialgebraic Reachability with a Shared Clock** | Number Theory / Dynamical Systems / Computability | [PDF](2026-12-mixed-exponential-orbits/mixed-exponential-orbits-en.pdf) · [TeX](2026-12-mixed-exponential-orbits/mixed-exponential-orbits-en.tex) |
 | 2026-12 | **A Quantitative Strengthening of Schanuel's Conjecture** | Transcendence Theory / Computability | [PDF](2026-12-quantitative-schanuel/quantitative-schanuel-en.pdf) · [TeX](2026-12-quantitative-schanuel/quantitative-schanuel-en.tex) |
+| 2026-12 | **Quantitative Exponential Geometry and Exact Computation** | Computational Algebra / Transcendence Theory | [PDF](2026-12-quantitative-exponential-geometry/quantitative-exponential-geometry-en.pdf) · [TeX](2026-12-quantitative-exponential-geometry/main.tex) · [ZIP](2026-12-quantitative-exponential-geometry/QEG-II-source.zip) |
 
 ---
 
@@ -97,3 +136,12 @@ Research manuscripts in combinatorics, probability, algorithms, and theoretical 
 - **Arithmetic input** — The results rely on the finite-precision comparison theorem and supporting results in OpenAI's preprint *Effective Zilber–Pink for Mixed Shimura Varieties*. External Inputs 2.5 and 2.6 specify the assumptions.
 - **AI disclosure and draft status** — GPT-6.3 Astra produced the core proof of the main theorem. The manuscript is a research draft and has not been formally verified.
 - **Files** — [PDF, 75 pages](2026-12-quantitative-schanuel/quantitative-schanuel-en.pdf) · [LaTeX source](2026-12-quantitative-schanuel/)
+
+### Quantitative Exponential Geometry and Exact Computation
+- **Authors** — Kun He and Wenjie Jian
+- **Question** — Can one count real roots when writing down a rational separator between two of them can require exponentially many bits?
+- **Main result** — Under Assumption 3.2, for every fixed term bound there is a deterministic polynomial-time algorithm for counting the real roots of a nonzero sparse integer polynomial in a rational interval. It gives the multiplicity distribution and correctly rounds a root specified by rank. The proof counts roots within a cluster using symmetric functions.
+- **Further results** — The paper applies quantitative lifting to signs and digits, implicit constants, real exponential geometry and dynamical systems. It also determines the sharp leading cost of requiring old integer relations to appear in a short independent family. The [problem index](#quantitative-exponential-geometry) links to individual results.
+- **Arithmetic inputs** — Section 3 states the exact lifting hypotheses and their dependence on the first paper. Theorems 17.1 and 18.1 give separate results without lifting in the single-exponential and fixed algebraic-base cases.
+- **AI disclosure and draft status** — GPT-6.3 Astra produced the core proof of the main theorem. We used AI tools to check intermediate claims and to draft and revise the manuscript. This research draft has not been formally verified.
+- **Files** — [PDF, 148 pages](2026-12-quantitative-exponential-geometry/quantitative-exponential-geometry-en.pdf) · [LaTeX source](2026-12-quantitative-exponential-geometry/) · [Download source ZIP](2026-12-quantitative-exponential-geometry/QEG-II-source.zip)

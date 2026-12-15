@@ -1,0 +1,344 @@
+\section{Introduction}\label{sec:intro}
+
+Consider a polynomial with four terms,
+\[
+                   f_D^\pm(x)=(2x-1)^2\pm x^D .
+\]
+The exponent $D$ is given in binary. At $1/2$ the answer to a
+sign query is the sign of $\pm2^{-D}$. An absolute error of
+$2^{-\poly(\log D)}$ in the value of the entire polynomial can be
+far too large to read that sign. Evaluating the first three terms
+as a group tells us that their contribution is exactly zero.
+We can then read the sign of the remaining term without writing
+its denominator.
+
+Now ask how many roots lie near $1/2$. Put $h=2^{-D/2}$. For
+sufficiently large $D$,
+\[
+        f_D^-(1/2\pm h)=2^{-D}\{4-(1\pm2h)^D\}>0
+\]
+since $Dh\to0$. The centre value is negative and the second
+derivative is positive throughout this interval. There are two
+simple roots. For the plus sign there is none. Here we used the
+curvature of the first three terms, the sign of the perturbation
+and a bound on its derivatives. None of these required an
+approximation separating the two roots.
+
+A similar issue arises at a boundary between two possible digit
+lengths. If $u_n$ is an integer linear recurrence sequence, take
+an integer $a$ large enough that $|u_n|<2^{a(n+1)-1}$ for every $n$.
+The positive sequence $v_n=2^{a(n+1)}+u_n$ has a unique simple
+dominant root, yet
+\[
+       \lfloor\log_2 v_n\rfloor
+          =a(n+1)-\mathbf 1_{\{u_n<0\}} .
+\]
+The entire sign problem survives in the last unit of the answer.
+Here the leading power falls exactly on the boundary.
+
+In this paper we develop a quantitative approach to these questions
+on exponential graphs. Our starting point is the simultaneous
+lifting of small polynomial values established, with arithmetic
+hypotheses, in the companion paper \cite{HJ}. It replaces many
+approximate equations by exact equations at one nearby point.
+The argument can then take different forms. Sometimes known
+equations pin that point in place and give an evaluation bound.
+Sometimes moving to the point is the useful operation, since one
+can continue a feasible witness through singular sets. When
+the displacement itself is impossible, the obstruction can
+exclude a late visit of a dynamical system.
+
+\subsection{Two questions about sparse polynomials}
+We state our principal result here in a form that makes the size
+of the input explicit. For fixed $t$, let
+\[
+       f=\sum_{j=1}^{n}c_j X^{a_j},\qquad
+       n\le t,\quad c_j\in\Z,\quad a_j\in\N .
+\]
+The sparse length charges the bits of the $c_j$ and the $a_j$,
+including signs. Query data are charged in addition.
+
+\begin{center}
+\begin{minipage}{.92\linewidth}
+\color{ink}\rule{\linewidth}{.6pt}\par\smallskip
+\textbf{Root counting at fixed sparsity}
+(\Cref{sp:main,sp:round}).
+Under \Cref{in:affine}, for each fixed $t$ there is a deterministic
+polynomial bit algorithm for counting distinct real roots of every
+nonzero such $f$ in a rational interval or on the full real line.
+It also counts with multiplicity, distinguishes signs of the roots
+and returns the multiplicity distribution. A root specified by
+rank may be correctly rounded in time polynomial also in the
+requested number of digits and the bit length of the radix.
+\par\smallskip\rule{\linewidth}{.6pt}
+\end{minipage}
+\end{center}
+
+We allow open and closed endpoints. No promise of simplicity,
+generic coefficients or minimum root spacing is imposed.
+The finite tables of the machine may depend on $t$. We prove
+their existence before fixing the input, with no procedure for
+generating all these tables from $t$. They contain no advice
+depending on input length. In particular the assertion is
+$\forall t\,\exists M_t,p_t\,\forall(f,I)$ with a polynomial $p_t$
+in the input length. A claim of polynomial time when the number of
+terms varies would be substantially different.
+
+In Section 5 of \cite{Koiran}, Koiran asks for a polynomial-time
+sign test for a trinomial at a rational point, and a worst-case
+polynomial bit algorithm for counting the real roots of a
+tetranomial. Under the same affine hypothesis, \Cref{sp:sign} gives the first answer at every fixed
+sparsity. The case $t=4$ above gives the second. We also give
+short direct proofs for four and five terms, independent of the
+finite-table argument. The only specialized arithmetic assumption
+for these results is a lifting statement for rational affine tests
+at a real starting tuple. It does not require independent integer
+relations as output. The distinction between root approximation
+and comparison with a given rational is discussed in \Cref{sp:start}.
+
+\subsection{Other results}
+All complexity statements in this overview have the conditions
+of the indicated theorems. In particular, our proofs invoking
+the companion paper retain its external assumptions. The
+unconditional reductions and examples will be identified separately.
+
+\paragraph{Cancellation, signs and digits.}
+For fixed $m,r$ and $m$ terms $w_i=c_i e^{\alpha_i}\prod_{j=1}^r a_j^{M_{ij}}$
+with nonzero algebraic $c_i,a_j$ and distinct algebraic $\alpha_i$, we bound $|\sum_i w_i|$
+relative to the largest term by an exponential whose negative
+logarithm is polynomial in degree, logarithmic height and the bit
+length of the integer exponents (\Cref{cor:lw}). When exponents
+coincide there can be exact zero subsums. We account for their
+removal in \Cref{thm:relative} and give a bit algorithm that
+does not have to predict them.
+
+As a result, the matrix powering positivity question of Galby,
+Ouaknine and Worrell \cite{GOW} has a deterministic polynomial-time
+solution in every fixed dimension, with binary data. For integer
+recurrences of any fixed order we find the sign, the digit length,
+and a requested prefix of the magnitude at a binary index
+(\Cref{thm:digits}). This answers the positive-term logarithm
+question in \cite[Problem 24]{HKR}, uniformly in the recurrence and
+radix at each fixed order. \Cref{prop:digitreverse} gives the
+unconditional reduction suggested by the opening example.
+
+\paragraph{Implicit constants and mixed inputs.}
+For distinct solutions $w_j e^{w_j}=a_j$ with positive integral
+$a_j$, together with any finite union of complete cycles of the
+complex exponential, \Cref{thm:joint} gives joint algebraic
+independence with
+$e,\pi,\log\pi,e^\pi,\pi^e$ and a lower bound $\exp(-X^{A(m,k)})$ in modulus for
+every nonzero budget-$X$ test. Here $X\ge2$, the $m$ positive
+integer parameters are at most $e^X$, and all $m$ solutions and
+$k$ cycle points have imaginary parts of modulus at most $e^X$. The branches may vary with the input.
+\Cref{thm:lambertsign,thm:osc} permit exact sign queries with
+binary branch indices, real powers of positive transcendental
+bases and boundedly many nested trigonometric evaluations.
+\Cref{thm:rank,thm:matrixmix,thm:spectra} instead fix the number of
+generators while allowing polynomially many monomials. They include
+nonlinear comparisons of matrix powers and matrix exponentials at
+independently specified times.
+
+\paragraph{Real geometry.}
+On $[-1,1]^s$ take a Boolean combination of signs of dense
+integer polynomials in $x_1,\ldots,x_s,e^{x_1},\ldots,e^{x_s}$.
+With $s$ fixed we obtain exact witnesses, component formulas,
+finite homotopy models and all rational Betti numbers, even for
+nonclosed sets. We decide arbitrary quantifier prefixes in a fixed
+total number of variables and give formulas for winning moves
+(\Cref{real:witness,real:topology,real:component,real:quantifiers}).
+Vorobjov's common-exponential setting \cite{Vor} allows the
+polynomials to depend on one shared $e^{h(x)}$. The distinction
+here is that the exponential coordinates can vary independently.
+Results on restricted Pfaffian sets, such as \cite{BV}, motivate
+the use of polynomial bounds in fixed dimension. Our algorithms
+specify the bit cost of the arithmetic tests and descriptions.
+For a single exponential coordinate, \Cref{one:main} proves the topology
+and component results unconditionally and gives adaptive root isolation
+on the line using a classical logarithm estimate.
+On a bounded time interval \Cref{thm:frequency} isolates all zeros
+of a table of exponential polynomials with a numerical frequency
+bound. In a different language, adjoining just one integer-power
+predicate to the ordered field, \Cref{thm:predicate} improves the
+time bound obtained from a polynomial root barrier and proves
+an unconditional equivalence to the existential theory of the reals
+for any fixed positive algebraic base.
+
+\paragraph{Unbounded time.}
+We give simultaneous tail tests for semialgebraic observations of
+diagonalizable matrices. For continuous systems and their integer
+samples, when the frequency rank is positive, the two dimension thresholds for arbitrarily late visits
+differ by one (\Cref{thm:clock}). For diagonalizable rational matrices of fixed dimension
+with explicit rational polynomial observations, infinitude and cofinitude are in $\mathsf P$,
+with $\mathsf{NP}$ and $\mathsf{coNP}$ upper bounds for existence
+and universality, respectively (\Cref{thm:bool}). We also obtain
+independent-coordinate zero sets (\Cref{thm:cylinder}), counts on unit windows
+with binary indices $N\le n\le m\le n^A$ after fixed-data preprocessing
+(\Cref{thm:window}), and a
+deterministic route to full zero sets in fixed order using
+\cite{BOW}. The latter conclusion overlaps \cite{Anon}.
+
+\paragraph{Extremal bounds and extensions.}
+If every projection onto $p+1$ continuous coordinates admits a small
+test, lifting provides $s-p$ independent integer rows of controlled
+total logarithmic length. We determine the worst leading term,
+prove the necessity of a logarithmic remainder, and determine the
+sharp extra coefficient for each prescribed number of old rows
+that must occur in the list (\Cref{st:sharp,st:tradeoff}). We prove
+additional rigidity for one small nonzero value and uniform
+relations along holomorphic families. The final extensions concern
+one point for all bounded-length exponential extensions, tests with
+large Laurent powers, and component algorithms on complex boxes
+without a closedness promise. They include results requiring further
+uses of comparison or the refinement machinery of \cite{HJ},
+beyond the basic lifting conclusion. In \Cref{thm:converse} we separate
+fixed-precision lifting with an integer row into a regular-root estimate and an exact
+integer-relation condition without invoking comparison.
+
+\section{How the proofs fit together}\label{sec:overview}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\small,
+ block/.style={draw=ink!80,rounded corners=2pt,align=center,
+ inner sep=4pt,text width=37mm,minimum height=12mm,fill=paperbg},
+ arrow/.style={-{Stealth[length=2mm]},semithick,draw=ink!75}]
+\node[block,fill=sea!7] (a) at (0,0) {Affine lifting\\\Cref{in:affine}};
+\node[block,fill=sea!7] (b) at (4.65,0) {Fixed arguments\\\Cref{gap:freeze}};
+\node[block,fill=sea!7] (c) at (9.3,0) {Paths and margins\\\Cref{in:path,in:margin}};
+\node[block] (d) at (0,-2.1) {Tests at critical points\\\Cref{sp:low}};
+\node[block] (e) at (4.65,-2.1) {Comparisons by scale\\\Cref{sign:powers,thm:rank}};
+\node[block] (f) at (9.3,-2.1) {Isolated solutions\\\Cref{gap:isolated}};
+\node[block,fill=clay!6] (g) at (0,-4.2) {Real roots by rank\\\Cref{sp:main,sp:round}};
+\node[block,fill=clay!6] (h) at (4.65,-4.2) {Matrix powers, digits\\\Cref{thm:digits}};
+\node[block,fill=clay!6] (i) at (9.3,-4.2) {Implicit constants,\\real geometry};
+\draw[arrow] (a)--(d);\draw[arrow] (b)--(e);\draw[arrow] (c)--(f);
+\draw[arrow] (d)--(g);\draw[arrow] (e)--(h);\draw[arrow] (f)--(i);
+\end{tikzpicture}
+\caption{Three routes from lifting to exact information. Each arrow
+identifies an input to the next argument. Sparse counting also uses
+a local analytic calculation. The geometry algorithms use real
+algebraic computation and the additional geometric results stated
+in their sections.}\label{fig:routes}
+\end{figure}
+
+\subsection{Two kinds of cancellation}
+In a finite sum, first retain terms at a comparable scale. If
+the retained sum is zero, discard it. If it is nonzero, its lower
+bound tells us how small the remaining terms must be before they
+can be ignored. In a polynomial in many monomials, a chain of
+such precision increases could be too long. We include every
+monomial in a rational span and increase the precision only when
+that span gains dimension. This is the proof of \Cref{thm:rank}.
+The same rank idea compresses witnesses for the predicate
+$x\in\xi^\Z$, where the role of relative sizes is played by
+linear forms in an unknown integer vector.
+
+For counting roots there is an additional obstacle. Write
+$x=e^{-hy}$ on a scale $1\le y\le2$, after reflection or inversion
+when needed. The sum splits at a gap in the frequencies into
+a low-frequency part $q(y)$ and a tail $\sum c_i e^{-E_i y}$.
+At a root $\alpha$ of $q$ the graph equations used in lifting can be
+chosen along one line. Once the nearest other complex root of $q$
+is known to be sufficiently far, lifting pins $\alpha$, giving
+a gap for every additional low-frequency test there. This appears
+circular until we divide by one exponential and differentiate.
+The derivative has one term fewer, so its root separation is already
+known when we test the original function at its critical points.
+
+For a double root and a one-term tail the sign of that tail decides
+between two real roots and none. For several tail terms, even the
+side of the centre on which the roots lie can change within one
+sign pattern at the centre. We use a local disc and replace
+$e^{-E_i\alpha}$ by formal parameters $X_i$. The power sums of all
+complex roots in the disc, counted with multiplicity, are analytic
+in $X$. Their coefficients come from residues. Newton's identities
+and a family of trace forms convert the real root questions into
+signs of finitely many analytic functions of $X$. For each such
+function one must still control \emph{infinitely} many coefficients.
+
+Here the monomial labels on a generating ideal are essential.
+Writing a formal coefficient as $P_\nu(A)$ in the auxiliary
+parameters $A$, generate the ideal by $P_\nu(A)Z^\nu$.
+After choosing finitely many generators, comparing the coefficient
+of a given monomial and only then specializing proves a coordinatewise
+domination property of the surviving support. A smallest-weight
+candidate now controls the sum unless weights nearly coincide.
+In that case, extract a bounded offset and replace the large
+weights by a nonnegative combination of fewer independent
+directions. Preselect the resulting finite tree \emph{before}
+choosing the first large-frequency cutoff. The bit-size and
+convergence bounds in \Cref{sp:series} make this order of choices
+possible. This is where the dependence on the fixed sparsity
+bound enters.
+
+\subsection{From a point to a set}
+If equations define an isolated point, a continuous path preserving
+them cannot leave it. This elementary observation yields simultaneous
+gaps even at singular isolated roots. For a family of inequalities
+we also need a way of moving \emph{away} from the zeros of tests
+that are strictly positive. These two operations have different
+endpoints in general. To retain topology we use a sequence of
+positive margins and equality tolerances, together with quantitative
+transversality at selected levels. The comparison with a compact
+polynomial model is made at those levels. Replacing every exponential
+by a Taylor polynomial at the outset can lose equalities.
+For instance, $e^1 e^{-1}=1$, whereas for every positive Taylor order
+$n$ the product $T_n(1)T_n(-1)$ differs from one. Indeed, with
+$T_n(x)=\sum_{j=0}^n x^j/j!$ the coefficient of $x^{2k}$ in
+$T_n(x)T_n(-x)$ is zero for $0<2k\le n$. For $n<2k\le 2n$
+it is $2(-1)^n\binom{2k-1}{n}/(2k)!$, by the partial alternating
+binomial sum. These remaining coefficients have a common sign.
+
+For unbounded time a different geometry appears. The limit of a
+moving target on an $m$-torus may have no interior, and a dense
+orbit alone gives no exact hit on a hypersurface. Sweeping a
+transverse patch for one unit of time produces interior. An
+integer sample cannot choose that extra time. The two cutoffs
+of \Cref{thm:clock} express exactly this loss of a parameter.
+In the opposite direction, the quantitative obstruction comes
+from projection polynomials small at \emph{every} required choice
+of coordinates. Here the integer row, discarded in the sparse
+problem, becomes decisive.
+
+\subsection{Reading the paper}
+For the sparse algorithms it suffices to read \Cref{in:affine}
+and the elementary numerical estimates before \Cref{sp:start}.
+For algebraic powers one can start at \Cref{gap:freeze}.
+For the real geometry the key estimates are
+\Cref{gap:isolated,in:margin,in:box}. The row and extension
+sections include the technical assumptions needed from the
+companion paper. We use the notation of that paper locally when
+invoking its low-locus and Kummer arguments. There is no inference
+of a recursive exponent from bare, nonuniform existence of a
+family of constants.
+
+
+\begin{table}[htb]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand\arraystretch{1.16}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X
+ >{\raggedright\arraybackslash}p{.34\linewidth}
+ >{\raggedright\arraybackslash}p{.18\linewidth}r@{}}
+\toprule
+\textbf{Output}&\textbf{Parameters fixed in advance}&\textbf{Result}&\textbf{Page}\\
+\midrule
+Sign and digit prefix & Order of recurrence & \Cref{thm:digits} & \pageref{thm:digits}\\
+Roots in a rational interval & Number of monomials & \Cref{sp:main} & \pageref{sp:main}\\
+Rounding by root rank & Number of monomials & \Cref{sp:round} & \pageref{sp:round}\\
+Signs with Lambert branches & Number of branch values & \Cref{thm:lambertsign}&\pageref{thm:lambertsign}\\
+Signs at mixed clocks & Matrix count and sizes & \Cref{thm:matrixmix}&\pageref{thm:matrixmix}\\
+Real zeros on a bounded interval & Number of frequencies, with unary magnitude bound & \Cref{thm:frequency}&\pageref{thm:frequency}\\
+Component formulas & Dimension of the real box & \Cref{real:component}&\pageref{real:component}\\
+Alternating sentences & Total variable count & \Cref{real:quantifiers}&\pageref{real:quantifiers}\\
+Infinitely many or cofinitely many visits & Dimension, rational diagonalizable case & \Cref{thm:bool}&\pageref{thm:bool}\\
+\bottomrule
+\end{tabularx}
+\caption{A guide to polynomial bit bounds. Each row uses the
+encoding and hypotheses of the linked statement. In particular,
+fixed sparsity allows large binary exponents, whereas the box
+algorithms take dense polynomials.}
+\label{tab:guide}
+\end{table}
+

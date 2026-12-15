@@ -1,0 +1,1493 @@
+\section{Real roots of sparse polynomials}\label{sp:start}
+
+For a real polynomial with a small number of monomials, the number of real
+roots can be small even when two of them agree to an enormous number of
+decimal places. Suppose we know that a disc about a real point contains
+exactly two roots, counted with multiplicity. Does it contain a conjugate
+pair, a double real root, or two distinct real roots? In the last case,
+are they on the same side of the centre? These questions suffice to
+illustrate the distinction between counting complex roots in a disc
+and comparing real roots with a given number. We shall answer their
+analogues for discs containing any bounded number of roots.
+
+The only arithmetic hypothesis in \Cref{sp:start,sp:scales,sp:clusters,sp:series,sp:finish}
+is Assumption~\ref{in:affine}. In particular, the starting point is real,
+the correction may be complex, and the tests are rational affine forms on
+the prescribed projections. We use neither discrete powers nor shifts
+in the lifting assertion. One sufficient premise is the covering
+conclusion of \cite[Corollary~1.3]{HJ} under the external inputs specified
+there. Indeed, take $d=r=0$ in \cite[Definition~1.1]{HJ}. The height of a
+reduced fraction $a/b$ with $b>0$ is $\log\max(|a|,b)$, so the coefficient
+bounds agree. The displacement in the corollary is at most $e^{-X^4}$,
+and we can discard the integer row.
+
+\subsection{The counting problem}
+
+Write the input, after collecting equal exponents and deleting zero
+coefficients, as
+\begin{equation}\label{sp:input}
+ f(x)=\sum_{i=1}^n c_i x^{a_i},\qquad
+ 0\le a_1<\cdots<a_n,\qquad a_i\in\Z,\quad
+ c_i\in\Z\setminus\{0\},\quad n\le t .
+\end{equation}
+All integers, including the exponents and the numerators and positive
+denominators of rational parameters, are given in binary. An empty sum
+is identified separately as the zero polynomial. The input size $L$
+includes the query data specified in each problem. Time is worst-case
+deterministic bit time.
+
+\begin{theorem}[Counting by multiplicity and sign]\label{sp:main}
+Under Assumption~\ref{in:affine}, for every fixed $t\ge1$, there is
+a polynomial-time algorithm for the following problem. Given a nonzero
+$f$ as in \eqref{sp:input} and an interval $I$, compute in binary both
+the number of distinct real roots in $I$ and their total multiplicity.
+The endpoints may be rational or infinite, either finite endpoint may
+be included or excluded, and equal endpoints are allowed. In particular
+one may take $I=\R$.
+
+More precisely, for each $1\le j<t$ the algorithm counts separately the
+distinct positive and negative roots in $I$ of multiplicity exactly $j$.
+This accounts for every nonzero real root in $I$. The algorithm also
+reports the presence and multiplicity of the root at zero in $I$.
+\end{theorem}
+
+The quantifiers are
+\[
+  \forall t\ge1\quad \exists M_t,\ p_t\quad
+  \forall(f,I)\qquad \operatorname{time}_{M_t}(f,I)\le p_t(L),
+\]
+where $M_t$ is a single Turing machine for all such inputs and $p_t$
+is a polynomial. A finite list of polynomials used by $M_t$ may depend
+on $t$. It is independent of the input length, coefficients, exponents
+and interval. The proof gives no stopping criterion for generating all
+the lists from $t$. We return to this issue in \Cref{sp:nonuniform}.
+The algorithm will also give correctly rounded values of individual
+roots by rank (\Cref{sp:round}).
+
+Koiran \cite[\S5]{Koiran} asked for polynomial-time sign determination
+at a rational point for trinomials and worst-case polynomial-time real
+root counting for tetranomials. Under the hypothesis above,
+\Cref{sp:main} answers the second question, and \Cref{sp:sign} below
+answers the first. Bastani, Hillar, Popov and Rojas
+\cite[Theorem~1.4 and \S3.4]{Bastani} state a probability-one guarantee for
+tetranomials under their stable log-uniform model, treating positive and negative roots separately. Jindal and Sagraloff
+\cite[Definition~1 and Theorems~3--4]{JSparse} compute a covering of
+all real roots by disjoint discs with complex root counts. Their
+isolation bound for simple real roots involves the separation of
+distinct complex roots. A disc in a covering may contain only nonreal
+roots. We need a way of resolving the real count within a disc, even
+in the presence of multiplicities.
+
+\paragraph{Plan of the proof.}
+On a suitable scale in logarithmic coordinates, the polynomial is a
+sum of a part $q$ of bounded frequencies and a very small tail. The
+first task is to isolate the real zeros of $q$ and evaluate auxiliary
+expressions there. This step uses arithmetic. The second task is to
+count the real zeros of the full sum near each such zero. At four and
+five terms elementary calculus suffices (\Cref{sp:small}). In general
+we allow the amplitudes of the tail terms to vary independently and
+compute power sums of the resulting local zeros as analytic functions
+of the amplitudes. Weighted Hermite matrices convert root counting
+into a finite number of sign tests on these functions. The difficult
+case occurs when the lowest-order terms of a test cancel. We show that
+finitely many coefficients suffice, provided we allow a change of
+variables that reduces the number of independent exponential weights.
+
+\subsection{Two equations on an exponential curve}\label{sp:transfer}
+
+We write a rational exponential sum as
+\[
+ g(y)=\sum_{\ell=1}^k b_\ell e^{\lambda_\ell y},\qquad
+ b_\ell,\lambda_\ell\in\Q .
+\]
+We collect equal frequencies, absorb frequency zero into the constant
+term when convenient, and allow the zero sum in auxiliary evaluations.
+Here and below a budget $R\ge2$ is an integer, charged by value.
+The bit lengths of all rational data are at most $R$. The sum is
+called \emph{low frequency at budget $R$} if in addition
+$|\lambda_\ell|\le R$ for all $\ell$. This last condition will often
+fail for a sparse polynomial in logarithmic coordinates. The first
+lemma requires a bound only on the products $\lambda_\ell\alpha$.
+
+All term bounds in the next three results are fixed. Polynomials
+denoted by $\poly$ may depend on these bounds and on the corresponding
+fixed exponents in Assumption~\ref{in:affine}. We may enlarge any
+polynomial upper bound to an increasing polynomial with nonnegative
+integer coefficients. In a lower bound $2^{-\poly(R)}$ we use the
+same convention for the exponent.
+
+\begin{lemma}[An auxiliary value at an isolated zero]\label{sp:aux}
+Let $g,h$ be rational exponential sums of budget $R$ in bit length,
+with $g$ nonzero. Let $\alpha\in\R$ satisfy $g(\alpha)=0$ and
+$|\mu\alpha|\le R$ for every frequency $\mu$ of either sum. Suppose
+$g$ has no other complex zero in $|y-\alpha|\le 2^{-A}$, where
+$A\ge0$ is an integer. Then
+\[
+ h(\alpha)=0\qquad\text{or}\qquad |h(\alpha)|>2^{-P(R+A)}
+\]
+for a fixed polynomial $P$.
+\end{lemma}
+\begin{proof}
+Let $\mu_1,\ldots,\mu_s$ be the distinct nonzero frequencies occurring
+in the two sums. There is at least one since $g$ has a zero. Write
+$g=G(V)$ and $h=H(V)$ with $V_i=e^{\mu_i y}$ and $G,H$ rational
+affine forms. If $H$ is a scalar multiple of $G$, the value is zero.
+Otherwise write $g_i,h_i$ for the coefficients of $V_i$ in $G,H$.
+The pair $(g_i,h_i)$ is never $(0,0)$.
+
+Set $z_i=\mu_i\alpha$. We construct a family of tests on the
+$s$-coordinate projections of $(Z,V)$, evaluated at $(z,e^z)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item On the projection containing all $V_i$, use both $G$ and $H$.
+\item A projection with just one additive coordinate omits exactly
+one $V_i$. Use $h_iG-g_iH$, which is independent of $V_i$.
+Linear independence makes this a nonzero form. Its value is
+$-g_i h(\alpha)$.
+\item If two or more additive coordinates are visible, use
+$\mu_i Z_j-\mu_j Z_i$ for a visible pair $i\ne j$.
+On the all-additive projection include all these proportionality
+relations.
+\end{enumerate}
+For $s=1$ the form in (ii) is a nonzero rational constant with bit
+length $O(R)$, and $g_1\ne0$. This gives the assertion directly.
+
+For $s\ge2$ all coefficients have bit length $O(R)$, and the
+relations in (iii) already vanish. Choose $X$ a sufficiently large
+fixed power of $R+A+2$ to meet the size and height conditions and to
+ensure $2^{O(R)}e^{-X^4}<2^{-A}$, where the factor bounds
+$|\mu_1|^{-1}$. A large enough $P$ makes
+$|h(\alpha)|\le2^{-P(R+A)}$ imply that every test has modulus at most
+$e^{-X^{b_s}}$, including the multipliers in (ii). By
+Assumption~\ref{in:affine}, all forms vanish at one corrected point.
+The additive equations give $z'_i=\mu_i\alpha'$ for some
+$\alpha'\in\C$, and
+\[
+ |\alpha'-\alpha|\le |\mu_1|^{-1}e^{-X^4}<2^{-A}.
+\]
+Both $g$ and $h$ vanish at $\alpha'$. Complex isolation forces
+$\alpha'=\alpha$.
+\end{proof}
+
+\begin{lemma}[Two elementary sign tests]\label{sp:basic}
+In either of the following cases the indicated value is zero or has
+modulus greater than $2^{-P(R)}$ for a fixed polynomial $P$. Its sign
+can be determined in time $\poly(R)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The value is $g(y)$ for a low-frequency sum at budget $R$ and
+a rational $y\in[0,2]$ of bit length at most $R$.
+\item The value is $\sum_i b_i x^{v_i}$ with $x>0$ rational,
+$b_i\in\Q$, $v_i\in\Z$, all of bit length at most $R$, and
+$|v_i\log x|\le R$ for every $i$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+In (i) use the rational arguments $z_i=\lambda_i y$ as additive
+coordinates. If the sum has nonzero frequencies, put its affine form
+on the all-exponential projection and put every visible equation
+$Z_i-z_i=0$ on each remaining projection. This family fixes all
+coordinates. The arguments have modulus at most $2R$ and bit length
+$O(R)$, so at a sufficiently large constant multiple of $R$ as
+lifting budget, a sufficiently small value must vanish. Constant
+sums are treated directly. In (ii) apply \Cref{sp:aux} with
+\[
+ \alpha=\log x,\qquad g(y)=e^y-x,\qquad h(y)=\sum_i b_i e^{v_i y}.
+\]
+We have $|\log x|\le R$ and the other complex zeros of $g$ differ
+from $\alpha$ by nonzero multiples of $2\pi\ii$. Thus $A=0$ suffices.
+This is how a rational base enters the argument without any shift
+in the lifting assumption.
+
+For the bit cost, write $x=2^a u$, $1\le u<2$, $|a|\le R+1$. For
+$u$ and for $2$ use the expansion
+\[
+ \log u=2\sum_{j\ge0}\frac{z^{2j+1}}{2j+1},
+ \qquad z=\frac{u-1}{u+1},\quad |z|\le1/3 .
+\]
+A geometric tail estimate gives $p$ bits of absolute accuracy in
+$\poly(R+p)$ bit time. Multiplication by an integer $v_i$ costs
+$O(R)$ extra bits of precision. For rational $w$ of modulus at most
+$K$ the error of truncating $e^w$ before degree $n$ is at most
+$e^K K^n/n!$. Since $n!\ge(n/e)^n$, $O(K+p+1)$ terms suffice.
+The rational partial sums have polynomial bit length, even if the
+denominators of the separate terms are simply multiplied. For an
+inexact argument use the derivative bound $e^{K+1}$ on its unit
+neighbourhood. Here $K=O(R+1)$ and the coefficients have modulus
+at most $2^{O(R)}$. Thus we can obtain error less than one quarter
+of the gap and compare the modulus of the approximation with half
+the gap. Outside that threshold its sign is correct.
+\end{proof}
+
+\subsection{Evaluating at a rational point}\label{sp:signsection}
+
+Under the hypotheses of \Cref{sign:powers} one can simply take
+the same rational base in every term. We give a separate proof to
+recover this conclusion from the rational affine assumption alone.
+
+\begin{theorem}[Sign at a rational point]\label{sp:sign}
+Under Assumption~\ref{in:affine}, for each fixed $t$ one can compute
+$\sgn f(x)$, including equality to zero, for \eqref{sp:input} and any
+rational $x$ in time polynomial in their total bit length.
+\end{theorem}
+\begin{proof}
+Check the constant term at zero. For $x<0$, include the parity signs
+in the coefficients and use $|x|$. At $|x|=1$ sum the resulting
+coefficients. Otherwise order the powers for the now positive $x$
+by decreasing magnitude, using just the exponents and the comparison
+of $x$ with $1$. Enlarge $L$ by a fixed factor so that
+$\sum_i|c_i|\le 2^L$ and all exponent differences have bit length
+at most $L$.
+
+At any stage let $a$ be the first remaining exponent. Divide the
+remaining sum by the positive $x^a$ and admit an initial block of terms
+for which
+\[
+ -R\le (a_i-a)\log x\le0 .
+\]
+Start with the first term and $R=2L+4$. By \Cref{sp:basic}(ii)
+we know the sign of the normalized block sum. If it vanishes, delete
+the entire block and restart with the original budget, returning zero
+if no terms remain. If it is nonzero and exhausts the sum, return its
+sign.
+
+Otherwise let $P$ give the gap in \Cref{sp:basic}(ii). Approximate
+$\ell=(a_{\rm next}-a)\log x$ with absolute error below $1/4$.
+If this approximation is less than $-P(R)-2L-4$, the remaining
+normalized tail has modulus at most
+\[
+ 2^L e^{-P(R)-2L-3}<2^{-P(R)-1}.
+\]
+The block determines the sign. In the other case admit the next term
+and use $R+P(R)+2L+6$ as the new budget. The logarithm approximation
+requires just $O(L+1)$ bits beyond constant accuracy, even if
+$|\ell|$ is large. Each extension admits a new term and each restart
+discards at least one. The number of polynomial compositions is
+bounded in terms of $t$.
+\end{proof}
+
+\begin{example}[Which side of an approximation?]\label{sp:whichside}
+Boniface, Deng and Rojas \cite[Corollary~1.4 and Lemma~1.5]{BDR}
+discuss sign determination for trinomials subject to a conditioning
+restriction and its relation to finding approximate roots in Smale's
+sense. The distinction between absolute error and a signed comparison
+is relevant to the reverse implication in \cite[\S4, p.~14]{BDR},
+where the query is known to be a nonroot and the indicated absolute
+accuracy is $1/(3H')$ for query height bound $H'$ on numerator and
+denominator. Take odd $D\ge3$ and
+\[
+ f(x)=x^D+2x-1,\qquad r=1/2 .
+\]
+Here $H'=2$ and $f(r)=2^{-D}$. The unique positive root $\xi$ satisfies
+$0<r-\xi\le 2^{-D-1}$ by $f'\ge2$ on $[0,r]$. Even the ratio inside
+the conditioning test in \cite[equation~(1)]{BDR} is
+$2(D-1)^{(D-1)/D}/D\to2$, outside the ill-conditioned range for
+large $D$. Newton iteration starting at $r$ stays in $[\xi,r]$ by
+convexity. Its errors satisfy
+\[
+ e_{j+1}\le
+ \frac{\max_{[\xi,r]}|f''|}{2\min_{[\xi,r]}|f'|}e_j^2
+ \le D(D-1)2^{-D}e_j^2\le e_j^2 .
+\]
+Thus the query point itself can serve as a rapidly converging initial
+approximation. The indicated error bound alone leaves the side of
+the root undetermined. This observation concerns that inference
+only. Here the first two terms in increasing exponent order cancel
+exactly at $r$, leaving a positive monomial.
+\end{example}
+
+\subsection{Low frequencies and critical values}\label{sp:lowsec}
+
+The auxiliary test in \Cref{sp:aux} required a complex isolation
+radius. For low frequencies we can bootstrap such a radius from an
+estimate for the first nonzero derivative. To avoid circularity we
+obtain the requisite critical values one level earlier in an induction
+on the number of terms.
+
+\begin{theorem}[Low-frequency isolation and evaluation]\label{sp:low}
+Fix $k,\ell\ge1$ and let $J=[0,1]$ or $[1,2]$. Let $g$ be a nonzero
+low-frequency sum at budget $R$ with at most $k$ terms, and let
+$Z_J(g)$ be its real zero set in $J$. Under Assumption~\ref{in:affine}
+the following assertions hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item On any real interval the total multiplicity is at most $k-1$.
+In $J$ the distance between distinct zeros, the distance from a zero
+to either endpoint different from it, and the modulus of the first
+nonzero derivative at each zero are all at least $2^{-\poly_k(R)}$.
+\item For $0<r\le1$ and $y\in J$,
+\begin{equation}\label{sp:away}
+ \dist(y,Z_J(g))\ge r
+ \quad\Longrightarrow\quad
+ |g(y)|\ge 2^{-\poly_k(R+\lceil\log_2(2/r)\rceil)} .
+\end{equation}
+Distance to the empty set is infinite.
+\item For any low-frequency sum $h$ at the same budget with at most
+$\ell$ terms and any $\alpha\in Z_J(g)$, either $h(\alpha)=0$ or
+$|h(\alpha)|\ge2^{-\poly_{k,\ell}(R)}$.
+\item In time $\poly_{k,\ell}(R+p)$ one can compute pairwise disjoint
+closed rational isolating intervals of width at most $2^{-p}$ for
+all these zeros, marking any endpoint zeros. For each zero the
+algorithm returns its multiplicity, the sign of its first nonzero
+derivative and the sign of $h$ there.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+With $k$ distinct frequencies, the first $k$ derivatives starting at
+order zero cannot all vanish at a point. The corresponding Vandermonde
+matrix is invertible and the vector of summands is nonzero. In the
+complex unit neighbourhood of $J$ each fixed-order derivative is
+bounded by $2^{\poly_k(R)}$, by termwise estimation.
+
+\emph{From (i) to (iii).} Suppose that $\alpha$ has multiplicity $m$,
+$|g^{(m)}(\alpha)/m!|\ge 2^{-B}$ and the bound on $|g^{(m+1)}|$ is
+$2^C$. Taylor's formula along a complex segment gives, for $|z|\le1$,
+\[
+ \left|g(\alpha+z)-\frac{g^{(m)}(\alpha)}{m!}z^m\right|
+ \le 2^C |z|^{m+1}.
+\]
+Thus no other complex zero is within $2^{-B-C-2}$ of $\alpha$.
+After (i) we can take $B,C$ polynomial in $R$.
+\Cref{sp:aux} now gives (iii) since $|\mu\alpha|\le 2R$ for
+every frequency in $g,h$. Given a way of refining $\alpha$, the bound
+on $|h'|$ and the calculation in \Cref{sp:basic} give the sign of
+$h(\alpha)$ with polynomially many bits. In the inductive step below
+we first use this argument only for a sum with fewer terms.
+
+\emph{Critical points.} A single term has no zero and modulus at least
+$2^{-R}e^{-2R}$ on $J$. For the induction take $k$ to be the actual
+number of terms, order the frequencies increasingly, and set
+\[
+ u(y)=e^{-\lambda_1 y}g(y),\qquad
+ D(y)=u'(y)=\sum_{i=2}^k b_i(\lambda_i-\lambda_1)
+                   e^{(\lambda_i-\lambda_1)y}.
+\]
+The budget increases by at most a constant factor. For any finite
+ordered list of distinct zeros of $u$, the derivative has the
+multiplicity of each zero reduced by one and a further zero between
+each consecutive pair. Induction gives the total multiplicity bound,
+independently of the interval.
+
+Apply all four assertions to $D$, allowing any fixed number of terms
+in its auxiliary test. Take as division points the endpoints of $J$
+and the interior zeros of $D$. At the zeros of $D$ test $u$ by the
+induction hypothesis, and at the other endpoints use \Cref{sp:basic}(i).
+Let $\eta=2^{-\poly_k(R)}$ be a common lower bound for the moduli of
+the nonzero values at the division points. Set $M\ge1$ to be a bound
+of the form $2^{\poly_k(R)}$ for $|D|$.
+
+On each open piece $u$ is strictly monotone. If a division point is
+a zero of $u$ and a zero of order $j$ of $D$, its order in $u$ is
+$j+1$, with $u^{(j+1)}=D^{(j)}$. A simple endpoint zero has derivative
+covered by \Cref{sp:basic}(i). Within an open piece there is a zero
+precisely for strictly opposite endpoint signs. It is simple, unique,
+and at distance at least $\eta/M$ from both ends by the mean value
+theorem. Together with the separation of division points this proves
+the distance assertions. Applying (ii) for $D$ at such a simple zero
+with distance $\eta/M$ gives the missing first-derivative bound.
+
+\emph{Away from the zeros.} On a closed monotone piece without zeros,
+$|u|\ge\eta$. Otherwise let $\xi$ be its zero and take $y$ in that
+piece at distance at least $r$ from $\xi$. On the segment of length
+$r$ from $\xi$ towards $y$, the middle half has distance at least
+$r/4$ from both ends of the piece, hence also from every zero of $D$
+in $J$. Integrating $|D|$ on this middle half, using its constant
+sign in the open piece and (ii) for $D$, gives
+\[
+ |u(y)|\ge \frac r2\,
+ 2^{-\poly_{k-1}(O_k(R)+\lceil\log_2(8/r)\rceil)} .
+\]
+This argument includes a zero at either end. Multiplication by
+$e^{\lambda_1 y}$ scales the first nonzero derivative at a root by
+that same positive factor. The factor and its reciprocal are bounded
+by $e^{2R}$ on $J$. This proves (i) and (ii) for $g$ and hence (iii)
+by complex isolation.
+
+\emph{Bit complexity.} Locate the division points to a common dyadic
+accuracy $\epsilon$ smaller than one hundredth of both their guaranteed
+spacing and $\eta/M$. On a piece with opposite signs, move each
+approximation by $2\epsilon$ towards the other. The two resulting
+rational points are strictly inside, retain the signs and bracket the
+simple root. Bisect on a common dyadic grid and use \Cref{sp:basic}(i)
+at each midpoint, returning a singleton if it is a zero. Record the
+crossing direction for the derivative sign. Division-point zeros
+inherit the enclosures and derivative signs already computed, with
+endpoint zeros returned as singletons. Refine to the required width
+and to less than one quarter of the separation bound. The denominator
+exponent grows by at most one per bisection. Each evaluation starts
+from the current midpoint and the original data, so its precision
+does not enter the bit length of the next midpoint. The bisection
+depth is $\poly_k(R+p)$ and the depth of the induction is at most
+$k$. Finally refine the enclosures as needed for the auxiliary test
+at this level, as explained at the start of the proof.
+\end{proof}
+
+\section{Logarithmic scales and small numbers of terms}\label{sp:scales}
+
+We first reduce counting to a local question at the zeros of a
+low-frequency sum. The reduction also specifies where a rational
+cut of the original axis can fall relative to a group of nearby roots.
+This will explain why the local computation has to distinguish the
+two sides of a centre.
+
+\subsection{Four monotone changes of variable}
+
+Factor $f=x^{a_1}f_1$ so that $f_1(0)\ne0$. The multiplicity at zero,
+if positive, is $a_1$. For $\varepsilon,\sigma\in\{-1,1\}$ put
+\[
+ x=\varepsilon e^{\sigma w},\qquad w>0,\qquad
+ v=\max_i \sigma(a_i-a_1).
+\]
+After multiplication by $e^{-vw}$ and reordering we have
+\begin{equation}\label{sp:branch}
+ F_0(w)=e^{-vw} f_1(\varepsilon e^{\sigma w})
+       =\sum_{i=0}^{n-1} b_i e^{-u_i w},\qquad
+ 0=u_0<u_1<\cdots<u_{n-1}.
+\end{equation}
+Here $b_i$ are nonzero integers with the appropriate parity signs and
+the $u_i$ are the nonnegative integers $v-\sigma(a_j-a_1)$ in increasing
+order. The map has derivative of sign $\varepsilon\sigma$. Analytic
+substitution with nonvanishing derivative and multiplication by a unit
+preserve the order of every zero. The four open branches cover the line
+except $0,\pm1$. For each $\varepsilon=\pm1$ use only the branch with
+$\sigma=1$ at $w=0$. Test the integers $\sum_i b_i(-u_i)^j$ for
+$j=0,\ldots,n-1$, with all zeroth powers taken as one. The Vandermonde
+argument gives a first nonzero entry. Its index is the order at
+$\varepsilon$, with order zero meaning a nonroot.
+
+For the rest of the reduction enlarge $L\ge2$ by a constant factor,
+so that $u_i,\sum_i|b_i|\le 2^L$. There are no zeros for $w\ge2L$,
+since the nonconstant part has modulus at most $2^L e^{-2L}<1$
+while $|b_0|\ge1$. A single term needs no further treatment. On any
+one branch the only extra data needed for interval counting will be
+one cut
+\[
+ w_*=\sigma\log x_*\ge0,\qquad x_*\in\Q_{>0}
+\]
+at a time. We include its encoding in $L$.
+
+\subsection{A grid avoiding zeros of the relevant partial sums}\label{sp:grid}
+
+Choose more than $t(t-1)/2$ distinct dyadic numbers $c$ in $[1,2)$,
+independently of the input. For a proposed $c$ take $h_0=c2^{-L}$.
+Use the initial interval $[0,h_0]$ and then $[h,2h]$ for successive
+$h=h_0,2h_0,4h_0,\ldots$, stopping when the right endpoint reaches
+or exceeds $2L$. There are $O_t(L)$ intervals and the last endpoint
+is less than $4L$. Rescale by $w=hy$, taking $h=h_0$ on the first
+interval. On that interval $y\in[0,1]$ and $hu_i\le2$, so we use the
+full sum and \Cref{sp:low}, omitting a possible root at $y=0$.
+On every subsequent interval $y\in[1,2]$ and each
+$\lambda_i=hu_i$ has bit length $O_t(L)$.
+
+Fix for now any increasing polynomial $P$ with nonnegative integer
+coefficients and $P(R)>R$. On each subsequent interval separately
+start at $R=K_t(L+1)$, large enough to cover the bit lengths of all
+the above data, including the scaled exponents. If any adjacent gap
+$\lambda_{i+1}-\lambda_i$ lies in $(R,P(R)]$, replace $R$ by $P(R)$
+and repeat. At least one further gap becomes at most $R$ at each
+update, hence there are at most $t-1$ updates. At the end
+\begin{equation}\label{sp:gaps}
+ \lambda_{i+1}-\lambda_i\le R
+ \quad\text{or}\quad
+ \lambda_{i+1}-\lambda_i>P(R)
+ \qquad (0\le i<n-1).
+\end{equation}
+For fixed $t$ the final $R$ is polynomially bounded in $L$.
+Cut just before the first term following a large gap, or use the
+whole sum if there is no such gap. Write
+\begin{equation}\label{sp:split}
+ F_0(hy)=q(y)+T(y),\qquad
+ q(y)=\sum_{i<k} b_i e^{-\lambda_i y},\qquad
+ T(y)=\sum_{i=1}^{a} c_i' e^{-E_i y}.
+\end{equation}
+The sum for $q$ starts at $i=0$, $k+a=n$ and the $E_i$ are in
+increasing order. Every $\lambda_i$ of $q$ is at most $tR$ and every
+$E_i>P(R)$ has bit length at most $R$. For uniformity take
+$R'=(2t+4)R$ as the budget for the low-frequency and local results.
+On the initial interval use the starting $R$ and $q=F_0(h_0 y)$.
+
+To accept the grid it suffices to check nonvanishing at the right
+end of the initial interval and at both ends of each subsequent
+interval for its chosen $q$. Each test is covered by \Cref{sp:basic}(i).
+To see that some grid passes, consider every nonempty initial sum of
+\eqref{sp:branch} in the original variable $w$. Their positive zeros
+together number at most $\sum_{j=1}^n(j-1)\le t(t-1)/2$ by the
+Rolle argument of \Cref{sp:low}. A positive zero can be of the form
+$c2^j$ for at most one proposed $c$, since the ratio of two distinct
+candidates cannot be an integral power of two. This proves existence
+even though the selected partial sums can vary with the grid.
+We shall ensure that the full function also has no zeros at accepted
+positive boundaries.
+
+\subsection{Rational cuts and the choice of a radius}\label{sp:radius}
+
+First compare $w_*$ with each positive boundary $b$ by comparing
+$x_*$ with $e^{\sigma b}$, reversing the comparison for $\sigma=-1$.
+Use \Cref{sp:basic}(i) on $e^{\sigma b y}-x_*$ at $y=1$,
+since $b\le4L$. Only a cut strictly inside an interval requires a
+local comparison. There put $y_*=\sigma\log x_*/h$. Every term of
+$q$ at this point uses a power
+\[
+ e^{-hu_i y_*}=x_*^{-\sigma u_i},\qquad
+ |u_i\log x_*|=|hu_i y_*|\le 2tR .
+\]
+This bound also covers the initial interval with the chosen starting
+budget. \Cref{sp:basic}(ii) decides whether $q(y_*)=0$ and gives a
+lower bound $2^{-\poly_t(R)}$ in the nonzero case. In that case the
+mean value theorem, with the upper bound on $|q'|$, separates $y_*$
+from every zero of $q$ by $2^{-\poly_t(R)}$. In the zero case the
+same type of bound separates it from every other zero by \Cref{sp:low}.
+One can therefore identify coincidences and determine the order by
+approximating the zeros and $y_*$ to less than a tenth of the common
+bound. The factor $1/h\le2^L$ costs only $O(L)$ extra bits.
+
+We record the geometry obtained when $a>0$. In the following choices
+one may impose any fixed finite list of further requirements
+$\delta\le 2^{-B_i(R)}$ for predetermined polynomials $B_i$. The
+order in which we choose the radius and the minimum frequency of
+the tail will be important.
+
+\begin{lemma}[Neighbourhoods of the low-frequency zeros]\label{sp:discs}
+There are increasing integer polynomials $B,D,J$ depending only on
+the fixed data and the additional radius requirements, chosen
+independently of $P$, with the following properties on an accepted
+interval with $a>0$. Set
+\begin{equation}\label{sp:radii}
+ \delta=2^{-2B(R)-5},\qquad
+ \rho=2^{-B(R)-R-5}\delta^t .
+\end{equation}
+Both radii are at least $2^{-J(R')}$. For each real zero $\alpha$
+of $q$ in $[1,2]$ of order $m$, put
+$Q(z)=q(\alpha+z)$ and $A_m=q^{(m)}(\alpha)/m!$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The closed intervals $[\alpha-\delta,\alpha+\delta]$ are
+pairwise disjoint and contained in $(1,2)$. A cut $y_*$ lies in one
+of them only if it is its centre.
+\item For complex $|z|\le\delta$ and, in the second inequality,
+$|z|=\delta$, $|X_i|\le\rho$,
+\begin{align}
+ |Q(z)-A_m z^m|&\le \tfrac12 |A_m|\,|z|^m,\label{sp:taylor}\\
+ \left|\sum_{i=1}^a c_i' X_i e^{-E_i z}\right|&\le \tfrac12|Q(z)| .
+ \label{sp:rouche}
+\end{align}
+\item Outside the open intervals of radius $\delta$, including their
+endpoints, $|q(y)|\ge 2^{-D(R)}$ on $[1,2]$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $B=B(R)$. Choose $B\ge R'+2$ so that $2^{-B}$ bounds from below
+all nonzero distances between zeros, endpoints and the cut whenever
+at least one point is a zero, and all $|A_m|$. This follows from
+\Cref{sp:low}, the cut calculation and $m<t$. Increase $B$ to make
+$2^B$ an upper bound for the moduli of all derivatives through order
+$t+1$ on the complex unit neighbourhood of $[1,2]$, and to meet the
+additional radius requirements. This gives (i). The Taylor remainder
+has modulus at most $2^B|z|^{m+1}$, proving \eqref{sp:taylor}. On the
+circle we have $|Q(z)|\ge2^{-B-1}\delta^m$. The bit length bound
+alone gives $E_i\delta\le 2^R\delta<1$. Hence the left hand side of
+\eqref{sp:rouche} is at most
+\[
+ e\,2^L\rho\le 2^{-B-2}\delta^m .
+\]
+Both negative binary logarithms of the radii are polynomial in $R$,
+hence bounded by some $J(R')$. Finally apply \eqref{sp:away} with
+$r=\delta$ to get (iii), also when $q$ has no zeros.
+\end{proof}
+
+Since $y\ge1$, for $j=0,1,2$ the true tail satisfies
+\begin{equation}\label{sp:smalltail}
+ |T^{(j)}(y)|\le 2^{L+jR} e^{-P(R)} .
+\end{equation}
+Consequently, by choosing $P(R)$ sufficiently large after $B,D,J$,
+we can ensure $|T|<|q|/2$ throughout the region in (iii) and
+$e^{-E_i\alpha}<\rho$. This proves the assertion about positive grid
+boundaries. For $m=1,2$ we may also arrange that $(q+T)^{(m)}$
+on the real interval has the sign of $q^{(m)}(\alpha)$ and never
+vanishes. Indeed $q^{(m)}$ changes there by at most $2^B\delta$, and
+we can make \eqref{sp:smalltail} less than $2^{-B-2}$. All choices
+are uniform for every $R$ and partial sum with the specified sizes.
+In particular the updates of $R$ in \Cref{sp:grid} will only be
+performed once the polynomial $P$ has been fixed.
+
+The task remaining in each small disc is now precise. For each
+multiplicity we want the number of distinct real zeros of $q+T$ on
+the left of its centre, at the centre and on the right. The actual
+endpoints $\alpha\pm\delta$ never need to be written down. When a cut
+does not coincide with a centre the corresponding disc lies wholly
+on one side of the cut. We may therefore add whole counts, using
+the three separate counts only in the case of coincidence.
+
+\subsection{Direct proofs for four and five terms}\label{sp:small}
+
+The following arguments use the reduction just given and elementary
+one-variable analysis. They avoid the finite generation argument
+needed later. Throughout this subsection we count roots in the open
+branches. The three exceptional points have already been dealt with
+in \Cref{sp:scales}.
+
+\begin{proposition}[Four terms]\label{sp:four}
+For $t\le4$ the local counts required for \Cref{sp:main} follow from
+monotonicity and the sign of the curvature at a double zero.
+\end{proposition}
+\begin{proof}
+With no tail, use \Cref{sp:low} directly. Otherwise the low-frequency
+part has at most three terms. At a simple zero the full function is
+strictly monotone throughout the small interval and retains opposite
+endpoint signs. It has one simple zero there. If a prescribed rational
+cut gives this centre, the sign of the full function at the centre
+is obtained by \Cref{sp:sign} applied to $f_1$ at
+$\varepsilon x_*$, since the normalizing factor is positive.
+Together with the direction of monotonicity this places the zero on
+the correct side, or exactly at the cut. If the cut is elsewhere
+we only need the total for this interval. This simple-zero argument
+works for any number of terms.
+
+A multiple zero of $q$ must have order two. Then $q$ has three
+terms and $T$ has one. Set $s=\sgn q''(\alpha)$. On the local
+interval $s q$ is nonnegative and vanishes only at $\alpha$. If
+$sT>0$ there are no real zeros. If $sT<0$, the function $s(q+T)$
+is strictly convex with strictly positive second derivative, negative
+at the centre and positive at both ends. It has a simple zero on
+each side and no others. The sign of the single tail coefficient
+suffices, however small its contribution at the centre.
+\end{proof}
+
+\begin{proposition}[Five terms]\label{sp:five}
+For $t\le5$ the reduction to small intervals can be completed by
+comparing the orders and signs of two functions at each multiple
+zero of the low-frequency part.
+\end{proposition}
+\begin{proof}
+It remains to treat $a>0$ and $m\ge2$. The low-frequency part has
+at least three terms, so $a\le2$. With $z=y-\alpha$ write
+\[
+ q(y)=z^m U(y),\qquad T(y)=e^{-Ey}B_0(y),\qquad E=E_1 .
+\]
+For one tail term $B_0$ is a nonzero constant. With two terms,
+$m=2$, and
+\[
+ B_0(y)=c_1'+c_2'e^{-\omega y},\qquad \omega=E_2-E_1>0 .
+\]
+Here it matters that \eqref{sp:gaps} was imposed on \emph{all}
+adjacent gaps. If $\omega>P(R)$, require also
+$2^L e^{-P(R)}<1/2$. Since $|c_1'|\ge1$, $B_0$ has the sign of
+$c_1'$ throughout the scaled interval, and $|B_0'/B_0|\le 2^{O(R)}$
+by the bit length of $\omega$. If $\omega\le R$,
+\Cref{sp:low} determines the sign of $B_0(\alpha)$. In case of
+vanishing we have $B_0'(\alpha)=\omega c_1'\ne0$.
+
+We have obtained a factorization $B_0(y)=z^r V(y)$ with
+$r\in\{0,1\}$, $m-r\ge1$, and known nonzero signs of $U(\alpha)$
+and $V(\alpha)$. The centre is a simple zero of the full sum
+exactly when $r=1$, and is a nonroot otherwise. For $0<|z|\le\delta$
+we claim that
+\begin{equation}\label{sp:ratio}
+ \frac{\dd}{\dd y}\log\left|\frac{q(y)}{T(y)}\right|
+ =\frac{m-r}{z}+\frac{U'}{U}+E-\frac{V'}{V}
+\end{equation}
+has the sign of $z$.
+
+To justify an admissible choice of $\delta$, observe that
+\[
+ U(\alpha+z)=\frac1{(m-1)!}\int_0^1
+   (1-v)^{m-1}q^{(m)}(\alpha+vz)\,\dd v .
+\]
+Thus $|U'|\le 2^{\poly_t(R)}$ and $|U(\alpha)|$ has the
+low-frequency lower bound. For $\omega\le R$ the same estimates
+for $V$ follow either directly or by the corresponding formula
+with $r=1$ and $B_0$ in place of $q$, using \Cref{sp:low} at $\alpha$.
+First shrink the radius so that the moduli remain at least half
+their central values. This bounds the logarithmic derivatives by
+$2^{\poly_t(R)}$. In the large-gap case the preceding direct estimate
+for $B_0'/B_0$ suffices as soon as $P$ meets the stated requirement.
+Since $E\le2^R$, we can impose in \Cref{sp:discs} the further
+polynomial restriction ensuring
+\[
+ \delta\left(\sup |U'/U|+\sup |V'/V|+E\right)<1/2 .
+\]
+This proves the claim, with all radius restrictions chosen before $P$.
+
+On either side, moving outwards, $|q/T|$ increases strictly from
+zero to a value greater than one. Thus that side contains one root
+precisely when
+\[
+ \sgn\bigl(z^m q^{(m)}(\alpha)\bigr)\ne
+ \sgn\bigl(z^r B_0^{(r)}(\alpha)\bigr).
+\]
+At equality of moduli the logarithmic derivative in
+\eqref{sp:ratio} is nonzero and $T$ is nonzero, so the resulting
+root is simple. All signs and orders used in this test were found
+with polynomially many bits.
+\end{proof}
+
+For example, $x^D(x-2)^2+(x-2)$ retains a simple zero at $2$.
+Another zero is on its left for large $D$. Indeed after division by
+$x-2$ the factor $1+x^D(x-2)$ is positive at $2$ and at $2-2^{1-D}$
+takes the value $1-2(1-2^{-D})^D<0$ for large $D$. Treating just the
+first of the two lower powers as the perturbation would lose the
+common zero.
+
+\begin{example}[Six terms and three different real counts]\label{sp:six}
+Let $D\ge7$, $u=2x-1$, $v=x^D$, and consider
+\[
+ f_{D,c}(x)=u^2-4uv+cv^2,\qquad c\in\{3,4,5\}.
+\]
+There are six distinct powers. At the centre $x=1/2$ of the
+unperturbed double zero the full sign is positive for all three
+choices. The sign is also positive at $x=1/2+2^{1-D}$. Yet on the
+closed interval between these points all three possibilities for
+a pair of roots occur.
+
+Indeed, put $x=1/2+2^{1-D}s$, $0\le s\le1$. Then
+\[
+ Y=\frac{u}{v}=\frac{4s}{(1+2^{2-D}s)^D},\qquad
+ \frac{\dd Y}{\dd s}
+ =\frac{4(1-(D-1)2^{2-D}s)}{(1+2^{2-D}s)^{D+1}}>0 .
+\]
+The right endpoint gives $Y\ge4e^{-D2^{2-D}}\ge4e^{-7/32}>3$.
+Dividing by $v^2$ and using the change of variable $Y$ preserves
+multiplicities. The complete calculation is
+\[
+\begin{array}{c|c|c|c}
+ c & f_{D,c}/v^2 & \text{distinct real roots} & \text{total multiplicity}\\ \hline
+ 3 &(Y-1)(Y-3)&2&2\\
+ 4 &(Y-2)^2&1&2\\
+ 5 &(Y-2)^2+1&0&0
+\end{array}
+\]
+On the left of $1/2$ in the positive half-axis, $Y<0$ and all
+three quotients are positive. Thus even signs on both sides and
+at the centre do not suffice. In this example a special substitution
+recovers a quadratic whose discriminant gives precisely the missing
+information.
+
+There is also an output-size obstruction in the first row. Any
+rational $a/b$ with $b>0$ between the two roots satisfies
+\[
+ \frac{1}{2b}\le\frac{2a-b}{2b}=\frac ab-\frac12<2^{1-D},
+ \qquad b>2^{D-2}.
+\]
+Thus a rational separator written with an explicit binary numerator
+and denominator requires $\Omega(D)$ bits, whereas the polynomial
+has length $O(\log D)$. This applies in particular to an intervening
+endpoint of disjoint rational isolating intervals. It is relevant
+that the roots lie on the same side of the short rational $1/2$.
+\end{example}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=0.92cm,y=0.47cm,>=Stealth]
+\foreach \j/\coef/\offset in {0/3/-1,1/4/0,2/5/1}{
+ \begin{scope}[shift={({5.55*\j},0)}]
+ \draw[gray!75,->] (-.32,0) -- (4.47,0) node[right,ink] {\small $Y$};
+ \draw[gray!75,->] (0,-1.5) -- (0,5.65);
+ \draw[dashed,gray!70] (2,-1.52) -- (2,5.1);
+ \draw[very thick,sea,domain=0:4,samples=65] plot (\x,{(\x-2)^2+\offset});
+ \fill[ink] (0,{4+\offset}) circle (1.6pt);
+ \ifnum\j=0
+   \foreach \r in {1,3}{\fill[clay] (\r,0) circle (2.3pt);}
+ \fi
+ \ifnum\j=1
+  \draw[thick,clay,fill=white] (2,0) circle (3.4pt);
+  \fill[clay] (2,0) circle (1.5pt);
+ \fi
+ \node[ink] at (2,-2.18) {$c=\coef$};
+ \end{scope}
+}
+\end{tikzpicture}
+\caption{The reduced quadratics in \Cref{sp:six}, shown on
+$0\le Y\le4$. The actual right endpoint lies in $(3,4)$.
+The two simple zeros coalesce and then leave the real line.
+All three curves have positive values at $Y=0$ and at the right endpoint.}
+\label{sp:figsix}
+\end{figure}
+
+There are two obstacles to iterating the five-term proof.
+The normalized tail can now vanish to order at least $m$, so the
+term $(m-r)/z$ need no longer control the ratio. Even when the tail
+is nonzero at the centre, it can have a zero so close by that no
+radius of the prescribed size makes its sign constant.
+In \Cref{sp:six} the tail is $v(cv-4u)$, which vanishes at
+$Y=c/4$ within $2^{1-D}$ of the centre. The interval of the example
+is used for illustration, with no claim that its right endpoint
+has a short binary representation. The general argument will extract
+the information carried by a local polynomial without finding such
+a substitution or first approximating its individual roots.
+
+\section{Reading a cluster of zeros from its power sums}\label{sp:clusters}
+
+The local computation has an algebraic and an analytic part. The
+algebraic part specifies a finite number of real signs that would
+determine the answer for any conjugation-invariant multiset. The
+analytic part expresses those signs as signs of power series in
+the amplitudes of the tail terms. In particular, we shall take
+symmetric functions before doing any expansion in the parameters.
+Individual zeros can branch at a multiple zero.
+
+\subsection{A weighted Hermite matrix}\label{sp:matrix}
+
+\begin{lemma}[Real roots on either side, by exact multiplicity]\label{sp:hermite}
+Let $r_1,\ldots,r_m$ be a conjugation-invariant multiset of complex
+numbers, $m\ge1$, with $p_0=m$ and $p_j=\sum_{i=1}^m r_i^j$ for
+$j\ge1$. There is a finite list of rational polynomials in
+$p_0,\ldots,p_{4m-2}$ depending only on $m$ whose signs determine,
+for every $1\le k\le m$, the numbers of distinct negative, zero and
+positive real elements of multiplicity exactly $k$.
+\end{lemma}
+\begin{proof}
+Let $W(z)=\prod_i(z-r_i)=\sum_{j=0}^m w_j z^{m-j}$, where $w_0=1$.
+Its coefficients are real. Multiplying the expansion of $W'/W$ at
+infinity by $W$ gives
+\[
+ \frac{W'}{W}=\sum_{j\ge0}p_j z^{-j-1},\qquad
+ k w_k=-\sum_{j=1}^k w_{k-j}p_j\quad (1\le k\le m).
+\]
+All $w_k$ are thus rational polynomials in the power sums.
+
+For a real weight polynomial $g(z)=\sum_s g_s z^s$ form the real
+symmetric matrix
+\[
+ H_g=\left(\sum_s g_s p_{i+j+s}\right)_{0\le i,j<m}.
+\]
+Its signature, the positive inertia index minus the negative one, is
+\begin{equation}\label{sp:signature}
+ \operatorname{sig}H_g
+ =\sum_{\substack{r\in\R\\ W(r)=0}}\sgn g(r),
+\end{equation}
+where the sum on the right counts each root once. Indeed, the quadratic
+form on the coefficient vector of a real polynomial $v$ of degree
+less than $m$ is $\sum_i g(r_i)v(r_i)^2$. Prescribe arbitrary values
+at all distinct roots subject only to compatibility with conjugation.
+Interpolation in degree less than the number of distinct roots is
+unique, hence the interpolant is real by conjugation. The real values
+and the real and imaginary parts at one representative of each
+nonreal pair can therefore be used as independent coordinates,
+completed by coordinates on the kernel of evaluation. A real root
+of multiplicity $b$ gives a one-dimensional block $[b g(r)]$.
+A conjugate pair of multiplicity $b$ gives
+$2b\RePart(g(r)(x+\ii y)^2)$. Its determinant is
+$-4b^2|g(r)|^2$, so it has one direction of either sign when
+$g(r)\ne0$ and is a zero block otherwise. The kernel contributes
+nothing. This proves \eqref{sp:signature} even when $W$ has repeated
+roots.
+
+To remove the roots of high multiplicity use the weight
+\[
+ D_k(z)=\sum_{j=1}^k \bigl(W^{(j)}(z)\bigr)^2 .
+\]
+At a real zero of $W$, this weight is positive precisely for
+multiplicity at most $k$. Denote the signatures for
+$D_k,zD_k,z^2D_k$ by $A_k,B_k,C_k$, respectively. The first counts
+all real zeros of multiplicity at most $k$, the second takes the
+difference between the positive and negative counts, and the third
+omits the centre. The three counts in left-to-right order are
+\begin{equation}\label{sp:three}
+ \left(\frac{C_k-B_k}{2},\ A_k-C_k,\ \frac{C_k+B_k}{2}\right).
+\end{equation}
+Take the difference from the preceding level, starting with the
+zero vector at level zero. The weight degree is at most $2m$, so
+the largest power sum index needed is $2(m-1)+2m=4m-2$.
+
+For completeness, signatures here require only polynomial signs.
+Stop on the zero matrix. If all diagonal entries vanish, any
+nonzero entry $a_{ij}$ off the diagonal gives a nonzero diagonal
+entry $2a_{ij}$ upon replacing $e_i$ by $e_i+e_j$. Move a nonzero
+diagonal entry $b$ to the first position. For lower first column
+$v$ and remaining block $C$, replacing each remaining basis vector
+by $b e_j-v_j e_1$ (indexing $v$ by the remaining coordinates)
+gives the congruence
+\[
+ \begin{pmatrix}b&v^{\mathsf T}\\ v&C\end{pmatrix}
+ \ \sim\ [b]\oplus(b^2 C-bvv^{\mathsf T}) .
+\]
+The change of basis is invertible, so it preserves the maximal
+dimensions of positive and negative definite subspaces. Add $\sgn b$
+to the signature of the smaller matrix. All branches of this finite
+procedure use only polynomial tests. Expanding the branches for the
+fixed size $m$ proves the lemma.
+\end{proof}
+
+In the two-root case the discriminant itself is $2p_2-p_1^2$.
+Its sign distinguishes a nonreal pair, a double root and two distinct
+real roots. The weights in \Cref{sp:hermite} also handle configurations
+such as a multiple real root at the centre together with other roots
+of either sign and nonreal pairs.
+
+\subsection{Varying the tail amplitudes}\label{sp:analytic}
+
+It is convenient to separate the local statement from the choice of
+grid. In this section $R$ is the \emph{local} budget, to be replaced
+by $R'$ from \Cref{sp:grid} when we apply the result. Fix $t$ and a
+polynomial $J$ with nonnegative integer coefficients. Let
+$q(y)=\sum_{\ell=1}^k b_\ell e^{\lambda_\ell y}$ be a nonzero
+low-frequency sum at budget $R$ with $k\le t$. We allow signed
+$\lambda_\ell$, thus absorbing the minus signs of \eqref{sp:split}.
+Specify a real zero $\alpha$ of $q$ in $[1,2]$ by its rank among
+the distinct zeros there. Its multiplicity $m$ and the sign of
+$A_m=q^{(m)}(\alpha)/m!$ are available by \Cref{sp:low}.
+Take $1\le a\le t$ and rational $c_i,E_i$ of bit length at most
+$R$, $E_i>0$. Set
+\begin{equation}\label{sp:localfamily}
+ \begin{aligned}
+ Q(z)&=q(\alpha+z),&
+ T(z,X)&=\sum_{i=1}^a c_i X_i e^{-E_i z},\\
+ F(z,X)&=Q(z)+T(z,X),&
+ X_i^*&=e^{-E_i\alpha}.
+ \end{aligned}
+\end{equation}
+Assume there exist $2^{-J(R)}\le\delta,\rho\le1$ satisfying
+\eqref{sp:taylor} and \eqref{sp:rouche} for these data.
+
+\begin{proposition}[Local counting]\label{sp:local}
+Under Assumption~\ref{in:affine}, there are a fixed increasing
+polynomial $P_{\rm loc}$ and a deterministic algorithm such that,
+when every $E_i>P_{\rm loc}(R)$, the algorithm computes in time
+$\poly(R)$ the number of distinct real zeros of $F(z,X^*)$ in
+$|z|<\delta$ for each multiplicity and each of $z<0$, $z=0$, $z>0$.
+There is no zero on the boundary. The algorithm uses the rank of
+$\alpha$ and the rational data. It does not require $\delta,\rho$ or
+$\alpha$ as exact real inputs.
+\end{proposition}
+
+We first construct the series and prove all estimates required of
+their coefficients. The final sign decision, which completes the
+proof of \Cref{sp:local}, is given in \Cref{sp:series}.
+
+\paragraph{Symmetric functions of the local zeros.}
+Take $P_{\rm loc}(R)>J(R)+1$ so that $|X_i^*|<\rho$. By
+\eqref{sp:taylor}, $Q$ has only the zero at the centre in the
+closed disc, of order $m$. By Rouch\'e's theorem, comparing first
+with $A_m z^m$ and then using \eqref{sp:rouche}, $F(z,X)$ has
+exactly $m$ zeros with multiplicity in the disc for every complex
+$X$ with $|X_i|\le\rho$, and none on its boundary. For $j\ge0$ set
+\begin{equation}\label{sp:integral}
+ p_j(X)=\frac1{2\pi\ii}\oint_{|z|=\delta}
+      z^j\frac{F_z(z,X)}{F(z,X)}\,\dd z ,
+\end{equation}
+using the positive orientation. The logarithmic derivative has
+residue equal to the order at each zero. Thus these are the power
+sums of the local zeros, $p_0=m$ and $|p_j|\le m$.
+By compactness the denominator stays away from zero on the circle
+for parameters in a neighbourhood of the closed polydisc. The
+integrals are holomorphic there. For real $X$ the multiset of local
+zeros is invariant under conjugation. By \Cref{sp:hermite} it suffices
+to decide, for finitely many $\Phi\in\Q[Y_0,\ldots,Y_{4m-2}]$,
+the sign at $X^*$ of
+\begin{equation}\label{sp:G}
+ G(X)=\Phi(p_0(X),\ldots,p_{4m-2}(X)).
+\end{equation}
+
+\paragraph{Coefficients by residues.}
+For $j\ge1$ we have $p_j(0)=0$. On a neighbourhood of the circle
+the series in $T/Q$ defines a single-valued $\log(1+T/Q)$, since
+$|T/Q|\le1/2$ on the circle. Its derivative with respect to $z$
+is $F_z/F-Q'/Q$. Subtracting \eqref{sp:integral} at $X=0$ and
+integrating by parts yields
+\[
+ p_j(X)=-\frac{j}{2\pi\ii}\oint_{|z|=\delta}
+         z^{j-1}\log(1+T/Q)\,\dd z .
+\]
+Only a neighbourhood of the contour is needed for this logarithm.
+Write $U(z)=z^{-m}Q(z)$, with $U(0)=A_m$. It is holomorphic and
+nonvanishing on the closed disc. For a multi-index $\nu\in\N^a$
+put $n=|\nu|=\sum_i\nu_i$ and $c^\nu=\prod_i c_i^{\nu_i}$.
+For $n\ge1$ the term of degree $n$ of the logarithm is the only
+one contributing to $[X^\nu]$. Its expansion and the residue at
+zero give
+\begin{equation}\label{sp:residue}
+ [X^\nu]p_j(X)=(-1)^n\frac{j}{n}\frac{n!}{\prod_i\nu_i!}\,
+       c^\nu [z^{mn-j}]\,e^{-(\nu\cdot E)z}U(z)^{-n}.
+\end{equation}
+Indeed $Q^{-n}=z^{-mn}U^{-n}$, so after multiplication by $z^{j-1}$
+the indicated coefficient is exactly the coefficient of $z^{-1}$.
+A negative coefficient index means zero. This formula needs no
+numerical contour integration.
+
+\subsection{Polynomial dependence before specialization}\label{sp:template}
+
+Fix $k,a,m,\Phi$. Introduce a finite tuple of formal variables $A$
+whose values on an instance are
+\[
+ (b_\ell,\lambda_\ell,e^{\lambda_\ell\alpha})_{\ell=1}^k,\qquad
+ (c_i,E_i)_{i=1}^a,\qquad v=A_m^{-1}.
+\]
+The meaning of a polynomial in $A$ will always be clear from these
+assigned values. In particular $v$ is a separate indeterminate.
+Put
+\[
+ u_h=\sum_{\ell=1}^k
+ \frac{b_\ell\lambda_\ell^{m+h}e^{\lambda_\ell\alpha}}{(m+h)!},
+ \qquad s_0=v,\qquad s_h=-v\sum_{j=1}^h u_j s_{h-j}\quad(h\ge1).
+\]
+In this display each $e^{\lambda_\ell\alpha}$ denotes its formal
+variable. After specialization $u_h=[z^h]U(z)$, $u_0v=1$ and
+$s_h=[z^h]U(z)^{-1}$. Before specialization all $s_h$ are polynomials
+over $\Q$ without imposing any relation. By \eqref{sp:residue} and
+finite multiplication in \eqref{sp:G} we obtain
+\begin{equation}\label{sp:formal}
+ G(X)=\sum_{\nu\in\N^a} P_\nu(A) X^\nu,\qquad P_\nu\in\Q[A] .
+\end{equation}
+For every fixed $\nu$ the formula uses finitely many polynomial
+operations. The family of polynomials is independent of the input
+length, the radii and the location of the root. The original $E_i$
+enter the coefficients as rational parameters. This point will
+matter when we group terms of the series.
+
+Two uniform estimates will be used. First,
+$|G|\le C_\Phi=1+\sum_\beta|\Phi_\beta|m^{|\beta|}$ on the parameter
+polydisc. Cauchy's coefficient estimate in each variable gives
+\begin{equation}\label{sp:growth}
+ |P_\nu(A)|\le C_\Phi \rho^{-|\nu|}
+      \le \exp\bigl(U_0(R)(1+|\nu|)\bigr)
+\end{equation}
+for a fixed polynomial $U_0$. This estimate holds simultaneously for
+all indices at every admissible specialization. It avoids termwise
+bounds on the high derivatives in \eqref{sp:residue}.
+
+Second, let $W$ be any fixed rational polynomial in $A$ and another
+$a$ variables. For an integer $T_0\ge R$ let $d_i$ be rational
+numbers of bit length and absolute value at most $T_0$, and put
+$\eta_i=e^{-\alpha d_i}$. Then in time $\poly_W(T_0)$ we can decide
+the sign of $W(A,\eta)$, with
+\begin{equation}\label{sp:fixedtest}
+ W(A,\eta)\ne0\quad\Longrightarrow\quad
+ |W(A,\eta)|\ge\exp(-\poly_W(T_0)).
+\end{equation}
+Indeed, choose a fixed integer $b\ge\deg_v W$ for a nonzero polynomial
+$W$. Multiplication by $A_m^b$ clears the powers of $v$. Substituting
+$q^{(m)}(\alpha)/m!$ for $A_m$ and expanding yields the value of a
+rational exponential sum $h(\alpha)$. Its frequencies are fixed
+nonnegative integral combinations of the $\lambda_\ell$ and $-d_i$.
+The original, possibly enormous $E_i$ occur only in rational
+coefficients of fixed polynomial degree. Thus the number of terms
+is fixed, and the bit lengths and absolute values of frequencies,
+as well as the bit lengths of coefficients, are bounded by
+$\poly_W(T_0)$. Apply \Cref{sp:low} at the specified root, treating
+an identically zero sum separately. Its rank is unchanged when we
+increase the budget. The known sign of $A_m$ recovers the desired
+sign, and $|A_m|\le 2^{\poly_t(R)}$ gives \eqref{sp:fixedtest}.
+The argument permits offsets $d_i$ of either sign. Merely bounding
+their encoding lengths would not control the new frequencies.
+
+\section{Sign determination for series with large weights}\label{sp:series}
+
+The series in \eqref{sp:formal} can have many identically vanishing
+coefficients, and additional ones may vanish on specialization. Even
+the first \emph{nonzero} terms can have equal weight and cancel
+exactly. A simple model is $X_1^2-X_2+X_1^3$ at $E_2=2E_1$,
+where $X_i=e^{-\alpha E_i}$. Replacing $X_2$ by $X_1^2$ exposes the
+cancellation. More generally, if $E_2=2E_1+d$ with small $d$, the
+replacement $X_2=e^{-\alpha d} X_1^2$ groups the first two terms
+into $(1-e^{-\alpha d})X_1^2$. The coefficient is again of the type
+in \eqref{sp:fixedtest}. We will find the relations worth testing
+from finitely many coefficients and reduce the number of remaining
+weights each time we use one.
+
+\subsection{A sign theorem for a fixed family of coefficients}\label{sp:family}
+
+We isolate the two estimates just proved as hypotheses. Fix $a\ge1$,
+a finite tuple of variables $A$, and rational polynomials
+$P_\nu(A)$ indexed by $\nu\in\N^a$. Consider an input family at
+budget $R$ giving real values to $A$ and $\alpha\in[1,2]$, possibly
+implicitly, and explicitly giving nonnegative rational weights
+$E_1,\ldots,E_a$ of bit length at most $R$. Assume that
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item the bound $|P_\nu(A)|\le e^{U_0(R)(1+|\nu|)}$ holds with one
+fixed nonnegative increasing polynomial $U_0$ for all indices and instances,
+\item for each fixed rational polynomial $W(A,\eta)$ there is a
+polynomial-time sign test satisfying \eqref{sp:fixedtest} whenever
+$T_0\ge R$, $\eta_i=e^{-\alpha d_i}$, and the rational offsets $d_i$
+have both bit length and modulus at most $T_0$.
+\end{enumerate}
+The time polynomial in (ii) is in $T_0$, and both the algorithm
+and the polynomial may depend on $W$.
+
+\begin{theorem}[Large exponential weights]\label{sp:weight}
+For the fixed family just described there exist an increasing
+polynomial $P_*$ and a deterministic algorithm such that if
+$E_i>P_*(R)$ for all $i$, the series
+\begin{equation}\label{sp:value}
+ G^*=\sum_{\nu\in\N^a} P_\nu(A)e^{-\alpha\nu\cdot E}
+\end{equation}
+is absolutely convergent and its sign, including zero, is computable
+in time $\poly(R)$.
+\end{theorem}
+
+During the computation we maintain the exact decomposition
+\begin{equation}\label{sp:decomposition}
+ E=d+DB,\qquad
+ D\in\N^{a\times k},\quad B\in\Q_{\ge0}^{k},\quad d\in\Q^a .
+\end{equation}
+Initially $D=I_a$, $B=E$ and $d=0$. The columns of $D$ describe the
+weights still to be handled. At any one stage $D$ is one of a fixed
+finite collection of integer matrices, as proved below. We require
+that every row be nonzero. A current budget $T_0\ge R$ bounds the
+bit lengths of $d$ and $B$ componentwise, and also each $|d_i|$.
+The values $B_j$ may be much larger than $T_0$.
+
+For this matrix put $\eta_i=e^{-\alpha d_i}$ and introduce formal
+variables $Y_1,\ldots,Y_k$. The substitution $X_i=\eta_i Y^{D_i}$,
+where $D_i$ is row $i$, gives formal coefficients
+\begin{equation}\label{sp:grouped}
+ Q_\mu(A,\eta)=
+ \sum_{\nu:\ D^{\mathsf T}\nu=\mu} P_\nu(A)\eta^\nu
+ \quad (\mu\in\N^k).
+\end{equation}
+Every row sum of $D$ is at least one, so $|\nu|\le|\mu|$ in this sum.
+In particular each $Q_\mu$ is a polynomial. After a change of $D$
+we always use \eqref{sp:grouped} afresh, with the original $P_\nu$
+and the new offsets. The numbers $E_i$ occurring in the original
+coefficients retain their original values.
+
+\subsection{A finite list surviving specialization}\label{sp:ideal}
+
+\begin{lemma}[Finite set of candidate indices]\label{sp:finite}
+For fixed $D$ with no zero row, there is a finite set $S\subset\N^k$
+depending only on $D$ and the original polynomials such that for
+every specialization of $A,\eta$ and every $\gamma\in\N^k$,
+\begin{equation}\label{sp:dominance}
+ Q_\gamma(A,\eta)\ne0\quad\Longrightarrow\quad
+ \exists\mu\in S\quad
+ \mu\le\gamma\ \text{coordinatewise},\qquad Q_\mu(A,\eta)\ne0 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Introduce a further tuple $Z$ of $k$ indeterminates and take the ideal
+\[
+ \mathfrak a=
+ (Q_\mu(A,\eta)Z^\mu:\mu\in\N^k)
+ \ \subset\ \Q[A,\eta,Z].
+\]
+We recall why finitely many of the displayed generators suffice.
+In any fixed finite dimension every infinite sequence of vectors
+of nonnegative integers has an infinite coordinatewise nondecreasing
+subsequence. Treat one coordinate at a time, extracting a constant
+subsequence if a value recurs infinitely often and a strictly
+increasing one otherwise. Thus any set of exponent vectors has a
+finite subset such that every vector in the set dominates a member
+of the subset. Failing this, one could successively choose a vector
+dominating none of its predecessors.
+
+Use graded lexicographic order on monomials in all variables, and
+apply this fact to the leading exponents of the nonzero elements
+of $\mathfrak a$. Select ideal elements realizing the finite subset.
+Their leading monomials suffice to cancel the leading term of any
+nonzero element of the ideal. The remainder stays in the ideal and
+its leading term strictly decreases. This terminates since there are
+finitely many monomials up to the initial degree. The selected elements
+therefore generate the ideal, and each is expressed using only
+finitely many of the original generators. Let $S$ be the union of
+those indices, taking $S$ empty for the zero ideal.
+
+For every $\gamma$ we now have an identity
+\[
+ Q_\gamma Z^\gamma
+  =\sum_{\mu\in S} R_{\gamma,\mu}(A,\eta,Z)Q_\mu Z^\mu .
+\]
+Compare coefficients of $Z^\gamma$ before specializing. Only
+$\mu\le\gamma$ can contribute. This gives \eqref{sp:dominance}
+at every specialization.
+\end{proof}
+
+The extra variables $Z$ record the index of each generator. Without
+them, finite generation of the ideal of the coefficients would only
+detect simultaneous vanishing. The coordinatewise inequality ensures
+that a surviving term outside $S$ has an extra positive cost in at
+least one weight. This permits a bound on the entire remainder.
+
+\subsection{When the candidate weights are well separated}\label{sp:dominant}
+
+For the fixed matrix $D$ and the corresponding $S$ write
+\[
+ S^+=\{\mu\in S:Q_\mu(A,\eta)\ne0\},\qquad
+ C=\max(\{0\}\cup\{|\mu|:\mu\in S\}),\qquad
+ N=\max(1,|S|).
+\]
+The hypotheses of \Cref{sp:weight} give polynomials $U,M\ge1$
+of $T_0$ such that
+\begin{align}
+ \sum_{\nu:\ D^{\mathsf T}\nu=\gamma}
+       |P_\nu(A)\eta^\nu|
+   &\le e^{U(1+|\gamma|)}
+       &&(\gamma\in\N^k),\label{sp:pregroup}\\
+ |Q_\mu(A,\eta)|&\ge e^{-M}
+       &&(\mu\in S^+).\label{sp:nonzero}
+\end{align}
+Indeed there are at most $(1+|\gamma|)^a$ summands in
+\eqref{sp:pregroup}, $|\nu|\le|\gamma|$ and $|\eta_i|\le e^{2T_0}$.
+The second estimate follows from (ii) for the finitely many fixed
+polynomials $Q_\mu$. The first estimate is for the sum of moduli
+\emph{before} grouping.
+
+Choose an increasing integer polynomial $H=H_D(T_0)$ with
+\begin{equation}\label{sp:H}
+ H>(2+C)U+M+\log\bigl(4N(1+k2^{k+1})\bigr)+2 .
+\end{equation}
+Suppose first that every $B_j>H$. Since $\alpha\ge1$, summing
+\eqref{sp:pregroup} with the exponential factors bounds the absolute
+sum in \eqref{sp:value} by $e^U(1-e^{U-H})^{-k}$. Hence we may group
+the series as
+\begin{equation}\label{sp:sum}
+ G^*=\sum_{\gamma\in\N^k} Q_\gamma(A,\eta)e^{-\alpha\gamma\cdot B}.
+\end{equation}
+If $S^+$ is empty, all coefficients vanish by \Cref{sp:finite}.
+Otherwise suppose in addition that
+\begin{equation}\label{sp:separated}
+ |(\mu-\nu)\cdot B|>H\qquad
+   (\mu,\nu\in S^+,\ \mu\ne\nu).
+\end{equation}
+Take the unique $\mu_*\in S^+$ of minimum weight $w=\mu_*\cdot B$.
+Divide \eqref{sp:sum} by the positive factor $e^{-\alpha w}$.
+Writing $K=e^{U(1+C)}$, all other candidates together contribute at
+most $NK e^{-H}$ in modulus. Every nonzero coefficient outside $S$
+has index $\gamma=\mu+\kappa$ with $\mu\in S^+$ and nonzero
+$\kappa\in\N^k$ by \eqref{sp:dominance}. Its normalized term has
+modulus at most $K e^{(U-H)|\kappa|}$, since $\mu\cdot B\ge w$.
+Summing over every candidate and every such increment, with
+overcounting harmless, bounds the total normalized remainder by
+\begin{align*}
+ NK\left(e^{-H}+(1-e^{U-H})^{-k}-1\right)
+ &\le NK(1+k2^{k+1})e^{U-H}\\
+ &<\tfrac12 e^{-M}.
+\end{align*}
+The first inequality uses the derivative of $(1-x)^{-k}$ on
+$0\le x\le1/2$ and the second uses \eqref{sp:H}.
+By \eqref{sp:nonzero} the sign is the sign of $Q_{\mu_*}(A,\eta)$.
+All tests just used are polynomial-time sign tests for fixed
+polynomials or exact rational comparisons. In particular the common
+exponential factor is never evaluated.
+
+\subsection{Eliminating one weight}\label{sp:dimension}
+
+We next show how to proceed whenever the preceding test cannot
+return an answer. Both operations below preserve
+\eqref{sp:decomposition} and strictly decrease $k$.
+
+\paragraph{A small weight.}
+If $B_j\le H$, add $D_{\cdot j}B_j$ to $d$ and delete column $j$
+and the corresponding entry of $B$. The possibility of a zero row
+will be excluded by the original frequency threshold.
+
+\paragraph{Two close candidate weights.}
+Otherwise every $B_i>H$ and \eqref{sp:separated} fails. For two
+distinct surviving candidates choose $v=\mu-\nu$ with
+$|v\cdot B|\le H$. The nonzero integer vector $v$ must have both
+positive and negative entries. Choose any $j$ with $v_j\ne0$ and put
+\[
+ \Delta=\frac{v\cdot B}{v_j},\qquad
+ B^0=B-\Delta e_j,\qquad d'=d+D_{\cdot j}\Delta .
+\]
+Then $|\Delta|\le H$, $B^0$ has strictly positive entries,
+$v\cdot B^0=0$ and $E=d'+DB^0$. Thus a bounded change of offset
+has converted a near equality to an exact linear relation. This
+also handles exact equality, for which $\Delta=0$.
+
+We need a nonnegative integral matrix $J_0$ with at most $k-1$
+columns and a positive rational vector $B'$ such that $B^0=J_0B'$.
+For a zero coordinate of $v$ take the column $e_i$ with coefficient
+$B_i^0$. For the remaining coordinates regard $v_p B_p^0$ for
+$v_p>0$ as supplies and $|v_r|B_r^0$ for $v_r<0$ as demands.
+The relation gives equal totals. Choose a pair with positive balances
+and subtract their smaller balance $s$ from both. Record the column
+and coefficient
+\[
+ |v_r|e_p+v_pe_r,\qquad \frac{s}{v_p |v_r|}.
+\]
+Their product contributes $s/v_p$ and $s/|v_r|$ in the two coordinates.
+Continuing until all balances vanish therefore recovers $B^0$.
+Each step exhausts at least one index, and the last step exhausts two.
+Including the unit columns gives at most $k-1$ columns. Replace $D$
+by $D'=DJ_0$ and $B$ by $B'$. All possible new columns depend only
+on $D$ and $v$. Ties in the choices can always be resolved by index.
+
+For example, the relation $2B_1^0-B_2^0=0$ gives one column
+$(1,2)^{\mathsf T}$. Terms with indices $(2,0)$ and $(0,1)$ now
+occur in a single coefficient of index $2$ in \eqref{sp:grouped}.
+Any exact cancellation between them is included in the next
+coefficient test.
+
+\subsection{Choosing all thresholds before the input}\label{sp:nonuniform}
+
+\begin{proof}[Proof of \Cref{sp:weight}]
+We justify simultaneously the use of a fixed collection of matrices,
+the absence of zero rows in the computation, and the polynomial bit
+cost. First form a finite tree of possible discrete choices, starting
+with $I_a$. At a matrix $D$ without zero rows, fix a set $S$ from
+\Cref{sp:finite}, the associated sign algorithms in (ii), and the
+polynomials in \eqref{sp:pregroup}--\eqref{sp:H}. Include as children
+all column deletions, and all updates arising from differences of
+two distinct indices in $S$ with both signs present in the difference.
+For the latter include all eligible $j$ and all possible orders of
+matching supplies and demands. There are finitely many choices, and
+every child has strictly fewer columns. Stop a formal branch as soon
+as any row is zero, including when no columns remain. The depth is at
+most $a$.
+
+On any edge the new offset has modulus in each coordinate at most
+\[
+ T_0+\|D\|_{\max}H_D(T_0),
+\]
+where $\|D\|_{\max}$ is the largest entry. All arithmetic for the
+update uses a bounded number of rational operations and comparisons,
+with integer constants fixed at the node. Numerators and denominators
+after each product or quotient have bit lengths bounded by the sum
+of the previous lengths up to a constant. Addition and subtraction
+after clearing denominators have the same type of bound. Thus an
+increasing polynomial $J_D(T_0)\ge T_0$ controls the next budget,
+including the offset moduli and all bit lengths, even for children
+with a zero row. No bound by $J_D(T_0)$ on the \emph{values} of the
+new $B_j$ is required.
+
+Start at $T_0=R+2$, compose the budget bounds down each path, and
+take a single polynomial $U_*(R)$ dominating all of them, including
+the terminal nodes. Only now choose
+\[
+ P_*(R)>U_*(R)+U_0(R)+R+2 .
+\]
+The original series is absolutely convergent by (i) and a product
+of geometric series. If some row $i$ were zero for the first time
+in an actual update, the decomposition would give $E_i=d'_i$.
+But $|d'_i|\le U_*(R)<P_*(R)<E_i$. Hence every actual stage has a
+positive number of columns and no zero row. Whenever the test of
+\Cref{sp:dominant} cannot return, \Cref{sp:dimension} decreases that
+positive number. The procedure must return the correct sign.
+The grouping in \eqref{sp:sum} is justified by absolute convergence.
+Each visit uses polynomial time in a budget at most $U_*(R)$, and
+there are at most $a$ updates. This proves the stated bit bound.
+\end{proof}
+
+\begin{remark}[Dependence on the fixed parameters]\label{sp:effectivity}
+Even when the coefficient of any given index can be generated by a
+finite calculation, a long stretch of indices adding no new ideal
+generators does not certify that the list is complete. The finite
+generation argument gives existence of sufficient finite sets, with
+no test here for having reached the last required index. The machine
+for each fixed family may contain the resulting finite tree, rational
+polynomials and integer constants as part of its finite description.
+There is no advice depending on input length. We draw no conclusion
+about the existence of an effective procedure for constructing these
+machines from the number of terms.
+\end{remark}
+
+\begin{proof}[Completion of the proof of \Cref{sp:local}]
+For each of the finitely many $\Phi$ in \Cref{sp:hermite}, the series
+\eqref{sp:formal} satisfies (i) by \eqref{sp:growth} and (ii) by
+\eqref{sp:fixedtest}. In \eqref{sp:value} it evaluates to $G(X^*)$,
+since $X^*$ lies inside the polydisc of analyticity. Choose
+$P_{\rm loc}$ greater than $J+1$ and all the thresholds $P_*$ for
+these tests. This can be done simultaneously for all $k,a,m$ in the
+fixed ranges. The signs from \Cref{sp:weight} give the desired
+multiplicity counts by \eqref{sp:three}. None of the coefficient
+formulas requires the radii, and the nonvanishing on the boundary
+was proved in \Cref{sp:analytic}.
+\end{proof}
+
+\section{Intervals and correctly rounded real roots}\label{sp:finish}
+
+\begin{proof}[Proof of \Cref{sp:main}]
+We first fix the polynomial used in the grid construction. For the
+general algorithm take the estimates of \Cref{sp:discs}, including
+the cut requirement, with $R'=(2t+4)R$. They were obtained from
+bounds on the low frequencies, the bit lengths of all frequencies
+and the data, independently of any lower bound on the tail frequencies.
+For the resulting $J$, choose $P_{\rm loc}$ in \Cref{sp:local}. Now
+take an increasing integer polynomial $P$ with
+\[
+ P(R)>\max\{R,\ P_{\rm loc}((2t+4)R),\ D(R)+R+3\}.
+\]
+This ensures $2^L e^{-P(R)}<2^{-D(R)-1}$. The fixed choices apply at
+every possible updated budget of \Cref{sp:grid}. If using the direct
+proofs at $t\le5$, one may instead impose their additional radius
+restrictions first and then impose the bounds on \eqref{sp:smalltail}
+and the large gap in \Cref{sp:five}, dispensing with $P_{\rm loc}$.
+
+Construct an accepted grid on each open branch. On the first interval
+and every interval with no tail, count the zeros by \Cref{sp:low}
+and place them relative to the cut by \Cref{sp:radius}. In an interval
+with a tail, the bound outside the small discs excludes all further
+real zeros. For a zero $\alpha$ of $q$ the original full function in
+the rescaled coordinate $y=\alpha+z$ is exactly $F(z,X^*)$ of
+\eqref{sp:localfamily}. The hypotheses on the two radii follow from
+\Cref{sp:discs}. Apply \Cref{sp:local} using the rank of this zero.
+The counts for a disc are assigned wholly to one side of the cut
+unless the cut is the centre, when the three counts are used
+separately. The rescaling $w=hy$ preserves the order. All positive
+grid boundaries are nonroots. A cut there or outside the covered
+range only requires adding whole intervals. We discard $w=0$.
+
+For a finite rational threshold $c$ in an open branch, take
+$x_*=|c|$ there. Interchange the two strict sides if
+$\varepsilon\sigma<0$. All other open branches lie wholly on one
+side of $c$. If $c$ is $0$ or $\pm1$ this holds for all open branches.
+Insert the exceptional points separately by rational comparison.
+We therefore have three vectors of counts for $x<c$, $x=c$, $x>c$,
+refined by sign and multiplicity. Use the empty or full prefix for
+infinite thresholds. For two ordered, distinct endpoints take the
+prefix at the right, including equality exactly when that endpoint
+is closed, and subtract the prefix at the left, including equality
+in the subtraction exactly when the left endpoint is open. Equal
+endpoints contribute a singleton only when both are included.
+Reversed endpoints give the empty set. The two cuts may use different
+grids, since each prefix is computed independently. Summing the
+entries with weights one or the corresponding multiplicities gives
+the two requested totals.
+
+There are four branches, a bounded number of grid trials on each,
+and $O_t(L)$ intervals per trial. Each interval uses a bounded number
+of local calls with budget bounded by a fixed composition of
+polynomials in $L$. All signs, comparisons and counts therefore have
+polynomial bit cost. The total multiplicity on each open branch is
+at most $t-1$, and the orders at $\pm1$ are at most $t-1$. The order
+at zero can be large but is given by an input exponent. Thus the
+outputs also have polynomial bit length. All fixed tables are
+independent of the particular input, as in \Cref{sp:effectivity}.
+\end{proof}
+
+\begin{corollary}[Correct rounding by rank]\label{sp:round}
+Work under Assumption~\ref{in:affine} and fix $t$. Given a nonzero
+polynomial \eqref{sp:input}, order its real roots increasingly, either
+once each or repeated with their multiplicities. Specify a root by a
+valid binary rank starting at one. Let $L$ include the
+polynomial, the rank and this choice. For a binary integer radix
+$b\ge2$ and $p\ge1$ significant digits, the root of the indicated
+rank can be rounded to nearest in deterministic time
+$\poly_t(L+\log b+p)$. The exponent range is unbounded. At an exact
+midpoint either neighbour may be selected by a fixed polynomial-time
+tie rule. Zero is reported separately. A nonzero output consists of
+a sign, a $p$-digit significand and a signed binary exponent.
+\end{corollary}
+\begin{proof}
+Let $j$ be the rank. For any rational $c$ compute the counts $N_{<}$
+and $N_{\le}$ on $(-\infty,c)$ and $(-\infty,c]$ in the chosen mode.
+The selected root is below $c$ if $j\le N_{<}$, equal if
+$N_{<}<j\le N_{\le}$, and above otherwise. In particular compare with
+zero first. For a negative root compare with negative thresholds
+and reverse the result to compare its modulus. Write $x>0$ for the
+modulus in either nonzero case.
+
+Let $H$ be the maximum absolute coefficient after collecting equal
+powers and removing the power of $x$ at zero. Then
+$(1+H)^{-1}\le x\le1+H$. For $x>1+H$ the highest term strictly
+dominates the rest by the geometric sum over all lower powers, and
+the same argument for the reciprocal polynomial gives the other
+bound. Thus with $B=2+\bits(H)$ we can binary search $[-B,B]$ for
+the largest integer $e$ with $b^e\le x$. In particular
+$b^e\le x<b^{e+1}$. Set $s=b^{e-p+1}$ and binary search for the
+largest integer $q$ such that
+\[
+ b^{p-1}\le q<b^p,\qquad qs\le x .
+\]
+The neighbouring candidates are $qs$ and $(q+1)s$, with the latter
+equal to $b^{e+1}$ if $q=b^p-1$. No value below $b^e$ is closer
+than $b^e$. Compare exactly with $(q+1/2)s$, restoring the sign
+when applying the tie rule. A carry to the next exponent gives
+significand $b^{p-1}$ and exponent $e+1$ in the convention
+$q b^{e-p+1}$. All rational thresholds use
+$O_t((L+p+1)(1+\log b))$ bits. Both searches and the radix conversion
+take polynomial time in the claimed parameters.
+\end{proof}
+
+A rank query can return the same rounded value for several distinct
+roots. For instance the two roots in the first row of \Cref{sp:six}
+round to $1/2$ at any fixed binary precision once $D$ is sufficiently
+large. Resolving them by a rational separator would incur the output
+cost proved there. The comparison procedure instead answers each
+threshold query at the cost appropriate to the encoding of that
+threshold.

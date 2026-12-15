@@ -1,0 +1,210 @@
+\section{Matrix powering and the leading digits of recurrences}\label{sec:digits}
+Two tasks that look quite different can be expressed as comparisons
+with one additional power. In the first, the additional power
+marks a boundary between two possible output lengths. In the second,
+we deliberately put a dominant root at that boundary to encode a sign.
+
+\subsection{Spectral data at polynomial bit cost}
+Write the input as
+\begin{equation}\label{eq:rec}
+ u_{j+d}=\sum_{i=0}^{d-1}c_i u_{j+i}\qquad(j\ge0),
+ \qquad c_i,u_0,\ldots,u_{d-1}\in\Z .
+\end{equation}
+There is no assumption of minimality, simplicity, or a nonzero
+trailing coefficient. The representation, including the index $n$,
+has total length $L$.
+
+\begin{lemma}\label{lem:spectral}
+In fixed order one can produce a representation of $u_n$ meeting
+the hypotheses of \Cref{sign:powers}, with at most $d$ powers,
+in deterministic polynomial bit time.
+\end{lemma}
+\begin{proof}
+Read the initial table when $n<d$. Otherwise let
+$\chi(x)=x^d-\sum_{i<d}c_ix^i$, $Q(z)=z^d\chi(1/z)$.
+Then $P(z)=Q(z)\sum_{j\ge0}u_jz^j$ has degree less than $d$.
+If $Q=1$, the answer is zero. Write
+$Q(z)=\prod_i(1-\lambda_i z)^{m_i}$ over the distinct nonzero
+roots of $\chi$. In the splitting field,
+\[
+ P=AQ+\sum_i\sum_{h=1}^{m_i} B_{ih}\frac{Q}{(1-\lambda_i z)^h},
+                 \qquad \deg A<d-\deg Q.
+\]
+The indicated proper terms are independent by successive lowest
+orders at each $1/\lambda_i$. Together with the columns for the
+polynomial part they form a square invertible system. For $n\ge d$
+this gives
+\[
+ u_n=\sum_i b_i\lambda_i^n,\qquad
+ b_i=\sum_{h=1}^{m_i} B_{ih}\binom{n+h-1}{h-1}.
+\]
+In fact the same expression is valid beyond the multiplicity of
+zero, inclusive. All binomials involve boundedly many integer
+operations on $O_d(L)$ bits.
+
+Here are explicit precision checks. The roots are algebraic integers
+of modulus at most $R=2+\sum |c_i|$ and lie in a field of degree
+at most $d!$. A nonzero integer polynomial expression in these roots
+whose conjugates have modulus at most $2^a$ has modulus at least
+$2^{-d!a}$ by the field norm. In particular the different roots
+are separated by $\delta=2^{-d!\lceil\log_2(2R)\rceil}$.
+
+For clarity, one can label and approximate all these roots without
+an algebraic factoring oracle. Subdivide the square $[-R,R]^2$ into
+four congruent squares recursively. For a polynomial $G$ of degree
+$g\ge1$ dividing $\chi$, retain a square of side $a$ and centre
+$c$ only if, writing $|x+\ii y|_\Box=\max(|x|,|y|)$,
+\[
+       |G(c)|_\Box\le 2\sum_{j=1}^{g}|G^{(j)}(c)/j!|_\Box a^j .
+\]
+Taylor's formula retains every square meeting a root. If every root
+were farther than $16ga$, expansion of $G(c+z)/G(c)$ as a product
+of $g$ linear factors would bound the right side by
+$2|G(c)|((1+1/(16g))^g-1)<|G(c)|/2$. Thus only $O_d(1)$
+squares survive per level. When $16da<\delta/16$ the centres
+split uniquely into groups at distance threshold $\delta/2$.
+Continue to the desired absolute precision and match by these
+groups. The same operation on the nonconstant successive gcds of
+$\chi,\chi',\ldots$ determines multiplicities. Degrees are fixed,
+and a depth $O_d(L+p)$ suffices for $p$ bits. All tests use rational
+arithmetic with polynomial operand lengths.
+
+Cramer's rule expresses each $b_i$ as $U/V$ with $U,V$ integer
+polynomial expressions of bounded degree in the roots, of polynomial
+coefficient bit length. From the coefficient sums and $R+1$ compute
+an integer $a=\poly_d(L)$ bounding binary logarithms of the moduli
+of all these expressions and their first derivatives on that
+polydisc. Use the norm bound with $\eta=2^{-d!a}$. Evaluation to
+absolute error $\eta/4$ identifies zero numerators. For nonzero
+ratios, moduli and inverse moduli are at most $2^a/\eta$, and
+heights are at most $2a\log 2$ since the numerator and denominator
+are algebraic integers. For errors $\epsilon<\eta/4$ in each
+argument of the quotient, the error in $U/V$ is at most
+$4\epsilon\,2^a/\eta^2$. The derivative bounds give the required
+input accuracies with polynomially many guard bits. Increasing $a$
+to cover the roots as well, we may use $K=L+2+d!+(d!+3)a$.
+\end{proof}
+
+\subsection{Two questions with binary input}
+\begin{theorem}[Signs, lengths and prefixes]\label{thm:digits}
+Under \Cref{gap:freeze}, for every fixed order bound, there is a
+deterministic algorithm which, given \eqref{eq:rec}, $n\in\N$,
+an integer radix $b\ge2$ and $p\in\N$, returns
+\begin{enumerate}[label=(\roman*)]
+\item $\sgn u_n$,
+\item the number $\ell$ of digits of $|u_n|$ in radix $b$, in binary,
+\item its first $\min(p,\ell)$ digits, most significant first.
+\end{enumerate}
+Zero has one digit, $0$. The bit cost is polynomial in
+$L+\bits(b)+\bits(p)+\min(p,\ell)\lceil\log_2 b\rceil$.
+For fixed matrix dimension, deciding $f(M^n)\ge0$ for an integer
+matrix and an integer linear functional also takes deterministic
+polynomial bit time, with binary data throughout.
+\end{theorem}
+\begin{proof}
+Apply \Cref{lem:spectral,sign:powers}. If the value is nonzero,
+let $\epsilon$ be the sign obtained. The predicate
+\[
+          |u_n|\ge q b^k\quad(q,k\in\N)
+\]
+is a sign test on $\epsilon u_n-q b^k$ with at most one additional
+term. The zero case of the test goes to the affirmative side.
+The budget in \Cref{lem:spectral} increases by a polynomial in
+the bit lengths of $q,b,k$. For the companion matrix $C$ take
+$B=\max(2,\|C\|_\infty,\max_{j<d}|u_j|)$, using the maximum
+absolute row sum on matrices. The state vector bound gives
+$|u_n|< b^{1+(n+1)\bits(B)}$. With $q=1$, binary search below this
+exponent finds $\ell-1$ in polynomially many comparisons, even
+when $\ell$ itself is exponentially large. For $h=\min(p,\ell)>0$,
+binary search for the largest $q<b^h$ satisfying the predicate
+with $k=\ell-h$. It has exactly $h$ digits and is the desired
+prefix. Its conversion by repeated division is polynomial in the
+stated cost. The cases $h=0$ and $u_n=0$ are immediate.
+
+For the matrix assertion, Cayley--Hamilton gives a recurrence of
+order at most the dimension, and the first terms are obtained by
+boundedly many matrix products. Conversely $u_n$ is a linear function
+of the entries of $C^n$, with the initial vector incorporated in the
+functional. Two nonnegativity tests suffice for a three-way sign.
+\end{proof}
+
+For positive terms the length conclusion answers Problem~24 of
+Hirvensalo, Karhum\"aki and Rabinovich \cite[pp.~233, 242, 252]{HKR}.
+For each order bound we allow the recurrence and radix to vary.
+Problem~25 asks for one digit in the middle. Even writing all
+preceding digits can require time exponential in $\bits(n)$.
+Galby, Ouaknine and Worrell \cite[p.~330 and footnote 3]{GOW}
+asked about higher dimensions for \textsc{PosMatPow}, having treated
+dimension two and dimension three with unary encoding of the matrix
+in dimension three. The theorem addresses every fixed dimension.
+The next reduction explains the mathematical connection with lengths.
+
+\begin{proposition}[Signs hidden at an exact radix power]\label{prop:digitreverse}
+Without an arithmetic hypothesis, a single uniform length query for
+positive integer recurrences of order at most $d+1$ suffices to
+decide the sign predicate $f(M^n)\ge0$ in dimension $d$. This holds
+for any one fixed radix, even for sequences with a unique simple
+strictly dominant positive root. Over fixed-order families, the
+length problem for positive sequences and the independent-index
+threshold problem $u_n\ge b^t$ are polynomial-time Turing equivalent,
+allowing a change in the fixed order bound.
+\end{proposition}
+\begin{proof}
+For a rational matrix multiply by a common positive denominator
+before starting. The scaling of $f(M^n)$ is positive. Now put
+$u_j=f(M^j)$ and
+$B=\max(1,\|M\|_\infty,\sum|f_{il}|)$.
+Choose the smallest $A=b^a>2B$ and form
+$v_j=A^{j+1}+u_j$. It has a recurrence given by
+$(X-A)\chi_M(X)$ and polynomial-size initial data. Since
+$|u_j|\le B^{j+1}<A^{j+1}/2$, it is everywhere positive and
+\begin{equation}\label{eq:digitreverse}
+ \lfloor\log_b v_n\rfloor=a(n+1)-\mathbf 1_{\{u_n<0\}} .
+\end{equation}
+All other roots have modulus at most $B$. Any annihilator of $v$
+must vanish at $A$, as is seen by dividing the recurrence by
+$A^{j+1}$ and passing to the limit. This example sits precisely at
+the boundary discussed in \cite[Remark 20]{HKR}, since its leading term
+is always a radix power.
+
+A threshold oracle finds the length by the preceding binary search.
+In the other direction first use \eqref{eq:digitreverse} on the
+companion representation to exclude $u_n<0$. Query the positive
+sequence $w_j=b u_j^2+1$. Its order is at most $d^2+1$ by the tensor
+square of the companion representation and a constant block. Since
+$u_n$ is an integer,
+\[
+       \lfloor\log_b w_n\rfloor\ge2t+1
+       \quad\Longleftrightarrow\quad |u_n|\ge b^t.
+\]
+Indeed below the threshold $w_n\le b^{2t+1}-b+1$. The digit
+length gives the displayed floor by subtracting one. The reduction
+uses two independently specified exponents in the threshold problem.
+It establishes no converse reduction to ordinary single-index
+matrix powering.
+\end{proof}
+
+\begin{corollary}[A rational query, and an algebraic variant]\label{cor:algquery}
+Under \Cref{gap:freeze}, a binary sparse integer polynomial with a
+fixed bound on the number of terms can be signed in polynomial bit
+time at a rational point. This also holds at a real algebraic point
+specified by a dense primitive irreducible integer polynomial and an
+open rational isolating interval with nonroot endpoints.
+\end{corollary}
+\begin{proof}
+At zero read the constant term. At a nonzero rational input use
+\Cref{sign:powers} directly. In the second encoding the degree $D$
+and the logarithm of the coefficient bound $H$ are polynomial in
+the input length. Both the conjugates and their inverses have
+modulus at most $1+H$ by the direct and reciprocal root bounds.
+The height is at most $D^{-1}\log H+\log(1+H)$. All powers use
+the same base, so the field degree is at most $D$. The isolated
+root is simple. Its exact comparison at dyadic subdivision points
+by polynomial evaluation supplies the approximations by bisection,
+with a separate equality check. The claimed bit bound follows since
+the initial width has polynomial logarithm.
+\end{proof}
+The rational case is Koiran's first question \cite[Section 5]{Koiran}.
+We now give a second proof using only \Cref{in:affine}, in order
+to keep the counting result independent of the mixed graph.
+

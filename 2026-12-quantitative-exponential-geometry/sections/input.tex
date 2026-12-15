@@ -1,0 +1,311 @@
+\section{Which lifting statements suffice?}\label{sec:input}
+We use the name \emph{quantitative exponential geometry} (QEG) for the
+study of small polynomial values, exact equations and integer relations
+on exponential graphs, with bounds in terms of the description of the data.
+The relevant accuracy depends on what must stay fixed. For a single
+evaluation we can often fix every argument by a linear equation. To
+separate two solutions we will need to move along the graph. To count
+visits to a thin set we will also use information about integer relations.
+
+\subsection{Parameters, heights and input length}
+All logarithms without a subscript are natural. We use the maximum
+norm on tuples. Write $\log^+ t=\max(0,\log t)$ for $t>0$, and $\log^+0=0$. We write $\N=\{0,1,\ldots\}$ and use signed binary
+notation for integers, with one bit allowed for the magnitude of zero.
+The precision parameter $p$ is charged at its value. A sign is one of
+$-1,0,1$. In a fixed-parameter assertion, the constants, machine and
+polynomial time bound can depend on the fixed parameters. The cost
+includes writing the answer. A polynomial in a fixed number of
+variables given \emph{explicitly} has a dense coefficient list or a
+list of monomials with unary exponents. A \emph{sparse binary}
+polynomial has binary exponents. We distinguish these conventions even
+when only two monomials are present.
+
+For $\beta$ in a number field $K$ we use the absolute logarithmic
+height $h(\beta)=[K:\Q]^{-1}\sum_v [K_v:\Q_v]\log\max(1,|\beta|_v)$,
+with absolute values extending the standard ones. Thus a reduced
+fraction $a/b$, $b>0$, has height $\log\max(|a|,b)$. We use
+\[
+ h(\beta\gamma)\le h(\beta)+h(\gamma),\quad
+ h(\beta+\gamma)\le h(\beta)+h(\gamma)+\log 2,\quad
+ h(\beta^k)=|k|h(\beta)\quad(\beta\ne0).
+\]
+The product formula also gives $|\log|\beta||\le [K:\Q]h(\beta)$
+in each complex embedding for $\beta\ne0$. A \emph{budget-$X$ test},
+$X\ge2$, is a nonzero ordinary polynomial of total degree at most
+$X$, whose individual coefficients have height at most $X$ and
+belong to a single number field of degree at most $X$. The field can
+change from one test to the next. A formally zero expression is
+removed or treated separately. Tests need not use all the coordinates
+available to them.
+
+\begin{definition}[Mixed graph, cf.\ {\cite[Definition 1.1]{HJ}}]\label{def:data}
+Fix $d,s,r\in\N$. Let $a_i$ and $\alpha_\ell$ be nonzero algebraic
+numbers in a common field of degree at most $X$, of individual
+heights at most $X$. Assume $|a_i|=1$ and that $a^v$ is not a root
+of unity for $0\ne v\in\Z^d$. For an integer $b\ge8$ set $u=X^b$.
+Take integers $u\le n_i\le e^X$ and $M\in\Z^{s\times r}$ with $|M_{j\ell}|\le e^X$. Put
+\[
+ U_i=a_i^{n_i},\qquad
+ V_j(y)=e^{y_j}\prod_{\ell=1}^r\alpha_\ell^{M_{j\ell}},\qquad
+ w(y)=(y,V(y)),\qquad x(y)=(U,w(y)).
+\]
+The starting argument $z\in\C^s$ satisfies
+$|z_j|,|V_j(z)|,|V_j(z)|^{-1}\le e^X$. Empty vector norms and empty maxima of magnitudes are zero, and empty products are one.
+The shifts and the
+individual factors $e^{z_j}$ need no separate bound.
+Let $A_1\ge\cdots\ge A_{d+r+1}$ list the $n_i$, the $r$ numbers
+$\max(1,\max_j|M_{j\ell}|)$, and $\max(1,\|z\|_\infty)$ in decreasing
+order. Write $D_p=\prod_{\nu\le\min(p,d+r+1)}A_\nu$ and
+$L(q)=\log(2+\|q\|_\infty)$ for a nonzero integer row $q$.
+\end{definition}
+
+\subsection{The arithmetic inputs}
+We distinguish conditional applications from the unconditional results,
+including the reductions in \Cref{prop:digitreverse} and the single-exponential
+case in \Cref{one:main}. We give the precise inputs
+we use from the companion paper \cite{HJ}. Its External Inputs 2.5
+and 2.6 include the low-complexity elimination and comparison
+statements, with the realizations, arithmetic normalization,
+presentations, levels and markings required there. In particular,
+the use of \cite[Theorem 7.6]{OAI} concerns the graph representative
+with gap and, for the row bounds, the rank assertion. We retain those
+hypotheses whenever deriving the inputs from that paper. We do not
+certify the upstream preprint here. Some proofs below need only one
+of the following consequences.
+
+\begin{hypothesis}[Affine lifting on a real starting tuple]\label{in:affine}
+For each $s\ge1$ there is an integer $b_s\ge8$ with the following
+property. Let $X\ge2$, $z\in\R^s$, $|z_j|,e^{\pm z_j}\le e^X$.
+For each choice of $s$ of the $2s$ coordinates of $(z,\exp z)$ take
+one or more nonzero rational affine tests on those coordinates,
+with reduced numerators in absolute value and positive denominators
+at most $e^X$. The total family is finite. If every value has
+modulus at most $e^{-X^{b_s}}$, there is one $z'\in\C^s$ with
+$\|z'-z\|_\infty\le e^{-X^4}$ at which all the tests vanish on
+$(z',\exp z')$.
+\end{hypothesis}
+
+This is the part of \cite[Corollary 1.3]{HJ} with $d=r=0$,
+rational affine tests and real initial arguments, after discarding
+the integer row. It suffices for the entirety of the sparse
+root-counting argument. Even the uniform generation of the numbers
+$b_s$ is unnecessary for that argument.
+
+\begin{extinput}[Lifting with a common bound on rows {\cite[Theorem 1.2]{HJ}}]\label{in:lift}
+For every $b$ above a computable threshold depending on $(d,s,r)$,
+and $T\ge u$ in \Cref{def:data}, there is one $z'$ with
+\[
+ \|x(z')-x(z)\|_\infty\le e^{-T/u^{1/4}}.
+\]
+All budget-$X$ tests in $(x,\bar x)$ with modulus at most
+$e^{-T/u^{1/8}}$ at the start vanish at the endpoint. Tests nonzero
+there have modulus greater than $e^{-T/u^{1/8}}$ at both points.
+All rows $q$ vanishing on $z$ with $L(q)\le sX+b\log X$ vanish
+on $z'$. If every $h$-element selection of $w(z)$, together with $U$,
+admits a budget-$X$ test of modulus at most $e^{-T}$, without
+conjugates, where $0\le h\le s$, then $h\ge1$ and, for $p=h-1$,
+there are $s-p$ independent integer rows annihilating $z'$ with
+total $L$ at most $\log D_p+b\log X\le X^{b/8}$. Each such row
+$q$ satisfies
+\[
+ \|z'-z\|_\infty\le
+ \frac{\exp(-(X+s+L(q))^4)}{s(2+\|q\|_\infty)} .
+\]
+\end{extinput}
+For $s=0$, any small test on $U$ alone would satisfy the forbidden
+$h=0$ hypothesis. This exclusion of \emph{exact} zeros is important.
+By contrast when $d=0$ we can use the admissible multiplicative shifts,
+including identical shifts and exact cancellations.
+
+\begin{extinput}[Paths with a common endpoint {\cite[Theorem 1.6]{HJ}}]\label{in:path}
+Use \Cref{def:data} and fix an additional integer $k\ge0$. For
+$b$ above a computable threshold depending on $d,s,r,k$, let
+$0<\eps\le e^{-u}$. There is one endpoint $z'$ for all starts $v$
+with $\|v-z\|_\infty\le\eps$. Each such $v$ has a continuous path
+to $z'$ with
+\[
+        \|x(\gamma_v(t))-x(z)\|_\infty\le\eps^{u^{-1/4}} .
+\]
+Write $p(y)=(\RePart x(y),\ImPart x(y))$. Every closed semialgebraic
+constraint on $p$ containing $p(v)$ persists along the path if it
+is specified by budget-$X$ real tests with at most $k$ additional
+quantified real variables in prenex form. Each real test sign can
+only change to zero and then stays zero. Every budget equality
+in $(x,\bar x)$ at $v$ persists. Each budget test on either tuple
+$p$ or $(x,\bar x)$ of modulus at most $\eps$ at $v$ is zero at $z'$.
+\end{extinput}
+
+\begin{extinput}[Nonzero margins {\cite[Theorem 9.1]{HJ}}]\label{in:margin}
+With the size bounds of \Cref{def:data}, for each fixed $k\ge0$
+and all $b$ above a computable threshold, any finite list of real
+budget tests on $p$ has a path starting at $z$, of graph displacement
+at most $e^{-X^k}$, preserving every sign. At its endpoint every
+nonzero value has modulus greater than $e^{-X^b}$. Here one may
+drop independence, the condition $|a_i|=1$ and the lower bound on the discrete exponents,
+provided the starting powers and their inverses have modulus at most
+$e^X$ and the exponents have absolute value at most $e^X$.
+\end{extinput}
+
+For example, a small strictly positive test may be sent to zero by
+\Cref{in:path}, whereas \Cref{in:margin} keeps it positive. In general
+the endpoints serve different purposes. We also record the following
+already established consequences to delimit the contribution of this
+paper.
+\begin{extinput}[Sign conditions on the box {\cite[Corollary 1.13]{HJ}}]\label{in:box}
+For fixed $s$, feasibility of arbitrary Boolean combinations of signs
+of dense binary integer polynomials in $(t,\exp t)$, $t\in[-1,1]^s$,
+and enumeration of all realized sign vectors take deterministic
+polynomial bit time.
+\end{extinput}
+
+\subsection{Three ways to keep a point fixed}
+\begin{lemma}[Fixed algebraic arguments]\label{gap:freeze}
+Suppose $d=0$ in \Cref{def:data} and the coordinates of $z$ are
+algebraic of degree and height at most $X$. For any budget test $P$
+on $V$, one has
+\[
+ P(V(z))=0\quad\text{or}\quad |P(V(z))|>\exp(-X^b)
+\]
+under the fixed-precision conclusion of \cite[Corollary 1.3]{HJ},
+with its choice of $b$. The same conclusion follows from
+\Cref{in:lift} or \Cref{in:path} at the corresponding threshold.
+\end{lemma}
+\begin{proof}
+Use the test $P$ on the all-exponential selection. On every other
+selection include $Z_j-z_j$ for every argument visible there.
+The all-argument selection fixes every coordinate of the common
+correction. This forces the original value to be zero whenever
+it is small enough. The proof for the two stronger inputs uses the
+same tests at $T=u$ or $\eps=e^{-u}$.
+\end{proof}
+
+If shifts are unavailable, add slots $l_j=\operatorname{Log}\alpha_j$
+and $v_i=z_i+\sum_jM_{ij}l_j$. Their exponentials are $\alpha_j$
+and $V_i$, respectively. Each selection of $s+r$ coordinates
+containing an $e^{l_j}$ admits the corresponding constant equation.
+Any selection containing at least $r+1$ arguments admits a nonzero
+affine relation by elimination in the $r$ variables $l_j$. In the
+remaining case all $e^{v_i}$ are present, so use $P$. Include all
+defining affine relations in the all-argument selection. Each $l_j$
+is fixed locally since two distinct logarithms differ by at least
+$2\pi$. All $v_i$ are then fixed. The logarithms of the positive
+size bounds in this construction are polynomial in the budget by
+the height inequalities. The affine relations can be obtained by
+fixed-size minors, at polynomial cost in degree and height. This
+version uses general algebraic tests.
+
+\begin{lemma}[Isolated intersections]\label{gap:isolated}
+Assume \Cref{in:path}. A point isolated in the graph intersection of
+a finite list of admissible closed constraints, possibly together
+with budget equations in $(x,\bar x)$, has the following properties
+(cf.\ \cite[Corollary~1.7]{HJ}). Every admissible test there is zero or has modulus
+greater than $e^{-u}$. No distinct solution of the same constraints
+is within argument distance $e^{-u}$.
+In particular, at fixed dimension, at a relatively isolated common
+zero in the real unit box of dense integer graph equations, a further
+dense integer graph test is zero or has modulus $>2^{-\poly(L)}$, with
+$L$ the combined binary length.
+\end{lemma}
+\begin{proof}
+Use the point as centre and as first start. The path in the closed
+intersection must be constant since its starting singleton is open
+and closed there. Every other admissible start in that intersection
+would have a path to this same isolated point and must coincide with
+it. A small test must vanish at the endpoint. For the last assertion,
+add the box faces and the vanishing of the imaginary parts. Take
+$X$ to dominate the degrees, bit heights and a fixed absolute constant.
+\end{proof}
+
+\begin{lemma}[A quantitative regularity alternative]\label{gap:jac}
+Take an unshifted complex graph in $s\ge1$ slots. Suppose
+$|z_j|,|e^{\pm z_j}|\le e^Y$, $Y\ge2$, and
+$F_i(z)=G_i(z,\exp z)=0$ for $s$ budget-$Y$ polynomials. If
+$|\det DF(z)|\ge e^{-Y}$, the zero-or-gap conclusion for any
+ordinary budget-$Y$ test in $(z,\exp z)$ holds with lower bound $e^{-Y^{C(s)}}$ using
+only \cite[Corollary 1.3]{HJ}.
+\end{lemma}
+\begin{proof}
+On the complex unit polydisc about $z$, the first two derivatives
+have entries bounded in modulus by
+$(1+Y)^{2s+2}\exp(2Y^2+2Y)$ times an absolute constant.
+Indeed each coefficient has modulus at most $e^{Y^2}$ by the height bound,
+and a monomial and its first two graph derivatives have modulus at most
+$(Y+1)^2 e^{Y(Y+1)}$ by the product rule. The adjugate formula bounds $\|DF(z)^{-1}\|$ by $\exp(Y^{O_s(1)})$.
+Taylor's formula therefore excludes another root at positive distance
+less than $\exp(-Y^{C_0(s)})$, for a computable integer $C_0(s)$.
+Adjoin $s$ zero arguments. Exactly one selection of $2s$ coordinates
+avoids these added slots. Put all the equations $G_i$ and the test
+on it. On every other selection use a new argument or its exponential
+minus one. Choose $X=Y^{C_0(s)+2}$ and apply fixed-precision lifting.
+The correction is smaller than the exclusion radius. Its first $s$
+slots are unchanged, so the test was zero. Taking
+$C(s)=(C_0(s)+2)b_2(0,2s,0)$ in the notation of that corollary suffices.
+\end{proof}
+
+\subsection{Qualitative consequences and a distance inequality}\label{sec:point}
+We recall how the accuracy parameter gives two useful statements.
+Under \Cref{in:lift},
+\begin{equation}\label{eq:sc}
+ \trdeg_{\Q}\Q(z,\exp z)\ \ge\
+ \dim_\Q\spn_{\Q}\{z_1,\ldots,z_s\}.
+\end{equation}
+Indeed take a basis subtuple of size $a>0$. If its graph had
+transcendence degree less than $a$, every $a$-element projection
+would satisfy a nonzero rational equation. Take a single $X$ large
+enough for all these equations and this tuple. As $T\to\infty$ the
+corrections tend to the tuple, but only finitely many nonzero rows
+meet the bound from \Cref{in:lift}. A constant subsequence gives a
+contradiction. This is the argument of \cite[Corollary 1.10]{HJ}.
+In particular, rationally independent logarithms of algebraic
+numbers are algebraically independent. This last assertion implies
+the four exponentials conjecture by the following argument, also
+given in \cite{OAISchanuel}. If $x_1,x_2$ and $y_1,y_2$ are each
+rationally independent and all $\exp(x_i y_j)$ algebraic, express
+the four products as rational linear forms in a basis chosen from
+them. The determinant identity holds as a polynomial identity in
+independent variables. In a polynomial ring, equality of two products
+of two nonzero homogeneous linear forms forces a proportional pair
+in the same row or column of this rank-one matrix, a contradiction.
+Moreover, on a tuple of logarithms in budget whose exponentials are
+budget algebraic constants, \Cref{gap:isolated} gives a simultaneous
+measure for all budget-$X$ polynomial tests, including the determinant whenever
+nonzero. This quantitative statement uses the prescribed size bounds
+on the chosen branches.
+
+Under \Cref{in:lift} we recover the distance argument of \cite[Corollary~1.4]{HJ}. For $s\ge1$ set
+\[
+ \Delta_R(z)=\min\big(\{1\}\cup\{|q\cdot z|:0\ne q\in\Z^s,\ L(q)\le R\}\big),
+ \qquad \mathcal F_X(z)=\max_{|I|=s}\min_P |P(U,w_I(z))|,
+\]
+where $P$ ranges over budget-$X$ tests. These minima exist since a
+fixed budget permits only finitely many algebraic coefficients. Indeed the primitive minimal polynomial has coefficients bounded by
+$2^X e^{X^2}$ by the height formula and elementary symmetric functions.
+With $H=X^b$ and $R=(\min(s-1,d+r+1))X+b\log X$, we have
+\begin{equation}\label{eq:distance}
+ \mathcal F_X(z)\ge e^{-H}\Delta_R(z)^{H^{1/4}}.
+\end{equation}
+For $0<\Delta_R\le1$ use $T=H-H^{1/4}\log\Delta_R$.
+If $\mathcal F_X\le e^{-T}$, lifting gives a row with $L(q)\le R$
+and $|q\cdot z|\le s e^R e^{-T/H^{1/4}}<\Delta_R$, since
+$H^{3/4}>R+\log s$ after increasing the dimension threshold.
+The zero-distance case is immediate.
+
+On an analytic arc in the budget domain with $U$ and shifts fixed,
+suppose none of the finitely many eligible rows vanish identically
+and the row list is nonempty. Let $m$ be the maximum vanishing order
+of their restrictions at the parameter origin. One projection then
+has every test of order at most $mH^{1/4}$, since otherwise choosing
+one offending test per projection contradicts \eqref{eq:distance}
+as the parameter tends to zero. On a complex Euclidean unit ball
+contained in the domain, let $N_R$ be the number of eligible rows.
+For the uniform volume distribution and $0<\delta<e^{-H}$,
+\[
+ \Pr(\mathcal F_X\le\delta)
+ \le \min\{1,sN_R(e^H\delta)^{2/H^{1/4}}\}.
+\]
+Indeed the projection to a unit complex coordinate has planar density
+at most $s/\pi$, and a nonzero row has Euclidean norm at least one.
+Integrating this bound for $\delta=e^{-v}$ gives
+$\mathbb E[-\log\min(1,\mathcal F_X)]
+ \le H+\tfrac12H^{1/4}(1+\log\max(1,sN_R))$.
+

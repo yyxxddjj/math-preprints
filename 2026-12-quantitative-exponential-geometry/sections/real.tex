@@ -1,0 +1,1510 @@
+\section{Exact witnesses on the real exponential graph}\label{real:start}
+
+Throughout the next three sections put $I=[-1,1]$ and write
+\[
+       [P](x)=P(x,e^{x_1},\ldots,e^{x_s}),\qquad x\in I^s .
+\]
+A \emph{box formula} is an explicit quantifier-free Boolean combination of
+comparisons of such functions with zero. All polynomials are dense, with
+binary integer coefficients. Rational data are allowed by clearing positive
+denominators. The dimension is fixed and $L$ counts the entire input.
+All algorithms below are deterministic bit algorithms, and the time bounds
+include the output. There is no promise on the size of a nonzero input value.
+
+\Cref{in:box} gives feasibility and the list of realized sign vectors.
+A sign vector may describe several components, and even a single component
+may contain an entire continuum of points. We first give one exact name for
+a point with each vector. We then compute the topology of whole sets
+and give formulas for their individual components
+(\Cref{real:topology,real:component}). Finally we resolve arbitrary bounded quantifier prefixes,
+including the graphs of winning moves (\Cref{real:quantifiers}).
+The two later constructions share the geometric lemmas of this section
+but can be read independently.
+
+\begin{theorem}[Regular witnesses]\label{real:witness}
+Use \Cref{in:margin,in:box,gap:isolated} with their hypotheses.
+For fixed $s\ge1$, in polynomial time one can list, for every realized
+sign vector of an input list, the vector and a pair $(G,B)$, where
+$G$ consists of $s$ integer polynomials and $B\subseteq I^s$ is a closed
+dyadic box. The system $[G]=0$ has exactly one root $q$ in $B$.
+It realizes the vector and $D[G](q)$ is invertible.
+
+One can also output an integer $W\ge2$ of polynomially bounded \emph{value}
+such that, for every rational polynomial $P$ of degree and individual
+logarithmic coefficient heights at most $X\ge2$,
+\[
+        [P](q)=0\qquad\text{or}\qquad
+        |[P](q)|>\exp\!\big(-\max(W,X)^a\big)
+\]
+for an integer $a$ depending only on $s$. Each named point can be
+approximated within $2^{-h}$ in time polynomial in $L+h$, and any additional
+dense rational test there can be signed exactly in time polynomial in the
+combined input length.
+\end{theorem}
+
+Regularity refers to the auxiliary system. For instance $[P](x)=(e^x-1)^4$
+has a singular zero, which admits the regular description $x=0$.
+To find such descriptions uniformly we work temporarily in the ambient
+space where the variables standing for exponentials are independent.
+
+\subsection{Two geometric constructions}
+
+We record precisely the real-algebraic and qualitative facts used below.
+In fixed total dimension, including the free variables, real closed field
+elimination and enumeration of all realized polynomial sign vectors take
+polynomial bit time \cite[Theorem~1.2, formula~(1.4) and Proposition~4.1]{RealRenegar}.
+For sentences one may add a dummy free variable and specialize it to zero.
+The calls to the Boolean part cost at most linear time in the formula length
+per call. The degree and coefficient bounds in elimination allow dense
+output in fixed dimension. We will use this algorithm on \emph{polynomials}
+treating any exponential values of parameters as additional free variables.
+
+Our qualitative uses of definability allow real parameters in the real
+exponential field. We use its o-minimality, cell decomposition, finiteness
+and path connectedness of components, and dimension theory
+\cite[p.~67, Theorems~2.10, 3.9, 3.22, Corollary~3.10 and
+Proposition~3.17]{RealCoste}. In particular discrete definable sets are
+finite, images do not increase dimension, and $\overline A\setminus A$
+has dimension strictly below that of a nonempty definable $A$. A definable
+set of full ambient dimension has interior. A definable relation projecting
+onto an open set admits a $C^1$ section on some nonempty open subset, by
+definable choice and piecewise smoothness
+\cite[Theorem~3.1 and Lemma~6.8]{RealCoste}, applied successively to its
+coordinates. These statements supply no running time estimates.
+
+\begin{lemma}[Regular pieces in fibres]\label{real:pieces}
+Let $A\subset I^a\times I^b$ be given by a box formula with parameters $u$
+and fibre variables $v$, in fixed dimensions. In polynomial time we can
+partition $A$ into disjoint basic sets given by equations and strict
+inequalities. On each piece the signs of all input tests are fixed.
+For each piece we obtain a dimension $d$ and $b-d$ distinguished defining
+equations with the following properties for \emph{every} $u$.
+Each nonempty fibre of the piece is a real analytic submanifold of $\R^b$
+without boundary, of dimension $d$. The distinguished equations have
+independent differentials in $v$ along the fibre. The ranks of all coordinate
+projections on its tangent spaces are constant and specified by the algorithm.
+Pieces may be empty or disconnected. No exponential feasibility test is needed.
+\end{lemma}
+
+\begin{proof}
+The case $b=0$ follows by enumerating ambient sign vectors. Otherwise
+treat $(u,e^u)$ as formal parameters and use $w=(v,y)$ as $n=2b$
+independent real coordinates. In this proof $D$ differentiates in $w$
+alone. Write
+\[
+ \Theta_j=y_j e^{-v_j},\qquad \omega_j=\dd y_j-y_j\,\dd v_j .
+\]
+We will get constant rank for $\Theta$ on a smooth algebraic locus
+before imposing $\Theta=\mathbf1$. Indeed $\dd\Theta_j=e^{-v_j}\omega_j$,
+so the required rank tests are polynomial.
+
+\smallskip\noindent\emph{Detecting a zero germ.}
+Suppose $H=(H_1,\ldots,H_l)=0$ with $DH$ of full row rank at $w_0$,
+$l<n$. Split $w=(z,t)$ with $\Delta=\det H_t\ne0$ there. Locally
+$M=\{H=0\}$ has an analytic graph $t=\varphi(z)$. Allow $l=0$ with
+$\Delta=1$. Let $Q(w_0)=0$, and let $D_0\ge2$ bound the degrees of $H,Q$.
+If $Q|_M$ is a nonzero germ, its order $j$ is at most
+$B=(D_0+1)^{l+1}$. To see this, choose a real line
+$z=z_0+\zeta\lambda$ nonvanishing on the leading homogeneous form in the
+sense that the form is nonzero at $\lambda$. On the complexified graph
+$Q=\zeta^j c(\zeta)$ with $c(0)\ne0$. Taking a local $j$th root of $c$,
+we see that a small nonzero level gives $j$ simple solutions of the square
+system $(H,Q-\eta)=0$ in $(\zeta,t)$. Simplicity follows from the
+invertible block $H_t$ and the nonzero derivative along the graph.
+In these $l+1$ variables, say $X_i$, perturb equation $i$ by adding
+$\epsilon X_i^{D_0+1}$. All the indicated solutions persist and stay
+distinct for sufficiently small $\epsilon\ne0$. At these solutions each
+$X_i^{D_0+1}$ can be replaced by a polynomial of lower total degree.
+Thus the restrictions of all polynomials are spanned by the $B$ monomials
+of individual degrees at most $D_0$. They also separate the points by
+interpolation, since for any one point we can multiply affine forms
+separating it from each of the others. This proves the bound.
+
+For each $\lambda\in\{0,\ldots,B\}^{n-l}$ use the polynomial vector field
+\[
+ T_\lambda
+ =\Delta\sum_i\lambda_i\partial_{z_i}
+    -\sum_h\big(\operatorname{adj}(H_t)H_z\lambda\big)_h\partial_{t_h}.
+\]
+On $M$ it acts as $\Delta\partial_\lambda$ in the free coordinates.
+Some grid direction is nonzero on the leading form by univariate
+interpolation in succession. In that direction $T_\lambda^jQ(w_0)$
+is the value of the form times $j!\Delta(w_0)^j$. A zero germ, on the
+other hand, gives zero for every iterate. We thus test all powers from
+$1$ to $B$. At the first nonzero power $k$ in a direction,
+$G=T_\lambda^{k-1}Q$ vanishes there and its differential on $M$ is
+nonzero. Appending $G$ to $H$ increases the rank by one.
+
+\smallskip\noindent\emph{Partition and rank.}
+Start with the formula including every box inequality, and $H$ empty.
+Maintain $H=0$ and the independence of its rows. At each step enumerate
+the ambient sign vectors of the current tests and all minors of
+\[
+ DH,\qquad W=\begin{pmatrix}DH\\ \omega\end{pmatrix},\qquad
+ W_J=\begin{pmatrix}W\\ Dv_J\end{pmatrix},\qquad
+ B_H=DH\binom{\mathrm{Id}_b}{\operatorname{diag}(y)}
+\]
+for all coordinate subsets $J$. Keep the consistent vectors satisfying
+the current conditions. For each, take the first available invertible
+block $H_t$ and apply the preceding tests to all the zero entries of
+the sign vector. Use a common $D_0$, order the tests by increasing
+power with fixed tie breaking, and split by the first nonzero entry
+and its sign, recording all preceding zeros. In that branch the
+preceding iterate $G$ is already zero and we recurse with $(H,G)$.
+If every test vanishes, record all these equalities and stop. When
+$l=n$ we stop directly. Every graph point follows precisely one branch.
+
+At a terminal point, after fixing the parameters, the ambient piece
+locally coincides with $M$. Indeed all its zero tests vanish as germs
+on $M$, including the iterates, and its strict signs persist. For $l=n$
+the assertion holds because $M$ locally consists of one point.
+The rank of $\Theta|_M$ is consequently the constant $\rk W-l$ locally.
+The analytic constant rank theorem gives a submanifold with tangent
+space $\ker W$ on imposing $\Theta=\mathbf1$. Pull back by $v\mapsto(v,e^v)$.
+Since $\ker\omega$ is the image of the matrix in the definition of $B_H$,
+\[
+      d=2b-\rk W=b-\rk B_H,\qquad
+      \rk(\mathrm{projection\ to\ }v_J)=\rk W_J-\rk W .
+\]
+Rows of a nonzero maximal minor of $B_H$ select the distinguished equations.
+In particular all boundary faces have been treated by the partition itself.
+
+The recursion has depth at most $2b$. The grid size and the order bound
+are polynomial in $D_0$ for fixed $b$. For $T=\sum_i A_i\partial_{w_i}$
+with coefficients of degree at most $D_1$, iteration up to order $B$
+gives degree at most $D_0+BD_1$, and the coefficient $\ell^1$-norm
+increases at each step by a factor at most
+$n(1+D_0+BD_1)(1+\max_i\|A_i\|_1)$. Thus the bit lengths remain
+polynomial. The number of first-nonzero branches is linear in the number
+of tests at that step. The fixed depth, the ambient sign enumeration
+and dense arithmetic now give the claimed bound.
+\end{proof}
+
+\begin{lemma}[Fibrewise closure]\label{real:closure}
+For a box formula defining $A\subset I^a\times I^b$ one can produce
+box formulas for $\{(u,z):z\in\overline{A_u}\}$ and
+$\{(u,z):z\in\overline{A_u}\setminus A_u\}$ in polynomial time in fixed
+dimensions. This construction also needs no arithmetic separation.
+\end{lemma}
+
+\begin{proof}
+We may suppose $b>0$. Partition into basic sets by ambient sign enumeration,
+including the box faces. It suffices to treat one conjunction
+$f_i=0,\ g_j>0$, padding missing lists by $0=0$ or $1>0$.
+Fix $u,z$ temporarily and translate the fibre variable to $z+w$.
+The functions of $w$ have a common Pfaffian chain $e^{z_j+w_j}$
+of length $b$ and differential degree one. Let $D\ge1$ bound the
+input degrees. The degree in $w$ and the chain is still at most $D$.
+
+We use Gabrielov's local closure criterion
+\cite[Lemma~2.6, (9), (10), (12), (18)]{RealGabrielov}.
+With $\rho=\|w\|_\infty$, put
+\begin{align*}
+ M(d_1,\ldots,d_b)&=2^{b(b-1)/2}\Big(\prod_j d_j\Big)
+                        \Big(1+\sum_j d_j\Big)^b,\\
+ \kappa&=1+\max_{0\le m<b}
+ M\big(\underbrace{D,\ldots,D}_{m+1},
+   \underbrace{(m+2)D,\ldots,(m+2)D}_{b-m-1}\big).
+\end{align*}
+For any $c,c'>0$, membership of $z$ in the closure in question is
+equivalent to membership of $0$ in the closure of
+\[
+      |f_i(u,z+w)|\le c\rho^{\kappa^2},\qquad
+      g_j(u,z+w)>c'\rho^\kappa
+      \quad\text{for all }i,j .
+\]
+Here both integer exponents in the criterion are set to $\kappa$.
+Its final clause allows $\min_j g_j(u,z)\ne0$.
+
+Replace the functions by their Taylor polynomials in $w$ at $0$ of
+orders $\kappa^2$ and $\kappa$, respectively, and take $c=c'=1$.
+The new local test follows from the original one with $(c,c')=(1/2,2)$
+and implies the one with $(2,1/2)$, since the remainders are little-oh
+of the corresponding powers. At $w=0$ the tests coincide. This proves
+the equivalence using absolute values on both sides of every approximate
+equality. No estimate of the size of this neighbourhood is required.
+Express closure by requiring for every $\delta>0$ such a $w$ with
+$\rho<\delta$, allowing $w=0$. Eliminate $\delta,w,\rho$ over the reals,
+with $(u,z,e^u,e^z)$ represented by independent free slots, then substitute
+back the exponentials. The result is uniform in $u$ because all limit
+tests were made with $u$ fixed.
+
+The integer $\kappa$ has polynomial value in fixed dimension.
+Graph differentiation uses $\partial_{x_i}+Y_i\partial_{Y_i}$ with
+$Y_i$ standing for $e^{x_i}$. This preserves the degree bound and
+multiplies the coefficient norm by at most $2D$. The Taylor polynomials
+therefore have polynomial bit size after clearing $(\kappa^2)!$.
+Elimination uses a fixed number of variables. Taking a finite union,
+and then the difference with $A$ for the second assertion, completes
+the construction.
+\end{proof}
+
+\begin{remark}\label{real:mixed}
+Both constructions preserve a restriction that exponentials occur only
+on a prescribed subset of the coordinates. In \Cref{real:pieces}, for
+$r$ active fibre coordinates use only their $r$ auxiliary $y$ variables
+and $r$ rows of $\omega$, in ambient dimension $b+r$. In $B_H$ use the
+Jacobian of the corresponding partial graph, with $b$ identity rows
+and $r$ rows $y_j\,\dd v_j$. Then $d=b+r-\rk W=b-\rk B_H$.
+In \Cref{real:closure} one can still enlarge the chain to length $b$
+for the bound. The Taylor coefficients use ordinary partial derivatives
+in the inactive variables, and the unused exponential slots are omitted
+before real elimination.
+\end{remark}
+
+\subsection{From a compact maximum to a regular point}
+
+\begin{lemma}\label{real:extreme}
+A lexicographic extremum of a nonempty compact box-formula set
+in $I^s$ belongs to a zero-dimensional piece of \Cref{real:pieces},
+in any prescribed coordinate order and with either extremum at each step.
+Thus it is a regular root of a square system of polynomial bit size.
+\end{lemma}
+
+\begin{proof}
+At the extremum the first coordinate has zero differential on the piece
+through it. The specified constant rank implies that the differential
+vanishes on a neighbourhood in the piece, where that coordinate is
+therefore locally constant. In that neighbourhood the next coordinate
+is extremal at the same point. Repeating this argument makes every
+coordinate locally constant. The distinguished equations on this
+zero-dimensional piece give the system.
+\end{proof}
+
+For later use, a regular root $z\in I^s$ of a square system $[G]=0$
+of bit size $H$ is at distance greater than $2^{-(H+2)^c}$ in maximum
+norm from any other root of that system in the box, for some fixed $c$.
+Indeed, \Cref{gap:isolated} applies to the determinant test
+$\det D[G]$, an integer polynomial test of polynomial bit size by graph
+differentiation. The adjugate and the second derivatives are bounded by
+$2^{\poly_s(H)}$ on the box by termwise estimation. Thus the inverse
+Jacobian at $z$ and a Lipschitz constant of $D[G]$ on the box are both
+bounded by $M=2^{\poly_s(H)}$. If $z+h$ were another root, integration
+along the segment would give $\|h\|_\infty\le M^2\|h\|_\infty^2/2$.
+This excludes even singular roots sufficiently close to $z$.
+
+\begin{proof}[Proof of \Cref{real:witness}]
+Enumerate the realized vectors by \Cref{in:box}, as in
+\cite[Corollary~1.13]{HJ}. For one vector $\sigma$, choose $X_0\ge2$
+of polynomial value bounding the degrees and individual coefficient
+heights in the input. Let $a$ be the exponent for the fixed box in
+\Cref{in:margin}, enlarged if necessary, and put
+$\theta=2^{-2X_0^a-2}$, using integral $X_0$.
+Here we use $d=r=0$, $k=1$ in the margin statement, apply the tests
+to real parts, and include the imaginary parts of the arguments and
+the box faces among the tests. Preservation of signs keeps the endpoint
+real and in the box. Thus the margin guarantees nonemptiness of
+\[
+  \{x\in I^s:[P_i](x)=0\ (\sigma_i=0),\quad
+                  \sigma_i[P_i](x)\ge\theta\ (\sigma_i\ne0)\}.
+\]
+Its description has polynomial length. Apply \Cref{real:pieces,real:extreme}.
+Use feasibility to select any nonempty zero-dimensional piece. Let $G$
+be its distinguished equations. Bisect the box successively in each
+coordinate, keeping the left closed half if it meets this piece and the
+right closed half otherwise. A polynomial number of rounds makes its
+diameter in maximum norm smaller than the preceding isolation bound.
+This gives $B$. A point $q$ of the piece in $B$ is a regular root,
+and the bound ensures uniqueness even after discarding every condition
+except $[G]=0$ and $x\in B$.
+
+Take $W$ to bound $2$, the degrees and coefficient heights of $G$ and
+the linear tests defining $B$, using bit lengths as upper bounds.
+Apply \Cref{in:margin} to those tests together with $P$ at $q$,
+again on real parts and with the tests $\ImPart z_i=0$ for all
+argument slots. Include the box faces as before.
+Any point realizing the same signs is the same root, which gives the
+claimed lower bound. Further bisection with the isolated system gives
+the requested accuracy. Intersection of this system and box with the
+three sign conditions for an additional test gives its exact sign by
+\Cref{in:box}. Each call has polynomial bit cost, and the list of
+vectors itself has polynomial length.
+\end{proof}
+
+\begin{corollary}\label{real:single-coordinate}
+Suppose a nonempty box-formula set in fixed dimension has a unique
+first coordinate $\xi$. Then the approximation and sign algorithms are
+uniform in the formula. For every nonconstant $p\in\Z[T]$ of degree $D$
+and maximum coefficient modulus $h$,
+\[
+     p(\xi)=0\qquad\text{or}\qquad
+     \log |p(\xi)|>-W^a(D+\lceil\log h\rceil)^a
+\]
+for a single polynomially bounded $W$ computed from the formula.
+\end{corollary}
+
+\begin{proof}
+Use one sign vector satisfying the formula and apply \Cref{real:witness}
+with $P=p(x_1)$ and $X=\max(2,D,\lceil\log h\rceil)$.
+Then $\max(W,X)\le W(D+\lceil\log h\rceil)$.
+\end{proof}
+
+The promise on one coordinate suffices even when the other coordinates
+vary. The input here is an explicit bounded formula of fixed dimension.
+The running time statement does not extend by this argument to an
+arbitrary first-order definition of a real number.
+
+\section{Topology of Boolean sets on the graph}\label{real:top-start}
+
+For example, the sign $x^2>0$ on $I$ has two components. A sample for
+that sign says nothing about which of them contains a second point.
+Even replacing inequalities by closed approximations can change the
+answer if we use the same tolerance for every equality and strict sign.
+We will use several ordered tolerances. A combinatorial argument explains
+why the number of levels can be fixed before seeing the polynomials.
+
+\begin{theorem}[Simultaneous homotopy models]\label{real:topology}
+Use the separation of \Cref{gap:isolated} in dimension $s$, with its
+hypotheses. For fixed $s\ge1$ the following tasks take polynomial time
+for an input family of box formulas defining $S_\alpha\subset I^s$.
+\begin{enumerate}
+\item Compute all inclusions and give compact semialgebraic models
+$M_\alpha\subset I^s$ by dense integer formulas. Also give a common
+finite simplicial complex $K$ of dimension at most $s$ and subcomplexes
+$K_\alpha$ by their lists of nonempty simplices. For all original
+inclusions the diagrams of $S_\alpha$, $M_\alpha$ and $|K_\alpha|$
+are related by zigzags of maps commuting with inclusions and inducing
+homotopy equivalences object by object.
+\item Compute all ordinary rational singular Betti numbers, and matrices
+of the homology maps of every inclusion, in bases simultaneous for the
+whole diagram.
+\item Compute the number of connected components. Given two binary
+rational points, decide whether they both belong to a specified set
+and are in the same component. The same holds for points given by
+box formulas, including systems with closed rational isolating boxes.
+One can check that the formulas indeed specify singletons.
+\end{enumerate}
+All sets may be empty, nonclosed or singular. The maps of the homotopy
+equivalences need not be output.
+\end{theorem}
+
+We separate three issues. The first is quantitative, to find small
+parameters at which a finite family of levels is transverse on every
+face. The second is topological, to show that a union of closed sets
+at these levels has the correct homotopy type. Finally we describe the
+finite computation with the resulting polynomial data.
+
+\subsection{Avoiding exceptional parameters}
+
+An auxiliary variable may occur purely algebraically. In the next two
+lemmas we allow any fixed number of these extra variables, retaining
+the separation input only in the original $s$ coordinates.
+
+\begin{lemma}\label{real:min}
+Suppose $F\subset I^s\times I^p$ is compact, nonempty and defined by
+a formula of length $H$ in $(x,e^x,u)$, with $u\in I^p$ purely
+algebraic. Every coordinate extremum $a$ on $F$ satisfies
+\[
+                 a=0\quad\text{or}\quad |a|>\exp(-(H+2)^c)
+\]
+for a constant $c$ depending only on the dimensions and the separation
+bound in dimension $s$.
+\end{lemma}
+
+\begin{proof}
+Finish the indicated optimization lexicographically. By
+\Cref{real:mixed,real:extreme} the optimizing point $(z,v)$ belongs
+to the union $D$ of the zero-dimensional pieces. This is a finite set
+of polynomial description length. Eliminate $u$ from $D$ by real
+elimination, treating $e^x$ as free slots, and substitute back. The
+resulting projection is finite, hence another application of
+\Cref{real:pieces} gives an $s$-equation regular system for $z$.
+If $a$ is an $x$-coordinate we are done by \Cref{gap:isolated}.
+
+Otherwise eliminate all auxiliary coordinates except the specified one,
+say $U$. On specializing at $(z,e^z)$ the resulting formula defines a
+finite set containing $a$. Some test $\sum_{i=0}^d [P_i](z)U^i$ is
+nonzero as a polynomial in $U$ and vanishes at $a$, since otherwise
+all signs would be constant in a neighbourhood of $a$. Include the
+box constraints in this assertion. If $a\ne0$ and $j$ is the first
+nonvanishing coefficient index, then
+\[
+      0<|[P_j](z)|\le |a|\sum_{i>j}|[P_i](z)|.
+\]
+The left side has the required type of lower bound by
+\Cref{gap:isolated}. The sum is bounded by $\exp(\poly(H))$ by the
+degree and bit bounds and $|e^{z_i}|\le e$. This proves the lemma.
+\end{proof}
+
+For $m\ge1$ and positive parameters $v_i\le1$ put $\ell_i=-\log v_i$
+and $\ell_0=0$. Write $\mathcal V_m(H,c)$ for the region
+\begin{equation}\label{real:hierarchy}
+         \ell_i>(H+2+\ell_{i-1})^c,\qquad 1\le i\le m.
+\end{equation}
+This region is convex in the $\ell_i$ when $c\ge1$.
+
+\begin{lemma}\label{real:avoid}
+Let $T\subset(0,1]^m$ be the projection of a box-formula set of length
+$H$ onto $m$ of its purely algebraic coordinates. If $\dim T<m$, then
+$T\cap\mathcal V_m(H,c)=\varnothing$ for some $c$ uniform in the formula,
+with the dependence of \Cref{real:min}.
+\end{lemma}
+
+\begin{proof}
+We induct on $m$. Impose positivity of the projected coordinates before
+taking the closure $D$ of the defining set by
+\Cref{real:closure,real:mixed}. Compactness gives $\pi(D)=\overline T$.
+For $m=1$, a nonempty $T$ is finite and positive, so its least element
+is covered by \Cref{real:min}. In the induction step suppose $v\in T$
+satisfies \eqref{real:hierarchy}. For $i<m$ restrict the corresponding
+coordinate in $D$ to
+$[2^{-b_i-1},2^{-b_i}]$, $b_i=\lfloor\ell_i/\log2\rfloor$.
+The resulting compact set is nonempty and has description length
+polynomial in $H+2+\ell_{m-1}$. Its minimum last projected coordinate
+is at most $v_m$. If positive, \Cref{real:min} contradicts
+\eqref{real:hierarchy} for sufficiently large $c$.
+
+Thus the minimum is zero. Now discard the dyadic restrictions and project
+$D\cap\{v_i>0\ (i<m),\ v_m=0\}$ to the first $m-1$ coordinates.
+The result has dimension less than $m-1$ since it is an image of a
+subset of $\overline T\setminus T$. Its defining set has length at most
+$(H+2)^a$ for a fixed $a\ge2$, independent of all $b_i$. It contains a
+point whose negative logarithms $\ell'_i$ differ from $\ell_i$ by at
+most $\log2$. With $\ell'_0=0$ and induction exponent $c'$, any
+$c\ge(a+2)c'+3$ gives, for $1\le i<m$,
+\[
+    \ell'_i>(H+2+\ell_{i-1})^c-1>
+           \big((H+2)^a+2+\ell'_{i-1}\big)^{c'} .
+\]
+This contradicts the induction hypothesis.
+\end{proof}
+
+\begin{lemma}[Simultaneous isotopy]\label{real:flow}
+Suppose a finite list $F_i(x,t)$ is $C^2$ on a neighbourhood of
+$I^s\times[0,1]$. At each point assume that the rows with $F_i=0$
+have independent spatial differentials on the smallest face containing
+$x$. Then there is a continuous family of face-preserving box
+homeomorphisms $H_t$, starting at the identity, that preserves all
+signs from time zero to time $t$.
+\end{lemma}
+
+\begin{proof}
+Adjoin $1\pm x_j$ to the list. All active spatial rows are now independent
+in ambient space, by restricting any dependence first to the face.
+With $A=D_xF$ and $D=\operatorname{diag}(F)$, the matrix
+$M=AA^{\mathsf T}+D^2$ is positive definite, since a vector in its kernel
+would give a dependence supported on active rows. It is invertible on
+a neighbourhood of the compact cylinder. Solve
+\[
+   \dot x=-A^{\mathsf T}M^{-1}\partial_t F,\qquad
+   \frac{\dd}{\dd t}F(x(t),t)=D^2M^{-1}\partial_t F .
+\]
+The second identity follows from the first. Each component satisfies
+$F_i'=b_i F_i$ with continuous $b_i$, so its sign persists in either
+time direction. In particular solutions remain in the box. The field
+is $C^1$ on the neighbourhood, so existence, uniqueness and continuous
+dependence extend to the whole time interval by compactness. Forward and
+backward solution maps give the required homeomorphisms and inverses.
+\end{proof}
+
+\begin{proposition}[Polynomial replacement of transverse levels]\label{real:levels}
+Let $h_i=[P_i]$, $1\le i\le q$, $q\ge1$, have combined bit length $L$.
+Fix $k\ge1$. Use parameters in the order
+\[
+    a_0,\ldots,a_s,t_1,\ldots,t_k,\qquad w_i=1+\sum_{b=0}^s i^b a_b .
+\]
+There exists an integer $c$ depending only on $s,k$ and the separation
+bound such that throughout $\mathcal V_{s+1+k}(L,c)$ we have
+$1<w_i<2$, $0<t_k<\cdots<t_1<1/16$. On every closed face, including
+the entire box, the rows vanishing at any given point of the list
+\begin{equation}\label{real:row}
+        h_i-\eta w_i t_l,\qquad
+           1\le i\le q,\quad 1\le l\le k,\quad \eta=\pm1
+\end{equation}
+have independent differentials along that face. In polynomial time we
+can output a dyadic parameter tuple in the region and a list of integer
+polynomials in $x$ alone. For each parameter tuple in the region there
+is a face-preserving box homeomorphism carrying all signs of
+\eqref{real:row} to the corresponding signs of this one polynomial list.
+\end{proposition}
+
+\begin{proof}
+The elementary size assertions hold after increasing $c$, since
+$q\le L$ up to a constant. Only one row for a given $i$ can vanish at
+a point. On a face with $d$ free coordinates a failure of independence
+involves $b\le d+1$ rows with distinct indices $i_j$. For fixed choices
+consider the conditions
+\[
+ h_{i_j}(x)=\eta_j w_{i_j}t_{l_j}\quad(1\le j\le b),\qquad
+             \rk D_{\rm free}(h_{i_j})_{j=1}^b<b.
+\]
+They define a box-formula set with purely algebraic positive parameters,
+using minors and the face conditions. Its parameter projection has empty
+interior. Otherwise pick a $C^1$ section on an open set and differentiate
+the identities with respect to $a_0,\ldots,a_{b-1}$. On the left the
+derivative has rank below $b$ because the fixed face coordinates have zero
+derivative. On the right it is an invertible Vandermonde matrix with
+rows multiplied by $\eta_j t_{l_j}\ne0$. Apply \Cref{real:avoid} to each
+such projection. All description lengths are bounded by the same
+polynomial in $L$, so we can absorb them in one exponent in
+\eqref{real:hierarchy}. This proves transversality.
+
+Set $N_0=0$, $N_{j+1}=2(L+2+N_j)^c$ and take successive parameters
+$2^{-N_j}$, starting at $j=1$. Since $1/2<\log2<1$ this tuple belongs
+to the region and has polynomial length. Every other tuple is joined
+to it by a segment in negative logarithmic coordinates. Apply
+\Cref{real:flow} along this path.
+
+Clear positive denominators at the dyadic tuple and call the resulting
+rows $F_i$, now indexed separately. For any $b\le d+1$ selected rows
+on a face with $d$ free coordinates consider
+\[
+       W(x)=\sum_{j=1}^b F_{i_j}(x)^2+
+          \sum_{|J|=b}\big(\det D_J(F_{i_j})_{j=1}^b\big)^2 ,
+\]
+where $J$ ranges over free columns and the last sum may be empty.
+This is strictly positive on the closed face. Intersect the graph
+$U=W(x)$ with $U\in I$ and the face. If empty, $W>1$ everywhere
+there. Otherwise \Cref{real:min} gives a lower bound $\exp(-J_0)$
+with $J_0=(L+2)^h$ for a fixed integer $h$ large enough for all choices.
+There are only polynomially many choices, all with polynomial bit size.
+
+Replace $e^{x_j}$ by $\sum_{\nu=0}^N x_j^\nu/\nu!$ in $F_i$ and
+interpolate linearly from the original functions to these polynomials.
+If $A\ge2$ bounds the combined dense bit size and $s+2$, the values
+and first derivatives of the exponential and its truncation are bounded
+by $4$, with errors at most $6\cdot2^{-N}$ on $I$, for $N\ge1$.
+Expanding products one factor at a time, the values and first derivatives
+of the rows are bounded by $2^{10A^2}$ and change by at most
+$2^{10A^2-N}$ throughout interpolation. Indeed one can bound the error
+factor before $2^{-N}$ by $6A^3 2^A4^A$ using the number of monomials,
+the product rule and telescoping. Each $W$ thus changes by at most
+$C_s 2^{20(s+1)A^2-N}$, on expanding the squares and determinants.
+Take $N$ a polynomial in $A+J_0$ making this smaller than $e^{-J_0}$.
+All active rows stay independent. Applying \Cref{real:flow} again proves
+the simultaneous sign assertion. Finally clear $(N!)^A$. The degrees
+are at most $A(N+1)$ and the coefficient norms at most
+$A2^A(N+1)^A(N!)^A$. Dense multiplication and the full output have
+polynomial bit cost.
+\end{proof}
+
+\subsection{A compact model for arbitrary choices of signs}
+
+For a continuous list $v=(v_1,\ldots,v_q)$ on a compact space,
+a set $A\subseteq\{-1,0,1\}^q$ of accepted labels, and levels
+\[
+        0<\eps_r<\delta_r<\cdots<\eps_1<\delta_1<1 ,
+\]
+write $T(v,A)$ for the union over $1\le i\le r$ and $a\in A$ of the
+closed blocks
+\begin{equation}\label{real:block}
+       |v_j|\le\eps_i\quad(a_j=0),\qquad
+       a_jv_j\ge\delta_i\quad(a_j\ne0).
+\end{equation}
+The levels will always be specified when comparisons between two such
+unions are made. A label can be absent from the original set of sign
+vectors. It matters that these artificial labels will have empty blocks.
+
+\begin{lemma}[Layers on a flag]\label{real:flag}
+Let $K$ be a finite simplicial complex of dimension at most $s$.
+Label every nonempty simplex $\sigma$ by $b(\sigma)\in\{-1,0,1\}^q$
+so that all nonzero entries persist on passing to a coface. On the
+barycentric subdivision $L$ define the piecewise affine list $g$ with
+values $b(\sigma)$ at the corresponding vertices. For any $A$ let $L_A$
+be the induced subcomplex on the vertices labelled in $A$, and let
+$X_A$ be the union of relative interiors of the simplices of $K$ labelled
+in $A$. For $r\ge s+1$ the inclusions
+\[
+             X_A\longleftarrow |L_A|\longrightarrow T(g,A)
+\]
+are homotopy equivalences. Shortening each $[\eps_i,\delta_i]$ gives
+an inclusion of the old union in the new one which is also a homotopy
+equivalence.
+\end{lemma}
+
+\begin{proof}
+Fix a closed simplex $D$ of $L$, corresponding to a chain of faces.
+Group consecutive vertices with the same label, obtaining distinct
+labels $a_1,\ldots,a_e$ in order. Write $\lambda_j$ for the total
+barycentric weight of group $j$ and $s_j=\sum_{h\ge j}\lambda_h$,
+so $s_1=1$ and $s_{e+1}=0$. Each coordinate of $g$ has absolute value
+zero or the tail sum for the first group at which that coordinate
+becomes nonzero. Each group after the first activates some coordinate.
+Consequently a complete label at level $i$ can only be $a_j$ for a
+group satisfying
+\begin{equation}\label{real:tails}
+                 s_j\ge\delta_i,\qquad s_{j+1}\le\eps_i .
+\end{equation}
+Conversely these conditions suffice. In particular $\lambda_j>0$.
+If $D$ has no selected group its intersection with $T(g,A)$ is empty.
+
+Suppose $b\ge1$ groups are selected, and relabel these in order by
+$1,\ldots,b$. For each pair of a level and a selected group,
+\eqref{real:tails} gives a nonempty compact convex polytope. Their
+nerve, denoted by $N(r,b)$, consists of precisely the lists of pairs
+with strictly increasing level and weakly increasing group indices.
+Necessity follows from the ordering of the levels and tail sums.
+For sufficiency, with original group indices restored, set $s_h$ for
+$2\le h\le e$ equal to the maximum of zero and the $\delta_i$ for
+requests at groups $j\ge h$. An upper bound for $s_h$ comes from an
+earlier level than all those lower bounds, and is therefore satisfied.
+The differences $s_j-s_{j+1}$ give feasible weights.
+
+The nerve is contractible when $r\ge b$. Induct on $b$, the case
+$b=1$ being a simplex. Delete $(1,j)$ successively for $j=b,\ldots,2$.
+Its link at deletion is $N(r-1,b-j+1)$, nonempty and contractible by
+induction. Attaching the cone on a contractible link preserves homotopy
+type. Explicitly, for a contraction $H(x,t)$ of the link, first move
+a cone point $(x,u)$ of height $u$ to $(H(x,tu),u)$ as $t$ goes from
+zero to one, then to $(H(x,u),(1-t)u)$ in a second stage. These
+deformations are compatible at the cone vertex and fix the base.
+What remains after the deletions is a cone with vertex $(1,1)$.
+
+We justify the topological inference for the closed cover just used.
+Two maps on a finite complex are homotopic if both send each closed
+simplex $E$ into a contractible set $C_E$ with $C_{E'}\subset C_E$
+for faces $E'\le E$. Extend the homotopy by increasing dimension on
+$E\times[0,1]$, contracting the boundary map into $C_E$ along the cone
+from an interior point. For a finite union $Y$ of compact convex
+polytopes $D_i$, take a triangulation respecting them all, obtained
+by cutting with their supporting and defining hyperplanes in an enclosing
+box and coning each face from an interior point. Each closed simplex
+$E$ of the induced triangulation of $Y$ lies in some $D_{i(E)}$.
+Map the barycentric subdivision to the nerve by $E\mapsto i(E)$ and
+affine extension, since a flag's chosen sets all contain its smallest
+face. Map the subdivided nerve back by sending each face to a point
+in the corresponding intersection and extending affinely on flags.
+For a flag starting with $E_0$ in the subdivision of $Y$, the flag
+simplex and its image under the composite lie in the union of all
+$D_i$ containing $E_0$. This union is star-shaped and only shrinks
+on passing to a subflag. The preceding extension argument shows that
+the composite is homotopic to the identity. Hence a contractible nerve
+implies a contractible union. Since $r\ge s+1\ge e\ge b$, we have
+proved that each nonempty $D\cap T(g,A)$ is contractible.
+
+A point of $|L_A|$ has only selected groups in its positive support.
+There are at most $s$ internal tail sums in its supporting flag, so
+at least one of the $r$ disjoint open intervals $(\eps_i,\delta_i)$
+contains none of them. This gives a selected label at that level.
+The maximal positive vertex also identifies the open simplex of $K$
+containing the point. Thus both inclusions in the statement hold.
+
+On either target space at least one selected vertex has positive weight.
+Set the weights of unselected vertices to zero
+and normalize the remaining weights to sum to one. This continuous map
+$p$ fixes $|L_A|$. On $X_A$ straight interpolation to $p$ preserves the
+maximal positive vertex, hence stays inside $X_A$. On $T(g,A)$ choose
+a triangulation compatible with all flag simplices and blocks. For each
+of its closed simplices take the smallest closed flag simplex $D$
+containing it. Both the identity and $p$ have images there in
+$D\cap T(g,A)$, and the contractible sets so obtained respect faces.
+The same extension argument gives the homotopy. The empty case is
+immediate. Shortening the intervals enlarges $T(g,A)$, and both
+inclusions of the same $|L_A|$ are homotopy equivalences. This proves
+the final assertion.
+\end{proof}
+
+\begin{proposition}\label{real:models}
+The compact semialgebraic models in \Cref{real:topology} and the
+asserted compatibility with inclusions can be obtained in polynomial time.
+\end{proposition}
+
+\begin{proof}
+Use the combined list $h_i$ of all input tests, adjoining $1$ if empty.
+Set $r=s+1$, $k=2r$ and assign $t_1,\ldots,t_k$ in
+\Cref{real:levels} in the order $\delta_1,\eps_1,\ldots,\delta_r,\eps_r$.
+Fix the dyadic weights from that proposition and let $f_i=h_i/w_i$.
+For the proof let $A_\alpha$ consist of the realized labels accepted by
+the formula of $S_\alpha$. Inclusion of sets implies inclusion of their
+$A_\alpha$. We will not have to enumerate these labels.
+
+By definable triangulation \cite[Theorem~4.4]{RealCoste}, choose a finite
+triangulation $\varphi:|K|\to I^s$ compatible with all sign sets of the
+$h_i$, of dimension at most $s$. This triangulation is used only for
+the proof. Give each simplex the signs on its relative interior.
+Continuity gives persistence of the nonzero entries on cofaces. Transport
+the list $g$ of \Cref{real:flag} to the box by $\varphi$. It has exactly
+the same pointwise signs as $f$, by the maximal positive vertex rule.
+
+Choose four systems of levels, indexed $0,1,2,3$, using in order
+$g,f,g,f$. Denote the four unions by $T_j(A)$. We can arrange for
+each layer and label that the four corresponding blocks are nested
+in that order, with
+\[
+ \delta_i^0>\delta_i^1>\delta_i^2>\delta_i^3,\qquad
+ \eps_i^0<\eps_i^1<\eps_i^2<\eps_i^3 ,
+\]
+and for both systems for $f$ to satisfy \eqref{real:hierarchy} with the
+fixed weights. In fact, for either order $v,v'$ of the two lists and
+any $d>0$, compactness gives a $d'>0$ such that $\eta v_j\ge d$
+implies $\eta v'_j\ge d'$ simultaneously for all coordinates and
+$\eta=\pm1$. Likewise for any $e'>0$ there exists $e>0$ such that
+$|v_j|\le e$ implies $|v'_j|\le e'$, by equality of zero sets.
+For each layer choose the $\delta$'s in order $0,1,2,3$ below all
+preceding layer levels, then the $\eps$'s in reverse order below all
+these $\delta$'s. Each step only imposes positive upper bounds on the
+new value, including those in \eqref{real:hierarchy}. These four
+systems need never be computed.
+
+Consider the inclusions
+\[
+ T_0(A)\xrightarrow{a}T_1(A)\xrightarrow{b}T_2(A)\xrightarrow{c}T_3(A).
+\]
+The composite $ba$ is a homotopy equivalence by \Cref{real:flag}.
+So is $cb$. Indeed, interpolate in negative logarithms from levels
+$1$ to $3$ within \eqref{real:hierarchy}. All $\delta_i$ decrease
+and all $\eps_i$ increase, so every intermediate union lies in $T_3(A)$.
+The isotopy of \Cref{real:flow,real:levels} therefore gives a homotopy
+within $T_3(A)$ from inclusion to a homeomorphism onto $T_3(A)$.
+It follows that $b$ is a homotopy equivalence. If $v,w$ are homotopy
+inverses of $ba,cb$, then $av,wc$ are right and left homotopy inverses
+of $b$ and are homotopic by composition.
+
+For a label absent from the original list of realized signs, $T_2$ for
+that singleton label is empty by \Cref{real:flag}, hence so is $T_1$.
+Use the one integer polynomial list output by \Cref{real:levels}.
+At each layer test the three alternatives
+\[
+        f_i\le-\delta_j,\qquad |f_i|\le\eps_j,\qquad f_i\ge\delta_j
+\]
+by the corresponding weak signs of that list. Require for every $i$
+that one alternative holds, and evaluate each input formula by replacing
+each atom by the disjunction of its allowed alternatives. Then take the
+union of the layers within the box. This is a polynomial-length formula
+even with arbitrary negations, since the alternatives are disjoint and
+the construction operates on the input syntax. It defines a compact
+set $M_\alpha$ as a finite union of closed blocks. The simultaneous
+homeomorphism for levels $1$ carries $T_1(A_\alpha)$ to $M_\alpha$,
+since absent labels contribute nothing. We obtain
+\[
+ S_\alpha\longleftarrow \varphi(|L_{A_\alpha}|)
+     \longrightarrow T_2(A_\alpha)
+     \longleftarrow T_1(A_\alpha)
+     \longrightarrow M_\alpha .
+\]
+All maps are inclusions or restrictions of the same homeomorphism and
+commute with every original inclusion. This proves the assertion.
+\end{proof}
+
+\subsection{An explicit compatible triangulation after replacement}
+
+Here it is essential to control the cost of the \emph{second}
+triangulation, which the algorithm actually constructs. We provide the
+bit argument. In lifting a triangulated base, the real parts of nonreal
+roots serve a purpose even at points where no real root is present.
+For example $T^2+x^2$ has a real root only on $x=0$. Its complex roots
+have real part zero for every real $x$, so this level can be followed
+continuously across the exceptional base point.
+
+\begin{lemma}\label{real:tri}
+In fixed dimension $n$ one can triangulate $[-R,R]^n$, for rational
+$R>0$, compatibly with a dense rational polynomial list, in polynomial
+bit time. The output includes the simplices, the signs on the image
+of each open simplex, and a quantifier-free semialgebraic graph of the
+homeomorphism on each open simplex in its own barycentric coordinates.
+\end{lemma}
+
+\begin{proof}
+Induct on $n$, starting with a point. Adjoin the face polynomials, clear
+denominators, and set aside constants and their signs. Let $D$ be the
+sum of the degrees of the remaining polynomials. Make the shear
+\[
+                 (x,T)\longmapsto (x+aT,T).
+\]
+Choose $a\in\{0,\ldots,D\}^{n-1}$ making every leading homogeneous
+form nonzero at $(a,1)$. Their product specialized at last coordinate
+one is nonzero, so grid interpolation ensures success. Every resulting
+polynomial in the list $\mathcal P$ has a constant nonzero leading
+coefficient in $T$. The base box $B=[-R(1+D),R(1+D)]^{n-1}$
+contains the projection of the sheared domain. Put
+\[
+ H(x,T)=\prod_{P\in\mathcal P} P(x,T),\qquad
+ F(x)=\{\RePart z:H(x,z)=0,\ z\in\C\}.
+\]
+These finite sets contain $\pm R$ and vary continuously in Hausdorff
+distance. Indeed over a converging base sequence all roots stay bounded
+by the coefficient bound after making $H$ monic. From any subsequence
+we may extract a further subsequence with all roots, repeated according
+to multiplicity, convergent. The limiting factorization is the
+factorization at the limiting point. This proves the asserted continuity.
+
+\smallskip\noindent\emph{Describing the levels.}
+The polynomial
+\[
+             Q(x,U)=\operatorname{Res}_T(H(x,T),H(x,2U-T))
+\]
+has as roots in $U$ the half sums of pairs of roots of $H(x,\cdot)$.
+Indeed the Sylvester matrix is singular exactly for a common root, by
+the relation $AH(x,T)+BH(x,2U-T)=0$ with both multiplier degrees
+less than $D$. Coprimality rules out a nontrivial relation and a common
+factor gives one by division. Thus $Q(x,\cdot)$ is never identically
+zero. Its real roots include $F(x)$ by conjugation.
+
+Enumerate the ambient sign vectors of all $U$-derivatives of $Q$
+including order zero, together with $\mathcal P(x,U)$. For each vector
+$\sigma$ with $Q=0$ eliminate $U,V$ in
+\[
+   \exists U,V\quad
+   \big(\text{the prescribed signs }\sigma\text{ hold at }(x,U)
+               \ \land\ H(x,U+\ii V)=0\big)
+\]
+using two real equations for the last condition. Denote the result
+by $B_\sigma(x)$. At a fixed $x$ each true vector gives precisely one
+level, and their order depends only on the vectors. In fact specifying
+the signs of derivatives downwards from the highest order successively
+cuts the line down to intervals, points or the empty set, since the
+next derivative under consideration is monotone on the preceding
+interval. A nonzero polynomial cannot vanish on an interval of positive
+length. To compare two distinct root descriptions, take the highest
+order where their signs differ. The next higher derivative has constant
+nonzero sign between them, determining the direction of comparison.
+The extra signs of $\mathcal P$ are uniquely determined at a fixed root.
+
+Recursively triangulate $B$ for all polynomials occurring in the
+$B_\sigma$. On the image of each open simplex the ordered true vectors
+are fixed. They give formulas for the level graphs there by their sign
+conditions. The image of the base simplex is available by eliminating
+its barycentric coordinates in the inductive graph formula. On each
+open band between adjacent levels, the signs of $\mathcal P$ are constant
+by connectedness and absence of roots. They are read by real feasibility
+with the two endpoint heights as extra variables.
+
+\smallskip\noindent\emph{Matching a simplex to its faces.}
+Write $p:|K|\to B$ for the base triangulation. On each open simplex
+$\mathring\sigma$ there are $d_\sigma$ ordered levels of $F(p(u))$.
+They are continuous there by local separation and Hausdorff continuity.
+Each extends continuously to the whole closed simplex. To prove this
+at $u_0\in\partial\sigma$, choose disjoint short intervals around the
+levels at $u_0$. Near $u_0$ every level belongs to one of the intervals
+and every interval is occupied. Each ordered level on $\mathring\sigma$
+stays in one interval since the intersection with a small ball about
+$u_0$ is connected. Shrinking the intervals gives unique limits covering
+every boundary level. The extension is continuous by approximating
+boundary sequences with interior sequences. Thus on each open face
+$\mathring\tau$ these limits give a locally constant, hence constant,
+nondecreasing surjection
+\[
+     r_{\sigma\tau}:\{1,\ldots,d_\sigma\}\to\{1,\ldots,d_\tau\}.
+\]
+They compose on nested faces by uniqueness of the extensions. Compute
+them by asking which level graphs on $\mathring\tau$ meet the closure
+of a given graph over $\mathring\sigma$. Closure is a real formula
+with a radius and a second graph point as quantified variables.
+Continuity of $p^{-1}$ ensures this calculation in base coordinates
+gives the same match.
+
+\smallskip\noindent\emph{Lifting the triangulation.}
+On each barycentric flag simplex for
+$\sigma_0<\cdots<\sigma_h=\sigma$ use affine model heights $g_i$ taking
+values $r_{\sigma\sigma_j}(i)$ at the barycentres of $\sigma_j$.
+These are ordered and strictly increasing with $i$ in the relative
+interior. Take their graphs and the closed regions between consecutive
+graphs. The resulting polytopes and their faces form a complex.
+On each subflag the heights specialize to its heights by the composing
+surjections. Thus consecutive heights remain consecutive or coincide.
+Over a common base face, two regions either agree, touch along an endpoint
+graph, or have ordered, disjoint interiors. In the last case contact of
+the nearest bounds can occur only on the zero face of their nonnegative
+affine difference. This gives a common face also in that case.
+
+Map a model point $(u,w)$ to $(p(u),T)$ by sending model heights
+to the corresponding true levels and interpolating linearly between
+them. When levels coincide, continuity follows by squeezing between
+the two bounds. The face matches make the maps agree, and they are
+strictly order preserving bijections on the nondegenerate fibres.
+This gives a continuous bijection from a compact space, hence a
+homeomorphism onto the region between the least and greatest levels.
+This region contains the sheared domain. Subdivide the polytopes
+barycentrically, using vertex averages as face centres. Each open
+simplex lies on a graph or in an open band over an open base simplex,
+so it has a known sign vector. Undo the shear and keep the simplices
+satisfying the original box inequalities. They form a subcomplex by
+closedness and cover the whole box.
+
+For the inductive graph output, $(u,w)$ is rational affine in the
+barycentric coordinates of one simplex, using only the coordinates
+of its largest original base simplex. Use the inductive formula for
+$x=p(u)$ and the level descriptions. In an open band with true
+endpoints $y_i,y_{i+1}$ use
+\[
+       T=y_i+\frac{w-g_i(u)}{g_{i+1}(u)-g_i(u)}(y_{i+1}-y_i),
+\]
+clearing the positive denominator. A graph needs just its own height.
+Eliminate the auxiliary coordinates after undoing the shear. The total
+number of variables is bounded in terms of $n$ alone.
+
+All steps have polynomial bit cost. In particular the Sylvester
+determinant of order $2D$ has degree bounded by its order times the
+maximum entry degree. For an $m$ by $m$ polynomial matrix with entry
+coefficient norms at most $C$, the determinant has norm at most $m!C^m$.
+It can be computed by evaluation and interpolation on an integer grid
+up to the degree bound in every variable. This grid has polynomial
+size in fixed dimension. The bit lengths in exact elimination are
+polynomial by the determinant bound and the minor formulas for reduced
+pivots and Schur complements. All real eliminations use explicit
+quantifier-free inputs from the preceding step. Each flag has bounded
+length, and each affine band is the convex hull of its upper and lower
+vertices over the base vertices, at most $2n$ in number. Its faces,
+chains and incidences can therefore be listed in polynomial time,
+identifying equal faces by their vertex sets. The recursion depth is
+fixed. This proves the output and time bounds.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{real:topology}]
+Use \Cref{real:models} and apply \Cref{real:tri} once to the joint
+polynomial list. Each $M_\alpha$ selects a subcomplex since it is closed.
+Detect inclusions by also testing emptiness of models of
+$S_\alpha\setminus S_\beta$ for all pairs. A space is empty exactly
+when a homotopy equivalent model is empty. Only inclusions so verified
+are used. The common homeomorphism and the zigzag already constructed
+give the asserted diagram.
+
+Order the vertices globally. For each subcomplex take the rational
+simplicial boundary matrices with this orientation, with $\partial_0=0$.
+The comparison to singular homology is natural for all subcomplex
+inclusions, by the chain map sending an ordered simplex to its
+characteristic singular simplex
+\cite[Theorems~2.10, 2.27 and Corollary~2.11]{RealHatcher}.
+The integral comparison gives the rational one by clearing denominators
+in cycles and bounding chains. Together with homotopy invariance this
+identifies the entire homology diagram up to simultaneous isomorphism.
+At degree $j$ take independent columns $D$ of $\partial_{j+1}$ spanning
+the boundaries and complete to a basis $(D,Z)$ of $\ker\partial_j$.
+The number of columns of $Z$ gives $b_j$. For each inclusion send
+the source columns $Z$ by the coordinate inclusion of chains, solve
+in the target basis $(D,Z)$, and retain the $Z$-coordinates. This
+computes the required matrices. The initial entries are $0,\pm1$,
+and there are only a fixed number of stages of rational linear algebra.
+At each stage clear common denominators, use reduced fractions and
+the bound $m!C^m$ on minors of order $m$ with entries bounded by $C$.
+Thus the signs, bases, matrices and their full output cost polynomial
+bit time. All Betti numbers past $s$ vanish.
+
+The number of components is $b_0$ since the components of these
+definable sets are path connected. For a purported point formula
+defining $A$, require $b_0(A)=1$ and absence of nonisolated points.
+For the latter test form
+\[
+       W=\overline{\{(x,y)\in A^2:x\ne y\}}
+\]
+by \Cref{real:closure} and check that
+$\{x\in A:(x,x)\in W\}$ is empty by the model construction in dimension
+$s$. This diagonal test is exact since two distinct members can
+approach $(x,x)$ precisely when $x$ is nonisolated in $A$.
+The construction in doubled dimension used no arithmetic input.
+A nonempty connected discrete set is a singleton. For rational points
+first check the box, then use linear equations. For an isolated root
+use all the equations and the given closed subbox, allowing singular
+roots or degenerate subboxes. Check inclusion of the two points in
+$S$ and include both point sets in the same family as $S$. Each point
+model is connected and nonempty. Its component in $K_S$ is found by
+graph search on the one-skeleton. Every arrow of the zigzag induces
+a bijection on path components commuting with inclusion, so comparing
+the two components gives the correct answer. The empty model has
+no simplices and all its Betti numbers are zero.
+\end{proof}
+
+Even the set $0<x<1$ cannot be homeomorphic to a compact model.
+The comparison for Boolean sets above is by homotopy equivalences.
+Homeomorphisms enter the computation on the transverse levels and on
+the compact polynomial models.
+
+\input{sections/real-components}
+
+\section{Alternating quantifiers and winning moves}\label{real:quant-start}
+
+The arithmetic inputs here are \Cref{in:box,gap:isolated}, in dimensions
+at most $2^s-1$. The geometric part uses \Cref{real:pieces,real:closure}
+and the qualitative facts stated there. It is independent of the homotopy
+construction. At a varying real parameter no arithmetic lower bound for
+a nonzero value is available in general. We will first describe where
+the fibre can change, without testing whether any of these changes
+occur. Arithmetic enters when we read the resulting description over
+a single exactly specified parent point.
+
+\begin{theorem}[Bounded quantifiers and strategies]\label{real:quantifiers}
+Fix the \emph{total} number $s\ge1$ of real variables. Under the
+hypotheses of \Cref{in:box,gap:isolated}, in polynomial bit time one
+can decide exactly the truth of
+\[
+   Q_1 x_1\in I\ \cdots\ Q_s x_s\in I\quad\Phi(x,e^x),
+       \qquad Q_i\in\{\exists,\forall\},
+\]
+for any explicit Boolean matrix of dense integer sign tests. In fact
+one can output the following data.
+\begin{enumerate}
+\item A cylindrical decomposition of the box in the given order, with
+its tree of ordered sections and intervening bands, and the input
+sign vector on each leaf. The height functions are locally restrictions
+of ambient real analytic functions. Each cell is analytically
+diffeomorphic to an open cube, including a point in dimension zero.
+For every cell one obtains a representative, compatible with its parent
+under projection, given by specified coordinates of a regular root of
+a square graph system in at most $2^s-1$ variables isolated by a closed
+dyadic box.
+\item For every suffix, its true and false sets of histories and the
+graphs of winning moves for the player to move on that player's winning
+histories. The moves are locally analytic on each parent cell. Formulas
+for these sets, the cells and the graphs may be taken existential, with
+negation only at atoms, $O_s(1)$ variable names and quantifier depth
+$O_s(\log(L+2))$ in nonprenex form.
+\end{enumerate}
+The polynomial bounds include all these outputs. There is no assertion
+that prenexing the output leaves a bounded total number of quantifiers.
+\end{theorem}
+
+\subsection{Reducing one coordinate to finitely many cuts}
+
+The first step needs more information than a partition of each
+individual line into intervals of constant truth. A cut may have
+several witnesses, which may merge or disappear as the preceding
+coordinates vary. We keep a finite relation of witnesses and track
+coincidence of their heights.
+
+\begin{definition}\label{real:sheets}
+For $H\subset I^j\times I^q$ and $V\subset I^j$, say that $H$ has
+\emph{local analytic sheets over $V$} if, at every $x_0\in V$, there
+are an ambient open neighbourhood $U$ and finitely many real analytic
+maps $h_1,\ldots,h_N:U\to\R^q$ such that
+\[
+         H_x=\{h_1(x),\ldots,h_N(x)\},\qquad x\in U\cap V,
+\]
+with the values pairwise distinct at every such $x$. We allow $N=0$.
+For $q=0$ this means local constancy of membership on $V$.
+\end{definition}
+
+\begin{lemma}[Cuts and auxiliary relations]\label{real:cuts}
+Let a list of box formulas describe
+$H_i\subset I^a_p\times I_t\times I^{q_i}_y$, $0\le q_i\le m$,
+each with finite fibres over $(p,t)$. In fixed dimensions one can
+produce in polynomial time a box formula for
+$E\subset I^a_p\times I_c\times I^m_v$ and auxiliary box formulas
+$K_j\subset I^a_p\times I^{r_j}$, $r_j\le2m+1$, all with finite
+fibres over $p$. Put
+\[
+              D(p)=\{c:(p,c,v)\in E\text{ for some }v\}.
+\]
+It includes both endpoints. Whenever $C\subset I^a$ is connected and
+all $K_j$ have local analytic sheets over $C$, the distinct heights
+of $D(p)$ over $C$ form a fixed number of strictly ordered continuous
+graphs with locally analytic extensions. On each graph and on each
+open band between consecutive graphs all $H_i$ have local analytic
+sheets.
+\end{lemma}
+
+\begin{proof}
+\emph{Where to cut.}
+Apply \Cref{real:pieces} to each $H_i$ with $p$ as parameter.
+The rank of projection to $t$ on each fibre piece is constant.
+The constant rank theorem and finiteness over $(p,t)$ force each
+nonempty piece to have dimension zero or one, with projection rank
+one in the latter case. Discard any piece with impossible labels.
+For a one-dimensional piece $S$, let $G$ be its $q=q_i$
+distinguished equations and $P_\nu>0$ its strict inequalities.
+Here and below exponential substitution precedes differentiation.
+Use
+\[
+       F=\prod_\nu P_\nu,\qquad
+       M_S=S\cap
+         \left\{\det\begin{pmatrix}F_t&F_y\\ G_t&G_y\end{pmatrix}=0\right\}.
+\]
+Empty products and empty determinants equal one. Since $t$ is a local
+coordinate on $S_p$, $G_y$ is invertible there. Otherwise the tangent
+line, the kernel of $D_{t,y}G$, would contain a nonzero vector with
+$\dd t=0$. The displayed determinant equals $\det(G_y)$ times the
+derivative of $F$ along the local $t$-graph.
+
+Every component $B$ of $S_p$ contains a point of $M_S$. In fact $B$
+cannot be compact, since $t$ has no local maximum. Its closure in the
+box is compact, and every added point lies outside $S_p$ since $B$ is
+relatively closed there. The equations persist and the weak versions
+of the strict inequalities hold at that point. Some strict inequality
+must have become an equality. Thus $F$ is positive on $B$, zero on the
+nonempty added set, and attains a positive maximum on $B$. This also
+rules out a nonempty such component with no strict inequalities.
+By analyticity its critical points are isolated on the connected
+component, and each component is open in the manifold. Hence
+$(M_S)_p$ is a discrete definable set and is finite. The zero-dimensional
+pieces are finite in each fibre as well. The frontier
+$\overline{S_p}\setminus S_p$ is finite by the dimension drop for
+definable sets, and is described uniformly by \Cref{real:closure}.
+
+Include in $E$ the endpoints with zero witness, the zero-dimensional
+pieces, and for every $S$ the sets $M_S$ and the fibrewise frontier.
+Use $t$ as height $c$ and pad the other coordinates by zeros up to $m$.
+As auxiliary relations take
+\begin{enumerate}
+\item $E$ and the equal-height pairs
+$\{(p,c,v,v'):(p,c,v),(p,c,v')\in E\}$,
+\item for each $U$ equal to an $H_i$ or to a one-dimensional piece $S$,
+the relation $\{(p,c,v,y):(p,c,v)\in E,\ (p,c,y)\in U\}$,
+\item every $M_S$ separately, with fibre coordinates $(t,y)$.
+\end{enumerate}
+All fibres over $p$ are finite and have at most $2m+1$ coordinates.
+The degree of a product is bounded by the sum of degrees, and its
+coefficient norm by the product of the norms. Thus the products,
+graph derivatives, fixed-order determinants and Boolean operations
+preserve polynomial bit bounds.
+
+\smallskip\noindent\emph{Ordering and lifting on the graphs.}
+Work locally near an arbitrary point of $C$. Choose the local sheets
+of all auxiliary relations there. Any projection of such a sheet to
+a full $E$-witness agrees with a locally fixed $E$-sheet, by separation
+of their distinct values at the centre and continuity. Applying this
+to both projections of the equal-height pairs shows that equality of
+heights is locally constant. Indeed every coincidence is represented
+by such a pair, and distinct heights stay distinct after shrinking the
+neighbourhood. Strict order is preserved as well. The number of distinct
+heights is constant on $C$ by connectedness, and each ordered height
+is locally one of the analytic height coordinates. Fix a local
+$E$-witness for a given height. The sheets in the second auxiliary
+relation projecting to it exhaust the lifts in $U$ at that height.
+Deleting the common witness leaves them pairwise distinct. These
+sheets extend analytically by ignoring the $t$ variable, giving the
+claim over the graphs.
+
+\smallskip\noindent\emph{Persistence inside a piece.}
+We first show that every point of $S_{p_0}$, $p_0\in C$, extends to
+a sheet in $S$ for all nearby $(p,t)\in C\times I$. This by itself
+does not rule out additional points in nearby fibres. Near a point
+$(t_*,y_*)\in S_{p_0}$ we have $t_*\in(-1,1)$ and an ambient product
+neighbourhood $U_0\times J_0\times V_0$ where $G=0$ is the unique
+analytic graph $y=g(p,t)$, $J_0$ an open interval. Shrink it to keep
+all strict signs. For fixed $p\in U_0\cap C$ the times of this graph's
+membership in $S_p$ are closed relative to $J_0$, by the remaining
+equations and the closed box. They are also open, because at each member
+$t$ is a local coordinate on $S_p$ and local uniqueness forces agreement
+with $g$. Consequently one hit in the neighbourhood gives the entire
+graph on $J_0$.
+
+Call a point of $S_{p_0}$ persistent if every ambient neighbourhood of
+it meets $S_p$ for all sufficiently near $p\in C$. The third auxiliary
+relation shows this for all points of $(M_S)_{p_0}$. If one point in
+$J_0\times V_0$ is persistent, the preceding open and closed argument
+gives the entire graph there for nearby $p$, and all points of
+$S_{p_0}$ in this neighbourhood are persistent by continuity.
+Thus the persistent subset is both open and closed in $S_{p_0}$.
+Since it meets every component, all points persist and have the
+claimed extensions.
+
+\smallskip\noindent\emph{Exhaustion over an open band.}
+Fix $p\in C$ and consecutive heights $\alpha<\beta$.
+Above $J=(\alpha,\beta)$ the piece $S_p$ is a finite disjoint union
+of graphs over the entire interval. To see local exhaustion, separate
+the finitely many lifts of an interior time in their implicit function
+neighbourhoods. Any omitted sequence approaching this time has a
+convergent subsequence by compactness of the box. Its limit cannot be
+a frontier point, since those heights were cut. A limit in the piece
+contradicts local uniqueness. This also handles an empty fibre.
+Each graph continues along $J$ in either direction. At a purported
+interior endpoint of continuation the finitely many local disjoint
+graphs just obtained force the continuing graph to agree with one of
+them on a connected terminal interval. This extends it past the
+endpoint. Starting at any one time and using reverse continuation
+gives the whole list.
+
+On each such graph $F$ is strictly increasing or strictly decreasing
+since all critical heights were cut. Every increasing graph extends to
+an \emph{actual point of $S_p$} at $\beta$. A subsequential limit there
+satisfies the equations and weak signs, and the product $F$ is bounded
+below by its positive value at any earlier time. Thus all strict signs
+survive. The local graph at the limit agrees with the original graph
+on a terminal interval by local uniqueness and continuity. Conversely
+each lift in $S_p$ at $\beta$ gives exactly one graph extending to the
+left, to be counted if it is increasing. The decreasing graphs are
+counted by lifts at $\alpha$ extending to the right. A box endpoint
+cannot itself have a lift in this one-dimensional piece, and contributes
+zero to its corresponding count.
+
+These two counts are locally constant in $p$. For the right endpoint
+the second auxiliary relation already lists all lifts there by local
+sheets. For one such lift choose the preceding implicit function
+neighbourhood. The nearby right endpoints and their indicated lifts
+stay in it. Choose a fixed time $t'$ just to the left of the central
+right endpoint, inside both the open band and the implicit interval.
+After shrinking in the base, $t'$ stays inside the moving band and
+the interval up to $\beta(p)$ lies in the implicit neighbourhood.
+The derivative of $F$ along the sheet at $t'$ is nonzero and keeps
+its sign. This decides whether to count the lift, even if the endpoint
+itself is critical. The same argument applies on the left.
+The sum of the counts is the number of sheets throughout the band.
+
+At every point of the band the persistent local extensions of the
+existing lifts now exhaust the nearby fibres by local constancy of the
+count. Taking the disjoint union over the pieces of $H_i$ proves the
+claim, as no zero-dimensional piece meets the band.
+\end{proof}
+
+Apply \Cref{real:cuts} backwards, starting at level $s$ with the
+positive and zero sets of every input test, without witness coordinates.
+At level $i$ the parameters are the first $i-1$ coordinates, and
+$t=x_i$. Keep the cut relation $E_i$ and pass the auxiliary relations
+to level $i-1$. With $m_s=0$ and $m_{i-1}=2m_i+1$ we get
+\begin{equation}\label{real:cut-size}
+        E_i\subset I^{i-1}\times I\times I^{m_i},
+              \qquad m_i=2^{s-i}-1 .
+\end{equation}
+All formulas are obtained in polynomial time since the number of levels
+is fixed. Over the empty prefix every finite relation has local analytic
+sheets. Inducting forwards now gives the tree of ordered sections and
+open bands. A section has the parametrization of its parent with one
+analytic height appended. A band uses an additional variable $v\in(-1,1)$,
+interpolating at fraction $(1+v)/2$ between the two heights. The inverse
+divides by their positive difference. This proves the cube and
+connectedness assertions inductively. At the leaves, the zero-witness
+case of \Cref{real:sheets} gives sign invariance. So far we have only
+constructed the formulas for the cuts. We next compute the actual tree.
+
+\subsection{Enumerating a finite fibre and comparing its heights}
+
+\begin{lemma}\label{real:regular-count}
+For fixed $d\ge1$, a square system in $d$ real variables of degree
+at most $D\ge1$ in those variables and their exponentials has at most
+$\poly_d(D)$ distinct regular real roots, for arbitrary real coefficients.
+\end{lemma}
+
+\begin{proof}
+Here is a direct Rolle argument. Allow exponentials of only $r$ distinct
+variables and use the bounds
+\[
+ B(d,0,D)=(D+1)^d,\qquad
+ B(d,r,D)=6B(d+1,r-1,d(D+2)+2).
+\]
+It suffices to bound any finite selection of regular roots. The case
+$r=0$ follows by perturbing equation $i$ by $\epsilon x_i^{D+1}$
+and interpolating, as in the order argument of \Cref{real:pieces}.
+
+Release one exponential $e^{x_i}$ as an independent coordinate $v$,
+write $X=(x,v)$, and denote the $d$ resulting equations by $G(X)=0$.
+Put
+\[
+ h=v e^{-x_i},\qquad \omega=\dd v-v\,\dd x_i,\qquad
+ J=\det\begin{pmatrix}DG\\ \omega\end{pmatrix},\qquad
+ M=\{G=0,\ J\ne0\}.
+\]
+At $h=1$ the kernel of $\omega$ is the tangent space of the released
+graph, so every selected root lifts to $M$. The set $M$ is a smooth
+curve on which $h$ is a local coordinate. The determinant $J$ involves
+only the remaining exponentials and has degree at most $dD+1$.
+
+Choose $\delta>0$ small and $R>0$ large so that all selected lifts
+belong to $U=M\cap\{|J|>\delta,\ \|X\|_2<R\}$ and $\pm\delta,R^2$
+are regular values on $M$ of $J,\|X\|_2^2$, respectively. For existence,
+on each compact subinterval in a curve chart the images of a partition
+into intervals of length at most $\lambda$ meeting the critical set
+have total length $o(1)$ by uniform continuity of the derivative,
+using equal mesh apart from the last interval. Take a countable cover
+by such charts and compact intervals. Each component of $U$ maps
+injectively by $h$. Indeed extend a local inverse over open intervals
+maximally. Two inverse branches through the same point agree on the
+intersection of their intervals by local uniqueness and closedness of
+agreement. The resulting maximal branches are disjoint open subsets
+partitioning $U$, each connected.
+
+The closure of each component is compact and lies in $M$. A maximum
+of $h$ there cannot occur in its interior, so it is a regular root of
+one of the three systems
+\[
+     (G,J-\delta)=0,\qquad (G,J+\delta)=0,\qquad
+                 (G,\|X\|_2^2-R^2)=0 .
+\]
+Each such boundary point belongs to the closures of at most two
+components, since on either side in the curve all active boundary
+tests are transverse. The new systems have $r-1$ exponentials and
+degree at most $d(D+2)+2$. This proves the recursion, which is
+polynomial in $D$ for fixed $d,r$.
+\end{proof}
+
+\begin{lemma}[Heights over one representative]\label{real:enumerate}
+Let a box formula $A(X)$ in $R$ variables specify a single tuple $p$,
+allowing the empty tuple. Suppose that $E(X,y)$, $y\in I^d$, $d\ge1$,
+has finite fibres. One can list the points of $E_p$ by isolating boxes,
+compare all their first coordinates including equality, and produce
+dyadic numbers strictly between consecutive distinct heights, in
+polynomial time for fixed $R,d$. The inputs \Cref{in:box,gap:isolated}
+are needed only in dimensions at most $R+2d-1$.
+\end{lemma}
+
+\begin{proof}
+For $A$ and for $E$ with $X$ treated as parameters use
+\Cref{real:pieces}. All nonempty fibres of the resulting pieces have
+dimension zero. Denote by $P(X)$ the square system at $p$, and for
+$u,v\in E_p$ by $F(X,y)$ and $G(X,y)$ the distinguished square systems
+at these lifts. Graph substitution is understood. The roots $(p,u)$
+of $(P,F)$ and $(p,v)$ of $(P,G)$ are regular by block triangularity.
+All systems in the construction are drawn from polynomially many
+lists of polynomial bit size. In particular \Cref{real:regular-count}
+applied to these systems bounds the size of $E_p$ by a polynomial.
+
+We give the comparison argument because isolation of a whole tuple
+alone does not resolve very close projections. Let $H\ge2$ bound the
+combined description lengths, polynomially in the input. First and
+second derivatives and all fixed-order minors on $[-2,2]^{R+d}$ are
+bounded by $2^{\poly(H)}$ by graph differentiation. At a regular root
+in the unit box every nonzero minor has absolute value at least
+$2^{-\poly(H)}$ by \Cref{gap:isolated}. Thus for $G$ we can delete a
+row $l$ and the first $y$-column to obtain an invertible matrix $J$ at
+$(p,v)$ whose inverse has norm at most $2^{\poly(H)}$. Such a row
+exists by cofactor expansion of $D_yG$. Allow an empty matrix for
+$d=1$.
+
+Use maximum norms and choose $M=2^{(H+2)^c}\ge4$ with fixed $c$ large
+enough to bound these norms, the derivative Lipschitz constants and
+$\|J^{-1}\|$. Require also that $M^{-1}$ be below the nonzero test
+and isolation bounds of \Cref{gap:isolated} for the systems below.
+All their lengths are polynomial in $H$, including after doubling
+an argument and squaring its exponential slot. This choice of $M$
+is uniform over the input.
+
+Suppose $0<\Delta=|u_1-v_1|\le M^{-6}$. Write $v=(v_1,z_0)$ and
+let $G_0$ be $G$ without row $l$. On the closed ball around $z_0$ of
+radius $T=2M^2\Delta$ iterate
+\[
+                   z\longmapsto z-J^{-1}G_0(p,u_1,z).
+\]
+The first displacement is at most $M^2\Delta$, and the derivative
+norm throughout the ball is at most $M^2T<1/2$. All evaluations are
+in the enlarged box. This contraction gives a solution $z_*$ of the
+retained rows with invertible derivative in $z$ and
+\[
+                       |G_l(p,u_1,z_*)|\le MT<M^{-1}.
+\]
+For $d=1$ the retained system is empty and the last estimate follows
+directly. Now use the system
+\[
+       P(X)=0,\qquad F(X,y)=0,\qquad G_0(X,y_1,2w)=0
+\]
+in $R+d+(d-1)$ variables. It has the regular root $(p,u,z_*/2)$
+in the unit box. The replacement $e^{2w_j}=(e^{w_j})^2$ keeps it in
+the permitted format. By \Cref{gap:isolated} the test $G_l(X,y_1,2w)$
+vanishes at this root. Thus the system
+$P(X)=0,\ G(X,b,2w)=0$ has its regular root $(p,v_1,z_0/2)$ and
+a second root $(p,u_1,z_*/2)$ at distance at most $T<M^{-1}$.
+Both lie in the box, contradicting isolation. This proves the claimed
+height separation even if $z_*$ lies beyond an original box face.
+Permuting the $y$-coordinates gives the same bound in each column.
+
+Starting at the full box, subdivide every coordinate into equal dyadic
+intervals at each step, left closed and right open except for the last
+interval, which includes $1$. Keep only boxes meeting $A\land E$,
+using \Cref{in:box}. Every point belongs to just one box, so each
+round keeps at most the polynomial number of points already bounded.
+After polynomially many rounds the common width is below $M^{-6}/8$.
+Each retained box contains a unique tuple, and equal column indices
+are equivalent to equal values. The indices order the distinct values,
+with a positive gap between the corresponding intervals. Midpoints
+of the gaps give the required dyadics. All box tests have polynomial
+bit size.
+\end{proof}
+
+\subsection{Reading the tree and writing strategies}
+
+\begin{proof}[Proof of \Cref{real:quantifiers}]
+Start with the empty tuple at the root. At level $i$ represent the
+parent by a singleton formula $A$ in $R$ coordinates, among which the
+history of length $i-1$ has designated positions. In $E_i$ of
+\eqref{real:cut-size}, use these positions for the prefix and the
+corresponding exponential slots. Apply \Cref{real:enumerate} with
+$d=1+m_i=2^{s-i}$. For a section choose one complete witness tuple
+at its height and append the cut relation and its isolating box to
+$A$. For a band append a single coordinate fixed by a linear equation
+to the dyadic interior point just found. This gives singleton formulas
+for all children and preserves the parent's actual history. We have
+\[
+              R\le\sum_{j<i}2^{s-j},\qquad R+2d-1\le2^s-1 .
+\]
+The order and number of children hold on the entire parent by
+\Cref{real:cuts}. Test signs at each leaf by conjoining sign conditions
+to its singleton formula and using \Cref{in:box}. For a representative
+in regular-root form, use \Cref{real:pieces} on the singleton, select
+the nonempty piece by feasibility and bisect with the singleton
+constraints down to the isolation scale for its distinguished equations.
+Taking the closed box preserves uniqueness of the regular root.
+All calls have bounded dimension, the number of children and bit
+lengths at each step are polynomial in the preceding data, and there
+are only $s$ steps.
+
+Evaluate the Boolean matrix at the leaves and propagate truth upwards
+by disjunction for $\exists$ and conjunction for $\forall$. Every
+child projects onto the whole parent, so this determines each suffix
+at every history. At a true existential node choose a true child, and
+at a false universal node choose a false child, using the first available
+child in each case. For a section play its height, and for a band play
+the midpoint of the two bounding heights at the \emph{actual} history.
+These actions preserve the player's winning truth value, while every
+opponent action does so by the propagation rule. Backwards induction
+proves that these are winning strategies on the corresponding histories.
+The choice of a midpoint here is distinct from the dyadic interpolation
+used to store a single representative.
+
+It remains to encode the sets and actions without a universal condition
+asserting that two cuts are consecutive. Over a given parent with
+$\ell$ distinct heights write
+\[
+    H(x,t)\equiv\exists v\in I^{m_i}\ E_i(x,t,v).
+\]
+Use $A_r(x;a,b)$ to ask for at least $r$ distinct heights strictly
+between the indicated bounds. Either bound may be absent, denoted by
+$*$, in which case its comparison is omitted. Take $A_0$ true. For
+$r\ge1$ set $h=\lfloor(r-1)/2\rfloor$, $k=r-1-h$, and use
+\[
+ A_r(x;a,b)\equiv\exists u\in I\
+    \big(a<u\ \land\ u<b\ \land\ H(x,u)
+       \ \land\ A_h(x;a,u)\ \land\ A_k(x;u,b)\big).
+\]
+The two subcounts and $u$ are disjoint. Conversely one can choose $u$
+as the $(h+1)$st of any $r$ qualifying heights. This counts distinct
+heights even when there are several witnesses. The $j$th graph and the
+band following it, respectively, are described on this parent by
+\begin{align*}
+ G_j(x,t)&\equiv H(x,t)\land A_{j-1}(x;*,t)\land A_{\ell-j}(x;t,*),\\
+ B_j(x,t)&\equiv A_j(x;*,t)\land A_{\ell-j}(x;t,*)\qquad(j<\ell).
+\end{align*}
+For a band the two quotas sum to $\ell$, so they exclude a hit at $t$.
+For a graph they sum to $\ell-1$ and a hit is required.
+
+Conjoin the local formula with the parent formula recursively, starting
+with truth at the root. Disjoin the appropriate cells for the true
+and false sets separately. For an action use the chosen graph, or
+\[
+   \exists v,w\in I\
+      \big(G_j(x,v)\land G_{j+1}(x,w)\land 2t=v+w\big)
+\]
+for a midpoint, always restricting to the parent. Disjoin over winning
+parents. No substitution of a midpoint into an exponential is needed.
+
+Expansion of $A_r$ has $r$ positive-index calls and depth
+$O(\log(r+2))$ besides the fixed witness block. Three names for
+recursive split points suffice since only two bounds are live inside
+each call. Rebind names locally in the two independent subformulas,
+reserving separate names for the history, the two midpoint witnesses
+and the bounded block in $H$. The previously constructed cut formulas
+use only Boolean conjunction, disjunction and negation, and negations
+can be pushed to atoms by De Morgan's laws. Only the cut formulas, not
+the Boolean input matrix, need be copied into the outputs. The depth
+of the tree is fixed and its size polynomial, giving the asserted
+length, quantifier depth and bit cost even with all copies written out.
+\end{proof}
+
+\begin{example}[The same signs, opposite truth values]\label{real:taylor}
+Let $T_N(z)=\sum_{j=0}^N z^j/j!$. The sentence
+\[
+      \exists x\in I\ \forall y\in I\qquad
+                -4e^x+9x+12e^y-18y-9>0
+\]
+is false, but replacing both exponentials by $T_N$ makes it true for
+\emph{every} $N\ge2$. The global list of realized signs is unchanged.
+
+Indeed put $a=\log(3/2)\in(0,1/2)$. The left side of the inequality
+has its maximum in $x$ at $2a$ and minimum in $y$ at $a$, and is zero
+at $(2a,a)$. Its values at $(2a,0)$ and $(0,a)$ have opposite signs.
+After replacement, fix $x=2a$ and denote the expression by $H_N(y)$.
+The positive Taylor tails give
+\[
+ H_N(a)\ge(4\cdot2^{N+1}-18)\frac{a^{N+1}}{(N+1)!},
+                   \qquad |H_N'(a)|\le 18a^N/N!.
+\]
+On $[-1,0]$, $T_{N-1}\le1$ by alternating terms, so $H_N'\le-6$.
+On $[0,1]$, $H_N''=12T_{N-2}\ge12$. Completing the square gives
+\[
+ H_N(y)\ge H_N(a)-|H_N'(a)|^2/24
+   \ge \frac{a^{N+1}}{(N+1)!}
+   \left(4\cdot2^{N+1}-18-\frac{27(N+1)a^{N-1}}{2N!}\right)>0
+      \quad (0\le y\le1).
+\]
+The subtracted term is below $81/8$ at $N=2$ and decreases thereafter,
+whereas $4\cdot2^{N+1}-18\ge14$. This proves positivity on the whole
+interval for this $x$. At $(0,a)$ the truncated expression remains
+negative, so all three signs still occur. The example explains why
+we ordered cuts on true fibres before computing the truth of suffixes.
+\end{example}
