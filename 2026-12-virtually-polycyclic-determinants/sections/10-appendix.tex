@@ -1,0 +1,111 @@
+\section{Elementary Analytic and Spectral Verifications}\label{app:analytic}
+
+For completeness and self-containment, this appendix collects the proofs of three standard analytic and spectral facts used in \Crefrange{sec:quadrature}{sec:quant}.
+
+\subsection{Jensen's Formula on the Unit Circle}\label{app:jensen}
+
+\begin{lemma}[Jensen's Formula on $S^1$]\label{lem:jensen}
+For every nonzero polynomial $f(Z) = a \prod_{j=1}^r (Z - \beta_j) \in \C[Z]$ ($a \ne 0$, $r \ge 0$),
+\[
+  \int_0^1 L_f(e(t))\,dt = \log |a| + \sum_{j=1}^r \logp |\beta_j|.
+\]
+\end{lemma}
+
+\begin{proof}
+Because $f$ has only finitely many zeros on $S^1$, it suffices to show that for every $\beta \in \C$,
+\[
+  I(\beta) := \int_0^1 \log |e(t) - \beta|\,dt = \logp |\beta|.
+\]
+If $\beta = 0$, the integrand is identically~$0$.
+Suppose $\beta \ne 0$ and $|\beta| \ne 1$.
+Then $t \mapsto \log |e(t) - \beta|$ is continuous on $[0, 1]$, so its Riemann sums at the $k$-th roots of unity converge to $I(\beta)$ as $k \to \infty$.
+Using $\prod_{\zeta \in \mu_k} (\zeta - \beta) = \pm (1 - \beta^k)$, these Riemann sums equal $\frac{1}{k} \log |1 - \beta^k|$.
+As $k \to \infty$, $\frac{1}{k} \log |1 - \beta^k| \to 0$ when $|\beta| < 1$, whereas when $|\beta| > 1$ we factor $|1 - \beta^k| = |\beta|^k |1 - \beta^{-k}|$ to obtain the limit $\log |\beta|$.
+
+Finally, if $|\beta| = 1$, rotation invariance reduces to $\beta = 1$.
+For $t \in (0, 1)$, concavity of $\sin$ on $[0, \pi/2]$ gives $4\min(t, 1 - t) \le |1 - e(t)| = 2\sin(\pi t) \le 2$, so $\log |1 - e(t)|$ is Lebesgue integrable on $[0, 1]$.
+Taking logarithms of the identity $|1 - e(2t)| = |1 - e(t)|\,|1 + e(t)|$ and integrating over $[0, 1]$, the left-hand side equals $I(1)$ by $1$-periodicity, while on the right-hand side $\int_0^1 \log |1 + e(t)|\,dt = \int_0^1 \log |1 - e(t + 1/2)|\,dt = I(1)$ by translation invariance.
+Hence $I(1) = 2 I(1)$, forcing $I(1) = 0 = \logp 1$.
+\end{proof}
+
+\subsection{Haar Small-Value Bound and Integrability for Laurent Polynomials}\label{app:haar-small}
+
+\begin{lemma}[Haar Small-Value Estimate and $L^2$ Integrability]\label{lem:haar-small}
+Let $d \ge 1$ and let $P \in \C[X_1^{\pm 1}, \dots, X_d^{\pm 1}]$ be a nonzero Laurent polynomial.
+There exist constants $C > 0$ and $\beta \in (0, 1]$ depending only on $P$ such that
+\[
+  m_d\bigl(\{x \in \T^d : |P(x)| \le r\}\bigr) \le C r^\beta \qquad \text{for all } r > 0.
+\]
+In particular, $m_d(\{x \in \T^d : P(x) = 0\}) = 0$, $L_P \in L^p(m_d)$ for every $p \in [1, \infty)$, and $\mahler(P) \in \R$ is finite.
+\end{lemma}
+
+\begin{proof}
+If $P$ is a monomial, then $|P(x)| = c > 0$ is constant on $\T^d$, so the bound holds with $\beta = 1$ and $C = c^{-1}$.
+Otherwise, write $P(X) = \sum_{h \in S} c_h X^h$ with $c_h \ne 0$ and $|S| \ge 2$.
+Choose an integer vector $v \in \Z^d$ separating all frequencies in $S$, i.e., such that the integers $h \cdot v$ ($h \in S$) are pairwise distinct (for example, $v = (1, k, \dots, k^{d-1})$ avoids the finitely many bad integer roots of $\sum_{j=1}^d (h_j - h'_j) k^{j-1} = 0$ for distinct $h, h' \in S$).
+Let $a_{\min} := \min_{h \in S} h \cdot v$ and $a_{\max} := \max_{h \in S} h \cdot v$, and set $q := a_{\max} - a_{\min} \ge 1$.
+Let $h_{\max} \in S$ be the unique frequency attaining $a_{\max}$, with leading coefficient modulus $c_0 := |c_{h_{\max}}| > 0$.
+
+For each fixed $x \in \T^d$, the univariate polynomial $Q_x(Z) := Z^{-a_{\min}} P(x Z^v)$ has exact degree $q \ge 1$, leading coefficient modulus $|c_{h_{\max}} x^{h_{\max}}| = c_0$ independent of $x$, and $|Q_x(e(t))| = |P(x \cdot e(tv))|$.
+Factor $Q_x(Z) = c_x \prod_{j=1}^q (Z - \alpha_j)$ with $|c_x| = c_0$.
+Whenever $|Q_x(e(t))| \le r$, there exists at least one root $\alpha_j$ such that $|e(t) - \alpha_j| \le (r / c_0)^{1/q}$.
+For any fixed $\alpha \in \C$ and $\rho > 0$, the arc $\{t \in \R/\Z : |e(t) - \alpha| \le \rho\}$ has normalized Lebesgue measure at most $\rho$: if it is nonempty, pick $t_0$ in it, and then every $t$ in the set satisfies $4\|t - t_0\|_{\R/\Z} \le |e(t) - e(t_0)| \le 2\rho$, giving $\|t - t_0\|_{\R/\Z} \le \rho/2$.
+Summing over all $q$ roots yields
+\[
+  \lambda\bigl(\{t \in \R/\Z : |P(x \cdot e(tv))| \le r\}\bigr) \le q (r / c_0)^{1/q} \qquad \text{for every } x \in \T^d.
+\]
+Integrating over $x \in \T^d$ with respect to $m_d$ and using translation invariance of Haar measure gives $m_d(\{|P| \le r\}) \le q c_0^{-1/q} r^{1/q}$, proving the small-value estimate with $\beta := 1/q \in (0, 1]$.
+
+Letting $r \downarrow 0$ shows $m_d(\{P = 0\}) = 0$.
+Finally, $|P(x)| \le \|P\|_{\ell^1}$ bounds the positive part of $L_P$, while for every $p \ge 1$,
+\[
+  \int_{\T^d} (-L_P)_+^p\,dm_d
+  = \int_0^\infty p u^{p-1}\,m_d\bigl(\{0 < |P| < e^{-u}\}\bigr)\,du
+  \le C \int_0^\infty p u^{p-1} e^{-\beta u}\,du < \infty,
+\]
+so $L_P \in L^p(m_d)$ and $\mahler(P) \in \R$.
+\end{proof}
+
+\subsection{Spectral Measure Identification on \texorpdfstring{$\Z^d$}{Z\string^d} and Finite Quotients}\label{app:spectral-id}
+
+\begin{lemma}[Fourier Diagonalization of Spectral Measures over $\Z^d$]\label{lem:spectral-id}
+Let $d \ge 1$ and $A \in M_{n \times m}(\C[\Z^d])$.
+For each $z \in \T^d$, let $A(z) \in M_{n \times m}(\C)$ be the matrix obtained by evaluating each Laurent polynomial entry of $A$ at~$z$, and let $\mu_{A(z)}$ denote the counting measure of the $n$ singular values of $A(z)$ (the eigenvalues of $(A(z) A(z)^*)^{1/2}$, counted with multiplicity, including zeros).
+\begin{enumerate}
+  \item[\textup{(i)}] For every bounded Borel function $f : [0, \infty) \to \R$,
+  \[
+    \int f(t)\,d\mu_{R_A}(t) = \int_{\T^d} \left(\int f(t)\,d\mu_{A(z)}(t)\right) dm_d(z).
+  \]
+  In particular, $\cL_{\Z^d}(A) = \int_{\T^d} \bigl(\sum_{k=1}^n L(\lambda_k(A(z)))\bigr)\,dm_d(z)$, where $\lambda_1(A(z)), \dots, \lambda_n(A(z))$ are the singular values of $A(z)$.
+  \item[\textup{(ii)}] For any finite-index subgroup $U \le \Z^d$ with finite dual subgroup $H := U^\perp = \{z \in \T^d : z^u = 1 \text{ for all } u \in U\} \le \T^d$, writing $O := \Z^d / U$, we have
+  \[
+    \mu_{O, A} = \frac{1}{|H|} \sum_{z \in H} \mu_{A(z)}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $M := 1 + \sum_{p,q} \|a_{pq}\|_{\ell^1}$; then $\|R_A\| \le M$, $\|R_{O, A}\| \le M$, and $\|A(z)\|_{\mathrm{op}} \le M$ for all $z \in \T^d$.
+Recall that under row-vector right multiplication, $R_A^* R_A = R_{A A^*}$ on $\ell^2(\Z^d)^n$, and evaluating $(A A^*)^k$ at $z \in \T^d$ produces $(A(z) A(z)^*)^k$ (since $\overline{z^h} = z^{-h}$ for $z \in \T^d$).
+
+\paragraph{Part~\textup{(i)}.}
+For every integer $k \ge 0$, the trace $\int t^{2k}\,d\mu_{R_A}(t)$ equals the sum over $p = 1, \dots, n$ of the constant-term (identity-element) coefficients of the diagonal Laurent polynomials of $(AA^*)^k$.
+By character orthogonality on $\T^d$, the constant term of any Laurent polynomial $Q$ equals $\int_{\T^d} Q(z)\,dm_d(z)$.
+Hence
+\[
+  \int_{[0, M]} t^{2k}\,d\mu_{R_A}(t)
+  = \int_{\T^d} \Tr\bigl((A(z) A(z)^*)^k\bigr)\,dm_d(z)
+  = \int_{\T^d} \left(\int_{[0, M]} t^{2k}\,d\mu_{A(z)}(t)\right) dm_d(z).
+\]
+By Weierstrass approximation of $f(\sqrt{u})$ on $[0, M^2]$ by polynomials in $u$, the two finite Borel measures $\mu_{R_A}$ and $\int_{\T^d} \mu_{A(z)}\,dm_d(z)$ agree on all continuous functions $f \in C([0, M], \R)$, and therefore coincide as Borel measures on $[0, M]$ (note that the ordered singular values of $A(z)$ vary continuously with $z \in \T^d$ by Weyl's inequality, so $z \mapsto \int f\,d\mu_{A(z)}$ is Borel measurable for every Borel function $f$).
+For the logarithmic determinant, split $L = L_+ - L_-$: the positive part $L_+$ is bounded on $[0, M]$, and the negative part $L_-$ is the pointwise monotone increasing limit of bounded nonnegative Borel functions $\min(L_-, R)$ as $R \to \infty$, so the monotone convergence theorem yields the formula for $\cL_{\Z^d}(A)$.
+
+\paragraph{Part~\textup{(ii)}.}
+By Pontryagin duality for the finite abelian group $O = \Z^d / U$, $|H| = |O|$ and the functions $e_z \in \ell^2(O)$ defined by $e_z(x + U) := |O|^{-1/2} \overline{z^x}$ ($z \in H$) form an orthonormal basis of $\ell^2(O)$.
+For each $h \in \Z^d$, the right regular action $\delta_{x + U} \cdot h = \delta_{x + h + U}$ acts on functions by $(f \cdot h)(x + U) = f(x - h + U)$, whence
+\[
+  (e_z \cdot h)(x + U) = |O|^{-1/2} \overline{z^{x - h}} = z^h\,e_z(x + U).
+\]
+Thus $e_z \cdot h = z^h e_z$, and the finite-dimensional operator $R_{O, A} : \ell^2(O)^n \to \ell^2(O)^m$ decomposes orthogonally over $z \in H$ as the direct sum $\bigoplus_{z \in H} R_{A(z)}$, where $R_{A(z)} : \C^n \to \C^m$ is right multiplication on row vectors by $A(z)$ (with $R_{A(z)}^* R_{A(z)} = R_{A(z) A(z)^*}$ acting on row vectors, whose eigenvalues coincide with the eigenvalues of $A(z) A(z)^*$).
+Normalizing the singular-value counting measure by $|O| = |H|$ gives $\mu_{O, A} = |H|^{-1} \sum_{z \in H} \mu_{A(z)}$.
+\end{proof}

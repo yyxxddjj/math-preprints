@@ -1,0 +1,310 @@
+\section{Single-Root Discriminants and Cyclotomic Quadrature}\label{sec:quadrature}
+
+In this section we establish \Cref{thm:main-quadrature}, our averaged quadrature estimate for arbitrary-degree polynomials over cyclotomic fields evaluated on $q$-th roots of a root of unity.
+We organize the proof top-down: we first state the three arithmetic components---an elementary discriminant bound for single-root extensions (\Cref{lem:single-root-discr}), a varying-field root-power proximity bound derived from \Cref{thm:ext-abc} (\Cref{prop:root-power-sep}), and its aggregation over all roots of a cyclotomic polynomial (\Cref{prop:all-roots-sum})---and immediately deduce \Cref{thm:main-quadrature} from \Cref{prop:all-roots-sum}.
+We then prove the three components in \Cref{subsec:single-root-discr,subsec:root-power-sep,subsec:all-roots-sum}.
+
+\thmquad*
+
+\begin{lemma}[Single-Root Discriminant Bound]\label{lem:single-root-discr}
+Let $t, b \ge 1$ be integers, let $K = \Q(\mu_t)$, and let $F(Z) = \sum_{i=0}^b a_i Z^i \in \cO_K[Z]$ be a polynomial with $a_b \ne 0$ such that $\sum_{i=0}^b |\sigma(a_i)| \le M$ for every embedding $\sigma : K \hookrightarrow \C$, where $M \ge 1$.
+For any root $\alpha \in \C$ of $F$, let $E = K(\alpha)$ and $d_E = [E : \Q]$.
+Then
+\[
+  d_E \le bt \qquad \text{and} \qquad \frac{1}{d_E} \log |\disc(E)| \le 2 \log(d_E M).
+\]
+Neither monicity, irreducibility, nor simplicity of roots is required.
+\end{lemma}
+
+\begin{proposition}[Varying-Field Archimedean Root-Power Separation]\label{prop:root-power-sep}
+Assume \Cref{thm:ext-abc}.
+For every $\eps, u > 0$, there exists a constant $C = C(\eps, u) > 0$ such that for every number field $E$ of degree $d_E = [E : \Q]$, every $\alpha \in E^\times$, every root of unity $\eta \in E$, and every integer $q \ge 1$ with $\alpha^q \ne \eta$,
+\[
+  \frac{1}{d_E} \sum_{\sigma : E \hookrightarrow \C} \logp \frac{1}{|\sigma(\alpha)^q - \sigma(\eta)|}
+  \le (\eps q + 2) h(\alpha) + \eps \log 2 + C\,d_E^u \left(1 + \frac{\log |\disc(E)|}{d_E}\right).
+\]
+No assumption on the modulus $|\alpha|$ is required.
+\end{proposition}
+
+\begin{proposition}[All-Roots Power Sum Bound over Cyclotomic Conjugates]\label{prop:all-roots-sum}
+Assume \Cref{thm:ext-abc}.
+For every $\eps, u > 0$, there exists a constant $C = C(\eps, u) > 0$ such that for all integers $t, q, b \ge 1$, $K = \Q(\mu_t)$ with $G = \Gal(K/\Q)$, every root of unity $\eta \in K$, and every nonzero polynomial $F \in \cO_K[Z]$ of degree at most $b$ whose conjugates $F^\tau$ ($\tau \in G$) all have coefficient $\ell^1$-norm at most $M \ge 1$,
+\[
+  \frac{1}{|G|} \sum_{\tau \in G}
+  \sum_{\substack{F^\tau(\beta) = 0 \\ \beta^q \ne \tau(\eta)}}
+  \logp \frac{1}{|\beta^q - \tau(\eta)|}
+  \le (\eps q + 2)\log M + b\eps \log 2 + C\,b(bt)^u \bigl(1 + 2\log(btM)\bigr),
+\]
+where the inner sum counts roots $\beta$ of $F^\tau$ with multiplicity.
+\end{proposition}
+
+\begin{proof}[Proof of \Cref{thm:main-quadrature} assuming \Cref{prop:all-roots-sum}]
+If $F \equiv 0$, then both $J(F^\tau)$ and $A_{q,\tau(\eta)}(F^\tau)$ vanish identically.
+If $F$ is a nonzero constant $c \in \cO_K$, then $J(F^\tau) = A_{q,\tau(\eta)}(F^\tau) = \log|\tau(c)|$ for all $\tau \in G$, so the left-hand side of~\eqref{eq:quad-bound} is zero.
+Suppose now that $r := \deg F$ satisfies $1 \le r \le b$.
+Fix $\tau \in G$, set $f := F^\tau$ and $\xi := \tau(\eta) \in S^1$, and factor
+\[
+  f(Z) = a \prod_{j=1}^r (Z - \beta_j) \qquad (a \ne 0),
+\]
+listing the complex roots $\beta_1, \dots, \beta_r$ with multiplicity.
+By Jensen's formula on the unit circle (\Cref{lem:jensen}),
+\begin{equation}\label{eq:quad-jensen}
+  J(f) = \log |a| + \sum_{j=1}^r \logp |\beta_j|.
+\end{equation}
+
+Next we relate $q A_{q,\xi}(f)$ to the root powers $\beta_j^q$.
+For each $z \in \C$ with $z^q = \xi$, let $m_z \ge 0$ denote the multiplicity of $z$ as a root of $f$ (so $m_z = 0$ if $f(z) \ne 0$), and let $d_z := [T^{m_z}] f(z + T)$ be the leading coefficient of the Taylor expansion of $f$ at~$z$.
+From the root factorization we have
+\[
+  d_z = a \prod_{j : \beta_j \ne z} (z - \beta_j) \ne 0,
+\]
+and in particular $d_z = f(z)$ whenever $m_z = 0$.
+Taking the product of $|d_z|$ over all $q$ roots of $Z^q - \xi = 0$ yields
+\[
+  \prod_{z^q = \xi} |d_z|
+  = |a|^q \prod_{j : \beta_j^q \ne \xi} \left(\prod_{z^q = \xi} |z - \beta_j|\right)
+    \prod_{j : \beta_j^q = \xi} \left(\prod_{\substack{z^q = \xi \\ z \ne \beta_j}} |z - \beta_j|\right).
+\]
+For each $j$ with $\beta_j^q \ne \xi$, the factorization $Z^q - \xi = \prod_{z^q = \xi} (Z - z)$ gives $\prod_{z^q = \xi} |z - \beta_j| = |\beta_j^q - \xi|$.
+For each $j$ with $\beta_j^q = \xi$, differentiating $Z^q - \xi$ at $Z = \beta_j$ gives $\prod_{z^q = \xi,\ z \ne \beta_j} |z - \beta_j| = |q \beta_j^{q-1}| = q$.
+Taking logarithms and recalling that $L_f(z) = \log|f(z)| = \log|d_z|$ when $m_z = 0$ while $L_f(z) = 0$ when $m_z > 0$, we obtain the exact identity
+\begin{equation}\label{eq:quad-exact}
+  q A_{q,\xi}(f) + \sum_{\substack{z^q = \xi \\ m_z > 0}} \log |d_z|
+  = q \log |a| + \sum_{j : \beta_j^q \ne \xi} \log |\beta_j^q - \xi|
+    + \sum_{j : \beta_j^q = \xi} \log q.
+\end{equation}
+Subtracting~\eqref{eq:quad-exact} from $q$ times~\eqref{eq:quad-jensen}, and observing that $|\beta_j| = 1$ (hence $\logp |\beta_j| = 0$) whenever $\beta_j^q = \xi$, we find
+\begin{equation}\label{eq:quad-diff}
+  q\bigl(J(f) - A_{q,\xi}(f)\bigr)
+  = \sum_{\substack{z^q = \xi \\ m_z > 0}} \log |d_z|
+    + \sum_{j : \beta_j^q \ne \xi} \bigl(\logp |\beta_j^q| - \log |\beta_j^q - \xi|\bigr)
+    - \sum_{j : \beta_j^q = \xi} \log q.
+\end{equation}
+
+We estimate the three sums in~\eqref{eq:quad-diff} in absolute value, averaged over $\tau \in G$.
+\begin{itemize}
+  \item \emph{Zero-multiplicity correction.}
+  For each $\tau \in G$ and $z$ with $z^q = \tau(\eta)$ and $m_z = m_z(F^\tau) > 0$, the binomial expansion of $F^\tau(z + T)$ expresses $d_z = d_z(\tau)$ as $\sum_{k = m_z}^r \binom{k}{m_z} c_k^\tau z^{k - m_z}$, where $c_k \in \cO_K$ are the coefficients of $F$.
+  Thus $d_z(\tau)$ is an algebraic integer, and since $\binom{k}{m_z} \le r^{m_z} \le b^{m_z}$ for $1 \le m_z \le k \le r \le b$, we have
+  \[
+    |d_z(\tau)| \le b^{m_z} \sum_{k=0}^r |c_k^\tau| \le M b^{m_z}.
+  \]
+  Because $\sum_{z : m_z > 0} m_z \le r \le b$ and there are at most $b$ roots $z$ with $m_z > 0$, it follows that
+  \[
+    \sum_{\substack{z^q = \tau(\eta) \\ m_z > 0}} \logp |d_z(\tau)|
+    \le \sum_{\substack{z^q = \tau(\eta) \\ m_z > 0}} (\log M + m_z \log b)
+    \le b \log(Mb).
+  \]
+  Furthermore, let $L := \Q(\mu_{2qt})$, which is a finite Galois extension of $\Q$ containing $K$ and all $q$-th roots of all conjugates $\tau(\eta)$ (since every root of unity in $K = \Q(\mu_t)$ lies in $\mu_{2t}$, so every $q$-th root $z$ of $\tau(\eta)$ satisfies $z^{2qt} = 1$).
+  For each $\tau \in G$, put $D(\tau) := \prod_{z^q = \tau(\eta),\ m_z(F^\tau) > 0} d_z(\tau) \in \cO_L \setminus \{0\}$ (empty product equals~$1$).
+  Every $\sigma \in \Gal(L/K)$ fixes $F^\tau$ and $\tau(\eta)$ and permutes the $q$-th roots of $\tau(\eta)$ while preserving root multiplicities in $F^\tau$, so $\sigma(D(\tau)) = D(\tau)$, whence $D(\tau) \in \cO_K \setminus \{0\}$.
+  Likewise, extending any $\tau_1 \in G$ to an automorphism $\widetilde{\tau}_1 \in \Gal(L/\Q)$, the map $\widetilde{\tau}_1$ sends $F^\tau$ to $F^{\tau_1\tau}$ and maps the roots of $Z^q - \tau(\eta)$ bijectively to those of $Z^q - (\tau_1\tau)(\eta)$ preserving multiplicities, so $\widetilde{\tau}_1(D(\tau)) = D(\tau_1\tau)$; since $D(\tau) \in \cO_K$, this gives $\tau_1(D(\tau)) = D(\tau_1\tau)$.
+  Consequently, $\prod_{\tau \in G} D(\tau) = \Norm_{K/\Q}(D(\mathrm{id})) \in \Z \setminus \{0\}$, so $\sum_{\tau \in G} \sum_{m_z > 0} \log |d_z(\tau)| \ge 0$.
+  Since $|w| = 2w_+ - w$ for every real $w$, summing over all $(\tau, z)$ with $m_z > 0$ gives
+  \[
+    \frac{1}{|G|} \sum_{\tau \in G} \sum_{\substack{z^q = \tau(\eta) \\ m_z > 0}} \abs{\log |d_z(\tau)|}
+    \le \frac{2}{|G|} \sum_{\tau \in G} \sum_{\substack{z^q = \tau(\eta) \\ m_z > 0}} \logp |d_z(\tau)|
+    \le 2b \log(Mb).
+  \]
+  \item \emph{Non-fiber root powers.}
+  For any $x \in \C \setminus \{\xi\}$ with $|\xi| = 1$, set $R := \max(1, |x|)$.
+  Since $|x - \xi| \le |x| + 1 \le 2R$, we have $\log R - \log |x - \xi| \ge -\log 2$.
+  Conversely, if $|x| \ge 2$ then $|x - \xi| \ge |x| - 1 \ge R/2$, so $\log R - \log |x - \xi| \le \log 2$; if $|x| < 2$ then $R \le 2$, so $\log R - \log |x - \xi| \le \log 2 + \logp |x - \xi|^{-1}$.
+  In all cases,
+  \[
+    \abs{\logp |x| - \log |x - \xi|} \le \log 2 + \logp \frac{1}{|x - \xi|}.
+  \]
+  Applying this to $x = \beta_j^q$ and averaging over $\tau \in G$, \Cref{prop:all-roots-sum} bounds the contribution of the second sum in~\eqref{eq:quad-diff} by
+  \[
+    b \log 2 + (\eps q + 2)\log M + b\eps \log 2 + C(\eps, u)\,b(bt)^u \bigl(1 + 2\log(btM)\bigr).
+  \]
+  \item \emph{Exact fiber roots.}
+  The third sum in~\eqref{eq:quad-diff} has at most $r \le b$ terms, so its absolute value is at most $b \log q$.
+\end{itemize}
+
+Combining the three estimates in~\eqref{eq:quad-diff} and dividing by $q$, we obtain
+\begin{align*}
+  \frac{1}{|G|} \sum_{\tau \in G} \abs{J(F^\tau) - A_{q,\tau(\eta)}(F^\tau)}
+  &\le \eps \log M + \frac{2\log M}{q}
+     + \frac{b}{q}\bigl(2\log(Mb) + \log q + (1+\eps)\log 2\bigr) \\
+  &\quad + \frac{b}{q}\,C(\eps,u)(bt)^u\bigl(1 + 2\log(btM)\bigr).
+\end{align*}
+Because $b, t, q \ge 1$ and $M \ge 2$, every term after $\eps \log M$ is bounded by $C'(M,\eps,u)\,\frac{b}{q}(bt)^u \log(2btq)$ for a constant $C'(M,\eps,u) > 0$ depending only on $M, \eps, u$.
+This proves~\eqref{eq:quad-bound}.
+For the final remark, given fixed $0 < \delta < 1$ and $A > 0$, choose $u := \frac{\delta}{2(1 + A)} > 0$.
+When $b \le q^{1-\delta}$ and $t \le q^A$, we have $bt \le q^{1+A}$, hence $\frac{b}{q}(bt)^u \log(2btq) \le q^{-\delta/2} \log(2q^{2+A}) \to 0$ as $q \to \infty$; letting $q \to \infty$ first and then $\eps \downarrow 0$ completes the proof.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{lem:single-root-discr}}{Lemma 3.1}}\label{subsec:single-root-discr}
+
+\begin{proof}[Proof of \Cref{lem:single-root-discr}]
+Let $\zeta := e(1/t)$ be a primitive $t$-th root of unity, so $K = \Q(\zeta)$.
+Write $n_K := [K : \Q]$ and $r_E := [E : K]$.
+Since $\zeta^t = 1$, we have $n_K = \varphi(t) \le t$.
+Because the minimal polynomial of $\alpha$ over $K$ divides $F$, we have $r_E \le b$, and therefore $d_E = n_K r_E \le bt$.
+
+Recall the standard integrality criterion: if $W \subset \C$ is a finitely generated additive subgroup containing~$1$ and $u \in \C$ satisfies $uW \subseteq W$, then $W$ is a free $\Z$-module of finite rank, and the characteristic polynomial of multiplication by~$u$ on~$W$ is a monic integer polynomial annihilating $u \cdot 1 = u$, so $u$ is an algebraic integer.
+Conversely, any unital $\Z$-subalgebra generated by finitely many algebraic integers is a finitely generated additive group (by reducing powers via their monic integer equations), so algebraic integers form a ring.
+
+\paragraph{Step 1: A rational basis of algebraic integers with bounded conjugates.}
+Set $\beta_0 := 1$, and for each $1 \le j < r_E$ define
+\begin{equation}\label{eq:tail-beta}
+  \beta_j := \sum_{i = b - j + 1}^b a_i \alpha^{i - (b - j)}.
+\end{equation}
+Expressing $\beta_0, \beta_1, \dots, \beta_{r_E - 1}$ in terms of $1, \alpha, \dots, \alpha^{r_E - 1}$ gives a triangular matrix with diagonal entries $1, a_b, \dots, a_b$ (all nonzero), so $\{\beta_0, \dots, \beta_{r_E - 1}\}$ is a $K$-basis of $E$.
+Whenever $r_E > 1$, we necessarily have $\alpha \ne 0$ (otherwise $E = K$ and $r_E = 1$), so multiplying $F(\alpha) = 0$ by $\alpha^{-(b-j)}$ yields the complementary identity
+\begin{equation}\label{eq:head-beta}
+  \beta_j = -\sum_{i = 0}^{b - j} a_i \alpha^{i - (b - j)} \qquad (1 \le j < r_E).
+\end{equation}
+
+Let $A := \Z[a_0, \dots, a_b] \subset \cO_K$ and $W := \sum_{k=0}^{b-1} A \alpha^k \subset E$.
+Since $a_0, \dots, a_b$ are algebraic integers, $A$ is a finitely generated additive group, and hence $W$ is a finitely generated additive group containing $1$.
+We claim that $\beta_j W \subseteq W$ for every $1 \le j < r_E$.
+Indeed, for any $0 \le k < b$:
+\begin{itemize}
+  \item If $k < b - j$, multiplying~\eqref{eq:tail-beta} by $\alpha^k$ produces powers $\alpha^{i - (b-j) + k}$ with exponents ranging from $k + 1 \ge 1$ to $k + j \le b - 1$, all with coefficients in~$A$.
+  \item If $k \ge b - j$, multiplying~\eqref{eq:head-beta} by $\alpha^k$ produces powers $\alpha^{i - (b-j) + k}$ with exponents ranging from $k - (b - j) \ge 0$ to $k \le b - 1$, all with coefficients in~$A$.
+\end{itemize}
+Hence $\beta_j W \subseteq W$, so every $\beta_j$ is an algebraic integer in $\cO_E$.
+
+Next, consider any embedding $\sigma : E \hookrightarrow \C$.
+We have $|\sigma(\beta_0)| = 1 \le M$.
+For $1 \le j < r_E$, we use~\eqref{eq:tail-beta} if $|\sigma(\alpha)| \le 1$ (where every exponent satisfies $i - (b-j) \ge 1$) and~\eqref{eq:head-beta} if $|\sigma(\alpha)| > 1$ (where every exponent satisfies $i - (b-j) \le 0$).
+In both cases all powers of $\sigma(\alpha)$ have modulus at most~$1$, so restricting $\sigma$ to $K$ gives
+\[
+  |\sigma(\beta_j)| \le \sum_{i=0}^b |\sigma(a_i)| \le M.
+\]
+Since $\{1, \zeta, \dots, \zeta^{n_K - 1}\}$ is a $\Q$-basis of $K$, the products $\{\zeta^h \beta_j : 0 \le h < n_K,\ 0 \le j < r_E\}$ form a $\Q$-basis of $E$, which we enumerate as $w_1, \dots, w_{d_E}$.
+Because $\zeta$ is an algebraic integer with $|\sigma(\zeta)| = 1$ for every $\sigma$, every $w_i$ lies in $\cO_E$ and satisfies $|\sigma(w_i)| \le M$ for all embeddings $\sigma : E \hookrightarrow \C$.
+(When $r_E = 1$, including the case $\alpha = 0$, only $\beta_0 = 1$ appears and the same conclusions hold.)
+
+\paragraph{Step 2: Discriminant comparison.}
+Let $V := (\sigma(w_i))_{\sigma, i}$ be the $d_E \times d_E$ embedding matrix, so that the Gram matrix $\Gamma := (\Tr_{E/\Q}(w_i w_j))_{1 \le i, j \le d_E}$ equals $V^{\mathsf{T}} V$.
+Since the trace form $(x, y) \mapsto \Tr_{E/\Q}(xy)$ is nondegenerate on $E$ and $\Tr_{E/\Q}(\cO_E) \subseteq \Z$, the matrix $\Gamma$ is an invertible integer matrix.
+Expressing the basis elements $w_1, \dots, w_{d_E}$ in terms of a $\Z$-basis $u_1, \dots, u_{d_E}$ of $\cO_E$ via a nonsingular integer matrix $T$, the change-of-basis formula gives
+\[
+  \det \Gamma = (\det T)^2 \disc(E),
+\]
+whence $|\disc(E)| \le |\det \Gamma| = |\det V|^2$.
+Expanding $\det V$ over all permutations of $\{1, \dots, d_E\}$ and using $|\sigma(w_i)| \le M$ yields
+\[
+  |\disc(E)| \le |\det V|^2 \le \bigl(d_E!\,M^{d_E}\bigr)^2 \le (d_E M)^{2 d_E}.
+\]
+Taking natural logarithms and dividing by $d_E$ gives $\frac{1}{d_E} \log |\disc(E)| \le 2\log(d_E M)$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:root-power-sep}}{Proposition 3.2}}\label{subsec:root-power-sep}
+
+\begin{proof}[Proof of \Cref{prop:root-power-sep}]
+Put $x := \alpha^q / \eta \in E^\times$, $y := 1 - x \in E^\times$, and $a := (x, y, -1) \in (E^\times)^3$, so $x + y + (-1) = 0$.
+Write $H := h_E(a)$ and
+\[
+  S := \frac{1}{d_E} \sum_{\sigma : E \hookrightarrow \C} \logp \frac{1}{|\sigma(\alpha)^q - \sigma(\eta)|}
+  = \frac{1}{d_E} \sum_{\sigma : E \hookrightarrow \C} \logp |\sigma(y)|^{-1},
+\]
+where the equality holds because $|\sigma(\eta)| = 1$ for every embedding $\sigma : E \hookrightarrow \C$.
+Similarly, $|\eta|_\fp = 1$ at every finite place $\fp$ of $E$, so $h(x) = h(\alpha^q) = q h(\alpha)$.
+
+For every embedding $\sigma : E \hookrightarrow \C$, the triangle inequality gives $\max(|\sigma(x)|, |1 - \sigma(x)|, 1) \le 2\max(|\sigma(x)|, 1)$, while at every finite place $\fp$ the ultrametric inequality gives $\max(|x|_\fp, |1 - x|_\fp, 1) = \max(|x|_\fp, 1)$.
+Summing logarithms and dividing by $d_E$, we obtain
+\begin{equation}\label{eq:H-upper}
+  h(y) \le H \le h(x) + \log 2 = q h(\alpha) + \log 2.
+\end{equation}
+
+We now bound the logarithmic radical $\rad_E(a)$ defined in~\eqref{eq:radical-def}.
+Partition the nonzero prime ideals $\fp \subset \cO_E$ according to whether $v_\fp(\alpha) \ne 0$ or $v_\fp(\alpha) = 0$:
+\begin{itemize}
+  \item For primes with $v_\fp(\alpha) \ne 0$, we have $|v_\fp(\alpha)| \ge 1$, so their total contribution to $\rad_E(a)$ is at most
+  \[
+    \frac{1}{d_E} \sum_{\fp} |v_\fp(\alpha)| \log \Norm\fp
+    = \frac{1}{d_E} \sum_{\fp} \bigl(\logp |\alpha|_\fp + \logp |\alpha^{-1}|_\fp\bigr)
+    \le h(\alpha) + h(\alpha^{-1}) = 2 h(\alpha).
+  \]
+  \item For primes with $v_\fp(\alpha) = 0$, we have $v_\fp(x) = q v_\fp(\alpha) = 0$, whence $v_\fp(y) = v_\fp(1 - x) \ge 0$.
+  Since $v_\fp(-1) = 0$, the valuations $(v_\fp(x), v_\fp(y), v_\fp(-1))$ fail to be all equal if and only if $v_\fp(y) \ge 1$.
+  Because $\logp |y^{-1}|_\fp = \max(0, v_\fp(y)) \log \Norm\fp$, the contribution of all such primes to $\rad_E(a)$ is at most
+  \[
+    \frac{1}{d_E} \sum_{\fp} \logp |y^{-1}|_\fp
+    = h(y^{-1}) - \frac{1}{d_E} \sum_{\sigma : E \hookrightarrow \C} \logp |\sigma(y)^{-1}|
+    = h(y) - S \le H - S,
+  \]
+  where we used the product formula $h(y^{-1}) = h(y)$ and~\eqref{eq:H-upper}.
+\end{itemize}
+Combining the two classes of primes gives
+\[
+  \rad_E(a) \le 2 h(\alpha) + H - S.
+\]
+Now apply \Cref{thm:ext-abc} to the triple $a = (x, y, -1)$ over $E$, writing $B_E := d_E^u\bigl(1 + d_E^{-1} \log |\disc(E)|\bigr)$ and $C = C(\eps, u) > 0$:
+\[
+  H \le (1 + \eps)\bigl(2h(\alpha) + H - S\bigr) + C B_E.
+\]
+Rearranging terms and dividing by $1 + \eps$ yields
+\[
+  S \le 2h(\alpha) + \frac{\eps}{1 + \eps} H + \frac{C}{1 + \eps} B_E.
+\]
+Since $H \ge 0$, $B_E \ge 0$, and $C \ge 0$, substituting~\eqref{eq:H-upper} and replacing $\frac{1}{1+\eps}$ by~$1$ gives
+\[
+  S \le (\eps q + 2) h(\alpha) + \eps \log 2 + C B_E. \qedhere
+\]
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:all-roots-sum}}{Proposition 3.3}}\label{subsec:all-roots-sum}
+
+\begin{proof}[Proof of \Cref{prop:all-roots-sum}]
+If $F$ is a nonzero constant, the root sum is empty and the inequality holds trivially.
+Suppose $r := \deg F$ satisfies $1 \le r \le b$.
+Fix an embedding of $K = \Q(\mu_t)$ into $\C$ and factor $F(Z) = a \prod_{j=1}^r (Z - \alpha_j)$ with $a \in \cO_K \setminus \{0\}$.
+
+\paragraph{Step 1: Total height of all roots.}
+We claim that
+\begin{equation}\label{eq:root-height-sum}
+  \sum_{j=1}^r h(\alpha_j) \le \log M.
+\end{equation}
+Let $L/\Q$ be a finite Galois extension containing $K$ and all roots $\alpha_1, \dots, \alpha_r$.
+For every embedding $\sigma : L \hookrightarrow \C$, Jensen's formula (\Cref{lem:jensen}) applied to $F^{\sigma|_K}(Z) = \sigma(a) \prod_{j=1}^r (Z - \sigma(\alpha_j))$ yields
+\begin{equation}\label{eq:arch-height-step}
+  \log |\sigma(a)| + \sum_{j=1}^r \logp |\sigma(\alpha_j)|
+  = \int_0^1 \log |F^{\sigma|_K}(e(s))|\,ds
+  \le \log M,
+\end{equation}
+because $|F^{\sigma|_K}(e(s))| \le M$ on the unit circle.
+For every nonzero prime ideal $\fP \subset \cO_L$, let $\|P\|_\fP := \max_i |[Z^i] P|_\fP$ denote the Gauss norm of a polynomial $P \in L[Z]$.
+Recall Gauss's lemma: for nonzero polynomials $P_1, P_2 \in L[Z]$, dividing each by a coefficient attaining its Gauss norm reduces both to polynomials over the valuation ring of $\fP$ whose reductions modulo $\fP$ are nonzero; since the residue field is an integral domain, their product has Gauss norm~$1$, and rescaling gives $\|P_1 P_2\|_\fP = \|P_1\|_\fP \|P_2\|_\fP$.
+Applying this multiplicativity to $F(Z) = a \prod_{j=1}^r (Z - \alpha_j)$ and using that $F$ has coefficients in $\cO_K \subseteq \cO_L$ gives
+\begin{equation}\label{eq:nonarch-height-step}
+  \log |a|_\fP + \sum_{j=1}^r \logp |\alpha_j|_\fP = \log \|F\|_\fP \le 0.
+\end{equation}
+Summing~\eqref{eq:arch-height-step} over all $d_L = [L : \Q]$ embeddings $\sigma : L \hookrightarrow \C$, adding~\eqref{eq:nonarch-height-step} over all prime ideals $\fP \subset \cO_L$, and dividing by $d_L$, the contribution of $a \in L^\times$ cancels by the product formula, yielding~\eqref{eq:root-height-sum} by extension invariance of the Weil height.
+
+\paragraph{Step 2: Applying \Cref{prop:root-power-sep} on each single-root field.}
+For each index $j \in \{1, \dots, r\}$, consider the root $\alpha_j$:
+\begin{itemize}
+  \item If $\alpha_j = 0$, then for every $\sigma : L \hookrightarrow \C$ we have $|\sigma(\alpha_j)^q - \sigma(\eta)| = |-\sigma(\eta)| = 1$, so $\logp |\sigma(\alpha_j)^q - \sigma(\eta)|^{-1} = 0$.
+  \item If $\alpha_j^q = \eta$, then $\sigma(\alpha_j)^q = \sigma(\eta)$ for every $\sigma : L \hookrightarrow \C$, so this root is omitted from the inner sum for every conjugate $F^{\sigma|_K}$.
+  \item If $\alpha_j \ne 0$ and $\alpha_j^q \ne \eta$, then $\sigma(\alpha_j)^q \ne \sigma(\eta)$ for every $\sigma : L \hookrightarrow \C$.
+  Set $E_j := K(\alpha_j)$ and $d_{E_j} := [E_j : \Q]$.
+  By \Cref{lem:single-root-discr} (applied to $F$ of degree $r \le b$), we have
+  \[
+    d_{E_j} \le rt \le bt \qquad \text{and} \qquad
+    \frac{1}{d_{E_j}} \log |\disc(E_j)| \le 2\log(d_{E_j} M) \le 2\log(btM).
+  \]
+  Applying \Cref{prop:root-power-sep} to $\alpha_j$ and $\eta$ in $E_j$ yields
+  \[
+    \frac{1}{d_{E_j}} \sum_{\iota : E_j \hookrightarrow \C} \logp \frac{1}{|\iota(\alpha_j)^q - \iota(\eta)|}
+    \le (\eps q + 2) h(\alpha_j) + \eps \log 2 + C(\eps, u)\,(bt)^u \bigl(1 + 2\log(btM)\bigr).
+  \]
+\end{itemize}
+Because every embedding $\iota : E_j \hookrightarrow \C$ extends to exactly $[L : E_j]$ embeddings $\sigma : L \hookrightarrow \C$, the left-hand side above equals $\frac{1}{d_L} \sum_{\sigma : L \hookrightarrow \C} \logp |\sigma(\alpha_j)^q - \sigma(\eta)|^{-1}$.
+Likewise, every $\tau \in G = \Gal(K/\Q)$ extends to $[L : K]$ embeddings $\sigma : L \hookrightarrow \C$, and for each such $\sigma$ the roots of $F^\tau$ (with multiplicity) are precisely $\sigma(\alpha_1), \dots, \sigma(\alpha_r)$.
+Summing over $j = 1, \dots, r$ and using~\eqref{eq:root-height-sum} together with $r \le b$, we obtain
+\begin{align*}
+  \frac{1}{|G|} \sum_{\tau \in G}
+  \sum_{\substack{F^\tau(\beta) = 0 \\ \beta^q \ne \tau(\eta)}}
+  \logp \frac{1}{|\beta^q - \tau(\eta)|}
+  &= \sum_{\substack{1 \le j \le r \\ \alpha_j^q \ne \eta}}
+     \frac{1}{d_L} \sum_{\sigma : L \hookrightarrow \C}
+     \logp \frac{1}{|\sigma(\alpha_j)^q - \sigma(\eta)|} \\
+  &\le (\eps q + 2)\sum_{j=1}^r h(\alpha_j) + r\eps\log 2 + C(\eps, u)\,r(bt)^u\bigl(1 + 2\log(btM)\bigr) \\
+  &\le (\eps q + 2)\log M + b\eps\log 2 + C(\eps, u)\,b(bt)^u\bigl(1 + 2\log(btM)\bigr). \qedhere
+\end{align*}
+\end{proof}

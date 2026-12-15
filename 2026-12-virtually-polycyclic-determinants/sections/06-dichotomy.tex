@@ -1,0 +1,621 @@
+\section{Complete Dichotomy for Virtually Polycyclic Groups and Support Minimality}\label{sec:dichotomy}
+
+In this section we prove \Cref{thm:dichotomy}.
+Except for the single positive implication~\textup{(i)} $\implies$ \textup{(ii)} imported from \Cref{thm:main-groups}, every argument in this section is completely classical and unconditional (Layer~0).
+
+Our proof of the negative half and support minimality rests on six self-contained components:
+\begin{itemize}
+  \item \Cref{lem:poly-extract} extracts inside any non-virtually-abelian virtually polycyclic group~$G$ a free abelian subgroup $B \simeq \Z^r$ ($r \ge 2$) normalized by an element $t \in G$ with infinite-order conjugation matrix $U \in \GL_r(\Z)$, together with an ambient residual chain $(G_i)_{i \ge 1}$ of~$G$ satisfying $G_i \cap B = p^i B$ for all sufficiently large odd primes~$p$.
+  \item \Cref{lem:zero-hitting} uses $p$-adic Hensel lifting on $V = U^k = I + p^s W$ to produce a primitive vector $v \in \Z^r$ such that $U^a v$ and $v$ are $\Q$-linearly independent for all $a \ge 1$, while a uniform positive fraction $\theta_i(v) \ge p^{-s}(1 - 1/p)$ of all characters $\chi \in \widehat{B}_i$ have a $T$-orbit hitting the codimension-$1$ hyperplane $\{\chi(x_v) = 1\}$.
+  \item \Cref{prop:log-trace} and \Cref{prop:inf-det} establish, via a regularized log-trace submean inequality and submultiplicativity, that the infinite-group Fuglede--Kadison determinant of $A(m) := 1 - m(1 - x_v)t$ equals~$m$ with zero kernel mass.
+  \item \Cref{prop:fin-upper} decomposes $R_{A_i(m)}$ on $Q_i = G/G_i$ along $T$-orbits in $\widehat{B}_i$, showing that zero-hitting orbits contribute~$0$ to $\cL_{Q_i}(A_i(m))$ while surviving orbits average at most $\log m + o(1)$, yielding $\limsup_i \cL_{Q_i}(A_i(m)) \le (1 - \theta_\infty(v))\log m$.
+  \item \Cref{prop:binomials} proves unconditional determinant approximation for every rational scalar of support size at most~$2$ in an arbitrary discrete group.
+\end{itemize}
+We state all six results first, immediately assemble the proof of \Cref{thm:dichotomy} (including the exact logarithmic tail-loss identity), and then prove each component in \Crefrange{subsec:poly-extract}{subsec:binomials}.
+
+\thmdichotomy*
+
+\begin{lemma}[Lattice Conjugation Extraction and Ambient Residual Chains]\label{lem:poly-extract}
+Let $G$ be a virtually polycyclic group that is not virtually abelian.
+Then $G$ is finitely generated (hence countable), and there exist a free abelian subgroup $B \simeq \Z^r$ ($r \ge 2$) and an element $t \in G$ normalizing $B$ whose conjugation matrix $U \in \GL_r(\Z)$ (defined by $t x_v t^{-1} = x_{Uv}$) has infinite order, so that $\langle B, t \rangle \simeq B \rtimes_U \Z$.
+Moreover, for every odd prime $p$ outside a finite exceptional set (depending on $G, B, t$), there exists a descending residual chain $(G_i)_{i \ge 1}$ of finite-index normal subgroups of~$G$ such that
+\[
+  G_i \cap B = p^i B \qquad \text{for all } i \ge 1.
+\]
+(We do not require $B$ to be normal in~$G$.)
+\end{lemma}
+
+\begin{lemma}[Positive-Density Orbit Zero-Hitting]\label{lem:zero-hitting}
+Let $r \ge 2$, let $U \in \GL_r(\Z)$ have infinite order, and let $p > r$ be an odd prime.
+Let $k \ge 1$ be the order of $U \bmod p$ in $\GL_r(\Z/p\Z)$, and write $V := U^k = I + p^s W$, where $s \ge 1$ and $W \in M_{r \times r}(\Z)$ satisfies $W \not\equiv 0 \pmod p$.
+Then there exists a primitive column vector $v \in \Z^r$ (which may be chosen to be either a standard basis vector $e_a$ or a sum $e_a + e_b$ of two distinct standard basis vectors) such that $v$ and $Wv$ are linearly independent modulo~$p$.
+For any integer column vector $v \in \Z^r$ such that $v$ and $Wv$ are linearly independent modulo~$p$, the following hold:
+\begin{enumerate}
+  \item[\textup{(i)}] For every integer $a \ge 1$, the vectors $U^a v$ and $v$ are linearly independent over~$\Q$.
+  \item[\textup{(ii)}] \textup{(Uniform $p$-adic orbit surjectivity.)} For every integer $i \ge s$ and every integer row vector $\ell \in \Z^r$ satisfying $\ell W v \not\equiv 0 \pmod p$, as $j$ runs over $0, 1, \dots, p^{i-s} - 1$, the residues $\ell V^j v \bmod p^i$ visit without repetition every residue class modulo $p^i$ congruent to $\ell v \bmod p^s$.
+  \item[\textup{(iii)}] For every $i \ge s$, the zero-hitting proportion $\theta_i(v)$ defined in \Cref{subsec:prelim-polycyclic} satisfies
+  \[
+    \theta_i(v) \ge p^{-s}\!\left(1 - \frac{1}{p}\right).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proposition}[Regularized Log-Trace Submultiplicativity and Submean Inequality]\label{prop:log-trace}
+Let $G$ be a discrete group, let $\mathcal{A} \subseteq \mathcal{B}(\ell^2(G))$ be the unital $C^*$-algebra generated in operator norm by the scalar right-multiplication operators $\{R_a : a \in \C G\}$, and let $\tau(F) := \langle \delta_1, F \delta_1 \rangle$ be the canonical tracial vector state on $\mathcal{A}$.
+For $F \in \mathcal{A}$, define the \emph{regularized log-trace}
+\[
+  \Lambda(F) := \lim_{\lambda \downarrow 0} \frac{1}{2}\,\tau\bigl(\log(F^* F + \lambda I)\bigr) \in [-\infty, \infty).
+\]
+If $\Lambda(F) > -\infty$, then the spectral measure $\mu_{|F|}$ of $|F| = (F^* F)^{1/2}$ at $\delta_1$ has no atom at~$0$ ($\mu_{|F|}(\{0\}) = 0$) and $\Lambda(F) = \int_{(0, \infty)} \log t\,d\mu_{|F|}(t)$ (matching $\cL_G(a)$ when $F = R_a$).
+Moreover:
+\begin{enumerate}
+  \item[\textup{(i)}] \textup{(Submultiplicativity.)} If $X, Y \in \mathcal{A}$ satisfy $\Lambda(X) > -\infty$ and $\Lambda(Y) > -\infty$, then $\Lambda(XY) \ge \Lambda(X) + \Lambda(Y)$.
+  \item[\textup{(ii)}] \textup{(Phase invariance and submean inequality.)} If $Y \in \mathcal{A}$ has the property that for every real $\alpha$ there exists a unitary operator $W_\alpha$ on $\ell^2(G)$ fixing $\delta_1$ such that $W_\alpha Y W_\alpha^{-1} = e^{i\alpha} Y$, then
+  \[
+    \Lambda(I - e^{i\alpha} Y) = \Lambda(I - Y) \ge \Lambda(Y) \qquad \text{for all } \alpha \in \R.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Exact Infinite-Group Determinant of Three-Term Elements]\label{prop:inf-det}
+Let $G$ be an arbitrary discrete group, let $B \simeq \Z^r$ ($r \ge 1$) and $t \in G$ satisfy $t x_w t^{-1} = x_{Uw}$ for $U \in \GL_r(\Z)$, and let $v \in \Z^r \setminus \{0\}$ be such that $U^a v$ and $v$ are linearly independent over~$\Q$ for every integer $a \ge 1$.
+Set $x := x_v$.
+Then for every real number $m \ge 1$, the element $A := 1 - m(1 - x)t \in \R G$ satisfies
+\[
+  \mu_{R_A}(\{0\}) = 0 \qquad \text{and} \qquad \Det_G(A) = m.
+\]
+\end{proposition}
+
+\begin{proposition}[Finite-Quotient Orbit Block Formula and Upper Limit]\label{prop:fin-upper}
+Under the hypotheses of \Cref{prop:inf-det} on $(G, B, t, U, v)$, let $p$ be a prime and let $(G_i)_{i \ge 1}$ be a sequence of finite-index normal subgroups of~$G$ such that $G_i \cap B = p^i B$ for all $i \ge 1$.
+Write $Q_i := G/G_i$, $B_i := B / p^i B \le Q_i$, $h_i := [Q_i : B_i]$, $x := x_v$, and let $m \ge 2$ be an integer.
+Let $A_i \in \Z Q_i$ be the reduction of $A := 1 - m(1 - x)t \in \Z G$.
+Then:
+\begin{enumerate}
+  \item[\textup{(i)}] For every $i \ge 1$, the operator $R_{A_i}$ on $\ell^2(Q_i)$ is invertible with nonzero integer determinant in the group-element basis.
+  Moreover, $\ell^2(Q_i)$ decomposes orthogonally along the $T$-orbits $O \subset \widehat{B}_i$ into $R_{A_i}$-invariant blocks of dimension $|O| h_i$, and the ordinary determinant of the $O$-block equals
+  \begin{equation}\label{eq:orbit-block-det}
+    \det\left(I_{h_i} - m^{|O|} \prod_{\chi \in O} \bigl(1 - \chi(x)\bigr)\, V_O\right)
+  \end{equation}
+  for a unitary matrix $V_O \in \mathrm{U}(h_i)$ representing the restriction of right multiplication by $t^{|O|}$ to the $h_i$-dimensional character space $E_{\chi_0}$ of any $\chi_0 \in O$.
+  Consequently,
+  \[
+    \cL_{Q_i}(A_i) = \frac{1}{|\widehat{B}_i|\,h_i} \sum_{O \in \widehat{B}_i / \langle T \rangle}
+    \log \abs{\det\left(I_{h_i} - m^{|O|} \prod_{\chi \in O} \bigl(1 - \chi(x)\bigr)\, V_O\right)}.
+  \]
+  \item[\textup{(ii)}] The sequence $(\theta_i(v))_{i \ge 1}$ is nonincreasing with limit $\theta_\infty(v) := \lim_{i \to \infty} \theta_i(v) \in [0, 1]$, and
+  \[
+    0 \le \limsup_{i \to \infty} \cL_{Q_i}(A_i) \le \bigl(1 - \theta_\infty(v)\bigr)\log m.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Unconditional Determinant Approximation for Rational Binomials]\label{prop:binomials}
+Let $\Gamma$ be an arbitrary discrete group and let $(N_i)_{i \ge 1}$ be an arbitrary residual chain in $\Gamma$.
+For every scalar element $A \in \Q \Gamma$ of support size at most~$2$ (after combining like terms),
+\[
+  \lim_{i \to \infty} \cL_{\Gamma/N_i}(A_{N_i}) = \cL_\Gamma(A) \in \R
+  \qquad \text{and} \qquad
+  \lim_{i \to \infty} \Det_{\Gamma/N_i}(A_{N_i}) = \Det_\Gamma(A) \in (0, \infty).
+\]
+\end{proposition}
+
+\begin{proof}[Proof of \Cref{thm:dichotomy} from \Cref{thm:main-groups}, \Cref{lem:poly-extract,lem:zero-hitting}, and \Cref{prop:inf-det,prop:fin-upper,prop:binomials}]
+We establish parts~(a) and~(b) first, and then deduce the six-way equivalence.
+
+\paragraph{Part~\textup{(a)} (universal three-term obstruction and logarithmic tail loss).}
+Suppose $G$ is virtually polycyclic and not virtually abelian.
+By \Cref{lem:poly-extract}, fix a free abelian subgroup $B \simeq \Z^r$ ($r \ge 2$) and an element $t \in G$ normalizing $B$ with infinite-order conjugation matrix $U \in \GL_r(\Z)$.
+Choose an odd prime $p > r$ outside the finite exceptional set of \Cref{lem:poly-extract}, and let $(G_i)_{i \ge 1}$ be the resulting residual chain of finite-index normal subgroups of $G$ satisfying $G_i \cap B = p^i B$ for all $i \ge 1$.
+Applying \Cref{lem:zero-hitting} to $(U, p)$, let $v \in \Z^r$ be the resulting primitive vector and $s \ge 1$ the corresponding integer, and set
+\[
+  x := x_v \in B \setminus \{1\}, \qquad \theta := p^{-s}\!\left(1 - \frac{1}{p}\right) \in (0, 1).
+\]
+Note that $x$, $t$, $(G_i)$, and $\theta$ are chosen prior to~$m$.
+Since $v \ne 0$ we have $x \ne 1$, and since $U$ has infinite order while $B$ is abelian, $t \notin B$; hence the three elements $1$, $t$, and $xt$ are pairwise distinct, so $A(m) := 1 - mt + mxt = 1 - m(1 - x)t \in \Z G$ has support size exactly~$3$ for every integer $m \ge 2$.
+
+By \Cref{lem:zero-hitting}(i), $U^a v$ and $v$ are $\Q$-linearly independent for all $a \ge 1$, so \Cref{prop:inf-det} gives $\mu_{R_{A(m)}}(\{0\}) = 0$ and $\Det_G(A(m)) = m$ (hence $\cL_G(A(m)) = \log m$).
+By \Cref{prop:fin-upper}(i), each operator $R_{A_i(m)}$ on $Q_i := G/G_i$ is invertible.
+By \Cref{lem:zero-hitting}(iii) and \Cref{prop:fin-upper}(ii), $\theta_\infty(v) \ge \theta > 0$, whence for every fixed integer $m \ge 2$,
+\[
+  \limsup_{i \to \infty} \cL_{Q_i}(A_i(m)) \le \bigl(1 - \theta_\infty(v)\bigr)\log m \le (1 - \theta)\log m < \log m.
+\]
+Exponentiating yields $\limsup_{i \to \infty} \Det_{Q_i}(A_i(m)) \le m^{1 - \theta} < m = \Det_G(A(m))$.
+
+To establish the exact logarithmic tail-loss identity, fix $m \ge 2$ and abbreviate $A := A(m)$, $\mu_i := \mu_{Q_i, A} = \mu_{R_{A_i(m)}}$, and $\mu := \mu_{R_A}$.
+All measures $\mu_i$ and $\mu$ are probability measures supported on $[0, 1 + 2m]$ (since $\|A\|_{\ell^1} = 1 + 2m$).
+For every integer $k \ge 0$, $(AA^*)^k \in \Z G$ has finite support; because $(G_i)$ is a descending residual chain, every nontrivial group element in $\supp((AA^*)^k)$ eventually lies outside $G_i$, so the identity coefficient of $(AA^*)^k$ in $G/G_i$ eventually equals its identity coefficient in~$G$.
+Thus $\int t^{2k}\,d\mu_i(t) \to \int t^{2k}\,d\mu(t)$ for all $k \ge 0$, and Weierstrass approximation of $f(\sqrt{u})$ on $[0, (1+2m)^2]$ by polynomials gives weak convergence $\mu_i \Rightarrow \mu$.
+
+Fix $s > 0$ and define the continuous function $f_s(t) := \log \max(e^{-s}, t)$ on $[0, 1 + 2m]$.
+Observe that for every $t > 0$, $f_s(t) - L(t) = (-L(t) - s)_+$.
+Although $f_s(0) = -s \ne 0 = L(0)$, every $R_{A_i}$ is invertible, so $\mu_i(\{0\}) = 0$, and therefore
+\[
+  T_s(Q_i, A) = \int_{(0, \infty)} \bigl(-L(t) - s\bigr)_+\,d\mu_i(t)
+  = \mu_i(f_s) - \cL_{Q_i}(A_i) \qquad \text{for all } i \ge 1.
+\]
+Taking $\liminf_{i \to \infty}$ and using $\mu_i(f_s) \to \mu(f_s)$ yields
+\[
+  \liminf_{i \to \infty} T_s(Q_i, A) = \mu(f_s) - \limsup_{i \to \infty} \cL_{Q_i}(A_i).
+\]
+Now let $s \to \infty$.
+Since $\mu(\{0\}) = 0$, we have $f_s(t) \downarrow L(t)$ monotonically as $s \to \infty$ for $\mu$-almost every~$t$, with uniform upper bound $\log(1 + 2m) \in L^1(\mu)$.
+By monotone convergence applied to $\log(1 + 2m) - f_s$, we obtain $\lim_{s \to \infty} \mu(f_s) = \int L\,d\mu = \cL_G(A) = \log m$.
+Hence
+\[
+  \lim_{s \to \infty} \liminf_{i \to \infty} T_s\bigl(Q_i, A(m)\bigr)
+  = \log m - \limsup_{i \to \infty} \cL_{Q_i}(A_i(m)) \ge \theta \log m > 0,
+\]
+completing the proof of part~(a).
+
+\paragraph{Part~\textup{(b)} (minimality of support size three).}
+The first assertion is precisely \Cref{prop:binomials}.
+For any non-virtually-abelian virtually polycyclic group~$G$, taking $m = 2$ in part~(a) provides an integral scalar counterexample $A(2) = 1 - 2t + 2xt \in \Z G$ of support size~$3$, while \Cref{prop:binomials} rules out every rational scalar of support size at most~$2$.
+Thus the minimum support size is exactly~$3$.
+
+\paragraph{Equivalence of~\textup{(i)}--\textup{(vi)}.}
+\emph{\textup{(i)} $\implies$ \textup{(ii)}:}
+This holds by \Cref{thm:main-groups} (the only step in this section invoking \Cref{thm:ext-abc}).
+
+\emph{\textup{(ii)} $\implies$ \textup{(iii)} (unconditional):}
+Assume~(ii), let $(X_i)_{i \ge 1}$ be a sequence of nonempty finite right $G$-sets with $|\{x \in X_i : xg = x\}|/|X_i| \to 0$ for all $g \in G \setminus \{1\}$, and fix $A \in M_{n \times m}(\Qbar G)$.
+Set $M_0 := 1 + \sum_{p,q} \|a_{pq}\|_{\ell^1}$.
+As verified unconditionally via even moments in the proof of \Cref{thm:main-groups} (\Cref{sec:groups}), we have weak convergence $\mu_{X_i, A} \Rightarrow \mu_{R_A}$ on $[0, M_0]$.
+For any $s > 0$ and $K > 0$, define a continuous function $h_{s, K} \in C([0, M_0], [0, K])$ by setting $h_{s, K}(t) := 0$ at $t = 0$ and on $[e^{-s}, M_0]$, $h_{s, K}(t) := -\log t - s$ on $[e^{-s-K}, e^{-s}]$, $h_{s, K}(t) := K$ on $[e^{-s-K-1}, e^{-s-K}]$, and interpolating linearly from $0$ to $K$ on $[0, e^{-s-K-1}]$.
+Then $0 \le h_{s, K}(t) \le (-L(t) - s)_+$ for all $t \in [0, M_0]$ (since on $(0, e^{-s-K-1})$ we have $-L(t) - s > K + 1 > h_{s, K}(t)$), and $h_{s, K}(t) \to (-L(t) - s)_+$ pointwise on $[0, M_0]$ as $K \to \infty$.
+By weak convergence,
+\[
+  \mu_{R_A}(h_{s, K}) = \lim_{i \to \infty} \mu_{X_i, A}(h_{s, K}) \le \sup_X T_s(X, A).
+\]
+Letting $K \to \infty$ by Fatou's lemma yields $\mu_{R_A}((-L - s)_+) \le \sup_X T_s(X, A)$ for every $s > 0$.
+By~(ii), the right-hand side vanishes as $s \to \infty$; in particular $L \in L^1(\mu_{R_A})$ and $\cL_G(A) \in \R$ is finite.
+Using the continuous cutoff $L_s \in C([0, M_0], \R)$ and the pointwise bound $|L_s(t) - L(t)| \le 2(-L(t) - s/2)_+$ from~\eqref{eq:Ls-error}, we obtain
+\[
+  |\cL_{X_i}(A) - \cL_G(A)| \le |\mu_{X_i, A}(L_s) - \mu_{R_A}(L_s)| + 4 \sup_X T_{s/2}(X, A).
+\]
+Taking $\limsup_{i \to \infty}$ eliminates the first term by weak convergence, and then letting $s \to \infty$ sends the second term to~$0$ by~(ii).
+Thus $\cL_{X_i}(A) \to \cL_G(A)$ and $\Det_{X_i}(A) \to \Det_G(A) \in (0, \infty)$.
+
+\emph{\textup{(iii)} $\implies$ \textup{(iv)}:}
+Given any residual chain $(N_i)$ in~$G$, the finite right $G$-sets $X_i := G/N_i$ have fixed-point proportion $|\{N_i h : N_i h g = N_i h\}|/|G/N_i| = \1_{\{g \in N_i\}} \to 0$ for every $g \in G \setminus \{1\}$, so~(iii) yields~(iv).
+
+\emph{\textup{(iv)} $\implies$ \textup{(v)}:}
+Immediate by specializing to $1 \times 1$ matrices $1 - 2g + 2h \in \Z G$.
+
+\emph{\textup{(v)} $\implies$ \textup{(i)}:}
+If $G$ is not virtually abelian, taking $m = 2$, $g = t$, and $h = xt$ in part~(a) exhibits a residual chain $(G_i)$ along which $\Det_{G/G_i}((1 - 2g + 2h)_{G_i})$ fails to converge to $\Det_G(1 - 2g + 2h)$, contradicting~(v).
+
+\emph{\textup{(ii)} $\implies$ \textup{(vi)} $\implies$ \textup{(i)}:}
+The implication~(ii) $\implies$ (vi) is immediate.
+If $G$ is not virtually abelian, taking $m = 2$, $g = t$, and $h = xt$ in part~(a) gives
+\[
+  \lim_{s \to \infty} \sup_X T_s(X, 1 - 2g + 2h)
+  \ge \lim_{s \to \infty} \liminf_{i \to \infty} T_s\bigl(Q_i, A(2)\bigr)
+  \ge \theta \log 2 > 0,
+\]
+contradicting~(vi).
+Thus all six conditions are equivalent.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{lem:poly-extract}}{Lemma 6.1}}\label{subsec:poly-extract}
+
+\begin{proof}[Proof of \Cref{lem:poly-extract}]
+We begin by recalling three standard structural facts about virtually polycyclic groups in a self-contained form.
+
+\paragraph{Step 1: Basic closure and residual finiteness of virtually polycyclic groups.}
+First, every subgroup and every quotient of a polycyclic group is polycyclic (intersecting or projecting a cyclic subnormal series preserves cyclic quotients), hence finitely generated (by lifting one generator from each cyclic quotient), solvable, and finite if it is torsion (a polycyclic series whose cyclic quotients are all finite yields a finite group).
+Consequently, every subgroup and every quotient of a virtually polycyclic group is virtually polycyclic, finitely generated, and countable.
+
+Second, a finitely generated group $\Gamma$ has only finitely many subgroups of any fixed finite index~$d$ (each is the stabilizer of a point in one of the finitely many transitive permutation representations of the finite generating set on $\{1, \dots, d\}$).
+Intersecting all subgroups of index~$d$ yields a \emph{characteristic} finite-index subgroup contained in any given index-$d$ subgroup.
+In particular, every finitely generated virtually abelian group possesses a characteristic finite-index free abelian subgroup: start with a finite-index abelian subgroup, pass to the subgroup of $|T|$-th powers (where $T$ is its finite torsion subgroup) to obtain a finite-index free abelian subgroup, and take the intersection of all subgroups of the same index.
+
+Third, every virtually polycyclic group $\Gamma$ (and hence every quotient of~$G$) is residually finite.
+Indeed, note first that if $H \le \Gamma$ is a finite-index residually finite subgroup, then $\Gamma$ is residually finite: for $g \in \Gamma \setminus \{1\}$, if $g \notin H$ then the normal core $\bigcap_{x \in \Gamma} x H x^{-1}$ separates $g$ from~$1$, while if $g \in H$ then picking a finite-index subgroup $N \le H$ avoiding~$g$ and taking its normal core in~$\Gamma$ separates $g$ from~$1$.
+To prove residual finiteness of every polycyclic group $P$, we induct on the length of a cyclic subnormal series.
+Given $J \triangleleft K$ with $K/J$ cyclic and $J$ residually finite, any $g \in K \setminus J$ is separated from~$1$ via the residually finite cyclic quotient $K/J$.
+For $g \in J \setminus \{1\}$, let $C \le J$ be a characteristic finite-index subgroup of $J$ avoiding~$g$; then $C \triangleleft K$, and in $K/C$ the normal subgroup $J/C$ is finite while $(K/C)/(J/C) \cong K/J$ is cyclic.
+Lifting a generator of $K/J$ produces a cyclic (hence residually finite) subgroup of $K/C$ of index at most $|J/C| < \infty$, so $K/C$ is residually finite and separates $gC$ from~$1$.
+By the finite-index observation above, every virtually polycyclic group is residually finite.
+
+\paragraph{Step 2: Lifting a subgroup filtration to an ambient residual chain.}
+Suppose $S \le G$ is a subgroup and $K_1 \ge K_2 \ge \cdots$ is a descending chain of subgroups of $S$ that are normal in $G$, satisfy $|S/K_i| < \infty$ for all $i \ge 1$, and have $\bigcap_{i \ge 1} K_i = \{1\}$.
+We claim that there exists a descending residual chain $(G_i)_{i \ge 1}$ of finite-index normal subgroups of $G$ with $G_i \cap S = K_i$ for all $i \ge 1$.
+Because $G$ is countable and infinite (not virtually abelian), enumerate $G \setminus \{1\} = \{g_1, g_2, \dots\}$.
+For each $i \ge 1$, the quotient $G/K_i$ is virtually polycyclic and therefore residually finite by Step~1.
+The set
+\[
+  F_i := \bigl((S/K_i) \setminus \{1\}\bigr) \cup \bigl\{g_j K_i : 1 \le j \le i,\ g_j \notin K_i\bigr\}
+\]
+is a finite subset of $(G/K_i) \setminus \{1\}$.
+For each element of $F_i$, pick a finite-index normal subgroup of $G/K_i$ not containing it, and let $L_i/K_i \triangleleft G/K_i$ be their finite intersection.
+Pulling back gives a finite-index normal subgroup $L_i \triangleleft G$ containing $K_i$ such that $L_i \cap S = K_i$ and $g_j \notin L_i$ whenever $1 \le j \le i$ and $g_j \notin K_i$.
+Setting $G_i := \bigcap_{j=1}^i L_j \triangleleft G$, each $G_i$ has finite index in $G$, $G_1 \ge G_2 \ge \cdots$, and because $K_i \subseteq K_j \subseteq L_j$ for all $1 \le j \le i$, we have $K_i \subseteq G_i \cap S \subseteq L_i \cap S = K_i$, i.e., $G_i \cap S = K_i$.
+Moreover, for every $g_m \in G \setminus \{1\}$, since $\bigcap_{i \ge 1} K_i = \{1\}$ there exists $i \ge m$ with $g_m \notin K_i$, whence $g_m \notin L_i \supseteq G_i$; hence $\bigcap_{i \ge 1} G_i = \{1\}$.
+
+\paragraph{Step 3: Extracting the lattice $B$ and infinite-order conjugation $t$.}
+Taking the normal core of a finite-index polycyclic subgroup of $G$ yields a finite-index normal polycyclic subgroup $P \triangleleft G$.
+Since $G$ is not virtually abelian, neither is~$P$.
+Because $P$ is solvable, its derived series $P = P^{(0)} \ge P^{(1)} \ge \cdots \ge P^{(n)} = \{1\}$ terminates at the trivial (virtually abelian) subgroup.
+Let $L := P^{(j)}$ be the last term of this derived series that is not virtually abelian.
+Since $L$ is characteristic in $P \triangleleft G$, we have $L \triangleleft G$, while $L' = P^{(j+1)}$ is finitely generated and virtually abelian.
+By Step~1, let $D \le L'$ be a characteristic finite-index free abelian subgroup of~$L'$; then $D$ is characteristic in $L \triangleleft G$, hence $D \triangleleft G$.
+
+Consider the quotient $\overline{L} := L/D$, whose commutator subgroup $\overline{L}' = L'/D$ is finite.
+For every $\bar{x} \in \overline{L}$, all conjugates $\bar{g}\bar{x}\bar{g}^{-1} = [\bar{g}, \bar{x}]\bar{x}$ lie in the finite coset $\overline{L}'\bar{x}$, so the centralizer $C_{\overline{L}}(\bar{x})$ has finite index in $\overline{L}$.
+Intersecting the centralizers of a finite generating set of $\overline{L}$ shows that the center $Z(\overline{L})$ has finite index in $\overline{L}$, so $\overline{L}$ is finitely generated and virtually abelian.
+By Step~1, $\overline{L}$ has a characteristic finite-index free abelian subgroup $\overline{M} \le \overline{L}$.
+Let $M \le L$ be the full preimage of $\overline{M}$ in $L$.
+Because conjugation by $G$ induces automorphisms of $L/D = \overline{L}$ preserving $\overline{M}$, we have $M \triangleleft G$.
+Moreover, $[L : M] = [\overline{L} : \overline{M}] < \infty$ implies that $M$ is not virtually abelian, while $M/D \cong \overline{M}$ is free abelian.
+
+Let $\phi : M \to \Aut(D)$ be the conjugation action of $M$ on $D$.
+We distinguish two cases.
+
+\emph{Case 1: $\phi(M)$ is infinite.}
+As a quotient of the polycyclic group $M$, the group $\phi(M)$ is polycyclic and infinite, hence cannot be torsion by Step~1.
+Pick $t \in M$ such that $U := \phi(t) \in \Aut(D) \cong \GL_r(\Z)$ has infinite order.
+Because $\Aut(\Z^r)$ is finite for $r \le 1$, necessarily $r = \rank(D) \ge 2$.
+Set $B := S := D$.
+For \emph{every} prime $p$, the subgroups $K_i := p^i D$ ($i \ge 1$) are characteristic in $D \triangleleft G$ (hence normal in $G$), form a descending chain with finite quotients $S/K_i \cong (\Z/p^i\Z)^r$ and $\bigcap_{i \ge 1} K_i = \{1\}$, and satisfy $K_i \cap B = p^i B$.
+Applying Step~2 yields the required residual chain $(G_i)$ with $G_i \cap B = p^i B$.
+
+\emph{Case 2: $\phi(M)$ is finite.}
+Set $S := \ker(\phi) = C_M(D)$.
+Because both $M$ and $D$ are normal in $G$, so is $S \triangleleft G$.
+Moreover, $[M : S] = |\phi(M)| < \infty$, so $S$ is not virtually abelian (in particular, non-abelian), $D \le Z(S)$, and $S/D \le M/D$ is a finite-index subgroup of a free abelian group, hence free abelian of some rank $m_0 \ge 1$.
+Choose lifts $s_1, \dots, s_{m_0} \in S$ of a $\Z$-basis of $S/D$.
+Because $s_1, \dots, s_{m_0}$ together with $D \le Z(S)$ generate the non-abelian group $S$, some pair of lifts does not commute: select $t := s_a$ and $y := s_b$ ($a \ne b$) such that $c := t y t^{-1} y^{-1} \in [S, S] \le D$ is nontrivial.
+Since $D$ is free abelian, $c$ has infinite order.
+Define $B := \langle y, c \rangle \le S$.
+Because $c \in Z(S)$, $B$ is abelian; if $y^j c^k = 1$, projecting to $S/D$ forces $j = 0$ (as $yD$ is a basis element of $S/D$), and then $c^k = 1$ forces $k = 0$, so $B \simeq \Z^2$.
+Conjugation by $t$ fixes $c$ and maps $y \mapsto c y$, so in the basis $(y, c)$ of $B$, $t$ acts via the infinite-order unipotent matrix $U = \bigl(\begin{smallmatrix} 1 & 0 \\ 1 & 1 \end{smallmatrix}\bigr) \in \GL_2(\Z)$.
+
+Because $c \in D \setminus \{1\}$ and $D$ is free abelian, only finitely many primes divide all coordinates of $c$ in a fixed $\Z$-basis of $D$.
+Let $p$ be any odd prime such that $c \notin pD$, and define
+\[
+  K_i := \langle s^{p^i} : s \in S \rangle \qquad (i \ge 1).
+\]
+Each $K_i$ is characteristic in $S \triangleleft G$, hence normal in~$G$.
+Every element of $S$ is uniquely represented in ordered coordinates $(u, z) \in \Z^{m_0} \times D$ as $s_1^{u_1} \cdots s_{m_0}^{u_{m_0}} z$.
+Because every commutator $[s_j, s_k]$ lies in $D \le Z(S)$, reordering two products introduces central commutator corrections whose exponents are bilinear in the coordinates: specifically, writing $D$ additively,
+\[
+  (u, z)\cdot(u', z') = \bigl(u + u',\, z + z' + \beta(u, u')\bigr), \qquad
+  \beta(u, u') := \sum_{1 \le k < j \le m_0} u_j u'_k\,[s_j, s_k],
+\]
+where $\beta : \Z^{m_0} \times \Z^{m_0} \to D$ is $\Z$-bilinear.
+By induction on $n \ge 1$, we have $(u, z)^n = \bigl(nu,\, nz + \binom{n}{2}\beta(u, u)\bigr)$.
+For $n = p^i$ with $p$ odd, $n$ divides $\binom{n}{2} = n(n-1)/2$, so every $n$-th power lies in the set $W_i := \{(u, z) \in \Z^{m_0} \times D : u \in p^i \Z^{m_0},\ z \in p^i D\}$.
+The formula above (together with $(u, z)^{-1} = (-u, -z + \beta(u, u))$) shows immediately that $W_i$ is a subgroup of $S$.
+Conversely, any $(p^i u, p^i z) \in W_i$ (writing $p^i z \in D$ multiplicatively as $z^{p^i}$) equals $(s_1^{p^i})^{u_1} \cdots (s_{m_0}^{p^i})^{u_{m_0}} z^{p^i} \in K_i$, so $K_i = W_i$.
+Reducing $(u, z)$ modulo $p^i$ turns $(\Z/p^i\Z)^{m_0} \times (D/p^i D)$ into a finite group with quotient kernel $K_i$; hence $|S/K_i| < \infty$, $K_1 \ge K_2 \ge \cdots$, and $\bigcap_{i \ge 1} K_i = \{1\}$.
+For any $y^j c^k \in B$, its ordered coordinates have $j$ in the $y$-slot and $kc$ in the $D$-slot, so $y^j c^k \in K_i$ if and only if $p^i \mid j$ and $kc \in p^i D$; since $c \notin pD$, the latter holds if and only if $p^i \mid k$.
+Thus $K_i \cap B = p^i B$, and Step~2 lifts $(K_i)$ to a residual chain $(G_i)$ of $G$ with $G_i \cap B = G_i \cap S \cap B = K_i \cap B = p^i B$.
+
+Finally, in both cases, if $t^j \in B$ for some $j \in \Z$, then conjugation by $t^j$ acts trivially on the abelian group $B$, so $U^j = I$ and hence $j = 0$ because $U$ has infinite order.
+Together with $t B t^{-1} = B$, this gives $\langle B, t \rangle \simeq B \rtimes_U \Z$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{lem:zero-hitting}}{Lemma 6.2}}\label{subsec:zero-hitting}
+
+\begin{proof}[Proof of \Cref{lem:zero-hitting}]
+Because $\GL_r(\Z/p\Z)$ is finite, $U \bmod p$ has finite order $k \ge 1$.
+Since $U$ has infinite order, $V := U^k \ne I$, so there exist a largest integer $s \ge 1$ and an integer matrix $W \in M_{r \times r}(\Z)$ with $W \not\equiv 0 \pmod p$ such that $V = I + p^s W$.
+Because $\det V \in \{\pm 1\}$, $V \equiv I \pmod p$, and $p$ is odd, we must have $\det V = 1$.
+Expanding $\det(I + p^s W) \equiv 1 + p^s \tr(W) \pmod{p^{s+1}}$ gives $\tr(W) \equiv 0 \pmod p$.
+If $W \equiv \lambda I \pmod p$ were scalar, then $0 \equiv \tr(W) \equiv r\lambda \pmod p$ would force $\lambda \equiv 0 \pmod p$ because $p > r$, contradicting $W \not\equiv 0 \pmod p$.
+Thus $W \bmod p$ is non-scalar.
+If every standard basis vector $e_a$ were parallel to $W e_a \bmod p$, then $W \bmod p$ would be diagonal; since $W \bmod p$ is not scalar, two diagonal entries $w_{aa}, w_{bb}$ would be distinct mod~$p$, and then $v := e_a + e_b$ would satisfy $W v \equiv w_{aa} e_a + w_{bb} e_b \pmod p$, linearly independent of $v \bmod p$.
+Hence we may choose $v \in \{e_a\} \cup \{e_a + e_b : a \ne b\}$ (automatically primitive, having a coordinate equal to~$1$) with $v, Wv$ linearly independent mod~$p$.
+
+Now fix any integer column vector $v \in \Z^r$ such that $v$ and $Wv$ are linearly independent mod~$p$.
+We claim that for every integer $h \ge 0$,
+\begin{equation}\label{eq:hensel-lift}
+  V^{p^h} \equiv I + p^{s+h} W \pmod{p^{s+h+1}}.
+\end{equation}
+This holds at $h = 0$ by definition.
+For the induction step, suppose $V^{p^h} = I + p^a W'$ with $a := s + h \ge 1$ and $W' \equiv W \pmod p$.
+Expanding $(I + p^a W')^p = I + p^{a+1} W' + \sum_{m=2}^{p-1} \binom{p}{m} p^{ma} (W')^m + p^{pa} (W')^p$, each middle term ($2 \le m \le p-1$) is divisible by $p^{1 + 2a}$ while the last term is divisible by $p^{pa}$; since $p \ge 3$ and $a \ge 1$, both $1 + 2a$ and $pa$ are at least $a + 2$, proving $V^{p^{h+1}} \equiv I + p^{a+1} W' \equiv I + p^{a+1} W \pmod{p^{a+2}}$ and establishing~\eqref{eq:hensel-lift}.
+
+\paragraph{Part~\textup{(i)}.}
+Let $n \ge 1$ be any integer, and write $n = p^h b$ with $h \ge 0$ and $p \nmid b$.
+By~\eqref{eq:hensel-lift}, $V^n = (V^{p^h})^b \equiv I + b p^{s+h} W \pmod{p^{s+h+1}}$, so the integer vector
+\[
+  w_n := \frac{(V^n - I) v}{p^{s+h}} \in \Z^r
+\]
+satisfies $w_n \equiv b Wv \pmod p$.
+Because $v$ and $Wv$ are linearly independent mod~$p$ and $p \nmid b$, $v$ and $w_n$ are linearly independent mod~$p$.
+Suppose for contradiction that $V^n v$ and $v$ were linearly dependent over~$\Q$; then $w_n = \frac{c}{d} v$ for coprime integers $c, d$ with $d \ge 1$.
+Since $v \not\equiv 0 \pmod p$, at least one coordinate of $v$ is coprime to~$p$; clearing denominators in $d w_n = c v$ shows $p \nmid d$, so $w_n \equiv (c d^{-1}) v \pmod p$, contradicting the mod-$p$ linear independence of $v$ and $w_n$.
+Thus $V^n v$ and $v$ are $\Q$-linearly independent for every $n \ge 1$.
+Finally, if $U^a v$ and $v$ were $\Q$-linearly dependent for some $a \ge 1$ (say $U^a v = \lambda v$), then $V^a v = (U^a)^k v = \lambda^k v$ would also be $\Q$-linearly dependent with $v$, a contradiction.
+
+\paragraph{Part~\textup{(ii)}.}
+Fix $i \ge s$ and an integer row vector $\ell \in \Z^r$ with $\ell W v \not\equiv 0 \pmod p$.
+For any integer $h \ge 0$, any integer $j \ge 0$, and any digit $d \in \{0, 1, \dots, p - 1\}$, multiplying~\eqref{eq:hensel-lift} on the left by $\ell V^j$ and on the right by $v$, and using $V^j \equiv I \pmod p$, gives
+\[
+  \ell V^{j + d p^h} v
+  = \ell V^j V^{d p^h} v
+  \equiv \ell V^j (I + d p^{s+h} W) v
+  \equiv \ell V^j v + d p^{s+h}\,(\ell W v) \pmod{p^{s+h+1}}.
+\]
+Starting from $h = 0$ and $j_0 = 0$ (where $\ell V^0 v = \ell v$), for any target residue $c \equiv \ell v \pmod{p^s}$, induction on $h = 0, 1, \dots, i - s - 1$ determines a unique base-$p$ digit $d_h \in \{0, \dots, p-1\}$ at each step such that $j_{h+1} := j_h + d_h p^h$ satisfies $\ell V^{j_{h+1}} v \equiv c \pmod{p^{s+h+1}}$ (because $\ell W v$ is a unit mod~$p$).
+Hence $j \mapsto \ell V^j v \bmod p^i$ is a bijection from $\{0, 1, \dots, p^{i-s} - 1\}$ onto the $p^{i-s}$ residue classes modulo $p^i$ congruent to $\ell v \bmod p^s$.
+
+\paragraph{Part~\textup{(iii)}.}
+Fix $i \ge s$.
+Because $v$ and $Wv$ are linearly independent mod~$p$, they extend to a basis of $(\Z/p\Z)^r$; lifting the remaining basis vectors to $\Z^r$ produces an $r \times r$ integer matrix whose determinant is coprime to~$p$, hence invertible over $\Z/p^i\Z$.
+Therefore the linear map $\ell \mapsto (\ell v,\, \ell W v)$ from $(\Z/p^i\Z)^r$ to $(\Z/p^i\Z)^2$ is surjective with fibers of equal cardinality $p^{i(r-2)}$.
+Consequently, the proportion of row vectors $\ell \in (\Z/p^i\Z)^r$ satisfying both $\ell v \equiv 0 \pmod{p^s}$ and $\ell W v \not\equiv 0 \pmod p$ is exactly $p^{-s}(1 - 1/p)$.
+For every such $\ell$, part~(ii) produces $j \in \{0, \dots, p^{i-s} - 1\}$ with $\ell U^{kj} v = \ell V^j v \equiv 0 \pmod{p^i}$, meaning $(T^{kj}\chi_\ell)(x_v) = 1$.
+Thus $\theta_i(v) \ge p^{-s}(1 - 1/p)$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:log-trace}}{Proposition 6.3}}\label{subsec:log-trace}
+
+\begin{proof}[Proof of \Cref{prop:log-trace}]
+For any $a, b \in \C G$, $\tau(R_a R_b) = \tau(R_{ba})$ equals the identity coefficient of $ba$, which equals that of $ab$, so $\tau$ is a continuous tracial state on $\mathcal{A}$ (satisfying $\tau(XY) = \tau(YX)$ and $\tau(X^* X) \ge 0$).
+By continuous functional calculus on the unital $C^*$-algebra $\mathcal{A}$, inverses, positive square roots, and logarithms of positive invertible elements of $\mathcal{A}$ remain in $\mathcal{A}$.
+
+For $F \in \mathcal{A}$ and $0 < \lambda \le 1$, set $M := \|F\|^2 + 1$.
+Then $\frac{1}{2}\log M - \frac{1}{2}\log(t^2 + \lambda)$ is nonnegative and increases monotonically as $\lambda \downarrow 0$ to $\frac{1}{2}\log M - \log t$ on $(0, \|F\|]$ and to $+\infty$ at $t = 0$.
+By the monotone convergence theorem applied to $\mu_{|F|}$, the limit $\Lambda(F) = \lim_{\lambda \downarrow 0} \frac{1}{2}\tau(\log(F^* F + \lambda I)) \in [-\infty, \infty)$ exists; if $\mu_{|F|}(\{0\}) > 0$ then $\Lambda(F) = -\infty$, whereas if $\Lambda(F) > -\infty$ then $\mu_{|F|}(\{0\}) = 0$ and $\Lambda(F) = \int_{(0, \infty)} \log t\,d\mu_{|F|}(t)$.
+
+We next establish the derivative identity
+\begin{equation}\label{eq:log-trace-deriv}
+  \frac{d}{dt}\,\tau\bigl(\log K(t)\bigr) = \tau\bigl(K(t)^{-1} K'(t)\bigr)
+\end{equation}
+for any continuously differentiable path $t \mapsto K(t)$ of positive invertible operators in $\mathcal{A}$.
+Indeed, by functional calculus, $\log K = \int_0^\infty \bigl((1 + s)^{-1} I - (K + sI)^{-1}\bigr)\,ds$.
+Locally near a given $t_0$ we have $K(t) \ge a I$ for some $a > 0$, so $\|(K(t) + sI)^{-1}\| \le (a + s)^{-1}$, and the integrand's derivative $(K(t) + sI)^{-1} K'(t) (K(t) + sI)^{-1}$ has norm $O((a + s)^{-2})$, which is integrable on $[0, \infty)$.
+Differentiating under the integral sign and applying traciality of $\tau$ gives
+\[
+  \frac{d}{dt}\,\tau\bigl(\log K(t)\bigr)
+  = \int_0^\infty \tau\bigl((K + sI)^{-2} K'\bigr)\,ds
+  = \tau\!\left(\left(\int_0^\infty (K + sI)^{-2}\,ds\right) K'\right)
+  = \tau\bigl(K^{-1} K'\bigr),
+\]
+proving~\eqref{eq:log-trace-deriv}.
+In particular, if $0 < aI \le A \le B$ in $\mathcal{A}$, then applying~\eqref{eq:log-trace-deriv} along $K(s) = (1 - s)A + sB$ yields $\frac{d}{ds}\tau(\log K(s)) = \tau(K(s)^{-1/2}(B - A)K(s)^{-1/2}) \ge 0$, so $\tau(\log A) \le \tau(\log B)$.
+
+\paragraph{Part~\textup{(i)} (submultiplicativity).}
+Fix $X, Y \in \mathcal{A}$ with $\Lambda(X) > -\infty$ and $\Lambda(Y) > -\infty$.
+For fixed $\eps > 0$ and variable $t > 0$, set $K(t) := X^* X + t I$ and define
+\[
+  D(t) := \tau\bigl(\log(Y^* K(t) Y + \eps I)\bigr) - \tau\bigl(\log K(t)\bigr).
+\]
+By~\eqref{eq:log-trace-deriv} and traciality (since $K'(t) = I$),
+\[
+  D'(t) = \tau\bigl((Y^* K Y + \eps I)^{-1} Y^* Y\bigr) - \tau(K^{-1})
+        = \tau\bigl(Y(Y^* K Y + \eps I)^{-1} Y^* - K^{-1}\bigr).
+\]
+Put $Z := K^{1/2} Y$.
+From $(Z Z^* + \eps I) Z = Z (Z^* Z + \eps I)$, we have $Z (Z^* Z + \eps I)^{-1} = (Z Z^* + \eps I)^{-1} Z$, and hence
+\[
+  Z (Z^* Z + \eps I)^{-1} Z^* = (Z Z^* + \eps I)^{-1} Z Z^* = I - \eps (Z Z^* + \eps I)^{-1} \le I.
+\]
+Conjugating both sides by $K^{-1/2}$ gives $Y (Y^* K Y + \eps I)^{-1} Y^* \le K^{-1}$, whence $D'(t) \le 0$ for all $t > 0$.
+
+On the other hand, $t I \le K(t) \le (t + \|X\|^2) I$, so operator-monotonicity of $\tau\log$ yields
+\[
+  D(t) \ge \tau\bigl(\log(t Y^* Y + \eps I)\bigr) - \log(t + \|X\|^2)
+       = \tau\bigl(\log(Y^* Y + (\eps / t) I)\bigr) - \log\bigl(1 + \|X\|^2 / t\bigr).
+\]
+As $t \to \infty$, the right-hand side converges to $2\Lambda(Y)$.
+Since $D(t)$ is nonincreasing in~$t$, we obtain $D(t) \ge 2\Lambda(Y)$ for every $t > 0$.
+Now let $t \downarrow 0$: since $Y^* K(t) Y + \eps I \ge \eps I$ converges in norm to $(XY)^*(XY) + \eps I$, we have $\tau(\log(Y^* K(t) Y + \eps I)) \to \tau(\log((XY)^*(XY) + \eps I))$, while $\tau(\log K(t)) \to 2\Lambda(X) \in \R$.
+Therefore $\tau(\log((XY)^*(XY) + \eps I)) \ge 2\Lambda(X) + 2\Lambda(Y)$ for every $\eps > 0$.
+Letting $\eps \downarrow 0$ and dividing by~$2$ gives $\Lambda(XY) \ge \Lambda(X) + \Lambda(Y)$.
+
+\paragraph{Part~\textup{(ii)} (phase invariance and submean inequality).}
+For any fixed $\lambda > 0$ and $z \in \C$, set $F(z) := zI - Y$, $K(z) := F(z)^* F(z) + \lambda I$, and $f_\lambda(z) := \frac{1}{2}\tau(\log K(z))$.
+Writing $z = u + iv$, $\partial_z = \frac{1}{2}(\partial_u - i\partial_v)$, and $\partial_{\bar z} = \frac{1}{2}(\partial_u + i\partial_v)$, we have $\partial_z F = I$, $\partial_{\bar z} F = 0$, $\partial_z(F^*) = 0$, and $\partial_{\bar z}(F^*) = I$, so $\partial_z K = F^*$ and $\partial_{\bar z} K = F$.
+Extending~\eqref{eq:log-trace-deriv} $\C$-linearly to the Wirtinger derivatives gives $2\partial_z f_\lambda = \tau(K^{-1} F^*)$, and differentiating with respect to $\bar z$ yields
+\[
+  \frac{1}{2}\Delta f_\lambda(z) = 2\partial_{\bar z} \partial_z f_\lambda(z)
+  = \tau\bigl(-K^{-1} F K^{-1} F^* + K^{-1}\bigr)
+  = \tau\bigl(K^{-1}(I - F K^{-1} F^*)\bigr).
+\]
+From $(F F^* + \lambda I) F = F(F^* F + \lambda I) = F K$, we obtain $I - F K^{-1} F^* = \lambda (F F^* + \lambda I)^{-1}$, whence
+\[
+  \frac{1}{2}\Delta f_\lambda(z) = \lambda\,\tau\bigl(K^{-1}(F F^* + \lambda I)^{-1}\bigr)
+  = \lambda\,\tau\bigl(K^{-1/2} (F F^* + \lambda I)^{-1} K^{-1/2}\bigr) \ge 0.
+\]
+Thus $f_\lambda$ is smooth and subharmonic on $\C$: by Green's theorem, the derivative of the circle average $r \mapsto \frac{1}{2\pi}\int_0^{2\pi} f_\lambda(r e^{i\alpha})\,d\alpha$ equals $\frac{1}{2\pi r} \iint_{|w| < r} \Delta f_\lambda(w)\,du\,dv \ge 0$, so the circle average at $r = 1$ is at least $f_\lambda(0)$.
+
+For every $\alpha \in \R$, the unitary conjugation hypothesis $W_\alpha Y W_\alpha^{-1} = e^{i\alpha} Y$ with $W_\alpha \delta_1 = \delta_1$ implies
+\[
+  W_\alpha (I - Y)^*(I - Y) W_\alpha^{-1}
+  = (I - e^{i\alpha} Y)^*(I - e^{i\alpha} Y)
+  = (e^{-i\alpha} I - Y)^*(e^{-i\alpha} I - Y),
+\]
+so $f_\lambda(e^{-i\alpha}) = \frac{1}{2}\tau(\log((I - e^{i\alpha} Y)^*(I - e^{i\alpha} Y) + \lambda I)) = f_\lambda(1)$ is constant on the unit circle $|z| = 1$.
+Hence $f_\lambda(1) \ge f_\lambda(0) = \frac{1}{2}\tau(\log(Y^* Y + \lambda I))$.
+Letting $\lambda \downarrow 0$ yields both $\Lambda(I - e^{i\alpha} Y) = \Lambda(I - Y)$ and $\Lambda(I - Y) \ge \Lambda(Y)$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:inf-det}}{Proposition 6.4}}\label{subsec:inf-det}
+
+\begin{proof}[Proof of \Cref{prop:inf-det}]
+Because $U^a v$ and $v$ are $\Q$-linearly independent for every $a \ge 1$, the matrix $U$ has infinite order, so $t^j \in B$ implies $U^j = I$ and hence $j = 0$.
+Thus $H := \langle B, t \rangle \simeq B \rtimes_U \Z$.
+As in \Cref{lem:support-loc}(i), since $\supp(A) \subset H$, the even moments of $|R_A|$ over $G$ and over $H$ coincide while $\|R_A\| \le 1 + 2m$ in both spaces, so $\mu_{R_A}$ over $G$ agrees with $\mu_{R_A}$ over $H$; we may therefore work inside $H$.
+
+Set $Y := R_{m(1 - x)t} \in \mathcal{A} \subset \mathcal{B}(\ell^2(H))$, so $R_A = I - Y$, and let $\Lambda$ be the regularized log-trace of \Cref{prop:log-trace}.
+Write every element of $H = B \rtimes_U \Z$ uniquely as $b t^j$ ($b \in B$, $j \in \Z$).
+For each $\alpha \in \R$, define a unitary operator $W_\alpha$ on $\ell^2(H)$ by $W_\alpha \delta_{b t^j} := e^{i j \alpha} \delta_{b t^j}$.
+Then $W_\alpha \delta_1 = \delta_1$, and for every $b \in B$ and $j \in \Z$,
+\[
+  \delta_{b t^j} \cdot (1 - x)t = \delta_{b t^{j+1}} - \delta_{b (t^j x t^{-j}) t^{j+1}}
+\]
+lies purely in the $(j+1)$-st fiber of~$H$; therefore $W_\alpha Y W_\alpha^{-1} = e^{i\alpha} Y$.
+
+Because right multiplication by $t$ is unitary, $|Y| = |R_{m(1-x)}|$ has the same spectral measure as $R_{m(1-x)}$ on $\ell^2(B)$.
+By \Cref{lem:spectral-id}(i), writing $\mu$ for Haar probability measure on $\widehat{B} \simeq \T^r$, the spectral measure of $|Y|$ is the pushforward of $\mu$ under $\chi \mapsto m|1 - \chi(x)|$.
+Since $v \ne 0$, the character evaluation $\chi \mapsto \chi(x) = \chi(x_v)$ pushes $\mu$ forward to the uniform probability measure on $S^1$.
+By \Cref{lem:jensen}, $\int_{S^1} \log|1 - z|\,dm_1(z) = 0$, and by monotone convergence as $\lambda \downarrow 0$,
+\[
+  \Lambda(Y) = \int_{\widehat{B}} \log\bigl(m|1 - \chi(x)|\bigr)\,d\mu(\chi) = \log m.
+\]
+Applying \Cref{prop:log-trace}(ii) yields $\Lambda(I - e^{i\alpha} Y) = \Lambda(I - Y) \ge \Lambda(Y) = \log m \ge 0 > -\infty$ for all $\alpha \in \R$.
+In particular, $\mu_{R_A}(\{0\}) = 0$ and $\cL_G(A) = \Lambda(I - Y) \ge \log m$.
+
+For the reverse inequality, fix an integer $n \ge 1$ and factor
+\[
+  I - Y^n = \prod_{\omega \in \mu_n} (I - \omega Y).
+\]
+Since the factors commute and each has $\Lambda(I - \omega Y) = \Lambda(I - Y) \ge 0 > -\infty$, induction via \Cref{prop:log-trace}(i) ensures that each partial product $P_k$ satisfies $\Lambda(P_k) \ge k\Lambda(I - Y) \ge 0 > -\infty$ and hence yields $n\Lambda(I - Y) \le \Lambda(I - Y^n)$.
+From $(I - Y^n)^*(I - Y^n) + (I + Y^n)^*(I + Y^n) = 2(I + (Y^n)^* Y^n)$, we have $(I - Y^n)^*(I - Y^n) \le 2(I + (Y^n)^* Y^n)$; adding $\lambda I$ to both sides, applying monotonicity of $\tau\log$ (established in the proof of \Cref{prop:log-trace}), and letting $\lambda \downarrow 0$ yields
+\[
+  \Lambda(I - Y^n) \le \frac{1}{2}\log 2 + \frac{1}{2}\,\tau\bigl(\log(I + (Y^n)^* Y^n)\bigr).
+\]
+In the group ring $\R H$, induction on $n$ gives
+\[
+  \bigl(m(1 - x_v)t\bigr)^n = m^n \left(\prod_{a=0}^{n-1} (1 - x_{U^a v})\right) t^n,
+\]
+so $Y^n = R_{t^n} R_{m^n \prod_{a=0}^{n-1}(1 - x_{U^a v})}$ has the same modulus spectral measure as multiplication by $m^n \prod_{a=0}^{n-1}(1 - x_{U^a v})$ on $\ell^2(B)$.
+By \Cref{lem:spectral-id}(i) and the elementary bound $\frac{1}{2}\log(1 + u^2) \le \frac{1}{2}\log 2 + \logp u$ ($u \ge 0$),
+\[
+  \frac{1}{2}\,\tau\bigl(\log(I + (Y^n)^* Y^n)\bigr)
+  \le \frac{1}{2}\log 2 + \int_{\widehat{B}} \left(n\log m + \sum_{a=0}^{n-1} \log|1 - \chi(x_{U^a v})|\right)_+ d\mu(\chi).
+\]
+For any fixed cutoff $R > 0$, define $g_R(\chi) := \log \max(e^{-R}, |1 - \chi(x)|)$, $b_R := \int_{\widehat{B}} g_R\,d\mu$, and $h_R := g_R - b_R$.
+Since $\log|1 - \chi(x)| \le g_R(\chi)$ and $\chi(x_{U^a v}) = (T^a \chi)(x)$, dividing by~$n$ yields
+\begin{equation}\label{eq:inf-det-upper}
+  \Lambda(I - Y) \le \frac{\log 2}{n} + \int_{\widehat{B}} \left(\log m + b_R + \frac{1}{n}\sum_{a=0}^{n-1} h_R(T^a \chi)\right)_+ d\mu(\chi).
+\end{equation}
+Because $\int \log|1 - \chi(x)|\,d\mu = 0$, monotone convergence gives $b_R \downarrow 0$ as $R \to \infty$; in particular $b_R \ge 0$, so $\log m + b_R \ge 0$.
+For any integers $0 \le a < b$, the vectors $U^a v$ and $U^b v = U^a(U^{b-a} v)$ are $\Q$-linearly independent (as $U \in \GL_r(\Z)$ is invertible), so every nontrivial Fourier character $\chi \mapsto \chi(x_{U^a v})^{k_1} \chi(x_{U^b v})^{k_2} = \chi(x_{k_1 U^a v + k_2 U^b v})$ ($(k_1, k_2) \ne (0, 0)$) integrates to~$0$ against~$\mu$.
+Hence $(\chi(x_{U^a v}), \chi(x_{U^b v}))$ is uniformly distributed on $(S^1)^2$, which implies that the zero-mean functions $h_R \circ T^a$ ($a \ge 0$) are pairwise orthogonal in $L^2(\mu)$ with common norm $\|h_R\|_{L^2(\mu)}$.
+Using $(c + u)_+ \le c + |u|$ (for $c = \log m + b_R \ge 0$) and Cauchy--Schwarz in~\eqref{eq:inf-det-upper} gives
+\[
+  \Lambda(I - Y) \le \frac{\log 2}{n} + \log m + b_R + \frac{\|h_R\|_{L^2(\mu)}}{\sqrt{n}}.
+\]
+Letting $n \to \infty$ yields $\Lambda(I - Y) \le \log m + b_R$, and then letting $R \to \infty$ gives $\Lambda(I - Y) \le \log m$.
+Combining both inequalities gives $\cL_G(A) = \Lambda(I - Y) = \log m$ and $\Det_G(A) = m$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:fin-upper}}{Proposition 6.5}}\label{subsec:fin-upper}
+
+\begin{proof}[Proof of \Cref{prop:fin-upper}]
+\emph{Part~\textup{(i)}.}
+Fix $i \ge 1$.
+In the group-element basis $\{\delta_g : g \in Q_i\}$ of $\ell^2(Q_i)$, the matrix of $R_{A_i} = I - m R_{(1-x)t}$ has integer entries and is congruent to the identity matrix modulo~$m \ge 2$.
+Its determinant is therefore an integer congruent to~$1 \bmod m$, hence nonzero; thus $R_{A_i}$ is invertible, $|\det R_{A_i}| \ge 1$, and $\cL_{Q_i}(A_i) = |Q_i|^{-1} \log |\det R_{A_i}| \ge 0$.
+
+Decomposing $Q_i$ into $h_i = [Q_i : B_i]$ left cosets of $B_i$, right multiplication by $B_i$ splits $\ell^2(Q_i)$ into $h_i$ copies of the regular representation of the finite abelian group $B_i$.
+Therefore $\ell^2(Q_i)$ decomposes as the orthogonal direct sum $\bigoplus_{\chi \in \widehat{B}_i} E_\chi$, where each character eigenspace
+\[
+  E_\chi := \{f \in \ell^2(Q_i) : f \cdot b = \chi(b) f \text{ for all } b \in B_i\}
+\]
+has dimension $h_i$.
+Because $G_i \cap B = p^i B$ and $t$ normalizes $B$, conjugation by $t$ descends to a well-defined automorphism of $B_i$ given by $t x_w t^{-1} = x_{Uw}$ in $B_i$.
+For any $f \in E_\chi$ and $b \in B_i$, we have
+\[
+  (f \cdot t) \cdot b = f \cdot \bigl((t b t^{-1}) t\bigr) = \bigl(f \cdot (t b t^{-1})\bigr) \cdot t = \chi(t b t^{-1})\,(f \cdot t) = (T\chi)(b)\,(f \cdot t),
+\]
+so right multiplication by $t$ maps $E_\chi$ unitarily onto $E_{T\chi}$, while right multiplication by $1 - x$ acts on $E_\chi$ as the scalar $1 - \chi(x)$.
+
+Consequently, each $T$-orbit $O \subset \widehat{B}_i$ of length $l := |O|$ defines an $R_{A_i}$-invariant subspace $E_O := \bigoplus_{\chi \in O} E_\chi$ of dimension $l h_i$, and $\ell^2(Q_i) = \bigoplus_{O} E_O$ orthogonally.
+Enumerate $O = (\chi_0, \chi_1, \dots, \chi_{l-1})$ with $\chi_{j+1} = T\chi_j$ (indices modulo~$l$), and let $Y_j : E_{\chi_j} \to E_{\chi_{j+1}}$ denote the restriction of right multiplication by $m(1 - x)t$.
+Then on $E_O$, the linear system $R_{A_i} u = b$ reads
+\[
+  u_j - Y_{j-1} u_{j-1} = b_j \qquad (j \in \Z/l\Z).
+\]
+If $l = 1$, the determinant on $E_O$ is directly $\det(I_{h_i} - Y_0)$.
+If $l \ge 2$, performing block row elimination successively for $j = 1, \dots, l - 1$ (using the identity diagonal pivots $I_{h_i}$, which preserves the determinant) reduces the system to $(I_{h_i} - Y_{l-1} \cdots Y_1 Y_0) u_0 = \tilde{b}_0$.
+Since $Y_j = m(1 - \chi_j(x))\, (R_t|_{E_{\chi_j}})$, pulling out the $l$ scalar factors leaves the composition $V_O := R_{t^l}|_{E_{\chi_0}} \in \mathrm{U}(h_i)$, establishing~\eqref{eq:orbit-block-det}.
+Multiplying $|\det(R_{A_i}|_{E_O})|$ over all orbits $O$ and dividing the logarithm by $|Q_i| = |\widehat{B}_i| h_i$ gives the stated formula for $\cL_{Q_i}(A_i)$.
+
+\medskip
+\noindent\emph{Part~\textup{(ii)}.}
+Reducing row vectors $\ell \in (\Z/p^{i+1}\Z)^r$ modulo $p^i$ maps $\widehat{B}_{i+1}$ onto $\widehat{B}_i$ with equal fiber sizes $p^r$ and commutes with~$T$.
+If $\ell U^j v \equiv 0 \pmod{p^{i+1}}$ for some $j \ge 0$, then also $\ell U^j v \equiv 0 \pmod{p^i}$; hence $\theta_{i+1}(v) \le \theta_i(v)$, so $\theta_\infty(v) := \lim_{i \to \infty} \theta_i(v)$ exists.
+
+Now fix $i \ge 1$ and an orbit $O \subset \widehat{B}_i$ of length $l = |O|$.
+If $O$ hits the kernel hyperplane $\{\chi(x) = 1\}$, then $\prod_{\chi \in O} (1 - \chi(x)) = 0$, so~\eqref{eq:orbit-block-det} equals $\det(I_{h_i}) = 1$ and contributes~$0$ to $\cL_{Q_i}(A_i)$.
+Let $\mathcal{H}_i \subset \widehat{B}_i$ denote the union of all zero-hitting orbits (so $|\mathcal{H}_i|/|\widehat{B}_i| = \theta_i(v)$), and let $\mathcal{H}_i^c := \widehat{B}_i \setminus \mathcal{H}_i$.
+On any surviving orbit $O \subseteq \mathcal{H}_i^c$, every eigenvalue $\omega$ of the unitary matrix $V_O$ satisfies $|\omega| = 1$, and using $|1 - z\omega| \le 1 + |z| \le 2 \max(1, |z|)$ for each of the $h_i$ eigenvalues gives
+\begin{equation}\label{eq:surviving-orbit-ub}
+  \frac{1}{l h_i} \log \abs{\det\left(I_{h_i} - m^l \prod_{\chi \in O} (1 - \chi(x))\, V_O\right)}
+  \le \frac{\log 2}{l} + \left(\log m + \frac{1}{l} \sum_{\chi \in O} \log|1 - \chi(x)|\right)_+.
+\end{equation}
+
+Let $\nu_i$ be the uniform probability measure on $\widehat{B}_i$, and let $\mu$ be Haar probability measure on $\widehat{B} \simeq \T^r$.
+For any fixed integer $a \ge 1$, the condition $T^a \chi = \chi$ implies $\chi(x_{(U^a - I)v}) = 1$.
+Because $U^a v \ne v$, the integer vector $w_a := (U^a - I)v \in \Z^r$ is nonzero; let $p^e$ be the largest power of $p$ dividing all coordinates of $w_a$.
+For any $i > e$, fixing all coordinates of $\ell \in (\Z/p^i\Z)^r$ except one corresponding to a coordinate of $w_a$ with $p$-adic valuation~$e$, the linear congruence $\ell w_a \equiv 0 \pmod{p^i}$ has at most $p^e$ solutions in that coordinate, so
+\[
+  \nu_i\bigl(\{\chi \in \widehat{B}_i : T^a \chi = \chi\}\bigr) \le p^{e - i} = O_{U, a, v}(p^{-i}).
+\]
+Summing over $1 \le a \le J$ shows that for every fixed $J \ge 1$, the $\nu_i$-measure of the union of all orbits of length at most $J$ tends to~$0$ as $i \to \infty$.
+Since $\frac{\log 2}{l} \le \frac{\log 2}{J}$ on orbits of length $> J$ and $\frac{\log 2}{l} \le \log 2$ on all orbits, letting $i \to \infty$ and then $J \to \infty$ shows that the first term $\frac{\log 2}{l}$ in~\eqref{eq:surviving-orbit-ub} contributes $o(1)$ to $\cL_{Q_i}(A_i)$.
+
+For the second term in~\eqref{eq:surviving-orbit-ub}, fix $R > 0$ and define $g_R(\chi) := \log \max(e^{-R}, |1 - \chi(x)|)$, $b_R := \int_{\widehat{B}} g_R\,d\mu \ge 0$, and $h_R := g_R - b_R$ as in the proof of \Cref{prop:inf-det}.
+Let $\mathcal{P}_i h_R(\chi) := |O(\chi)|^{-1} \sum_{\psi \in O(\chi)} h_R(\psi)$ denote the orbit average of $h_R$ on the $T$-orbit $O(\chi)$ of $\chi \in \widehat{B}_i$.
+On every surviving orbit $O \subseteq \mathcal{H}_i^c$, since $\log|1 - \psi(x)| \le g_R(\psi)$ and $\log m + b_R \ge 0$, every $\chi \in O$ satisfies
+\[
+  \left(\log m + \frac{1}{l} \sum_{\psi \in O} \log|1 - \psi(x)|\right)_+
+  \le \log m + b_R + \bigl|\mathcal{P}_i h_R(\chi)\bigr|.
+\]
+Integrating this bound over $\chi \in \mathcal{H}_i^c$ and noting that $|\mathcal{P}_i h_R|$ is nonnegative on $\widehat{B}_i$ yields
+\begin{equation}\label{eq:orbit-avg-split}
+  \cL_{Q_i}(A_i) \le o(1) + \bigl(1 - \theta_i(v)\bigr)(\log m + b_R) + \int_{\widehat{B}_i} |\mathcal{P}_i h_R|\,d\nu_i.
+\end{equation}
+To show that the last integral vanishes as $i \to \infty$, fix any window length $J \ge 1$.
+Because $\mathcal{P}_i$ is $T$-invariant ($\mathcal{P}_i(h_R \circ T^a) = \mathcal{P}_i h_R$), we have $\mathcal{P}_i h_R = \mathcal{P}_i\bigl(J^{-1} \sum_{a=0}^{J-1} h_R \circ T^a\bigr)$.
+Applying the triangle inequality inside each orbit (so $\|\mathcal{P}_i F\|_{L^1(\nu_i)} \le \|F\|_{L^1(\nu_i)}$) and then Cauchy--Schwarz gives
+\[
+  \int_{\widehat{B}_i} |\mathcal{P}_i h_R|\,d\nu_i
+  \le \left(\int_{\widehat{B}_i} \abs{\frac{1}{J} \sum_{a=0}^{J-1} h_R(T^a \chi)}^2 d\nu_i(\chi)\right)^{1/2}.
+\]
+Because the integrand $\bigl|J^{-1}\sum_{a=0}^{J-1} h_R \circ T^a\bigr|^2$ is a fixed continuous function on $\widehat{B} \simeq \T^r$ and $\nu_i$ is the uniform measure on the full $p^i$-torsion grid, its Riemann sum converges as $i \to \infty$ to the Haar integral
+\[
+  \left(\int_{\widehat{B}} \abs{\frac{1}{J} \sum_{a=0}^{J-1} h_R(T^a \chi)}^2 d\mu(\chi)\right)^{1/2}
+  = \frac{\|h_R\|_{L^2(\mu)}}{\sqrt{J}},
+\]
+where the last equality uses the pairwise $L^2(\mu)$-orthogonality of $h_R \circ T^a$ ($a \ge 0$) proved in \Cref{prop:inf-det}.
+Letting $i \to \infty$ in~\eqref{eq:orbit-avg-split} and then $J \to \infty$ yields $\limsup_{i \to \infty} \cL_{Q_i}(A_i) \le (1 - \theta_\infty(v))(\log m + b_R)$.
+Finally, letting $R \to \infty$ sends $b_R \downarrow 0$ and gives $\limsup_{i \to \infty} \cL_{Q_i}(A_i) \le (1 - \theta_\infty(v))\log m$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:binomials}}{Proposition 6.6}}\label{subsec:binomials}
+
+\begin{proof}[Proof of \Cref{prop:binomials}]
+If $A = 0$, then $\cL_{\Gamma/N_i}(A_{N_i}) = 0 = \cL_\Gamma(A)$ for all~$i$.
+If $A = a g$ ($a \in \Q^\times$, $g \in \Gamma$), then right multiplication by $g$ is unitary on $\ell^2(\Gamma)$ and on every $\ell^2(\Gamma/N_i)$, so $|R_A| = |a|I$ and $|R_{A_{N_i}}| = |a|I$, giving $\cL_{\Gamma/N_i}(A_{N_i}) = \log |a| = \cL_\Gamma(A)$ for all~$i$.
+
+Assume now that $A = ag + bh$ with $a, b \in \Q^\times$ and $g \ne h$.
+Put $u := h g^{-1} \in \Gamma \setminus \{1\}$, so $A = (a + bu)g$.
+Because $R_A = R_g R_{a + bu}$ with $R_g$ unitary (and similarly on $\Gamma/N_i$), we have $|R_A| = |R_{a + bu}|$ and $|R_{A_{N_i}}| = |R_{(a + bu)_{N_i}}|$.
+Let $U := R_u$ on $\ell^2(\Gamma)$ and $U_i := R_{u N_i}$ on $\ell^2(\Gamma/N_i)$; both are unitary operators.
+
+If $u$ has finite order $q \ge 2$ in $\Gamma$, then since $(N_i)$ is a descending residual chain, none of $u, u^2, \dots, u^{q-1}$ lies in $N_i$ once $i$ is sufficiently large, so $u N_i$ has exact order~$q$ in $\Gamma/N_i$ for all large~$i$.
+Then for all integers $k \in \Z$, the moments $\langle \delta_1, U^k \delta_1 \rangle = \1_{\{q \mid k\}}$ and $|\Gamma/N_i|^{-1}\Tr(U_i^k) = \1_{\{q \mid k\}}$ agree with the moments of the uniform probability measure on $\mu_q \subset S^1$.
+By Stone--Weierstrass approximation of continuous functions on $S^1$ by trigonometric polynomials, the spectral measure of $U$ at $\delta_1$ and the normalized eigenvalue measure of $U_i$ both equal the uniform probability measure on $\mu_q$.
+Pushing forward by $z \mapsto |a + bz|$ shows $\mu_{R_A} = \mu_{R_{A_{N_i}}}$ for all sufficiently large~$i$, whence $\cL_{\Gamma/N_i}(A_{N_i}) = \cL_\Gamma(A)$ eventually.
+
+Suppose finally that $u$ has infinite order in $\Gamma$, and let $q_i := \ord(u N_i) \ge 1$ be its order in $\Gamma/N_i$.
+Because $(N_i)$ is a descending residual chain, for every integer $M \ge 1$ none of $u, u^2, \dots, u^M$ lies in $N_i$ for large~$i$, so $q_i \to \infty$ as $i \to \infty$.
+By the same moment identification, the spectral measure of $U$ at $\delta_1$ is Haar probability measure $m_1$ on $S^1$, whereas the normalized eigenvalue measure of $U_i$ is the uniform probability measure on $\mu_{q_i}$.
+Hence
+\[
+  \cL_\Gamma(A) = \int_{S^1} L(|a + bz|)\,dm_1(z), \qquad
+  \cL_{\Gamma/N_i}(A_{N_i}) = \frac{1}{q_i} \sum_{z \in \mu_{q_i}} L(|a + bz|).
+\]
+If $|a| \ne |b|$, then $z \mapsto \log|a + bz|$ is continuous on $S^1$, so the uniform Riemann sums over $\mu_{q_i}$ converge to the Haar integral as $q_i \to \infty$.
+If $|a| = |b|$, then because $a, b \in \Q^\times \subset \R^\times$, we may write $|a + bz| = |b|\,|z - \xi|$ with $\xi := -a/b \in \{1, -1\}$.
+By \Cref{lem:jensen}, $\cL_\Gamma(A) = \log|b| + \int_0^1 \log|e(t) - \xi|\,dt = \log|b|$.
+On $\mu_n$ ($n := q_i \ge 1$):
+\begin{itemize}
+  \item If $\xi^n \ne 1$ (so $\xi = -1$ and $n$ is odd), then $\xi \notin \mu_n$ and $\prod_{z \in \mu_n} |\xi - z| = |\xi^n - 1| = 2$, yielding
+  \[
+    \frac{1}{n} \sum_{z \in \mu_n} L(|b|\,|z - \xi|) = \log|b| + \frac{\log 2}{n}.
+  \]
+  \item If $\xi^n = 1$, then $z = \xi$ contributes $L(0) = 0$, while differentiating $Z^n - 1 = (Z - \xi)\prod_{z \in \mu_n \setminus \{\xi\}} (Z - z)$ at $Z = \xi$ gives $\prod_{z \in \mu_n \setminus \{\xi\}} |\xi - z| = |n \xi^{n-1}| = n$ (including $n = 1$), yielding
+  \[
+    \frac{1}{n} \sum_{z \in \mu_n} L(|b|\,|z - \xi|) = \left(1 - \frac{1}{n}\right)\log|b| + \frac{\log n}{n}.
+  \]
+\end{itemize}
+In both cases $\cL_{\Gamma/N_i}(A_{N_i}) \to \log|b| = \cL_\Gamma(A)$ as $q_i \to \infty$, and exponentiating gives $\Det_{\Gamma/N_i}(A_{N_i}) \to \Det_\Gamma(A) \in (0, \infty)$.
+\end{proof}

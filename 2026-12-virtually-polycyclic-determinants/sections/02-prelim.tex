@@ -1,0 +1,141 @@
+\section{Preliminaries and External Arithmetic Inputs}\label{sec:prelim}
+
+In this section we fix notation used throughout the paper and state the precise normalization of our external arithmetic input.
+All logarithms are natural unless stated otherwise.
+For real $u$, we write $u_+ := \max(u, 0)$, and for $r \ge 0$ we set $\logp r := \max(0, \log r)$ (with $\logp 0 := 0$) and define the zero-omitted logarithm by
+\[
+  L(r) := \begin{cases}
+    \log r, & r > 0,\\
+    0, & r = 0.
+  \end{cases}
+\]
+We write $A \ll B$ or $A = O(B)$ to mean $|A| \le C B$ for a constant $C > 0$, and $A \asymp B$ to mean $A \ll B \ll A$, adding subscripts such as $\ll_{d,P}$ or $O_{M,\eps,u}(\cdot)$ to indicate all parameter dependencies.
+
+\subsection{The Compact Torus, Mahler Measure, and Torsion Orbits}\label{subsec:prelim-torus}
+
+Let $d \ge 1$.
+We write the compact $d$-torus $\T^d = (S^1)^d \subset (\C^\times)^d$ multiplicatively and equip it with the normalized Haar probability measure $m_d$.
+Set $e(t) := \exp(2\pi i t)$ for $t \in \R$ (extended componentwise to $e(\theta) := (e(\theta_1), \dots, e(\theta_d))$ for $\theta \in \R^d$), and equip $\T^d$ with the maximum metric inherited from $(\R/\Z)^d$, namely
+\[
+  \dist_{\T^d}\bigl(e(\theta), e(\theta')\bigr) := \max_{1 \le j \le d} \|\theta_j - \theta'_j\|_{\R/\Z},
+\]
+where $\|t\|_{\R/\Z} := \min_{k \in \Z} |t - k|$.
+For $f : \T^d \to \C$, its Lipschitz norm is $\|f\|_{\Lip} := \sup_{x \in \T^d} |f(x)| + \Lip(f)$, where $\Lip(f) := \sup_{x \ne y} |f(x) - f(y)| / \dist_{\T^d}(x, y)$.
+For $h = (h_1, \dots, h_d) \in \Z^d$, write $\|h\|_\infty := \max_j |h_j|$ and $x^h := \prod_{j=1}^d x_j^{h_j}$.
+For a Borel probability measure $\nu$ on $\T^d$ and an integrable function $f \in L^1(m_d)$, we write $\widehat{\nu}(h) := \int_{\T^d} x^h\,d\nu(x)$, $\widehat{f}(h) := \int_{\T^d} f(x) x^{-h}\,dm_d(x)$ (so trigonometric polynomials expand as $f(x) = \sum_h \widehat{f}(h) x^h$ and $\nu(f) = \sum_h \widehat{f}(h)\widehat{\nu}(h)$), and abbreviate $\nu(f) := \int_{\T^d} f\,d\nu$.
+
+A point $y \in \T^d$ is a \emph{torsion point} if it has finite order $\ord(y) := \min\{N \ge 1 : y^N = (1,\dots,1)\}$.
+Equivalently, $y \in \mu_N^d$ where $\mu_N := \{z \in \C : z^N = 1\}$ is the group of $N$-th roots of unity.
+For a fixed number field $K \subset \C$ and a torsion point $y \in \T^d$, the $K$-Galois orbit of $y$ is the finite set $\{\sigma(y) : \sigma \in \Gal(K(y)/K)\} \subset \T^d$ (with $\sigma$ acting coordinatewise), and $\nu_{K,y}$ denotes the uniform probability measure on this orbit.
+For any finite subgroup $H \le \T^d$, its annihilating lattice is
+\[
+  H^\perp := \{h \in \Z^d : x^h = 1 \text{ for all } x \in H\},
+\]
+a finite-index sublattice of $\Z^d$ satisfying $(H^\perp)^\perp = H$ by Pontryagin duality (or Smith normal form).
+We quantify the spread of $H$ and of a torsion point $y \in \T^d$ via the shortest nonzero annihilating characters:
+\[
+  D(H) := \min\{\|h\|_\infty : h \in H^\perp \setminus \{0\}\}, \qquad
+  \delta(y) := \min\{\|h\|_\infty : h \in \Z^d \setminus \{0\},\ y^h = 1\}.
+\]
+For a nonzero Laurent polynomial $P \in \C[X_1^{\pm 1}, \dots, X_d^{\pm 1}]$, we set $L_P(x) := L(|P(x)|)$ for $x \in \T^d$ (with $L_0 \equiv 0$).
+Its logarithmic Mahler measure is $\mahler(P) := \int_{\T^d} L_P\,dm_d$, which is finite whenever $P \not\equiv 0$ (\Cref{lem:haar-small}).
+
+\subsection{Group Ring Matrices, Finite Right \texorpdfstring{$G$}{G}-Sets, and Determinants}\label{subsec:prelim-groups}
+
+All groups in this paper are discrete.
+A group $G$ is \emph{virtually abelian} if it contains an abelian subgroup of finite index.
+Given a matrix $A = (a_{pq}) \in M_{n \times m}(\C G)$ (so each entry $a_{pq} = \sum_{g \in G} c_{pq,g} g$ has finite support), let $R_A : \ell^2(G)^n \to \ell^2(G)^m$ denote right multiplication on row vectors, where $\ell^2(G)$ carries the right regular action $\delta_h \cdot g := \delta_{hg}$.
+The operator $R_A$ is bounded with $\|R_A\| \le \sum_{p,q} \|a_{pq}\|_{\ell^1}$, where $\|\sum_g c_g g\|_{\ell^1} := \sum_g |c_g|$.
+Setting $|R_A| := (R_A^* R_A)^{1/2}$ on the source space $\ell^2(G)^n$, the \emph{spectral measure} $\mu_{R_A}$ is the unique finite Borel measure on $[0, \|R_A\|]$ determined on continuous functions $f \in C([0, \|R_A\|], \R)$ by
+\[
+  \int f(t)\,d\mu_{R_A}(t) = \sum_{p=1}^n \langle e_p, f(|R_A|) e_p \rangle,
+\]
+where $e_p \in \ell^2(G)^n$ has $\delta_1$ in coordinate~$p$ and~$0$ elsewhere.
+Note that $\mu_{R_A}([0, \|R_A\|]) = n$ (we do not divide by~$n$, matching~\cite[Definition~4]{Kammeyer26}).
+The \emph{logarithmic Fuglede--Kadison determinant} and \emph{Fuglede--Kadison determinant} of $A$ over $G$ are defined by
+\begin{align*}
+  \cL_G(A) &:= \int_{[0,\infty)} L(t)\,d\mu_{R_A}(t) = \int_{(0,\infty)} \log t\,d\mu_{R_A}(t) \in [-\infty, \infty), \\
+  \Det_G(A) &:= \exp\bigl(\cL_G(A)\bigr) \in [0, \infty),
+\end{align*}
+with $\exp(-\infty) := 0$.
+In particular, the zero spectrum is omitted from the logarithm, and $\Det_G(0) = 1$.
+
+More generally, let $X$ be any nonempty finite right $G$-set (so $(xg_1)g_2 = x(g_1 g_2)$ and $x \cdot 1 = x$ for $x \in X$ and $g_1, g_2 \in G$).
+The permutation representation $\delta_x \cdot g := \delta_{xg}$ turns $\ell^2(X)$ into a unitary right $\C G$-module, inducing the finite-dimensional linear map $R_{X,A} : \ell^2(X)^n \to \ell^2(X)^m$ of norm at most $\sum_{p,q} \|a_{pq}\|_{\ell^1}$.
+We define its normalized source spectral measure on $[0, \infty)$ by
+\[
+  \int f(t)\,d\mu_{X,A}(t) := \frac{1}{|X|} \Tr_{\ell^2(X)^n}\bigl(f(|R_{X,A}|)\bigr),
+\]
+so $\mu_{X,A}$ is the counting measure of all $n|X|$ singular values of $R_{X,A}$ (with multiplicity, including zeros) divided by $|X|$, and has total mass~$n$.
+We set $\cL_X(A) := \int L(t)\,d\mu_{X,A}(t)$ and $\Det_X(A) := \exp(\cL_X(A))$.
+When $N \triangleleft G$ is a finite-index normal subgroup and $X = G/N$ with right multiplication $(Nh) \cdot g = Nhg$, left translation invariance on $G/N$ implies that $\mu_{G/N, A}$ coincides with the group spectral measure $\mu_{R_{A_N}}$ of the reduced matrix $A_N \in M_{n \times m}(\C(G/N))$, so $\cL_{G/N}(A_N) = \cL_{G/N}(A)$ and $\Det_{G/N}(A_N) = \Det_{G/N}(A)$.
+Equivalently, $\cL_X(A)$ equals the sum of $\log \lambda$ over all positive singular values $\lambda$ of $R_{X,A}$, divided by $|X|$.
+
+When $G$ is finitely generated with a fixed finite symmetric generating set, let $|g|$ denote the word length of $g \in G$, and for any finite-index normal subgroup $N \triangleleft G$ write $\sigma(N) := \min\{|g| : g \in N \setminus \{1\}\}$ (with $\sigma(\{1\}) := +\infty$).
+A \emph{residual chain} in $G$ is a descending sequence $N_1 \ge N_2 \ge \cdots$ of finite-index normal subgroups with $\bigcap_{i \ge 1} N_i = \{1\}$ (repetitions allowed, and prepending $N_0 = G$ does not affect limits).
+
+\subsection{Heights, Discriminants, and the Varying-Field Three-Term \texorpdfstring{$abc$}{abc} Inequality}\label{subsec:prelim-heights}
+
+Let $E$ be a number field of degree $d_E := [E:\Q]$ with ring of integers $\cO_E$.
+For each nonzero prime ideal $\fp \subset \cO_E$, write $\Norm\fp := |\cO_E / \fp|$ for its absolute norm, $v_\fp : E^\times \to \Z$ for the normalized discrete valuation (the exponent of $\fp$ in the fractional ideal factorization of $x\cO_E$), and $|x|_\fp := (\Norm\fp)^{-v_\fp(x)}$ (with $|0|_\fp := 0$).
+Let $\disc(E) \in \Z \setminus \{0\}$ denote the absolute field discriminant of $E$ (the discriminant of any $\Z$-basis of $\cO_E$).
+
+For a nonzero tuple $a = (a_0, \dots, a_k) \in E^{k+1} \setminus \{0\}$, the \emph{absolute logarithmic projective Weil height} of $a$ is
+\begin{equation}\label{eq:weil-height}
+  h_E(a) := \frac{1}{d_E} \left( \sum_{\sigma : E \hookrightarrow \C} \log \max_{0 \le i \le k} |\sigma(a_i)|
+  + \sum_{\fp} \log \max_{0 \le i \le k} |a_i|_\fp \right),
+\end{equation}
+where $\sigma$ runs over all $d_E$ distinct field embeddings $E \hookrightarrow \C$ (counting complex conjugate pairs separately) and $\fp$ runs over all nonzero prime ideals of $\cO_E$ (only finitely many terms are nonzero).
+By the product formula, $h_E((x)) = 0$ for every $x \in E^\times$, and $h_E(a)$ is invariant under field extensions $L/E$: $h_L(a) = h_E(a)$~\cite{BombieriGubler06}.
+For $\alpha \in E$, we write $h(\alpha) := h_E(\alpha, 1)$; by the product formula, $h(\alpha^{-1}) = h(\alpha)$ for $\alpha \in E^\times$, and $h(\alpha^q) = q h(\alpha)$ for every integer $q \ge 1$.
+For a tuple $a = (a_0, a_1, a_2) \in (E^\times)^3$, define its \emph{normalized logarithmic radical} by
+\begin{equation}\label{eq:radical-def}
+  \rad_E(a) := \frac{1}{d_E} \sum_{\substack{\fp \subset \cO_E \text{ nonzero prime} \\ v_\fp(a_0),\, v_\fp(a_1),\, v_\fp(a_2) \text{ not all equal}}} \log \Norm\fp.
+\end{equation}
+
+Our Layer~I proofs rely on a single nonclassical arithmetic input: the following varying-field three-term $abc$ height inequality.
+
+\begin{theorem}[Varying-Field Three-Term $abc$ Inequality~{\cite{OpenAIVojta26,Sutherland26}}]\label{thm:ext-abc}
+For every pair of real numbers $\eps > 0$ and $u > 0$, there exists a constant $C = C(\eps, u) > 0$ (depending only on $\eps$ and $u$, independent of the number field and its degree) such that for every number field $E$ of degree $d_E = [E:\Q]$ and every triple $a = (a_0, a_1, a_2) \in (E^\times)^3$ with $a_0 + a_1 + a_2 = 0$,
+\begin{equation}\label{eq:ext-abc}
+  h_E(a) \le (1 + \eps)\,\rad_E(a) + C\,d_E^u \left( 1 + \frac{\log |\disc(E)|}{d_E} \right).
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Exact Lean~4 correspondence and normalizations]\label{rem:lean-audit}
+\Cref{thm:ext-abc} is the exact specialization $(n = 2, b = 1, F = E)$ of the Lean~4 theorem \nolinkurl{OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc} in \texttt{openai/math} (commit \nolinkurl{0a7d702ba75db81ba09de7600adeefcd637588c1}, file \nolinkurl{OAI/NumberTheory/Vojta/Unbounded/SharpHigherAbc.lean})~\cite{OpenAIVojta26}, compiled against \texttt{mathlib4} commit \nolinkurl{d13f23b723b8a846827a245b89c10fc7d3f11612}~\cite{Mathlib26}.
+Let us record the exact correspondence of each term, verified directly in the Lean and Mathlib sources:
+\begin{enumerate}
+  \item \emph{Quantifier order and exceptional polynomial:} The Lean statement quantifies $n \ge 2$, $\eps > 0$, $b \ge 1$, produces a nonzero homogeneous polynomial $P \in \Q[X_0, \dots, X_{n-1}]$ with $(n = 2 \implies P = 1)$, then quantifies $u > 0$ and yields a constant $C \in \R$ (which we may replace by $\max(C, 1) > 0$, since \texttt{cost u E} is positive) \emph{before} quantifying over all number fields $F, E$ with an $F$-algebra structure on $E$ and tuples $a : \mathrm{Fin}(n+1) \to E$.
+  For $n = 2$ and $b = 1$, we have $P = 1$ (so the nonvanishing hypothesis $P(a_0, a_1) \ne 0$ holds automatically), and taking $F = E$ with the identity algebra makes the coordinate-ratio intermediate field equal to~$E$, so its relative degree over~$F$ is $1 \le b$, while the error term \texttt{C * cost u F} specializes to \texttt{C * cost u E}.
+  \item \emph{Vanishing relative ramification:} In \texttt{FieldTerms.lean}, the relative ramification term \texttt{charge F E} sums $((e_{\fp}(E/F) - 1) \log \Norm\fp)/d_E$ over nonzero prime ideals $\fp \subset \cO_E$.
+  By \nolinkurl{Mathlib.RingTheory.RamificationInertia.Ramification}, for the identity extension $F = E$ every nonzero prime ideal $\fp$ has $e_\fp(E/E) = \operatorname{length}_{(\cO_E)_\fp}\bigl((\cO_E)_\fp / \fp(\cO_E)_\fp\bigr) = 1$, so \texttt{charge E E = 0}.
+  \item \emph{Height, radical, and discriminant normalizations:} In \nolinkurl{Mathlib.NumberTheory.Height.NumberField}, \texttt{Height.logHeight a} is the unnormalized sum over infinite places (counted with multiplicity $1$ if real and $2$ if complex, matching all $d_E$ complex embeddings in~\eqref{eq:weil-height}) and finite places (normalized by $|x|_\fp \cdot (\Norm\fp)^{v_\fp(x)} = 1$).
+  Hence $\texttt{tupleHeight a} = \texttt{Height.logHeight a} / [E : \Q]$ equals~\eqref{eq:weil-height}, \texttt{radical a} equals~\eqref{eq:radical-def}, \texttt{NumberField.discr E} equals $\disc(E)$, and \texttt{cost u E} equals $d_E^u (1 + d_E^{-1} \log|\disc(E)|)$.
+\end{enumerate}
+Independent multi-kernel verification of \texttt{sharp\_higher\_abc} (via Lean's default and paranoid kernels, \texttt{nanoda}, \texttt{con-leche}, \texttt{con-ron}, and \texttt{comparator}) is archived by Sutherland~\cite{Sutherland26}, confirming dependence solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{remark}
+
+\subsection{Virtually Polycyclic Groups and Lattice Conjugation Actions}\label{subsec:prelim-polycyclic}
+
+A group $P$ is \emph{polycyclic} if it admits a finite subnormal series
+\[
+  \{1\} = P_0 \triangleleft P_1 \triangleleft \cdots \triangleleft P_n = P
+\]
+whose successive quotients $P_{j+1}/P_j$ are cyclic (finite or infinite).
+A group $G$ is \emph{virtually polycyclic} if it contains a polycyclic subgroup of finite index.
+
+In \Cref{sec:dichotomy,sec:heisenberg}, we frequently work with a free abelian subgroup $B \simeq \Z^r$ ($r \ge 1$) of a discrete group $G$ normalized by an element $t \in G$, i.e., $t B t^{-1} = B$.
+Fixing a $\Z$-basis of $B$ and writing elements of $B$ multiplicatively as $x_v$ indexed by column vectors $v \in \Z^r$ (so $x_v x_w = x_{v+w}$), conjugation by $t$ takes the form
+\[
+  t x_v t^{-1} = x_{Uv} \qquad \text{for a unique matrix } U \in \GL_r(\Z).
+\]
+For a prime $p$ and integer $i \ge 1$, write $p^i B := \{x_{p^i v} : v \in \Z^r\}$.
+Whenever a finite-index normal subgroup $G_i \triangleleft G$ satisfies $G_i \cap B = p^i B$, the quotient $B_i := B / p^i B \simeq (\Z/p^i\Z)^r$ embeds naturally as a subgroup of $Q_i := G/G_i$.
+Its dual character group $\widehat{B}_i$ consists of all characters $\chi_\ell(x_v) := e(\ell v / p^i)$ indexed by row vectors $\ell \in (\Z/p^i\Z)^r$, forming the full $p^i$-torsion grid in the dual torus $\widehat{B} \simeq (S^1)^r$.
+The dual conjugation map $T : \widehat{B} \to \widehat{B}$ given by $(T\chi)(x_v) := \chi(t x_v t^{-1}) = \chi(x_{Uv})$ preserves $\widehat{B}_i$ and acts on row vectors by right multiplication $\ell \mapsto \ell U \pmod{p^i}$.
+For a nonzero column vector $v \in \Z^r$, we denote by $\theta_i(v)$ the proportion (by cardinality) of characters $\chi \in \widehat{B}_i$ whose $T$-orbit visits the kernel hyperplane $\{\chi(x_v) = 1\}$:
+\[
+  \theta_i(v) := \frac{1}{p^{ir}} \abs{\bigl\{\chi \in \widehat{B}_i : \text{there exists } j \ge 0 \text{ with } (T^j \chi)(x_v) = 1\bigr\}}.
+\]
+
