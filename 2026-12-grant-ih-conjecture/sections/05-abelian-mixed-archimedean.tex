@@ -1,0 +1,377 @@
+\section{Abelian and Mixed Global Tail Reductions, and Archimedean Separation}\label{sec:abelian-mixed}
+
+Having disposed of all-coset divisors, stabilizer quotients, and pure algebraic tori in \Cref{sec:reductions-tori}, we now handle the two remaining global regimes---pure abelian varieties (\Cref{subsec:abelian-red}) and genuinely mixed non-split semiabelian varieties (\Cref{subsec:mixed-horiz,subsec:mixed-radial})---and establish archimedean pointwise separation for arbitrary non-split semiabelian varieties (\Cref{subsec:arch-sep}).
+Crucially, \Cref{subsec:abelian-red,subsec:mixed-horiz,subsec:mixed-radial} are completely unconditional (\layerzero), whereas \Cref{subsec:arch-sep} invokes only \Cref{in:ezp-arch} (\layerone).
+
+\subsection{Pure Abelian Global-to-Single-Point Reduction (\layerzero)}\label{subsec:abelian-red}
+
+On a positive-dimensional abelian variety $A/K$ with symmetric ample line bundle $L$, let $\htate_L$ denote the N\'eron--Tate height, and for any proper closed subvariety $Z \subsetneq A_{\Kbar}$ let $\ell_{Z,v}$ denote the truncated local proximity ($-\log \min(1, \dist_{\mathrm{flat}}(\cdot, Z))$ at $v \mid \infty$; normalized projective equation proximity at $v \nmid \infty$), with $\ell_{\varnothing, v} \equiv 0$.
+Write $W(Y)$ for the union of all positive-dimensional cosets of abelian subvarieties contained in $Y$.
+Recall from~\cite{DLS26} (\Cref{in:classical}(d)) that under the canonical place normalization ($|\varpi_v|_v = e^{-1}$ with $n_v = (\log \# k_v)/[K:\Q]$ at finite places, and standard weights at archimedean places), for an effective divisor $X$ on $A/K$ with $L_X = \cO_A(X)$, the canonically normalized (zero-mean against the canonical measure $m_v$) local N\'eron functions $\lhat_{X,v}$ obey
+\begin{equation}\label{eq:dls-decomp}
+  \htate_{L_X}(P) + \kappa(A, X) = \sum_{v \in M_K} n_v \lhat_{X,v}(P) \qquad \bigl(P \in A(K) \setminus |X|\bigr),
+\end{equation}
+where $\kappa(A, X) \ge 0$ is invariant under finite field extensions and $\kappa(A, X) > 0$ whenever $X$ is not a sum of torsion cosets of abelian subvarieties.
+
+We assemble the recursive quotient-table extraction from a positive-proportion deep tail, together with the exact pointwise finite-place orbit-sum bound (valid for arbitrary geometrically irreducible finite-stabilizer subvarieties, including curves).
+
+\begin{lemma}[Finite-place and archimedean quotient tables for abelian deep tails; \layerzero]\label{lem:ab-quotient-table}
+Let $A/K$ be a positive-dimensional abelian variety and let $X \subsetneq A$ be a geometrically irreducible closed subvariety with finite stabilizer (allowing $\dim X = 0$ or $\dim X = 1$).
+There exist a fixed finite extension $K_0/K$ and a fixed finite table of connected-kernel quotients and geometrically irreducible finite-stabilizer subvarieties $(\pi_i : A \twoheadrightarrow B_i, Y_i \subsetneq B_i)$ defined over $K_0$ with $\pi_i^{-1}(Y_i) \subseteq X$ (taking $(\id_A, X)$ as the initial entry, with $\operatorname{codim}_{B_i} Y_i > \operatorname{codim}_A X$ for all further entries, recursively closed under the positive-dimensional coset unions $W(Y_i)$) satisfying:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \textbf{Pointwise finite-place orbit-sum bound:} For every fixed finite extension $F/K_0$ and finite place $v$ of $F$, there exist $T_0, C > 0$ and a fixed finite local extension $L/F_v$ such that for every $x \in \DivGrp(A(F)) \setminus X$ and every $T \ge T_0$,
+  \begin{equation}\label{eq:ab-fin-orbit-sum}
+    \frac{1}{d_x} \sum_{\substack{y \in \cO_x \\ \ell_{X,v}(y) > T}} \ell_{X,v}(y)
+    \le C \sum_i \frac{1}{d_{\pi_i x}} \max_{z \in \cO_{\pi_i x} \cap B_i(L)} \ell_{Y_i, v}(z)
+  \end{equation}
+  (empty maximum~$0$, and each maximum ranges over uniformly boundedly many candidates).
+  \item \textbf{Deep-tail single-point extraction:} When $X$ is an ample divisor with $L_X = \cO_A(X)$, for every fixed finite extension $F/K_0$, every place $v$ of $F$, and every generic sequence $(x_j)_{j \ge 1}$ in $\DivGrp(A(F))$ with $H_j := 1 + \htate_{L_X}(x_j)$ and
+  \[
+    \lim_{T \to \infty} \limsup_{j \to \infty} H_j^{-1} \int (\ell_{X,v} - T)^+\,\dd\mu_j > 0,
+  \]
+  after passing to a subsequence there exist a table entry $(\pi : A \twoheadrightarrow B, Y)$ with $\dim Y > 0$ and $F$-conjugates $z_j$ of $\pi(x_j)$ ($d_j := [F(z_j):F] \to \infty$, $1 + \htate_B(z_j) \ll H_j$) such that $\ell_{W(Y), v}(z_j) = o(\ell_{Y,v}(z_j))$ and:
+  \begin{enumerate}[label=\textup{(\arabic*)}]
+    \item if $v$ is finite, there exist a fixed finite extension $L/F_v$ and $c > 0$ such that $z_j \in B(L)$ and $\ell_{Y,v}(z_j) \ge c\, d_j H_j$;
+    \item if $v$ is archimedean, $\liminf_{j \to \infty} \log(\ell_{Y,v}(z_j)/H_j) / \log d_j \ge 1$.
+  \end{enumerate}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first build the finite table by descending on $\dim Y$ (equivalently, strictly increasing codimension).
+For any geometrically irreducible finite-stabilizer $Y \subsetneq B$, work over $\C$ and form the algebraic incidence locus in $B \times \PP(\Lie B)$ consisting of pairs $(x, [u])$ where all directional derivatives along $u$ of the local defining equations of $Y$ vanish at $x$; by analytic continuation, this equals $\bigcup_H Y_H \times \PP(\Lie H)$ over positive-dimensional abelian subvarieties $H \le B$, where $Y_H := \bigcap_{h \in H} (Y - h)$.
+Because $H$ is determined by its rational period subspace $\Lambda_H \otimes \Q$, there are at most countably many such $H$; by the Baire category theorem on irreducible components, only finitely many $H$ are needed to cover the incidence locus, proving that $W(Y) = \bigcup_H Y_H$ is a proper Zariski-closed subset of $Y$ (defined over $\Kbar$).
+Quotienting each irreducible component $U$ of $W(Y)$ by $\Stab(U)^0$ (\cite{Brion17-Struct}) yields a finite-stabilizer subvariety of strictly larger codimension with preimage inside $X$; iterating finitely many times builds the finite table over $K_0$.
+
+For~(a), fix a finite place $v \mid p$ and any table entry $(B, Y)$ with $W := W(Y)$.
+By Scanlon's automatic uniformity for Mordell--Lang~\cite[Theorem~4.5, Corollary~4.6]{Scanlon04} (\Cref{in:classical}(b)) applied to the translate family $Y - Q$, there is a uniform integer $M \ge 1$ such that $|(Q + B_{\tor}) \cap (Y \setminus W)| \le M$ for every $Q \in B(\Kbar)$.
+Let $\cG \subset B^{M+1} \times B^M$ be the graph of the difference morphism $(x_0, \dots, x_M) \mapsto (x_1 - x_0, \dots, x_M - x_0)$, let $Z \subset B^M$ be the constructible image of $(Y \setminus W)^{M+1}$, and stratify $B^M \setminus Z = \bigcup_j (F_j \setminus Z_j)$ into finitely many locally closed strata defined over $F$.
+For any $M + 1$ distinct conjugates $x_0, \dots, x_M \in \cO_x$, their difference tuple $t = (x_i - x_0)_{i=1}^M \in B_{\tor}^M$ avoids $Z$ and hence lies in some $F_j \setminus Z_j$.
+Set-theoretically,
+\[
+  \cG \cap \mathrm{pr}_x^{-1}(Y^{M+1}) \cap \mathrm{pr}_t^{-1}(F_j)
+  \subseteq \mathrm{pr}_t^{-1}(Z_j) \cup \bigcup_{i=0}^M \mathrm{pr}_i^{-1}(W).
+\]
+By $p$-adic Tate--Voloch separation for torsion (\cite{Scanlon99,DLS26}, \Cref{in:classical}(b),(d)), $d_{Z_j}(t) := e^{-\ell_{Z_j, v}(t)}$ is bounded uniformly away from~$0$; applying the Nullstellensatz on standard affine charts yields $\min_i \ell_{Y,v}(x_i) \le C_2 + D \sum_{i=0}^M \ell_{W,v}(x_i)$.
+In particular, whenever $y \in \cO_x$ has local degree $[F_v(y):F_v] > M$, picking $M+1$ distinct $F_v$-conjugates of $y$ (which share equal $\ell_{Y,v}$ and $\ell_{W,v}$) forces $\ell_{Y,v}(y) \le C_3(1 + \ell_{W,v}(y))$, passing its deep tail to the recursive table entries covering $W$.
+All remaining conjugates satisfy $[F_v(y):F_v] \le M$, hence lie in a single fixed finite extension $L/F_v$ (by Krasner's lemma and compactness of Eisenstein minimal polynomials of fixed degree over finite unramified extensions, there are only finitely many extensions of $F_v$ of degree $\le M$ inside $\overline{F}_v$); any two such conjugates differ in the finite group $B(L)_{\tor}$, bounding their count uniformly.
+Iterating down the finite table proves~\eqref{eq:ab-fin-orbit-sum}.
+
+For~(b), on any table entry $(B, Y)$ whose conjugate sequence $z_j$ had bounded degree $d_j = O(1)$, bounded denominators would trap $z_j$ inside a fixed finite extension of $F$ while genericity forces $\htate_B(z_j) \to \infty$, whereupon Faltings's approximation theorem~\cite[Theorem~2]{Faltings91} (\Cref{in:classical}(c)) yields $\ell_{Y,v}(z_j) = o(\htate_B(z_j)) = o(H_j)$, contributing $o(H_j)$ to the normalized average; hence any contributing entry must have $d_j \to \infty$.
+Moreover, any zero-dimensional target $P_0 \in B(F)$ is eliminated unconditionally: at finite $v$, combining Corvaja--Demeio--Javanpeykar--Lombardo--Zannier~\cite[Theorem~6.9]{CDJLZ22} on the Kummer orbit with Faltings's theorem~\cite[Theorem~2]{Faltings91} (\Cref{in:classical}(c)) and endomorphism-ring duality (on each simple factor $B'$ with division algebra $E = \End(B') \otimes \Q$ and order $\cO$, the trace pairing $(b, z) \mapsto \Tr(bz)/N \bmod \Z$ yields endomorphism-scaled non-archimedean formal-group bounds $\ell_0(x) \le \ell_0(\eta x) + O(1)$ independent of $\|\eta\|$) gives $\ell_{P_0, v}(z_j) = o(d_j^{1/g_*} H_j) = o(d_j H_j)$ ($g_* \ge 1$ minimal simple-factor dimension); at archimedean $v$, Gaudron's lower bound for linear forms in abelian logarithms~\cite[Theorem~10.1]{DLS26} (\cite{Gaudron07}) gives $\ell_{P_0, v}(z_j) \ll (\log(2 + d_j H_j))^C = o(d_j^{1-\eps} H_j)$.
+Thus at finite $v$,~\eqref{eq:ab-fin-orbit-sum} immediately forces a positive-dimensional entry $(B, Y)$ with $d_j \to \infty$, $z_j \in B(L)$, $\ell_{Y,v}(z_j) \ge c\, d_j H_j$, and $\ell_{W(Y), v}(z_j) = o(\ell_{Y,v}(z_j))$.
+At archimedean $v$, combining Serre's homothety theorem~\cite{Serre86-Hom,GM24} ($d_j \gg N^{c_1}$, $N \ll d_j^{C_1}$) with Habegger's o-minimal counting theorem~\cite[Theorem~10]{Habegger18} (bounding conjugates with $\ell_{Y,v} > t$ and $\ell_{W(Y), v} \le \alpha t$ by $O_\eps(d_j^\eps)$ for $t \ge C_\eps \log(2 d_j)$, with exponential decay for $T \le t \le C_\eps \log(2 d_j)$) forces a positive-dimensional entry with $d_j \to \infty$, $\ell_{Y,v}(z_j) \ge c_\eps d_j^{1-\eps} H_j$ for every $\eps > 0$, and $\ell_{W(Y), v}(z_j) = o(\ell_{Y,v}(z_j))$.
+\end{proof}
+
+\begin{theorem}[Abelian global-to-single-point reduction; \layerzero]\label{thm:abelian-global}
+Let $A_0/K$ be an abelian variety, $\Gamma_0 \le A_0(\Kbar)$ finitely generated with division group $\Gamma$, $S \supseteq M_K^\infty$ finite, and $D \ne 0$ an effective divisor admitting no single $Q \in \Gamma$ such that every geometric component of $D - Q$ is a torsion coset.
+If the $S$-integral points of $\Gamma$ relative to $D$ are Zariski dense in $A_0$, then there exist a fixed finite extension $F/K$, a finite place set $S_* \supseteq S_F$, a connected-kernel quotient $p : A_0 \to A$ ($\dim A \ge 2$), $a \in A(F)$, a geometrically integral ample divisor $X \subset A$ with symmetric line bundle $L_X = \cO_A(X)$ and $D_0 = p^*(X + a)$ for a non-coset component $D_0$ of $D$, a connected-kernel quotient $\pi : A \to B$, a geometrically irreducible positive-dimensional finite-stabilizer subvariety $Y \subsetneq B$ with $\pi^{-1}(Y) \subseteq X$, a generic sequence $z_j$ of $F$-conjugates of $\pi(pR_j - a)$ in $\DivGrp(\langle \pi p \Gamma_0, \pi a \rangle)$ with $d_j = [F(z_j):F] \to \infty$ and $1 + \htate_B(z_j) \ll H_j := 1 + \htate_{L_X}(pR_j - a)$, and a fixed place $v \in S_*$ satisfying conclusion~\textup{(b)(1)} or~\textup{(b)(2)} of \Cref{lem:ab-quotient-table} together with $\ell_{W(Y), v}(z_j) = o(\ell_{Y,v}(z_j))$.
+\end{theorem}
+
+\begin{proof}
+By \Cref{prop:common-translate}, $D$ has a non-coset geometric component $D_0$.
+Quotienting $A_0$ by the identity component of $\Stab(D_0)$ gives $p : A_0 \to A$ ($\dim A \ge 2$) and $D_0 = p^* E$ with $E$ geometrically integral, ample, and finite-stabilizer~\cite{DLS26}.
+Let $L^0 := \cO_A(E)$ and $\phi_{L^0}(b) := t_b^* L^0 \otimes (L^0)^{-1}$.
+Since $\phi_{[-1]^* L^0}(b) = [-1]^* \phi_{L^0}(-b) = \phi_{L^0}(b)$, the bundle $[-1]^* L^0 \otimes (L^0)^{-1}$ lies in $\Pic^0(A)$.
+By ampleness, $\phi_{L^0} : A \to \Pic^0(A)$ is surjective, so we may pick $a \in A(\Kbar)$ with $\phi_{L^0}(2a) = [-1]^* L^0 \otimes (L^0)^{-1}$.
+Setting $X := E - a$ yields a symmetric ample bundle $L_X := t_a^* L^0$ (satisfying $[-1]^* L_X \cong L_X$), finite stabilizer on $X$, and $\kappa := \kappa(A, X) > 0$ by~\cite[Theorem~B]{DLS26}.
+
+Enlarge $K$ to a fixed finite extension $F$ over which $p, A, a, X$, the generators of $\Gamma_0$, and the finite quotient table of \Cref{lem:ab-quotient-table} are defined, and enlarge $S_F$ once to $S_*$ so that outside $S_*$ all varieties have good reduction, all quotients and translates extend, and $S$-integrality relative to $D$ implies $S_*$-integrality of $x_j := pR_j - a$ relative to $X$.
+Extract a generic sequence $R_j \in \Gamma$ of $S$-integral points, and let $\mu_j$ be the uniform measure on the full $F$-orbit of $x_j = pR_j - a$.
+Grouping the places of $F(x_j)$ above each $v \in S_*$ in~\eqref{eq:dls-decomp} (where at good-reduction places outside $S_*$, $S_*$-integrality makes the canonical local height $\lhat_{X,w}(x_j) = 0$, while for $w \mid v$ the ramification factor $e_{w/v}$ scales the unique canonical metric and multiplies $f_{w/v}/[F(x_j):F]$ to give $[F(x_j)_w : F_v]/[F(x_j):F]$) yields
+\begin{equation}\label{eq:ab-global-mass}
+  \min(1, \kappa)\, H_j \le \htate_{L_X}(x_j) + \kappa = \sum_{v \in S_*} n_v \int \lhat_{X,v}\,\dd\mu_j.
+\end{equation}
+For each fixed $T > 0$, $\min(\lhat_{X,v}, T)$ extends continuously across $|X|$ with $\int \min(\lhat_{X,v}, T)\,\dd m_v \le \int \lhat_{X,v}\,\dd m_v = 0$.
+At every place $v$ (including bad-reduction finite places, using Yuan--Gubler equidistribution on the Raynaud skeleton~\cite{Yuan08,Gubler08} and eliminating Laurent ties on strictly affinoid charts by countability of sup-norms), generic division orbits with bounded $H_j$ equidistribute weakly to $m_v$ for continuous test functions, so $\limsup_{j \to \infty} H_j^{-1} \int \min(\lhat_{X,v}, T)\,\dd\mu_j \le 0$ whether $H_j$ is bounded or diverges.
+Since $S_*$ is finite, \eqref{eq:ab-global-mass} forces some fixed $v \in S_*$ to satisfy $\lim_{T \to \infty} \limsup_{j \to \infty} H_j^{-1} \int (\lhat_{X,v} - T)^+\,\dd\mu_j > 0$.
+Because $\lhat_{X,v} \le C(1 + \ell_{X,v})$ (by~\cite{DLS26} at $v \mid \infty$, and by dividing homogeneous defining equations of $X$ by the canonical section of $\cO_A(X)$ on compact affinoid neighborhoods at $v \nmid \infty$), this implies the positive-proportion deep-tail hypothesis of \Cref{lem:ab-quotient-table} for $\ell_{X,v}$.
+Applying \Cref{lem:ab-quotient-table} completes the proof.
+\end{proof}
+
+\subsection{Non-Split Mixed Semiabelian Geometry and Local Deep Tails (\layerzero)}\label{subsec:mixed-horiz}
+
+We now turn to a genuinely mixed (possibly non-split) semiabelian variety
+\[
+  0 \longrightarrow T = \Gm^t \xrightarrow{\;\iota\;} G \xrightarrow{\;\pi\;} A \longrightarrow 0 \qquad (t > 0,\ g = \dim A > 0)
+\]
+over a number field $K$, with standard equivariant $(\PP^1)^t$-compactification $\overline{G} \hookrightarrow \PP^M$.
+
+\paragraph{Local radial homomorphism and weight sums.}
+For every place $v$ of $K$, there exists a canonical continuous group homomorphism $b_v : G(\Cv) \to \R^t$ extending the coordinatewise log-modulus $u \mapsto (\log|u_1|_v, \dots, \log|u_t|_v)$ on $T(\Cv)$: choose finite local algebraic trivializations $\sigma_\alpha : U_\alpha \to G$ over an open cover of $A$ and smooth/continuous metrics on the $\Pic^0(A)$-line bundles $\cL_1, \dots, \cL_t$ whose canonical cubical metrics are translation-invariant (or directly define $b_v(x) := \lim_{m \to \infty} 2^{-m} b_v^{(0)}([2^m]x)$ via Tate's telescoping limit, which is independent of the choice of trivialization and vanishes identically on $G(\Cv)_{\tor}$ and on the maximal compact subgroup of $G(\Cv)$).
+We set $R_v(x) := \|b_v(x)\|$.
+Note that $b_v(x)$ is invariant across the entire $K$-Galois orbit of any division point $x \in \Gamma$, because any two conjugates differ by a torsion point.
+Fixing a free basis of $\Gamma_0 / (\Gamma_0)_{\tor}$, write $r(P) \in \Q^{\rank \Gamma_0}$ for the rational coordinate vector of $P \in \Gamma$ modulo torsion, and define the combined global height
+\[
+  H(P) := 1 + \htate(\pi P) + \|r(P)\|_\infty
+\]
+(with $\|r(P)\|_\infty = 0$ if $\rank \Gamma_0 = 0$).
+Note that on $G(K_v)$ or $G(\C)$, bounded slope $\|r(P)\|_\infty \le M_0$ and bounded degree imply finiteness of points on $G/K$ (Northcott for the abelian base plus bounded $b_v$ at every place).
+
+For a geometrically integral horizontal prime divisor $D \subset G$ (dominating $A$, with finite stabilizer), trivializing $G$ at the generic point of $A$ writes $D$ via a normalized vertex rational function $f = \sum_{a \in I} f_a$ where $I \subset \Z^t$ has $|I| \ge 2$, $0 \in I$, $f_0 = 1$, and each nonzero $f_a \in K(G)^\times$ transforms with weight $a$: $f_a(x + u) = u^a f_a(x)$ for $u \in T$.
+Let $B \subset A$ be the effective polar divisor on $A$ bounding the poles of the coefficients of $f_a$ across a trivializing cover.
+Define the local cancellation loss
+\[
+  L_v(x) := \log \frac{\max_{a \in I} |f_a(x)|_v}{|f(x)|_v}.
+\]
+Before comparing global heights against local tails, we establish the unconditional non-archimedean fixed-depth cancellation bound (also powering \Cref{prop:fiber-gauss-equidist}).
+
+\begin{lemma}[Non-archimedean fixed-depth cancellation on semiabelian orbits; \layerzero]\label{lem:semi-nonarch-cancel}
+Let $G/K$ be a positive-dimensional semiabelian variety with split torus kernel $T = \Gm^t$ ($t > 0$), let $v$ be a finite place with embedding $\Kbar \hookrightarrow \Cv$, and let $f_a$ ($a \in I \subset \Z^t$ finite, distinct weights) be nonzero rational functions on $G$ of weight $a$.
+Let $P_n \in \DivGrp(G(K))$ have full $K$-orbit $\cO_n$ such that $\min_{Q \in \cO_n} [K'(q(Q)):K'] \to \infty$ for every fixed finite extension $K'/K$ and nonzero $K'$-homomorphism $q : G_{K'} \to H$.
+Then for every fixed $0 < \rho < 1$,
+\[
+  \frac{\#\bigl\{Q \in \cO_n : \text{all } f_a \text{ regular, not all } 0 \text{ at } Q,\ \bigl|\sum_{a \in I} f_a(Q)\bigr|_v \le \rho \max_{a \in I} |f_a(Q)|_v\bigr\}}{|\cO_n|} \longrightarrow 0.
+\]
+\end{lemma}
+
+\begin{proof}
+Assume $m := |I| - 1 \ge 1$, put $g_0 := \dim G$, $k := g_0 + 1$, and $Y := (\PP^m)^k$.
+We first prove the local torus-shift exclusion over any algebraically closed non-archimedean field $F$ of residue characteristic $p_0 > 0$: for any nonempty projective closed $V \subset (\PP^m_F)^k$ of dimension $d < k$ and Segre total degree $\le B$, if $\tau_1, \dots, \tau_k \in \mu_l^t$ ($p_0 \nmid l$) are drawn independently and uniformly, then the probability that some $x = ([x_{j,a}]) \in V(L')$ (over any valued extension $L'/F$) satisfies $|\sum_a \tau_j^a x_{j,a}| < \max_a |x_{j,a}|$ for all $1 \le j \le k$ is $O_{I,k,B}(1/l)$.
+Indeed, by Noether normalization on each irreducible component $Y_0$ of $V$ (Segre dimension $s = |I|^k$), $\sum_{Y_0} \dim_F A(Y_0)_h \le B^s (h+1)^{k-1}$.
+Shifting $I$ to $b(a) \in \Z_{\ge 0}^t$ and ordering $I$ by a positive weight vector $w$ ($W := \sum w_i$), reducing any polynomial $P \in F[T_1, \dots, T_k]$ of individual degree $\le M$ modulo the $k$ truncated forms $G_{j,c}(X, T_j) = \sum_{a \le c_j} X_{j,a} T_j^{b(a)}$ ($h := WM + 1$ steps) yields remainder coefficients in $A(Y_0)_h$ imposing $O_{I,k,B}(M^{kt-1})$ scalar linear constraints on $(M+1)^{kt}$ coefficients of $P$, producing a nonzero $P \in F[T_1, \dots, T_k]$ (independent of $L', x$) lying in $(f_1(x, T_1), \dots, f_k(x, T_k)) L'[T]$ for every $x \in V(L')$.
+Normalizing $P$ to be integral with nonzero reduction $\bar{P}$ and normalizing each $x_j$ to $\max_a |x_{j,a}| = 1$ (so $\bar{f}_j \ne 0$), completing $\{T_j^v f_j\}$ to a free $\cO_{L'}$-basis of polynomials of bounded degree in each block shows $\bar{P} \in (\bar{f}_1, \dots, \bar{f}_k)\kappa_{L'}[T]$ without requiring integral multipliers $H_j$.
+Hence simultaneous leading-term cancellation forces $\bar{P}(\bar{\tau}_1, \dots, \bar{\tau}_k) = 0$; since $p_0 \nmid l$, $\mu_l$ reduces bijectively modulo $\fm$, and the Schwartz--Zippel root bound gives probability $\le kt M / l$.
+
+Now let $U \subset G_{\Cv}$ be the dense open where all $f_a$ are regular and not all zero, let $F_0 : U \to \PP^m$ be $[f_a]_{a \in I}$, and let $W \subset G^k \times Y$ be the Zariski closure of the image of $(x, z_1, \dots, z_k) \mapsto ((z_i), (F_0(x + z_i)))$ ($x + z_i \in U$).
+Since $\dim W \le (k+1)g_0$, the generic fiber of $W \to G^k$ has dimension $\le g_0 < k$, and $W$ is equivariant under $(z_i, [y_{i,a}]) \mapsto (z_i + \tau_i, [\tau_i^a y_{i,a}])$ for $\tau \in T^k$.
+Let $E \subset (G^k)^{\an}$ be the closed projection of the compact locus $\{|\sum_a y_{i,a}| \le \rho \max_a |y_{i,a}|\ \forall i\} \subset W^{\an}$.
+By K\"uhne's strong equidistribution theorem~\cite[Theorem~1]{Kuehne22} (\Cref{in:classical}(d)), the law of differences $(Q_i - Q_0)_{i=1}^k$ ($Q_0, \dots, Q_k \in \cO_n$ independent uniform) converges weakly to a torsion-translation-invariant probability measure $\mu$ on $(G^k)^{\an}$ giving full mass to every nonempty Zariski open.
+At every point $z$ of the generic-fiber open, the local shift bound above gives $\Eexp_{\tau \in (\mu_l^t)^k} \mathbf{1}_E(z + \tau) \to 0$ as $l \to \infty$ ($p_0 \nmid l$), so dominated convergence and torsion-invariance force $\mu(E) = 0$.
+Because $k$ independent canceling conjugates $Q_1, \dots, Q_k$ put $(Q_i - Q_0)_{i=1}^k \in E$, the $k$-th power of the cancellation probability is at most $\Prob((Q_i - Q_0) \in E) \to 0$.
+\end{proof}
+
+The height identity for $S$-integral horizontal points compares the global height $H(P)$ against the $S$-place averages of $L_v$ and $\lambda_{B,v} \circ \pi$:
+
+\begin{proposition}[Horizontal integrality forces local cancellation or base-polar deep tail; \layerzero]\label{prop:mixed-horiz-tail}
+Let $G/K$ be a mixed semiabelian variety ($t > 0, g > 0$) with split torus kernel, let $D \subset G$ be a geometrically integral prime divisor dominating $A$ with finite stabilizer, and let $f = \sum_{a \in I} f_a$ and $B \subset A$ be its vertex equation and base polar divisor.
+There exist a fixed finite extension $F/K$ and finite place set $S_* \supseteq S_F$ such that for any generic sequence $P_j \in \Gamma$ of $S$-integral points relative to $D$ (avoiding $\overline{D} \cup (\overline{G} \setminus G)$ outside $S$),
+\begin{equation}\label{eq:mixed-horiz-tail}
+  \lim_{U \to \infty} \limsup_{j \to \infty} \frac{1}{H(P_j)} \sum_{v \in S_*} n_v\,\Eexp_{Q \in \cO_{P_j}}
+  \Bigl[\bigl(L_v(Q) - U\bigr)^+ + \bigl(\lambda_{B,v}(\pi Q) - U\bigr)^+\Bigr] > 0.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Because $\Div f = D - \pi^* B$ and $f_0 = 1$, every $g_a := f_a / f$ is regular on $G \setminus D$ and sums to~$1$, while $f \pi^* s_B$ is a nowhere-vanishing section of $\pi^* \cO_A(B)$ on $G \setminus D$.
+Enlarging $F/K$ and $S_* \supseteq S_F$ once so these sections and models extend outside $S_*$, at every place $v \notin S_*$ an $S$-integral point $P$ with $\pi P \notin |B|$ satisfies $\log|f(Q)|_v = \lambda_{B,v}(\pi Q) \ge 0$ and $L_v(Q) = 0$.
+Summing over all places via the product formula yields the two \emph{exact} height identities
+\begin{align}
+  h_f := h\bigl([f_a(P)]_{a \in I}\bigr) &= \sum_{v \in S_*} n_v \Eexp_v\bigl[L_v(Q)\bigr], \label{eq:c018-hf} \\
+  h_B(\pi P) &= \sum_{v \in S_*} n_v \Eexp_v\bigl[\lambda_{B,v}(\pi Q) - \log|f(Q)|_v\bigr], \label{eq:c018-hB}
+\end{align}
+together with the global inequality $\sum_{v \in S_*} n_v \Eexp_v[\log|f(Q)|_v] \le 0$ (as $\log|f|_v \ge 0$ outside $S_*$).
+There are two regimes along any subsequence:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Unbounded height $H(P_j) \to \infty$:} Put $y := \pi P_j$.
+  Because $D$ has finite stabilizer, $B$ has finite stabilizer on $A$, hence is ample (the product of quotients by the stabilizer identity components of the prime components of $B$ is a finite morphism pulling back an ample bundle to $\cO_A(B)$).
+  Thus $\htate(y) \ll 1 + h_B(y)^+$, while~\eqref{eq:c018-hf}--\eqref{eq:c018-hB} and $\max_a |f_a|_v \ge |f_0|_v = 1$ give $h_B(y) \le h_f + \sum_{v \in S_*} n_v \Eexp_v[\lambda_{B,v}^+(\pi Q)]$.
+  On a dense open carrying an algebraic section $s : A \dashrightarrow G$, write $P_j = s(y) + z$ ($z \in T$); then $z^a = f_a(P_j)/f_a(s(y))$ gives $h(z^a) \le h_f + O(1 + \htate(y))$, and since the weights $a \in I$ span $\Q^t$, a fixed projective height on $\overline{G}$ satisfies $h_G(P_j) \ll 1 + h_f + \htate(y)$.
+  Moreover, each fixed $\|b_v(P_j)\| \ll_v 1 + h_G(P_j)$, and on $\R^{\rank \Gamma_0}$ the map $r \mapsto \sqrt{\htate(\sum r_i \pi P_i^*)} + \sum_{v \in S_*} \|b_v(\sum r_i P_i^*)\|$ is a norm (a nonzero kernel vector would produce infinitely many $F$-points of bounded base height and bounded $S_*$-radial norm, contradicting Northcott).
+  Equivalence of norms on $\R^{\rank \Gamma_0}$ therefore yields
+  \[
+    H(P_j) \ll 1 + h_f + \sum_{v \in S_*} n_v \Eexp_v\bigl[\lambda_{B,v}^+(\pi Q)\bigr].
+  \]
+  Substituting~\eqref{eq:c018-hf} and bounding $x^+ \le U + (x - U)^+$ gives $H(P_j) \ll 1 + O(U)$ plus a fixed multiple of the numerator of~\eqref{eq:mixed-horiz-tail}; dividing by $H(P_j) \to \infty$ and then sending $U \to \infty$ establishes~\eqref{eq:mixed-horiz-tail}.
+  \item \emph{Bounded height $H(P_j) = O(1)$:} Passing to a subsequence, $b_v(P_j) \to u_v \in \R^t$ at every $v \in S_*$, and suppose for contradiction that the $L_v$-deep tail above $U$ vanishes as $U \to \infty$.
+  At every finite $v \in S_*$, \Cref{lem:semi-nonarch-cancel} gives $\Eexp_v[\min(U, L_v^+)] \to 0$; combining with vanishing deep tail forces $\Eexp_v[L_v^+] \to 0$, and since $(\log|f|_v)^- \le L_v^+$ (as $\max_a |f_a|_v \ge 1$), $\liminf_{j \to \infty} \Eexp_v[\log|f(Q)|_v] \ge 0$.
+  At an archimedean place $v \in S_*$, K\"uhne's equidistribution theorem~\cite{Kuehne22} sends the orbit law weakly to the translated Haar probability $\nu$ on a coset $C'$ of the maximal compact subgroup $G(\C)_{\mathrm{cpt}}$.
+  Since $0 \in I$ is a vertex, pick $u \in \Z^t$ making $k_a = \langle a, u \rangle$ strictly positive and distinct for $a \ne 0$ ($k_0 = 0$), and put $F_x(z) := 1 + \sum_{a \ne 0} f_a(x) z^{k_a}$ ($x \in C'$); its circle log-average $J(x) = \int_{S^1} \log|F_x(z)|\,\dd z$ is non-negative by Jensen's formula.
+  Together with the vanishing negative-part tail, weak convergence yields
+  \[
+    \liminf_{j \to \infty} \Eexp_v\bigl[\log|f(Q)|_v\bigr]
+    \ge \int_{C'} \log|f|_v\,\dd\nu = \int_{C'} J(x)\,\dd\nu(x) \ge 0.
+  \]
+  Crucially, $\int_{C'} J\,\dd\nu > 0$ strictly: if $J = 0$ almost everywhere on $C'$, then every root of $F_x$ has modulus $\ge 1$, bounding $|f_a(x)| \le 2^{\max k_a}$ on $C'$ and hence (since $|t^a|$ has a uniform positive lower bound on compact trivializing preimages of $C'$) forcing every base coefficient $c_a$ to have no poles on $A$---giving $B = 0$, contradicting that finite stabilizer on $D$ with $\dim A > 0$ forces $B \ne 0$ (ampleness of $B$).
+  Summing over $v \in S_*$ yields $\liminf_{j \to \infty} \sum_{v \in S_*} n_v \Eexp_v[\log|f(Q)|_v] > 0$, contradicting the global inequality $\sum_{v \in S_*} n_v \Eexp_v[\log|f(Q)|_v] \le 0$. \qedhere
+\end{enumerate}
+\end{proof}
+
+Next, we establish the general local deep-tail bound above the radial threshold on an arbitrary (possibly non-split) semiabelian variety.
+
+\begin{proposition}[Semiabelian local deep tails above radial scale; \layerzero]\label{prop:semi-tail-above-radial}
+Let $G/K$ be a positive-dimensional semiabelian variety with split torus kernel and $X \subsetneq G$ a proper closed subvariety.
+There exist a fixed finite extension $K_0/K$ and a finite table $(q_i : G \twoheadrightarrow G_i, X_i \subsetneq G_i)$ defined over $K_0$, where each $G_i$ is positive-dimensional semiabelian with split torus kernel, $\ker q_i$ is connected, $X_i$ is geometrically irreducible with finite stabilizer, and $q_i^{-1}(X_i) \subseteq X$.
+Let $W_i \subsetneq X_i$ be the union of all positive-dimensional cosets of connected algebraic subgroups contained in $X_i$.
+For any fixed finite extension $F/K_0$, any place $v$ of $F$, and any $0 < \eps < 1$, there exist a fixed finite extension $L/F_v$ ($L = \C$ if $v \mid \infty$) and constants $C, c, a > 0$ such that for every $x \in G(\Kbar) \setminus X$ with $[N]x \in G(F)$ for some minimal $N = N(x) \ge 1$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $[F(x):F] \gg N(x)^a$;
+  \item writing $x_i := q_i(x)$, $d_i := [F(x_i):F]$, and $\eps_v := \eps$ ($v \mid \infty$) or $0$ ($v \nmid \infty$), for every threshold $T \ge C(1 + R_v(x))$,
+  \begin{equation}\label{eq:semi-tail-bound}
+    \Eexp_{y \in \cO_x} \bigl(\lambda_{X,v}(y) - T\bigr)^+
+    \le C e^{-cT} + C \sum_i d_i^{-1 + \eps_v} \max_{z \in E_i(T)} \lambda_{X_i, v}(z),
+  \end{equation}
+  where
+  \begin{align*}
+    E_i(T) := \bigl\{ z \in \cO_{x_i} \cap G_i(L) :\ & \lambda_{X_i,v}(z) > T/C \\
+    &\text{and } \lambda_{X_i,v}(z) > c\bigl(1 + R_v(z) + \lambda_{W_i,v}(z)\bigr) \bigr\},
+  \end{align*}
+  an empty maximum is $0$, and $|E_i(T)| \le C$ at finite $v$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We first note the orbit approximate-translation mechanism at an archimedean place: for any $x \in G(\Kbar)$ with $[N]x \in G(F)$ minimal, the Galois action on the three-layer extension $G[N]$ (via Serre's homothety theorem~\cite{GM24} and the Weil pairing~\cite{Milne08} on $A[N]$) contains a pure-scalar subgroup of uniform power $m = c(n_0 \cdot n_0!)^2$ (where $n_0$ depends only on the group dimension and congruence index), and elementary quadratic exponential sums over residue classes modulo prime powers dividing $N$ show that the Galois orbit $\cO_x$ is $O(N^{-a})$-approximately translation-invariant along unit real line segments inside the compact flat coset $x + G(\C)_{\mathrm{cpt}}$.
+Testing the truncated distance function $\min(1, \dist(\cdot, \cO_x))$ along unit segments yields $r \ll N^{-a}$ for $r = c_1/[F(x):F]$, proving~(1).
+
+For~(2), we induct on $\dim X$ (splitting reducible subvarieties into components, quotienting any component $Y$ with positive-dimensional stabilizer identity component $B$ by $q : G \to G/B$ via $\lambda_Y(y) \le C_2(1 + R(y) + \lambda_{qY}(qy))$ and $R(qy) \le C_2(1 + R(y))$, and recursing on $W \subsetneq Y$ for irreducible finite-stabilizer $Y$).
+It therefore suffices to treat a single geometrically irreducible finite-stabilizer target $X \subsetneq G$.
+
+At a finite place $v \mid p$, using the uniform Mordell--Lang bound $m_0$ on $|(Q + G_{\tor}) \cap (X \setminus W)|$, we apply Corpet's semiabelian $p$-adic Tate--Voloch theorem~\cite[Theorem~0.2]{Corpet13} (\Cref{in:classical}(b)) on an affine open cover of $G^{m_0}_F$ (avoiding $\partial(G^{m_0})$) containing the scheme point of any cluster point in the compact zero-radial torsion fiber, combined with the difference-graph stratification and Nullstellensatz exactly as in \Cref{lem:ab-quotient-table}(a).
+By Krasner's lemma, this confines all deep non-$W$ conjugates with $\lambda_{X,v}(y) > C_3(1 + R_v(y) + \lambda_{W,v}(y))$ to $G(L)$ for a single fixed finite local field $L/F_v$ and bounds their count by $C$ (as $G(L)_{\tor}$ is finite and any two conjugates in $\cO_x \cap G(L)$ differ by an element of $G(L)_{\tor}$), contributing at most $C d^{-1} \max_{z \in E(T)} \lambda_{X,v}(z)$ to~\eqref{eq:semi-tail-bound}, while the remaining conjugates are absorbed into the inductive tail of $W$ at threshold $T/(2C_3)$.
+
+At an archimedean place $v \mid \infty$, let $\lambda_* := \max(\lambda_W, \lambda_{\partial G})$ where $\partial G = \overline{G} \setminus G$.
+Applying Habegger's o-minimal counting theorem~\cite[Theorem~10]{Habegger18} on real-analytic charts of $\Lie(G)_\C \to G(\C)$ combined with the geometric Ax--Lindemann--Weierstrass theorem of Peterzil--Starchenko~\cite[Theorem~1.2]{PS17} (\Cref{in:classical}(d)) (to show that any positive-dimensional real semialgebraic piece contained in $\exp_G^{-1}(X)$ projects into $W \cup \partial G$) gives two regimes for $t \ge T$:
+\begin{itemize}
+  \item For $t \ge C_4 \log(2N)$: $\#\{y \in \cO_x : \lambda_X(y) > t,\ \lambda_*(y) \le \alpha t\} \ll N^{a\eps} \ll d^\eps$ by~(1).
+  \item For $T_0 \le t \le C_4 \log(2N)$: setting $s := \beta t$ ($\beta < a/(2C_4)$) and averaging a $O(e^s)$-Lipschitz bump function supported on $\{d_X \le 2e^{-s},\, d_* \ge e^{-\alpha s}\}$ against the $O(N^{-a})$-approximately translation-invariant orbit $\cO_x$ (using the o-minimal line-segment sojourn bound) yields $\Prob(\lambda_X > t,\, \lambda_* \le \alpha\beta t / 2) \ll e^{-\alpha s} + e^s N^{-a} \ll e^{-c_4 t}$.
+\end{itemize}
+For $t \ge T \ge C_5(1 + R_v(x))$ with $C_5$ large, we automatically have $\lambda_{\partial G} \le (\alpha\beta/2) t$, so every point with $\lambda_X > t$ not covered by the two regimes satisfies $\lambda_W > (\alpha\beta/2) t$.
+Integrating over $t \in [T, \infty)$ yields~\eqref{eq:semi-tail-bound}.
+\end{proof}
+
+\subsection{Pre-Assigned Radial-Margin Single-Point Extraction (\layerzero)}\label{subsec:mixed-radial}
+
+To eliminate Barrier~2 (radial blow-up with local-field-dependent constants), we first show that quotienting by the common kernels of weight differences eliminates arbitrary pre-assigned radial linear losses $M_0(1 + R_J(x))$ at every place without modifying the quotient table.
+
+\begin{lemma}[Weight-subsum quotients eliminate arbitrary radial loss; \layerzero]\label{lem:weight-subsum-quot}
+Let $0 \to T = \Gm^t \to G \xrightarrow{\pi} A \to 0$ be a semiabelian variety over $K$, and let $f = \sum_{a \in I} f_a$ be a finite sum of nonzero rational functions on $G$ of distinct weights $a \in I \subset \Z^t$ ($|I| \ge 2$).
+For each $J \subseteq I$ with $|J| \ge 2$, define
+\[
+  U_J := \biggl(\bigcap_{a, a' \in J} \ker(a - a' : T \to \Gm)\biggr)^0, \qquad q_J : G \longrightarrow G_J := G/U_J.
+\]
+There exist a fixed proper closed $Y \subsetneq A$, fixed proper closed $Z_J \subsetneq G_J$, and a dense open $V \subset G$ (all independent of the place $v$ and of the parameter $M_0$ below) such that for every place $v$ and \emph{every pre-assigned $M_0 \ge 1$}, there exists $C_{M_0} > 0$ with
+\begin{equation}\label{eq:weight-subsum-elim}
+  \begin{aligned}
+    \biggl(\log \frac{\max_{a \in I} |f_a(x)|_v}{|f(x)|_v}\biggr)^+
+    \le C_{M_0} \biggl(1 &+ \lambda_{Y,v}(\pi x) \\
+    &+ \sum_{J \subseteq I,\, |J| \ge 2} \bigl(\lambda_{Z_J, v}(q_J x) - M_0(1 + R_J(x))\bigr)^+\biggr)
+  \end{aligned}
+\end{equation}
+for all $x \in V(\Cv)$, where $R_J(x) := \|b_{G_J, v}(q_J x)\|$.
+\end{lemma}
+
+\begin{proof}
+Fix $a_0 \in J$; every ratio $f_a/f_{a_0}$ ($a \in J$) is $U_J$-invariant and descends to a rational function $g_{J,a}$ on $G_J$, with $\sum_{a \in J} g_{J,a} \not\equiv 0$ by linear independence of distinct monomials on the generic fiber.
+Let $Z_J \subsetneq G_J$ be the union of the zero and polar loci of all $g_{J,a}$ and $\sum_{a \in J} g_{J,a}$, let $Y \subsetneq A$ be the union of the zero and polar loci of the base coefficients $c_a$ of $f_a$ across a finite trivializing cover of $A$ (so $|\log|f_a(x)|_v - \langle a, b_v(x) \rangle| \le C_1(1 + \lambda_{Y,v}(\pi x))$), and let $V \subset G$ avoid the preimages of $Y$, $Z_J$, and all zero/polar loci of subsums.
+
+Put $E := 1 + \lambda_{Y,v}(\pi x)$, $u_a := \langle a, b_v(x) \rangle$, $D_J := \max_{a \in J} u_a - \min_{a \in J} u_a$, $M_J := \max_{a \in J} |f_a(x)|_v$, $S_J := \sum_{a \in J} f_a(x)$, $L_J := (\log(M_J/|S_J|_v))^+$, and $P_J := (\lambda_{Z_J, v}(q_J x) - M_0(1 + R_J(x)))^+$.
+Since $\{a - a_0 : a \in J\}$ spans the character space of $T/U_J$, $1 + R_J(x) \le C_1(1 + D_J)$.
+Moreover, $L_J \le C_0(1 + R_J(x) + \lambda_{Z_J,v}(q_J x)) \le C'_{M_0}(1 + D_J + P_J)$.
+We prove by induction on $|J|$ that $L_J \ll_{M_0} E + \sum_{J' \subseteq J,\, |J'| \ge 2} P_{J'}$.
+If $D_J \le C_2 E$ (for a large fixed constant $C_2$), the bound $L_J \le C'_{M_0}(1 + D_J + P_J)$ finishes immediately.
+Otherwise, order the $u_a$ ($a \in J$) in decreasing order and let $J' \subsetneq J$ be the nonempty proper subset above the largest adjacent gap (which is at least $D_J / (|I| - 1)$).
+Choosing $C_2$ large ensures $M_J = M_{J'}$ and $|S_{J \setminus J'}|_v \le M_J e^{-\kappa D_J}$ for a fixed $\kappa > 0$.
+If $L_J \ge \kappa D_J / 2$, then $|S_{J'}|_v \le 2 M_J e^{-\kappa D_J / 2}$, forcing $D_J \le 2(L_{J'} + \log 2)/\kappa$ and substituting into $L_J \le C'_{M_0}(1 + D_J + P_J)$ closes the induction.
+If $0 < L_J < \kappa D_J / 2$, then $|S_{J'}|_v \le 2 |S_J|_v$, so $L_J \le L_{J'} + \log 2$, again closing the induction.
+Taking $J = I$ gives~\eqref{eq:weight-subsum-elim}.
+\end{proof}
+
+Mating \Cref{prop:mixed-horiz-tail}, \Cref{prop:semi-tail-above-radial}, and \Cref{lem:weight-subsum-quot} produces the mixed horizontal single-point extraction theorem with an arbitrary pre-assigned radial margin $M \ge 1$.
+
+\begin{theorem}[Mixed horizontal extraction with pre-assigned radial margin; \layerzero]\label{thm:mixed-global}
+Let $G/K$ be a semiabelian variety with positive-dimensional torus kernel $T$ and positive-dimensional abelian quotient $\pi : G \to A$, let $D \subset G$ be a geometrically integral prime divisor dominating $A$ with finite stabilizer, and let $\Gamma_0 \le G(\Kbar)$ be finitely generated with division group $\Gamma$.
+There exist a fixed finite extension $F/K$ (making $\Gamma_0 \subset G(F)$), a fixed finite place set $S_* \supseteq S_F$, and a fixed finite table $(q_i : G \twoheadrightarrow G_i, X_i \subsetneq G_i)$ defined over $F$ ($G_i$ positive-dimensional semiabelian with split torus kernel, $\ker q_i$ connected, $X_i$ geometrically irreducible with finite stabilizer) with the following property:
+for every generic sequence $P_j \in \Gamma$ of $S$-integral points relative to $D$, every $0 < \eps < 1$, and \emph{every pre-assigned $M \ge 1$}, there exist a subsequence, a table entry $(q_i, X_i)$, a place $v \in S_*$ (and if $v$ is finite, a fixed finite local extension $L/F_v$), a constant $c > 0$, and $F$-conjugates $z_j \notin X_i$ of $q_i(P_j)$ (still generic, with $z_j \in G_i(L)$ at finite $v$, $d_j := [F(z_j):F]$) such that
+\begin{equation}\label{eq:mixed-extreme-pt}
+  \begin{aligned}
+    \lambda_{X_i, v}(z_j) &\ge M\bigl(1 + R_v(z_j)\bigr) + c\, d_j^{1 - \eps_v} H(P_j) + j, \\
+    \lambda_{X_i, v}(z_j) &> c\bigl(1 + \lambda_{W_i, v}(z_j)\bigr),
+  \end{aligned}
+\end{equation}
+where $\eps_v = \eps$ if $v \mid \infty$ and $\eps_v = 0$ if $v \nmid \infty$.
+\end{theorem}
+
+\begin{proof}
+Fix the vertex equation $f = \sum_{a \in I} f_a$ and base polar divisor $B \subset A$, and apply \Cref{lem:weight-subsum-quot} to obtain the initial quotient-target pairs $(p : G \twoheadrightarrow H_0, Z)$ (consisting of $(\pi, Y)$, $(\pi, |B|)$, and $(q_J, Z_J)$ for all $J \subseteq I$ with $|J| \ge 2$).
+Apply \Cref{prop:semi-tail-above-radial} to each $(H_0, Z)$ and compose with $p$ to assemble the single finite table $(q_i, X_i)$ over a fixed extension $F/K$ and place set $S_*$ from \Cref{prop:mixed-horiz-tail}; crucially, neither $F$, $S_*$, nor the table $(q_i, X_i)$ depends on $M$ or $\eps$.
+Let $C_1 \ge 1$ satisfy $1 + R_v(q_i(Q)) \le C_1(1 + R_v(p(Q)))$ whenever $q_i$ factors through $p$, and let $C_2 \ge 1$ dominate both the radial threshold coefficients and the threshold denominators $C$ of \Cref{prop:semi-tail-above-radial}(2) across all $(p, Z)$ and $v \in S_*$ (for fixed $\eps$).
+
+Now, given any $M \ge 1$, set $B_0 := \max(C_2, 2 M C_1 C_2)$ and invoke \Cref{lem:weight-subsum-quot} with $M_0 = B_0$: since $R_v(\pi Q) \equiv 0$ on $A$, subtracting $B_0(1 + R_v(\pi Q)) = B_0$ from the two base terms $\lambda_{Y,v}(\pi Q)$ and $\lambda_{B,v}(\pi Q)^+$ alters the sum by at most $2 B_0$ (absorbed into $C_3$), so there exists $C_3 = C_3(B_0)$ such that on $V(\Cv)$,
+\[
+  L_v(Q)^+ + \lambda_{B,v}(\pi Q)^+
+  \le C_3 \biggl(1 + \sum_{(p, Z)} \bigl(\lambda_{Z,v}(pQ) - B_0(1 + R_v(pQ))\bigr)^+\biggr).
+\]
+Comparing with \Cref{prop:mixed-horiz-tail} forces at least one pair $(p, Z)$ and place $v \in S_*$ to satisfy
+\[
+  \lim_{U \to \infty} \limsup_{j \to \infty} \frac{1}{H(P_j)} \Eexp_v \Bigl[\bigl(\lambda_{Z,v}(pQ) - B_0(1 + R_v(pP_j)) - U\bigr)^+\Bigr] > 0.
+\]
+Choose $U_j \to \infty$ (with $U_j \ge 2 C_2 j$) along a subsequence on which this normalized average exceeds a fixed $c_0 > 0$, and apply \Cref{prop:semi-tail-above-radial}(2) at threshold $T_j := B_0(1 + R_v(pP_j)) + U_j$.
+Since $e^{-c T_j}/H(P_j) \to 0$, picking one table entry $(q_i, X_i)$ along a further subsequence yields conjugates $z_j \in E_i(T_j)$ satisfying both $\lambda_{X_i, v}(z_j) \ge c' d_j^{1-\eps_v} H(P_j)$ and
+\[
+  \lambda_{X_i, v}(z_j) > \frac{T_j}{C_2} \ge 2M\bigl(1 + R_v(z_j)\bigr) + \frac{U_j}{C_2}.
+\]
+Averaging these two lower bounds yields~\eqref{eq:mixed-extreme-pt}.
+\end{proof}
+
+\subsection{Moving-Endpoint Spherical Periods and Archimedean Separation (\layerone)}\label{subsec:arch-sep}
+
+To eliminate all archimedean places simultaneously across pure abelian and arbitrary non-split semiabelian varieties, we construct moving-endpoint spherical period surfaces matching \Cref{in:ezp-arch}(ii) and apply \Cref{in:ezp-arch}(i) once in model $\Umod$.
+
+\begin{lemma}[Spherical-period recording of moving-endpoint curve integrals and compact-chart logarithms; \layerone]\label{lem:spherical-periods}
+Assume \Cref{in:ezp-arch}.
+Let $G/\Qbar$ be a positive-dimensional semiabelian variety with fixed algebraic Lie coordinates, exponential map $\exp_G : \Lie(G)_\C \to G(\C)$ with period lattice $\Lambda$, and a compact subset $K_{\mathrm{cpt}} \subset G(\C)$.
+Then there exist a smooth base $S = \prod_{i=1}^r (S_i \times S_i)$ (where each $S_i$ is a finite \'etale level-$4$ cover of a nonempty open $S_i^\circ \subseteq C_i \setminus \{o_i\}$ for smooth affine curves $f_i : C_i \to G$), a morphism $h : S \to G$ over $\Qbar$, a finite direct sum of smooth affine surface cohomology PG systems $H^2(Y_{i,t})$ over $S$ together with a Tate summand $\theta = 2\pi\ii$, and finitely many compact subcharts inside slightly enlarged simply connected marking domains covering $K_{\mathrm{cpt}}$ via $h$, such that:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item on each subchart, there is a holomorphic logarithm $u(t) \in \Lie(G)_\C$ with $\exp_G(u(t)) = h(t)$ whose entries are fixed $\Qbar$-rational functions of the closed affine base coordinates, comparison matrix $c(t)$, and $c(t)^{-1}$;
+  \item a fixed $\R$-linearly independent $\Z$-basis $\Pi_1, \dots, \Pi_l$ of $\Lambda$ is simultaneously expressed on each subchart by fixed $\Qbar$-rational functions of the same comparison data (constant on the marking neighborhood);
+  \item all base coordinates, matrices, inverses, denominators' inverses, and $u(t)$ are uniformly bounded on the finitely many compact subcharts, and any fixed finite list of algebraic points $P_1, \dots, P_s \in G(\Qbar)$ can be equipped with fixed algebraic lifts simultaneously.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First, for any smooth irreducible affine curve $C/\Qbar$, basepoint $o \in C(\Qbar)$, and regular $1$-forms $\xi$ on $C$, form over $S^\circ := C \setminus \{o\}$ the disjoint relative divisor $D := \{o\} \times S^\circ \cup \Delta_{S^\circ} \subset C \times S^\circ$ with canonical section $s_D$ of $\cL = \cO(D)$, and define the smooth relative affine surface family $Y \subset \cO \oplus \cL$ by $uv = s_D$.
+Blowing up $\overline{C} \times \PP^1_u \times S^\circ$ along the smooth disjoint double-section $D \times \{0\}$ produces a smooth projective relative SNC compactification of $Y/S^\circ$ meeting \Cref{in:ezp-arch}(ii), whose complement of the strict transforms of $\{u=0\}, \{u=\infty\}$ and the fibers over $\overline{C} \setminus C$ is precisely $Y$.
+The relative $2$-form $\alpha_\xi := (\dd u / u) \wedge \xi$ is globally regular and closed on $Y_t$ (near $u = 0$ with $s_D = a$ a local parameter and $\xi = b_0\,\dd a$, $(\dd u / u) \wedge \dd a = \dd u \wedge \dd v$).
+Over any piecewise-smooth path $\gamma_t$ from $o$ to $t$ on $C$, the pinched circle bundle $\{|u| = \|s_D(\gamma_t(s))\|^{1/2},\, v = s_D(\gamma_t(s))/u\}$ defines a smooth $2$-sphere cycle in $Y_t$ (smooth at the endpoints in the disc coordinate $\sqrt{s}\,e^{\ii\phi}$) on which $\int \alpha_\xi = 2\pi\ii \int_{\gamma_t} \xi$; similarly, closed loops on $C$ avoiding $o, t$ lift to $2$-torus cycles.
+By local topological triviality of the SNC compactification, evaluating the locally flat Betti class against the Betti-to-de Rham comparison matrix $c(t)$ yields $\theta^{-1} b\, c(t)^{-1} \alpha_\xi(t) = \int_{\gamma_t} \xi$ for a fixed integer row $b$.
+
+Now let $r := \dim G$ and let $\omega$ be the invariant differential basis corresponding to the chosen algebraic Lie coordinates.
+Choose smooth affine curve germs $f_i : C_i \to G$ through $0_G = f_i(o_i)$ whose tangents span $\Lie(G)$, so $F(t_1, \dots, t_r) := \sum_{i=1}^r (f_i(t_i) - f_i(o_i))$ has invertible differential at $(o_i)$ and image containing a dense Zariski open $V \subset G$.
+Setting $h(t^+, t^-) := F(t^+) - F(t^-)$ on $S = \prod_{i=1}^r (S_i \times S_i)$ ensures every $x \in G(\C)$ (and every $x \in G(\Qbar)$) admits a full-rank preimage in $S$ (pick a point in $V \cap (x + V)$).
+Shrinking $V$ so $F$ is finite \'etale over $V$, the inclusion $V \hookrightarrow G$ is surjective on $H_1(-, \Z)$ (subdividing any loop into small coordinate balls and perturbing segments inside complex lines to avoid isolated intersections with the analytic complement $G \setminus V$).
+Since a finite \'etale cover lifts a positive multiple of every loop on $V$ to a closed loop on $\prod C_i$, fixed closed loops on the curves $C_i$ span $\Lambda \otimes \Q$.
+Applying the spherical-period formula above to $f_i^* \omega$ on each factor $S_i$, taking the difference $t^+ - t^-$, and using compactness of $K_{\mathrm{cpt}}$ yields~(1)--(3).
+\end{proof}
+
+\begin{theorem}[Archimedean pointwise separation for arbitrary semiabelian varieties; \layerone]\label{thm:arch-sep}
+Assume \Cref{in:ezp-arch}.
+Let $0 \to T = \Gm^t \xrightarrow{\iota} G \xrightarrow{\pi} A \to 0$ be a positive-dimensional semiabelian variety over $\Qbar$ (allowing $t = 0$ or $\dim A = 0$), let $P_1, \dots, P_s \in G(\Qbar)$ ($s \ge 0$, with empty norm $\|m\|_\infty := 0$), and let $X \subsetneq G$ be a proper closed subvariety over $\Qbar$.
+There exist constants $C, B \ge 1$ depending only on $(G, P_1, \dots, P_s, X)$ such that for every $x \in G(\C) \setminus X$ satisfying $[n]x = \sum_{i=1}^s [m_i] P_i$ ($n \ge 1$, $m_i \in \Z$),
+\begin{equation}\label{eq:arch-sep}
+  \lambda_{X,\infty}(x) \le C\bigl(1 + R_\infty(x)\bigr) + C \bigl(\log(2 + n + \|m\|_\infty)\bigr)^B.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Cover $A(\C)$ by finitely many compact subsets $K_U \subset U(\C)$ of algebraic affine opens $U \subset A$ carrying algebraic sections $\sigma : U \to G$, so on $U \times (\PP^1)^t$ any $x$ with $a := \pi(x) \in K_U$ writes as $x = \sigma(a) + \iota(z)$ ($z \in (\C^\times)^t$) with $\|\log|z|\|_\infty \ll 1 + R_\infty(x)$ and $R_\infty(x) \ll 1 + \|m\|_\infty/n$.
+If $F(a, z) = \sum_{k \in I} f_k(a) z^k$ ($f_k \in \Qbar[U]$) is one of finitely many regular defining equations of $X \cap (U \times T)$, multi-homogenizing in $z_i$ and applying the local Lipschitz bound on a slightly larger compact subchart yields $|F(a, z)| \le \exp(C_0(1 + R_\infty(x)) - \lambda_{X,\infty}(x))$ for large $\lambda_{X,\infty}(x)$.
+
+Suppose~\eqref{eq:arch-sep} fails: take a sequence with $\lambda_{X,\infty}(x) > j(1 + R_\infty(x)) + j(\log(2 + n + \|m\|_\infty))^j$, and pass to a non-principal ultrapower in model $\Umod$ (\Cref{in:ezp-arch}(i)) with scale $u := \lambda_{X,\infty}(x)$.
+Then $R_\infty(x) = o(u)$ and $\log(2 + n + \|m\|_\infty) \le u^{o(1)}$.
+Fix a chart $U$ and an equation $F$ with $F(a, z) \ne 0$, iteratively remove any nonempty subsums of $\sum_{k \in I} f_k(a) z^k$ that vanish identically at $(a, z)$ to leave a nonempty index set $I_0$, choose $k_0 \in I_0$ maximizing $|z^{k_0}|$, set $w_k := z^{k - k_0}$ ($k \in I_0$), and let $J := \{k \in I_0 : w_k \text{ is not negligible}\}$ ($k_0 \in J$).
+Then every $w_k$ ($k \in J$) and its inverse are moderate, and $0 \ne \sum_{k \in J} f_k(a) w_k$ is negligible (crucially, we never assume $z$ itself is moderate).
+
+Form a single direct-sum comparison system in $\Umod$ combining:
+(i) the compact-chart spherical-period system of \Cref{lem:spherical-periods} for $\sigma(K_U)$ and $P_1, \dots, P_s$, giving a lift $t_0$ with $h(t_0) = \sigma(a)$, bounded logarithm $V = u(t_0)$, fixed lifts $V_i$ of $P_i$, and constant period basis $\Pi_l$; and
+(ii) one level-$4$ Kummer path block $w_k = b_k^4$ (with matrix lower row $(L_k, \theta)$, $\exp(L_k) = w_k$, bounded imaginary part, $\|L_k\| \le u^{o(1)}$) for each $k \in J \setminus \{k_0\}$ (with $w_{k_0} = 1, L_{k_0} = 0$).
+All coordinates, inverses, and comparison matrices are moderate on the comparison graph.
+Choose $\ell \in \C^t$ with bounded imaginary parts and $\exp_T(\ell) = z$.
+The division relation $[n]x = \sum_i [m_i] P_i$ lifts to
+\[
+  n(V + \dd\iota\,\ell) - \sum_{i=1}^s m_i V_i = \sum_l h_l \Pi_l \qquad (h_l \in {}^*\Z),
+\]
+where the fixed $\R$-left inverse of $(\Pi_l)$ and $\|\log|z|\|_\infty \ll 1 + \|m\|_\infty/n$ force $|h_l| \ll n + \|m\|_\infty$.
+Writing $L_k = (k - k_0) \cdot \ell + j_k \theta$ ($j_k \in \Z$ bounded) and setting $U_* := \sum_i m_i V_i + \sum_l h_l \Pi_l - n V$, choosing fixed $\Qbar$-linear functionals $\rho_k$ restricting along $\dd\iota$ to $k - k_0$ produces the low polynomial relations on the comparison graph:
+\begin{equation}\label{eq:arch-low-rel}
+  \dd\pi\, U_* = 0 \qquad \text{and} \qquad n(L_k - j_k \theta) = \rho_k(U_*) \quad (k \in J).
+\end{equation}
+
+Applying \Cref{in:ezp-arch}(i) (Theorem~7.6(ii) in $\Umod$) once produces a gapped representative (denoted with primes) in the same residue class on the comparison graph.
+Every fixed algebraic lift $P_i$ is locked by low constant equations, so $V'_i = V_i$, $\Pi'_l = \Pi_l$, and $\theta' = \theta$.
+Because $h(t_0) = \sigma(\pi h(t_0))$ is a low algebraic identity with nonvanishing denominator on the compact subchart, $h(t'_0) = \sigma(a')$ where $a' := \pi h(t'_0)$.
+By the first equation of~\eqref{eq:arch-low-rel} and $n \ne 0$, $\dd\pi V' = \dd\pi V$, whence $a' = \exp_A(\dd\pi V') = \exp_A(\dd\pi V) = a$ and $\exp_G V' = \sigma(a) = \exp_G V$.
+Thus $V' - V$ is an infinitesimal element of the discrete lattice ${}^*\Lambda$, forcing $V' = V$.
+The second equation of~\eqref{eq:arch-low-rel} then forces $L'_k = L_k$ and $w'_k = w_k$ for all $k \in J$.
+Finally, clearing denominators in the negligible sum $\sum_{k \in J} f_k(a) w_k$ yields a low relation that must vanish at the gapped point, forcing $\sum_{k \in J} f_k(a) w_k = \sum_{k \in J} f_k(a') w'_k = 0$, a contradiction.
+\end{proof}

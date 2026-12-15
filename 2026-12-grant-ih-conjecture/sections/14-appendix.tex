@@ -1,0 +1,169 @@
+\section{Deferred Technical Verifications (\layerzero)}\label{app:deferred}
+
+This appendix records three self-contained, completely unconditional (\layerzero) technical verifications referenced in \Cref{sec:relative-pg,sec:sampling-contradiction,sec:unconditional}: rooted-tree implicit power-series bounds (\Cref{app:weierstrass-series}), equivariant square frames via $K_0$-cancellation together with antichain window volume bookkeeping (\Cref{app:frames-antichain}), and the explicit $2$-adic, $3$-adic, and Coleman-integral verifications for the genus-$2$ family of \Cref{prop:genus2-family} (\Cref{app:genus2-arith}).
+
+\subsection{Rooted-Tree Implicit Power Series and Weierstrass Division}\label{app:weierstrass-series}
+
+The following elementary lemma supplies the global all-place linear slope bounds for implicit power series in algebraic families used in \Cref{prop:nonsplit-comp} and \Cref{thm:stage2-package}(4), completely avoiding transcendental implicit-function constants.
+
+\begin{proposition}[All-place linear slopes for implicit power series in algebraic families]\label{prop:rooted-tree-implicit}
+Let $W/K$ be an affine variety over a number field with closed affine coordinates $Z = (Z_1, \dots, Z_s)$, let $V/K$ be an $n$-dimensional affine variety smooth at a $K$-point $e$ with \'etale local parameters $X : V \to \A^n$ ($X(e) = 0$), and let $f_1, \dots, f_r \in K(V \times W)$ be rational functions regular at $(e, d)$ for every $d \in W(\Kbar)$ with $f_j(e, d) \in \{0, 1\}$.
+Expand $f_j(\cdot, d) = \sum_\nu c_{j,\nu}(d) X^\nu$ at $e$.
+Then there exist finitely many regular functions $g_1, \dots, g_M \in K[W]$ and a constant $C > 0$ such that for every $d \in W(\Kbar)$ and every place $w$ of $K(d)$ (extending the standard absolute values of $\Q$), there is a common local slope $A_w(d) \ge 0$ satisfying
+\[
+  \begin{aligned}
+    \log^+|c_{j,\nu}(d)|_w &\le |\nu| A_w(d) \quad (|\nu| > 0), \\
+    A_w(d) &\le C\Bigl(\mathbf{1}_{w \mid \infty} + \max_i \log^+|g_i(d)|_w\Bigr),
+    \qquad \sum_w n_w A_w(d) \le C\bigl(1 + h(d)\bigr),
+  \end{aligned}
+\]
+and the power series converges on $\|x\|_w < e^{-A_w(d)}$ to the unique local branch of $f_j(\cdot, d)$ at $e$.
+\end{proposition}
+
+\begin{proof}
+Set $S := K[W]$, $R := K[V] \otimes_K S$, and $\eps : R \to S$, $b \mapsto b(e, \cdot)$.
+For each $f_j$, the denominator ideal $I_{f_j} = \{b \in R : b f_j \in R\}$ is not contained in the maximal ideal of $(e, d)$ for any $d \in W(\Kbar)$ (by faithful flatness of geometric localization), so $\eps(I_{f_j})$ has no common zero on $W(\Kbar)$ and therefore equals $S$ by the Nullstellensatz.
+Taking $B_{f_j} \in I_{f_j}$ with $\eps(B_{f_j}) = 1$ and setting $B := \prod_j B_{f_j}$ gives $B(e, \cdot) = 1$, $A_j := B f_j \in R$, and $a_j := \eps(A_j) \in S$.
+
+Adjoin coordinates $Y = (Y_1, \dots, Y_m)$ vanishing at $e$ so $(X, Y)$ is a closed embedding of $V$ with ideal $J \subset K[X, Y]$.
+Because $X$ is \'etale at $e$, selecting $m$ polynomials in $J$ whose $Y$-Jacobian at $(0, 0)$ is invertible and left-multiplying by its inverse gives $Y = P^{(0)}(X, Y)$ with $P^{(0)}(0, 0) = 0$ and $\partial_Y P^{(0)}(0, 0) = 0$ (whose unique formal solution satisfies all of $J$ by infinitesimal lifting for \'etale morphisms).
+Setting $D := B - 1$, $E_j := A_j - a_j B$, introducing auxiliary variables $T = -D(1 + T)$ and $H_j = E_j(1 + T)$, and substituting $Y = P^{(0)}(X, Y)$ into every linear $Y$-term yields a fixed polynomial system over $S$ for $U := (Y, T, (H_j)_j)$:
+\begin{equation}\label{eq:app-fixed-pt}
+  U_i = P_i(X, U), \qquad P_i \in S[X, U], \qquad P_i(0, 0) = 0, \qquad \partial_U P_i(0, 0) = 0.
+\end{equation}
+Every monomial of $P_i$ containing any $U$-variable has total degree at least~$2$.
+
+Let $\cQ \subset K[Z]$ be a finite list of polynomial representatives of all coefficients of $P_i$ (including $1$), let $g_i$ be their images in $S$, put $M := \max_i |g_i(d)|_w \ge 1$ and $\delta := \mathbf{1}_{w \mid \infty}$.
+Unfolding the unique formal solution of~\eqref{eq:app-fixed-pt} recursively represents every degree-$k$ homogeneous term $U_{i,k}$ ($k \ge 1$) as a sum of monomial products indexed by ordered rooted trees with $k$ leaves (labeled by $X$-variables) whose internal vertices specify an equation index and a monomial $q X^\alpha U^\beta$ (contributing $q \in \cQ$).
+Because every unary internal vertex has an $X$-leaf as its unique child and every other internal vertex has at least two children, a tree with $k$ leaves has at most $k$ unary internal vertices and at most $k - 1$ branching internal vertices, hence at most $2k - 1$ internal vertices and at most $3k - 1$ vertices in total.
+Preorder traversal encodes each tree uniquely in length $3k$ over a fixed alphabet of size $b + 1$ (where $b$ counts the finitely many $X$-variable and equation-monomial labels), giving at most $L^k$ trees ($L := (b+1)^3$), each contributing a product of at most $2k - 1$ elements of $\cQ$.
+Consequently, at every place $w$,
+\[
+  \bigl|[X^\nu] U_{i,k}(X, d)\bigr|_w \le M^{-1}(L^\delta M^2)^k \quad (|\nu| = k), \qquad
+  |U_{i,k}(x, d)|_w \le M^{-1}(L^\delta M^2 \|x\|_w)^k.
+\]
+Choosing $A_w(d) := 2 \log M + \delta \log(4 F L)$ (where $J_0$ bounds the monomial count and $D_1$ bounds the total degree in $(X, U)$ of each $P_i$, and $F := 2 J_0 D_1$) gives all required coefficient bounds, absolute convergence on $\|x\|_w < e^{-A_w(d)}$, contraction uniqueness of the branch on $\|U\|_w < F^{-\delta} M^{-1}$, and the global weighted sum $\sum_w n_w A_w(d) \le C(1 + h(d))$ upon summing $\log M$ against $n_w$.
+\end{proof}
+
+\begin{remark}[Weierstrass division with explicit radius control]\label{rem:weierstrass-div}
+The exact same contraction mechanism proves $p$-adic and archimedean Weierstrass division for a regular power series $f(x, y) = \sum c_{\alpha, \beta} x^\alpha y^\beta$ with distinguished monomial $y^d$: rescaling coordinates to make the leading term $y^d$ dominate the remaining terms on the polydisc of radius $r$ renders the remainder operator contractive with factor $< 1/2$, preserving linear all-place slopes (used in \Cref{thm:stage2-package}(4) for $1$-variable $p$-adic Weierstrass division by $D_0(t) = g(t)^R \equiv t^{R \deg g} \pmod p$ in $\Zp[[t]]$).
+\end{remark}
+
+\subsection{Equivariant Square Frames and Antichain Window Bookkeeping}\label{app:frames-antichain}
+
+We next record two purely algebraic tools used in \Cref{sec:sampling-contradiction}: Bass--Serre $K_0$-cancellation for equivariant square frames on smooth affine parameter bases, and the antichain window volume subtraction identity guaranteeing $O(P)$ error amplification and exact cancellation of all pivot-row determinant corrections.
+
+\begin{proposition}[Equivariant square frames on smooth affine parameter bases]\label{prop:equiv-sq-frame}
+Let $B$ be a smooth affine variety over a number field, let $Y \subset B \times \A^1$ be an affine open subset containing the section $B \times \{1\}$, and let $\cF \to Y$ be a finite \'etale left $\Gamma$-torsor for a finite constant group $\Gamma$, trivialized over $B \times \{1\}$ by a section $\xi_*$ after a finite constant field extension.
+Then for any fixed integer $m > \dim Y$ (independent of $|\Gamma|$), after a finite constant extension $E$, there exists a regular invertible matrix $F : \cF_E \to \GL_m(E[\Gamma])$ satisfying
+\[
+  F(g \xi) = (g I_m) F(\xi), \qquad F(\xi_*) = I_m,
+\]
+whose trivial-representation component is identically $I_m$.
+For any permutation representation $\rho$ of $\Gamma$, applying $\rho$ entrywise yields $F_\rho(g \xi) F_\rho(\xi)^{-1} = I_m \otimes \rho(g)$ whose archimedean operator norm (and finite-place max-entry norm) is bounded by the sum (respectively maximum) of absolute values of the group-algebra expansion coefficients of $F$, completely independent of $\dim \rho$ (and likewise for $F_\rho^{-1}$).
+\end{proposition}
+
+\begin{proof}
+Working over an algebraic closure, let $\cE$ be any algebraic vector bundle of positive rank on $Y$ trivial on $B \times \{1\}$.
+Because $B \times \A^1$ and $Y$ are smooth affine, $K_0 \simeq G_0$, restriction $K_0(B \times \A^1) \to K_0(Y)$ is surjective, and homotopy invariance gives $K_0(B) \xrightarrow{\sim} K_0(B \times \A^1)$ (\cite{Weibel13}, \Cref{in:classical}(a)).
+Pullback along $B \times \{1\} \hookrightarrow Y$ is a left inverse to $K_0(B) \twoheadrightarrow K_0(Y)$, so $K_0(B) \xrightarrow{\sim} K_0(Y)$, forcing $[\cE] = [\cO_Y^{\oplus \rank \cE}]$ in $K_0(Y)$.
+Thus $\cE^{\oplus m}$ is stably free of rank $\ge m > \dim Y$, hence free by Bass's cancellation theorem (\cite{Weibel13}).
+
+Decomposing $\overline{E}[\Gamma] \simeq \prod_\chi \End(V_\chi)$ over irreducible representations $(V_\chi, \rho_\chi)$ and descending $\cF \times V_\chi$ to a vector bundle $\cE_\chi$ on $Y$ trivialized along $\xi_*$, freeness of $\cE_\chi^{\oplus m}$ yields regular invertible $\rho_\chi$-equivariant frames $F_\chi$ normalized to $I_m$ on $\xi_*$ (taking $F_{\mathrm{triv}} \equiv I_m$).
+Reassembling $(F_\chi)_\chi$ via the inverse Artin--Wedderburn isomorphism defines $F : \cF_E \to \GL_m(E[\Gamma])$ over a finite constant extension $E$.
+Since linear extension of any permutation representation $\rho$ is an algebra homomorphism sending every $g \in \Gamma$ to a permutation matrix (of operator norm~$1$ at $\infty$ and max-entry norm~$1$ at finite places), the triangle and ultrametric inequalities give representation-dimension-independent norm bounds on $F_\rho^{\pm 1}$.
+\end{proof}
+
+\begin{proposition}[Antichain window volume subtraction and exact pivot cancellation]\label{prop:antichain-bookkeeping}
+Let $j = 0, \dots, r$ index operands (operand~$0$ the reference), each comprising $b \ge 1$ factors with full-row-rank joint rows $(E_{ji}, S_{ji})$ ($e_{ji}$ equations, $n_{ji} = P_{ji} m_{ji}$ outputs divided into $P_{ji}$ windows of width $m_{ji}$, $d_{ji} := e_{ji} + n_{ji}$, $D_j := \prod_i d_{ji}$, common output dimension $N := \prod_i n_{ji}$ across operands, $m_j := \prod_i m_{ji}$, and leave-one-out products $D_{j,\widehat{i}} := \prod_{k \ne i} d_{jk}$, $N_{\widehat{i}} := \prod_{k \ne i} n_{jk}$, $m_{j,\widehat{i}} := \prod_{k \ne i} m_{jk}$, with empty products equal to~$1$), and upper/lower full-lattice bounds $K_{ji} \subseteq A_{ji} \subseteq H_{ji}$ splitting across windows with uniform window normalized log-volume $g_{ji}$ on $H_{ji}$.
+Let $I_{ji, t} := \Pi_{i, \{t\}}(A_{ji} \cap \ker \Pi_{i, <t})$ be the $t$-th innovation, let $L_j \subset \cC_j := \prod_i \{0, \dots, P_{ji}-1\}$ be a downward-closed set and $U_j \subset \cC_j \setminus L_j$ a nonempty antichain with $L_j \cup U_j$ downward closed and common total dimension $M := m_j |U_j|$ identified with a single $M$-dimensional space $W$, and set $Z_j := \bigoplus_{z \in U_j} \bigotimes_i I_{ji, z_i}$.
+Define the external rows on $y_0, \dots, y_r$ by
+\[
+  y_0 = (1 - P_{U_0}) x_0 + \sum_{j=0}^r T_j P_{U_j} x_j + (1 - P_{L_0} - P_{U_0}) h_0 + u, \qquad
+  y_j = x_j + (1 - P_{L_j}) h_j \quad (j > 0),
+\]
+where $T_0, \dots, T_r \in \End(W)$, $h_j \in \bigotimes_i H_{ji}$, and $u \in \bigotimes_i K_{0i}$, with total log-volume $F(T)$.
+With $D'_0 := L_0 \cup U_0$, $D'_j := L_j$ ($j > 0$), $w_{ji,t} := |\{z \in D'_j : z_i = t\}|$ (boundary convention $w_{ji, P_{ji}} := 0$), $c_{ji} := N_{\widehat{i}} - m_{j,\widehat{i}} w_{ji, 0}$, and single-factor subtraction
+\[
+  \begin{aligned}
+    B_j := \sum_{i=1}^b \biggl[&(D_{j,\widehat{i}} - N_{\widehat{i}}) f_{ji} + c_{ji} f_{ji}^E \\
+    &+ m_{j,\widehat{i}} \sum_{t=0}^{P_{ji}-1} (w_{ji, t} - w_{ji, t+1}) f_{ji, t} + c_{ji} n_{ji} g_{ji}\biggr]
+  \end{aligned}
+\]
+(where $f_{ji}^E := f(E_{ji})$, $f_{ji} := f(E_{ji}, S_{ji})$, and $f_{ji,t} := f(E_{ji}, S_{ji} + \Pi_{i, >t} H_{ji})$), we have:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textbf{Exact volume identity:} With $G := P_{U_0}(\bigotimes_i K_{0i})$,
+  \[
+    \frac{F(T) - \sum_{j=0}^r B_j}{M} = v\Bigl(\sum_{j=0}^r T_j Z_j + G\Bigr) - v(Z_0)
+  \]
+  (dropping $G$ whenever $T_0 = 1$), and the same identity holds under the linear-presentation limit volume axioms.
+  \item \textbf{Exact pivot-determinant cancellation and $O(P)$ amplification:} Whenever each single-factor joint matrix (modulo column scalings and invertible column matrices) is a rational matrix tensored with $I_{n_{ji}}$ plus lower/upper identity blocks, all unscored pivot reductions are independent of $T$ (never inverting any $T_j$ or subblock) and every single-factor log-determinant correction $b_{ji}$ cancels identically in $F(T) - \sum_j B_j$ because
+  \[
+    (D_{j,\widehat{i}} - N_{\widehat{i}}) + c_{ji} + m_{j,\widehat{i}} \sum_{t=0}^{P_{ji}-1}(w_{ji,t} - w_{ji,t+1}) = D_{j,\widehat{i}}.
+  \]
+  Moreover, all subtraction coefficients are non-negative with total absolute weight $O(N/M)$; for uniform even window count $P$ across $b$ factors and the central antichain
+  \[
+    L = \Bigl\{z : \sum_i z_i < bP/2\Bigr\}, \qquad
+    U = \Bigl\{z : \sum_i z_i = bP/2,\ P/3 \le z_i \le 2P/3\Bigr\},
+  \]
+  we have $|U| \asymp_b P^{b-1}$ and hence $N/M = O_b(P)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(1), along any linear extension of the product partial order on $\cC_j$, the $z$-th graded quotient of $C_j = \bigotimes_i A_{ji}$ injects into $J_z := \bigotimes_i I_{ji, z_i}$, while $\sum_{z \in \cC_j} V(J_z) = \sum_i N_{\widehat{i}} V(A_{ji}) = V(C_j)$, forcing equality at every step and $V(P_{D'} C_j) = \sum_{z \in D'} V(J_z)$ for every downward-closed $D'$.
+In particular, vanishing on $L_j$ and projecting to $U_j$ matches the direct sum $Z_j = \bigoplus_{z \in U_j} J_z$ in volume, hence up to equivalence (ruling out hidden cross-slot constraints along the antichain).
+Setting $f_{ji,-1} := f_{ji}^E + n_{ji} g_{ji}$ gives $V(I_{ji,t}) = f_{ji,t} - f_{ji,t-1} + m_{ji} g_{ji}$; summing $V(I_{ji,t})$ over $D'_j$ together with the internal-equation volume $V_E = \sum_i [(D_{j,\widehat{i}} - N_{\widehat{i}}) f_{ji} + N_{\widehat{i}} f_{ji}^E]$ and the $(N - m_j|D'_j|)\sum_i g_{ji}$ padding yields $B_j$ verbatim, and comparing $y_0, \dots, y_r$ against the reference $(1, 0, \dots, 0)$ leaves only the $U_0$-slice change $M(v(\sum_j T_j Z_j + G) - v(Z_0))$.
+
+For~(2), because $w_{ji,t}$ is nonincreasing in $t$ (downward closure) and $m_{j,\widehat{i}} w_{ji, 0} \le N_{\widehat{i}}$, all coefficients in $B_j$ are non-negative, the telescope $\sum_t (w_{ji,t} - w_{ji,t+1}) = w_{ji,0}$ cancels $m_{j,\widehat{i}} w_{ji,0}$ against $c_{ji}$, and the total coefficient of each single-factor pivot correction $b_{ji}$ equals $D_{j,\widehat{i}}$ on both sides, giving exact cancellation.
+Finally, for $b = 1$, $U = \{P/2\}$ gives $|U| = 1$ and $N/M = P$; for $b \ge 2$, choosing the first $b-1$ coordinates freely within $\lfloor P/(6b) \rfloor$ of $P/2$ determines $z_b$ inside $[P/3, 2P/3]$, giving $|U| \ge (2\lfloor P/(6b)\rfloor + 1)^{b-1} \gg_b P^{b-1}$ and $N/M = P^b/|U| = O_b(P)$.
+\end{proof}
+
+\subsection{Explicit Arithmetic Verifications for the Genus-\texorpdfstring{$2$}{2} Family}\label{app:genus2-arith}
+
+We record the explicit $2$-adic, $3$-adic, and Coleman-integral computations supporting \Cref{prop:genus2-family}.
+Fix $n \in \Z$ with $3 \nmid n$ and $C_n : y^2 = f(x) = x^5 + x^2 + (2 + 6n)x + 1$ over $\Q$, with $O = \infty$, $P_\pm = (0, \pm 1)$, and $Q = j(P_+)$.
+
+\paragraph{1. Galois group $S_5$ and $\End_{\Qbar}(J_n) = \Z$.}
+Modulo~$2$, $f(x) \equiv x^5 + x^2 + 1$ has no roots in $\F_2$ and leaves remainder~$1$ upon division by the unique irreducible quadratic $x^2 + x + 1 \in \F_2[x]$, so $f$ is irreducible over $\F_2$ (hence over $\Q$).
+Modulo~$3$, $f(x) \equiv x^5 + x^2 + 2x + 1 = (x^2 + 1)(x^3 - x + 1)$, a product of coprime irreducible quadratic and cubic factors over $\F_3$ (neither has an $\F_3$-root).
+Since both reductions are squarefree, Frobenius elements at $2$ and $3$ yield a $5$-cycle and a permutation of cycle type $(2, 3)$ in $\Gal(f/\Q) \le S_5$.
+Cubing the $(2, 3)$-element yields a transposition, whose conjugates under the $5$-cycle connect all five roots (any nonzero step modulo~$5$ generates $\Z/5\Z$), forcing $\Gal(f/\Q) = S_5$.
+By Zarhin's theorem~\cite{Zarhin00}, $\End_{\Qbar}(J_n) = \Z$ and $J_n$ is geometrically simple.
+
+\paragraph{2. Good reduction at $3$ and basis of regular differentials.}
+The squarefree factorization of $f \bmod 3$ shows smoothness on the finite affine chart; at infinity, setting $z := 1/x$ and $w := y/x^3$ gives $w^2 = z + z^4 + (2 + 6n)z^5 + z^6$, smooth at $(z, w) = (0, 0)$ (linear term $z$).
+Thus $C_n$ has good reduction at~$3$, and the invariant differentials $\omega_0 = \dd x / (2y)$ and $\omega_1 = x\,\dd x / (2y)$ (equal to $-z\,\dd z/(2w)$ and $-\dd z/(2w)$ at $\infty$) form an integral basis of $H^0(\cC_n, \Omega^1)$ whose term-by-term formal integrals give the $p$-adic group logarithm $\ell = (\ell_0, \ell_1)$ on every residue disc (extending cleanly to finite ramified extensions of $\Q_3$).
+
+\paragraph{3. Slope of $Q = j(P_+)$ and exact intersection $X_n(\Q_3) \cap \ell^{-1}(\Q_3 u)$.}
+From the identity $f(x) - (x + 1)^2 = x(x^4 + 6n)$, the divisor of $y - (x + 1)$ is $P_+ + \sum_{s^4 = -6n} P_s - 5 O$ where $P_s = (s, 1 + s)$ (all five zeros are simple since $s^4 = -6n$ has no repeated roots and $s \ne -1$).
+Hence
+\[
+  5 \ell(Q) = -\sum_{s^4 = -6n} \ell\bigl(j(P_s) - j(P_+)\bigr).
+\]
+Since $3 \nmid n$, each root $s$ satisfies $v_3(s) = 1/4$, so all four $P_s$ lie in the residue disc of $P_+$.
+Writing $y = Y(x) \in \Z_3[[x]]$ with $Y(x)^2 = f(x)$ and $Y(0) = 1$, and expanding $x^i / (2 Y(x)) = \sum_{j \ge 0} c_{i,j} x^j$, summing over the four fourth roots $s$ retains only exponents divisible by~$4$:
+\[
+  \sum_{s^4 = -6n} \ell_i\bigl(j(P_s) - j(P_+)\bigr)
+  = \sum_{k \ge 1} c_{i, 4k-1} \frac{(-6n)^k}{k}.
+\]
+For every $k \ge 2$, $v_3((-6n)^k / k) = k - v_3(k) \ge 2$, so all $k \ge 2$ terms lie in $9\Z_3$.
+Modulo $(3, x^4)$, we have $Y(x)^2 \equiv 1 + 2x + x^2 = (1 + x)^2$, whence $Y(x) \equiv 1 + x \pmod{(3, x^4)}$ and
+\[
+  \frac{1}{2 Y(x)} \equiv \frac{1}{2}(1 - x + x^2 - x^3) \pmod{(3, x^4)},
+\]
+giving $c_{0,3} \equiv -1/2 \pmod 3$ and $c_{1,3} \equiv 1/2 \pmod 3$ (since $x/(2 Y(x)) \equiv \frac{1}{2}(x - x^2 + x^3)$).
+Since $3 \nmid n$, the $k = 1$ term dominates, yielding $v_3(\ell_0(Q)) = v_3(\ell_1(Q)) = 1$ (so $Q$ is non-torsion) and
+\[
+  \beta := \frac{\ell_1(Q)}{\ell_0(Q)} \equiv -1 \pmod 3.
+\]
+
+Finally, consider the annihilating Coleman integral $G(P) := \ell_1(j(P)) - \beta \ell_0(j(P))$ on $C_n(\Q_3)$.
+Modulo~$3$, $f(1) \equiv f(-1) \equiv 2$ (a non-square in $\F_3$), so $C_n(\F_3) = \{O, P_+, P_-\}$, and their lifts $O, P_+, P_-$ satisfy $G = 0$ (as $j(P_-) = -Q$ from $\Div(x) = P_+ + P_- - 2O$).
+The differential of $G$ is $\dd G = (x - \beta)\,\dd x / (2y)$:
+\begin{itemize}
+  \item On the discs of $P_\pm$ (parameter $t = x \in 3\Z_3$), $(x - \beta)/(2y) \equiv \pm 1/(2) \pmod 3$ has unit constant term;
+  \item On the disc of $O$ (parameter $t = w \in 3\Z_3$, where $z = z(w) \in w^2 \Z_3[[w]]$ solves $w^2 = z + z^4 + (2+6n)z^5 + z^6$), $\dd G = -(1 - \beta z)\,\dd w / (1 + 4z^3 + 5(2+6n)z^4 + 6z^5)$ also has unit constant term $-1$.
+\end{itemize}
+In every residue disc, $G(t) = u_0 t + \sum_{m \ge 2} (a_m / m) t^m$ with $u_0 \in \Z_3^\times$ and $a_m \in \Z_3$; for any $t \in 3\Z_3 \setminus \{0\}$ and $m \ge 2$, $v_3(t^m/m) = m v_3(t) - v_3(m) > v_3(t)$ (since $m - 1 > v_3(m)$ for all $m \ge 2$).
+Thus $t = 0$ is the unique zero of $G$ in each of the three $\F_3$-discs, proving $X_n(\Q_3) \cap \ell^{-1}(\Q_3 u) = \{0, Q, -Q\}$.
