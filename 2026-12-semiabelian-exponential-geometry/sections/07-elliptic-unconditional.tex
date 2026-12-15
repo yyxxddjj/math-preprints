@@ -1,0 +1,878 @@
+\section{Unconditional Elliptic Regimes Without Finite-Precision Comparison}\label{sec:elliptic-uncond}
+
+This section is completely independent of the finite-precision mixed Shimura comparison hypothesis \Cref{in:p051}(ii) (and does not invoke \Cref{in:p051}(i) either). Its sole non-elementary number-theoretic external input is Sinnou David's published lower bound for linear forms in elliptic logarithms (\Cref{in:david}(a), \cite[Theorem~2.1]{David95}), used only in rank at most three. Everything else rests on elementary algebraic number theory, complex analysis, the purely complex integral-leaf engine of \Cref{thm:s04-complex-upgrade}, the compact Riemann-surface trace pairing of \Cref{lem:s06-trace-pair}, generic-rank restriction of \Cref{prop:s06-rank-defect}, and the unconditional evaluation and enumeration subroutines of \Cref{lem:s06-eval-enum}.
+
+We establish two unconditional regimes on the ordinary elliptic graph $W_0(z)=(z,\wp_\Omega(z),\wp'_\Omega(z))$ (without $\zeta_\Omega$ or complex conjugation), proving parts~(i) and~(ii) of \Cref{thm:main-elliptic-uncond}:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Single-slot explicit regime ($s=1$).} In \Cref{subsec:s07-single-prelim,subsec:s07-single-slot}, we derive an explicit separation $|v-a|>\exp(-L^{4000})$ between an elliptic logarithm and any algebraic number (\Cref{lem:s07-log-sep}), upgrade it to a completely explicit single-slot lifting, rank-obstruction, and global isolated-root separation theorem with exponent $b_0=10^{12}$ (or $10^{12}(1+\lceil\log_2 H\rceil)$ for a fixed model of degree and height at most $H\ge 2$), and determine the optimal deep-precision displacement slope $1/(k\lfloor X\rfloor)$ ($k=2$ for $(z,\wp)$, $k=3$ for $W_0$) with matching unconditional sharpness (\Cref{thm:s07-single-slot}).
+  \item \emph{Arbitrary-slot near-rank-one regime ($s\ge 1$).} In \Cref{subsec:s07-end-leaf,subsec:s07-near-rank1}, we prove explicit degree and coefficient-height bounds for endomorphism rational maps (\Cref{prop:s07-end-height}), construct complex gapped graph points near any small endomorphism-rank-one direction, build complex low loci and bounded differential-kernel equations without \Cref{in:p051}(ii), and assemble arbitrary-precision common lifting, same-point polynomial-amplitude exact homogeneous rows ($\max_j|q_j|\le X^{b/8}$), global isolated-root separation, and a deterministic same-point selection procedure with intermediate budget $Z=N^{\lceil\sqrt{b}\rceil}$ (\Cref{thm:s07-near-rank1}).
+\end{enumerate}
+
+\subsection{Single-Slot Explicit Preliminaries and Elliptic Logarithm Separation}\label{subsec:s07-single-prelim}
+
+Throughout this subsection we fix real $L\ge 2$ and the fixed embedding $\Qbar\hookrightarrow\C$. For any finite list $B$ of algebraic numbers contained in a number field $K$, recall the normalized local weights $w_v=[K_v:\Q_v]/[K:\Q]$ ($v\in M_K$), where the absolute values extend the usual archimedean absolute value and $|p|_p=p^{-1}$, and set
+\[
+  M_v(B) := \max\bigl(\{1\}\cup\{|b|_v : b\in B\}\bigr),
+  \qquad
+  \haff(B) = \sum_{v\in M_K} w_v\log M_v(B).
+\]
+This quantity is independent of the choice of $K$, reduces to $h(a)$ for a single element $a$, and satisfies
+\[
+  \haff(B)\le\sum_{b\in B}h(b),
+  \qquad
+  \haff(B\cup B')\le\haff(B)+\haff(B'),
+  \qquad
+  \haff(aB)\le h(a)+\haff(B).
+\]
+For a polynomial $P$ we write $M_v(P)$ and $\haff(P)$ for the corresponding quantities of its coefficient tuple. Let $\eps_v=1$ when $v$ is archimedean and $\eps_v=0$ otherwise; the archimedean weights sum to $1$. Since $h(a^{-1})=h(a)$ by the product formula and the distinguished archimedean place induced by $K\hookrightarrow\C$ carries weight at least $1/[K:\Q]$, every $a\in K^\times$ obeys the fundamental Liouville inequality
+\begin{equation}\label{eq:s07-liouville}
+  \bigl|\log|a|\bigr| \le [K:\Q]\,h(a).
+\end{equation}
+For any bivariate polynomial $P(Z,X)$ of budget at most $L$, the number of coefficients is at most $\binom{\lfloor L\rfloor+2}{2}\le (L+1)^2\le L^4$ (valid for all $L\ge 2$), whence $\haff(P)\le L^5$, and~\eqref{eq:s07-liouville} over its coefficient field $K_P$ shows that every nonzero coefficient $c$ satisfies $e^{-L^2}\le |c|\le e^{L^2}$. Moreover, if $g(t)=t^n+\sum_{j=0}^{n-1}a_j t^j\in K[t]$ is monic and $\rho$ is any root of $g$, then over a number field containing $\rho$ and $K$,
+\begin{equation}\label{eq:s07-monic-root}
+  \max\bigl(1,|\rho|_v\bigr) \le 2^{\eps_v}M_v(g) \qquad (v\in M_K).
+\end{equation}
+Indeed, at a non-archimedean place $v$, if $|\rho|_v>M_v(g)\ge 1$ then $|\rho^n|_v$ strictly exceeds $\max_{j<n}|a_j\rho^j|_v$, impossible; at an archimedean place $v$, if $u=|\rho|_v>2M_v(g)$ then $u-1>2M_v(g)-1\ge M_v(g)$, so $\sum_{j=0}^{n-1}|a_j|_v u^j\le M_v(g)(u^n-1)/(u-1)<u^n-1<u^n$, again a contradiction.
+
+\begin{lemma}[Bivariate factorization and coprime coordinate approximation]\label{lem:s07-bivariate}
+Fix real $L\ge 2$ and the graded lexicographic monomial order on $\Qbar[Z,X]$ (ordered first by total degree, then lexicographically with $Z>X$).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Let $P\in\Qbar[Z,X]$ be nonzero of budget at most $L$, and write its unique factorization over $\Qbar$ as $P=c\prod_{i=1}^m F_i$, where each $F_i$ is nonconstant, absolutely irreducible, and normalized to have leading coefficient $1$ (counted with multiplicity, $m\le L$). Then $c$ is the leading coefficient of $P$, $|c|\ge e^{-L^2}$, and every $F_i$ has total degree at most $L$, every coefficient height at most $L^{100}$, and coefficient-field degree $[K_{F_i}:\Q]\le L^{100}$.
+  \item Let $P,Q\in\Qbar[Z,X]$ each have budget at most $L$ and be coprime in $\C[Z,X]$. If $z,x\in\C$ satisfy $|z|,|x|\le e^L$ and
+  \[
+    |P(z,x)|,\;|Q(z,x)| \le e^{-A}
+  \]
+  for a real number $A\ge L^{100}$, then there exist algebraic numbers $\alpha,\beta\in\Qbar$, each of degree and absolute logarithmic Weil height at most $L^{100}$, such that
+  \[
+    \max\bigl\{|z-\alpha|,\,|x-\beta|\bigr\} \le \exp\bigl(-A/L^{100}\bigr).
+  \]
+  (No requirement is imposed that $(\alpha,\beta)$ be a common zero of $P$ and $Q$.)
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Part~\textup{(i)}.} Since graded lexicographic order is compatible with multiplication, the leading term of $P$ is $c$ times the product of the leading terms of the $F_i$, so $c$ is the leading coefficient of $P$ and $|c|\ge e^{-L^2}$ by~\eqref{eq:s07-liouville}. Total degree is additive, giving $m\le\deg P\le L$ and $\deg F_i\le L$ (when $P$ is constant, the product is empty).
+
+Let $K_P$ be the coefficient field of $P$ and $K_i$ that of a fixed factor $F_i$. Every $K_P$-embedding of $K_P K_i$ into $\Qbar$ extends to an automorphism of a finite Galois closure containing the coefficients of all $F_j$, hence maps $F_i$ to a normalized absolutely irreducible factor of $P$. Distinct embeddings differ on some coefficient of $F_i$ and thus produce distinct factors, so by separability in characteristic zero, $[K_P K_i:K_P]\le m\le L$ and $[K_i:\Q]\le [K_P K_i:\Q]\le L^2\le L^{100}$.
+
+To bound coefficient heights, set $k:=\lfloor L\rfloor+1$ and apply the Kronecker substitution $Z=t^{k+1}$, $X=t^k$. Each monomial $Z^a X^b$ of total degree $a+b\le L$ maps to $t^{k(a+b)+a}$; since $0\le a\le\lfloor L\rfloor<k$, the map $(a,b)\mapsto k(a+b)+a$ is strictly increasing with respect to graded lexicographic order. Setting $g(t):=(P/c)(t^{k+1},t^k)$ and $g_i(t):=F_i(t^{k+1},t^k)$, both $g$ and $g_i$ are monic with $g=\prod_{i=1}^m g_i$, $\haff(g_i)=\haff(F_i)$, and
+\[
+  \deg g \le (k+1)\lfloor L\rfloor \le (L+2)L \le L^3,
+  \qquad
+  \haff(g) \le \haff(P)+h(c^{-1}) \le L^5+L \le L^6,
+\]
+using $L+2\le L^2$ and $L^5+L\le L^6$ for $L\ge 2$. Let $r:=\deg g_i\le L^3$. Every root of $g_i$ (with multiplicity) is a root of $g$, so each coefficient of $g_i$ is a signed sum of at most $\binom{r}{j}\le 2^r$ products of at most $r$ roots of $g$. By~\eqref{eq:s07-monic-root} and the triangle inequality at archimedean places,
+\[
+  M_v(g_i) \le 2^{r\eps_v}\bigl(2^{\eps_v}M_v(g)\bigr)^r = 4^{r\eps_v}M_v(g)^r.
+\]
+Taking the weighted sum over all places gives
+\[
+  \haff(F_i) = \haff(g_i) \le r\bigl(2\log 2+\haff(g)\bigr) \le L^3(2\log 2+L^6) \le L^{10} \le L^{100},
+\]
+bounding every individual coefficient height of $F_i$.
+
+\emph{Part~\textup{(ii)}.} Let $\{S,T\}=\{Z,X\}$ with corresponding values $(s,t)\in\{(z,x),(x,z)\}$, and put $K:=K_P K_Q$, so $[K:\Q]\le L^2$. We construct a nonzero polynomial $R\in K[S]$ obeying
+\begin{equation}\label{eq:s07-sylvester}
+  \deg R \le L^3, \qquad \haff(R) \le L^9, \qquad |R(s)| \le \exp(-A+L^8).
+\end{equation}
+Set $p:=\deg_T P$, $q:=\deg_T Q$, and $N:=p+q\le 2L\le L^2$. If $N=0$, then $P\in K[S]\setminus\{0\}$ already satisfies~\eqref{eq:s07-sylvester} with $R=P$. Assume now $1\le N\le 2L$. Consider the $K[S]$-linear Sylvester map
+\[
+  (B,C) \longmapsto BP+CQ, \qquad \deg_T B<q,\quad \deg_T C<p,\quad \deg_T(BP+CQ)<N,
+\]
+written in ascending powers of $T$ (with the zero space when $p=0$ or $q=0$). Let $M(S)\in K[S]^{N\times N}$ be its matrix and set $R(S):=\det M(S)$. If $R\equiv 0$, then clearing denominators in a nontrivial kernel vector over $K(S)$ gives $(B,C)\in K[S,T]^2\setminus\{(0,0)\}$ with $\deg_T B<q$, $\deg_T C<p$, and $BP=-CQ$; since $P$ and $Q$ are coprime in $\C[S,T]$, $P$ divides $C$, forcing $C=0$ (as $\deg_T C<p$) and hence $B=0$, a contradiction. Thus $R\not\equiv 0$.
+
+Each entry of $M(S)$ is zero or a polynomial in $S$ of degree at most $L$ whose coefficients belong to $P$ or $Q$. Consequently $\deg R\le NL\le 2L^2\le L^3$. Expanding $\det M(S)$, each coefficient of $R$ is a signed sum of at most $N!(L+1)^N$ products of $q$ coefficients of $P$ and $p$ coefficients of $Q$, whence
+\[
+  M_v(R) \le \bigl(N!(L+1)^N\bigr)^{\eps_v} M_v(P)^q M_v(Q)^p \le \bigl(N!(L+1)^N\bigr)^{\eps_v} M_v(P)^N M_v(Q)^N.
+\]
+Taking the weighted logarithmic sum and using $N\le L^2$, $\haff(P)+\haff(Q)\le 2L^5\le L^6$, $\log(N!)\le N\log N\le N L^2$, and $\log(L+1)\le L^2$ yields
+\[
+  \haff(R) \le N\bigl(\haff(P)+\haff(Q)\bigr)+\log(N!)+N\log(L+1) \le L^2(L^6+2L^2) \le L^9.
+\]
+At $S=s$, since $|s|\le e^L$ and every coefficient of $P,Q$ has modulus at most $e^{L^2}$, each entry of $M(s)$ has modulus at most $(L+1)e^{L^2}\cdot e^{L^2}\le e^{3L^2}$. Every $(N-1)\times(N-1)$ cofactor of $M(s)$ (including the empty determinant $1$ when $N=1$) has modulus at most
+\[
+  (N-1)!\,e^{3(N-1)L^2} \le (L^2)^{2L} e^{(6L-3)L^2} \le e^{L^4+3L^4} = e^{4L^4}.
+\]
+Applying $\adj(M(S))$ to the first standard basis vector $e_0$ (corresponding to $T^0=1$) yields polynomials $B,C\in K[S,T]$ with $\deg_T B<q$, $\deg_T C<p$, and $BP+CQ=R(S)$, whose $T$-coefficients at $S=s$ are the entries of the first column of $\adj(M(s))$ (at most $N$ terms total). Since $|t|^j\le e^{(N-1)L}\le e^{2L^2}$ for $0\le j<N$, evaluating at $(s,t)$ gives
+\[
+  |R(s)| \le N e^{4L^4} e^{2L^2} e^{-A} \le e^{-A+L^8},
+\]
+establishing~\eqref{eq:s07-sylvester} without any specialization-rank hypothesis.
+
+Let $a\in K^\times$ be the leading coefficient of $R$ and $d:=\deg R\le L^3$. By~\eqref{eq:s07-liouville} and~\eqref{eq:s07-sylvester}, $|a|\ge e^{-[K:\Q]\haff(R)}\ge e^{-L^{11}}$. Because $A\ge L^{100}$, we have $L^8+L^{11}\le A/2$. If $d=0$, then $|R(s)|=|a|\ge e^{-L^{11}}>e^{-A+L^8}$, contradicting~\eqref{eq:s07-sylvester}. Hence $1\le d\le L^3$. Choosing a complex root $\gamma$ of $R$ nearest to $s$, factorization of $R/a$ yields
+\[
+  |s-\gamma|^d \le |R(s)/a| \le e^{-A+L^8+L^{11}} \le e^{-A/2},
+  \qquad
+  |s-\gamma| \le e^{-A/(2d)} \le e^{-A/L^{100}}.
+\]
+Furthermore, $[\Q(\gamma):\Q]\le [K:\Q]d\le L^5\le L^{100}$, and applying~\eqref{eq:s07-monic-root} to $R/a$ gives
+\[
+  h(\gamma) \le \log 2+\haff(R/a) \le \log 2+\haff(R)+h(a^{-1}) \le \log 2+2L^9 \le L^{11} \le L^{100}.
+\]
+Taking $S=Z$ produces $\alpha$ and taking $S=X$ produces $\beta$.
+\end{proof}
+
+We next establish explicit period-shape bounds, local pole-free analyticity radii, and an explicit inverse-function estimate for Weierstrass models of budget at most $L$, handling $2$-torsion points uniformly.
+
+\begin{lemma}[Reduced period shape, pole-free disc and local inverse]\label{lem:s07-reduced-basis}
+Let $L\ge 2$, and let $E:y^2=f(x)=4x^3-g_2 x-g_3$ be a nonsingular elliptic curve where $g_2,g_3\in\Qbar$ each have absolute degree and absolute logarithmic Weil height at most $L$. Let $\Omega$ be the period lattice of $\alpha=\dd x/y$ and set $\wp=\wp_\Omega$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item There exists an oriented $\Z$-basis $(\omega_1,\omega_2)$ of $\Omega$ such that $\tau=\omega_2/\omega_1$ lies in the standard fundamental domain ($|\RePart\tau|\le 1/2$, $|\tau|\ge 1$, $\ImPart\tau\ge\sqrt{3}/2$) and obeys
+  \[
+    |\omega_1| \ge e^{-L^6}, \qquad \ImPart\tau \le L^{15}.
+  \]
+  \item If $z\in\C\setminus\Omega$ satisfies $|\wp(z)|\le e^L$, then the closed disc $\{v\in\C : |v-z|\le e^{-L^{10}}\}$ avoids $\Omega$, and on it
+  \[
+    |\wp(v)|,\;|\wp'(v)|,\;|\wp''(v)| \le e^{L^{10}}.
+  \]
+  \item If in addition $x\in\C$ satisfies $|x|\le e^L$ and $|x-\wp(z)|\le e^{-A}$ for real $A\ge L^{20}$, then there exists $v\in\C\setminus\Omega$ such that $\wp(v)=x$ and $|v-z|\le e^{-A/4}$. This holds even when $\wp'(z)=0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Uniformization and shortest period.} As a double cover of $\PP^1(\C)$ branched simply over the three distinct roots $e_1,e_2,e_3$ of $f$ and $\infty_E$, $E(\C)$ is a compact connected Riemann surface of Euler characteristic $2\cdot 2-4=0$, hence a complex torus. The $1$-form $\alpha=\dd x/y$ is holomorphic and nowhere vanishing: at $y=0$ it reads $2\,\dd y/f'(x)$ in the local coordinate $y$, while near $\infty_E$ setting $x=t^{-2}$ and $y=-2t^{-3}(1-g_2 t^4/4-g_3 t^6/4)^{1/2}$ (principal square root near $1$, with local parameter $t=-2x/y+O(t^5)$) gives
+\[
+  \alpha = \bigl(1-\tfrac{1}{4}g_2 t^4-\tfrac{1}{4}g_3 t^6\bigr)^{-1/2}\dd t.
+\]
+Cutting $E(\C)$ along a $\Z$-basis of $H_1(E(\C),\Z)$ and integrating $\alpha$ shows that the real area of a fundamental parallelogram of $\Omega$ is $\frac{\ii}{2}\int_E\alpha\wedge\bar\alpha>0$, so integration from $\infty_E$ modulo $\Omega$ gives a biholomorphism $E(\C)\xrightarrow{\sim}\C/\Omega$ under which $x=\wp_\Omega(w)$, $y=\wp'_\Omega(w)$, and $\wp''_\Omega=f'(\wp_\Omega)/2$ (comparing principal parts $w^{-2}+O(w^2)$ and vanishing constant terms at $w=0$).
+
+Since $|g_2|,|g_3|\le e^{L^2}$ by~\eqref{eq:s07-liouville}, on the disc $|t|\le r:=e^{-2L^2}$ we have
+\[
+  \bigl|\tfrac{1}{4}g_2 t^4+\tfrac{1}{4}g_3 t^6\bigr| \le \tfrac{1}{4}e^{L^2}(e^{-8L^2}+e^{-12L^2}) \le \tfrac{1}{2}e^{-7L^2} < \tfrac{1}{100},
+\]
+so $F(t):=\int_0^t\alpha$ satisfies $|F'(t)-1|<1/4$ on $|t|\le r$. For every $|w|<r/2$, the map $t\mapsto t+w-F(t)$ has derivative of modulus at most $1/4$ and sends $|t|\le r$ into $|t|\le r/2+r/4<r$; thus $F$ is injective on $|t|\le r$ and its image covers $\{|w|<r/2\}$. Since $t=0$ is the unique point in this disc mapping to $\infty_E$, no nonzero period lies in $\{|w|<r/2\}$. Hence a shortest nonzero period $\omega_1\in\Omega\setminus\{0\}$ satisfies
+\[
+  |\omega_1| \ge \tfrac{1}{2}e^{-2L^2} \ge e^{-L^6}.
+\]
+Being shortest, $\omega_1$ is primitive in $\Omega$; completing it to an oriented $\Z$-basis $(\omega_1,\omega_2)$ and subtracting an integer multiple of $\omega_1$ from $\omega_2$ puts $\tau=\omega_2/\omega_1$ in the standard fundamental domain, with $Y:=\ImPart\tau\ge\sqrt{3}/2$.
+
+\emph{Period shape bound.} For the normalized lattice $\Z+\Z\tau$, the half-periods $\tau/2$ and $(1+\tau)/2$ map to distinct roots $e_2,e_3$ of $f$ via $\wp_{\Z+\Z\tau}(\tau/2)=\omega_1^2 e_2$ and $\wp_{\Z+\Z\tau}((1+\tau)/2)=\omega_1^2 e_3$. Writing $f(X)/4=X^3-(g_2/4)X-(g_3/4)$, we have $\haff(f/4)\le h(g_2)+h(g_3)+\log 4\le 2L+\log 4$, so~\eqref{eq:s07-monic-root} gives $h(e_i)\le 2L+\log 8\le 2L+5$. Since $[\Q(g_2,g_3,e_2,e_3):\Q]\le 6L^2\le 9L^2$ and $h(e_2-e_3)\le h(e_2)+h(e_3)+\log 2\le 4L+11$,~\eqref{eq:s07-liouville} implies
+\begin{equation}\label{eq:s07-root-gap}
+  |e_2-e_3| \ge \exp\bigl(-9L^2(4L+11)\bigr) \ge e^{-100L^3}.
+\end{equation}
+On the other hand, subtracting the Weierstrass series of $\wp_{\Z+\Z\tau}(\tau/2)$ and $\wp_{\Z+\Z\tau}((1+\tau)/2)$ cancels the convergence terms $-\omega^{-2}$, and summing each horizontal row $m\in\Z$ for fixed $n\in\Z$ via the identity $\sum_{m\in\Z}(w-m)^{-2}=\pi^2/\sin^2(\pi w)$ (both sides are $1$-periodic meromorphic functions with identical double poles at $\Z$ whose difference vanishes as $|\ImPart w|\to\infty$, hence is identically zero) yields
+\[
+  \omega_1^2(e_2-e_3) = \sum_{n\in\Z}\left(\frac{\pi^2}{\sin^2(\pi(\frac{1}{2}-n)\tau)}-\frac{\pi^2}{\sin^2(\pi(\frac{1}{2}+(\frac{1}{2}-n)\tau))}\right).
+\]
+Whenever $|\ImPart w|\ge\sqrt{3}/4$, one has
+\[
+  |\sin(\pi w)| \ge \tfrac{1}{2}e^{\pi|\ImPart w|}\bigl(1-e^{-\pi\sqrt{3}/2}\bigr) > 0.465\,e^{\pi|\ImPart w|},
+\]
+so $|\pi^2/\sin^2(\pi w)|\le 50\,e^{-2\pi|\ImPart w|}$. Since $|\ImPart((\frac{1}{2}-n)\tau)|=|n-\frac{1}{2}|Y\ge\sqrt{3}/4$, summing the geometric series gives
+\[
+  |\omega_1|^2|e_2-e_3| \le 100\sum_{n\in\Z}e^{-2\pi|n-1/2|Y} = \frac{200\,e^{-\pi Y}}{1-e^{-2\pi Y}} \le 300\,e^{-\pi Y}.
+\]
+Combining this with $|\omega_1|\ge e^{-L^6}$ and~\eqref{eq:s07-root-gap} yields
+\[
+  Y \le \frac{2L^6+100L^3+\log 300}{\pi} \le L^{15},
+\]
+proving part~(i).
+
+\emph{Part~\textup{(ii)}.} Write $a:=\wp(z)$, $b:=\wp'(z)$, and $M:=e^{L^5}$. Since $|a|\le e^L\le M$, $|g_2|,|g_3|\le e^{L^2}\le M$, and $|b|^2=|4a^3-g_2 a-g_3|\le 4e^{3L}+e^{L^2+L}+e^{L^2}\le M^2$, we have $|a|,|b|,|g_2|,|g_3|\le M$. Along any straight segment emanating from $z$, the system $x'=y$, $y'=6x^2-g_2/2$ obeys $|x'|\le 2M$ and $|y'|\le 24M^2+M/2\le 30M^2$ whenever $|x|,|y|\le 2M$. Over a segment of length at most $e^{-L^{10}}$, the total displacement is at most $30M^2 e^{-L^{10}}=30e^{2L^5-L^{10}}<1\le M$, so $(x,y)$ remains inside $|x|,|y|\le 2M$, cannot encounter a pole, and satisfies $|\wp|,|\wp'|\le 2M\le e^{L^{10}}$ and $|\wp''|\le 30M^2\le e^{L^{10}}$.
+
+\emph{Part~\textup{(iii)}.} Pick a square root $y$ of $f(x)$ such that $|y-b|\le |y+b|$. Then
+\[
+  |y-b|^2 \le |y-b||y+b| = |f(x)-f(a)| = |x-a|\cdot|4(x^2+xa+a^2)-g_2| \le (12M^2+M)e^{-A} \le 20M^2 e^{-A},
+\]
+so $|y-b|\le 5Me^{-A/2}$. Put $n(X,Y):=Y^2-f(X)$ and $R:=f'(a)=12a^2-g_2$. We claim that $\max(|R|,|b|)>M^{-20}$. Solving for $g_2,g_3$ gives $g_2=12a^2-R$ and $g_3=-8a^3+aR-b^2$; substituting into $\Delta_E=g_2^3-27g_3^2$ cancels both $a^6$ and $a^4 R$ identically:
+\[
+  \Delta_E = 9a^2 R^2 - R^3 - 432a^3 b^2 + 54a R b^2 - 27 b^4.
+\]
+If $|R|,|b|\le M^{-20}$, then $|\Delta_E|\le 523\,M^3 M^{-40}<10^4 M^{-15}=10^4 e^{-15L^5}$. Yet $[\Q(g_2,g_3):\Q]\le L^2$ and $h(\Delta_E)\le 3h(g_2)+2h(g_3)+\log 28\le 5L+5$, so~\eqref{eq:s07-liouville} gives $|\Delta_E|\ge\exp(-L^2(5L+5))>10^4 e^{-15L^5}$ for all $L\ge 2$, a contradiction. Thus $\max(|n_X(a,b)|,|n_Y(a,b)|)\ge M^{-20}$.
+
+Designate the coordinate with larger partial derivative at $(a,b)$ as the dependent variable $w$ and the other as the free variable $t$, with center $(t_0,w_0)$. Set $N:=M^{25}$. Then $|n_w(t_0,w_0)|^{-1}\le M^{20}\le N$, and on the unit polydisc $|t-t_0|\le 1$, $|w-w_0|\le 1$, all first and second partial derivatives of $n$ are bounded by $50M^2\le N$. Set $r_0:=1/(16N^2)$. For every $t$ with $|t-t_0|\le r_0/(4N^2)$, the map
+\[
+  T_t(w) := w - n_w(t_0,w_0)^{-1}n(t,w)
+\]
+on $|w-w_0|\le r_0$ satisfies $|T_t'(w)|\le N^2(|t-t_0|+|w-w_0|)\le 2N^2 r_0=1/8$ and $|T_t(w_0)-w_0|\le N^2|t-t_0|\le r_0/4$, hence is a contraction preserving $|w-w_0|\le r_0$. It yields a unique holomorphic implicit branch $w=\psi(t)$ on $|t-t_0|\le r_0/(4N^2)$ with $|\psi(t)-w_0|\le r_0$, on which
+\[
+  |n_w(t,\psi(t))-n_w(t_0,w_0)| \le 2Nr_0 = \frac{1}{8N} \le \frac{1}{2}|n_w(t_0,w_0)|,
+\]
+so $|n_w(t,\psi(t))|^{-1}\le 2N$. Because $A\ge L^{20}$, both $|x-a|$ and $|y-b|$ are bounded by $5Me^{-A/2}<\frac{1}{64}e^{-100L^5}=r_0/(4N^2)<r_0$, so uniqueness places $(x,y)$ on this branch. On the branch, $\alpha=\pm 2\,\dd t/n_w(t,\psi(t))$; integrating $\alpha$ along the straight segment from $t_0$ to the free coordinate $t_1$ of $(x,y)$ and adding to $z$ produces $v\in\C\setminus\Omega$ with $(\wp(v),\wp'(v))=(x,y)$ and
+\[
+  |v-z| \le 4N|t_1-t_0| \le 20NM e^{-A/2} \le e^{-A/4},
+\]
+valid identically when $b=0$.
+\end{proof}
+
+We now prove the key arithmetic separation lemma by feeding \Cref{lem:s07-reduced-basis} into David's theorem (\Cref{in:david}(a), \cite[Theorem~2.1]{David95}).
+
+\begin{lemma}[Explicit single-elliptic logarithm separation]\label{lem:s07-log-sep}
+Assume only David's theorem \Cref{in:david}(a) (\cite[Theorem~2.1]{David95}), without \Cref{in:p051}(ii). Let $L\ge 2$, and let $E:y^2=4x^3-g_2 x-g_3$ be nonsingular with $g_2,g_3\in\Qbar$ each of absolute degree and height at most $L$, with period lattice $\Omega$ of $\dd x/y$. Let $v\in\C\setminus\Omega$ satisfy $|v|\le e^L$ and suppose $x=\wp_\Omega(v)\in\Qbar$ has degree and height at most $L$. Then for every algebraic number $a\in\Qbar$ of degree and height at most $L$ (allowing $a=0$ or $a=x$),
+\begin{equation}\label{eq:s07-log-sep}
+  |v-a| > \exp(-L^{4000}).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $P:=(x,y)=(\wp(v),\wp'(v))$ and $K:=\Q(g_2,g_3,x,y,a)$. Since $y^2=4x^3-g_2 x-g_3$ adds at most a quadratic extension, $D:=[K:\Q]\le 2L^4\le L^5$. For the $j$-invariant $j_E=1728g_2^3/(g_2^3-27g_3^2)$, at every place $\nu\in M_K$ we have $\max(|g_2^3-27g_3^2|_\nu,|1728g_2^3|_\nu)\le 1728^{\eps_\nu}\max(1,|g_2|_\nu)^3\max(1,|g_3|_\nu)^2$, so $h(j_E)\le 3h(g_2)+2h(g_3)+\log 1728\le 5L+8$, and hence
+\[
+  h_* := \max\bigl\{1,\,h([1:g_2:g_3]),\,h(j_E)\bigr\} \le 20L+20 \le L^8.
+\]
+
+\emph{Step~1: Explicit canonical height bound.}
+Recall $\htate(P)=\lim_{n\to\infty}n^{-2}h([1:x([n]P):y([n]P)])$. If $P$ is torsion, then $\htate(P)=0$. Otherwise, for every $n\ge 0$, the point $R=[2^n]P$ is affine and not $2$-torsion; writing $X=x(R)$, intersecting the tangent line of slope $\lambda=(12X^2-g_2)/(2y(R))$ with $y^2=4x^3-g_2 x-g_3$ gives $x(2R)=\lambda^2/4-2X$, that is,
+\[
+  x(2R) = \frac{16X^4+8g_2 X^2+32g_3 X+g_2^2}{16(4X^3-g_2 X-g_3)}.
+\]
+At every place $\nu\in M_K$, both numerator and denominator have $\nu$-norm bounded by
+\[
+  128^{\eps_\nu}\max\bigl(1,|X|_\nu\bigr)^4\max\bigl(1,|g_2|_\nu,|g_3|_\nu\bigr)^2
+\]
+(since $16+8+32+1=57\le 128$ and $16(4+1+1)=96\le 128$ at archimedean places), whence
+\[
+  h\bigl(x(2R)\bigr) \le 4h(X)+2\haff(g_2,g_3)+\log 128 \le 4h(X)+4L+\log 128.
+\]
+Iterating and dividing by $4^n$ yields $4^{-n}h(x([2^n]P))\le h(x)+\frac{1}{3}(4L+\log 128)$. Moreover, $y(R)^2=4X^3-g_2 X-g_3$ gives $\max(1,|X|_\nu,|y(R)|_\nu)\le 6^{\eps_\nu/2}\max(1,|X|_\nu)^{3/2}\max(1,|g_2|_\nu,|g_3|_\nu)^{1/2}$, so
+\[
+  h\bigl([1:X:y(R)]\bigr) \le \tfrac{3}{2}h(X)+\tfrac{1}{2}\haff(g_2,g_3)+\tfrac{1}{2}\log 6 \le 3h(X)+L+1.
+\]
+Passing to the limit along the subsequence $2^n$ gives
+\[
+  \htate(P) \le 3h(x)+4L+\log 128 \le L^8.
+\]
+
+\emph{Step~2: Reduced-basis decomposition and David's bound.}
+Take the reduced basis $(\omega_1,\omega_2)$ from \Cref{lem:s07-reduced-basis}(i), with $\tau=\omega_2/\omega_1$, $|\RePart\tau|\le 1/2$, $|\tau|\ge 1$, $\sqrt{3}/2\le Y=\ImPart\tau\le L^{15}$, and $|\omega_1|\ge e^{-L^6}$. Write $v/\omega_1=\alpha_1+\alpha_2\tau$ ($\alpha_1,\alpha_2\in\R$) and round $\alpha_i$ to nearest integers $n_i\in\Z$ so that $t_i:=\alpha_i-n_i$ satisfies $|t_i|\le 1/2$. Then
+\[
+  v = u_1 + n_1\omega_1 + n_2\omega_2, \qquad u_1 := (t_1+t_2\tau)\omega_1.
+\]
+Since $|v/\omega_1|\le e^{L+L^6}$, solving from imaginary and real parts gives $|\alpha_2|\le\frac{2}{\sqrt{3}}e^{L+L^6}$ and $|\alpha_1|\le (1+\frac{1}{\sqrt{3}})e^{L+L^6}$, whence $|n_i|\le 2+3e^{L+L^6}$ and $h(n_i)\le L+L^6+\log 5\le L^9$. Because $v\notin\Omega$, we have $u_1\ne 0$ and $\exp_E(u_1)=P$. Put $u_2:=\omega_1$ and $u_3:=\omega_2$ (with endpoints $0_E$ and $\htate(0_E)=0$). Using $|\tau|\ge 1$ and $|\tau|^2\le \frac{1}{4}+Y^2\le 2Y^2$, all three elliptic logarithms satisfy
+\[
+  \frac{|u_i|^2}{|\omega_1|^2 Y} \le \frac{|\tau|^2}{Y} \le 2Y \le 2L^{15} \qquad (i=1,2,3).
+\]
+
+Now apply the $k=3$ algebraic-coefficient case of David's theorem~\cite[Theorem~2.1, pp.~9--10]{David95} (boxed in \Cref{in:david}(a)) to the linear form
+\[
+  \cL(Z_0,Z_1,Z_2,Z_3) := -a Z_0 + Z_1 + n_1 Z_2 + n_2 Z_3
+\]
+evaluated at $w=(1,u_1,u_2,u_3)$, so $\cL(w)=v-a$. Setting $\log V_i=\log B=M:=L^{30}$ and taking David's amplification parameter $E_{\mathrm{David}}=e$ (so $\log E_{\mathrm{David}}=1$), we check all hypotheses of~\cite[Theorem~2.1]{David95}:
+\[
+  M = L^{30} \ge 100\max\bigl\{1,\,h_*,\,\max_i h(\beta_i),\,\max_i\htate(P_i),\,\max_i |u_i|^2/(|\omega_1|^2 Y)\bigr\},
+\]
+since the right-hand side is at most $100\cdot 2L^{15}=200L^{15}\le L^{30}$ for all $L\ge 2$. In David's theorem at $k=3$, the explicit prefactor $2.9\cdot 10^6\cdot 10^{18}\cdot 4^{18}\cdot 4^{57.3}$ is strictly less than $10^{1000}$, and the negative logarithmic threshold is at most
+\[
+  10^{1000}\,D^8 M^3\bigl(M+\log(eD)\bigr)\bigl(\log M+h_*+\log(eD)\bigr)^4.
+\]
+For every $L\ge 2$, we have $10^{1000}\le 2^{3322}\le L^{3322}$, $D^8\le L^{40}$, $M^3=L^{90}$, $M+\log(eD)\le L^{30}+1+5\log L\le L^{32}$, and $\log M+h_*+\log(eD)\le 35\log L+L^8+1\le L^{32}$, so the product is at most
+\[
+  L^{3322+40+90+32+4\cdot 32} = L^{3612} < L^{4000}.
+\]
+Consequently, if $|v-a|\le\exp(-L^{4000})$, then~\cite[Theorem~2.1]{David95} forces $\cL(w)=v-a=0$ together with the existence of a connected algebraic subgroup $H\subset\Ga\times E^3$ such that
+\[
+  w = (1,u_1,u_2,u_3) \in \Lie(H)_{\C} \subseteq \ker\cL.
+\]
+
+\emph{Step~3: Eliminating the degenerate subgroup.}
+Suppose such a subgroup $H$ exists. Since $v\notin\Omega$, we have $v\ne 0$ and hence $a=v\ne 0$. Let $\pi:H\to E^3$ be the projection onto the second factor. Its differential $\dd\pi_0:\Lie(H)_{\C}\to\Lie(E^3)_{\C}$ is injective, because $\ker(\dd\pi_0)=\Lie(H)_{\C}\cap(\C\times\{0\}^3)\subseteq\ker\cL\cap(\C\times\{0\}^3)=\{0\}$ as $-a\ne 0$. Put $d:=\dim H$. As a connected complex algebraic group, $H$ is smooth (its smooth locus is nonempty and translations act transitively) and irreducible. By injectivity of $\dd\pi_0$, there exist $d$ algebraic functions $Y_1,\dots,Y_d$ regular on a Zariski neighborhood of $0_{E^3}$ whose pullbacks $Y_1\circ\pi,\dots,Y_d\circ\pi$ have linearly independent differentials at $0_H$. Locally near $0_H$, the map $Y\circ\pi=(Y_1\circ\pi,\dots,Y_d\circ\pi):H(\C)\to\C^d$ is a biholomorphism onto an open neighborhood of $Y(0_{E^3})$, so $Y_1\circ\pi,\dots,Y_d\circ\pi$ are algebraically independent over $\C$ in the function field $\C(H)$ of transcendence degree $d$. Thus the $\Ga$-coordinate $t:\Ga\times E^3\to\Ga$ restricted to $H$ satisfies a nontrivial polynomial relation
+\[
+  \sum_{i=0}^m A_i(Y\circ\pi)\,t^i = 0, \qquad A_m\in\C[T_1,\dots,T_d]\setminus\{0\},\quad m\ge 1,
+\]
+valid wherever $Y\circ\pi$ is defined.
+
+Because $w=(1,u_1,u_2,u_3)\in\Lie(H)_{\C}$ and $u_2,u_3\in\Omega$, every integer $n$ gives $\exp_H(nw)=(n,[n]P,0_E,0_E)\in H(\C)$. By compactness of $E(\C)$, the sequence $([j]P)_{j\ge 1}$ admits a convergent subsequence; taking pairwise differences of indices diverging to $+\infty$ produces integers $n_k\to+\infty$ with $[n_k]P\to 0_E$. Fix any $h\in H(\C)$ in a small neighborhood of $0_H$ mapped biholomorphically by $Y\circ\pi$ into $\C^d$. For all sufficiently large $k$, the point $h+\exp_H(n_k w)\in H(\C)$ has projection $\pi(h)+([n_k]P,0_E,0_E)\to\pi(h)$ inside the domain of $Y$, while its $\Ga$-coordinate $t(h)+n_k$ tends to $\infty$. Dividing the polynomial relation at $h+\exp_H(n_k w)$ by $(t(h)+n_k)^m$ and letting $k\to\infty$ gives $A_m(Y(\pi(h)))=0$. Since $Y(\pi(h))$ fills a nonempty open subset of $\C^d$, we obtain $A_m\equiv 0$, a contradiction. Thus~\eqref{eq:s07-log-sep} holds.
+\end{proof}
+
+Combining \Cref{lem:s07-bivariate,lem:s07-reduced-basis,lem:s07-log-sep} yields two immediate geometric consequences on the planar curve $(z,\wp(z))$: coprime budget-$L$ polynomials cannot both be doubly small, and any irreducible planar test with a sufficiently small value lifts to a locally unique exact zero.
+
+\begin{proposition}[Coprime separation and irreducible zero correction on $(z,\wp)$]\label{prop:s07-coprime-tangency}
+Assume only \Cref{in:david}(a). Let $L\ge 2$, let $E:y^2=f(x)=4x^3-g_2 x-g_3$ be nonsingular with $g_2,g_3\in\Qbar$ of degree and height at most $L$, and let $z\in\C\setminus\Omega$ satisfy $|z|,|\wp(z)|\le e^L$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For any two nonzero polynomials $P,Q\in\Qbar[Z,X]$ of budget at most $L$ that are coprime in $\C[Z,X]$,
+  \begin{equation}\label{eq:s07-coprime}
+    \max\bigl\{|P(z,\wp(z))|,\,|Q(z,\wp(z))|\bigr\} > \exp\bigl(-L^{500000}\bigr).
+  \end{equation}
+  \item Let $F\in\Qbar[Z,X]$ be nonconstant, irreducible in $\C[Z,X]$, and of budget at most $L$, and put $H(v):=F(v,\wp(v))$ and $D_F(Z,X):=F_Z(Z,X)^2-f(X)F_X(Z,X)^2$. Then $F$ and $D_F$ are coprime in $\C[Z,X]$ unless $F=c(X-e)$ for some $c\in\C^\times$ and root $e$ of $f$. Moreover, setting $M:=L^{10^8}$, if $|H(z)|\le e^{-A}$ for real $A\ge M$, then there exists $v\in\C\setminus\Omega$ with $H(v)=0$ and $|v-z|\le e^{-A/4}$, and the set $\{w\in\C\setminus\Omega : |w-z|\le e^{-M},\,H(w)=0\}$ has cardinality at most $1$ (not counting multiplicity).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~\textup{(i)}.} Suppose to the contrary that $|P(z,\wp(z))|,|Q(z,\wp(z))|\le\exp(-L^{500000})$. Applying \Cref{lem:s07-bivariate}(ii) with $A=L^{500000}\ge L^{100}$ produces $\alpha,\beta\in\Qbar$, each of degree and height at most $L^{100}$, satisfying
+\[
+  |z-\alpha|,\;|\wp(z)-\beta| \le \exp\bigl(-L^{499900}\bigr).
+\]
+Now invoke \Cref{lem:s07-reduced-basis}(iii) with parameter $L':=2L$: we have $|\beta|\le e^L+1\le e^{2L}=e^{L'}$ and $L^{499900}\ge (2L)^{20}=(L')^{20}$, yielding $v\in\C\setminus\Omega$ with $\wp(v)=\beta$ and $|v-z|\le\exp(-L^{499900}/4)$. Set $M:=L^{100}$. Then $g_2,g_3,\beta=\wp(v),\alpha$ all have degree and height at most $M$, and $|v|\le e^L+1\le e^M$. \Cref{lem:s07-log-sep} implies
+\[
+  |v-\alpha| > \exp(-M^{4000}) = \exp(-L^{400000}),
+\]
+contradicting $|v-\alpha|\le |v-z|+|z-\alpha|\le 2\exp(-L^{499900}/4)$.
+
+\emph{Part~\textup{(ii)}, tangency classification.} If $F$ depends on only one variable, irreducibility forces $F=c(Z-a)$ (giving $D_F=c^2$, coprime to $F$) or $F=c(X-e)$ (giving $D_F=-c^2 f(X)$, coprime to $F$ unless $f(e)=0$). Suppose $F$ involves both $Z$ and $X$ and that $F\mid D_F$. Put $K:=\Frac(\C[Z,X]/(F))$, retaining $Z,X$ for the coordinate images. Then $X$ is transcendental over $\C$, $K/\C(X)$ is finite separable, and $F_Z,F_X$ are nonzero in $K$ because their degrees in $Z$ and $X$ drop strictly below those of $F$. Putting $Y:=-F_Z/F_X\in K^\times$, the divisibility $F\mid D_F$ gives $Y^2=f(X)$. Extending $\dd/\dd X$ uniquely to $K$, differentiating $F(Z,X)=0$ gives $Z'=-F_X/F_Z=1/Y$. Define the normalized trace
+\[
+  S := \frac{1}{[K:\C(X,Y)]}\Tr_{K/\C(X,Y)}(Z) \in \C(X,Y).
+\]
+Since the unique extension of $\dd/\dd X$ to a finite separable extension commutes with every $\C(X,Y)$-embedding, we still have $S'=1/Y$. Because $f$ has simple roots, $f$ is not a square in $\C(X)$, so $[\C(X,Y):\C(X)]=2$ and we may write $S=h(X)+r(X)Y$ with $h,r\in\C(X)$. Differentiating yields $h'+(2fr'+f'r)/(2Y)=1/Y$, so
+\begin{equation}\label{eq:s07-ode-obstruction}
+  2f r' + f' r = 2.
+\end{equation}
+If $r$ had a pole of order $m\ge 1$ at some $x_0\in\C$, then at $f(x_0)\ne 0$ the term $2fr'$ would have a pole of order $m+1$ strictly exceeding that of $f'r$, whereas at $f(x_0)=0$ the leading coefficient of $2fr'+f'r$ at $(X-x_0)^{-m}$ would be $(1-2m)f'(x_0)\ne 0$ times the leading coefficient of $r$, impossible in either case. Hence $r\in\C[X]$. Yet $r=0$ contradicts~\eqref{eq:s07-ode-obstruction}, and a nonzero polynomial $r$ of degree $d\ge 0$ makes the left-hand side of~\eqref{eq:s07-ode-obstruction} have leading term $(8d+12)\lc(r)X^{d+2}\ne 0$ of degree $d+2\ge 2$, again a contradiction. Thus $\gcd(F,D_F)=1$.
+
+\emph{Part~\textup{(ii)}, branch factor $F=c(X-e)$ with $f(e)=0$.} Here $|c|\ge e^{-L^2}$ by~\eqref{eq:s07-liouville}, so $\delta:=|\wp(z)-e|\le e^{-A+L^2}$. If $\delta=0$, take $v=z$. Otherwise, set $w_0:=\wp(z)$ and integrate $\alpha=\dd w/\sqrt{f(w)}$ along the straight segment $[w_0,e]$ with the square root branch chosen continuously from $\wp'(z)$ at $w_0$. By~\eqref{eq:s07-root-gap}, the other two roots of $f$ lie at distance at least $e^{-100L^3}$ from $e$. Since $\delta\le e^{-L^{10^8}+L^2}<\frac{1}{2}e^{-100L^3}$, every $w\in [w_0,e]$ stays at distance at least $\frac{1}{2}e^{-100L^3}$ from those two roots, giving $|f(w)|\ge 4\cdot\frac{1}{4}e^{-200L^3}|w-e|=e^{-200L^3}|w-e|$. Therefore
+\[
+  \left|\int_{w_0}^e\frac{\dd w}{\sqrt{f(w)}}\right| \le \int_0^\delta\frac{\dd s}{e^{-100L^3}\sqrt{s}} = 2e^{100L^3}\sqrt{\delta} \le 2e^{100L^3+L^2/2-A/2} \le e^{-A/4},
+\]
+as $A\ge L^{10^8}$. Adding this integral to $z$ produces $v\in\C\setminus\Omega$ with $\wp(v)=e$ and $|v-z|\le e^{-A/4}$. Because $\wp(w)=e$ has a unique solution modulo $\Omega$ (the $2$-torsion point corresponding to $(e,0)$), any two distinct solutions $w_1,w_2\in\C\setminus\Omega$ differ by a nonzero period, hence $|w_1-w_2|\ge |\omega_1|\ge e^{-L^6}>2e^{-M}$ by \Cref{lem:s07-reduced-basis}(i). Thus the closed disc $|w-z|\le e^{-M}$ contains at most one zero of $H$.
+
+\emph{Part~\textup{(ii)}, non-branch factor.} Now $\gcd(F,D_F)=1$. We check that $D_F$ has budget at most $L^{40}$: its total degree is at most $2L+1\le L^{40}$, its coefficient field lies in $K_F(g_2,g_3)$ of degree at most $L^3\le L^{40}$, and at every place $\nu$ we have $M_\nu(F_Z),M_\nu(F_X)\le L^{\eps_\nu}M_\nu(F)$ and $M_\nu(D_F)\le (16(L+1)^6)^{\eps_\nu}M_\nu(f)M_\nu(F)^2$, so
+\[
+  \haff(D_F) \le 2\haff(F)+\haff(f)+\log\bigl(16(L+1)^6\bigr) \le 2(L+1)^2 L+2L+\log 4+\log\bigl(16(L+1)^6\bigr) \le L^{40}.
+\]
+Applying part~(i) to $(F,D_F)$ at budget $L^{40}$ gives
+\[
+  |D_F(z,\wp(z))| > \exp\bigl(-(L^{40})^{500000}\bigr) = \exp\bigl(-L^{2\cdot 10^7}\bigr).
+\]
+On the disc $|w-z|\le e^{-L^{10}}$, \Cref{lem:s07-reduced-basis}(ii) bounds $|\wp|,|\wp'|,|\wp''|\le e^{L^{10}}$ and $|w|\le e^L+1\le 2e^{L^{10}}$. Since $F$ has at most $(L+1)^2$ monomials with coefficients of modulus at most $e^{L^2}$, differentiating term by term gives both
+\[
+  |F_Z(w,\wp(w))-\wp'(w)F_X(w,\wp(w))| \le e^{L^{30}},
+  \qquad
+  |H''(w)| \le (L+1)^2 L^2 e^{L^2}(2e^{L^{10}})^{L+2} \le e^{L^{30}}
+\]
+on $|w-z|\le e^{-L^{10}}$. Since $D_F(z,\wp(z))=H'(z)\bigl(F_Z(z,\wp(z))-\wp'(z)F_X(z,\wp(z))\bigr)$, we obtain
+\[
+  |H'(z)| > \exp\bigl(-L^{2\cdot 10^7}-L^{30}\bigr) \ge e^{-B}, \qquad B := L^{3\cdot 10^7}.
+\]
+Set $r:=e^{-4B}<e^{-L^{10}}$ and consider the Newton map $G(w):=w-H(w)/H'(z)$ on $|w-z|\le r$. Its derivative obeys $|G'(w)|=|H'(z)-H'(w)|/|H'(z)|\le r e^{L^{30}+B}=e^{-3B+L^{30}}\le 1/2$, while its initial displacement satisfies $|G(z)-z|=|H(z)/H'(z)|\le e^{-A+B}\le r/2$ because $A\ge M=L^{10^8}>5B+\log 2$. Hence $G$ is a $1/2$-contraction mapping $\{|w-z|\le r\}$ into itself, yielding a unique zero $v$ in $\{|w-z|\le r\}$ with
+\[
+  |v-z| \le 2|G(z)-z| \le 2e^{-A+B} \le e^{-A/4}.
+\]
+Since $r=e^{-4L^{3\cdot 10^7}}>e^{-L^{10^8}}=e^{-M}$, uniqueness holds throughout $|w-z|\le e^{-M}$.
+\end{proof}
+
+\subsection{Unconditional Single-Slot Theorem and Optimal Deep-Precision Slope}\label{subsec:s07-single-slot}
+
+We now assemble the complete single-slot unconditional theorem, passing from planar polynomials to the full ordinary graph $W_0(z)=(z,\wp_\Omega(z),\wp'_\Omega(z))$ via the Weierstrass norm $N_P=P_0^2-fP_1^2$, resolving branch selection by \Cref{prop:s07-coprime-tangency}(i), and proving the sharp deep-precision slope $1/(k\lfloor X\rfloor)$ together with matching lower-bound examples.
+
+\begin{theorem}[Unconditional single-slot lifting, separation and optimal slope]\label{thm:s07-single-slot}
+Assume only David's theorem \Cref{in:david}(a) (\cite[Theorem~2.1]{David95}), without \Cref{in:p051}(ii). Set the explicit absolute exponent
+\[
+  b_0 := 10^{12}.
+\]
+Let $X\ge 2$ be real, let $N:=\lfloor X\rfloor$, let $E:y^2=f(x)=4x^3-g_2 x-g_3$ be nonsingular with $g_2,g_3\in\Qbar$ each of absolute degree and height at most $X$, let $\Omega$ be the period lattice of $\dd x/y$, and set $W_0(z)=(z,\wp_\Omega(z),\wp'_\Omega(z))$. Budget-$X$ tests are nonzero polynomials $P(Z,U,V)\in\Qbar[Z,U,V]$ (allowing $P$ independent of $V$) whose total degree, coefficient heights, and coefficient-field degree are each at most $X$ (per polynomial, without conjugation or $\zeta_\Omega$). Let $z\in\C\setminus\Omega$ satisfy $|z|,|\wp_\Omega(z)|\le e^X$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Explicit common lifting.)} For every real $T\ge X^{b_0}$, there exists a single pole-free point $v\in\C\setminus\Omega$ such that
+  \[
+    \|W_0(v)-W_0(z)\|_\infty \le e^{-T/X^{40}}
+  \]
+  and every budget-$X$ test $P$ obeying $|P(W_0(z))|\le e^{-T}$ satisfies $P(W_0(v))=0$ simultaneously. In particular, for every $b\ge b_0$ and $T\ge X^b$, the displacement obeys $\|W_0(v)-W_0(z)\|_\infty\le e^{-T/X^{b/4}}$.
+  \item \textup{(Impossibility of $p=0$ covering.)} No point $z$ as above admits nonzero budget-$X$ univariate tests $P(Z)$ and $Q(U)$ both bounded by $e^{-T}$ at $(z,\wp_\Omega(z))$. In particular, the $p=0$ covering hypothesis fails unconditionally for $s=1$ (and for any $s\ge 1$ whenever every individual coordinate $z_j,\wp_\Omega(z_j)$ is required to admit such a test).
+  \item \textup{(Global isolated-root separation.)} If $z$ is a globally isolated common zero in $\C\setminus\Omega$ (of arbitrary multiplicity) of any finite system of budget-$X$ tests in $W_0$, then every other common zero $w\in(\C\setminus\Omega)\setminus\{z\}$ satisfies $|w-z|>e^{-X^{b_0}}$.
+  \item \textup{(Fixed-model explicit exponent.)} If $g_2,g_3$ are fixed with absolute degrees and heights bounded by an integer $H\ge 2$ while the test budget $X\ge 2$ may be smaller than $H$, then parts~\textup{(i)--(iii)} hold with the explicit exponent $b_0(1+\lceil\log_2 H\rceil)$ in place of $b_0$ (and displacement $e^{-T/X^{b_0(1+\lceil\log_2 H\rceil)/4}}$).
+  \item \textup{(Optimal deep-precision slope and matching sharpness.)} For every $T\ge X^{b_0}$, setting $C:=X^{5\cdot 10^{11}}$, the point $v$ of part~\textup{(i)} satisfies the sharp slope bound
+  \begin{equation}\label{eq:s07-opt-slope}
+    \|W_0(v)-W_0(z)\|_\infty \le \exp\left(-\frac{T-C}{kN}\right),
+  \end{equation}
+  where $k=2$ when tests are restricted to $(z,\wp_\Omega(z))$ and $k=3$ when tests depend on $W_0(z)=(z,\wp_\Omega(z),\wp'_\Omega(z))$. Conversely, for each $k\in\{2,3\}$ and every sufficiently large integer $N$, there exist a fixed nonsingular curve $E_k/\Q$, a single integer-coefficient test of budget $X=N$, and a constant $c=c(k,N)>0$ such that for all sufficiently large $T$ there is $z\in\C\setminus\Omega$ with $|z|,|\wp_\Omega(z)|\le e^N$, $\dist(z,\Omega)\ge e^{-N}$, test modulus at most $e^{-T}$, and every exact zero $v\in\C\setminus\Omega$ obeying $|v-z|\ge c\exp(-T/(kN))$. Thus no denominator strictly smaller than $kN$ is possible in~\eqref{eq:s07-opt-slope}, even with an arbitrary multiplicative prefactor depending on $(E,N)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $x(w):=\wp_\Omega(w)$, $y(w):=\wp'_\Omega(w)$, and set
+\[
+  L := X^{30}, \qquad J := L^{100} = X^{3000}, \qquad M := J^{10^8} = X^{3\cdot 10^{11}}.
+\]
+
+\emph{Step~1: Reduction to the plane and norm budgets.}
+For any budget-$X$ polynomial $P(Z,U,V)$ (of total degree at most $N=\lfloor X\rfloor$), reducing $V^2\mapsto f(U)$ yields unique polynomials $P_0,P_1\in K_P(g_2,g_3)[Z,U]$ such that $P(Z,U,V)\equiv P_0(Z,U)+VP_1(Z,U)\pmod{V^2-f(U)}$. Define the planar norm
+\[
+  N_P(Z,U) := P_0(Z,U)^2 - f(U)P_1(Z,U)^2.
+\]
+Since $f(U)$ has simple roots, it is not a square in $\C(Z,U)$, so $N_P\equiv 0$ if and only if $P_0\equiv P_1\equiv 0$, i.e., if and only if $P\circ W_0\equiv 0$ identically. Every monomial $Z^a U^b V^c$ of $P$ ($a+b+c\le N$) reduces to $Z^a U^b f(U)^{\lfloor c/2\rfloor}V^{c\bmod 2}$, which has total degree in $(Z,U)$ at most $a+b+3(c/2)\le\frac{3}{2}N$ when $c$ is even and at most $a+b+3((c-1)/2)\le\frac{3}{2}(N-1)$ when $c$ is odd. Therefore
+\begin{equation}\label{eq:s07-norm-deg}
+  \deg P_0 \le \tfrac{3}{2}N, \qquad \deg P_1 \le \tfrac{3}{2}(N-1), \qquad \deg N_P \le \max\bigl(3N,\,3+3(N-1)\bigr) = 3N.
+\end{equation}
+Furthermore, the coefficient fields of $P_0,P_1,N_P$ lie inside $K_P(g_2,g_3)$ of degree at most $X^3\le L$. Since $P$ has at most $(X+1)^3$ monomials, $\haff(P)\le (X+1)^3 X$, while $\haff(f)\le 2X+\log 4$. Expanding $f(U)^{\lfloor c/2\rfloor}$ introduces at most $3^{\lfloor c/2\rfloor}\le 3^X$ terms at archimedean places, so
+\[
+  \haff(P_i) \le (X+1)^3 X + X(2X+\log 4) + 3\log(X+1) + X\log 3 \qquad (i=0,1),
+\]
+and forming $N_P=P_0^2-fP_1^2$ (where each $P_i$ has at most $(2X+1)^2$ terms) yields
+\begin{equation}\label{eq:s07-norm-height}
+  \haff(N_P) \le 2(X+1)^3 X + (2X+1)(2X+\log 4) + \log\bigl(4(X+1)^6 3^{2X}\bigr) < X^{30} = L.
+\end{equation}
+Thus $N_P$ (and each nonzero $P_i$) has budget at most $L$.
+
+By \Cref{lem:s07-reduced-basis}(ii), on the closed disc $D_z:=\{w\in\C : |w-z|\le e^{-X^{10}}\}$ we have $|x|,|y|,|y'|\le e^{X^{10}}$ (and $y''=12xy$). Direct termwise bounds give, for every budget-$X$ test $P$ and every $w\in D_z$,
+\begin{equation}\label{eq:s07-test-deriv}
+  \bigl|(P\circ W_0)'(w)\bigr|,\;\bigl|P(w,x(w),-y(w))\bigr| \le (X+1)^3 X e^{X^2}(2e^{X^{10}})^X \le e^{X^{20}},
+\end{equation}
+and for every planar polynomial $G(Z,U)$ of budget at most $J$ and every $w\in D_z$,
+\begin{equation}\label{eq:s07-planar-deriv}
+  \bigl|(G(w,x(w)))'\bigr|,\;\bigl|(G(w,x(w)))''\bigr|,\;\bigl|(G_Z-yG_U)(w,x(w))\bigr| \le (J+1)^2 J^2 e^{J^2}(2e^{X^{10}})^{J+2} \le e^{J^{30}},
+\end{equation}
+with the first derivative already bounded by $e^{J^{20}}$.
+
+\emph{Step~2: Proof of parts~\textup{(i)--(iv)}.}
+Let $T\ge X^{b_0}=X^{10^{12}}$. For every budget-$X$ test $P$ with $|P(W_0(z))|\le e^{-T}$ and $N_P\not\equiv 0$,~\eqref{eq:s07-test-deriv} implies
+\[
+  |N_P(z,x(z))| = |P(z,x(z),y(z))\,P(z,x(z),-y(z))| \le e^{-T+X^{20}} \le e^{-T/2}.
+\]
+Factor $N_P=c\prod_{i=1}^m F_i$ over $\Qbar$ via \Cref{lem:s07-bivariate}(i) at budget $L$, so $m\le L$, $|c|\ge e^{-L^2}$, and every $F_i$ is normalized, absolutely irreducible, and of budget at most $J$. Put $A:=T/(4L)$. Since $T\ge X^{10^{12}}$ and $4L=4X^{30}\le X^{32}$, we have $A\ge X^{10^{12}-32}\ge X^{3\cdot 10^{11}}=M$. At least one factor $F_i$ obeys $|F_i(z,x(z))|\le e^{-A}$, for otherwise $|N_P(z,x(z))|>e^{-L^2-LA}=e^{-L^2-T/4}>e^{-T/2}$. Any two distinct normalized irreducible factors $F_1,F_2$ arising in this way across all such tests $P$ would be coprime in $\C[Z,U]$ and both bounded by $e^{-A}\le e^{-M}<e^{-J^{500000}}$ at $(z,x(z))$, contradicting \Cref{prop:s07-coprime-tangency}(i) at budget $J$. Hence all tests with $|P(W_0(z))|\le e^{-T}$ and $N_P\not\equiv 0$ share a single normalized irreducible factor $F$ of $N_P$ of budget at most $J$ obeying $|F(z,x(z))|\le e^{-A}$.
+
+If no such test has $N_P\not\equiv 0$, take $v=z$. Otherwise, \Cref{prop:s07-coprime-tangency}(ii) applied to $F$ at budget $J$ yields $v\in\C\setminus\Omega$ with $F(v,x(v))=0$ and $|v-z|\le e^{-A/4}<e^{-X^{10}}$. By \Cref{lem:s07-reduced-basis}(ii),
+\[
+  \|W_0(v)-W_0(z)\|_\infty \le e^{X^{10}}|v-z| \le e^{X^{10}-A/4} \le e^{-A/5} \le e^{-T/X^{40}},
+\]
+using $A/20\ge X^{10^{12}-37}>X^{10}$ and $X^{10}\ge 2^{10}>20$. Note also $|v|,|x(v)|\le e^X+1\le e^J$.
+
+To rule out the opposite sign branch $y(v)\mapsto -y(v)$, let $P$ be any budget-$X$ test with $|P(W_0(z))|\le e^{-T}$ and $N_P\not\equiv 0$, and write $x':=x(v)$, $y':=y(v)$. Since $F\mid N_P$, we have $P(v,x',y')P(v,x',-y')=0$, while~\eqref{eq:s07-test-deriv} gives
+\[
+  |P(v,x',y')| \le e^{-T} + e^{X^{20}-A/4} \le e^{-A/5}.
+\]
+Suppose $P(v,x',y')\ne 0$. Then $P(v,x',-y')=0$, whence $P(v,x',y')=2y'P_1(v,x')\ne 0$. Thus $f(x')=(y')^2\ne 0$ and $P_1(v,x')\ne 0$, so the irreducible polynomial $F$ (which vanishes at $(v,x')$) is coprime to both $f(U)$ and $P_1(Z,U)$, both of budget at most $L\le J$. Applying \Cref{prop:s07-coprime-tangency}(i) twice at $v$ with budget $J$ yields $|f(x')|>e^{-J^{500000}}$ and $|P_1(v,x')|>e^{-J^{500000}}$, whence
+\[
+  |P(v,x',y')| = 2|f(x')|^{1/2}|P_1(v,x')| > 2\exp\bigl(-\tfrac{3}{2}J^{500000}\bigr) > e^{-2J^{500000}}.
+\]
+This contradicts $|P(v,x',y')|\le e^{-A/5}$ because $A/5\ge \frac{1}{5}J^{10^8}>2J^{500000}$. Thus $P(W_0(v))=0$ for every test simultaneously, completing part~(i).
+
+For part~(ii), any two nonzero univariate tests $P(Z)$ and $Q(U)$ of budget at most $X$ are coprime in $\C[Z,U]$ (including when either is constant), so \Cref{prop:s07-coprime-tangency}(i) gives $\max(|P(z)|,|Q(x(z))|)>e^{-X^{500000}}>e^{-T}$.
+
+For part~(iii), let $\cS$ be a finite system of budget-$X$ tests having $z$ as a globally isolated common zero in $\C\setminus\Omega$. Not every $P\in\cS$ can satisfy $N_P\equiv 0$ (otherwise $\cS$ would vanish identically on $W_0$), so pick $P\in\cS$ with $N_P\not\equiv 0$ and factor $N_P=c\prod F_i$ over $\Qbar$ at budget $J$. Some factor $F$ satisfies $F(z,x(z))=0$. Suppose there is another common zero $w\in(\C\setminus\Omega)\setminus\{z\}$ with $|w-z|\le e^{-X^{b_0}}$. Then $N_P(w,x(w))=0$, so some factor $G$ of $N_P$ satisfies $G(w,x(w))=0$. Since $|w-z|\le e^{-X^{b_0}}<e^{-X^{10}}$,~\eqref{eq:s07-planar-deriv} gives
+\[
+  |G(z,x(z))| \le e^{J^{20}-X^{b_0}} < e^{-J^{500000}},
+\]
+whereupon \Cref{prop:s07-coprime-tangency}(i) at budget $J$ forces $G=F$. Thus $z$ and $w$ are two distinct zeros of $F(u,x(u))$ inside $|u-z|\le e^{-X^{b_0}}<e^{-M}$, contradicting the uniqueness clause of \Cref{prop:s07-coprime-tangency}(ii) at budget $J$.
+
+For part~(iv), set $d:=1+\lceil\log_2 H\rceil$ and $Y:=\max(X,H)$. Because $X\ge 2$, we have $H\le 2^{d-1}\le X^d$ and thus $Y\le X^d$. Whenever $T\ge X^{db_0}$, we have $T\ge Y^{b_0}$, $Y^{40}\le X^{40d}\le X^{db_0/4}$, and $Y^{b_0}\le X^{db_0}$, so parts~(i)--(iii) at budget $Y$ immediately imply the fixed-model bounds.
+
+\emph{Step~3: Proof of the optimal slope bound~\eqref{eq:s07-opt-slope} in part~\textup{(v)}.}
+Take $v$ from part~(i), put $\Delta:=|v-z|\le e^{-T/X^{40}}$, and assume $\Delta>0$ (if all tests with $|P(W_0(z))|\le e^{-T}$ vanish identically on the graph, $v=z$ is trivial). Pick one such test $P$ with $P\circ W_0\not\equiv 0$ (independent of $V$ when $k=2$). Put
+\[
+  B := (2J)^{3\cdot 10^7}.
+\]
+Because $2J\le X^{3001}$, we have $B\le X^{3001\cdot 3\cdot 10^7}=X^{9.003\cdot 10^{10}}$, so $1000X^2 B\le X^{9.003\cdot 10^{10}+12}\le X^{5\cdot 10^{11}}=C$, and $T/X^{40}\ge X^{10^{12}-40}\gg 100B$, hence $\Delta<e^{-100B}$. Also $|v|,|x(v)|\le e^{2J}$.
+
+Define the nonzero planar polynomial $R(Z,U)$ by $R:=P$ for $k=2$ and $R:=N_P=P_0^2-fP_1^2$ for $k=3$. By~\eqref{eq:s07-norm-deg} and~\eqref{eq:s07-norm-height}, $\deg R\le N$ for $k=2$, $\deg R\le 3N$ for $k=3$, and $R$ has budget at most $L$. Factor $R=c\prod F_i$ via \Cref{lem:s07-bivariate}(i) at budget $L$, so $|c|\ge e^{-L^2}$ and each $F_i$ has budget at most $J$. Since $R(v,x(v))=0$, \Cref{prop:s07-coprime-tangency}(i) at budget $2J$ ensures that exactly one distinct factor $F$ vanishes at $(v,x(v))$; let $m\ge 1$ be its multiplicity in $R$. Every other distinct factor $G\ne F$ obeys $|G(v,x(v))|>e^{-(2J)^{500000}}$, and hence by~\eqref{eq:s07-planar-deriv},
+\[
+  |G(z,x(z))| \ge e^{-(2J)^{500000}} - e^{J^{30}}\Delta \ge e^{-B}.
+\]
+
+We next lower-bound $h(w):=F(w,x(w))$ at $w=z$:
+\begin{itemize}
+  \item \emph{Non-branch factor ($a=1$).} If $F$ is not of the form $U-e$ with $f(e)=0$, then $\gcd(F,D_F)=1$ by \Cref{prop:s07-coprime-tangency}(ii). As computed in that proof, $D_F$ has degree at most $2J+1$, coefficient field degree at most $JX^2$, and affine height at most $2(J+1)^2 J+2X+\log 4+\log(16(J+1)^6)$, hence budget at most $(2J)^{40}$. Applying \Cref{prop:s07-coprime-tangency}(i) at $v$ with budget $(2J)^{40}$ yields $|D_F(v,x(v))|>\exp(-(2J)^{2\cdot 10^7})$. Using $D_F(v,x(v))=h'(v)(F_Z-yF_U)(v,x(v))$ and~\eqref{eq:s07-planar-deriv}, we obtain $|h'(v)|\ge\exp(-(2J)^{2\cdot 10^7}-J^{30})\ge e^{-B}$. Taylor's formula at $v$ with $|h''|\le e^{J^{30}}$ gives
+  \[
+    |h(z)| \ge |h'(v)|\Delta - \tfrac{1}{2}e^{J^{30}}\Delta^2 \ge e^{-2B}\Delta.
+  \]
+  \item \emph{Branch factor ($a=2$).} If $F=U-e$ with $f(e)=0$, then $h(v)=0$, $h'(v)=y(v)=0$, $h''(v)=x''(v)=\frac{1}{2}f'(e)$, and $h'''(w)=12x(w)y(w)$ satisfies $|h'''|\le 12e^{2X^{10}}\le e^{J^{30}}$ on $D_z$. Since $\gcd(F,f')=1$, \Cref{prop:s07-coprime-tangency}(i) at $v$ with budget $2J$ (or directly~\eqref{eq:s07-root-gap}) yields $|h''(v)|\ge e^{-B}$, and Taylor's formula at $v$ gives
+  \[
+    |h(z)| \ge \tfrac{1}{2}|h''(v)|\Delta^2 - \tfrac{1}{6}e^{J^{30}}\Delta^3 \ge e^{-2B}\Delta^2.
+  \]
+\end{itemize}
+Multiplying back all at most $\deg R\le 3N$ factors of $R$ yields
+\begin{equation}\label{eq:s07-R-lower}
+  |R(z,x(z))| \ge e^{-L^2}\bigl(e^{-2B}\Delta^a\bigr)^m \bigl(e^{-B}\bigr)^{3N} \ge e^{-10NB}\Delta^{am} > 0,
+\end{equation}
+since $L^2+2mB+3NB\le L^2+9NB\le 10NB$.
+
+When $k=2$, we have $R=P$ and $m\le\deg P\le N$, so $am\le 2N$, and~\eqref{eq:s07-R-lower} already yields $|P(z,x(z))|\ge e^{-20NB}\Delta^{2N}$. When $k=3$, we divide~\eqref{eq:s07-R-lower} by $|g(z)|$, where $g(w):=P(w,x(w),-y(w))=P_0(w,x(w))-y(w)P_1(w,x(w))$ is nonzero at $z$ by~\eqref{eq:s07-R-lower}.
+\begin{itemize}
+  \item If $a=1$, then $am=m\le\deg R\le 3N$, and $|g(z)|\le e^{X^{20}}$ by~\eqref{eq:s07-test-deriv}, giving $|P(W_0(z))|\ge e^{-10NB-X^{20}}\Delta^{3N}\ge e^{-20NB}\Delta^{3N}$.
+  \item If $a=2$ (so $F=U-e$, $f(e)=0$), write $\nu_i:=\ord_{U-e}(P_i)\in\Z_{\ge 0}\cup\{\infty\}$ for $i=0,1$. Because $U-e$ divides $f(U)$ to exact order $1$, the vanishing orders $2\nu_0$ of $P_0^2$ and $1+2\nu_1$ of $fP_1^2$ along $U-e$ have opposite parity and cannot cancel; hence
+  \[
+    m = \ord_{U-e}(P_0^2-fP_1^2) = \min(2\nu_0,\,1+2\nu_1).
+  \]
+  At $w=v$, the function $x(w)-e$ vanishes to order $2$ and $y(w)$ vanishes to order $1$, so $P_0(w,x(w))$ vanishes to order at least $2\nu_0\ge m$ and $y(w)P_1(w,x(w))$ vanishes to order at least $1+2\nu_1\ge m$. Thus $g(w)$ vanishes at $v$ to order at least $m$. The closed disc $\{|w-v|\le r\}$ of radius $r:=\frac{1}{2}e^{-X^{10}}$ lies inside $D_z$, where $|g|\le e^{X^{20}}$ by~\eqref{eq:s07-test-deriv}. Applying the maximum modulus principle to the holomorphic function $g(w)/(w-v)^m$ on $\{|w-v|\le r\}$ at $w=z$ gives
+  \[
+    |g(z)| \le e^{X^{20}}\left(\frac{\Delta}{r}\right)^m = e^{X^{20}}(2e^{X^{10}})^m\Delta^m \le e^B\Delta^m,
+  \]
+  since $m\le 3N\le 3X$ and $X^{20}+3X(X^{10}+\log 2)\le B$. Dividing~\eqref{eq:s07-R-lower} by $|g(z)|$ cancels one power of $\Delta^m$ cleanly, leaving net exponent $2m-m=m\le 3N$:
+  \[
+    |P(W_0(z))| = \frac{|R(z,x(z))|}{|g(z)|} \ge e^{-10NB-B}\Delta^m \ge e^{-20NB}\Delta^{3N}.
+  \]
+\end{itemize}
+In both cases ($k=2,3$), we conclude $e^{-T}\ge |P(W_0(z))|\ge e^{-20NB}\Delta^{kN}$, whence
+\[
+  \|W_0(v)-W_0(z)\|_\infty \le e^{X^{10}}\Delta \le \exp\left(-\frac{T-20NB-kN X^{10}}{kN}\right) \le \exp\left(-\frac{T-C}{kN}\right),
+\]
+using $20NB+kNX^{10}\le 1000X^2 B\le C$.
+
+\emph{Step~4: Matching unconditional sharpness in part~\textup{(v)}.}
+For $k=2$, take $E_2:y^2=4x^3-4x$ and let $a\in\C\setminus\Omega$ correspond to the $2$-torsion point $(0,0)$, where $x(a)=x'(a)=0$ and $x''(a)=-2$, so $x$ has a double zero at $a$; take the single integer test $P_2(Z,U):=U^N$ (budget at most $N$). For $k=3$, take $E_3:y^2=4x^3+1$ and let $a\in\C\setminus\Omega$ correspond to $(0,1)$, where $x(a)=0$, $x'(a)=1$, and $y(u)-1=4x(u)^3/(y(u)+1)$ has a triple zero at $a$; take the single integer test $P_3(Z,U,V):=(V-1)^N$ (degree $N$, coefficients bounded by $2^N$, so height at most $N\log 2\le N$). Write $h(u):=x(u)$ for $k=2$ and $h(u):=y(u)-1$ for $k=3$, so $P_k(W_0(u))=h(u)^N$ and $h(u)$ has an exact $k$-fold zero at $a$.
+
+Fix a small pole-free closed disc $B=\{|u-a|\le\rho\}$ on which $x(u)=0$ only at $u=a$ (and $|y(u)+1|\ge 1$ when $k=3$), and fix $M\ge 1$ such that $|h(u)|\le M|u-a|^k$ on $B$. For all sufficiently large integers $N$, every $u\in B$ obeys $|u|,|x(u)|\le e^N$ and $\dist(u,\Omega)\ge e^{-N}$. Set $c:=M^{-1/k}$ and $\delta:=c\exp(-T/(kN))$. For all sufficiently large $T$ we have $0<\delta<\rho/2$, and taking $z:=a+\delta\in B$ gives $|P_k(W_0(z))|=|h(z)|^N\le M^N\delta^{kN}=e^{-T}$. On the other hand, any exact zero $v\in\C\setminus\Omega$ of $P_k(W_0(v))=0$ satisfies $h(v)=0$, which implies $x(v)=0$ (when $k=3$, $y(v)=1$ forces $4x(v)^3=0$); hence either $v\in B$, forcing $v=a$ and $|v-z|=\delta$, or $v\notin B$, forcing $|v-z|\ge\rho-\delta>\delta$. In every case $|v-z|\ge c\exp(-T/(kN))$. If a bound $K\exp(-T/D)$ held for all sufficiently large $T$ with $D<kN$ and any fixed $K>0$, then $K\exp(-T/D)/(c\exp(-T/(kN)))\to 0$ as $T\to\infty$, a contradiction.
+\end{proof}
+
+\subsection{Endomorphism Rational-Map Heights and Complex Elliptic Leaves}\label{subsec:s07-end-leaf}
+
+We now turn to arbitrary slot counts $s\ge 1$. The first tool is an unconditional explicit degree and height bound for the rational maps representing any nonzero endomorphism (in particular multiplication by $m\in\Z\setminus\{0\}$ as well as arbitrary complex multiplications) on a Weierstrass curve of budget $L$.
+
+\begin{proposition}[Degree and height bounds for elliptic endomorphism maps]\label{prop:s07-end-height}
+There exists an absolute integer $C\ge 1$ with the following property. Let $L\ge 2$, let $E:y^2=4x^3-g_2 x-g_3$ be nonsingular with $g_2,g_3\in\Qbar$ each of absolute degree and height at most $L$, let $\Omega$ be the period lattice of $\dd x/y$, and put $x(t)=\wp_\Omega(t)$, $y(t)=\wp'_\Omega(t)$. For every nonzero $\alpha\in\C$ satisfying $\alpha\Omega\subseteq\Omega$ and $|\alpha|\le L$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item the square modulus $d:=|\alpha|^2$ is a positive integer, and $\alpha$ is an algebraic integer of absolute degree at most $2$ with $h(\alpha)=\log|\alpha|\le\log L$ (in particular $|\alpha|\ge 1$);
+  \item there exist coprime polynomials $A,B\in\Q(g_2,g_3,\alpha)[X]$ with $\deg A=d$, $\deg B=d-1$, $B$ monic, and every coefficient height at most $L^C$, such that as meromorphic functions
+  \[
+    x(\alpha t) = R\bigl(x(t)\bigr), \qquad y(\alpha t) = \frac{R'\bigl(x(t)\bigr)\,y(t)}{\alpha}, \qquad R := \frac{A}{B};
+  \]
+  \item whenever $t\notin\Omega$ and $\alpha t\notin\Omega$, one has $B(x(t))\ne 0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~\textup{(i)}.} In an integral basis of $\Omega$, multiplication by $\alpha$ is represented by a $2\times 2$ integer matrix with characteristic polynomial $(T-\alpha)(T-\bar\alpha)\in\Z[T]$ and determinant $|\alpha|^2=d\in\Z_{>0}$. Hence $[\Omega:\alpha\Omega]=d$, $\alpha$ is an algebraic integer of degree at most $2$, all its Galois conjugates have modulus $|\alpha|=\sqrt{d}\ge 1$, and $h(\alpha)=\log\max(1,|\alpha|)=\log|\alpha|\le\log L$.
+
+\emph{Existence and degrees of $R=A_0/B_0$.} Under the uniformization of \Cref{lem:s07-reduced-basis}, the involution $t\mapsto -t$ corresponds to $(x,y)\mapsto(x,-y)$, so the fibers of $x:\C/\Omega\to\PP^1(\C)$ are $\{t,-t\}$. Because $x(\alpha t)$ is an even meromorphic function on $\C/\Omega$, it descends to a rational function $R(X)=A_0(X)/B_0(X)\in\C(X)$ with $\gcd(A_0,B_0)=1$ and $B_0$ monic. On $\C/\Omega$, $x(\alpha t)$ has double poles at the $d$ points of $\alpha^{-1}\Omega/\Omega$ and no other poles, for a total pole order of $2d$. Since $x:\C/\Omega\to\PP^1(\C)$ has degree $2$, the total pole order of $R(x(t))$ is $2\max(\deg A_0,\deg B_0)$, forcing $\max(\deg A_0,\deg B_0)=d$. As $t\to 0$, $x(\alpha t)/x(t)\to\alpha^{-2}\ne 0$, so $R$ has a simple pole at $\infty$, giving $\deg A_0=d$ and $\deg B_0=d-1$.
+
+\emph{Uniform bounds on Laurent coefficients.} Write $Q(t):=t^2 x(t)=\sum_{n\ge 0}c_n t^n$ with $c_0=1$. Differentiating $x(t)=\sum_{n\ge 0}c_n t^{n-2}$ twice and comparing $t^{n-4}$ coefficients in $x''=6x^2-g_2/2$ yields, for all $n\ge 1$,
+\[
+  (n-6)(n+1)\,c_n = 6\sum_{i=1}^{n-1}c_i c_{n-i} - \tfrac{1}{2}g_2\mathbf{1}_{n=4},
+\]
+whence $c_1=c_2=c_3=c_5=0$ and $c_4=g_2/20$. Comparing constant terms in $(x')^2=4x^3-g_2 x-g_3$ gives $-16c_6=12c_6-g_3$, so $c_6=g_3/28$.
+
+Set $N:=4d$ and $D:=20\cdot 28\cdot ((N+1)!)^2$, and let $\|P\|_1$ denote the sum of absolute values of coefficients of a formal polynomial $P$. Replacing $(g_2,g_3)$ by indeterminates $(U,V)$, the recursion defines $P_n\in\Q[U,V]$ with $c_n=P_n(g_2,g_3)$ and $P_0=1$. We prove by induction that for all $1\le n\le N$,
+\[
+  D^{n-1}P_n\in\Z[U,V], \qquad \deg P_n\le n, \qquad \|P_n\|_1\le (6N)^{n-1}.
+\]
+This holds immediately for $1\le n\le 6$. For $7\le n\le N$, every product $P_i P_{n-i}$ ($1\le i\le n-1$) has denominator cleared by $D^{n-2}$, total degree at most $n$, and $\|P_i P_{n-i}\|_1\le (6N)^{n-2}$. Since $(n-6)(n+1)$ divides $D$, we obtain $D^{n-1}P_n\in\Z[U,V]$ and $\|P_n\|_1\le 6(n-1)(6N)^{n-2}<(6N)^{n-1}$. Moreover $\log D=O(N\log(N+1))$.
+
+\emph{Coefficient recovery and height bound.} Consider the homogeneous linear system in the $2d+1$ unknown coefficients of polynomials $(A,B)$ of degrees at most $d$ and $d-1$, requiring the coefficients of $t^0,\dots,t^N$ in
+\[
+  \alpha^2 t^{2d}\bigl(A(x(t))-B(x(t))x(\alpha t)\bigr)
+\]
+to vanish. We claim its solution space over $\C$ is precisely the line $\C\cdot(A_0,B_0)$. Indeed, substituting $x(\alpha t)=A_0(x(t))/B_0(x(t))$ yields
+\[
+  (A B_0 - B A_0)(x(t)) = B_0(x(t))\cdot O(t^{N+1-2d}) = O(t^{(2d+1)-(2d-2)}) = O(t^3),
+\]
+because $B_0(x(t))$ has a pole of order $2d-2$ at $t=0$ (and is constant if $d=1$). Any nonzero polynomial in $x(t)$ is either a nonzero constant or has a pole at $t=0$, so $AB_0=BA_0$; coprimality and degree bounds then force $(A,B)\in\C\cdot(A_0,B_0)$. Fixing the coefficient of $X^{d-1}$ in $B$ to $1$, the remaining $2d$ columns are linearly independent, so we may select $2d$ rows forming an invertible $2d\times 2d$ matrix.
+
+Introduce an indeterminate $Z$ for $\alpha$ and put $\cQ(t):=\sum_{n=0}^N P_n(U,V)t^n$. The columns of the homogeneous system are the $t^0,\dots,t^N$ coefficients of
+\[
+  Z^2 t^{2d-2j}\cQ(t)^j \quad (0\le j\le d),
+  \qquad
+  -t^{2d-2-2j}\cQ(t)^j\cQ(Zt) \quad (0\le j\le d-1),
+\]
+evaluated at $(U,V,Z)=(g_2,g_3,\alpha)$. Every $t$-prefactor exponent is nonnegative, so truncating $\cQ$ at $t^N$ does not affect coefficients of $t^0,\dots,t^N$. In each coefficient of $t^r$ ($r\le N$), the indices of the participating $P_n$ sum to at most $N$, so multiplying the entire system by $D^N$ makes every entry the evaluation at $(g_2,g_3,\alpha)$ of an integer polynomial in $\Z[U,V,Z]$ of total degree at most $2N+2$ ($\deg_{U,V}\le N$, $\deg_Z\le N+2$). Because each $\cQ$-factor has total coefficient $\ell_1$-sum at most $(N+1)(6N)^N$ and each column uses at most $d$ such factors, submultiplicativity of $\|\cdot\|_1$ bounds every rescaled entry polynomial's $\ell_1$-norm by
+\[
+  E_0 := D^N\bigl((N+1)(6N)^N\bigr)^d, \qquad \log E_0 = O\bigl(N^2\log(N+1)\bigr).
+\]
+By Cramer's rule, each remaining coefficient of $(A_0,B_0)$ is a ratio $H_1(g_2,g_3,\alpha)/H_0(g_2,g_3,\alpha)$ with $H_0(g_2,g_3,\alpha)\ne 0$, where $H_0,H_1\in\Z[U,V,Z]$ are $2d\times 2d$ determinants of degree at most $2d(2N+2)=O(N^2)$ and $\ell_1$-norm at most $(2d)!\,E_0^{2d}$, so $\log\|H_i\|_1=O(N^3\log(N+1))$. For any $H\in\Z[U,V,Z]$ with $H(g_2,g_3,\alpha)\ne 0$, local triangle and ultrametric inequalities give
+\[
+  h\bigl(H(g_2,g_3,\alpha)\bigr) \le \log\|H\|_1 + \deg H\bigl(h(g_2)+h(g_3)+h(\alpha)\bigr) \ll N^3\log(N+1)+N^2(L+\log L).
+\]
+Since $N=4d\le 4L^2$ and $L\ge 2$, both $h(H_0(g_2,g_3,\alpha))$ and $h(H_1(g_2,g_3,\alpha))$ are $O(L^6\log L)$, so every coefficient of $A=A_0$ and $B=B_0$ lies in $\Q(g_2,g_3,\alpha)$ and has height at most $L^C$ for an absolute integer $C\ge 1$.
+
+Finally, differentiating $x(\alpha t)=R(x(t))$ gives $y(\alpha t)=R'(x(t))y(t)/\alpha$ meromorphically, proving part~(ii). If $t,\alpha t\notin\Omega$, then $x(t)$ and $x(\alpha t)$ are finite; if $B(x(t))=0$, coprimality forces $A(x(t))\ne 0$ and hence $R(x(t))=\infty$, contradicting finiteness of $x(\alpha t)$, which proves part~(iii).
+\end{proof}
+
+\begin{remark}[Identification of $\End(E)$ with lattice multipliers]\label{rem:s07-end-ident}
+As an immediate consequence of \Cref{prop:s07-end-height}, the endomorphism ring $O=\End(E)$ acting by differentials on $\Lie(E)=\C$ coincides exactly with the lattice-multiplier ring $\{\alpha\in\C : \alpha\Omega\subseteq\Omega\}$: every algebraic endomorphism pulls back $\dd x/y$ to a constant multiple $\alpha\,\dd x/y$ preserving $\Omega$, and conversely every nonzero $\alpha$ with $\alpha\Omega\subseteq\Omega$ yields a rational map $(R(x),R'(x)y/\alpha)$ extending to a morphism $E\to E$ (by clearing common local zeros/poles in projective coordinates) that induces multiplication by $\alpha$ on $\C/\Omega$. Since $O$ acts faithfully on the $2$-dimensional $\Q$-vector space $\Omega\otimes_\Z\Q$, its rational span $k=O\otimes_\Z\Q$ is a finite-dimensional commutative integral domain over $\Q$, hence a field of degree $1$ or $2$. Nowhere in this section do we assume that $O$ is a maximal order or a principal ideal domain.
+\end{remark}
+
+For the arbitrary-slot near-rank-one chain, we work inside the compact nonstandard model $\regU=\regR[\ii]$ of \Cref{def:pre-nonstd} with infinite scale $u$ and low scale $D=u^{o(1)}$. Given any logarithmic precision parameter $\Lambda\ge 1$ as in \Cref{def:pre-nonstd}(2) and \Cref{sec:leaf-engine}, it is convenient in this section to write the multiplicative base $e^\Lambda$ explicitly: thus $x\in\regU$ is \emph{$e^\Lambda$-moderate} ($\Lambda$-moderate in \Cref{def:pre-nonstd}(2)) if $|x|\le e^{\Lambda B}$ for some $B\in D$, \emph{$e^\Lambda$-negligible} ($\Lambda$-negligible) if $|x|\le e^{-\Lambda B}$ for all $B\in D$, \emph{$e^\Lambda$-gapped} ($\Lambda$-gapped) if $|x|\ge e^{-\Lambda B}$ for some $B\in D$, and $x\equiv_{e^\Lambda} y$ ($x\equiv_\Lambda y$) if $x-y$ is $e^\Lambda$-negligible. At the base scale $\Lambda=1$, $e$-moderate and $e$-gapped coincide verbatim with the $1$-moderate and $1$-gapped terminology of \Cref{def:pre-nonstd}(2) and \Cref{def:pre-leaf}. A tuple $a\in\regU^n$ (standard $n$) is \emph{complex $e^\Lambda$-gapped} if $a$ is $e^\Lambda$-moderate and every complex low polynomial $Q\in\Qbar^{\regU}[T_1,\dots,T_n]$ (without complex conjugation) for which $Q(a)$ is $e^\Lambda$-negligible satisfies $Q(a)=0$.
+
+We first verify directly that the $s$-slot ordinary elliptic graph $W_0(z)$ satisfies every analytic, differential, and low-order Taylor hypothesis of the purely complex integral-leaf engine (\Cref{thm:s04-complex-upgrade}).
+
+\begin{lemma}[Complex integral leaf for the ordinary elliptic graph]\label{lem:s07-elliptic-leaf}
+Inside $\regU=\regR[\ii]$ with low scale $D=u^{o(1)}$, let $s\ge 1$ be standard and let $E:y^2=f(x)=4x^3-g_2 x-g_3$ be internally nonsingular with low algebraic coefficients $g_2,g_3$. Let $z\in(\regU\setminus\Omega)^s$ be pole-free such that $z_j$ and $\wp_\Omega(z_j)$ are $1$-moderate for all $j=1,\dots,s$. Then $p=W_0(z)=(z_j,\wp_\Omega(z_j),\wp'_\Omega(z_j))_{j=1}^s$ is $1$-moderate, and:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item there is a $1$-gapped radius $r_{\mathrm{par}}>0$ such that the parameter ball $\|w-z\|_\infty\le r_{\mathrm{par}}$ avoids poles in every slot, and $W_0$ has a $1$-moderate Lipschitz constant on this ball;
+  \item on a $1$-gapped ambient ball around $p$, the graph of $W_0$ is cut out by a holomorphic complex integral leaf $\{H=0,\,\Phi=0\}$ (with $H_j=y_j^2-f(x_j)$ and $\dd\Phi_j|_{T\{H=0\}}=\xi_j:=\dd Z_j-P_j^*\alpha$) satisfying all low-rational differential and arbitrary-$N\in D$ Taylor-remainder hypotheses of \Cref{thm:s04-complex-upgrade}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $y_j^2=f(x_j)$ and $g_2,g_3,x_j$ are $1$-moderate, each $y_j$ is $1$-moderate, so $p=W_0(z)$ is $1$-moderate. Drop the slot subscript $j$ for single-slot estimates, writing $A=\wp,B=\wp'$.
+
+\emph{Part~\textup{(i)}.} The system $\frac{\dd}{\dd Z}(A,B)=(B,\frac{1}{2}f'(A))$ has a $1$-moderate bound $M_1\ge 2$ on the vector field and its first derivative throughout the unit polydisc around $(x_j,y_j)$. Along any straight parameter segment of length at most $1/(2M_1)$, the image moves by at most $1/2$, hence never leaves the unit polydisc and cannot hit a pole. This gives a $1$-gapped pole-free radius $r_{\mathrm{par}}:=1/(2M_1)$ and $1$-moderate Lipschitz and derivative bounds on every slot.
+
+\emph{Part~\textup{(ii)}.} Put $H(A,B):=B^2-f(A)$ and $\cV:=B\partial_A+\frac{1}{2}f'(A)\partial_B$. Since $\Delta_E\ne 0$ is low algebraic, the Euclidean algorithm over $\Q(g_2,g_3)$ produces fixed-degree low polynomials $U_1,U_2$ with $U_1 f+U_2 f'=1$. Evaluating at $(x_j,y_j)$ shows that $B$ and $\frac{1}{2}f'(A)$ cannot both be $e$-negligible; in fact, $\max(|B|,|\frac{1}{2}f'(A)|)$ is $1$-gapped. Choose the free coordinate $t\in\{A,B\}$ so that $q:=\cV t$ is $1$-gapped at the center; then the partial derivative of $H$ with respect to the dependent coordinate is $\pm 2q$. Choosing a $1$-moderate $M_2\ge 2$ bounding $|2q|^{-1}$ at the center and the first two derivatives of $H$ on the unit ball, the frozen-derivative Newton contraction on dependent radius $r_1:=1/(32M_2^2)$ and free radius $r_1/(8M_2^2)$ exhibits $\{H=0\}$ as a unique holomorphic graph over $t$ on which $q^{-1}$ remains $1$-moderate.
+
+Define $I(t):=\int_{t_0}^t\dd\tau/q$ along the implicit branch and extend $I$ to the ambient ball independently of the dependent coordinate. Since $I'(t_0)=q^{-1}$ is $1$-gapped and $I',I''$ are $1$-moderate (differentiation along the sheet is $q^{-1}\cV$), shrinking to a smaller $1$-gapped radius makes $I$ injective with image containing a $1$-gapped disc. Setting $\Phi:=Z-z_j-I(t)$, we have $\dd\Phi|_{T\{H=0\}}=\dd Z-\dd t/q=\dd Z-P^*\alpha=\xi$, whose coefficients are low rational functions with $1$-gapped denominator on the ball. By part~(i), shrinking the ambient ball once more ensures that $\{H=0,\,\Phi=0\}$ coincides precisely with the graph $W_0$.
+
+For any internal positive integer $N\in D$, induction along the sheet gives
+\[
+  I^{(m)} = \frac{S_m}{q^{2m-1}}, \qquad S_1 = 1, \qquad S_{m+1} = q\,\cV S_m - (2m-1)S_m\,\cV q \qquad (m\ge 1),
+\]
+where $\deg S_m=O(m)$ and all coefficients of $S_m$ lie in $\Q(g_2,g_3)$. At each place $v$, let $C_v\ge 1$ bound $1$ and the $v$-norms of the fixed polynomial coefficients of $q$ and $\cV$, so $h_*:=\sum_v w_v\log C_v\in D$. Each recursion step multiplies local max-norms by at most $C_v^2$ at non-archimedean places and by at most $C_0(1+m)^2 C_v^2$ at archimedean places (for a standard constant $C_0$, as $\deg q,\deg\cV\le 2$ and $\deg S_m=O(m)$). Thus the joint affine height of $\{S_m\}_{1\le m\le N+1}$ is at most $2(N+1)h_*+O((N+1)\log(N+2))\in D$, giving uniform $1$-moderate derivative bounds on the ball. Defining
+\[
+  T_N(b,y) := Z(y)-Z(b)-\sum_{m=1}^N\frac{S_m(b)}{m!\,q(b)^{2m-1}}\bigl(t(y)-t(b)\bigr)^m,
+\]
+its common denominator $N!\,q(b)^{2N-1}$ depends only on $b$ and has $1$-moderate inverse on the ball, its degree and coefficient heights lie in $D$, and univariate Taylor's theorem along the straight segment in $t$ yields $\|\Phi(y)-\Phi(b)-T_N(b,y)\|_\infty\le K_N\|y-b\|_\infty^{N+1}$ with $K_N\ge 1$ $1$-moderate. Taking the minimum radius and maximum bounds across all $s$ slots verifies every hypothesis of \Cref{thm:s04-complex-upgrade}.
+\end{proof}
+
+We now show that whenever $z$ lies $e$-negligibly close to a small endomorphism-rank-one line, \Cref{thm:s07-single-slot} and \Cref{prop:s07-end-height} directly manufacture a complex $e$-gapped graph point $W_0(z^0)$ with $Mz^0=0$, completely replacing \Cref{in:p051}(ii).
+
+\begin{proposition}[Near-rank-one complex gapped graph point without comparison]\label{prop:s07-gapped-lift}
+Assume only \Cref{in:david}(a). In the setting of \Cref{lem:s07-elliptic-leaf}, suppose there exists a full-row-rank matrix $M\in O^{(s-1)\times s}$ whose entries satisfy $|M_{ij}|\in D$ and such that $Mz$ is entrywise $e$-negligible ($s=1$ corresponds to the empty matrix). Then there exists a pole-free $z^0\in(\regU\setminus\Omega)^s$ such that $W_0(z^0)$ is complex $e$-gapped, $W_0(z^0)\equiv_e W_0(z)$, and $Mz^0=0$.
+\end{proposition}
+
+\begin{proof}
+\emph{Step~1: Reduction to a single slot $t$.}
+Choose a column index $k\in\{1,\dots,s\}$ such that deleting column $k$ from $M$ leaves an invertible $(s-1)\times(s-1)$ submatrix $M_0$, and set $\alpha_k:=\det(M_0)\in O\setminus\{0\}$. Define the remaining components of $\alpha=(\alpha_1,\dots,\alpha_s)^\Tpose\in O^s$ by
+\[
+  (\alpha_j)_{j\ne k} := -\adj(M_0)\,M_{:,k}
+\]
+(setting $\alpha_1:=1$ when $s=1$). Then $M\alpha=0$, and since $s$ is standard and $|M_{ij}|\in D$, we have $|\alpha_j|\in D$ for all $j$. By \Cref{prop:s07-end-height}(i), every nonzero element of $O$ has modulus at least $1$, so $|\alpha_k|\ge 1$ and $M_0^{-1}=\alpha_k^{-1}\adj(M_0)$ has $1$-moderate entries. Set $t:=z_k/\alpha_k$. Then $|t|\le |z_k|$ is $1$-moderate, and
+\[
+  M_0(z_j-\alpha_j t)_{j\ne k} = M_0(z_j)_{j\ne k} + M_{:,k}z_k = Mz
+\]
+is $e$-negligible, so $z-\alpha t$ is $e$-negligible. By \Cref{lem:s07-elliptic-leaf}(i), $\alpha t$ is pole-free and $W_0(\alpha t)\equiv_e W_0(z)$. In particular, every $\alpha_j\ne 0$ and $t\notin\Omega$.
+
+Apply \Cref{prop:s07-end-height} to $\alpha_k$ (taking $L\in D$ bounding $\max_j|\alpha_j|$ and the degrees and heights of $g_2,g_3$): since $t,\alpha_k t=z_k\notin\Omega$, we have $B_k(x(t))\ne 0$ and $x(t)$ is a root of $A_k(X)-x(z_k)B_k(X)=0$. Because $\deg A_k=|\alpha_k|^2>\deg B_k$, the leading coefficient of this polynomial is the leading coefficient $a_d\ne 0$ of $A_k$, which is a nonzero low algebraic number and hence has $1$-moderate inverse by~\eqref{eq:s07-liouville}. Dividing by $a_d$ produces a monic polynomial with $1$-moderate coefficients, so the archimedean root bound~\eqref{eq:s07-monic-root} shows that $x(t)$—and hence $w(t):=(t,x(t),y(t))$—is $1$-moderate.
+
+\emph{Step~2: Single-slot gapped lift.}
+If $w(t)$ is already complex $e$-gapped, put $t':=t$. Otherwise, there exists a complex low polynomial $P(Z,U,V)$ such that $P(w(t))\ne 0$ is $e$-negligible. Pick $L\in D$ ($L\ge 2$) bounding the budgets of $g_2,g_3,P$ as well as $\log^+|t|$ and $\log^+|x(t)|$, and set $T:=-\log|P(w(t))|$. Since $P(w(t))$ is $e$-negligible, $T$ exceeds every element of $D$, so $T\ge L^{10^{12}}$. Applying \Cref{thm:s07-single-slot}(i) yields $t'\notin\Omega$ with $P(w(t'))=0$ and $\|w(t')-w(t)\|_\infty\le e^{-T/L^{40}}$; since $T/L^{40}$ still exceeds every element of $D$, we have $w(t')\equiv_e w(t)$.
+
+We verify that $w(t')$ is complex $e$-gapped. Because $P(w(t))\ne 0$, the meromorphic function $P\circ w$ is not identically zero on $\regU$, so $t'$ is a globally isolated zero of $P\circ w$ in $\regU\setminus\Omega$. Suppose for contradiction that another complex low polynomial $Q$ satisfies $Q(w(t'))\ne 0$ with $Q(w(t'))$ $e$-negligible. Pick $L'\in D$ ($L'\ge 2$) bounding the budgets of $g_2,g_3,P,Q$ together with $\log^+|t'|$ and $\log^+|x(t')|$, and put $T':=-\log|Q(w(t'))|$. Then $T'/(L')^{40}>(L')^{10^{12}}$. Applying \Cref{thm:s07-single-slot}(i) at $t'$ with budget $L'$ and precision $T'$ produces $t''\notin\Omega$ with $P(w(t''))=Q(w(t''))=0$ and $|t''-t'|\le e^{-T'/(L')^{40}}<e^{-(L')^{10^{12}}}$. Since $Q(w(t'))\ne 0$ while $Q(w(t''))=0$, we have $t''\ne t'$, contradicting \Cref{thm:s07-single-slot}(iii) for the single equation $P(w(\cdot))=0$ at $t'$. Thus $w(t')$ is complex $e$-gapped.
+
+\emph{Step~3: Pullback to all $s$ slots.}
+Put $z^0:=\alpha t'$. Since $\alpha$ is $1$-moderate and $t'-t$ is $e$-negligible, $z^0-z$ is $e$-negligible; \Cref{lem:s07-elliptic-leaf}(i) therefore guarantees that $z^0$ is pole-free and $W_0(z^0)\equiv_e W_0(z)$, while $Mz^0=(M\alpha)t'=0$. By \Cref{prop:s07-end-height}, for each $j=1,\dots,s$ we have
+\[
+  x(\alpha_j t') = \frac{A_j(x(t'))}{B_j(x(t'))},
+  \qquad
+  y(\alpha_j t') = \frac{(A_j' B_j - A_j B_j')(x(t'))\,y(t')}{\alpha_j B_j(x(t'))^2},
+\]
+where $A_j,B_j$ are low polynomials over $\Q(g_2,g_3,\alpha_j)$ and $B_j(x(t'))\ne 0$. Because $w(t')$ is complex $e$-gapped, the nonzero value $B_{\mathrm{tot}}(x(t')):=\prod_{j=1}^s B_j(x(t'))^2$ is both $1$-moderate and $1$-gapped. Let $F$ be any complex low polynomial such that $F(W_0(z^0))$ is $e$-negligible. Substituting the $3s$ low rational expressions above into $F$ and multiplying by $B_{\mathrm{tot}}(x(t'))^{\deg F}$ yields a polynomial $\widetilde{F}(w)$ whose coefficients lie in the compositum of $K_F$ with the standard finite list $\Q(g_2,g_3,\alpha_1,\dots,\alpha_s)$ (hence of degree in $D$), of degree in $D$, and of coefficient heights in $D$ (at non-archimedean places local max-norms multiply, while at archimedean places the logarithm of the expanded term count increases by at most $\log(\text{terms of }F)+\deg F$ times the sum of logarithmic term counts of the fixed rational coordinates, staying in $D$). Since $\widetilde{F}(w(t'))=B_{\mathrm{tot}}(x(t'))^{\deg F}F(W_0(z^0))$ is $e$-negligible and $w(t')$ is complex $e$-gapped, $\widetilde{F}(w(t'))=0$, and dividing by $B_{\mathrm{tot}}(x(t'))^{\deg F}\ne 0$ gives $F(W_0(z^0))=0$. Hence $W_0(z^0)$ is complex $e$-gapped.
+\end{proof}
+
+\subsection{Complex Low Loci, Exact Near-Rank-One Rows and Deterministic Selection}\label{subsec:s07-near-rank1}
+
+To extract exact polynomial-amplitude endomorphism rows $q\in O^s$ from scalar-projection coverings without invoking \Cref{in:p051}(ii), we develop a purely algebraic-geometric theory of complex low loci $Y_a$ at complex gapped points, bound the degree of low-rational function-field extensions, and apply the Riemann-surface trace pairing (\Cref{lem:s06-trace-pair}) along the constant-transfer chain of \Cref{thm:s04-complex-upgrade}.
+
+\begin{proposition}[Complex low loci and low-degree function-field extensions]\label{prop:s07-low-locus}
+Inside $\regU=\regR[\ii]$ with low scale $D=u^{o(1)}$ (without \Cref{in:p051}(ii)), let $a\in\regU^n$ (standard $n$) be complex $e^\lambda$-gapped for some internal $\lambda\ge 1$. Following \Cref{thm:s04-complex-upgrade}, choose a maximal complex-low-independent coordinate subset $x=(x_1,\dots,x_d)$ of $a$, and for the remaining coordinates $v=(v_1,\dots,v_m)$ ($m=n-d$) take minimal-order complex low equations $P_j(x,v_j)=0$ with $\partial_{v_j}P_j(a)\ne 0$. Let $Y_a\subset\regU^n$ be the Zariski closure of the smooth holomorphic germ of $\{P=0\}$ at $a$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The variety $Y_a$ is irreducible of dimension $d=|x|$ and is cut out set-theoretically by an internal finite family of per-polynomial low complex polynomials. Every complex low polynomial vanishing at $a$ vanishes identically on $Y_a$. Consequently, if $b\in\regU^n$ is complex gapped at any precision and annihilates every complex low polynomial that vanishes at $a$, then $Y_b\subseteq Y_a$.
+  \item Set $K:=\regU(Y_a)$, and let $w$ be a standard finite tuple of low rational functions defined on $Y_a$ (quotients of complex low polynomials whose denominators do not vanish identically on $Y_a$). If $K/\regU(w)$ is finite, then $[K:\regU(w)]\in D$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step~1: Smooth germ and vanishing of low polynomials.}
+Write $Z=(X,V)$ for the coordinate functions on $Y_a$. By the implicit function theorem, the germ of $\{P=0\}$ at $a$ is a holomorphic graph $V_j=g_j(X)$. The kernel of restriction from $\regU[Z]$ to the integral domain of holomorphic germs at $a$ is a prime ideal, equal to $I(Y_a)$ by the Nullstellensatz, so $Y_a$ is irreducible. The projection onto $X$ covers an open ball, so $X$ is algebraically independent over $\regU$; each $V_j$ is algebraic over $\regU(X)$ of degree at most $\deg_{V_j}P_j$, whence $\trdeg_{\regU}K=d$.
+
+Let $Q\in\Qbar^{\regU}[Z]$ be any complex low polynomial with $Q(a)=0$. Coordinatewise Sylvester elimination of $V_1,\dots,V_m$ from $S-Q(X,V)$ against $P_1,\dots,P_m$ (from \Cref{thm:s04-complex-upgrade}), after factoring out the lowest power of $S$, produces a nonzero complex low polynomial
+\[
+  R(X,S) = S^i\bigl(C(X)+SB(X,S)\bigr), \qquad C\not\equiv 0,
+\]
+such that $R(X,Q(X,V))=0$ wherever $P=0$ and $\lc_{V_j}(P_j)(X)\ne 0$ for all $j$. Since $C$ and each $\lc_{V_j}(P_j)$ are nonzero low polynomials in $X$ alone, low-independence of $x(a)$ implies that none vanishes at $a$. Hence $C(X)+QB(X,Q)$ is a unit in the local ring of holomorphic germs at $a$; since $Q(a)=0$, we must have $i>0$, forcing $Q\equiv 0$ on the germ and thus on $Y_a$.
+
+\emph{Step~2: Two algebraic low-complexity estimates.}
+We record two internal estimates for standard dimensions $d,m,h$.
+
+\emph{Claim~A.} \emph{Suppose in an extension of $\regU$ that $X=(X_1,\dots,X_d)$ is algebraically independent over $\regU$ and $V=(V_1,\dots,V_m)$ obeys nonzero complex low equations $P_j(X,V_j)=0$ with $e_j=\deg_{V_j}P_j\ge 1$. Then any $d+1$ complex low rational functions $f_1,\dots,f_{d+1}$ defined at $(X,V)$ satisfy a nonzero complex low polynomial relation $E(f_1,\dots,f_{d+1})=0$.}
+
+Write $f_i=A_i/B$ with a common nonzero low denominator $B(X,V)$, and let $c_j(X):=\lc_{V_j}(P_j)(X)$. The coefficients of all $P_j,A_i,B$ lie in a single number field $k$ of degree in $D$. Choose an internal integer $H\in D$, $H\ge 2$, bounding all degrees, coefficient heights, and $[k:\Q]$. For an integer $r\ge 1$ to be chosen, put $s:=Hr$. Multiplying each monomial $f^\alpha$ ($|\alpha|\le r$) by $B^r\prod_{j=1}^m c_j(X)^s$ gives $A^\alpha B^{r-|\alpha|}\prod_j c_j^s$, in which $A^\alpha B^{r-|\alpha|}$ has degree at most $s$ in each $V_j$. Performing $s$ reduction rounds in each variable $V_j$—each round consuming one factor $c_j$, replacing $c_j V_j^q$ for $q\ge e_j$ by $-\sum_{h<e_j}([V_j^h]P_j)V_j^{q-e_j+h}$, and multiplying $c_j$ into the $X$-coefficient when $q<e_j$—expresses every rescaled monomial as a $k$-linear combination of
+\[
+  X^\beta V^\gamma, \qquad |\beta|\le Hr + m H^2 r =: Jr, \qquad 0\le\gamma_j<e_j.
+\]
+Setting $M:=\prod_{j=1}^m e_j\in D$ (empty product $1$), there are at most $M(Jr+1)^d$ target monomials (rows) and $\binom{r+d+1}{d+1}\ge r^{d+1}/(d+1)!$ source monomials $f^\alpha$ (columns). Choosing $r:=1+(d+1)!\,M(J+1)^d\in D$ guarantees $M(Jr+1)^d\le M(J+1)^d r^d<r^{d+1}/(d+1)!\le\binom{r+d+1}{d+1}$.
+
+To bound heights, let $L_\nu\ge 1$ be the maximum of $1$ and all $\nu$-norms of coefficients of $P_j,A_i,B$ at each place $\nu\in M_k$, so $\sum_\nu w_\nu\log L_\nu\in D$, and let $N\in D$ ($N\ge 2$) be $2$ plus the total number of monomials across $P_j,A_i,B$. Expanding $A^\alpha B^{r-|\alpha|}$ before collecting like terms produces at most $N^r$ signed monomials, and each of the $ms$ reduction rounds replaces every monomial by at most $N$ signed monomials; hence each entry of the reduction matrix is a signed sum of at most $N^{r+ms}$ products of $r+ms$ input coefficients, having $\nu$-norm at most $(N^{\eps_\nu}L_\nu)^{r+ms}$. Every $t\times t$ minor therefore has height at most
+\[
+  \log(t!) + t(r+ms)\Bigl(\log N+\sum_\nu w_\nu\log L_\nu\Bigr) \in D.
+\]
+Selecting a maximal-rank invertible submatrix and appending one extra column, Cramer's rule produces a nonzero kernel vector over $k$ whose entries are signed maximal minors (or a standard basis vector if the matrix is zero), giving a nonzero complex low polynomial $E$ with $E(f_1,\dots,f_{d+1})=0$. \claimqed
+
+\emph{Claim~B.} \emph{Every nonconstant irreducible factor $F\in\regU[Z_1,\dots,Z_h]$ (standard $h$) of a nonzero complex low polynomial $E$ can be scaled by a nonzero constant to become a complex low polynomial.}
+
+Put $l:=\deg E\ge 1$, let $k$ be the coefficient field of $E$, and write $E=FG$. With $b:=l+1$, substitute $Z_i=t^{b^{i-1}}$ (denoted by $*$). Base-$b$ encoding distinguishes all monomials of total degree at most $l$, so $E^*=F^*G^*$ with $p:=\deg E^*<b^h\in D$. Scale $F$ so that $F^*$ is monic. Every root of $F^*$ is a root of $E^*$, hence algebraic, so all coefficients of $F$ are algebraic. Applying~\eqref{eq:s07-monic-root} to $E^*/\lc(E^*)$ (with coefficients $a_i$ and local max-norms $M_\nu$), the elementary symmetric formulas give $|c|_\nu\le 2^{2p\eps_\nu}M_\nu^p$ for every coefficient $c$ of $F$, whence $h(c)\le 2p\log 2+p\sum_i h(a_i)\in D$. Every $k$-embedding of $k_F:=k(\mathrm{coeff}(F))$ into $\Qbar^{\regU}$ extends to an automorphism of $\regU$ and sends $F$ to a similarly normalized irreducible factor of $E$; by unique factorization there are at most $l$ such factors, so $[k_F:k]\le l$ and $[k_F:\Q]\le l[k:\Q]\in D$. \claimqed
+
+\emph{Step~3: Set-theoretic low defining equations of $Y_a$.}
+If $d=n$, then $Y_a=\regU^n$ (empty system). Assume $d<n$, and introduce a $(d+1)\times n$ matrix $U$ of $N=(d+1)n$ indeterminates algebraically independent over $K$. Applying Claim~A to the free tuple $(X,U)$, dependent tuple $V$, and $N+d+1$ functions $(U,UZ)$ yields a nonzero complex low polynomial $E(U,T)$ ($T=(T_1,\dots,T_{d+1})$) with $E(U,UZ)=0$.
+
+We show that the kernel of $\regU[U,T]\to K(U)$, $T\mapsto UZ$, is a nonzero principal prime ideal $(F(U,T))$. Choose a constant matrix $U_*$ whose first $d$ rows extract $X$ from $Z$. If a nonzero polynomial $G(U,T_1,\dots,T_d)$ vanished at $(U,(UZ)_1,\dots,(UZ)_d)$, expanding $G$ in powers of $U-U_*$ and taking its lowest homogeneous part $\sum_\gamma c_\gamma(T_1,\dots,T_d)(U-U_*)^\gamma\not\equiv 0$ would produce lowest homogeneous part $\sum_\gamma c_\gamma(X)(U-U_*)^\gamma=0$ after substitution; since $X$ is algebraically independent over $\regU$, some $c_\gamma(X)\ne 0$, contradicting the algebraic independence of $U-U_*$ over $K$. Thus $U$ and $(UZ)_1,\dots,(UZ)_d$ are algebraically independent over $\regU$, so clearing denominators and content from the minimal polynomial of $(UZ)_{d+1}$ over $\regU(U,(UZ)_1,\dots,(UZ)_d)$ yields (by Gauss's lemma) an irreducible generator $F(U,T)$ of the kernel. Because $F\mid E$, Claim~B lets us scale $F$ to be a complex low polynomial.
+
+Expand $F(U,UZ)=\sum_\beta F_\beta(Z)U^\beta$. Each $F_\beta$ vanishes on $Y_a$ and is a complex low polynomial: it shares the coefficient field of $F$, has degree at most $\deg F$, and at archimedean places its coefficients are bounded by the max coefficient norm of $F$ multiplied by $(\text{terms of }F)\cdot n^{\deg F}$ (and unchanged at finite places).
+
+To verify that $\{F_\beta=0\}$ excludes every $y\in\regU^n\setminus Y_a$, let $\overline{Y}\subset\PP^n$ be the projective closure of $Y_a$ in homogeneous coordinates $[q_0:q]$, with function field $K$. Every $[q_0:q]\in\overline{Y}$ satisfies $q-q_0 y\ne 0$. Cover $\overline{Y}$ by the finitely many nonempty open sets $\cU_j=\{(q-q_0 y)_j\ne 0\}$. On $\cU_j$, matrices $U$ satisfying $U(q-q_0 y)=0$ are parameterized by their $n-1$ columns other than column $j$ (giving $N-(d+1)$ free parameters), while column $j$ is determined rationally on $\cU_j$; hence the $N$ entries of such matrices lie in a field of transcendence degree at most $d+N-(d+1)=N-1<N$ over $\regU$. A nonzero polynomial in $U$ therefore vanishes on all bad matrices for $\cU_j$; taking the product over all nonempty $\cU_j$ supplies a constant matrix $U_0$ such that $U_0(q-q_0 y)\ne 0$ for every $[q_0:q]\in\overline{Y}$.
+
+Set $T_0:=U_0 y$. The homogeneous defining equations of $\overline{Y}$ together with $Uq-Tq_0=0$ have no projective solution at $(U_0,T_0)$, so by the projective Nullstellensatz their degree-$r$ multiples span all degree-$r$ monomials in $(q_0,q)$ for some sufficiently large $r$. Forming the column matrix of these degree-$r$ multiples (with entries polynomial in $(U,T)$), it has full row rank at $(U_0,T_0)$; pick a full-row-rank minor $\Delta(U,T)$ with $\Delta(U_0,T_0)\ne 0$. For every constant matrix $U$ and every $z\in Y_a$, the point $[1:z]$ solves the system at $(U,Uz)$ and defines a nonzero linear functional killing all columns, so $\Delta(U,Uz)=0$. Hence $\Delta\in (F)$, so $F\mid\Delta$, giving $F(U_0,U_0 y)\ne 0$ and thus $F_\beta(y)\ne 0$ for some $\beta$. Therefore $\{F_\beta=0\}=Y_a$ set-theoretically. If $b$ is another complex gapped point annihilating all low zeros of $a$, then every $F_\beta$ vanishes at $b$ and hence on $Y_b$ by Step~1, so $Y_b\subseteq Y_a$, proving part~(i).
+
+\emph{Step~4: Function-field degree bound.}
+Assume $K/\regU(w)$ is finite. Since $\trdeg_{\regU}K=d$, we can pick $d$ components $w'$ of $w$ that are algebraically independent over $\regU$ (empty when $d=0$). For each coordinate $Z_i$ ($i=1,\dots,n$), Claim~A applied to the $d+1$ low rational functions $(w',Z_i)$ yields a nonzero complex low polynomial $E_i(w',Z_i)=0$. Because $w'$ is algebraically independent over $\regU$, viewing $E_i$ as a polynomial in $Z_i$ over $\regU(w')$ leaves its nonzero coefficients nonzero, so $[\regU(w',Z_i):\regU(w')]\le\deg E_i\in D$. Multiplying over $i=1,\dots,n$ gives
+\[
+  [K:\regU(w)] \le [K:\regU(w')] \le \prod_{i=1}^n \deg E_i \in D,
+\]
+proving part~(ii).
+\end{proof}
+
+Combining \Cref{prop:s07-low-locus} with the compact Riemann-surface trace pairing (\Cref{lem:s06-trace-pair}) yields bounded $O$-equations for the differential kernel on any complex low locus $Y_a$ without \Cref{in:p051}(ii).
+
+\begin{proposition}[Bounded $O$-equations for the elliptic differential kernel]\label{prop:s07-diff-kernel}
+In $\regU=\regR[\ii]$ with low scale $D=u^{o(1)}$ (without \Cref{in:p051}(ii)), let $s\ge 1$ be standard and let $E:y^2=4x^3-g_2 x-g_3$ be internally nonsingular with low algebraic $g_2,g_3$, $\alpha=\dd x/y$, period lattice $\Omega$, $O=\End(E)$, and $k=O\otimes_\Z\Q$. Let $a=(Z_j,x_j,y_j)_{j=1}^s$ be a complex gapped point (at any precision) with $P_j=(x_j,y_j)\in E^\circ$, let $Y:=Y_a$ from \Cref{prop:s07-low-locus}, and set $K:=\regU(Y)$,
+\[
+  \xi_j := \dd Z_j - P_j^*\alpha \in \Omega^1_{K/\regU},
+  \qquad
+  \cD := \bigl\{\partial\in\mathrm{Der}_{\regU}K : \xi_j(\partial)=0\ \forall j\bigr\}.
+\]
+For every $k$-subspace $R\subseteq k^s$, put $\Delta_Y(R):=\dim_k R-\rank_K(R\xi)$. Then there exists a $k$-subspace $B\subseteq k^s$ cut out by a standard finite number of $O$-linear equations whose coefficients have modulus in $D$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item every $q\in B$ satisfies $\dd(q\cdot Z)|_{\cD}=0$, and $\Delta_Y(R\cap B)=\Delta_Y(R)$ for every $k$-subspace $R\subseteq k^s$;
+  \item for every $q\in B$, $\dd(q\cdot Z)$ annihilates $\ker(\xi|_{TY})$ at every smooth point of $Y$ where $\xi|_{TY}$ achieves its generic rank, in particular at $a$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Since $y_j^2=f(x_j)$ are low equations vanishing at $a$, they hold identically on $Y$ by \Cref{prop:s07-low-locus}(i), and $a$ is a smooth point of $Y$ with tangent space cut out by the coordinatewise equations $P=0$. Expressing each $P_j^*\alpha$ by whichever of $\dd x_j/y_j$ or $2\,\dd y_j/(12x_j^2-g_2)$ is defined at $a$ and applying implicit differentiation to $P=0$ represents $\xi$ over $K$ by a matrix of low rational functions. Any minor vanishing at $a$ clears denominators to a low polynomial vanishing at $a$, hence vanishes identically on $Y$; therefore $\xi|_{TY}$ achieves its generic rank at $a$. Similarly, $\dd(q\cdot Z)|_{\cD}=0$ means appending the row $\dd(q\cdot Z)$ does not raise the generic rank of $\xi$, so all augmented minors vanish identically on $Y$, yielding part~(ii) directly from part~(i).
+
+Let $\cN:=\{c\in K^s : c\xi=0\}$ and take its reduced row-echelon basis over $K$; obtained by Gaussian elimination from a low-rational matrix, all basis entries are low rational functions. Because each $\xi_j$ is closed, Cartan's identity gives $\partial(\xi_j(D'))=\xi_j([\partial,D'])$ for all $\partial\in\cD$ and $D'\in\mathrm{Der}_{\regU}K$. Thus $c\in\cN$ implies $(\partial c)\xi(D')=\partial(c\xi(D'))-c\xi([\partial,D'])=0$, so $\partial c\in\cN$. Since the pivot entries of a reduced row-echelon basis are constant ($0$ or $1$), every basis row satisfies $\partial c=0$. Let $F\subseteq K$ be the subfield generated over $\regU$ by the entries of this reduced row-echelon basis; then $\cD\subseteq\mathrm{Der}_F K$.
+
+Choose a transcendence basis $t_1,\dots,t_d$ of $K/F$ from the coordinate functions of $Y$. If $d=0$, then $\cD=0$ and we take $B=k^s$. Otherwise, fix $i\in\{1,\dots,d\}$ and set $F_i:=F(t_j : j\ne i)$. Inside the internal complex field $\regU$ (working internally in $\mathsf{T}_0$, where $\regU$ has continuum transcendence degree over the internally countable subfield $\Qbar^{\regU}(\omega_1,\omega_2)$ while $F_i$ is finitely generated over $\regU$ and hence has the same transcendence degree over $\Qbar^{\regU}(\omega_1,\omega_2)$; equivalently, one may restrict to the finitely generated coefficient subfield of $F_i$ over $\Qbar^{\regU}(\omega_1,\omega_2)$), embed $F_i\hookrightarrow\regU$ fixing $\Qbar^{\regU}(\omega_1,\omega_2)$, and map $t_i$ to an indeterminate $t$ to obtain an embedding $K\hookrightarrow\overline{\regU(t)}$ (denoted by $*$). Set $K':=\regU K^*$, finite over $\regU(t)$, with $\partial/\partial t_i$ corresponding to $\dd/\dd t$. Whenever $x_j^*$ is nonconstant, $x_j$ is transcendental over $F_i$, so $[K:F_i(x_j)]$ is finite; since $F_i(x_j)$ is generated over $\regU$ by a standard finite list of low rational functions, \Cref{prop:s07-low-locus}(ii) implies
+\[
+  [K':\regU(x_j^*)] \le [K:F_i(x_j)] \in D.
+\]
+Realize $K'=\regU(t,b)$ as the function field of a compact connected Riemann surface $C$ (the normalization of the branched cover of $\PP^1_t$ defined by the minimal polynomial of $b$). Each $P_j^*=(x_j^*,y_j^*)$ extends to a holomorphic map $f_j:C\to E$ of degree $d_j$: if $x_j^*$ is constant then $d_j=0$, while otherwise both $t$ and $b$ take at most $[K':\regU(x_j^*)]$ values over a generic value of $x_j^*$, giving $d_j\le [K':\regU(x_j^*)]^2\in D$.
+
+Applying \Cref{lem:s06-trace-pair} to $f_1,\dots,f_s:C\to E$ yields an $s\times s$ matrix $H^{(i)}\in O^{s\times s}$ with $|H^{(i)}_{rj}|\le\sqrt{d_r d_j}\in D$ whose left kernel in $k^s$ is
+\[
+  B_i := \left\{q\in k^s : \sum_{j=1}^s q_j\int_\gamma f_j^*\alpha = 0\ \text{for every loop }\gamma\subset C\right\} = \{q\in k^s : qH^{(i)}=0\}.
+\]
+For every $q\in B_i$, the holomorphic $1$-form $\sum_j q_j f_j^*\alpha$ on the compact Riemann surface $C$ has zero periods, hence integrates to a global holomorphic (thus constant) function and vanishes identically. Since $q\in k^s$ is fixed by $*$, pulling back gives $\sum_j q_j(P_j^*\alpha)(\partial/\partial t_i)=0$. Putting $B:=\bigcap_{i=1}^d B_i$ (cut out by stacking the $d\le 3s$ matrices $H^{(i)}$ horizontally, still a standard finite number of $O$-equations with moduli in $D$), every $q\in B$ annihilates $\sum_j q_j P_j^*\alpha$ on all of $\mathrm{Der}_F K$, and hence annihilates $\dd(q\cdot Z)$ on $\cD$.
+
+Conversely, for every basis row $c$ of $\cN$, its entries lie in $F\subseteq F_i$, so $c^*$ is a constant vector in $\regU^s$. Evaluating $c\xi=0$ along $\dd/\dd t$ yields $\sum_j c_j^* f_j^*\alpha=\sum_j c_j^*\dd Z_j^*$, which is exact away from the finitely many poles of $Z_j^*$, so its integral over every loop on $C$ vanishes. By the positive-definite integral pairing of \Cref{lem:s06-trace-pair}, $c^* H^{(i)}=0$; since the entries of $H^{(i)}$ lie in $O\subset\Qbar^{\regU}$ and are fixed by $*$, we obtain $cH^{(i)}=0$ for every $i$, so $\cN\subseteq KB$. Consequently $\Delta_Y(R)=\dim_K(\cN\cap KR)=\dim_K(\cN\cap K(R\cap B))=\Delta_Y(R\cap B)$, proving part~(i).
+\end{proof}
+
+We next transfer exact homogeneous $O$-rows with $|q_j|\in D$ along the constant-transfer chain of \Cref{thm:s04-complex-upgrade} from the rank-one base point $W_0(z^0)$ of \Cref{prop:s07-gapped-lift} to any covered point $W_0(z)$.
+
+\begin{proposition}[Exact near-rank-one rows with low modulus]\label{prop:s07-exact-rows}
+Assume only \Cref{in:david}(a). In the setting of \Cref{prop:s07-gapped-lift} ($W_0(z)$ $1$-moderate, full-row-rank $M\in O^{(s-1)\times s}$ with $|M_{ij}|\in D$ and $Mz$ $e$-negligible), let $0\le p<s$. Suppose that every $(p+1)$-tuple of distinct scalar coordinates of $(z,\wp_\Omega(z))$ (or of $W_0(z)$) admits a nonzero complex low polynomial vanishing \emph{exactly} at $z$. Then there exist $s-p$ $k$-linearly independent rows $q\in O^s$ with $|q_j|\in D$ ($1\le j\le s$) such that $q\cdot z=0$ holds exactly.
+\end{proposition}
+
+\begin{proof}
+By \Cref{prop:s07-gapped-lift}, there is a pole-free $e$-congruent complex $e$-gapped point $a_0=W_0(z^0)$ with $Mz^0=0$, lying on the holomorphic complex integral leaf around $a=W_0(z)$ constructed in \Cref{lem:s07-elliptic-leaf}. By the finite constant-transfer chain of \Cref{thm:s04-complex-upgrade}, there exist leaf points
+\[
+  a_0,a_1,\dots,a_m = a, \qquad m\le 3s+1,
+\]
+all $1$-moderate and $e$-congruent to $a$, each complex gapped at some internal precision, such that every complex low zero at $a_{i+1}$ vanishes at $a_i$, and whenever a complex low polynomial $g$ vanishes at $a_i$ and $\dd g(a_{i+1})$ annihilates the leaf-tangent kernel $K(a_{i+1}):=\ker(\xi|_{T_{a_{i+1}}Y_{i+1}})$, one has $g(a_{i+1})=0$. Putting $Y_i:=Y_{a_i}$ via \Cref{prop:s07-low-locus}, we obtain $Y_0\subseteq Y_1\subseteq\cdots\subseteq Y_m$, with each $a_i$ smooth on $Y_i$.
+
+\emph{Step~1: Exact rank $1$ on $Y_0$.}
+Choose a nonzero signed minor vector $\lambda\in O^s$ of $M$ ($M\lambda=0$, $|\lambda_j|\in D$; $\lambda_1=1$ if $s=1$) so that $z^0=\lambda t$ for some $t\in\regU\setminus\Omega$. Since $z^0$ is pole-free, every $\lambda_j\ne 0$. We claim that on all of $Y_0$,
+\begin{equation}\label{eq:s07-Y0-prop}
+  \lambda_1 Z_j = \lambda_j Z_1, \qquad [\lambda_1]P_j = [\lambda_j]P_1, \qquad \lambda_1\xi_j = \lambda_j\xi_1 \qquad (1\le j\le s).
+\end{equation}
+The first identity is a complex low polynomial vanishing at $a_0$, hence holds on $Y_0$ by \Cref{prop:s07-low-locus}(i). For the second, express $[\lambda_1]$ and $[\lambda_j]$ via \Cref{prop:s07-end-height} as low rational maps $A_{\lambda_1}/B_{\lambda_1}$ and $A_{\lambda_j}/B_{\lambda_j}$. At $a_0$, $[\lambda_1]P_j(a_0)=[\lambda_j]P_1(a_0)$. If either denominator vanishes at $a_0$, coprimality forces the image to be $\infty_E$, so both denominators vanish at $a_0$ and hence identically on $Y_0$, making both morphisms constantly $\infty_E$ on $Y_0$. If neither denominator vanishes at $a_0$, clearing denominators on both $x$- and $y$-coordinates produces low polynomials vanishing at $a_0$ and hence identically on $Y_0$. Since $[\lambda_r]^*\alpha=\lambda_r\alpha$, differentiating yields $\lambda_1\xi_j=\lambda_j\xi_1$ on $Y_0$.
+
+We next show that $\xi\not\equiv 0$ on $Y_0$. Suppose to the contrary that $\dd Z_j=P_j^*\alpha$ in $\Omega^1_{\regU(Y_0)/\regU}$ for all $j$. If some $x_j$ were nonconstant on $Y_0$, extend $\{x_j\}$ to a transcendence basis of $\regU(Y_0)/\regU$, adjoin the remaining basis elements to form a subfield $F'\subset\regU(Y_0)$, and differentiate with respect to $x_j$ to get $\dd Z_j/\dd x_j=1/y_j$. Taking the normalized field trace of $Z_j$ down to $F'(x_j,y_j)$ produces $a(x_j)+b(x_j)y_j$ ($a,b\in F'(x_j)$) whose $x_j$-derivative is $1/y_j$, giving $2fb'+f'b=2$, which is impossible over $\overline{F'}$ by the exact pole and degree obstruction proved for~\eqref{eq:s07-ode-obstruction}. Hence every $x_j$ (and $y_j$) is constant on $Y_0$, whereupon $\dd Z_j=P_j^*\alpha=0$ forces every $Z_j$ to be constant in characteristic zero, so $\dim Y_0=0$. The maximal low-independent coordinate set of $a_0$ is then empty, meaning each $z^0_j$ and $x_j(a_0)=\wp_\Omega(z^0_j)$ is a root of a nonzero univariate low polynomial, hence algebraic with degree and height in $D$ by~\eqref{eq:s07-monic-root}. Taking $L\in D$ bounding $g_2,g_3,z^0_1,\wp_\Omega(z^0_1)$ and $\log^+|z^0_1|$, \Cref{lem:s07-log-sep} with $v=a=z^0_1$ gives $0=|z^0_1-z^0_1|>\exp(-L^{4000})$, a contradiction.
+
+Thus $\xi\not\equiv 0$ on $Y_0$, and~\eqref{eq:s07-Y0-prop} implies $\rank_{\regU(Y_0)}(\xi)=1$. Defining $N_0:=\{q\in k^s : q\cdot\lambda=0\}$ and $\Delta_i(R):=\dim_k R-\rank_{\regU(Y_i)}(R\xi)$, we have $\Delta_0(R)=\dim_k(R\cap N_0)$ for every $R\subseteq k^s$, and $q\cdot z^0=(q\cdot\lambda)t=0$ for all $q\in N_0$.
+
+\emph{Step~2: Backward intersection and forward transfer.}
+Set $R_m:=k^s$, and recursively put $R_{i-1}:=R_i\cap B_i$ for $i=m,m-1,\dots,1$, where $B_i\subseteq k^s$ is the subspace given by \Cref{prop:s07-diff-kernel} on $Y_i$. Since $\xi$ is regular across the ambient elliptic sheet, \Cref{prop:s07-diff-kernel}(i) and generic-rank restriction (\Cref{prop:s06-rank-defect}, valid even when $Y_{i-1}$ lies in the singular locus of $Y_i$) yield
+\[
+  \Delta_i(R_i) = \Delta_i(R_i\cap B_i) = \Delta_i(R_{i-1}) \le \Delta_{i-1}(R_{i-1}) \qquad (i=m,\dots,1).
+\]
+Because every $(p+1)$-tuple of coordinates of $(z,\wp(z))$ (or $W_0(z)$) satisfies a nonzero low polynomial at $a=W_0(z)$—hence on $Y_m$—and each $y_j$ is algebraic over $x_j$, we have $\dim Y_m\le p$ and thus $\rank_{\regU(Y_m)}(\xi)\le p$. Chaining the inequalities gives
+\[
+  \dim_k(R_0\cap N_0) = \Delta_0(R_0) \ge \Delta_m(k^s) \ge s-p.
+\]
+Since $N_0$ is cut out by $\lambda$ and each $B_i$ ($1\le i\le m\le 3s+1$) is cut out by a standard finite $O$-matrix of moduli in $D$, stacking these matrices yields a standard-sized $O$-matrix of moduli in $D$ whose left kernel is $R_0\cap N_0$. Extracting a maximal invertible minor and applying Cramer's rule yields a $k$-basis of $R_0\cap N_0$ consisting of at least $s-p$ vectors $q\in O^s$ with $|q_j|\in D$.
+
+By \Cref{prop:s07-end-height}(i), each linear form $q\cdot Z$ for such a basis vector $q$ is a complex low polynomial (each $q_j$ has degree at most $2$ and height $\log\max(1,|q_j|)\in D$). Since $q\in N_0$, we have $q\cdot z^0=0$; since $q\in B_i$ for every $1\le i\le m$, \Cref{prop:s07-diff-kernel}(ii) guarantees that $\dd(q\cdot Z)$ annihilates $K(a_i)$ at every step. Inductively applying the constant-transfer property of the chain $a_0,\dots,a_m$ therefore delivers $q\cdot z=0$ exactly.
+\end{proof}
+
+We now assemble the complete arbitrary-slot near-rank-one theorem, including arbitrary-precision common lifting, same-point polynomial-amplitude exact homogeneous rows, global isolated-root separation, and the deterministic same-point selection procedure.
+
+\begin{theorem}[Unconditional arbitrary-slot near-rank-one regime]\label{thm:s07-near-rank1}
+Assume only David's theorem \Cref{in:david}(a) (\cite[Theorem~2.1]{David95}), without \Cref{in:p051}(ii). Fix arbitrary positive integers $s,A_0\ge 1$. There exists a recursively computable integer $b_*=b_*(s,A_0)\ge\max(8(A_0+1),10^{12})$ such that for every integer $b\ge b_*$, every real $X\ge 2$, every nonsingular curve $E:y^2=4x^3-g_2 x-g_3$ whose coefficients $g_2,g_3\in\Qbar$ each have absolute degree and height at most $X$ (period lattice $\Omega$ of $\dd x/y$, $O=\End(E)$, $k=O\otimes_\Z\Q$), and every pole-free tuple $z\in(\C\setminus\Omega)^s$ with $|z_j|,|\wp_\Omega(z_j)|\le e^X$ admitting a full-row-rank matrix $M\in O^{(s-1)\times s}$ such that
+\begin{equation}\label{eq:s07-near-rank1-hyp}
+  \max_{i,j}|M_{ij}| \le X^{A_0}, \qquad \|Mz\|_\infty \le e^{-X^b}
+\end{equation}
+($s=1$ corresponds to the empty matrix), the following hold for per-polynomial budget-$X$ tests in $W_0(z)=(z,\wp_\Omega(z),\wp'_\Omega(z))$ (without complex conjugation or $\zeta_\Omega$):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Arbitrary-precision common lifting.)} For every real $T\ge X^b$, there exists a single pole-free point $z'\in(\C\setminus\Omega)^s$ with
+  \[
+    \|W_0(z')-W_0(z)\|_\infty \le \exp\bigl(-T/X^{b/4}\bigr)
+  \]
+  such that every budget-$X$ test $P$ satisfying $|P(W_0(z))|\le\exp(-T/X^{b/8})$ vanishes at $W_0(z')$ simultaneously (and likewise every nonzero $q\in O^s$ with $\max_j|q_j|\le X^{A_0}$ and $|q\cdot z|\le\exp(-T/X^{b/8})$ obeys $q\cdot z'=0$). Moreover, $p=0$ covering of $(z,\wp_\Omega(z))$ cannot occur.
+  \item \textup{(Same-point polynomial-amplitude exact homogeneous rows.)} At the \emph{same} point $z'$ of part~\textup{(i)} (chosen independently of $p$ and $V$), for either $V=(z,\wp_\Omega(z))$ or $V=W_0(z)$ and any integer $0\le p<s$, if every $(p+1)$-tuple of distinct scalar coordinates of $V(z)$ admits a nonzero budget-$X$ test of modulus at most $\exp(-T/X^{b/8})$, then there exist $s-p$ $k$-linearly independent rows $q\in O^s$ satisfying
+  \[
+    \max_{1\le j\le s}|q_j| \le X^{b/8}, \qquad q\cdot z'=0, \qquad |q\cdot z| \le \exp\bigl(-T/(2X^{b/4})\bigr).
+  \]
+  (The hypothesis~\eqref{eq:s07-near-rank1-hyp} is required only at the base scale $e^{-X^b}$ and does not sharpen with $T$; the output rows need not be rows of $M$.)
+  \item \textup{(Global isolated-root separation.)} If $z$ is a globally isolated common zero in $(\C\setminus\Omega)^s$ of any finite system of budget-$X$ tests in $W_0$, then every other common zero $v\in(\C\setminus\Omega)^s\setminus\{z\}$ satisfies $\|v-z\|_\infty>e^{-X^b}$, without assuming that $v$ obeys~\eqref{eq:s07-near-rank1-hyp} or any coordinate size bound.
+  \item \textup{(Deterministic same-point selection procedure.)} Let $b$ be any integer satisfying
+  \begin{equation}\label{eq:s07-sel-b}
+    b \ge 400(s+A_0+b_*+1)^2.
+  \end{equation}
+  Given algebraic encodings of $E$ and Cauchy names of $X,T\in\R$ and $z\in\C^s$ promised to satisfy the hypotheses above with $T\ge X^b$ (without supplying $M$ or $b_*$ as inputs), there exists a uniform deterministic procedure—operating via the intermediate budget $Z:=N^{\lceil\sqrt{b}\rceil}$ for a computable integer $N\in [X,X+2]$—that outputs Cauchy names for a single pole-free $z'$ and $W_0(z')$ obeying $\|W_0(z')-W_0(z)\|_\infty\le e^{-T/X^{b/4}}$ and $P(W_0(z'))=0$ for every budget-$X$ test with $|P(W_0(z))|\le e^{-T}$, together with, for every $V\in\{(z,\wp_\Omega),W_0\}$ and $0\le p<s$, either a $(p+1)$-coordinate projection on which all nonzero budget-$X$ tests strictly exceed $e^{-T}$ at $V(z)$, or $s-p$ $k$-linearly independent algebraically encoded rows $q\in O^s$ obeying $q\cdot z'=0$ and $\max_j|q_j|<X^{b/8}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step~1: Nonstandard proof of parts~\textup{(i)--(iii)} for infinite $b$.}
+Work inside a model of a fixed finite list $\mathsf{T}_0$ of true first-order set-theoretic axioms encoding ordinary arithmetic, finite sequences, number fields and heights, complex analysis, David's theorem \Cref{in:david}(a), and the uniform finite theorems of \Cref{thm:s04-complex-upgrade}, \Cref{lem:s06-trace-pair}, and \Cref{prop:s06-rank-defect}. Fix standard positive integers $s,A_0\ge 1$, let $b$ be an infinite internal integer, and set $u:=X^b$ and $D:=u^{o(1)}$. Then $X,X^{A_0}\in D$, the coefficients $g_2,g_3$ are low algebraic, every entry of $M$ has modulus in $D$, and $\|Mz\|_\infty\le e^{-u}$ is $e$-negligible.
+
+By \Cref{prop:s07-gapped-lift}, there exists a pole-free $e$-congruent complex $e$-gapped graph point $W_0(z^0)$ lying on the holomorphic complex integral leaf around $W_0(z)$ of \Cref{lem:s07-elliptic-leaf}. For any internal $T\ge X^b=u$, set
+\[
+  \Lambda := \frac{T}{u^{1/4}} \ge u^{3/4}.
+\]
+Applying the arbitrary-precision upgrading clause of \Cref{thm:s04-complex-upgrade} to this leaf at logarithmic precision parameter $\Lambda$ (corresponding to our multiplicative notation $e^\Lambda$) yields a complex $e^\Lambda$-gapped leaf point $a_*=W_0(z')$ (with $z'$ pole-free by \Cref{lem:s07-elliptic-leaf}(ii)) that is $e^\Lambda$-congruent to $W_0(z)$ and chosen independently of $p$ and $V$. In particular,
+\[
+  \|W_0(z')-W_0(z)\|_\infty \le e^{-\Lambda} = \exp\bigl(-T/X^{b/4}\bigr).
+\]
+Every budget-$X$ polynomial test $P$ is complex low, and by \Cref{prop:s07-end-height}(i) every linear form $q\cdot Z$ with $q\in O^s$ and $\max_j|q_j|\le X^{A_0}$ is also complex low. Because $T/u^{1/8}=\Lambda u^{1/8}$ exceeds $\Lambda B$ for every $B\in D$, any such polynomial having modulus at most $e^{-T/X^{b/8}}$ at $W_0(z)$ takes an $e^\Lambda$-negligible value at $W_0(z)$, hence also at $W_0(z')$ by $e^\Lambda$-congruence, and therefore vanishes exactly at $W_0(z')$ by complex $e^\Lambda$-gappedness. Impossibility of $p=0$ covering follows immediately from \Cref{thm:s07-single-slot}(ii) applied to any single slot at precision $T/X^{b/8}$ (since $b$ is infinite, so $T/X^{b/8}\ge X^{7b/8}\ge X^{10^{12}}$). This proves part~(i) for infinite $b$.
+
+For part~(ii), observe that $W_0(z')$ remains $1$-moderate and satisfies
+\[
+  \|Mz'\|_\infty \le \|Mz\|_\infty + s X^{A_0}\|z'-z\|_\infty \le e^{-u} + s X^{A_0}e^{-\Lambda} \le e^{-u} + s X^{A_0}e^{-u^{3/4}}.
+\]
+Since $s X^{A_0}\in D$ and $u^{3/4}$ exceeds every element of $D$, the vector $Mz'$ is still $e$-negligible. Whenever every $(p+1)$-tuple of scalar coordinates of $V(z)$ admits a nonzero budget-$X$ test bounded by $e^{-T/X^{b/8}}$, all those witnesses vanish exactly at $W_0(z')$ by part~(i). Applying \Cref{prop:s07-exact-rows} at $z'$ therefore delivers $s-p$ $k$-linearly independent rows $q\in O^s$ with $q\cdot z'=0$ and $\max_j|q_j|\in D$; in particular $\max_j|q_j|\le u^{1/8}=X^{b/8}$. Consequently,
+\[
+  |q\cdot z| = |q\cdot(z-z')| \le s X^{b/8}e^{-\Lambda} \le e^{-\Lambda/2} = \exp\bigl(-T/(2X^{b/4})\bigr),
+\]
+because $s X^{b/8}e^{-\Lambda/2}\le s u^{1/8}e^{-u^{3/4}/2}<1$. This proves part~(ii) for infinite $b$.
+
+For part~(iii), take $T:=X^b=u$, so $\Lambda=u^{3/4}$. Suppose $\cS$ is a finite system of budget-$X$ tests having $z$ as a globally isolated common zero in $(\regU\setminus\Omega)^s$, and suppose there is another common zero $v\in(\regU\setminus\Omega)^s\setminus\{z\}$ with $\|v-z\|_\infty\le e^{-X^b}=e^{-u}$. Because $e^{-u}$ is smaller than the $1$-gapped pole-free radius $r_{\mathrm{par}}$ of \Cref{lem:s07-elliptic-leaf}(i), $v$ lies in the parameter ball and the $1$-moderate Lipschitz bound gives $\|W_0(v)-W_0(z)\|_\infty\le C_1 e^{-u}$ ($C_1$ $1$-moderate), which is $e^\Lambda$-negligible since $u=\Lambda u^{1/4}$ exceeds $\Lambda B$ for all $B\in D$. Hence both $W_0(z)$ and $W_0(v)$ lie on the leaf and are $e^\Lambda$-congruent to $W_0(z)$. By the path clause of \Cref{thm:s04-complex-upgrade}, there exist internal continuous leaf paths from $W_0(z)$ to $a_*$ and from $W_0(v)$ to the same $a_*$ along which every complex low polynomial vanishing at $W_0(z)$ (respectively $W_0(v)$)—in particular every test in $\cS$—vanishes identically. Concatenating their parameter projections yields an internal continuous path in the common zero locus of $\cS$ inside $(\regU\setminus\Omega)^s$ connecting $z$ to $v\ne z$, contradicting the fact that an isolated point is both open and closed in the zero locus. This proves part~(iii) for infinite $b$.
+
+\emph{Step~2: Recursive extraction of $b_*(s,A_0)$ without \Cref{in:p051}.}
+Encode the combined statement of parts~(i)--(iii) for fixed $s,A_0,b$ as a single first-order set-theoretic formula $H(s,A_0,b)$ with internal quantification over all $X,T,g_2,g_3,z,M$, finite systems, and witnesses (containing no external cut $D$). If for given standard $s,A_0$ there were no standard integer $n$ such that $\mathsf{T}_0\vdash\forall b\ge n\,H(s,A_0,b)$, then adding a new constant symbol $b$ together with $\neg H(s,A_0,b)$ and all sentences $b\ge j$ ($j=1,2,\dots$) would be finitely consistent. By G\"odel's completeness theorem, this expanded theory would admit a model with infinite $b$ violating $H(s,A_0,b)$, contradicting Step~1. Hence enumerating formal proofs from the fixed finite list $\mathsf{T}_0$ is guaranteed to terminate with a valid threshold $n$; taking $b_*(s,A_0):=\max(8(A_0+1),10^{12},n)$ defines a recursively computable integer threshold whose soundness in ordinary mathematics follows from standard finite reflection applied to the finitely many formulas occurring in the proof. (Notice that this extraction uses neither \Cref{in:p051}(ii) nor \Cref{in:p051}(i).)
+
+\emph{Step~3: Deterministic same-point selection procedure (part~\textup{(iv)}).}
+Let $b_0:=b_*(s,A_0)$ and let $b\ge 400(s+A_0+b_0+1)^2$. We use only the unconditional numerical evaluation of $(\wp_\Omega,\wp'_\Omega)$, finite budget-table generation, and endomorphism-row enumeration/independence subroutines established in \Cref{lem:s06-eval-enum} (none of which depends on \Cref{in:p051}(ii) or \Cref{in:david}), interleaving all searches in a fixed canonical order and semi-deciding strict inequalities by increasing approximation precision.
+
+From the Cauchy name of $X\ge 2$, compute a rational approximation within $1/4$, add $1/4$, and take the ceiling to obtain an integer $N$ satisfying $X\le N\le X+2\le X^2$. Define
+\[
+  K := \frac{T}{X^{b/4}}, \qquad R := e^{-K}, \qquad Y := N^4, \qquad m := \lceil\sqrt{b}\rceil, \qquad Z := N^m.
+\]
+Observe that all of these quantities are computed without knowing $b_0$ or $M$. From~\eqref{eq:s07-sel-b} we have $\sqrt{b}\ge 20(s+A_0+b_0+1)\ge 20(b_0+3)\ge 60$, so $m<\sqrt{b}+1\le\frac{61}{60}\sqrt{b}$ and $b_0+1\le\sqrt{b}/20$, which gives the key balancing inequalities
+\begin{equation}\label{eq:s07-Z-balance}
+  2m b_0 \le \frac{61}{600}\,b < \frac{b}{4},
+  \qquad
+  Y \le X^8 \le Z,
+  \qquad
+  b_0 < m < \frac{b}{8}.
+\end{equation}
+
+\emph{Initial screening.} Using the unconditional finite-table subroutine of \Cref{lem:s06-eval-enum}(ii) at integer budget $N$, construct finite lists of nonzero polynomials covering all budget-$N$ (hence all budget-$X$) tests in $W_0$ as well as in every $(p+1)$-coordinate projection of $(z,\wp_\Omega)$ and $W_0$, such that every listed polynomial has total degree and coefficient-field degree at most $N$ and coefficient heights at most $N^4=Y$. For each listed polynomial $F$, run in parallel the semi-decisions $|F(W_0(z))|>e^{-T}$ and $|F(W_0(z))|<e^{-T/2}$ (at least one holds strictly): delete $F$ if the first terminates first, retain $F$ if the second terminates first, breaking ties deterministically. Every budget-$X$ test with $|F(W_0(z))|\le e^{-T}$ is necessarily retained. For each $V\in\{(z,\wp_\Omega),W_0\}$ and $0\le p<s$, if some $(p+1)$-coordinate projection table becomes empty, output that projection (all its budget-$X$ tests strictly exceed $e^{-T}$ at $V(z)$); mark all remaining pairs $(V,p)$ as requiring rows.
+
+To check existence of a common target, apply parts~(i)--(ii) at budget $Y$, exponent $b_0$, and precision $T':=T/2$. By~\eqref{eq:s07-sel-b}--\eqref{eq:s07-Z-balance}, we have $Y^{b_0}\le X^{8b_0}<X^b\le T/2$ (so the same hidden matrix $M$ obeys $\|Mz\|_\infty\le e^{-X^b}\le e^{-Y^{b_0}}$) and $16 Y^{b_0/4}\le X^{2b_0+4}\le X^{b/4}$, whence $T'/(Y^{b_0/4})\ge 8K$. Moreover, every retained test obeys $|F(W_0(z))|<e^{-T/2}\le e^{-T'/Y^{b_0/8}}$. Thus parts~(i)--(ii) guarantee an exact pole-free point $z_*$ satisfying $\|W_0(z_*)-W_0(z)\|_\infty\le e^{-8K}=R^8<R/4$ at which all retained tests vanish simultaneously and all pairs $(V,p)$ marked for rows admit $s-p$ $k$-linearly independent rows $q\in O^s$ with $q\cdot z_*=0$ and
+\[
+  \max_j|q_j| \le Y^{b_0/8} \le (X^8)^{b_0/8} = X^{b_0} < X^m \le X^{b/8}.
+\]
+
+\emph{Re-correctability at budget $Z$.} Let $v\in\C^s$ be any point with $\|v-z\|_\infty\le R$ and $\|W_0(v)-W_0(z)\|_\infty\le R$. Because $K=T/X^{b/4}\ge X^{3b/4}>X^{10}$, we have $R<e^{-X^{10}}$, so \Cref{lem:s07-reduced-basis}(ii) ensures that $v$ is pole-free in every slot, and $|v_j|,|\wp_\Omega(v_j)|\le e^X+1\le e^{X^2}\le e^Z$. Crucially, the \emph{same} hidden matrix $M$ still satisfies the near-rank-one hypothesis~\eqref{eq:s07-near-rank1-hyp} at budget $Z$ with exponent $b_0$: clearly $\max|M_{ij}|\le X^{A_0}\le Z^{A_0}$, while by~\eqref{eq:s07-Z-balance} we have $Z^{b_0}\le X^{2m b_0}\le X^{b/4}$, and checking each term separately gives
+\begin{align*}
+  e^{-X^b} &\le \tfrac{1}{2}e^{-X^{b/4}} \le \tfrac{1}{2}e^{-Z^{b_0}}, \\
+  s X^{A_0}e^{-K} &\le \exp\bigl(\log(s X^{A_0}) - X^{3b/4}\bigr) \le \tfrac{1}{2}e^{-X^{b/4}} \le \tfrac{1}{2}e^{-Z^{b_0}},
+\end{align*}
+using $\log(2s X^{A_0})\le 1+s+A_0\log X\le X^{b/4}$ and $X^{3b/4}\ge 2X^{b/4}$. Adding these yields
+\[
+  \|Mv\|_\infty \le \|Mz\|_\infty + s X^{A_0}\|v-z\|_\infty \le e^{-X^b} + s X^{A_0}e^{-K} \le e^{-Z^{b_0}}.
+\]
+Thus part~(i) at budget $Z$ and exponent $b_0$ can be invoked iteratively at every such approximation $v$.
+
+\emph{Iterative Cauchy search and output.} Compute an integer $J>K+10$ from the Cauchy names of $X,T$, and set $T_i:=Z^b(J+i)$ for $i\ge 0$. In stage $0$, interleave the enumeration of all candidate row families (from the unconditional endomorphism-enumeration subroutine of \Cref{lem:s06-eval-enum}(iii), certifying $k$-independence and $\max_j|q_j|<X^m$) together with Gaussian-rational tuples $v_0\in(\Q+\ii\Q)^s$. Filter first for $\|v_0-z\|_\infty<R$ (guaranteeing pole-freeness before evaluating $W_0(v_0)$), then verify the open conditions
+\[
+  \|W_0(v_0)-W_0(z)\|_\infty < \frac{R}{2},
+  \qquad
+  |F(W_0(v_0))| < e^{-T_0}
+\]
+for every retained test $F$ and every selected linear form $q\cdot Z$. Existence of $z_*$, existence of the rows with $\max_j|q_j|<X^m$, and continuity of $W_0$ guarantee termination of stage $0$. Fix and output the chosen algebraically encoded rows. By \Cref{prop:s07-end-height}(i), every selected row $q\cdot Z$ has coefficients in the single field $k$ of degree at most $2\le Z$, degree $1\le Z$, and coefficient heights $h(q_j)\le m\log X\le X^m\le Z$; hence all retained tests and all selected rows jointly lie within budget $Z$.
+
+Inductively, having computed $v_i\in(\Q+\ii\Q)^s$ with $\|W_0(v_i)-W_0(z)\|_\infty<\frac{1}{2}R+\sum_{r=0}^{i-1}2^{-r-3}R<\frac{3}{4}R$ (and hence $\|v_i-z\|_\infty<\frac{3}{4}R<R$) and $|F(W_0(v_i))|<e^{-T_i}$ for all retained tests and selected rows, stage $i+1$ searches over $v_{i+1}\in(\Q+\ii\Q)^s$ (first filtering $\|v_{i+1}-z\|_\infty<R$) for the open conditions
+\[
+  \|W_0(v_{i+1})-W_0(v_i)\|_\infty < 2^{-i-3}R,
+  \qquad
+  |F(W_0(v_{i+1}))| < e^{-T_{i+1}}
+\]
+for all retained tests and selected rows. Because $T_i\ge Z^b\ge Z^{b_0}$ and $e^{-T_i}\le e^{-T_i/Z^{b_0/8}}$, part~(i) applied at $v_i$ with budget $Z$, exponent $b_0$, and precision $T_i$ guarantees an exact pole-free point $\widetilde{z}_i$ annihilating all retained tests and selected rows with
+\[
+  \|W_0(\widetilde{z}_i)-W_0(v_i)\|_\infty \le \exp\bigl(-T_i/Z^{b_0/4}\bigr) = \exp\bigl(-Z^{b-b_0/4}(J+i)\bigr) \le e^{-(J+i)} < e^{-10-i}R < 2^{-i-3}R.
+\]
+Hence $\|\widetilde{z}_i-z\|_\infty<\frac{3}{4}R+2^{-i-3}R<R$, so continuity ensures a rational witness $v_{i+1}$ and termination of stage $i+1$.
+
+Finally, for every $i\ge 0$, the tail sum $\sum_{r=i}^\infty\|W_0(v_{r+1})-W_0(v_r)\|_\infty\le 2^{-i-2}R$ provides an effective Cauchy modulus for the limits $z'=\lim_{i\to\infty}v_i$ and $W_0(z')=\lim_{i\to\infty}W_0(v_i)$. Since $\|z'-z\|_\infty\le\|W_0(z')-W_0(z)\|_\infty\le\frac{3}{4}R<R<e^{-X^{10}}$, the limit $z'$ is pole-free and satisfies $W_0(z')=(z',\wp_\Omega(z'),\wp'_\Omega(z'))$; since $T_i\to\infty$, every retained test and every selected row vanishes identically at $W_0(z')$. Because the enumeration and tie-breaking orders are fixed, the procedure is deterministic on any given input names.
+\end{proof}
+
+\begin{remark}[Scope and boundary of the unconditional regime]\label{rem:s07-scope}
+\Cref{thm:s07-single-slot,thm:s07-near-rank1} exhaust the elliptic regimes reachable via David's linear-forms theorem alone without \Cref{in:p051}(ii). As soon as two or more slots escape every small endomorphism-rank-one neighborhood—for example on the fixed sample $z=(1,\sqrt{2})$ where $|q_1+q_2\sqrt{2}|\ge ((1+\sqrt{2})X^{A_0})^{-1}$ for nonzero small $q\in\Z^2$—the near-rank-one hypothesis~\eqref{eq:s07-near-rank1-hyp} fails, and the converse reduction of \Cref{sec:converse} (\Cref{thm:s12-converse-j,prop:s12-sample}) shows that establishing lifting, rank, and separation at such points is equivalent to a full bivariate algebraic independence measure for $(\wp_\Omega(1),\wp_\Omega(\sqrt{2}))$.
+\end{remark}

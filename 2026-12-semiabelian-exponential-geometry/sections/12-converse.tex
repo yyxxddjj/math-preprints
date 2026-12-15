@@ -1,0 +1,568 @@
+\section{Converse Reduction of Elliptic Lifting, Rank and Separation}\label{sec:converse}
+
+In \Cref{sec:equivalences} we showed that, in a fixed slot dimension~$s$ on the ordinary elliptic graph $w(z)=(z,\wp_\Omega(z))$, arbitrary-precision common exact lifting and global isolated-root separation are equivalent to pair separation for regular roots of square integer systems. That equivalence, however, says nothing about the homogeneous endomorphism rank specification: forcing a $(p+1)$-tuple small-value covering to produce $r-p$ linearly independent short exact rows $q\cdot z'=0$ over $O=\End(E)$. In the present section we close the converse loop completely. Across all slot counts $1\le r\le s$ simultaneously, we prove that the full elliptic triple of specifications---common exact lifting, exact homogeneous endomorphism rank, and global isolated-root separation---is logically equivalent (curve by curve, up to recursively computable exponent inflation) to a \emph{single} regular-root extra-integer-test criterion $J(A,d)$ tested only on $2\le r\le s$ slots at non-branch centers avoiding polynomial-length near-rows (\Cref{thm:s12-converse-j}). We then specialize $J(A,d)$ to the fixed two-slot center $z=(1,\sqrt{2})$ and show that even this single instance is unconditionally equivalent to a full two-variable algebraic independence measure for $(\wp_\Omega(1),\wp_\Omega(\sqrt{2}))$ (\Cref{prop:s12-sample}).
+
+\paragraph{Logical independence and scope.}
+Every equivalence and reduction in this section is \emph{completely independent of \Cref{in:p051}\textup{(ii)}}. The proofs draw solely on classical complex algebra and analysis, first-order compactness and proof search (\Cref{in:p051}(i) and \Cref{lem:s04-overspill}), the purely complex integral-leaf upgrading and constant-transfer engine (\Cref{thm:s04-complex-upgrade}), the unconditional elliptic results derived from David's theorem~\cite{David95} (\Cref{sec:elliptic-uncond}), and the same-dimension elliptic regular-slicing and halving machinery (\Cref{sec:equivalences}). The conditional algebraic independence measure of \Cref{thm:s06-indep-meas} enters only as a contrasting remark at the end of \Cref{prop:s12-sample}. Crucially, establishing the converse equivalence does \emph{not} prove its premise $J(A,d)$ unconditionally; rather, it isolates the exact minimal arithmetic bottleneck that any future proof bypassing \Cref{in:p051}(ii) must overcome.
+
+\paragraph{Standing conventions for this section.}
+Throughout \Cref{sec:converse}, we work with a nonsingular algebraic Weierstrass elliptic curve
+\[
+  E:\ y^2 = f(x) := 4x^3 - g_2 x - g_3, \qquad \Delta_E = g_2^3 - 27g_3^2 \ne 0,
+\]
+equipped with the invariant differential $\alpha=\dd x/y$, period lattice $\Omega$, Weierstrass functions $\wp=\wp_\Omega$ and $\wp'=\wp'_\Omega$, endomorphism ring $O=\End(E)=\{\lambda\in\C : \lambda\Omega\subseteq\Omega\}$, and endomorphism algebra $k=O\otimes_{\Z}\Q=\Q O$. By \Cref{prop:s07-end-height} and \Cref{thm:s06-selection}(i) (both independent of \Cref{in:p051}(ii)), multiplication by any $\delta\in O$ acts as an integer matrix on a $\Z$-basis of $\Omega$; consequently, $k$ is either $\Q$ or an imaginary quadratic field, and every nonzero $\delta\in O$ is an algebraic integer of absolute degree at most~$2$ satisfying $|\delta|^2\in\Z_{>0}$ (hence $|\delta|\ge 1$), equal-modulus conjugates, and absolute logarithmic Weil height $h(\delta)=\log|\delta|$. To avoid notation clash with Part~II, the symbol~$d$ throughout this section denotes a positive integer exponent (rather than $2/[k:\Q]$).
+
+For $r\ge 1$ slots and pole-free $z=(z_1,\dots,z_r)\in(\C\setminus\Omega)^r$, we write
+\begin{align*}
+  w(z) &:= \bigl(z_1,\dots,z_r,\wp(z_1),\dots,\wp(z_r)\bigr)\in\C^{2r}, \\
+  W_0(z) &:= \bigl(z_1,\dots,z_r,\wp(z_1),\dots,\wp(z_r),\wp'(z_1),\dots,\wp'(z_r)\bigr)\in\C^{3r}
+\end{align*}
+for the ordinary elliptic graph and its derivative-augmented version (without $\zeta$ or complex conjugation), with ambient coordinates $(Z,U)=(Z_1,\dots,Z_r,U_1,\dots,U_r)$ on $\C^{2r}$ and $(Z,U,V)=(Z_1,\dots,Z_r,U_1,\dots,U_r,V_1,\dots,V_r)$ on $\C^{3r}$, where $P_j=(U_j,V_j)\in E$ obeys $V_j^2=f(U_j)$. For a real budget $X\ge 2$, we say that $X$ \emph{includes the model}~$E$ if both $g_2$ and $g_3$ have absolute degree $[\Q(g_i):\Q]\le X$ and absolute logarithmic Weil height $h(g_i)\le X$. A \emph{budget-$X$ test} is a nonzero polynomial over $\Qbar$ whose total degree, individual coefficient Weil heights, and coefficient-field absolute degree are each at most~$X$; a \emph{budget-$X$ integer polynomial} is a nonzero polynomial with integer coefficients whose total degree and $\max\log^+|c|$ are each at most~$X$. For a row vector $q=(q_1,\dots,q_r)\in O^r$ and column vector $z\in\C^r$, we write $q\cdot z := \sum_{j=1}^r q_j z_j$.
+
+For the nonstandard arguments in \Cref{subsec:s12-tools,subsec:s12-sr,subsec:s12-converse-j}, we work inside a model $\regU=\regR[\ii]\succ\C$ of a fixed finite first-order fragment of set theory encompassing finite combinatorics, field theory, Weil heights, multivariable complex calculus, and elliptic function theory (still with no invocation of \Cref{in:p051}(ii)), with a positive infinite scale $u\in\regR$ and low scale $D=u^{o(1)}$ (\Cref{def:pre-nonstd}). Adhering to the logarithmic precision convention of \Cref{sec:leaf-engine} (corresponding to the multiplicative scale $\lambda=e^{\Lambda}$ in \Cref{def:pre-nonstd}(2)), for an internal real $\Lambda\ge 1$ an element $x\in\regU$ is \emph{$\Lambda$-moderate} if $\log^+|x|\in\Lambda D$, \emph{$\Lambda$-negligible} if $x=0$ or $|x|^{-1}$ is not $\Lambda$-moderate (equivalently, $|x|\le e^{-\Lambda B}$ for all $B\in D$), and \emph{$\Lambda$-gapped} if $x\ne 0$ and $|x|^{-1}$ is $\Lambda$-moderate; tuples are \emph{$\Lambda$-congruent} ($x\equiv_\Lambda y$) if every coordinate of $x-y$ is $\Lambda$-negligible. A tuple $a\in\regU^N$ is a \emph{complex $\Lambda$-gap point} if it is $\Lambda$-moderate and every low complex polynomial $Q$ for which $Q(a)$ is $\Lambda$-negligible satisfies $Q(a)=0$. Unless a different precision~$\Lambda$ is explicitly indicated, the terms moderate, negligible, gapped, congruent, and complex gap point refer to base precision $\Lambda=1$. Finally, we distinguish two scales of endomorphism rows in~$\regU$:
+\begin{itemize}
+  \item a row $q\in O^r$ (or matrix $B\in O^{r\times s}$) is \emph{small} if $\|q\|_\infty\in D$ (respectively $\max_{i,j}|B_{ij}|\in D$);
+  \item a row $q\in O^r$ is \emph{short} if $\log(2+\|q\|_\infty)\in D$.
+\end{itemize}
+Every small row is short. Moreover, for any short row $q\in O^r$, all entries lie in the single at-most-quadratic field~$k$ and satisfy $h(q_j)\le\log(2+\|q\|_\infty)\in D$, so the linear form $q\cdot Z = \sum_{j=1}^r q_j Z_j$ is a low complex polynomial.
+
+% ============================================================================
+\subsection{Diophantine Windows, Dominant Low Loci and Lossless Slot Reduction}\label{subsec:s12-tools}
+% ============================================================================
+
+We begin by assembling four unconditional nonstandard tools that bridge arbitrary pole-free graph points, near-row-free centers, and differential rank defects on irreducible low loci. The first extracts an arbitrarily large low budget simultaneously witnessing polynomial-length near-row avoidance.
+
+\begin{lemma}[Simultaneous Diophantine window under small-row avoidance]\label{lem:s12-dioph-window}
+Fix standard integers $r,A\ge 1$, a nonsingular algebraic elliptic model $E$ in~$\regU$, and a tuple $z\in\regU^r$. Suppose that $q\cdot z$ is non-negligible for every nonzero small row $q\in O^r$. Then for every $X_0\in D$ with $X_0\ge 2$, there exists $Y\in D$ with $Y\ge X_0$ such that
+\begin{equation}\label{eq:s12-dioph-window}
+  |q\cdot z| \ge 2e^{-Y} \qquad\text{for all }0\ne q\in O^r\text{ with }\|q\|_\infty\le Y^A.
+\end{equation}
+Furthermore, if $z'\in\regU^r$ is congruent to~$z$, then the same~$Y$ satisfies $|q\cdot z'|\ge e^{-Y}$ for every $0\ne q\in O^r$ with $\|q\|_\infty\le Y^A$.
+\end{lemma}
+
+\begin{proof}
+Set $H:=\log u$. Because $D=u^{o(1)}$ is closed downwards and under standard finite sums, products, and positive integer powers, and because $\log u \le u^c$ holds for every standard rational $c>0$, we have $H\in D$. Recall that every nonzero element $\delta\in O$ acts on a $\Z$-basis of $\Omega$ by an integer matrix of determinant $|\delta|^2\in\Z_{>0}$, whence $|\delta|\ge 1$. Since $O$ is a ring, every nonzero square minor of a matrix with entries in~$O$ likewise has modulus at least~$1$.
+
+Fix $X_0\in D$ with $X_0\ge 2$, and suppose for contradiction that no $Y\in D$ with $Y\ge X_0$ satisfies~\eqref{eq:s12-dioph-window}. Put $Y_1 := X_0 + 2H\in D$. Inductively for $i=1,\dots,r+1$, the contradiction assumption at budget $Y_i\in D$ yields a nonzero row $q_i\in O^r$ with $\|q_i\|_\infty\le Y_i^A$ and $|q_i\cdot z| < 2e^{-Y_i}$. Since $Y_i^A\in D$, the row $q_i$ is small; by hypothesis $q_i\cdot z$ is nonzero and $1$-gapped, so
+\[
+  t_i := -\log|q_i\cdot z| \in D, \qquad t_i > Y_i - \log 2 > 0.
+\]
+Setting $Y_{i+1} := t_i + 2H$ keeps $Y_{i+1}\in D$ and $Y_{i+1}>Y_i$. After $r+1$ external steps we obtain nonzero rows $q_1,\dots,q_{r+1}\in O^r$ satisfying
+\[
+  t_{i+1} > Y_{i+1} - \log 2 = t_i + 2H - \log 2 > t_i + H \qquad (1\le i\le r).
+\]
+
+Let $m\in\{2,\dots,r+1\}$ be the least index such that $q_1,\dots,q_m$ are linearly dependent over~$\regU$. Then $q_1,\dots,q_{m-1}$ are linearly independent, so we may choose $m-1$ columns on which they form a square submatrix with nonzero determinant $\Delta\in O\setminus\{0\}$. For each $1\le i<m$, let $\Delta_i\in O$ denote the determinant obtained by replacing the $i$-th row $q_i$ with $q_m$ on those $m-1$ columns. Because $q_m$ lies in the linear span of $q_1,\dots,q_{m-1}$, Cramer's rule on the selected columns yields a relation valid across all $r$ columns:
+\[
+  \sum_{i=1}^m c_i q_i = 0, \qquad c_i := \Delta_i\ (1\le i<m),\quad c_m := -\Delta.
+\]
+Every coefficient $c_i$ lies in~$O$ and satisfies $|c_i|\le (m-1)!\,(Y_m^A)^{m-1}\in D$, so $\sum_{i=1}^m |c_i|\in D$. Let $j\in\{1,\dots,m\}$ be the smallest index with $c_j\ne 0$. Applying the row identity to~$z$ and using $|c_j|\ge 1$ together with $t_i \ge t_j + H = t_j + \log u$ for all $i>j$, we deduce
+\[
+  e^{-t_j} \le |c_j(q_j\cdot z)| = \Bigl|\sum_{i=j+1}^m c_i(q_i\cdot z)\Bigr|
+  \le \sum_{i=j+1}^m |c_i|\,e^{-t_i}
+  \le e^{-t_j} u^{-1}\sum_{i=1}^m |c_i|
+  \le e^{-t_j} u^{-1/2},
+\]
+where the final inequality holds because $\sum_{i=1}^m |c_i|\in D$ is strictly smaller than $u^{1/2}$. This contradicts $u>1$ and proves~\eqref{eq:s12-dioph-window}.
+
+For the second assertion, fix such a $Y\in D$ and set $B := Y + \log(rY^A)\in D$ (using $rY^A\ge 1$ and $\log(rY^A)\le rY^A$). Because $z'-z$ is negligible, every nonzero coordinate difference has $\log^+(|z'_j-z_j|^{-1}) > D \ni B$, so $\|z'-z\|_\infty\le e^{-B}$. Consequently, for every $0\ne q\in O^r$ with $\|q\|_\infty\le Y^A$,
+\[
+  |q\cdot z'| \ge |q\cdot z| - rY^A\|z'-z\|_\infty \ge 2e^{-Y} - rY^A e^{-B} = e^{-Y},
+\]
+completing the proof.
+\end{proof}
+
+Next, we recall from \Cref{prop:s07-low-locus}(i) that for any complex $\Lambda$-gap point $a\in\regU^N$ of standard finite dimension~$N$, taking a maximum-cardinality low-independent subset $x$ of its coordinates and coordinate-wise low equations $P_j(x,v_j)=0$ with $\partial_{v_j}P_j(a)\ne 0$ for the remaining coordinates $v_j$, the Zariski closure $Y_a\subseteq\regU^N$ of the smooth germ of $\{P=0\}$ at~$a$ is an irreducible affine variety of dimension $\dim_{\mathrm{low}}(a):=|x|$ (the maximum cardinality of a low-independent subset of coordinates of~$a$); it is cut out set-theoretically by an internally finite list of per-polynomial low equations, and every low complex polynomial vanishing at~$a$ vanishes identically on~$Y_a$. The following lemma shows that \emph{every} standard finite-dimensional tuple admits such a locus canonically and that coordinate projections preserve function-field differential rank.
+
+\begin{lemma}[Existence, projection dominance and differential rank of complex low loci]\label{lem:s12-locus-proj}
+Let $a\in\regU^N$ be any tuple of standard finite dimension~$N$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item There exists an internal real precision $\Lambda\ge 1$ such that $a$ is a complex $\Lambda$-gap point. Its irreducible complex low locus $Y_a\subseteq\regU^N$ is independent of the choice of~$\Lambda$ and of the maximal low-independent coordinate subset.
+  \item For every coordinate projection $\pi_b:\regU^N\to\regU^M$ with image $b=\pi_b(a)$, the projection restricts to a dominant morphism $Y_a\to Y_b$, i.e.,
+  \[
+    \overline{\pi_b(Y_a)}^{\,\Zar} = Y_b.
+  \]
+  \item Pulling back any finite list of regular or rational $1$-forms from $Y_b$ to $Y_a$ preserves their rank over the respective function fields $\regU(Y_b)\hookrightarrow\regU(Y_a)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first establish~(i). Put $M:=\lceil u\rceil$. Any algebraic number $\alpha\in\Qbar^{\regU}$ of degree $e\le M$ and absolute logarithmic Weil height $h(\alpha)\le M$ has a primitive integer minimal polynomial with positive leading coefficient~$c$ and roots $\alpha_1,\dots,\alpha_e$ obeying $c\prod_{i=1}^e\max(1,|\alpha_i|)\le\exp(eM)$. Expanding in elementary symmetric polynomials shows that every integer coefficient has modulus at most $2^M\exp(M^2)$, so only internally finitely many such algebraic numbers exist. Consequently, the set $\cP$ of all polynomials in~$N$ variables of total degree at most~$M$ with coefficients drawn from this finite set is internally finite, and since $D\subseteq[0,u]$, every low complex polynomial belongs to~$\cP$. Defining
+\[
+  \Lambda := \max\Bigl(\{1\}\cup\bigl\{\log^+|a_i| : a_i\ne 0\bigr\}\cup\bigl\{\log^+\bigl(|Q(a)|^{-1}\bigr) : Q\in\cP,\ Q(a)\ne 0\bigr\}\Bigr)
+\]
+makes $a$ a complex $\Lambda$-gap point (and likewise every coordinate subtuple~$b$, viewing polynomials in~$b$ as polynomials in~$a$). For uniqueness, any two admissible choices for $Y_a$ contain~$a$, and every low defining equation of one vanishes at~$a$ and therefore identically on the other; thus the two loci coincide.
+
+For~(ii), set $Z := \overline{\pi_b(Y_a)}^{\,\Zar}$. Every low defining equation of $Y_b$ pulls back along $\pi_b$ to a low polynomial vanishing at~$a$, hence identically on~$Y_a$, giving $Z\subseteq Y_b$. Let $z_1,\dots,z_N$ denote the coordinate functions on~$Y_a$ and put $K:=\regU(Y_a)$. Choose a maximum-cardinality low-independent coordinate subset $J$ of~$b$, so $|J|=\dim_{\mathrm{low}}(b)=\dim Y_b$. Starting from~$J$, greedily test the remaining coordinates of~$a$ one by one and adjoin each coordinate that preserves low independence at~$a$; after at most~$N$ external steps we obtain an inclusion-maximal low-independent index set $I\supseteq J$. For each $j\notin I$, inclusion maximality furnishes a nonzero low complex polynomial $P_j(S,T)$ with $P_j(a_I,a_j)=0$. Necessarily $P_j$ has positive degree in~$T$ (otherwise $I$ would not be low-independent), and its leading coefficient $c_j(S)$ in~$T$ is a nonzero low polynomial, whence $c_j(a_I)\ne 0$. Since low polynomials vanishing at~$a$ vanish identically on~$Y_a$, we have $P_j(z_I,z_j)=0$ and $c_j(z_I)\ne 0$ in~$K$, so every $z_j$ is algebraic over $\regU(z_I)$. As the coordinates generate~$K$,
+\[
+  \dim_{\mathrm{low}}(a) = \trdeg_{\regU} K = \trdeg_{\regU}\regU(z_I) \le |I| \le \dim_{\mathrm{low}}(a).
+\]
+Hence $z_I$---and in particular $z_J$---is algebraically independent over~$\regU$. Because $Z$ is irreducible (being the Zariski closure of the image of the irreducible variety $Y_a$ under a regular map) and its coordinate ring is the $\regU$-subalgebra of~$K$ generated by the $b$-coordinates, we obtain $\dim Z \ge |J| = \dim Y_b$ (taking the subfield~$\regU$ when $b$ is empty). Since $Y_b$ is irreducible and $Z\subseteq Y_b$, equality $Z=Y_b$ follows.
+
+For~(iii), dominance gives a field embedding $L:=\regU(Y_b)\hookrightarrow K$. Extend a transcendence basis $t_1,\dots,t_p$ of $L/\regU$ to a transcendence basis $t_1,\dots,t_p,s_1,\dots,s_q$ of $K/\regU$. Because $L/\regU(t)$ and $K/\regU(t,s)$ are finitely generated algebraic extensions in characteristic zero, they are finite separable. Whenever an algebraic element $\alpha$ with minimal polynomial $g(T)=\sum_i c_i T^i$ is adjoined, differentiating $g(\alpha)=0$ yields $\dd\alpha = -(\sum_i \alpha^i\,\dd c_i)/g'(\alpha)$ with $g'(\alpha)\ne 0$, showing that the differentials of a transcendence basis span the module of K\"ahler differentials; conversely, replacing $\dd c_i$ by any partial derivation extends each basis derivation uniquely modulo~$(g)$, preserving the identity matrix on the basis elements and establishing linear independence. Thus $\dd t_1,\dots,\dd t_p$ form an $L$-basis of $\Omega^1_{L/\regU}$ and $\dd t_1,\dots,\dd t_p,\dd s_1,\dots,\dd s_q$ form a $K$-basis of $\Omega^1_{K/\regU}$. Consequently, the natural base-change map $K\otimes_L \Omega^1_{L/\regU}\to\Omega^1_{K/\regU}$ is injective, preserving every vanishing and nonvanishing minor of a finite list of rational $1$-forms (and hence the generic function-field rank of regular $1$-forms).
+\end{proof}
+
+Our third tool projects out all coarse small near-rows of a moderate graph point without losing the complex gap property, while forcing all small near-rows of the pulled-back gap point to vanish \emph{identically}.
+
+\begin{lemma}[Lossless slot reduction modulo all coarse small near-rows]\label{lem:s12-slot-red}
+Let $E:y^2=f(x)=4x^3-g_2x-g_3$ be a nonsingular low algebraic elliptic model in~$\regU$, let $s\ge 1$ be standard, and let $z\in(\regU\setminus\Omega)^s$ be pole-free with $W_0(z)$ moderate. Define
+\[
+  N := \spn_k\bigl\{q\in O^s : q\text{ is a small row and }q\cdot z\text{ is negligible}\bigr\}.
+\]
+Then $r := s - \dim_k N \ge 1$, and there exist a full-column-rank small matrix $B\in O^{s\times r}$ and a pole-free tuple $t\in(\regU\setminus\Omega)^r$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item the subspace $N$ equals $\{q\in k^s : qB=0\}$, the difference $Bt-z$ is negligible, and $W_0(t)$ is moderate;
+  \item the tuple $t$ avoids all nonzero small near-rows, i.e., $q\cdot t$ is non-negligible for every nonzero small row $q\in O^r$;
+  \item whenever $W_0(t')$ is a complex gap point congruent to $W_0(t)$, the tuple $z^0:=Bt'$ is pole-free, $W_0(z^0)$ is a complex gap point congruent to $W_0(z)$, every small row $q\in O^s$ with $q\cdot z^0$ negligible lies in~$N$, and $q\cdot z^0=0$ holds exactly for every $q\in N$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Set $h:=\dim_k N$, and choose $h$ small rows in $O^s$ forming a $k$-basis of~$N$; arrange them as the rows of a small matrix $M\in O^{h\times s}$. If $h=s$, then $\det M\in O\setminus\{0\}$ obeys $|\det M|^{-1}\le 1$, whereas $\adj(M)$ has entries in~$D$, so $Mz$ being negligible forces $z=(\det M)^{-1}\adj(M)(Mz)$ to be negligible. Yet because $W_0(z)$ is moderate and $z$ is pole-free, the local pole-free ball around~$z$ (\Cref{lem:s07-reduced-basis}(ii), applied at an $L\in D$ covering the model and $\log^+\|\wp(z)\|_\infty$) gives a $1$-gapped lower bound on $\dist(z_j,\Omega)$, ruling out $z_j$ negligible (since $0\in\Omega$). Therefore $r=s-h\ge 1$.
+
+Permute coordinates so that $M=(M_1,M_2)$ has $M_1\in O^{h\times h}$ invertible, and put $\delta:=\det M_1\in O\setminus\{0\}$. Define
+\[
+  B := \begin{pmatrix} -\adj(M_1)M_2 \\ \delta I_r \end{pmatrix}\in O^{s\times r}, \qquad
+  t := \delta^{-1}(z_{h+1},\dots,z_s)^{\trans}
+\]
+(taking $B=I_s$ and $t=z$ if $h=0$). Clearly $B$ is small, has full column rank~$r$, and satisfies $MB=0$; comparing dimensions over the field~$k$ gives $N=\{q\in k^s : qB=0\}$. Writing $z=(z^{(1)},z^{(2)})^{\trans}$ with $z^{(1)}\in\regU^h$ and $z^{(2)}\in\regU^r$, the lower $r$ entries of $Bt-z$ vanish identically, while the upper $h$ entries equal
+\[
+  -\adj(M_1)M_2(\delta^{-1}z^{(2)}) - z^{(1)} = -M_1^{-1}(M_1 z^{(1)} + M_2 z^{(2)}) = -M_1^{-1}(Mz).
+\]
+Because $M_1^{-1}=\delta^{-1}\adj(M_1)$ has entries bounded in~$D$ and $Mz$ is negligible, $Bt-z$ is negligible. If a nonzero small row $q\in O^r$ made $q\cdot t$ negligible, then $\delta(q\cdot t)=q\cdot z^{(2)}$ would be negligible, placing the padded small row $\tilde q=(0,\dots,0,q)\in O^s$ in~$N$; this is impossible because $\tilde q B = \delta q\ne 0$. This establishes~(ii).
+
+Next we check pole-freeness and moderateness of $W_0(t)$. Since $|\delta|\ge 1$ and $z_{h+j}$ is moderate, each $t_j=\delta^{-1}z_{h+j}$ is moderate; since $\delta\Omega\subseteq\Omega$ and $\delta t_j=z_{h+j}\notin\Omega$, we have $t_j\notin\Omega$. By \Cref{prop:s07-end-height} applied at a low budget covering the model and $|\delta|\in D$, there exist coprime low polynomials $A_\delta,C_\delta$ with $\deg A_\delta=\deg C_\delta+1$ such that $\wp(\delta t_j)=A_\delta(\wp(t_j))/C_\delta(\wp(t_j))$. Hence $\wp(t_j)$ is a root of $A_\delta(X)-\wp(z_{h+j})C_\delta(X)$, whose leading coefficient is the leading coefficient of $A_\delta$ (a nonzero low algebraic number, hence $1$-gapped) and whose remaining coefficients are moderate. The monic root bound forces $\wp(t_j)$ to be moderate, and $V_j^2=f(U_j)$ makes $\wp'(t_j)$ moderate, proving~(i).
+
+Finally, let $W_0(t')$ be a complex gap point congruent to $W_0(t)$, and put $z^0:=Bt'$. Since $z^0-z = B(t'-t)+(Bt-z)$ is negligible, the moderate-Lipschitz pole-free ball around~$z$ (\Cref{lem:s07-reduced-basis}(ii)) guarantees that $z^0$ is pole-free and $W_0(z^0)\equiv_1 W_0(z)$. To verify that $W_0(z^0)$ is a complex gap point, express each coordinate of $W_0(z^0)$ as a low rational readout of $W_0(t')$: for each entry $B_{ij}\in O$, the endomorphism point $[B_{ij}](\wp(t'_j),\wp'(t'_j))$ is either $0_E$ (if $B_{ij}=0$) or computed via the coprime low rational maps of \Cref{prop:s07-end-height} (evaluating to $0_E$ if the denominator vanishes at $\wp(t'_j)$, where the numerator is nonzero by coprimality); we then sum the $r$ points in row~$i$ sequentially by the elliptic group law on $y^2=f(x)$ (skipping $0_E$, outputting $0_E$ for opposite points, using tangent slope $m=f'(x)/(2y)$ for doubling non-$2$-torsion points and secant slope $m=(y_2-y_1)/(x_2-x_1)$ for distinct points, with $x_3=m^2/4-x_1-x_2$ and $y_3=-y_1-m(x_3-x_1)$---valid since $\alpha=\dd x/y$ is translation-invariant, identifying the curve group law with addition on $\regU/\Omega$). Following the exact branch realized at~$t'$ produces a standard finite composition of low rational functions whose denominators are nonzero (hence $1$-gapped, by the gap property of $W_0(t')$) and moderate at $W_0(t')$. Given any low complex test $Q$ of degree $d_1\in D$ such that $Q(W_0(z^0))$ is negligible, substituting these low rational readouts and clearing the product of denominators multiplies the field degree by a low factor and expands the monomial count by at most $H^{d_1}$ (for $H\in D$ bounding the numerator and denominator term counts), yielding a low complex polynomial in $W_0(t')$ whose value at $W_0(t')$ is a moderate multiple of $Q(W_0(z^0))$ and hence negligible. By the gap property of $W_0(t')$, the cleared polynomial vanishes at $W_0(t')$, forcing $Q(W_0(z^0))=0$. Thus $W_0(z^0)$ is a complex gap point. If a small row $q\in O^s$ makes $q\cdot z^0$ negligible, then $q\cdot z = q\cdot z^0 + q\cdot(z-z^0)$ is negligible, so $q\in N$; conversely $NB=0$ implies $Nz^0 = NBt' = 0$ identically, establishing~(iii).
+\end{proof}
+
+Our fourth tool pushes a moderate graph point forward along a small row-full matrix $B\in O^{r\times s}$ by choosing a single low integer divisor~$m\in D$ that simultaneously keeps every coordinate away from the period lattice, and proves exact transfer of the invariant differential rank.
+
+\begin{lemma}[Simultaneous division-point projection and differential-rank transfer]\label{lem:s12-div-proj}
+Let $E:y^2=f(x)=4x^3-g_2x-g_3$ be a nonsingular low algebraic elliptic model in~$\regU$, let $s,r\ge 1$ be standard, and let $a=W_0(z)$ be moderate and pole-free ($z\in(\regU\setminus\Omega)^s$). Let $B\in O^{r\times s}$ be a small matrix such that $q\cdot(Bz)$ is non-negligible for every nonzero small row $q\in O^r$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item the matrix $B$ has full row rank~$r$, and there exists a positive integer $m\in D$ such that $v:=m^{-1}Bz\in(\regU\setminus\Omega)^r$ is pole-free, $b:=W_0(v)$ is moderate, and $v$ avoids all nonzero small near-rows;
+  \item writing $Y_a,Y_b$ for the irreducible complex low loci (\Cref{lem:s12-locus-proj}) and $\xi_a=\dd Z - P^*\alpha$, $\xi_b=\dd\widetilde{Z} - Q^*\alpha$ for the respective vectors of invariant $1$-forms (with curve points $P_j=(U_j,V_j)$ and $Q_i=(\widetilde{U}_i,\widetilde{V}_i)$), one has
+  \begin{equation}\label{eq:s12-div-rank}
+    \rank_{\regU(Y_b)}(\xi_b) = \rank_{\regU(Y_a)}(B\xi_a);
+  \end{equation}
+  \item if a nonzero short row $q\in O^r$ satisfies $q\cdot v=0$, then $qB\in O^s$ is a nonzero short row and $(qB)\cdot Z=0$ holds identically on~$Y_a$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+If the rows of $B$ were linearly dependent over~$k$, selecting a maximal independent subset of rows and clearing denominators of a dependent row by a nonzero pivot minor would yield a nonzero small row $q\in O^r$ with $qB=0$, contradicting the assumption that $q\cdot(Bz)$ is non-negligible. Hence $B$ has full row rank~$r$.
+
+\smallskip
+\noindent\textit{Step~1: Choosing the simultaneous divisor~$m\in D$.}
+Set $w:=Bz\in\regU^r$. Then $w$ is moderate, and each coordinate $w_i$ is non-negligible (taking $q$ to be the $i$-th standard basis row). Applying the reduced period-basis estimate of \Cref{lem:s07-reduced-basis}(i) at a budget $L\in D$ covering the model~$E$ produces a $\Z$-basis $\omega_1,\omega_2$ of $\Omega$ such that $\omega_1$ is a shortest nonzero period with $|\omega_1|^{-1}$ moderate and $\tau:=\omega_2/\omega_1$ lies in the standard fundamental domain ($|\RePart\tau|\le 1/2$, $|\tau|\ge 1$, $\ImPart\tau\ge\sqrt{3}/2$). For each index $i\in\{1,\dots,r\}$ such that $\dist(w_i,\Omega)$ is negligible, let $\tau_i\in\Omega$ be a nearest period to $w_i$. Because $w_i$ is moderate and non-negligible, $\tau_i$ is nonzero and moderate. Expressing $\tau_i = n_{i,1}\omega_1 + n_{i,2}\omega_2$ ($n_{i,1},n_{i,2}\in\Z$), solving the real linear system $\tau_i/\omega_1 = n_{i,1}+n_{i,2}\tau$ using $\ImPart\tau\ge\sqrt{3}/2$ and $|\RePart\tau|\le 1/2$ gives $|n_{i,2}| \le \frac{2}{\sqrt{3}}|\tau_i/\omega_1|$ and $|n_{i,1}|\le (1+\frac{1}{\sqrt{3}})|\tau_i/\omega_1| \le 3|\tau_i/\omega_1|$, so both integers $n_{i,1},n_{i,2}$ are moderate. Select one nonzero coordinate from $(n_{i,1},n_{i,2})$ for each such index~$i$, and let $P\in\Z_{>0}$ be the product of their absolute values (empty product~$1$); then $\log P\in D$.
+
+Set $N := \lceil 10(1+\log P)\rceil\in D$. We claim that $\lcm(1,\dots,N)\ge 2^N/(N+1) > P$. Indeed, for every $0\le j\le N$ and every prime $p\le N$, Legendre's formula yields
+\[
+  v_p\binom{N}{j} = \sum_{e=1}^{\lfloor\log_p N\rfloor}\left(\left\lfloor\frac{N}{p^e}\right\rfloor - \left\lfloor\frac{j}{p^e}\right\rfloor - \left\lfloor\frac{N-j}{p^e}\right\rfloor\right) \le \lfloor\log_p N\rfloor = v_p\bigl(\lcm(1,\dots,N)\bigr),
+\]
+because each summand is either~$0$ or~$1$. Hence every $\binom{N}{j}$ divides $\lcm(1,\dots,N)$, and summing over $0\le j\le N$ gives $(N+1)\lcm(1,\dots,N)\ge 2^N$. Since $N\ge 10$, we have $\log(N+1) < 0.25 N$, whence
+\[
+  \log\frac{2^N}{N+1} = N\log 2 - \log(N+1) > 0.44 N \ge 4.4(1+\log P) > \log P.
+\]
+Thus $\lcm(1,\dots,N)>P$, so there exists an integer $1\le m\le N$ ($m\in D$) with $m\nmid P$.
+
+Set $v := m^{-1}w = m^{-1}Bz$. For each index~$i$ that had a nearby period $\tau_i$, the condition $m\nmid P$ forces $\tau_i\notin m\Omega$, so $\dist(\tau_i/m,\Omega)\ge |\omega_1|/m$ is $1$-gapped; since $|v_i-\tau_i/m|=|w_i-\tau_i|/m$ is negligible, $\dist(v_i,\Omega)$ is $1$-gapped. For every remaining index~$i$, $\dist(v_i,\Omega)\ge \dist(w_i,\Omega)/m$ is likewise $1$-gapped. Hence $v\in(\regU\setminus\Omega)^r$ is pole-free with $1$-gapped period distance, and dividing by $m\in D$ preserves small-row avoidance.
+
+To verify that $b=W_0(v)$ is moderate, suppose for contradiction that $|\wp(v_i)|$ were not moderate for some~$i$. Choose a local uniformizer~$t_0$ near $\infty_E$ such that $\wp(v_i)=t_0^{-2}$ and $\wp'(v_i)=-2t_0^{-3}\sqrt{1-g_2t_0^4/4-g_3t_0^6/4}$ (using the principal square-root branch near~$1$ and selecting the sign of~$t_0$ to match $\wp'(v_i)$). Then $t_0$ is negligible while $g_2,g_3$ are moderate, so integrating $\alpha = \dd t/\sqrt{1-g_2t^4/4-g_3t^6/4}$ along the straight segment $[0,t_0]$ produces a logarithm of $(\wp(v_i),\wp'(v_i))$ of modulus at most $2|t_0|$. Thus $\dist(v_i,\Omega)\le 2|t_0|$ is negligible, contradicting the $1$-gapped bound above. Hence $\wp(v_i)$ is moderate, and $V_i^2=f(U_i)$ forces $\wp'(v_i)$ to be moderate as well, proving~(i).
+
+\smallskip
+\noindent\textit{Step~2: Joint locus and differential-rank identity.}
+Consider the irreducible complex low locus $Y_{(a,b)}$ of the pair $(a,b)$. By \Cref{lem:s12-locus-proj}, both coordinate projections $Y_{(a,b)}\to Y_a$ and $Y_{(a,b)}\to Y_b$ are dominant and preserve function-field differential rank. We claim that on $Y_{(a,b)}$, the coordinate functions satisfy
+\[
+  m\widetilde{Z} = BZ \qquad\text{and}\qquad [m]Q_i = \sum_{j=1}^s [B_{ij}]P_j \quad (1\le i\le r)
+\]
+generically. The first relation is a low linear equation holding at $(a,b)$, hence identically on $Y_{(a,b)}$. For the second, evaluate each $[B_{ij}]P_j$ and $[m]Q_i$ via the low rational multiplication formulas of \Cref{prop:s07-end-height} and perform the finite curve additions along the exact branches actually realized at $(a,b)$ (exactly as in the proof of \Cref{lem:s12-slot-red}). Every branch condition is specified by the vanishing or nonvanishing of low rational functions (which therefore hold identically on $Y_{(a,b)}$ or on a dense Zariski open subset, including cases where an intermediate or final sum equals~$0_E$), and the resulting equality of both sides is expressed by low equations holding at $(a,b)$, hence generically on $Y_{(a,b)}$. Pulling back the invariant differential $\alpha=\dd x/y$ along $[m]Q_i=\sum_j[B_{ij}]P_j$ yields $m Q^*\alpha = B P^*\alpha$ over $\regU(Y_{(a,b)})$ (using additivity of~$\alpha$ under the group law and $[\delta]^*\alpha=\delta\alpha$ for $\delta\in O$). Combining with $m\,\dd\widetilde{Z}=B\,\dd Z$ gives $m\xi_b = B\xi_a$ over $\regU(Y_{(a,b)})$. Since $m\ne 0$ and both projections preserve function-field rank,~\eqref{eq:s12-div-rank} follows.
+
+Finally, for~(iii), if $0\ne q\in O^r$ is short and $q\cdot v=0$, then $(qB)\cdot z = m(q\cdot v)=0$. Full row rank of~$B$ ensures $qB\ne 0$, and because $B$ is small while $r$ is standard, $\log(2+\|qB\|_\infty)\in D$, so $qB\in O^s$ is short. Thus $(qB)\cdot Z$ is a low complex polynomial vanishing at~$a$, hence identically on~$Y_a$.
+\end{proof}
+
+% ============================================================================
+\subsection{Eliminating Near-Row Restrictions: Lifting, Separation and Rank}\label{subsec:s12-sr}
+% ============================================================================
+
+Before collapsing everything into the single criterion $J(A,d)$, we decouple the separation and rank mechanisms into two restricted premises $S(A,d)$ and $R(A,d)$ tested only on $2\le r\le s$ slots at near-row-free centers, and prove their full equivalence with the unrestricted elliptic specification triple $P(b)$ across all $1\le r\le s$.
+
+\begin{definition}[Elliptic specification triple $P(b)$ and restricted pair $S(A,d),R(A,d)$]\label{def:s12-specs}
+Fix positive integers $s,A\ge 1$ and a nonsingular algebraic elliptic curve $E:y^2=4x^3-g_2x-g_3$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textbf{Ordinary elliptic specification triple $P(b)$ ($b\ge 8$).} We say that $E$ satisfies $P(b)$ up to slot count~$s$ if for every $1\le r\le s$, every real $X\ge 2$ including the model~$E$, and every center $z\in(\C\setminus\Omega)^r$ obeying $\|w(z)\|_\infty\le e^X$ and $\dist(z_j,\Omega)\ge e^{-X}$ ($1\le j\le r$):
+  \begin{enumerate}[label=\textup{(P\arabic*)}]
+    \item \emph{Common lifting:} for every real $T\ge X^b$, there exists $z'\in(\C\setminus\Omega)^r$ with $\|w(z')-w(z)\|_\infty\le e^{-T/X^{b/4}}$ at which every budget-$X$ complex test in~$w$ of modulus at most $e^{-T}$ at $w(z)$ vanishes simultaneously and exactly;
+    \item \emph{Exact homogeneous rank:} at the same point $z'$, whenever $0\le p<r$ and every $(p+1)$-tuple of distinct scalar coordinates of $w(z)$ admits a nonzero budget-$X$ complex test of modulus at most $e^{-T}$, there exist $r-p$ $k$-linearly independent rows $q\in O^r$ satisfying $q\cdot z'=0$ and $\log(2+\|q\|_\infty)\le X^b$;
+    \item \emph{Global isolated-root separation:} for every finite family of budget-$X$ integer polynomials in~$w$, if $z$ is a globally isolated common root in $(\C\setminus\Omega)^r$, then every other common root $v\in(\C\setminus\Omega)^r$ satisfies $\|v-z\|_\infty\ge e^{-X^b}$.
+  \end{enumerate}
+  We write $P^+(b)$ for the strengthened triple in which the center period-distance hypothesis $\dist(z_j,\Omega)\ge e^{-X}$ is omitted (retaining only pole-freeness and $\|w(z)\|_\infty\le e^X$), the graph~$w$ is replaced throughout by $W_0=(z,\wp,\wp')$ (with (P2) triggered by $(p+1)$-covers on either $w$ or $W_0$), and (P3) holds with strict inequality $>e^{-X^b}$ for arbitrary finite families of budget-$X$ complex-algebraic tests in~$W_0$.
+  \item \textbf{Near-row-free restricted premises $S(A,d)$ and $R(A,d)$ ($d\ge 1$).} Restrict to slot counts $2\le r\le s$, real $X\ge 2$ including the model~$E$, and centers $z\in(\C\setminus\Omega)^r$ satisfying
+  \begin{equation}\label{eq:s12-sr-center}
+  \begin{aligned}
+    \|w(z)\|_\infty &\le e^X, \qquad \dist(z_j,\Omega)\ge e^{-X}\quad (1\le j\le r), \\
+    |q\cdot z| &\ge e^{-X} \qquad (0\ne q\in O^r,\ \|q\|_\infty\le X^A).
+  \end{aligned}
+  \end{equation}
+  \begin{itemize}
+    \item \emph{Condition $S(A,d)$:} for any $r$ budget-$X$ integer polynomials $F_1,\dots,F_r$ in~$w$, any two distinct regular common roots $z,v$ (meaning $\det D_z(F\circ w)\ne 0$, with no lower bound on the determinant) that both satisfy~\eqref{eq:s12-sr-center} obey $\|z-v\|_\infty \ge e^{-X^d}$.
+    \item \emph{Condition $R(A,d)$:} at any center $z$ satisfying~\eqref{eq:s12-sr-center}, if every $r$-tuple of distinct scalar coordinates of $w(z)$ satisfies a nonzero budget-$X$ integer polynomial equation exactly, then there exists $0\ne q\in O^r$ such that $q\cdot z=0$ and $\log(2+\|q\|_\infty)\le X^d$.
+  \end{itemize}
+\end{enumerate}
+\end{definition}
+
+We first show that $S(A,d)$ on $2\le r\le s$ slots suffices by itself to construct complex gap points and global isolated-root separation for \emph{all} $1\le r\le s$ without any near-row or period-distance restriction.
+
+\begin{proposition}[Regular-root separation away from near-rows yields unrestricted complex gaps]\label{prop:s12-s-to-gap}
+Fix standard integers $s,A,d\ge 1$ and a nonsingular low algebraic elliptic model $E$ in~$\regU$. Assume that $S(A,d)$ holds internally on~$E$ for all $2\le r\le s$ and all internal budgets $X\in D$ ($X\ge 2$) including~$E$. Then for every $1\le r\le s$ and every pole-free tuple $z\in(\regU\setminus\Omega)^r$ with $W_0(z)$ moderate:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item there exists a pole-free $z^*\in(\regU\setminus\Omega)^r$ such that $W_0(z^*)$ is a complex gap point congruent to $W_0(z)$;
+  \item whenever $z$ is a globally isolated common root in $(\regU\setminus\Omega)^r$ of a finite family of per-polynomial low complex $W_0$-equations, every other common root $v\in(\regU\setminus\Omega)^r$ has non-negligible distance $\|v-z\|_\infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We proceed by external induction on the slot count $r=1,\dots,s$. We first record a pointwise \emph{gap-to-separation principle} valid for any fixed $r\ge 1$ and any pole-free $z\in(\regU\setminus\Omega)^r$ with $W_0(z)$ moderate: if $W_0(z)$ admits a congruent complex gap point $W_0(z^*)$, then~(ii) holds at~$z$. Indeed, by the local complex elliptic integral-leaf construction of \Cref{lem:s11-ell-leaf-halving}(i), $z$ admits a parameter ball of $1$-gapped radius on which $W_0$ has a moderate Lipschitz constant and cuts out a complex integral leaf satisfying the hypotheses of \Cref{thm:s04-complex-upgrade}, containing $W_0(z^*)$. If another common root~$v$ of the given finite low $W_0$-system had negligible distance $\|v-z\|_\infty$, then $W_0(v)$ would lie in the same leaf and be congruent to $W_0(z)$ (hence to $W_0(z^*)$). Applying \Cref{thm:s04-complex-upgrade} at initial and target precision~$1$ furnishes internal continuous paths inside the leaf from $W_0(z)$ and from $W_0(v)$ to a common leaf point along which every low polynomial vanishing at both $W_0(z)$ and $W_0(v)$ vanishes identically. Concatenating these paths and projecting to parameter space connects $z$ to~$v$ continuously inside the solution set, contradicting that $z$ is isolated (hence both open and closed in the solution set). Notice that this principle applies to arbitrary finite low complex $W_0$-systems and relies solely on the existence of a congruent complex gap point at~$z$ itself.
+
+\smallskip
+\noindent\textit{Base case $r=1$.}
+We derive~(i) directly from the unconditional single-slot theorem \Cref{thm:s07-single-slot} (which depends only on \Cref{in:david}(a)). Suppose $W_0(z)$ is not already a complex gap point. Pick a low complex $W_0$-test $Q_1$ such that $Q_1(W_0(z))$ is nonzero and negligible, so $T_1 := -\log|Q_1(W_0(z))| > D$. Choose $L\in D$ ($L\ge 2$) exceeding the budgets of $Q_1$, the model~$E$, and $\log^+\|w(z)\|_\infty$. Since $T_1 > L^{10^{12}}$ and $T_1/L^{40} > D$, \Cref{thm:s07-single-slot} supplies a pole-free $z^*\in\regU\setminus\Omega$ with $\|W_0(z^*)-W_0(z)\|_\infty \le e^{-T_1/L^{40}}$ (hence congruent to $W_0(z)$) and $Q_1(W_0(z^*))=0$. Because $Q_1\circ W_0$ is meromorphic and nonzero at~$z$, it is not identically zero, so $z^*$ is an isolated zero of $Q_1(W_0(\cdot))=0$. We claim that $W_0(z^*)$ is a complex gap point. Otherwise, pick a low complex $W_0$-test $Q_2$ with $Q_2(W_0(z^*))$ nonzero and negligible, choose $L'\in D$ ($L'\ge 2$) covering the budgets of $Q_1,Q_2$, the model~$E$, and $\log^+\|w(z^*)\|_\infty$, and apply \Cref{thm:s07-single-slot} at $z^*$ with precision $T_2 := -\log|Q_2(W_0(z^*))| > D$ (noting $Q_1(W_0(z^*))=0\le e^{-T_2}$). This produces a pole-free $z^{**}$ at negligible distance from $z^*$ where $Q_1(W_0(z^{**}))=Q_2(W_0(z^{**}))=0$. Since $Q_2(W_0(z^*))\ne 0$, we have $z^{**}\ne z^*$, yet $|z^{**}-z^*| < \exp(-(L')^{10^{12}})$, contradicting the global isolated-root separation of \Cref{thm:s07-single-slot}. Thus $W_0(z^*)$ is a congruent complex gap point, and the gap-to-separation principle gives~(ii) for $r=1$.
+
+\smallskip
+\noindent\textit{Inductive step $2\le r\le s$.}
+Assume~(i) and~(ii) hold for all slot counts strictly smaller than~$r$, and let $z\in(\regU\setminus\Omega)^r$ be pole-free with $W_0(z)$ moderate. Pass to the halved point $t:=z/2$. By parameter halving and the local elliptic leaf estimates (\Cref{lem:s11-ell-leaf-halving}(i)--(ii)), $t$ is pole-free and admits a parameter ball $B(t,\rho_0)$ of $1$-gapped radius on which $W_0$, its first and second derivatives, $\dist(\cdot,\Omega)^{-1}$, and $|\wp'(\cdot)|^{-1}$ are uniformly moderate, while $2v$ stays pole-free on the ball. Treating $w=(Z,U)$ as visible coordinates and $V_j=\wp'$ as hidden coordinates cut out by the monic equations $V_j^2-f(U_j)=0$ (whose partial derivatives $2V_j$ are $1$-gapped on $B(t,\rho_0)$), the same-dimension visible-coordinate regular-slicing and perturbation criterion (\Cref{prop:s11-reg-slice}(ii)--(iii)) shows that either the half-ball contains a complex gap point $W_0(t')$ congruent to $W_0(t)$, or $B(t,\rho_0)$ contains two distinct regular roots $a,b$ at negligible distance $\|a-b\|_\infty$ of some square system of $r$ low integer $w$-equations $F(w(\cdot))=0$. Notice that $a$ need not be congruent to~$t$.
+
+We rule out the pair $(a,b)$ via a dichotomy at~$a$:
+\begin{itemize}
+  \item \emph{Case~1: $a$ admits a nonzero small near-row.} Applying \Cref{lem:s12-slot-red} to~$a$ gives a nonzero subspace $N$, hence a reduced slot count $r' = r - \dim_k N$ satisfying $1\le r'<r$, together with a small matrix $B\in O^{r\times r'}$ and a pole-free $r'$-slot point $\tilde t$ with $W_0(\tilde t)$ moderate. By the induction hypothesis~(i) at slot count~$r'$, $W_0(\tilde t)$ admits a congruent complex gap point $W_0(\tilde t')$. Pulling back via \Cref{lem:s12-slot-red}(iii) produces a complex gap point $W_0(B\tilde t')$ congruent to $W_0(a)$. Applying the pointwise gap-to-separation principle directly at the $r$-slot point~$a$ (without invoking $r$-slot induction) contradicts the existence of~$b$, because $a$ is a regular (hence globally isolated, by the complex inverse function theorem) root of $F\circ w=0$.
+  \item \emph{Case~2: $a$ avoids all nonzero small near-rows.} Choose $X_0\in D$ ($X_0\ge 2$) exceeding the budgets of the model~$E$, the $r$ integer polynomials~$F$, and $\log^+\|w(a)\|_\infty$, $\log^+\|w(b)\|_\infty$, $\log^+(\dist(a_j,\Omega)^{-1})$, $\log^+(\dist(b_j,\Omega)^{-1})$. By \Cref{lem:s12-dioph-window}, there exists $X\in D$ with $X\ge X_0$ such that both~$a$ and the congruent point~$b$ satisfy $|q\cdot a|\ge e^{-X}$ and $|q\cdot b|\ge e^{-X}$ for all $0\ne q\in O^r$ with $\|q\|_\infty\le X^A$. Condition $S(A,d)$ at budget~$X$ then forces $\|a-b\|_\infty\ge e^{-X^d}$, contradicting that $\|a-b\|_\infty$ is negligible (since $X^d\in D$).
+\end{itemize}
+Therefore $W_0(t)$ admits a congruent complex gap point $W_0(t')$. Doubling back via the duplication formulas (\Cref{lem:s11-ell-leaf-halving}(ii), where the denominators are $1$-gapped because $|\wp'(t'_j)|^{-1}$ is moderate) yields a complex gap point $W_0(2t')$ congruent to $W_0(z)$, proving~(i) for~$r$. The pointwise gap-to-separation principle immediately yields~(ii), completing the induction.
+\end{proof}
+
+We now show that $R(A,d)$ at near-row-free centers controls the differential rank defect for every small-generated row space at any point whose small near-rows already vanish identically.
+
+\begin{proposition}[Single exact row at near-row-free centers controls differential rank defect]\label{prop:s12-r-to-defect}
+Fix standard integers $s,A,d\ge 1$ and a nonsingular low algebraic elliptic model $E$ in~$\regU$. Assume that $R(A,d)$ holds internally on~$E$ for all $2\le h\le s$ and all internal budgets $X\in D$ ($X\ge 2$) including~$E$. Let $z\in(\regU\setminus\Omega)^s$ be pole-free with $a=W_0(z)$ moderate, let $N=\spn_k\{q\in O^s : q\text{ small and }q\cdot z\text{ negligible}\}$, and assume that $Nz=0$ holds identically. Write $Y_a$ for the irreducible complex low locus (\Cref{lem:s12-locus-proj}) and $\xi=\dd Z - P^*\alpha$ over $\regU(Y_a)$. Then for every $k$-subspace $R\subseteq k^s$ generated by small rows, there exist at least
+\begin{equation}\label{eq:s12-delta-def}
+  \Delta_{Y_a}(R) := \dim_k R - \rank_{\regU(Y_a)}(R\xi)
+\end{equation}
+$k$-linearly independent short rows $q\in R\cap O^s$ satisfying $q\cdot z = 0$.
+\end{proposition}
+
+\begin{proof}
+Observe first that standard finite linear algebra over~$k$ on small-generated row spaces can always be executed with small matrices over~$O$: given a small matrix, choosing a nonzero pivot minor, expressing kernel vectors by cofactors, and clearing the pivot determinant produces a small-$O$ basis of the kernel (since $O$ is a ring and dimensions are standard); intersections of small-defined subspaces are computed by stacking their defining equations and taking kernels, and a basis of a quotient can be selected from a small generating set.
+
+\smallskip
+\noindent\textit{Step~1: Strict dimension drop at a small-near-row-free point triggers a short row.}
+Let $1\le h\le s$, and let $v\in(\regU\setminus\Omega)^h$ be pole-free with $W_0(v)$ moderate and avoiding all nonzero small near-rows. Suppose $\dim Y_{W_0(v)} < h$. By \Cref{lem:s12-locus-proj}, the projection onto $w(v)$ has dimension at most $\dim Y_{W_0(v)} < h$, so every $h$-tuple of scalar coordinates of $w(v)$ satisfies a nonzero low complex polynomial equation $P=0$. We convert each such $P$ into a nonzero low integer polynomial without bounding the degree of the normal closure of its coefficient field $K_P=\Q(\mathrm{coeff}(P))$: form the conjugate product
+\[
+  Q_0 := \prod_{\sigma: K_P\hookrightarrow\regU}\sigma(P) \in \Q[\dots],
+\]
+which is nonzero and vanishes on the same $h$-tuple. Since $[K_P:\Q]\in D$, evaluating in a normal closure shows that at every place the padded local max-norm of $Q_0$ is bounded by the product of the padded local max-norms of the factors (multiplied at archimedean places by the product of their monomial counts); by Galois invariance, averaging over places gives $\haff(Q_0) \le [K_P:\Q]\bigl(\haff(P) + \log(\#\mathrm{monomials}(P))\bigr)\in D$. Multiplying $Q_0$ by the product of the denominators of all its rational coefficients (the number of monomials lies in~$D$) yields a nonzero low integer polynomial vanishing on that $h$-tuple.
+
+When $h=1$, the inequality $\dim Y_{W_0(v)}=0$ implies that both $v_1$ and $\wp(v_1)$ satisfy nonzero univariate low integer equations, hence are algebraic numbers of degree and Weil height in~$D$ (by normalizing the leading coefficient and applying the place-by-place root bound). Applying the unconditional single-logarithm separation \Cref{lem:s07-log-sep} to $v_1$ with $a=v_1$ at a budget $L\in D$ covering $E$, $v_1$, and $\wp(v_1)$ gives $0=|v_1-v_1|>\exp(-L^{4000})$, a contradiction. Hence $2\le h\le s$. Applying \Cref{lem:s07-reduced-basis}(ii) at a budget $L\in D$ covering~$E$ and $\log^+\|\wp(v)\|_\infty$ gives $\dist(v_i,\Omega)^{-1}$ moderate for all~$i$. Choose $X_0\in D$ ($X_0\ge 2$) exceeding the budgets of $E$, $w(v)$, $\dist(v_i,\Omega)^{-1}$, and the $\binom{2h}{h}$ low integer polynomials constructed above. By \Cref{lem:s12-dioph-window}, there exists $X\in D$ with $X\ge X_0$ ensuring $|q\cdot v|\ge e^{-X}$ for all $0\ne q\in O^h$ with $\|q\|_\infty\le X^A$. Condition $R(A,d)$ at budget~$X$ then outputs a nonzero row $q\in O^h$ with $q\cdot v=0$ and $\log(2+\|q\|_\infty)\le X^d\in D$, i.e., a nonzero short row.
+
+\smallskip
+\noindent\textit{Step~2: Differential rank defect at a small-near-row-free point triggers a short row.}
+Keep $1\le h\le s$ and $v\in(\regU\setminus\Omega)^h$ pole-free with $W_0(v)$ moderate and avoiding all nonzero small near-rows; set $Y:=Y_{W_0(v)}$ and assume $\rank_{\regU(Y)}(\xi) < h$. We prove by external induction on~$h$ that there exists a nonzero short row $q\in O^h$ with $q\cdot v=0$. By \Cref{prop:s07-diff-kernel}(i) (built unconditionally via the Riemann-surface trace pairing \Cref{lem:s06-trace-pair}), there exists a subspace $B\subseteq k^h$, cut out by finitely many linear equations with small coefficients in~$O$, such that
+\[
+  \dd(q\cdot Z)|_{\cD} = 0 \quad (q\in B) \qquad\text{and}\qquad \Delta_Y(R'\cap B) = \Delta_Y(R') \quad\text{for every }R'\subseteq k^h,
+\]
+where $\cD := \{\partial\in\operatorname{Der}_{\regU}\regU(Y) : \xi_j(\partial)=0\ \forall j\}$.
+\begin{itemize}
+  \item If $B=k^h$, then every $\dd Z_j$ annihilates~$\cD$, and hence every $P_j^*\alpha = \dd Z_j - \xi_j$ also annihilates~$\cD$. Since $\dd U_j = V_j\,P_j^*\alpha$ and $\dd V_j = \frac{1}{2}f'(U_j)\,P_j^*\alpha$, every coordinate differential of~$Y$ vanishes on~$\cD$. Because the coordinates generate $\regU(Y)$, this forces $\cD=0$, whence $\dim Y = \rank_{\regU(Y)}(\xi) < h$, and Step~1 produces a nonzero short row.
+  \item If $h':=\dim_k B < h$, let $G\in O^{h'\times h}$ be a small matrix whose rows form a $k$-basis of~$B$. Then
+  \[
+    h' - \rank_{\regU(Y)}(G\xi) = \Delta_Y(B) = \Delta_Y(k^h) = h - \rank_{\regU(Y)}(\xi) > 0,
+  \]
+  which implies $1\le h'<h$ (ruling out this case when $h=1$). For every nonzero small row $q\in O^{h'}$, $qG$ is a nonzero small row in~$O^h$, so $q\cdot(Gv)$ is non-negligible. Applying \Cref{lem:s12-div-proj} produces $m\in D$ and $v'=m^{-1}Gv$ moderate, pole-free, and small-near-row-free satisfying $\rank_{\regU(Y_{W_0(v')})}(\xi') = \rank_{\regU(Y)}(G\xi) < h'$. By the induction hypothesis, there is a nonzero short row $q\in O^{h'}$ with $q\cdot v'=0$; by \Cref{lem:s12-div-proj}(iii), $qG\in O^h$ is a nonzero short row satisfying $(qG)\cdot v = m(q\cdot v') = 0$.
+\end{itemize}
+
+\smallskip
+\noindent\textit{Step~3: Counting $\Delta_{Y_a}(R)$ independent short rows.}
+Returning to $a=W_0(z)$ with $Nz=0$ and a small-generated subspace $R\subseteq k^s$, choose a maximal $k$-linearly independent set of short rows in $R\cap O^s$ annihilating~$z$, let $S\subseteq R$ be its $k$-span, and put $l:=\dim_k S$. Suppose for contradiction that $l < \Delta_{Y_a}(R)$. Select $h := \dim_k R - l$ rows from a small generating set of~$R$ whose images form a basis of $R/S$, forming a small matrix $G\in O^{h\times s}$. For any nonzero small row $q\in O^h$, we have $qG\in R\setminus S$; we claim that $(qG)\cdot z$ is non-negligible. Indeed, if $(qG)\cdot z$ were negligible, then $qG\in N$, and the hypothesis $Nz=0$ would yield $(qG)\cdot z = 0$, contradicting the maximality of~$S$ (as $qG$ is small, hence short). Applying \Cref{lem:s12-div-proj} gives $m\in D$ and $v=m^{-1}Gz$ moderate, pole-free, and small-near-row-free with
+\[
+  \rank_{\regU(Y_{W_0(v)})}(\xi_b) = \rank_{\regU(Y_a)}(G\xi) \le \rank_{\regU(Y_a)}(R\xi) = \dim_k R - \Delta_{Y_a}(R) < \dim_k R - l = h.
+\]
+Step~2 then supplies a nonzero short row $q\in O^h$ with $q\cdot v=0$. Then $qG\in R\cap O^s$ is a short row annihilating~$z$ that does not belong to~$S$ (because the rows of $G$ are linearly independent modulo~$S$), contradicting the maximality of~$S$. Therefore $l\ge \Delta_{Y_a}(R)$.
+\end{proof}
+
+Combining \Cref{prop:s12-s-to-gap,prop:s12-r-to-defect} with the constant-transfer finite chain of \Cref{thm:s04-complex-upgrade} yields the full equivalence between $P(b)$ and the pair $(S(A,d),R(A,d))$.
+
+\begin{theorem}[Equivalence of the elliptic triple with near-row-free separation and rank]\label{thm:s12-sr-equiv}
+Fix positive integers $s,A,d\ge 1$. There exists a recursively computable integer $B_{\mathrm{SR}}=B_{\mathrm{SR}}(s,A,d)\ge 8$ such that for every nonsingular algebraic elliptic curve $E:y^2=4x^3-g_2x-g_3$ and every integer $b\ge B_{\mathrm{SR}}$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item if $S(A,d)$ holds on~$E$, then properties \textup{(P1)} and \textup{(P3)} of the strengthened triple $P^+(b)$ hold on~$E$ across all $1\le r\le s$;
+  \item if both $S(A,d)$ and $R(A,d)$ hold on~$E$, then the full strengthened triple $P^+(b)$ holds on~$E$ across all $1\le r\le s$;
+  \item conversely, if $P(b)$ holds on~$E$ for some integer $b\ge 8$, then both $S(A,b)$ and $R(A,b)$ hold on~$E$ for every $A\ge 1$.
+\end{enumerate}
+This equivalence is independent of \Cref{in:p051}\textup{(ii)} and does not prove $S(A,d)$ or $R(A,d)$ unconditionally.
+\end{theorem}
+
+\begin{proof}
+Fix standard positive integers $s,A,d$. Inside any model $\regU$ of our fixed finite first-order fragment, take an infinite internal integer~$b$ and a nonsingular curve~$E$ satisfying $S(A,d)$ internally. Given any internal $1\le r\le s$, real $X\ge 2$ including~$E$, pole-free $z\in(\regU\setminus\Omega)^r$ with $\|w(z)\|_\infty\le e^X$, and real $T\ge X^b$, set $u:=X^b$ and $D:=u^{o(1)}$. Then $X\in D$, the model~$E$ is low, and $W_0(z)$ is moderate (by $V_j^2=f(U_j)$).
+
+\smallskip
+\noindent\textit{Step~1: Lifting and global separation from $S(A,d)$.}
+Condition $S(A,d)$ satisfies the hypothesis of \Cref{prop:s12-s-to-gap}. Consequently, every moderate pole-free graph point admits a congruent complex $1$-gap point, and every globally isolated root of a finite low complex $W_0$-system has non-negligible distance (hence strictly greater than $e^{-u}=e^{-X^b}$) to every other common root; this establishes~(P3) of $P^+(b)$. Furthermore, equipping $W_0(z)$ with its local complex elliptic integral leaf (\Cref{lem:s11-ell-leaf-halving}(i)) and applying \Cref{thm:s04-complex-upgrade} at target logarithmic precision $\Lambda := T/u^{1/4} \ge u^{3/4} \ge 1$ yields a pole-free point $z'$ on the same leaf such that $W_0(z')$ is a complex $\Lambda$-gap point $\Lambda$-congruent to $W_0(z)$. Thus $\|W_0(z')-W_0(z)\|_\infty \le e^{-\Lambda} = e^{-T/X^{b/4}}$, $W_0(z')$ remains $1$-moderate, and every budget-$X$ (hence low) complex $W_0$-test with modulus at most $e^{-T}=e^{-\Lambda u^{1/4}}$ (which is $\Lambda$-negligible, since $u^{1/4}>D$) vanishes identically at $W_0(z')$. This establishes~(P1) of $P^+(b)$.
+
+\smallskip
+\noindent\textit{Step~2: Re-selecting a basepoint $a_0$ for the fixed lifted point $a=W_0(z')$.}
+Assume now that $R(A,d)$ also holds internally on~$E$, and fix the lifted point $a:=W_0(z')$ from Step~1 (we will not modify $z'$ again). Because a small row $q\in O^r$ could make $q\cdot z'$ $1$-negligible without making it $\Lambda$-negligible, we cannot invoke \Cref{prop:s12-r-to-defect} directly at~$a$. Instead, apply \Cref{lem:s12-slot-red} to $z'$ to obtain a small matrix $B_0\in O^{r\times r'}$ ($1\le r'\le r\le s$) and a reduced pole-free parameter $t\in(\regU\setminus\Omega)^{r'}$ with $W_0(t)$ moderate. By \Cref{prop:s12-s-to-gap}(i) at slot count~$r'$, $W_0(t)$ admits a congruent complex $1$-gap point $W_0(t')$. Pulling back via \Cref{lem:s12-slot-red}(iii) produces a pole-free tuple $z^0:=B_0 t'$ such that $a_0:=W_0(z^0)$ is a complex $1$-gap point congruent to $a=W_0(z')$ and every small row $q\in O^r$ with $q\cdot z^0$ negligible satisfies $q\cdot z^0 = 0$ identically. Hence \Cref{prop:s12-r-to-defect} applies at~$a_0$.
+
+\smallskip
+\noindent\textit{Step~3: Local complex leaf Taylor data and constant-transfer chain from $a_0$ to~$a$.}
+We verify explicitly the complex integral-leaf kernel structure around $a=W_0(z')$ required by the constant-transfer chain of \Cref{thm:s04-complex-upgrade}. In each slot~$j$, the algebraic sheet is $H_j(U_j,V_j)=V_j^2-f(U_j)=0$ with tangent vector field $\cV_j = V_j\partial_{U_j} + \frac{1}{2}f'(U_j)\partial_{V_j}$. From the fixed-degree Euclidean identity $U_1 f + U_2 f' = 1$ (with low coefficients), at least one of $V_j$ or $\frac{1}{2}f'(U_j)$ is $1$-gapped at~$a$; choosing the corresponding free variable $t_{1,j}\in\{U_j,V_j\}$ makes $q_j:=\cV_j t_{1,j}$ $1$-gapped at~$a$. Setting $I_j(t_{1,j}):=\int\dd t_{1,j}/q_j$ and $\Phi_j:=Z_j-Z_j(a)-I_j(t_{1,j})$, freezing center partial derivatives against a moderate bound $M\ge 2$ on derivatives and inverse norms yields unique implicit sheet branches and local inverses of $I_j$ on $1$-gapped balls (shrinking by $1/(16M^2)$ and $1/(8M^2)$). On $\{H=0\}$ we have $\dd\Phi_j|_{\{H=0\}} = \xi_j = \dd Z_j - P_j^*\alpha$, and inductively $I_j^{(\nu)} = S_\nu/q_j^{2\nu-1}$ with $S_1=1$ and $S_{\nu+1}=q_j\cV_j S_\nu - (2\nu-1)S_\nu\cV_j q_j$. For every $N\in D$, each step multiplies local padded norms by a fixed power of fixed low data (with an additional factor $O((1+\nu)^2)$ at archimedean places), so clearing the $1$-gapped denominator $N!\,q_j^{2N-1}$ gives low Taylor truncations with moderate remainder constants.
+
+Applying the constant-transfer finite-chain theorem of \Cref{thm:s04-complex-upgrade} on this leaf between $a_0$ and~$a$ produces a finite chain of leaf points
+\[
+  a_0, a_1, \dots, a_m = a \qquad (m\le 3r+1),
+\]
+all $1$-moderate and $1$-congruent to~$a$, each possessing a complex gap at some internal precision $\Lambda_i\ge 1$, such that: (a) every low complex polynomial vanishing at $a_{i+1}$ also vanishes at $a_i$, whence by \Cref{lem:s12-locus-proj} their irreducible low loci satisfy $Y_0\subseteq Y_1\subseteq\cdots\subseteq Y_m$ ($Y_i:=Y_{a_i}$); and (b) writing
+\[
+  K(a_i) := \ker\bigl(D\Phi(a_i)\bigr)\cap\bigcap_{Q(a_i)=0}\ker\bigl(\dd Q(a_i)\bigr)
+\]
+(intersected over all low complex polynomials~$Q$ vanishing at~$a_i$), any low complex polynomial $g$ satisfying $g(a_{i-1})=0$ and $\dd g(a_i)|_{K(a_i)}=0$ necessarily satisfies $g(a_i)=0$ ($1\le i\le m$). Because both the curve equations $H_j=0$ and the coordinate-wise smooth equations cutting out the germ of $Y_i$ at $a_i$ are low and vanish at~$a_i$, we have $K(a_i) \subseteq T_{a_i}\{H=0\}\cap T_{a_i}Y_i$, and hence $K(a_i)\subseteq \ker(\xi|_{T_{a_i}Y_i})$.
+
+\smallskip
+\noindent\textit{Step~4: Propagating rank defect downward and exact short rows upward.}
+Suppose $0\le p<r$ and every $(p+1)$-tuple of distinct scalar coordinates of $w(z)$ (or of $W_0(z)$) admits a nonzero budget-$X$ test of modulus at most $e^{-T}$. By Step~1, every such test vanishes at $a=W_0(z')$ and hence identically on $Y_m$. Since the omitted $\wp'$ coordinates (if the covering is given on~$w$) are algebraic over~$w$ via $V_j^2=f(U_j)$, we obtain $\dim Y_m\le p$. Putting $\Delta_i(R):=\dim_k R - \rank_{\regU(Y_i)}(R\xi)$, we have
+\[
+  \Delta_m(k^r) = r - \rank_{\regU(Y_m)}(\xi) \ge r - \dim Y_m \ge r - p.
+\]
+Define row spaces recursively backward from $i=m$ to $i=0$: set $R_m := k^r$, and for $i=m,m-1,\dots,1$, let $B_i\subseteq k^r$ be the small-$O$-defined differential-kernel subspace associated to~$Y_i$ (\Cref{prop:s07-diff-kernel}), and set $R_{i-1} := R_i\cap B_i$. Because $\xi$ is regular everywhere on~$E$ (writing $\alpha=\dd U/V$ when $V\ne 0$ and $\alpha=2\,\dd V/f'(U)$ when $V=0$) and $Y_{i-1}\subseteq Y_i$, the defining property of $B_i$ combined with the non-increase of regular differential rank under specialization (\Cref{prop:s06-rank-defect}) yields
+\[
+  \Delta_i(R_i) = \Delta_i(R_i\cap B_i) = \Delta_i(R_{i-1}) \le \Delta_{i-1}(R_{i-1}) \qquad (i=m,m-1,\dots,1).
+\]
+Chaining these inequalities gives $\Delta_0(R_0)\ge \Delta_m(R_m)\ge r-p$. Because $m\le 3r+1$ is standard and each $B_i$ is cut out by finitely many small-$O$ equations, $R_0=B_1\cap\cdots\cap B_m$ is generated by small rows. Applying \Cref{prop:s12-r-to-defect} at $a_0$ yields at least $r-p$ $k$-linearly independent short rows $q\in R_0\cap O^r$ such that $q\cdot z^0 = 0$.
+
+Fix any such short row $q\in R_0\cap O^r$, and set $g(Z):=q\cdot Z$, which is a low complex polynomial with $g(a_0)=0$. For each $i=1,\dots,m$, recall that $a_i$ is a smooth point of $Y_i$ where $\xi|_{TY_i}$ already achieves its generic rank (by implicit differentiation along the low coordinate-wise equations of $Y_i$, any minor vanishing at $a_i$ vanishes identically on~$Y_i$). Since $q\in R_0\subseteq B_i$, the form $\dd(q\cdot Z)$ annihilates the generic kernel of $\xi$ on $Y_i$, hence annihilates $\ker(\xi|_{T_{a_i}Y_i})$ and in particular annihilates $K(a_i)$. Stepping upward along the chain $a_0\to a_1\to\cdots\to a_m=a$ via property~(b) gives $q\cdot z' = g(a_m) = \cdots = g(a_0) = 0$. Since $q$ is short, $\log(2+\|q\|_\infty)\in D$, whence $\log(2+\|q\|_\infty)\le u = X^b$, establishing~(P2) of $P^+(b)$.
+
+\smallskip
+\noindent\textit{Step~5: Computable threshold extraction and converse.}
+For fixed standard $s,A,d$, express items~(i) and~(ii) quantified over all nonsingular curves~$E$, budgets $X\ge 2$, centers, and tests as a single first-order sentence $\cH(s,A,d,b)$ in our fixed finite truth table (with no external cut). We have proved that $\cH(s,A,d,b)$ holds for every infinite internal integer~$b$ in every model of that fixed finite fragment. By \Cref{lem:s04-overspill} and first-order completeness (\Cref{in:p051}(i)), enumerating formal proofs from this fixed finite fragment must terminate at a proof of $\forall b\ge n_0\,\cH(s,A,d,b)$ for some standard integer $n_0$ (with soundness over standard~$\C$ certified by finite reflection of the finitely many axioms and subformulas occurring in the found proof). Setting $B_{\mathrm{SR}}(s,A,d):=\max(8,n_0)$ yields a recursively computable threshold proving~(i) and~(ii).
+
+For~(iii), assume $P(b)$ holds on~$E$ for some integer $b\ge 8$. Every regular root of an $r$-equation system is globally isolated by the complex inverse function theorem, so~(P3) immediately implies $S(A,b)$ for every $A\ge 1$. For $R(A,b)$, take $2\le r\le s$, a real $X\ge 2$ including~$E$, and a center $z$ satisfying~\eqref{eq:s12-sr-center} such that every $r$-tuple of distinct scalar coordinates of $w(z)$ satisfies a nonzero budget-$X$ integer polynomial equation exactly. Those exact relations trivially have modulus at most $e^{-T}$ for every $T\ge X^b$. Applying~(P1) and~(P2) with $p=r-1$ along $T_n := X^b + n$ ($n\in\N$) produces points $z^{(n)}\to z$ and nonzero rows $q^{(n)}\in O^r$ obeying $q^{(n)}\cdot z^{(n)}=0$ and $\log(2+\|q^{(n)}\|_\infty)\le X^b$. Because $O$ is discrete in~$\C$ (multiplying any $\delta\in O$ by a fixed nonzero period $\omega_1\in\Omega$ lands inside the discrete lattice~$\Omega$), only finitely many rows $q\in O^r$ satisfy $\log(2+\|q\|_\infty)\le X^b$. Extracting a constant subsequence $q^{(n_\nu)}\equiv q$ and letting $\nu\to\infty$ gives $q\cdot z = 0$, proving $R(A,b)$.
+\end{proof}
+
+% ============================================================================
+\subsection{Reduction to the Regular-Root Extra-Integer-Test Criterion \texorpdfstring{$J(A,d)$}{J(A,d)}}\label{subsec:s12-converse-j}
+% ============================================================================
+
+We now collapse both $S(A,d)$ and $R(A,d)$ into a single criterion $J(A,d)$ that tests one extra ambient-independent integer polynomial at a non-branch regular root avoiding short near-rows.
+
+\begin{definition}[Regular-root extra-integer-test criterion $J(A,d)$]\label{def:s12-j}
+Fix positive integers $s,A,d\ge 1$ and a nonsingular algebraic elliptic curve $E:y^2=4x^3-g_2x-g_3$. We say that $E$ satisfies $J(A,d)$ up to slot count~$s$ if for every slot count $2\le r\le s$, every real budget $X\ge 2$ including the model~$E$, every pole-free center $z\in(\C\setminus\Omega)^r$ satisfying
+\begin{equation}\label{eq:s12-j-center}
+  \|w(z)\|_\infty \le e^X, \qquad \dist(z_j,\Omega)\ge e^{-X}, \qquad \wp'(z_j)\ne 0 \quad (1\le j\le r),
+\end{equation}
+and the short near-row avoidance condition
+\begin{equation}\label{eq:s12-j-avoid}
+  |q\cdot z| \ge e^{-X} \qquad\text{for all }0\ne q\in O^r\text{ with }\|q\|_\infty\le X^A,
+\end{equation}
+and every $(r+1)$-tuple of nonzero budget-$X$ integer polynomials $F_1,\dots,F_r,H\in\Z[Z,U]$ obeying the nondegeneracy and ambient rank conditions
+\begin{equation}\label{eq:s12-j-nondeg}
+  F(w(z)) = 0, \qquad \det D_z(F\circ w)(z)\ne 0, \qquad \rank D_{(Z,U)}(F,H)(w(z)) = r+1
+\end{equation}
+(where the final Jacobian is differentiated with respect to the $2r$ independent ambient variables $(Z,U)$), the small-value inequality $|H(w(z))|\le e^{-X^d}$ implies both
+\[
+  H(w(z)) = 0 \qquad\text{and}\qquad \exists\, 0\ne q\in O^r\text{ such that }q\cdot z = 0\text{ and }\log\bigl(2+\|q\|_\infty\bigr)\le X^d.
+\]
+\end{definition}
+
+The first bridge shows that the \emph{exact} specialization of $J(A,d)$ (where $H(w(z))=0$ already holds) suffices to recover a short exact row from any differential rank defect at a small-near-row-free point. The key geometric step is parameter halving $t=z/2$, which guarantees $\wp'(t_j)\ne 0$ in every slot and therefore makes the projection $T_{W_0(t)}Y_{W_0(t)}\to T_{w(t)}Y_{w(t)}$ an isomorphism, allowing us to extract $r+1$ ambient-independent integer polynomials on the ordinary graph~$w(t)$ whose first~$r$ rows form a regular square system.
+
+\begin{proposition}[Exact regular-root extra-integer test controls all differential rank defects]\label{prop:s12-exact-j-to-rank}
+Fix standard positive integers $s,A,d\ge 1$ and a nonsingular low algebraic elliptic model $E$ in~$\regU$. Assume that the exact specialization of $J(A,d)$ holds internally on~$E$ for all $2\le r\le s$ and all internal budgets $X\in D$ ($X\ge 2$) including~$E$: namely, whenever $t\in(\regU\setminus\Omega)^r$ satisfies~\eqref{eq:s12-j-center}--\eqref{eq:s12-j-avoid} and $r+1$ nonzero budget-$X$ integer polynomials $F_1,\dots,F_r,H$ satisfy~\eqref{eq:s12-j-nondeg} together with $H(w(t))=0$, there exists $0\ne q\in O^r$ with $q\cdot t=0$ and $\log(2+\|q\|_\infty)\le X^d$.
+
+Then for every $1\le r\le s$ and every pole-free tuple $z\in(\regU\setminus\Omega)^r$ with $W_0(z)$ moderate and avoiding all nonzero small near-rows, if the irreducible complex low locus $Y:=Y_{W_0(z)}$ obeys $\rank_{\regU(Y)}(\xi) < r$, then there exists a nonzero short row $q\in O^r$ satisfying $q\cdot z = 0$.
+\end{proposition}
+
+\begin{proof}
+We argue by external induction on $r=1,\dots,s$. Let $B\subseteq k^r$ be the small-$O$-defined differential-kernel subspace associated to $Y=Y_{W_0(z)}$ (\Cref{prop:s07-diff-kernel}), and put $h:=\dim_k B$.
+
+If $h<r$, select a small matrix $G\in O^{h\times r}$ whose rows form a $k$-basis of~$B$. As in Step~2 of \Cref{prop:s12-r-to-defect}, $h-\rank_{\regU(Y)}(G\xi) = \Delta_Y(B)=\Delta_Y(k^r)=r-\rank_{\regU(Y)}(\xi)>0$, so $1\le h<r$ (which cannot occur for $r=1$). Every nonzero small row $q\in O^h$ yields a nonzero small row $qG\in O^r$, so \Cref{lem:s12-div-proj} produces $m\in D$ and a pole-free, moderate, small-near-row-free point $v=m^{-1}Gz$ with $\rank_{\regU(Y_{W_0(v)})}(\xi_b)=\rank_{\regU(Y)}(G\xi)<h$. By the induction hypothesis, there exists a nonzero short row $q\in O^h$ with $q\cdot v=0$, and \Cref{lem:s12-div-proj}(iii) gives the nonzero short row $qG\in O^r$ annihilating~$z$.
+
+Suppose now that $B=k^r$. Exactly as in Step~2 of \Cref{prop:s12-r-to-defect}, every coordinate differential of~$Y$ annihilates $\ker(\xi)$, forcing $\ker(\xi)=0$ and hence $\dim Y = \rank_{\regU(Y)}(\xi) < r$. If $r=1$, then $\dim Y=0$, making $z_1$ and $\wp(z_1)$ algebraic numbers of degree and Weil height in~$D$, contradicting \Cref{lem:s07-log-sep} applied to $v=a=z_1$. Hence $r\ge 2$.
+
+\smallskip
+\noindent\textit{Step~1: Halving $t=z/2$ and preserving generic differential rank.}
+Set $t:=z/2$. By parameter halving (\Cref{lem:s11-ell-leaf-halving}(ii)), $t$ is pole-free, $W_0(t)$ is moderate, $\dist(t_j,\Omega)^{-1}$ is moderate, and every $\wp'(t_j)$ is $1$-gapped (hence nonzero: indeed, $\wp(2t)=-2\wp(t)+f'(\wp(t))^2/(16f(\wp(t)))$ forces both $\wp'(t_j)$ and $f'(\wp(t_j))$ to be negligible simultaneously if $\wp'(t_j)$ were negligible, contradicting $U_1f+U_2f'=1$). Clearly $t$ still avoids all nonzero small near-rows. Put $Y':=Y_{W_0(t)}$ and consider the joint low locus $Y_{(W_0(t),W_0(z))}$. Because the duplication formulas expressing $W_0(z)$ in terms of $W_0(t)$ are low rational functions regular at $W_0(t)$ (\Cref{prop:s07-end-height} and \Cref{lem:s11-ell-leaf-halving}(ii)), clearing their denominators shows that they hold identically on $Y_{(W_0(t),W_0(z))}$. Since the projection $Y_{(W_0(t),W_0(z))}\to Y'$ is dominant (\Cref{lem:s12-locus-proj}), it induces an equality of function fields $\regU(Y_{(W_0(t),W_0(z))})=\regU(Y')$. On the other hand, the dominant projection $Y_{(W_0(t),W_0(z))}\to Y$ is finite: the first parameter block is $Z/2$, each $\wp(t_j)$ satisfies the degree-$4$ cleared duplication equation $A_2(U'_j)-U_jC_2(U'_j)=0$ (\Cref{prop:s07-end-height}), and each $\wp'(t_j)$ satisfies $V_j'^2=f(U'_j)$. Consequently, $\dim Y' = \dim Y =: m < r$. Because $[2]^*\alpha=2\alpha$ and $\dd(2Z')=2\,\dd Z'$, we have $\xi_{W_0(z)} = 2\xi_{W_0(t)}$ over $\regU(Y_{(W_0(t),W_0(z))})$. By \Cref{lem:s12-locus-proj}(iii),
+\[
+  \rank_{\regU(Y')}(\xi_{W_0(t)}) = \rank_{\regU(Y)}(\xi_{W_0(z)}) = m = \dim Y',
+\]
+and $\xi_{W_0(t)}$ already attains this generic rank~$m$ at the smooth point $W_0(t)$ of~$Y'$.
+
+\smallskip
+\noindent\textit{Step~2: Projecting to $Y''=Y_{w(t)}$ and constructing $r+1$ integer polynomials.}
+Set $Y'':=Y_{w(t)}\subseteq\regU^{2r}$. By \Cref{lem:s12-locus-proj}, $Y'\to Y''$ is dominant, and the omitted coordinates $V_j=\wp'(t_j)$ are algebraic over $w(t)$, so $\dim Y''=\dim Y'=m<r$. Both $Y'$ and $Y''$ are smooth at $W_0(t)$ and $w(t)$, each being the Zariski closure of its smooth coordinate-wise germ at that point. Because $2V_j\,\dd V_j = f'(U_j)\,\dd U_j$ and $V_j=\wp'(t_j)\ne 0$ for every $j=1,\dots,r$, the differential of the projection $T_{W_0(t)}Y'\to T_{w(t)}Y''$ is injective, hence an isomorphism of $m$-dimensional spaces. At $W_0(t)$, the image $\im(D_t W_0(t))$ annihilates $\xi_{W_0(t)}$, whereas $\xi_{W_0(t)}|_{T_{W_0(t)}Y'}$ has full rank $m=\dim T_{W_0(t)}Y'$; therefore $\im(D_t W_0(t))\cap T_{W_0(t)}Y'=\{0\}$. We deduce that
+\[
+  \im\bigl(D_t w(t)\bigr)\cap T_{w(t)}Y'' = \{0\}:
+\]
+indeed, for any vector in this intersection, its lifts to $\im(D_t W_0(t))$ and $T_{W_0(t)}Y'$ both satisfy the linearized curve equations $2\wp'(t_j)\,\dd V_j = f'(\wp(t_j))\,\dd U_j$, which uniquely determine every $\dd V_j$ because $\wp'(t_j)\ne 0$; thus the two lifts coincide and must vanish.
+
+Choose a maximum-cardinality low-independent subset $\widehat{U}$ of $m$ coordinates of $w(t)$, and label the remaining $2r-m$ coordinates $v_1,\dots,v_{2r-m}$. For each $i=1,\dots,2r-m$, pick a nonzero low complex polynomial $P_i(\widehat{U},v_i)$ vanishing at $w(t)$ (necessarily of positive degree in~$v_i$). Forming its conjugate product over all embeddings of its coefficient field and clearing rational denominators (exactly as in Step~1 of \Cref{prop:s12-r-to-defect}, without invoking a normal-closure degree bound) produces a nonzero low integer polynomial $\widetilde{P}_i(\widehat{U},v_i)$ vanishing at $w(t)$, whose leading coefficient in~$v_i$ is nonzero at $\widehat{U}(w(t))$ by low independence of~$\widehat{U}$. Let $\mu_i\ge 1$ be the exact multiplicity of the root $v_i(w(t))$ in the specialized univariate polynomial $\widetilde{P}_i(\widehat{U}(w(t)),v_i)$, and set $G_i := \partial_{v_i}^{\mu_i-1}\widetilde{P}_i$. Since differentiating a degree-$n$ polynomial at most $n$ times multiplies coefficient moduli by at most $(1+n)^n$, each $G_i$ remains a nonzero low integer polynomial satisfying $G_i(w(t))=0$ and $\partial_{v_i}G_i(w(t))\ne 0$.
+
+Because each $G_i$ depends only on $\widehat{U}$ and its own dependent variable~$v_i$ with $\partial_{v_i}G_i(w(t))\ne 0$, the $2r-m$ ambient differentials $\dd G_1(w(t)),\dots,\dd G_{2r-m}(w(t))$ are linearly independent in $\regU^{2r}$. Each $G_i$ vanishes identically on~$Y''$, so the common kernel of these differentials has dimension $2r-(2r-m)=m=\dim T_{w(t)}Y''$ and hence equals $T_{w(t)}Y''$. Since $\im(D_t w(t))$ has dimension~$r$ (its first $r$ coordinates are $t_1,\dots,t_r$) and meets $T_{w(t)}Y''=\ker D_{(Z,U)}G(w(t))$ trivially, the composite Jacobian $D_t(G\circ w)(t)$ has full rank~$r$. Select $r$ rows $F_1,\dots,F_r$ from $\{G_1,\dots,G_{2r-m}\}$ such that $\det D_t(F\circ w)(t)\ne 0$. Because $m<r$, we have $2r-m\ge r+1$, so at least one remaining polynomial $H\in\{G_1,\dots,G_{2r-m}\}\setminus\{F_1,\dots,F_r\}$ exists; by construction, $F(w(t))=0$, $H(w(t))=0$, $\det D_t(F\circ w)(t)\ne 0$, and $\rank D_{(Z,U)}(F,H)(w(t))=r+1$.
+
+Finally, pick $X_0\in D$ ($X_0\ge 2$) exceeding the budgets of $E$, $F_1,\dots,F_r,H$, $\|w(t)\|_\infty$, and $\dist(t_j,\Omega)^{-1}$. By \Cref{lem:s12-dioph-window}, there exists $X\in D$ with $X\ge X_0$ ensuring $|q\cdot t|\ge e^{-X}$ for all $0\ne q\in O^r$ with $\|q\|_\infty\le X^A$. Applying the exact $J(A,d)$ hypothesis at budget~$X$ yields a nonzero row $q\in O^r$ with $q\cdot t=0$ and $\log(2+\|q\|_\infty)\le X^d\in D$. Thus $q$ is a nonzero short row satisfying $q\cdot z = 2(q\cdot t) = 0$, completing the induction.
+\end{proof}
+
+We can now prove the main converse reduction theorem of this section, establishing \Cref{thm:main-equiv}(iii).
+
+\begin{theorem}[Converse reduction of elliptic lifting, rank and separation to $J(A,d)$]\label{thm:s12-converse-j}
+Fix positive integers $s,A\ge 1$. For every integer $d\ge 8$, there exists a recursively computable integer $B=B(s,A,d)\ge 8$ such that for every nonsingular algebraic elliptic curve $E:y^2=4x^3-g_2x-g_3$ and every integer $b\ge B$,
+\[
+  J(A,d) \Longrightarrow P^+(b) \Longrightarrow P(b) \qquad\text{and}\qquad P(d) \Longrightarrow J(A,b).
+\]
+Moreover, the forward implication $J(A,d)\implies P^+(b)$ holds for every integer $d\ge 1$ with a recursively computable threshold $B(s,A,d)\ge 8$. In particular, up to recursively computable exponent inflation, the ordinary elliptic specification triple $P(b)$ across all $1\le r\le s$ is equivalent (curve by curve) to the single regular-root extra-integer-test criterion $J(A,d)$ across $2\le r\le s$. This equivalence is completely independent of \Cref{in:p051}\textup{(ii)} and does not establish $J(A,d)$ unconditionally.
+\end{theorem}
+
+\begin{proof}
+We work inside an arbitrary model $\regU$ of our fixed finite first-order fragment. Fix standard integers $s,A\ge 1$ and $d\ge 1$ (assuming $d\ge 8$ whenever $P(d)$ is invoked), take an arbitrary nonsingular algebraic model~$E$, and fix an infinite internal integer~$\ell$. Let $S_\ell := S(\ell,\ell)$ and $R_\ell := R(\ell,\ell)$ denote the internal first-order predicates of \Cref{def:s12-specs}(2) in which both the near-row modulus exponent and the separation/length exponent are taken equal to~$\ell$ (interpreted strictly as internal formulas, without invoking the external function $B_{\mathrm{SR}}$ at the infinite~$\ell$).
+
+\smallskip
+\noindent\textit{Step~1: Internal implication $J(A,d)\implies R_\ell$.}
+Assume $J(A,d)$ holds internally on~$E$. Fix any internal $2\le r\le s$, any internal budget $X\ge 2$ including~$E$, and any $R_\ell$-admissible center $z\in(\regU\setminus\Omega)^r$, so $\|w(z)\|_\infty\le e^X$, $\dist(z_j,\Omega)\ge e^{-X}$, and $|q\cdot z|\ge e^{-X}$ for all $0\ne q\in O^r$ with $\|q\|_\infty\le X^\ell$. Set
+\[
+  u := X^\ell, \qquad D := u^{o(1)}.
+\]
+Because $\ell$ is infinite, $X\in D$, so $E$ is low and $W_0(z)$ is moderate. Furthermore, every nonzero small row $q\in O^r$ obeys $\|q\|_\infty\in D$, hence $\|q\|_\infty\le u = X^\ell$, and therefore satisfies $|q\cdot z|\ge e^{-X}$, which is $1$-gapped (non-negligible). Thus $z$ avoids all nonzero small near-rows. Suppose every $r$-tuple of distinct scalar coordinates of $w(z)$ satisfies a nonzero budget-$X$ integer polynomial equation. Each such polynomial is low and therefore vanishes identically on the irreducible complex low locus $Y_{W_0(z)}$ (\Cref{lem:s12-locus-proj}). Since the $\wp'$ coordinates are algebraic over~$w$, we have $\dim Y_{W_0(z)} < r$, and hence $\rank_{\regU(Y_{W_0(z)})}(\xi)\le \dim Y_{W_0(z)} < r$. Because $J(A,d)$ holds at every internal budget $X'\in D$ (in particular in its exact specialization), \Cref{prop:s12-exact-j-to-rank} produces a nonzero short row $q\in O^r$ with $q\cdot z=0$ and $\log(2+\|q\|_\infty)\in D$, whence $\log(2+\|q\|_\infty)\le u = X^\ell$. This proves $R_\ell$.
+
+\smallskip
+\noindent\textit{Step~2: Internal implication $J(A,d)\implies S_\ell$.}
+Keep $J(A,d)$, $2\le r\le s$, $X\ge 2$ including~$E$, $u=X^\ell$, and $D=u^{o(1)}$. Suppose for contradiction that $r$ budget-$X$ integer $w$-polynomials $F=(F_1,\dots,F_r)$ possess two distinct $S_\ell$-admissible regular common roots $z,v\in(\regU\setminus\Omega)^r$ satisfying $0<\|z-v\|_\infty < e^{-u}$. Pass to the halved point $t:=z/2$. By parameter halving and the local elliptic leaf bounds (\Cref{lem:s11-ell-leaf-halving}(i)--(ii)), $t$ admits a parameter ball of $1$-gapped radius on which $W_0$, its first and second derivatives, $\dist(\cdot,\Omega)^{-1}$, and $|\wp'(\cdot)|^{-1}$ are uniformly moderate, with visible coordinates $w=(Z,U)$ and hidden coordinates $V_j=\wp'$ cut out by the monic equations $V_j^2-f(U_j)=0$ whose partial derivatives $2V_j$ are $1$-gapped. Shrink this parameter ball further so that its radius is at most
+\[
+  \rho := \frac{e^{-X}}{8ru}.
+\]
+Since $X\in D$ and $\log u\in D$, we have $\log(\rho^{-1}) = X + \log(8r) + \log u \in D$, so $\rho$ remains $1$-gapped. Moreover, \emph{every} point $t'$ inside $B(t,\rho)$ inherits uniform near-row avoidance: for every $0\ne q\in O^r$ with $\|q\|_\infty\le u = X^\ell$, the $S_\ell$-admissibility of $z=2t$ yields
+\[
+  |q\cdot t'| \ge |q\cdot t| - r\|q\|_\infty\|t'-t\|_\infty
+  = \frac{1}{2}|q\cdot z| - ru\cdot\frac{e^{-X}}{8ru}
+  \ge \frac{1}{2}e^{-X} - \frac{1}{8}e^{-X} > \frac{1}{4}e^{-X}.
+\]
+
+Apply the visible-coordinate integer regular-slicing proposition (\Cref{prop:s11-reg-slice}(ii)) on $B(t,\rho)$: either the half-ball contains a complex gap point $W_0(t')$ congruent to $W_0(t)$, or $B(t,\rho)$ contains a point $t'$ (not necessarily congruent to~$t$), $r$ low integer $w$-polynomials $G=(G_1,\dots,G_r)$ with $G(w(t'))=0$ and $\det D_z(G\circ w)(t')$ $1$-gapped, and a low integer $w$-polynomial $Q$ such that $Q(w(t'))$ is nonzero and negligible.
+
+We rule out the second alternative by ambient rank augmentation. Because $D_z(G\circ w)(t') = D_{(Z,U)}G(w(t'))\cdot D_z w(t')$ is invertible, the $r\times 2r$ ambient Jacobian $D_{(Z,U)}G(w(t'))$ has rank $r < 2r$. If $\dd Q(w(t'))$ does not lie in the row span of $D_{(Z,U)}G(w(t'))$, put $H:=Q$. Otherwise, pick a coordinate function $L\in\{Z_1,\dots,Z_r,U_1,\dots,U_r\}$ whose differential $\dd L$ lies outside the row span of $D_{(Z,U)}G(w(t'))$, choose $c\in\{0,1\}$ so that $L(w(t'))+c\ne 0$, and put $H:=(L+c)Q$. Then $H$ is a nonzero low integer polynomial, $H(w(t'))=(L(w(t'))+c)Q(w(t'))$ is nonzero and negligible (being the product of a nonzero moderate element and a nonzero negligible element), and
+\[
+  \dd H(w(t')) = Q(w(t'))\,\dd L + \bigl(L(w(t'))+c\bigr)\,\dd Q(w(t')) \notin \spn\bigl(\dd G_1(w(t')),\dots,\dd G_r(w(t'))\bigr),
+\]
+because $Q(w(t'))\ne 0$ while $\dd Q(w(t'))$ belongs to that span and $\dd L$ does not. Thus in both cases we obtain $\rank D_{(Z,U)}(G,H)(w(t')) = r+1$. Choose an internal real $Y\in D$ with $Y\ge X+2$ covering the budgets of $E$, $G_1,\dots,G_r,H$, the coordinate bound $\log^+\|w(t')\|_\infty$, and the period-distance bounds $\log^+(\dist(t'_j,\Omega)^{-1})$. Then $Y^A\in D$, so $Y^A\le u$; since $e^{-Y}\le e^{-X-2}<\frac{1}{4}e^{-X}$, every $0\ne q\in O^r$ with $\|q\|_\infty\le Y^A$ satisfies $|q\cdot t'|\ge e^{-Y}$, and every $\wp'(t'_j)\ne 0$ on $B(t,\rho)$. Because $Y^d\in D$ and $H(w(t'))$ is negligible, $|H(w(t'))|\le e^{-Y^d}$. Condition $J(A,d)$ at budget~$Y$ therefore forces $H(w(t'))=0$, contradicting $H(w(t'))\ne 0$.
+
+Consequently, the first alternative of regular slicing holds: $W_0(t)$ admits a congruent complex gap point $W_0(t')$. Doubling back via the duplication formulas (\Cref{lem:s11-ell-leaf-halving}(ii)) yields a complex gap point $W_0(2t')$ congruent to $W_0(z)$. Because $\|z-v\|_\infty < e^{-u}$ is negligible, $W_0(v)$ lies in the same local complex elliptic leaf around $W_0(z)$ and is congruent to $W_0(z)$ by the moderate Lipschitz bound on $W_0$. Applying \Cref{thm:s04-complex-upgrade} at precision~$1$ connects $W_0(z)$ and $W_0(v)$ inside the leaf to a common leaf point along continuous paths where $F=0$ holds identically. Projecting to parameter space produces a continuous path in $\{F\circ w=0\}$ joining~$z$ to~$v$, contradicting that $z$ is an isolated (regular) root of $F\circ w=0$. This proves $S_\ell$.
+
+\smallskip
+\noindent\textit{Step~3: Internal implication $P(d)\implies J(A,\ell)$ for $d\ge 8$.}
+Assume $P(d)$ holds internally on~$E$. Fix any internal $2\le r\le s$, budget $X\ge 2$ including~$E$, center $z\in(\regU\setminus\Omega)^r$ obeying~\eqref{eq:s12-j-center}--\eqref{eq:s12-j-avoid}, and $r+1$ nonzero budget-$X$ integer $w$-polynomials $F_1,\dots,F_r,H$ satisfying~\eqref{eq:s12-j-nondeg} and $|H(w(z))|\le e^{-X^\ell}$. Set $u:=X^\ell$ and $D:=u^{o(1)}$. Since $\ell$ is infinite, $u\ge X^d$, so~(P1) of $P(d)$ at $T=u$ produces a pole-free $z'$ with $\|w(z')-w(z)\|_\infty\le e^{-u/X^{d/4}}$ such that $F(w(z'))=0$ and $H(w(z'))=0$. Because $\ell$ is infinite, $u/X^{d/4} = X^{\ell-d/4} > X^d$, whence $\|z'-z\|_\infty \le \|w(z')-w(z)\|_\infty < e^{-X^d}$. Since $z$ is a regular (hence globally isolated) root of $F\circ w=0$, property~(P3) of $P(d)$ forces $z'=z$, and therefore $H(w(z))=0$.
+
+Now let $Y_w := Y_{w(z)}\subseteq\regU^{2r}$ be the irreducible complex low locus of $w(z)$ (\Cref{lem:s12-locus-proj}). Each of the $r+1$ low polynomials $F_1,\dots,F_r,H$ vanishes at $w(z)$ and hence identically on $Y_w$. Consequently, the Zariski tangent space $T_{w(z)}Y_w$ lies inside $\ker D_{(Z,U)}(F,H)(w(z))$, which has dimension $2r-(r+1)=r-1$. Thus $\dim Y_w \le r-1$, so every $r$-tuple of distinct scalar coordinates of $w(z)$ satisfies a nonzero low complex polynomial relation (the maximum low-independent coordinate subset having size $\dim Y_w\le r-1$). Choose an internal real $Y\in D$ with $Y\ge X$ exceeding the budgets of all $\binom{2r}{r}$ such relations. Then $z$ remains an admissible center at budget~$Y$, and those relations vanish exactly at $w(z)$ (hence have modulus at most $e^{-T}$ for every $T\ge Y^d$). Because $O$ is discrete in~$\regU$ (multiplying by a fixed nonzero period lands in~$\Omega$), the set $\cQ := \{0\ne q\in O^r : \log(2+\|q\|_\infty)\le Y^d\}$ is internally finite. If $q\cdot z\ne 0$ for every $q\in\cQ$, then $\delta := \min_{q\in\cQ}|q\cdot z| > 0$; choosing an internal $T\ge Y^d$ sufficiently large that $r e^{Y^d} e^{-T/Y^{d/4}} < \delta$, properties~(P1) and~(P2) of $P(d)$ at budget~$Y$ with $p=r-1$ yield a point $z'$ with $\|z'-z\|_\infty\le e^{-T/Y^{d/4}}$ and a row $q\in\cQ$ with $q\cdot z'=0$, forcing $|q\cdot z|=|q\cdot(z-z')|\le r e^{Y^d} e^{-T/Y^{d/4}} < \delta$, a contradiction. Therefore there exists $q\in\cQ$ with $q\cdot z=0$, and since $Y^d\in D$ we have $\log(2+\|q\|_\infty)\le Y^d \le u = X^\ell$. This proves $J(A,\ell)$.
+
+\smallskip
+\noindent\textit{Step~4: Computable extraction and handoff to \Cref{thm:s12-sr-equiv}.}
+Steps~1--3 establish the internal implications $J(A,d)\implies (S_\ell\wedge R_\ell)$ (for any standard $d\ge 1$) and $P(d)\implies J(A,\ell)$ (for any standard $d\ge 8$) uniformly over all nonsingular curves~$E$ and all infinite internal integers~$\ell$ in every model of our fixed finite first-order fragment. By \Cref{lem:s04-overspill} and first-order proof enumeration (\Cref{in:p051}(i), with soundness over standard~$\C$ certified by finite reflection of the finitely many axioms and subformulas in the found proof), we recursively compute a threshold $\ell_0=\ell_0(s,A,d)\ge 8$ such that in standard mathematics, for every integer $\ell\ge\ell_0$ and every nonsingular algebraic elliptic curve~$E$, both $J(A,d)\implies (S_\ell\wedge R_\ell)$ and (for $d\ge 8$) $P(d)\implies J(A,\ell)$ hold.
+
+Finally, specialize $\ell=\ell_0$ in the forward direction to obtain $J(A,d)\implies S(\ell_0,\ell_0)\wedge R(\ell_0,\ell_0)$, and invoke \Cref{thm:s12-sr-equiv}(ii) with parameters $(s,\ell_0,\ell_0)$ to deduce $P^+(b)$ for every integer $b\ge B_{\mathrm{SR}}(s,\ell_0,\ell_0)$. Setting
+\[
+  B(s,A,d) := \max\bigl(\ell_0(s,A,d),\, B_{\mathrm{SR}}(s,\ell_0(s,A,d),\ell_0(s,A,d))\bigr) \ge 8
+\]
+gives $J(A,d)\implies P^+(b)\implies P(b)$ (for every $d\ge 1$) and $P(d)\implies J(A,b)$ (for every $d\ge 8$) across all integers $b\ge B(s,A,d)$. Notice that $J(A,d)$ only ever enforces near-row avoidance up to $\|q\|_\infty\le X^A$; the intermediate step inflates the near-row modulus exponent of $S_{\ell_0},R_{\ell_0}$ to $\ell_0$, after which \Cref{thm:s12-sr-equiv} eliminates the near-row restriction completely.
+\end{proof}
+
+% ============================================================================
+\subsection{Fixed-Sample Characterization at \texorpdfstring{$z=(1,\sqrt{2})$}{z=(1,sqrt(2))}}\label{subsec:s12-sample}
+% ============================================================================
+
+To gauge the intrinsic arithmetic strength of the criterion $J(A,d)$ isolated in \Cref{thm:s12-converse-j}, we restrict $J(A,d)$ to a \emph{single} fixed two-slot regular root $z=(1,\sqrt{2})$ on a fixed elliptic curve~$E$. Completely independently of \Cref{in:p051}(ii), this single sample already satisfies every admissibility hypothesis of $J(A,d)$ and is equivalent to a full quantitative algebraic independence measure for $(\wp_\Omega(1),\wp_\Omega(\sqrt{2}))$.
+
+\begin{proposition}[Fixed-sample equivalence at $z=(1,\sqrt{2})$]\label{prop:s12-sample}
+Let $E:y^2=f(x)=4x^3-g_2x-g_3$ be a fixed nonsingular algebraic elliptic curve over $\Qbar$, with invariant differential $\alpha=\dd x/y$, period lattice $\Omega$, endomorphism ring $O=\End(E)$, and $k=O\otimes_{\Z}\Q$. Fix a positive integer $A\ge 1$, and set
+\begin{equation}\label{eq:s12-sample-setup}
+  z := (1,\sqrt{2}), \qquad \xi := \bigl(\wp_\Omega(1),\wp_\Omega(\sqrt{2})\bigr), \qquad
+  F_1(Z,U) := Z_1 - 1, \qquad F_2(Z,U) := Z_2^2 - 2.
+\end{equation}
+Completely independently of \Cref{in:p051}\textup{(ii)}, the following hold:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Admissibility and absence of homogeneous rows.)} Neither~$1$ nor~$\sqrt{2}$ belongs to~$\Omega$, both $\wp'_\Omega(1)$ and $\wp'_\Omega(\sqrt{2})$ are nonzero, and $\det D_z(F\circ w)(z)=2\sqrt{2}\ne 0$. For all sufficiently large real $X$, the model~$E$ and center $z=(1,\sqrt{2})$ satisfy all admissibility requirements of $J(A,d)$ at $r=2$, including $\|w(z)\|_\infty\le e^X$, $\dist(z_j,\Omega)\ge e^{-X}$, and $|q\cdot z|\ge e^{-X}$ for every $0\ne q\in O^2$ with $\|q\|_\infty\le X^A$. Moreover, no nonzero row $q\in O^2$ satisfies $q\cdot z=0$.
+  \item \textup{(Three-way equivalence with algebraic independence measures.)} The following three properties are equivalent (each asserting the existence of a positive integer exponent~$d$ holding for all sufficiently large real~$X$, allowing~$d$ to change between properties):
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item \emph{Restricted $J(A,d)$ at $(z,F_1,F_2)$:} for every nonzero budget-$X$ integer polynomial $H\in\Z[Z_1,Z_2,U_1,U_2]$ satisfying $\rank D_{(Z,U)}(F_1,F_2,H)(z,\xi)=3$, the inequality $|H(z,\xi)|\le e^{-X^d}$ implies both $H(z,\xi)=0$ and the existence of $0\ne q\in O^2$ with $q\cdot z=0$ and $\log(2+\|q\|_\infty)\le X^d$;
+    \item \emph{Two-variable integer independence measure:} every nonzero budget-$X$ integer polynomial $P\in\Z[U_1,U_2]$ obeys $|P(\xi)| > e^{-X^d}$;
+    \item \emph{Two-variable algebraic-coefficient independence measure:} every nonzero budget-$X$ polynomial $P\in\Qbar[U_1,U_2]$ obeys $|P(\xi)| > e^{-X^d}$.
+  \end{enumerate}
+  \item \textup{(Conditional contrast.)} Under the conditional algebraic independence measure of \Cref{thm:s06-indep-meas} (which assumes \Cref{in:p051}\textup{(i)}--\textup{(ii)} and \Cref{in:geom}), all three equivalent properties \textup{(a)}--\textup{(c)} hold. Independently of \Cref{in:p051}\textup{(ii)}, \textup{(i)}--\textup{(ii)} do not establish \textup{(a)}--\textup{(c)} for general curves~$E$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~(i).}
+We first verify that neither~$1$ nor~$\sqrt{2}$ lies in~$\Omega$. If a nonzero algebraic number $\alpha$ belonged to~$\Omega$, repeatedly halving $\alpha$ would, by the discreteness of~$\Omega$, reach a non-lattice half-period $v=\alpha/2^n\notin\Omega$ with $2v\in\Omega$. Then $v$ is algebraic and $\wp(v)$ is a root of the cubic $f(x)=4x^3-g_2x-g_3=0$, hence also algebraic. Applying the unconditional single-logarithm separation \Cref{lem:s07-log-sep} to~$v$ with $a=v$ at a budget $L\ge 2$ exceeding the degrees and heights of $g_2,g_3,v,\wp(v)$ and $\log^+|v|$ yields $0=|v-v|>\exp(-L^{4000})$, a contradiction. By the same argument, neither~$1$ nor~$\sqrt{2}$ can satisfy $\wp'(\alpha)=0$, since $\wp'(\alpha)^2=f(\wp(\alpha))$ would again force $\wp(\alpha)$ to be algebraic and contradict \Cref{lem:s07-log-sep} with $v=a=\alpha$. Thus $w(z)$ is finite, $\dist(z_j,\Omega)>0$, $\wp'(z_j)\ne 0$, and the model, size, and period-distance bounds hold for all sufficiently large~$X$. The parametric Jacobian $D_z(F\circ w)(z)=\operatorname{diag}(1,2\sqrt{2})$ is manifestly invertible.
+
+By \Cref{thm:s06-selection}(i) (unconditionally, since non-real lattice multipliers and their conjugates are eigenvalue pairs of $2\times 2$ integer matrices while real lattice multipliers act as real scalars preserving~$\Omega$ and hence lie in~$\Z$), the endomorphism field~$k$ is either~$\Q$ or an imaginary quadratic field. Therefore $\sqrt{2}\notin k$. For any nonzero row $q=(q_1,q_2)\in O^2$, we have $q_1^2-2q_2^2\ne 0$ (if $q_2=0$ then $q_1\ne 0$; if $q_2\ne 0$ then $(q_1/q_2)^2\ne 2$ as $\sqrt{2}\notin k$). Since $q_1^2-2q_2^2\in O\setminus\{0\}$ is an algebraic integer whose conjugates share the same modulus and whose norm is a nonzero integer, $|q_1^2-2q_2^2|\ge 1$. Hence for every nonzero $q\in O^2$ with $\|q\|_\infty\le X^A$ and all sufficiently large~$X$,
+\[
+  |q_1 + q_2\sqrt{2}| = \frac{|q_1^2 - 2q_2^2|}{|q_1 - q_2\sqrt{2}|}
+  \ge \frac{1}{(1+\sqrt{2})X^A} > e^{-X},
+\]
+which simultaneously proves short near-row avoidance and rules out any nonzero exact homogeneous row $q\cdot z=0$.
+
+\smallskip
+\noindent\emph{Part~(ii): \textup{(a)} $\implies$ \textup{(b)}.}
+Assume~(a) holds with exponent~$d$ for all sufficiently large~$X$. Because no nonzero $q\in O^2$ satisfies $q\cdot z=0$, property~(a) forbids $|H(z,\xi)|\le e^{-X^d}$ (and in particular forbids $H(z,\xi)=0$) for every budget-$X$ integer polynomial~$H$ obeying $\rank D_{(Z,U)}(F_1,F_2,H)(z,\xi)=3$. We first claim that $\xi_1=\wp(1)$ and $\xi_2=\wp(\sqrt{2})$ are algebraically independent over~$\Q$. Suppose instead that there exists a nonzero polynomial in $\Z[U_1,U_2]$ vanishing at~$\xi$, and let $P_0\in\Z[U_1,U_2]\setminus\{0\}$ have minimal total degree among all such polynomials. Since $P_0$ is nonconstant, at least one partial derivative $\partial_{U_j}P_0$ is a nonzero integer polynomial of strictly smaller total degree, whence $\partial_{U_j}P_0(\xi)\ne 0$ by minimality. Viewing $H(Z,U):=P_0(U)$ as independent of~$Z$, the ambient Jacobian
+\[
+  D_{(Z,U)}(F_1,F_2,H)(z,\xi) =
+  \begin{pmatrix}
+    1 & 0 & 0 & 0 \\
+    0 & 2\sqrt{2} & 0 & 0 \\
+    0 & 0 & \partial_{U_1}P_0(\xi) & \partial_{U_2}P_0(\xi)
+  \end{pmatrix}
+\]
+has rank~$3$. For sufficiently large~$X$, $H$ is a budget-$X$ integer polynomial with $H(z,\xi)=0\le e^{-X^d}$, contradicting~(a). Thus $\xi_1,\xi_2$ are algebraically independent over~$\Q$. Now let $P\in\Z[U_1,U_2]\setminus\{0\}$ be any budget-$X$ integer polynomial. If $P$ is a nonzero integer constant, then $|P(\xi)|\ge 1>e^{-X^d}$ holds trivially. If $P$ is nonconstant, at least one partial derivative $\partial_{U_j}P$ is nonzero and hence cannot vanish at~$\xi$ by algebraic independence; setting $H(Z,U):=P(U)$ satisfies the rank-$3$ condition, so~(a) yields $|P(\xi)|>e^{-X^d}$. This proves~(b) with the same exponent~$d$.
+
+\smallskip
+\noindent\emph{Part~(ii): \textup{(b)} $\implies$ \textup{(c)}.}
+Assume~(b) holds with exponent~$d$ for all sufficiently large~$X$. Let $P\in\Qbar[U_1,U_2]\setminus\{0\}$ be any budget-$X$ polynomial, with coefficient field $L=\Q(\mathrm{coeff}(P))$ of degree $m=[L:\Q]\le X$. The number of monomials of~$P$ is at most $\binom{\lfloor X\rfloor+2}{2}\le (X+1)^2$. For each nonzero coefficient~$c$ of~$P$, let $a_c\in\Z_{>0}$ be the positive leading coefficient of the primitive integer minimal polynomial of~$c$ (of degree $e_c\le m\le X$). By the Mahler-measure expression for the absolute logarithmic Weil height,
+\[
+  a_c\prod_{\sigma_c}\max\bigl(1,|\sigma_c(c)|\bigr) = \exp\bigl(e_c h(c)\bigr) \le e^{X^2},
+\]
+so $a_c\le e^{X^2}$, every conjugate satisfies $|\sigma(c)|\le e^{X^2}$, and $a_c c$ is an algebraic integer. Put $D_P := \prod_{c\ne 0} a_c\in\Z_{>0}$; then $\log D_P \le (X+1)^2 X^2$, and every coefficient of $D_P P$ is an algebraic integer in~$L$. Define
+\[
+  Q(U_1,U_2) := \prod_{\sigma: L\hookrightarrow\C}\sigma(D_P P)(U_1,U_2).
+\]
+Even when $L/\Q$ is not Galois, every coefficient of~$Q$ is a Galois-invariant algebraic integer and therefore lies in~$\Z$; moreover $Q\ne 0$ because every factor is nonzero. We estimate the budget of~$Q$ and its value at~$\xi$:
+\begin{itemize}
+  \item the total degree satisfies $\deg Q \le m\deg P \le X^2$;
+  \item each factor $\sigma(D_P P)$ has at most $(X+1)^2$ terms, each of modulus at most $D_P e^{X^2}$, so the sum of absolute values of the coefficients of each factor is at most $(X+1)^2 D_P e^{X^2}$; by submultiplicativity of the $\ell_1$-norm under polynomial multiplication, every integer coefficient of~$Q$ has positive logarithm at most
+  \[
+    m\bigl(\log D_P + X^2 + 2\log(X+1)\bigr) \le X\bigl((X+1)^2 X^2 + X^2 + 2\log(X+1)\bigr) \le X^6
+  \]
+  for all sufficiently large~$X$;
+  \item at $\xi$, the identity embedding contributes $|\id(D_P P)(\xi)|=D_P|P(\xi)|$, while each of the remaining $m-1$ embeddings obeys $|\sigma(D_P P)(\xi)|\le (X+1)^2 D_P e^{X^2}\max(1,\|\xi\|_\infty)^X$, whence
+  \[
+    |Q(\xi)| \le D_P\Bigl((X+1)^2 D_P e^{X^2}\max(1,\|\xi\|_\infty)^X\Bigr)^{m-1}|P(\xi)| \le e^{X^6}|P(\xi)|
+  \]
+  for all sufficiently large~$X$ (as the logarithm of the prefactor is $O(X^5)$ for fixed~$\xi$).
+\end{itemize}
+Thus $Q$ is a nonzero budget-$X^6$ integer polynomial for all sufficiently large~$X$. Applying~(b) at budget $X^6$ gives
+\[
+  |P(\xi)| \ge e^{-X^6}|Q(\xi)| > \exp\bigl(-(X^6)^d - X^6\bigr) > \exp\bigl(-X^{6d+1}\bigr)
+\]
+for all sufficiently large~$X$, establishing~(c) with exponent $6d+1$.
+
+\smallskip
+\noindent\emph{Part~(ii): \textup{(c)} $\implies$ \textup{(a)}.}
+Assume~(c) holds with exponent~$d$ for all sufficiently large~$X$. Let $H\in\Z[Z_1,Z_2,U_1,U_2]$ be any nonzero budget-$X$ integer polynomial with $\rank D_{(Z,U)}(F_1,F_2,H)(z,\xi)=3$. Because $D_{(Z,U)}(F_1,F_2)(z,\xi)$ spans $\dd Z_1$ and $\dd Z_2$, the rank-$3$ condition means that the partial derivatives $\partial_{U_1}H(z,\xi)$ and $\partial_{U_2}H(z,\xi)$ do not both vanish. Therefore the specialized polynomial $P(U_1,U_2):=H(1,\sqrt{2},U_1,U_2)$ in $\Z[\sqrt{2}][U_1,U_2]$ has a nonzero partial derivative at~$\xi$, hence is nonzero. Its total degree is at most $X\le X^2$, its coefficient field lies in $\Q(\sqrt{2})$ (degree at most $2\le X^2$), and each coefficient is an algebraic integer in $\Z[\sqrt{2}]$ formed by summing at most $\binom{\lfloor X\rfloor+2}{2}\le (X+1)^2$ integer terms of modulus at most $e^X$ weighted by $1^a(\pm\sqrt{2})^b$ ($a+b\le X$); thus both conjugates of every coefficient have modulus at most $(X+1)^2 e^X 2^{X/2}$, giving Weil height at most $\log\bigl((X+1)^2 e^X 2^{X/2}\bigr)\le X^2$ for all sufficiently large~$X$. Applying~(c) at budget $X^2$ yields
+\[
+  |H(z,\xi)| = |P(\xi)| > \exp\bigl(-(X^2)^d\bigr) = \exp\bigl(-X^{2d}\bigr),
+\]
+so the inequality $|H(z,\xi)|\le e^{-X^{2d}}$ never occurs, and~(a) holds with exponent~$2d$.
+
+\smallskip
+\noindent\emph{Part~(iii).}
+By Part~(i), the algebraic numbers $1$ and $\sqrt{2}$ are nonzero and linearly independent over~$k$. Restricting \Cref{thm:s06-indep-meas} (which assumes \Cref{in:p051}\textup{(i)}--\textup{(ii)} and \Cref{in:geom}) to polynomials independent of~$\zeta$ immediately yields~(c), and hence~(a) and~(b) by Part~(ii).
+\end{proof}
+
+\begin{remark}[What the converse reduction isolates]\label{rem:s12-barrier}
+Taken together, \Cref{thm:s12-converse-j} and \Cref{prop:s12-sample} sharpen the logical architecture of Part~II and Part~IV from both directions. On the one hand, \Cref{thm:s12-converse-j} compresses the entire ordinary-graph elliptic package---arbitrary-precision common lifting, exact homogeneous endomorphism rank across all $1\le r\le s$, and global multiple-root separation, including all singular centers and near-row degeneracies---down to the single regular-root criterion $J(A,d)$ on $2\le r\le s$ slots. On the other hand, \Cref{prop:s12-sample} demonstrates that even fixing a single curve~$E$ and a single regular center $z=(1,\sqrt{2})$ inside $J(A,d)$ is already equivalent to a quantitative two-variable algebraic independence measure for $(\wp_\Omega(1),\wp_\Omega(\sqrt{2}))$, a benchmark well beyond presently available unconditional transcendence techniques. Conversely, verifying $J(A,d)$ at any single fixed center does not settle the varying-root criterion across all regular roots. Any future unconditional proof of the elliptic lifting, rank, and separation theorems avoiding \Cref{in:p051}(ii) must therefore supply a uniform method capable of establishing $J(A,d)$ across varying regular roots.
+\end{remark}

@@ -1,0 +1,528 @@
+\section{Polynomial-Bit-Time Return Lattices and Effective Mordell--Lang}\label{sec:return-lattices}
+
+This section initiates Part~VII by turning the algebraic-point logarithm constant theorem of \Cref{sec:torsion-cosets} (\Cref{thm:s10-log-const}) into deterministic polynomial-bit-time algorithms for effective Mordell--Lang return sets on a fixed abelian variety over a number field. Our main results address the fixed-ambient setting of Goel's open problem~\cite[Open Question~9.1]{Goel26-SkolemML}: whereas qualitative Turing decidability and effective decompositions in broad finitely generated commutative rings are pursued without elementary complexity bounds in~\cite{Goel26-SkolemML}, fixing the ambient abelian variety $A/K$ and its projective embedding enables deterministic Turing algorithms running in polynomial bit time in the dense homogeneous input length $L$, while outputting return lattices whose cardinality and \emph{numerical} base and basis entries are all bounded by $L^{O(1)}$.
+
+We state the scope and constant dependencies transparently from the outset. Throughout this section, all implicit constants, polynomial exponents, and precomputed algebraic data—including finite extensions of $K$, finite affine chart atlases, group-law rational formulas, polarization and endomorphism bases, and (in \Cref{cor:s17-var-points}) a fixed Mordell--Weil basis of $A(K)$—depend on the fixed ambient variety $A/K$ and its projective embedding (and on the fixed generators $P_0,\dots,P_k$ in \Cref{thm:s17-return}). We do not claim uniformity over varying ambient varieties, nor do we assume an algorithm computing Mordell--Weil generators from a varying abelian variety; accordingly, Open Question~9.1 of~\cite{Goel26-SkolemML} remains open in uniform-in-ambient generality. Logically, \Cref{prop:s17-slice,thm:s17-return,cor:s17-var-points} depend on the external inputs behind \Cref{thm:s10-log-const} (\Cref{in:p051,in:geom}), together with classical N\'eron--Tate canonical heights (\Cref{in:equidist}(e)) and fixed-dimension real algebraic elimination (\Cref{in:noether}(d)); \Cref{cor:s17-real-ordered} additionally retains the real-closure premise of \Cref{thm:s18-mazur}.
+
+\subsection{Reduction to a Dense Cyclic Generator and Pullback Complexity}\label{subsec:s17-pullback}
+
+We first fix our input encoding and reduce return sets along an arbitrary finitely generated subgroup to independent multiples of a single Zariski-dense cyclic generator.
+
+\paragraph{Input encoding.}
+Let $K\subset\C$ be a fixed number field of degree $\delta_K=[K:\Q]$ with a fixed integral $\Z$-basis $\omega_1,\dots,\omega_{\delta_K}$ of $\cO_K$, and let $A/K$ be a fixed positive-dimensional abelian variety equipped with a fixed projective embedding $A\hookrightarrow\PP^{M_A}_K$ ($M_A\ge 1$). A Zariski-closed subset $X\subseteq A$ is presented over $K$ by a finite list of homogeneous polynomials $F_1,\dots,F_\mu\in K[X_0,\dots,X_{M_A}]$ in \emph{dense} format: each $F_\ell$ of degree $d_\ell$ is given by the ordered array of all $\binom{d_\ell+M_A}{M_A}$ coefficients, with each coefficient encoded as $q^{-1}\sum_{j=1}^{\delta_K} c_j\omega_j$ ($q\in\Z_{>0}$, $c_j\in\Z$ in binary). Let $L\ge 2$ denote the total input bit-length of this presentation. Because $M_A\ge 1$ and the encoding is dense, we automatically have $\mu\le L$, $\deg F_\ell\le L$, and at most $L$ terms per polynomial. Clearing the common denominator of each $F_\ell$ (multiplying by the product of the positive denominators appearing in $F_\ell$, whose bit-length is at most $L$) produces homogeneous polynomials $\widetilde{F}_1,\dots,\widetilde{F}_\mu\in\cO_K[X_0,\dots,X_{M_A}]$ defining the same closed locus $X$, with every $\cO_K$-basis coordinate of every coefficient having bit-length at most $2L$.
+
+\paragraph{Reduction to independent multiples of a dense generator.}
+Fix finitely many points $P_0,P_1,\dots,P_k\in A(K)$ ($k\ge 0$). If $k=0$, membership of $P_0$ in $X$ is decided directly in $\poly(L)$ bit time by evaluating $\widetilde{F}_1,\dots,\widetilde{F}_\mu$ at the fixed coordinates of $P_0$. Assume henceforth that $k\ge 1$. Inside the product $A^k$, consider the single point $P:=(P_1,\dots,P_k)\in A^k(K)$ and define
+\[
+  B := \bigl(\overline{\Z P}^{\,\Zar}\bigr)^0 \subseteq A^k,
+\]
+the identity component of the Zariski closure of the cyclic subgroup $\Z P\subseteq A^k$. Because $\Z P\subset A^k(K)$ is stable under $\Gal(\Kbar/K)$, both $\overline{\Z P}^{\,\Zar}$ and its identity component $B$ are defined over $K$ (and hence are fixed abelian subvarieties of $A^k$). Let $m\ge 1$ be a fixed positive integer divisible by the exponent of the finite component group $\overline{\Z P}^{\,\Zar}/B$, and set $Q:=[m]P\in B(K)$. Since multiplication by $m$ is a surjective morphism $[m]:B\to B$ sending the Zariski-dense subset $\Z P\cap B$ into $\Z Q$, the cyclic subgroup $\Z Q$ is Zariski dense in $B$.
+
+If $B=0$, then $P$ is a torsion point of order dividing $m$, so $[m]P_i=0_A$ for every $i=1,\dots,k$. The return set $\cR(X)=\{n\in\Z^k : P_0+\sum_{i=1}^k [n_i]P_i\in X\}$ is then a union of residue classes $r+m\Z^k$ ($r\in\{0,\dots,m-1\}^k$), and membership of each residue class is decided directly in $\poly(L)$ bit time by evaluating $\widetilde{F}_1,\dots,\widetilde{F}_\mu$ at the fixed coordinates of $P_0+\sum_{i=1}^k [r_i]P_i$.
+
+Assume henceforth that $g:=\dim B\ge 1$. Write $\pi_i:B\hookrightarrow A^k\to A$ for the restriction of the $i$-th coordinate projection ($1\le i\le k$), so that $\pi_i(Q)=[m]P_i$. Partitioning $n\in\Z^k$ into the $m^k$ residue classes $n=r+ma$ with $r=(r_1,\dots,r_k)\in\{0,\dots,m-1\}^k$ and $a=(a_1,\dots,a_k)\in\Z^k$, we have
+\[
+  P_0 + \sum_{i=1}^k [r_i + ma_i]P_i = P_0 + \sum_{i=1}^k [r_i]P_i + \sum_{i=1}^k \pi_i\bigl([a_i]Q\bigr).
+\]
+Define the fixed morphism $\Sigma_r:B^k\to A$ by $\Sigma_r(Y_1,\dots,Y_k):=P_0+\sum_{i=1}^k [r_i]P_i+\sum_{i=1}^k \pi_i(Y_i)$ and put $X_{*,r}:=\Sigma_r^{-1}(X)\subseteq B^k$. Then $r+ma\in\cR(X)$ if and only if
+\begin{equation}\label{eq:s17-reduced-orbit}
+  \bigl([a_1]Q,\dots,[a_k]Q\bigr) \in X_{*,r} \subseteq B^k.
+\end{equation}
+More generally, for an integer $0\le d\le k$, a base vector $a_0\in\Z^k$, and an integer matrix $U\in\Z^{k\times d}$ of full column rank $d$, define the affine-linear group morphism $\Phi_{a_0,U}:B^d\to B^k$ by
+\begin{equation}\label{eq:s17-phi-map}
+  \Phi_{a_0,U}(Y_1,\dots,Y_d) := \Bigl([a_{0,i}]Q + \sum_{j=1}^d [U_{ij}]Y_j\Bigr)_{i=1}^k,
+\end{equation}
+and define the pullback closed subset $X_{r;a_0,U}:=(\Sigma_r\circ\Phi_{a_0,U})^{-1}(X)\subseteq B^d$ (when $d=0$, $B^0$ is a single point mapped to $([a_{0,i}]Q)_{i=1}^k$).
+
+\begin{lemma}[Pullback complexity and deterministic feasibility test]\label{lem:s17-pullback}
+Fix $(K,A,A\hookrightarrow\PP^{M_A}_K,P_0,\dots,P_k)$, $B=(\overline{\Z P}^{\,\Zar})^0$ of dimension $g\ge 1$, $Q=[m]P\in B(K)$, and a fixed finite affine open atlas $\{U_\alpha\}$ of $B$ with closed embeddings $x_\alpha:U_\alpha\hookrightarrow\A^{N_B}$ over a fixed finite extension $K_1/K$ (inducing the product affine atlas $\{U_{\vec{\alpha}}\}$ on $B^d$ for every $0\le d\le k$). Let $r\in\{0,\dots,m-1\}^k$, let $0\le d\le k$, and let $a_0\in\Z^k$ and $U\in\Z^{k\times d}$ satisfy $\max(\|a_0\|_\infty,\|U\|_\infty)\le M$ for a real bound $M\ge 1$ (with $\|U\|_\infty=0$ when $d=0$). Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Zariski density criterion.)} We have $X_{r;a_0,U}=B^d$ if and only if $r+m(a_0+Uu)\in\cR(X)$ for every $u\in\Z^d$.
+  \item \textup{(Polynomial chart complexity.)} On every product affine chart $U_{\vec{\alpha}}$ of $B^d$, the closed subset $X_{r;a_0,U}\cap U_{\vec{\alpha}}$ is cut out by a finite system of polynomials over $K_1$ whose equation count, total degrees, and absolute logarithmic Weil heights of coefficients are all bounded by $\poly(L+M)$.
+  \item \textup{(Deterministic $\poly(L+M)$ feasibility decision.)} Given the dense homogeneous presentation of $X$ (of bit-length $L\ge 2$) together with $(r,a_0,U)$, one can decide deterministically whether $X_{r;a_0,U}=B^d$ in $\poly(L+M)$ Turing bit time, with implicit constants depending only on the fixed ambient data.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), we first verify by induction on $d\ge 0$ that $(\Z Q)^d$ is Zariski dense in $B^d$. The base case $d=0$ is trivial and $d=1$ holds by the choice of $Q$. If $d\ge 2$ and $W\subseteq B^d$ is a Zariski-closed subset containing $(\Z Q)^d$, then for every fixed $(x_1,\dots,x_{d-1})\in (\Z Q)^{d-1}$ the fiber $\{y\in B : (x_1,\dots,x_{d-1},y)\in W\}$ is a closed subset of $B$ containing $\Z Q$, hence equals all of $B$. Consequently, for every fixed $y\in B$, the closed subset $\{(x_1,\dots,x_{d-1})\in B^{d-1} : (x_1,\dots,x_{d-1},y)\in W\}$ contains $(\Z Q)^{d-1}$, hence equals $B^{d-1}$ by the induction hypothesis; therefore $W=B^d$. Now $r+m(a_0+Uu)\in\cR(X)$ holds for all $u\in\Z^d$ if and only if $([u_1]Q,\dots,[u_d]Q)\in X_{r;a_0,U}$ for all $u\in\Z^d$, i.e., $(\Z Q)^d\subseteq X_{r;a_0,U}$; since $X_{r;a_0,U}$ is Zariski closed in $B^d$, this is equivalent to $X_{r;a_0,U}=B^d$.
+
+For~(ii) and~(iii), enlarge $K$ to a fixed finite extension $K_1\subset\C$ if necessary so that all fixed affine charts $(U_\alpha,x_\alpha)$ of $B$, all coordinate projections $\pi_i$, and the fixed rational atlases below are defined over $K_1$. Fix a $\Z$-basis $\eta_1,\dots,\eta_{\delta_1}$ of $\cO_{K_1}$, and define for $\gamma=\sum_{s=1}^{\delta_1} c_s\eta_s\in\cO_{K_1}$ the integral $\ell_1$-norm $\|\gamma\|_{\mathrm{int}}:=\sum_{s=1}^{\delta_1}|c_s|$, and for a polynomial $f=\sum_\nu \gamma_\nu y^\nu\in\cO_{K_1}[y]$ the norm $\|f\|_1:=\sum_\nu \|\gamma_\nu\|_{\mathrm{int}}$. Because the multiplication table of $\eta_1,\dots,\eta_{\delta_1}$ is fixed, there exists a fixed constant $C_{\mathrm{mult}}\ge 1$ such that $\|f_1 f_2\|_1\le C_{\mathrm{mult}}\|f_1\|_1\|f_2\|_1$ for all $f_1,f_2\in\cO_{K_1}[y]$, while the absolute logarithmic Weil height of every coefficient of $f$ is bounded by $O(1+\log^+\|f\|_1)$ (since all archimedean embeddings of $\eta_s$ are fixed and $f$ has integral coefficients).
+
+Because $B$ is a fixed abelian variety, the morphisms $[2]:B\to B$, $[-1]:B\to B$, and $+:B\times B\to B$ are covered by finitely many fixed principal-open rational branches over $K_1$. Specifically, for each pair of charts $(U_\gamma,U_{\gamma'})$, the open subset $U_\gamma\cap[2]^{-1}(U_{\gamma'})$ is a finite union of fixed principal opens $D(q)\subseteq U_\gamma$ on each of which $[2]$ is represented by a tuple of rational functions $(p_1/q,\dots,p_{N_B}/q)$ with $p_j,q\in\cO_{K_1}[x_\gamma]$; an analogous finite principal-open cover represents $+:U_{\gamma_1}\times U_{\gamma_2}\to U_{\gamma'}$ and $[-1]:U_\gamma\to U_{\gamma'}$, as well as the fixed projective map $\Sigma_r:B^k\to A\hookrightarrow\PP^{M_A}_K$. Let $C_{\mathrm{br}}\ge 2$ bound the number of branches leaving any chart for doubling, negation, or adding an input variable $Y$, and let $\Delta_0\ge 2$ bound the total degree of all numerator and denominator polynomials in these fixed formulas.
+
+We now construct explicit rational-function branches for multiplication $[n]Y$ ($|n|\le M$) on a fixed chart $U_\alpha$ of $B$ via most-significant-bit double-and-add. The case $n=0$ is the constant point $0_B$, and negative $n$ reduces to $|n|$ followed by one fixed negation step. For $n\ge 1$, write the binary expansion $n=\sum_{s=0}^t \eps_s 2^{t-s}$ with $\eps_0=1$, $\eps_s\in\{0,1\}$, and $t=\lfloor\log_2 n\rfloor\le\log_2(2+M)$. Initialize $R_0(Y):=Y$ on $U_\alpha$ ($1$ branch, degree $1$). At step $s\in\{1,\dots,t\}$, set $R'_s(Y):=[2]R_{s-1}(Y)$, and if $\eps_s=1$ set $R_s(Y):=R'_s(Y)+Y$ (else $R_s:=R'_s$). Crucially, each step composes a fixed rational map with \emph{only one} previous branch $R_{s-1}(Y)$ (the summand $Y$ is the original chart variable on $U_\alpha$, so its chart is already fixed and causes no squaring of branch counts). If a branch at step $s-1$ represents $R_{s-1}$ in chart $U_\gamma$ as $(f_{s-1,1}/g_{s-1},\dots,f_{s-1,N_B}/g_{s-1})$ on $\{g_1\ne 0,\dots,g_{s-1}\ne 0\}$ and we apply a fixed branch $(p_1/q,\dots,p_{N_B}/q)$ of degree at most $\Delta_0$, clearing denominators by multiplying numerator and denominator by $g_{s-1}^{\Delta_0}$ yields new polynomials
+\[
+  f_{s,j} := g_{s-1}^{\Delta_0}\, p_j(f_{s-1}/g_{s-1}), \qquad g_s := g_{s-1}^{\Delta_0}\, q(f_{s-1}/g_{s-1}) \in \cO_{K_1}[y],
+\]
+valid on $\{g_1\ne 0,\dots,g_{s-1}\ne 0,\,g_s\ne 0\}$ (since $g_{s-1}\ne 0$ makes $g_s\ne 0$ equivalent to $q(f_{s-1}/g_{s-1})\ne 0$). Letting $B_s$, $D_s$, and $H_s$ denote the branch count, maximum polynomial degree, and maximum value of $\log^+\|f\|_1$ at step $s$, we obtain the recurrences
+\[
+  B_s \le C_1 B_{s-1}, \qquad D_s \le \Delta_1 D_{s-1} + \Delta_1, \qquad H_s \le \Delta_1 H_{s-1} + C_2,
+\]
+for fixed constants $C_1,C_2,\Delta_1\ge 2$ depending only on the fixed rational atlas. After $t=O(1+\log_2(2+M))$ steps, we obtain at most $C_1^t=(2+M)^{O(1)}$ branches, each carrying at most $O(1+\log_2(2+M))$ denominator conditions $g_\nu\ne 0$, with all degrees and values of $\log^+\|\cdot\|_1$ bounded by $O(\Delta_1^t)=(2+M)^{O(1)}$. Because the number of variables $N_B$ is fixed, each dense intermediate polynomial has at most $\binom{D_t+N_B}{N_B}=(2+M)^{O(1)}$ monomials and coefficient bit-length $O(H_t)=(2+M)^{O(1)}$, so the entire branch table for $[n]Y$ is constructed in $\poly(M)$ bit time.
+
+Evaluating the same binary addition chain at the fixed point $Q\in B(K_1)$ yields projective/chart coordinates of $[a_{0,i}]Q$ of bit-length $\poly(M)$ in $\poly(M)$ bit time (without branching). Since $d\le k$ is fixed, combining the branch tables for $[U_{ij}]Y_j$ ($1\le i\le k$, $1\le j\le d$) via $d$ fixed addition steps and composing with the fixed projective coordinate branches of $\Sigma_r:B^k\to A\hookrightarrow\PP^{M_A}_K$ produces, on every fixed product chart $U_{\vec{\alpha}}\subseteq B^d$ (in the fixed number $N_d=dN_B$ of affine chart coordinates), a finite cover $U_{\vec{\alpha}}=\bigcup_{\beta} W_\beta$ by at most $\poly(M)$ principal open subsets $W_\beta=\{y\in U_{\vec{\alpha}} : g_{\beta,1}(y)\ne 0,\dots,g_{\beta,s_\beta}(y)\ne 0\}$ with $s_\beta=O(\log(2+M))$ and all degrees and $\log^+\|\cdot\|_1$-norms bounded by $\poly(M)$, together with cleared projective coordinate tuples $P_\beta=(P_{\beta,0},\dots,P_{\beta,M_A})\in\cO_{K_1}[y]^{M_A+1}$ (representing $\Sigma_r\circ\Phi_{a_0,U}$ on $W_\beta$ without simultaneous vanishing) of degree and $\log^+\|\cdot\|_1$-norm bounded by $\poly(M)$. (When $d=0$, there is a single constant tuple $P_\beta\in\cO_{K_1}^{M_A+1}$ of bit-length $\poly(M)$.)
+
+Now substitute $P_\beta$ into the denominator-cleared homogeneous defining equations $\widetilde{F}_1,\dots,\widetilde{F}_\mu\in\cO_K[X_0,\dots,X_{M_A}]$ of $X$ (recall $\mu\le L$, $\deg\widetilde{F}_\ell\le L$, at most $L$ terms, and $\log^+\|\widetilde{F}_\ell\|_1=O(L)$). Setting $F_{\ell,\beta}(y):=\widetilde{F}_\ell(P_{\beta,0}(y),\dots,P_{\beta,M_A}(y))\in\cO_{K_1}[y]$ gives polynomials of degree at most $L\cdot\poly(M)=\poly(L+M)$ and log-$\ell_1$-norm
+\[
+  \log^+\|F_{\ell,\beta}\|_1 \le O(L) + L\cdot\poly(M) = \poly(L+M),
+\]
+computed in dense form (in the fixed $N_d$ variables) in deterministic $\poly(L+M)$ bit time.
+
+To prove~(ii), set $G_\beta(y):=\prod_{j=1}^{s_\beta} g_{\beta,j}(y)\in\cO_{K_1}[y]$ on each branch $\beta$ of $U_{\vec{\alpha}}$. Because $s_\beta=O(\log(2+M))$, both $\deg G_\beta$ and $\log^+\|G_\beta\|_1$ are $\poly(M)$. Consider the polynomial system
+\[
+  G_\beta(y)\,F_{\ell,\beta}(y) = 0 \qquad (\text{all branches }\beta\text{ on }U_{\vec{\alpha}},\ 1\le\ell\le\mu).
+\]
+If $y\in X_{r;a_0,U}\cap U_{\vec{\alpha}}$, then for every $\beta$ either $G_\beta(y)=0$ or $y\in W_\beta$, in which case $F_{\ell,\beta}(y)=0$; conversely, since $U_{\vec{\alpha}}=\bigcup_\beta W_\beta$, every $y\in U_{\vec{\alpha}}$ satisfies $G_{\beta_0}(y)\ne 0$ for some $\beta_0$, so $G_{\beta_0}(y)F_{\ell,\beta_0}(y)=0$ forces $F_{\ell,\beta_0}(y)=0$ for all $\ell$ and hence $y\in X_{r;a_0,U}$. The equation count is at most $\mu\cdot\poly(M)=\poly(L+M)$, and every degree and coefficient logarithmic Weil height is bounded by $\poly(L+M)$ over the fixed field $K_1$. This proves~(ii).
+
+To prove~(iii), observe that $X_{r;a_0,U}=B^d$ fails if and only if there exist a product chart $U_{\vec{\alpha}}$, a branch $\beta$ on $U_{\vec{\alpha}}$, an index $\ell\in\{1,\dots,\mu\}$, and a complex point $y\in U_{\vec{\alpha}}(\C)$ such that $g_{\beta,j}(y)\ne 0$ for all $1\le j\le s_\beta$ and $F_{\ell,\beta}(y)\ne 0$. To test this condition deterministically over $\R$ even when the fixed number field $K_1$ is non-real, we encode complex coordinates over $K_1$ into a fixed real algebraic extension as follows. Let
+\[
+  K_{1,\R} := \Q\bigl(\RePart(\gamma),\,\ImPart(\gamma) : \gamma\in K_1\bigr) \subset \R,
+\]
+which is a fixed finite real extension of $\Q$. Fix once and for all a primitive element $\xi\in K_{1,\R}$, its minimal polynomial $p_\xi\in\Z[T]$, a rational isolating interval $(a_\xi,b_\xi)\subset\R$ separating $\xi$ from all other real roots of $p_\xi$, and fixed rational polynomials $q_{s,1},q_{s,2}\in\Q[T]$ representing $\RePart(\eta_s)=q_{s,1}(\xi)$ and $\ImPart(\eta_s)=q_{s,2}(\xi)$ for our integral basis $\eta_1,\dots,\eta_{\delta_1}$ of $\cO_{K_1}$. Writing each complex chart coordinate as $y_\nu=u_\nu+\ii v_\nu$ ($u_\nu,v_\nu\in\R$, $1\le\nu\le N_d$) and clearing the single fixed common denominator of the $q_{s,1},q_{s,2}$ splits any polynomial $P(y)\in\cO_{K_1}[y]$ into integer polynomials $P^{\Re}(u,v;t),P^{\Im}(u,v;t)\in\Z[u,v,t]$ such that $P(u+\ii v)=0$ if and only if $P^{\Re}(u,v;\xi)=P^{\Im}(u,v;\xi)=0$, and $P(u+\ii v)\ne 0$ if and only if $(P^{\Re}(u,v;\xi))^2+(P^{\Im}(u,v;\xi))^2>0$. Letting $E_{\vec{\alpha}}=0$ denote the fixed polynomial equations cutting out the closed embedding $U_{\vec{\alpha}}\hookrightarrow\A^{N_d}$, the existence of a counterexample point $y\in W_\beta(\C)$ with $F_{\ell,\beta}(y)\ne 0$ is equivalent to the existential real algebraic sentence in the fixed number $2N_d+1$ of real variables $(u,v,t)$:
+\begin{multline*}
+  \exists\, u,v\in\R^{N_d},\ \exists\, t\in\R:\quad
+  p_\xi(t)=0 \;\wedge\; a_\xi<t<b_\xi \;\wedge\; E_{\vec{\alpha}}^{\Re}(u,v;t)=0 \;\wedge\; E_{\vec{\alpha}}^{\Im}(u,v;t)=0 \\
+  \wedge\; \bigwedge_{j=1}^{s_\beta}\Bigl(\bigl(g_{\beta,j}^{\Re}(u,v;t)\bigr)^2+\bigl(g_{\beta,j}^{\Im}(u,v;t)\bigr)^2>0\Bigr)
+  \;\wedge\; \Bigl(\bigl(F_{\ell,\beta}^{\Re}(u,v;t)\bigr)^2+\bigl(F_{\ell,\beta}^{\Im}(u,v;t)\bigr)^2>0\Bigr).
+\end{multline*}
+Here the variable count $2N_d+1$ is fixed, the number of atomic polynomials is $O(1+s_\beta)=O(\log(2+M))$, and every polynomial has degree $\poly(L+M)$ and integer coefficient bit-length $\poly(L+M)$. By fixed-dimension real algebraic decision (\Cref{in:noether}(d); \cite{Renegar92a,Renegar92b,Renegar92c} and~\cite[Appendix~A, Theorem~4]{OW14}), each sentence is decided deterministically in Turing bit time $\poly(L+M)$. Looping over the finitely many fixed charts $U_{\vec{\alpha}}$, the $\poly(M)$ branches $\beta$, and the $\mu\le L$ equations $\widetilde{F}_\ell$ decides whether $X_{r;a_0,U}=B^d$ in deterministic $\poly(L+M)$ bit time. (When $d=0$, the same test simply evaluates $F_{\ell,\beta}$ at the single point $P_\beta$ using $t=\xi$ in $1$ real variable.)
+\end{proof}
+
+Notice that the complexity bound in \Cref{lem:s17-pullback} is polynomial in the \emph{numerical} bound $M$ on the entries of $a_0$ and $U$, not merely in $\log M$. Consequently, the return-lattice algorithm in \Cref{subsec:s17-return} succeeds in polynomial bit time precisely because we first establish a polynomial bound on the numerical magnitudes of all lattice generators.
+
+\subsection{Short Affine Hyperplane Slicing via Logarithm-Constant Cosets}\label{subsec:s17-slice}
+
+The engine behind our numerical magnitude bound is the following geometric slicing proposition: any integer witness $n\in\Z^d$ whose orbit point $([n_1]Q,\dots,[n_d]Q)$ lands in a proper closed subset $V\subsetneq B^d$ must satisfy a nontrivial affine integer relation $h\cdot n=b$ whose coefficients and intercept grow only polynomially in the complexity of $V$ and $\log(2+\|n\|_\infty)$.
+
+\begin{proposition}[Short affine hyperplane slicing]\label{prop:s17-slice}
+Assume the external inputs of \Cref{thm:s10-log-const} (\Cref{in:p051,in:geom}). Fix a number field $K_1\subset\C$, a positive-dimensional abelian variety $B/K_1$ of dimension $g\ge 1$ with a fixed projective embedding $B\hookrightarrow\PP^{M_B}_{K_1}$, a fixed finite affine open atlas $\{U_\alpha\}$ of $B^d$ ($d\ge 1$ fixed) with closed embeddings $x_\alpha:U_\alpha\hookrightarrow\A^{N_\alpha}$ over $K_1$, a point $Q\in B(K_1)$ generating a Zariski-dense cyclic subgroup $\Z Q\subseteq B$, and a fixed logarithm $v\in\Lie(B)_{\C}$ with $\exp_B(v)=Q$. There exist constants $C_0,c_0\ge 1$, depending only on this fixed data, such that the following holds.
+
+Let $V\subsetneq B^d$ be any proper Zariski-closed subset whose restriction $V\cap U_\alpha$ on every chart $U_\alpha$ is cut out by polynomial equations over a number field $K_V\subset\C$ whose equation count, total degrees, absolute logarithmic Weil heights of coefficients, and joint field degree $[K_V:\Q]$ are all at most $S\ge 2$. If $n=(n_1,\dots,n_d)\in\Z^d$ satisfies
+\[
+  Y := \bigl([n_1]Q,\dots,[n_d]Q\bigr) \in V(\C),
+\]
+and we put $Z := S + 2 + \log(2+\|n\|_\infty)$, then there exist $h\in\Z^d\setminus\{0\}$ and $b\in\Z$ such that
+\begin{equation}\label{eq:s17-slice}
+  h\cdot n = b \qquad\text{and}\qquad \max\bigl(\|h\|_\infty,\,|b|\bigr) \le C_0\, Z^{c_0}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Because $d\ge 1$ and $g\ge 1$, the ambient dimension $D:=dg$ satisfies $D\ge 1$. We divide the proof into three steps: extracting a low-complexity algebraic coset containing $Y$ via \Cref{thm:s10-log-const}, projecting orthogonally to a nonzero short endomorphism $F\in\End(B^d)$ via a fixed polarization and GAGA, and recovering the short integer relation~\eqref{eq:s17-slice} from the positive definiteness of the N\'eron--Tate canonical height.
+
+\paragraph{Step 1: Extracting a low-complexity algebraic coset and transferring its height.}
+Since $B^d(\C)$ is compact and covered by the finitely many open sets $U_\alpha(\C)$, we may fix compact subsets $K_\alpha\subset U_\alpha(\C)$ covering $B^d(\C)$, yielding a fixed constant $M_{\mathrm{ch}}\ge 1$ such that every point of $B^d(\C)$ belongs to some $U_\alpha(\C)$ with $\|x_\alpha(\cdot)\|_\infty\le M_{\mathrm{ch}}$. Choose such a chart $(U_\alpha,x_\alpha)$ for our witness $Y$. Put $G:=B^d$ (of dimension $D=dg$), fix an identity chart $(U_e,x_e)$ of $G$ and an affine chart $(U_B,y_B)$ of the auxiliary group $B$ containing $Q$, and set
+\[
+  z := (n_1 v,\dots,n_d v) \in \Lie(G)_{\C} = (\Lie(B)_{\C})^d,
+\]
+so that $\exp_G(z)=Y\in U_\alpha(\C)$, $\|z\|_\infty\le \|v\|_\infty\|n\|_\infty$, and $\|x_\alpha(Y)\|_\infty\le M_{\mathrm{ch}}$.
+
+We apply \Cref{thm:s10-log-const} on $G=B^d$ with auxiliary group $B$, auxiliary logarithm $v$, and dimension parameter $p:=D-1\in\{0,\dots,D-1\}$. Write $W_G(z)=(z,x_\alpha(\exp_G z))$, and denote the formal auxiliary Lie variables corresponding to $v\in\Lie(B)_{\C}$ by $V_{\mathrm{aux}}=(V_{\mathrm{aux},1},\dots,V_{\mathrm{aux},g})$. To satisfy the projection-test hypothesis of \Cref{thm:s10-log-const}, we construct for every subset $I$ of $p+1=D$ distinct scalar coordinates of $W_G$ a polynomial test $F_I(V_{\mathrm{aux}},W_I)$ vanishing at $(v,W_I(z))$, remaining nonzero after specializing $V_{\mathrm{aux}}=v$, and having budget bounded by $Z^{O(1)}$.
+
+\begin{itemize}
+  \item \emph{Case 1: $I$ contains at least one Lie coordinate $Z_{j,\ell}$ ($1\le j\le d$, $1\le\ell\le g$).} Take the linear polynomial
+  \[
+    F_I(V_{\mathrm{aux}},W_I) := Z_{j,\ell} - n_j V_{\mathrm{aux},\ell}.
+  \]
+  At $(v,W_I(z))$ this vanishes identically since $z_{j,\ell}=n_j v_\ell$; specializing $V_{\mathrm{aux}}=v$ yields $Z_{j,\ell}-n_j v_\ell\not\equiv 0$; and its budget (degree $1$, field $\Q$, height $\log\max(1,|n_j|)$) is at most $\log(2+\|n\|_\infty)\le Z$.
+
+  \item \emph{Case 2: $I$ consists solely of $D$ group-chart coordinates from $x_\alpha$.} Let $\pi_I:U_\alpha\to\A^D$ denote the projection onto these $D$ coordinates. Because $V\subsetneq B^d$ is a proper closed subset of the irreducible $D$-dimensional variety $B^d$, we have $\dim(V\cap U_\alpha)\le D-1$, so the Zariski closure $\overline{\pi_I(V\cap U_\alpha)}^{\,\Zar}\subsetneq\A^D$ is a proper closed subset. We claim that there exist constants $C_2,c_2\ge 1$, depending only on $(B,d,\text{atlas})$, such that for every proper closed $V\subsetneq B^d$ of complexity at most $S\ge 2$ on $U_\alpha$ with $V\cap U_\alpha\ne\varnothing$, there is a nonzero polynomial $F_I\in\Qbar[W_I]$ vanishing on $\pi_I(V\cap U_\alpha)$ whose budget is at most $C_2 S^{c_2}$.
+
+  To prove this claim, suppose for contradiction that for a fixed pair $(\alpha,I)$ no polynomial bound $S^j$ holds. For every standard integer $j\ge 1$, pick $S_j\ge 2$ and a proper closed subset $V_j\subsetneq B^d$ of complexity at most $S_j$ on $U_\alpha$ (over a number field $K_{V_j}\subset\C$, with $V_j\cap U_\alpha\ne\varnothing$) such that every nonzero polynomial $F\in\Qbar[W_I]$ vanishing on $\pi_I(V_j\cap U_\alpha)$ has budget strictly greater than $S_j^j$. Fix a non-principal ultrafilter $\cU$ on $\N$ and pass to the ultrapower $(\cV(\R),\in)^\N/\cU$ of the set-theoretic superstructure over $\R$; this provides a countably saturated nonstandard model of the fixed finite set-theoretic fragment $T_0$ of \Cref{def:pre-nonstd} (with internal real closed field $\regR=\R^\N/\cU$ and algebraic closure $\regU=\regR[\ii]$) in which bounded-rank objects such as finite lists of unbounded-degree polynomials and number fields transfer by \L o\'s's theorem. Set the positive infinite scale $u:=[(S_j^j)_{j\ge 1}]\in\regR$, and write $\cD_{\mathrm{low}}:=u^{o(1)}$ for the low scale of \Cref{def:pre-nonstd} (distinguishing it from the dimension $D=dg$). For every standard rational $\eps>0$ and every $j>1/\eps$, we have $S_j=(S_j^j)^{1/j}<(S_j^j)^\eps$, so $S:=[(S_j)]\in\cD_{\mathrm{low}}$. By transfer in the superstructure ultrapower, the sequence of defining systems yields an internal proper closed subset $V:=[(V_j)]\subsetneq B^d_{\regU}$ whose internal defining system on $U_{\alpha,\regU}$ is jointly low over the internal number field $K_V:=[(K_{V_j})]$ (with equation count, total degrees, coefficient heights, and $[K_V:\Q]$ all bounded by $S\in\cD_{\mathrm{low}}$), and whose internal projection $\pi_I(V\cap U_{\alpha,\regU})\subset\A^D_{\regU}$ is nonempty and not Zariski dense in $\A^D_{\regU}$. Because the ambient dimension $N_\alpha$ and target dimension $D$ are standard (fixed), low fixed-dimension algebraically-closed-field elimination (\Cref{in:p051}(i); \cite[\S\S 7.4--7.5]{OAI-EZP}) applied to the existential projection formula defining $\pi_I(V\cap U_{\alpha,\regU})$ expresses this constructible set as an internally finite union $\bigcup_{\sigma=1}^{m_0} (\{P_{\sigma,1}=\cdots=P_{\sigma,a_\sigma}=0\}\setminus\{Q_\sigma=0\})$ of $m_0\in\cD_{\mathrm{low}}$ basic locally closed sets cut out by jointly low polynomials over the compositum $K_1 K_V$ (of degree at most $[K_1:\Q]S\in\cD_{\mathrm{low}}$). Because $\pi_I(V\cap U_{\alpha,\regU})$ is not Zariski dense in $\A^D_{\regU}$, no nonempty disjunct $\sigma$ can have all $P_{\sigma,1},\dots,P_{\sigma,a_\sigma}$ identically zero; picking one nonzero $P_{\sigma,j_\sigma}$ from each nonempty disjunct and setting $F_I:=\prod_\sigma P_{\sigma,j_\sigma}\in (K_1 K_V)[W_I]\setminus\{0\}$ produces a nonzero polynomial vanishing on $\pi_I(V\cap U_{\alpha,\regU})$. Since $m_0\in\cD_{\mathrm{low}}$ and each factor has total degree and affine coefficient height in $\cD_{\mathrm{low}}$ in the fixed $D$ variables, the product $F_I$ has total degree, coefficient-field degree $[K_1 K_V:\Q]$, and coefficient heights all lying in $\cD_{\mathrm{low}}$; in particular, its internal budget is strictly smaller than $u=[(S_j^j)]$. By transfer back to the standard superstructure, infinitely many $j$ admit a nonzero vanishing polynomial in $\Qbar[W_I]$ of budget $<S_j^j$, contradicting the choice of $V_j$. Taking the maximum over the finitely many fixed pairs $(\alpha,I)$ yields uniform $C_2,c_2\ge 1$. \claimqed
+\end{itemize}
+
+Let $b_0\ge 8$ be the maximum of the computable thresholds of \Cref{thm:s10-log-const} across the finitely many fixed charts $(U_\alpha,x_\alpha)$ of $G=B^d$. Choose fixed constants $C_1,c_1\ge 1$ so that $R:=C_1 Z^{c_1}\ge\max(2,C_2 Z^{c_2})$ dominates $\log^+\|W_G(z)\|_\infty$, $\log^+\|v\|_\infty$, the height and field degree of $y_B(Q)$, and the budgets of all $D$ linear locking tests $Z_{j,\ell}-n_j V_{\mathrm{aux},\ell}$ as well as all projection tests $F_I$ constructed above. Set $T:=R^{b_0}$. Because every test above vanishes \emph{exactly} at $(v,W_G(z))$, its modulus is $0\le e^{-T}$. Applying \Cref{thm:s10-log-const}(i) produces a point $z'\in\Lie(G)_{\C}$ with $\exp_G(z')\in U_\alpha$ at which all budget-$R$ tests of modulus at most $e^{-T}$ vanish simultaneously while $v$ remains unchanged. In particular, every linear locking test vanishes at $(v,W_G(z'))$, forcing
+\[
+  z'_{j,\ell} = n_j v_\ell = z_{j,\ell} \qquad (1\le j\le d,\ 1\le\ell\le g),
+\]
+whence $z'=z$ and $\exp_G(z')=Y$. At this exact point $z'=z$, the lossless coset conclusion of \Cref{thm:s10-log-const}(i) delivers a connected closed algebraic subgroup $H\subseteq B^d$ defined over $\Qbar$ with
+\[
+  \dim H \le p = D-1 < \dim(B^d),
+\]
+together with an algebraic translate point $a\in U_\alpha(\Qbar)$ such that $Y\in a+H$, the affine coordinates $x_\alpha(a)$ satisfy $\haff(x_\alpha(a))\le O(R^{b_0})=Z^{O(1)}$, and the integral period lattice $\Lambda_H:=\Lambda_{B^d}\cap\Lie(H)_{\C}$ admits a $\Z$-generating set whose cardinality and Euclidean norms are bounded by $R^{b_0}=Z^{O(1)}$. (We do not assert that $a+H\subseteq V$; the remaining steps use only the membership $Y\in a+H$.)
+
+We now transfer the height bound from the affine chart coordinates $x_\alpha(a)$ to the fixed product projective embedding $B^d\hookrightarrow\PP^{M_0}_{K_1}$ (induced via the Segre embedding from $B\hookrightarrow\PP^{M_B}_{K_1}$). For each projective coordinate $X_\nu$ ($0\le\nu\le M_0$), the open subset $U_\alpha\cap\{X_\nu\ne 0\}$ is covered by finitely many fixed principal affine opens $D(s_{\alpha,\nu,\mu})\subseteq U_\alpha$ ($s_{\alpha,\nu,\mu}\in K_1[x_\alpha]$). On each such principal open $D(s)$, every ratio $X_j/X_\nu\in\cO_{B^d}(D(s))=K_1[x_\alpha][s^{-1}]$ can be cleared by a single fixed power $s^e$ to give a fixed tuple of polynomials $(P_0,\dots,P_{M_0})\in K_1[x_\alpha]^{M_0+1}$ with $P_\nu=s^e$ representing the projective embedding on $D(s)$. Because this finite fixed collection of principal opens covers $U_\alpha$, our point $a\in U_\alpha(\Qbar)$ belongs to at least one $D(s)$, ensuring $P_\nu(x_\alpha(a))=s(x_\alpha(a))^e\ne 0$; thus $(P_0(x_\alpha(a)),\dots,P_{M_0}(x_\alpha(a)))$ has no simultaneous zero and gives valid projective coordinates for $a$. Bounding $|P_j(x_\alpha(a))|_{\mathfrak{v}}\le C_{\mathfrak{v}}\max(1,\|x_\alpha(a)\|_{\mathfrak{v}})^{D_{\max}}$ at every place $\mathfrak{v}$ of a number field containing $K_1$ and $x_\alpha(a)$ (where $D_{\max}$ is the maximum degree among these finitely many fixed polynomials) yields
+\begin{equation}\label{eq:s17-proj-height-a}
+  h_{\mathrm{proj}}(a) = h\bigl([P_0(x_\alpha(a)):\cdots:P_{M_0}(x_\alpha(a))]\bigr) \le D_{\max}\,\haff(x_\alpha(a)) + O(1) \le Z^{O(1)}.
+\end{equation}
+
+\paragraph{Step 2: Polarized orthogonal projection and a short algebraic endomorphism.}
+Fix a polarization on $B$ and endow $B^d$ with the product polarization, inducing a nondegenerate alternating Riemann form $E_{\mathrm{pol}}:\Lambda_{B^d}\times\Lambda_{B^d}\to\Z$ on the integral period lattice $\Lambda_{B^d}=H_1(B^d(\C),\Z)\cong\Z^{2D}$ (see~\cite{BL04,Mumford08}). Fix a $\Z$-basis of $\Lambda_{B^d}$, identifying $\Lambda_{B^d}\cong\Z^{2D}$ and $\Lie(B^d)_{\C}\cong\Lambda_{B^d}\otimes_\Z\R\cong\R^{2D}$. In this fixed basis, $E_{\mathrm{pol}}(u,w)=u^{\Tpose} J w$ for a fixed skew-symmetric nonsingular integer matrix $J\in\Z^{2D\times 2D}$ ($J^{\Tpose}=-J$, $\det J\ne 0$), and multiplication by $\ii$ on $\Lie(B^d)_{\C}$ acts via a fixed real matrix $\cJ\in\GL_{2D}(\R)$ with $\cJ^2=-I_{2D}$. By the Riemann bilinear relations, $E_{\mathrm{pol}}(\cJ u,\cJ w)=E_{\mathrm{pol}}(u,w)$ (equivalently $E_{\mathrm{pol}}(u,\cJ w)=-E_{\mathrm{pol}}(\cJ u,w)$) for all $u,w\in\R^{2D}$, and the symmetric form $(u,w)\mapsto E_{\mathrm{pol}}(u,\cJ w)$ is positive definite on $\R^{2D}$.
+
+Let $2r:=\rk_\Z\Lambda_H=2\dim H$, so $0\le r<D$. If $r=0$ (i.e., $H=0$), set $E:=I_{2D}$ and $F_*:=I_{2D}$. If $1\le r<D$, note that the fixed real isomorphism $\R^{2D}\xrightarrow{\sim}\Lie(B^d)_{\C}$ has bounded inverse, so the integer coordinates of the $\Z$-generators of $\Lambda_H$ from Step~1 have absolute values bounded by $Z^{O(1)}$. Extract from these generators a $\Q$-basis of $\Lambda_H\otimes_\Z\Q$ and place its integer coordinate vectors as the columns of a matrix $C\in\Z^{2D\times 2r}$ with $\|C\|_\infty\le Z^{O(1)}$. The real subspace $W_\R:=\Lie(H)_{\C}\subset\R^{2D}$ spanned by the columns of $C$ is $\cJ$-invariant because $\Lie(H)_{\C}$ is a complex subspace of $\Lie(B^d)_{\C}$. Consequently, $E_{\mathrm{pol}}|_{W_\R}$ is nondegenerate: if $w\in W_\R$ satisfies $E_{\mathrm{pol}}(w,u)=0$ for all $u\in W_\R$, taking $u=\cJ w\in W_\R$ yields $E_{\mathrm{pol}}(w,\cJ w)=0$, whence $w=0$ by positive definiteness. Therefore $\det(C^{\Tpose} J C)\ne 0$, and we define the rational projection matrix
+\[
+  E := I_{2D} - C(C^{\Tpose} J C)^{-1} C^{\Tpose} J \in \Q^{2D\times 2D}.
+\]
+By construction, $EC=0$, while $Ev=v$ for every $v\in W_\R^\perp:=\{v\in\R^{2D} : E_{\mathrm{pol}}(w,v)=0\ \forall w\in W_\R\}$. Since $\R^{2D}=W_\R\oplus W_\R^\perp$ and $r<D$, we have $W_\R^\perp\ne 0$ and $E$ is the nonzero projection onto $W_\R^\perp$ along $W_\R$. Moreover, for every $v\in W_\R^\perp$ and $w\in W_\R$, the $\cJ$-invariance of $W_\R$ gives $\cJ w\in W_\R$ and hence
+\[
+  E_{\mathrm{pol}}(w,\cJ v) = -E_{\mathrm{pol}}(\cJ w,v) = 0,
+\]
+so $\cJ(W_\R^\perp)=W_\R^\perp$. Because both $W_\R$ and $W_\R^\perp$ are $\cJ$-invariant, the projection $E$ commutes with $\cJ$: $E\cJ=\cJ E$.
+
+Set $\delta_H:=|\det(C^{\Tpose} J C)|\in\Z_{\ge 1}$ and clear the denominator by defining
+\[
+  F_* := \delta_H E = \delta_H I_{2D} - \sgn\bigl(\det(C^{\Tpose} J C)\bigr)\, C\,\adj(C^{\Tpose} J C)\, C^{\Tpose} J \in \Z^{2D\times 2D}.
+\]
+Since $2r<2D$ is bounded by the fixed integer $2D$ and $\|C^{\Tpose} J C\|_\infty\le O_D(\|C\|_\infty^2)=Z^{O(1)}$, Hadamard's inequality yields $\delta_H\le Z^{O(1)}$ and $\|\adj(C^{\Tpose} J C)\|_\infty\le Z^{O(1)}$, whence $F_*$ is a nonzero integer matrix with $\|F_*\|_\infty\le Z^{O(1)}$. Because $F_*$ preserves $\Lambda_{B^d}\cong\Z^{2D}$ and commutes with $\cJ$, it defines a nonzero holomorphic endomorphism $F:B^d(\C)\to B^d(\C)$ annihilating $H$. Its graph in the projective variety $B^d\times B^d$ is a compact complex analytic subvariety, hence algebraic by Serre's GAGA theorem (\Cref{in:geom}(d); \cite{Serre56}, cf.~\cite{Chow49}). Because the torsion points in the graph are Zariski dense and algebraic over $\Q$, every endomorphism of $B^d$ is defined over a fixed finite extension $K_2/K_1$ depending only on $(B,d)$. From $Y\in a+H$ and $F(H)=0$, we obtain
+\[
+  F(Y) = F(a).
+\]
+
+\paragraph{Step 3: Canonical heights and recovery of a short affine relation.}
+Fix a symmetric ample line bundle $\cL$ on $B$ (for instance $\cO_B(1)\otimes[-1]^*\cO_B(1)$ from $B\hookrightarrow\PP^{M_B}$) and endow $B^d$ with the product symmetric ample bundle $\cL^{\boxtimes d}$, whose associated N\'eron--Tate canonical height we denote by $\htate:B^d(\Qbar)\to\R_{\ge 0}$ (\Cref{in:equidist}(e); \cite{HS00}, \cite[Theorems~10.3.1 and~10.3.8]{ConradFeng}). By height comparison between fixed ample line bundles and~\eqref{eq:s17-proj-height-a}, we have
+\[
+  \htate(a) \le O\bigl(1 + h_{\mathrm{proj}}(a)\bigr) \le Z^{O(1)}.
+\]
+The homology representation $\End(B^d)\hookrightarrow\End_\Z(\Lambda_{B^d})\cong\Z^{2D\times 2D}$, $\varphi\mapsto\varphi_*$, is injective; hence $\End(B^d)$ is a fixed finitely generated free abelian group with a fixed $\Z$-basis $\varphi_1,\dots,\varphi_s$ ($s\le 4D^2$) defined over $K_2$. Selecting a fixed invertible $s\times s$ minor of the $4D^2\times s$ matrix formed by the entries of $(\varphi_1)_*,\dots,(\varphi_s)_*$ shows that in the expansion $F=\sum_{i=1}^s c_i\varphi_i$ ($c_i\in\Z$), we have $\max_{1\le i\le s}|c_i|\le O(\|F_*\|_\infty)\le Z^{O(1)}$. Each fixed endomorphism $\varphi_i$ satisfies $\htate(\varphi_i(x))\le C_{\varphi_i}(1+\htate(x))$ for all $x\in B^d(\Qbar)$ (by functoriality of Weil heights under fixed morphisms). Applying the quadratic triangle inequality for $\sqrt{\htate}$ to $F(a)=\sum_{i=1}^s [c_i]\varphi_i(a)$ gives
+\[
+  \sqrt{\htate(F(Y))} = \sqrt{\htate(F(a))} \le \sum_{i=1}^s |c_i|\sqrt{\htate(\varphi_i(a))} \le Z^{O(1)}\bigl(1+\sqrt{\htate(a)}\bigr) \le Z^{O(1)},
+\]
+and hence $\htate(F(Y))\le Z^{O(1)}$.
+
+Now define the homomorphism $\Delta_n:B\to B^d$ by $\Delta_n(x):=([n_1]x,\dots,[n_d]x)$, so that $Y=\Delta_n(Q)$ and $F(Y)=(F\circ\Delta_n)(Q)$. Consider the fixed free abelian group $\cM:=\Hom(B,B^d)$ (of rank at most $4Dg$), whose elements are defined over $K_2$, together with the evaluation homomorphism
+\[
+  \mathrm{ev}_Q : \cM \longrightarrow B^d(K_2)/B^d(K_2)_{\tors}, \qquad R \longmapsto R(Q)\bmod B^d(K_2)_{\tors}.
+\]
+We claim that $\mathrm{ev}_Q$ is injective. Indeed, if $R\in\cM$ satisfies $[N_0]R(Q)=0$ for some integer $N_0\ge 1$, then the morphism $[N_0]\circ R:B\to B^d$ vanishes on the Zariski-dense subgroup $\Z Q\subseteq B$, hence vanishes identically on $B$; on the torsion-free homology module $\Hom_\Z(\Lambda_B,\Lambda_{B^d})$, this forces $N_0 R_*=0$ and thus $R=0$. \claimqed
+
+Because $\htate$ induces a positive-definite quadratic form on $(B^d(K_2)/B^d(K_2)_{\tors})\otimes_\Z\R$ (\cite{HS00}, \cite[Theorem~10.3.8]{ConradFeng}) and both $\mathrm{ev}_Q$ and the homology map $R\mapsto R_*$ are injective on the finite-dimensional real vector space $\cM\otimes_\Z\R$, equivalence of norms yields a fixed constant $c_{\mathrm{ht}}>0$ such that
+\[
+  \htate(R(Q)) \ge c_{\mathrm{ht}}\,\|R_*\|_\infty^2 \qquad \text{for all } R\in\Hom(B,B^d).
+\]
+Setting $R:=F\circ\Delta_n$ gives $\|R_*\|_\infty\le c_{\mathrm{ht}}^{-1/2}\sqrt{\htate(F(Y))}\le Z^{O(1)}$. Partitioning $F_*\in\Z^{2D\times 2D}$ into $2g\times 2g$ blocks $(F_*^{(i,j)})_{1\le i,j\le d}$ relative to $\Lambda_{B^d}=\Lambda_B^{\oplus d}$, we have $(\Delta_n)_*=(n_1 I_{2g},\dots,n_d I_{2g})^{\Tpose}\in\Z^{2D\times 2g}$, so the $i$-th block of $R_*=F_*(\Delta_n)_*$ is
+\[
+  R_*^{(i)} = \sum_{j=1}^d n_j\, F_*^{(i,j)} \in \Z^{2g\times 2g} \qquad (1\le i\le d).
+\]
+Because $F_*\ne 0$, there exist indices $(i,\mu,\nu)$ and $j_0\in\{1,\dots,d\}$ such that $(F_*^{(i,j_0)})_{\mu,\nu}\ne 0$. Defining $h_j:=(F_*^{(i,j)})_{\mu,\nu}$ for $1\le j\le d$ and $b:=(R_*^{(i)})_{\mu,\nu}$ yields $h=(h_1,\dots,h_d)\in\Z^d\setminus\{0\}$ and $b\in\Z$ satisfying
+\[
+  h\cdot n = b, \qquad \|h\|_\infty \le \|F_*\|_\infty \le Z^{O(1)}, \qquad |b| \le \|R_*\|_\infty \le Z^{O(1)}.
+\]
+This establishes~\eqref{eq:s17-slice} and completes the proof.
+\end{proof}
+
+\subsection{The Deterministic Polynomial-Bit-Time Return-Lattice Algorithm}\label{subsec:s17-return}
+
+We now combine \Cref{lem:s17-pullback,prop:s17-slice} with recursive unimodular hyperplane elimination and a minimal-uncovered-witness bootstrap to eliminate the dependence on unknown solution norms and obtain a uniform polynomial bound on all return lattices.
+
+\begin{theorem}[Deterministic polynomial-bit-time return-lattice algorithm]\label{thm:s17-return}
+Assume the external inputs of \Cref{thm:s10-log-const} (\Cref{in:p051,in:geom}). Fix a number field $K$, an abelian variety $A/K$ with a fixed projective embedding $A\hookrightarrow\PP^{M_A}_K$, and finitely many points $P_0,P_1,\dots,P_k\in A(K)$ ($k\ge 0$). Given a Zariski-closed subset $X\subseteq A$ presented by dense homogeneous polynomials over $K$ of total input bit-length $L\ge 2$, there is a deterministic Turing algorithm running in $\poly(L)$ bit time that outputs the return set
+\begin{equation}\label{eq:s17-return-set}
+  \cR(X) := \bigl\{n=(n_1,\dots,n_k)\in\Z^k : P_0 + [n_1]P_1 + \cdots + [n_k]P_k \in X\bigr\}
+\end{equation}
+as a finite union $\bigcup_{\ell=1}^N (b^{(\ell)}+\Lambda^{(\ell)})$ of affine integer lattices (permitting the empty union and overlapping lattices), such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item the number of lattices satisfies $N\le L^{O(1)}$;
+  \item each lattice $b^{(\ell)}+\Lambda^{(\ell)}$ is presented by a base point $b^{(\ell)}\in\Z^k$ and a $\Z$-basis $v^{(\ell)}_1,\dots,v^{(\ell)}_{h_\ell}\in\Z^k$ ($0\le h_\ell\le k$) whose numerical magnitudes satisfy
+  \[
+    \max\Bigl(\|b^{(\ell)}\|_\infty,\,\max_{1\le j\le h_\ell}\|v^{(\ell)}_j\|_\infty\Bigr) \le L^{O(1)}.
+  \]
+\end{enumerate}
+All implicit constants and exponents depend only on the fixed ambient data $(K,A,A\hookrightarrow\PP^{M_A}_K,P_0,\dots,P_k)$.
+\end{theorem}
+
+\begin{proof}
+If $k=0$, membership of $P_0\in X$ is decided in $\poly(L)$ bit time and the theorem is trivial. Assume $k\ge 1$. As established in \Cref{subsec:s17-pullback}, form $P=(P_1,\dots,P_k)\in A^k(K)$, $B=(\overline{\Z P}^{\,\Zar})^0\subseteq A^k$, and a fixed integer $m\ge 1$ killing the finite component group of $\overline{\Z P}^{\,\Zar}$, so that $Q=[m]P\in B(K)$ generates a Zariski-dense cyclic subgroup of $B$. If $B=0$, the $m^k=O(1)$ residue classes $r+m\Z^k$ are tested directly in $\poly(L)$ bit time, immediately proving the theorem. Assume henceforth that $g=\dim B\ge 1$. Partitioning $\Z^k$ into the $m^k$ fixed residue classes $n=r+ma$, it suffices for each fixed $r\in\{0,\dots,m-1\}^k$ to compute the reduced return set
+\[
+  \cR_r(X) := \bigl\{a\in\Z^k : ([a_1]Q,\dots,[a_k]Q) \in X_{*,r}\bigr\}
+\]
+as a union of $L^{O(1)}$ affine integer lattices $b+V\Z^h$ with $\max(\|b\|_\infty,\|V\|_\infty)\le L^{O(1)}$; mapping each lattice back via $a\mapsto r+ma$ yields $(r+mb)+(mV)\Z^h$ with entries bounded by $m+mL^{O(1)}=L^{O(1)}$ (whose direction sublattice $mV\Z^h$ has index $m^h\le m^k$ inside its saturation $V\Z^h$ and need not be re-saturated).
+
+Recall that an affine integer lattice $\Lambda=b+V\Z^h\subseteq\Z^k$ ($b\in\Z^k$, $V\in\Z^{k\times h}$ of full column rank $h\in\{0,\dots,k\}$) is \emph{saturated} if $V\Z^h=\Z^k\cap V\Q^h$, equivalently $\Lambda=\Z^k\cap(b+V\Q^h)$. By Smith normal form, when $h\ge 1$, a full-column-rank matrix $V\in\Z^{k\times h}$ is saturated if and only if the greatest common divisor of all $\binom{k}{h}$ minors of size $h\times h$ of $V$ equals $1$ (when $h=0$, every singleton $\{b\}$ is saturated).
+
+\paragraph{Step 1: Existence of a pointwise-small saturated feasible lattice through any witness.}
+Fix an arbitrary solution $a\in\cR_r(X)$, and write $Y_0:=L+2+\log(2+\|a\|_\infty)$. We construct by finite induction on $j=0,1,\dots,t_0$ ($t_0\le k$) a sequence of saturated affine parametrizations $a=a^{(j)}+U^{(j)}u^{(j)}$ with $d_j=k-j$, $a^{(j)}\in\Z^k$, $U^{(j)}\in\Z^{k\times d_j}$ saturated of full column rank $d_j$, and $u^{(j)}\in\Z^{d_j}$, satisfying
+\begin{equation}\label{eq:s17-step-inv}
+  \max\bigl(\|a^{(j)}\|_\infty,\,\|U^{(j)}\|_\infty\bigr) \le Y_0^{O_j(1)}, \qquad \log\bigl(2+\|u^{(j)}\|_\infty\bigr) = O_j(Y_0).
+\end{equation}
+For $j=0$, set $a^{(0)}:=0$, $U^{(0)}:=I_k$, and $u^{(0)}:=a$, which trivially satisfies~\eqref{eq:s17-step-inv}.
+
+Given step $j$ with $d:=d_j\ge 1$, consider the pullback closed subset $V_j:=X_{r;a^{(j)},U^{(j)}}\subseteq B^d$. If $V_j=B^d$, terminate the recursion with $t_0:=j$. Otherwise $V_j\subsetneq B^d$ is a proper closed subset containing $([u^{(j)}_1]Q,\dots,[u^{(j)}_d]Q)$. By \Cref{lem:s17-pullback}(ii) with $M=Y_0^{O_j(1)}$, the chart complexity $S_j$ of $V_j$ on the fixed product atlas of $B^d$ is bounded by $\poly(L+Y_0^{O_j(1)})=Y_0^{O_j(1)}$. Combining this with $\log(2+\|u^{(j)}\|_\infty)=O_j(Y_0)$, \Cref{prop:s17-slice} produces $h\in\Z^d\setminus\{0\}$ and $b'\in\Z$ with
+\[
+  h\cdot u^{(j)} = b', \qquad \max\bigl(\|h\|_\infty,\,|b'|\bigr) \le Y_0^{O_j(1)}.
+\]
+Dividing $h$ and $b'$ by $\gamma_h:=\gcd(h_1,\dots,h_d)\ge 1$ (which divides $b'$ because $u^{(j)}\in\Z^d$), we assume $\gcd(h_1,\dots,h_d)=1$ with $\max(\|h\|_\infty,|b'|)\le H:=Y_0^{O_j(1)}$.
+
+If $d=1$, then $h_1\in\{\pm 1\}$ and $u^{(j)}=h_1 b'$; setting $a^{(j+1)}:=a^{(j)}+U^{(j)}(h_1 b')$ and $d_{j+1}:=0$ terminates the recursion at the next step (since $B^0$ is a single point containing our witness, so $V_{j+1}=B^0$).
+
+If $d\ge 2$, we construct a unimodular matrix $W\in\SL_d(\Z)$ satisfying $h^{\Tpose} W=(1,0,\dots,0)$ and $\|W\|_\infty\le O_d(H^{d-1})$ by $d-1$ binary extended-GCD eliminations. For any two integers $(p,q)\ne(0,0)$ with $\gamma=\gcd(p,q)>0$, the extended Euclidean algorithm provides $x,y\in\Z$ with $px+qy=\gamma$, $|x|\le\max(1,|q|/\gamma)$, and $|y|\le\max(1,|p|/\gamma)$, so that
+\[
+  E(p,q) := \begin{pmatrix} x & -q/\gamma \\ y & p/\gamma \end{pmatrix} \in \SL_2(\Z)
+\]
+satisfies $(p,q)E(p,q)=(\gamma,0)$ and $\|E(p,q)\|_\infty\le\max(1,|p|,|q|)$. Sequentially applying $E(\gamma_s,h_{s+1})$ on coordinates $(1,s+1)$ for $s=1,\dots,d-1$ (where $\gamma_1=h_1$ and $\gamma_{s+1}=\gcd(\gamma_s,h_{s+1})\le H$, using the identity when $(\gamma_s,h_{s+1})=(0,0)$) yields $d-1$ block matrices $W_1,\dots,W_{d-1}\in\SL_d(\Z)$ each having $\|W_s\|_\infty\le\max(1,H)$. Since $\gcd(h_1,\dots,h_d)=1$, their product $W:=W_1\cdots W_{d-1}\in\SL_d(\Z)$ satisfies $h^{\Tpose}W=(1,0,\dots,0)$ and $\|W\|_\infty\le d^{d-2}\max(1,H)^{d-1}=O_d(H^{d-1})$.
+
+Partition $W=(w_0\mid W')$ where $w_0\in\Z^d$ ($h\cdot w_0=1$) and $W'\in\Z^{d\times(d-1)}$ ($h^{\Tpose}W'=0$). Because $W\in\SL_d(\Z)$, the bijection $u=W\binom{\tau}{u'}$ ($\tau\in\Z$, $u'\in\Z^{d-1}$) identifies the integer solutions of $h\cdot u=b'$ with $\{b'w_0+W'u' : u'\in\Z^{d-1}\}$. Setting
+\[
+  a^{(j+1)} := a^{(j)} + U^{(j)}(b'w_0), \qquad U^{(j+1)} := U^{(j)}W' \in \Z^{k\times(d-1)},
+\]
+we verify the three induction invariants:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Saturation:} If $x\in\Z^k\cap U^{(j+1)}\Q^{d-1}$, write $x=U^{(j)}(W'q)$ with $q\in\Q^{d-1}$. Saturation and full column rank of $U^{(j)}$ force $W'q\in\Z^d$; multiplying on the left by $W^{-1}\in\SL_d(\Z)$ gives $\binom{0}{q}=W^{-1}(W'q)\in\Z^d$, hence $q\in\Z^{d-1}$.
+  \item \emph{Entry bounds:} We have $\|a^{(j+1)}\|_\infty\le\|a^{(j)}\|_\infty+d\|U^{(j)}\|_\infty|b'|\|w_0\|_\infty\le Y_0^{O_j(1)}$ and $\|U^{(j+1)}\|_\infty\le d\|U^{(j)}\|_\infty\|W'\|_\infty\le Y_0^{O_j(1)}$.
+  \item \emph{Parameter log-norm:} Since $h\cdot u^{(j)}=b'$, there is a unique $u^{(j+1)}\in\Z^{d-1}$ with $a=a^{(j+1)}+U^{(j+1)}u^{(j+1)}$. Selecting an invertible $(d-1)\times(d-1)$ submatrix $M_{j+1}$ of $U^{(j+1)}$ and applying Cramer's rule gives
+  \[
+    \|u^{(j+1)}\|_\infty \le (d-1)!\,\|U^{(j+1)}\|_\infty^{d-2}\bigl(\|a\|_\infty+\|a^{(j+1)}\|_\infty\bigr),
+  \]
+  whose logarithm satisfies $\log(2+\|u^{(j+1)}\|_\infty)=O_{j+1}(Y_0)$.
+\end{enumerate}
+
+The recursion halts in $t_0\le k$ steps with $V_{t_0}=B^{d_{t_0}}$. By \Cref{lem:s17-pullback}(i), the resulting saturated affine lattice $\Lambda:=a^{(t_0)}+U^{(t_0)}\Z^{d_{t_0}}$ satisfies $a\in\Lambda\subseteq\cR_r(X)$. Because $t_0\le k$ is bounded by the fixed integer $k$, there exists a uniform constant $c\ge 1$ depending only on the fixed ambient data (and independent of $X$, $L$, and $a$) such that every witness $a\in\cR_r(X)$ lies in a saturated feasible affine lattice $\Lambda=b+V\Z^h\subseteq\cR_r(X)$ ($0\le h\le k$) obeying
+\begin{equation}\label{eq:s17-pointwise-lat}
+  \max\bigl(\|b\|_\infty,\,\|V\|_\infty\bigr) \le \bigl(L + 2 + \log(2+\|a\|_\infty)\bigr)^c.
+\end{equation}
+
+\paragraph{Step 2: Enumeration algorithm and minimal-uncovered-witness bootstrap.}
+Fix an integer exponent $e\ge 1$ to be specified below solely in terms of $k$ and $c$. Consider the following deterministic algorithm $\cA_e$ for residue class $r$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Enumerate all tuples $(h,b,V)$ with $h\in\{0,\dots,k\}$, $b\in\Z^k$, $V\in\Z^{k\times h}$, and $\max(\|b\|_\infty,\|V\|_\infty)\le\lfloor L^e\rfloor$.
+  \item Retain $(h,b,V)$ if and only if: (a) when $h\ge 1$, the $\gcd$ of all $\binom{k}{h}$ minors of size $h\times h$ of $V$ equals $1$ (ensuring full column rank and saturation); and (b) the pullback feasibility test of \Cref{lem:s17-pullback}(iii) certifies $X_{r;b,V}=B^h$ (ensuring $b+V\Z^h\subseteq\cR_r(X)$).
+  \item Output the list $\cL_e=\{\Lambda_1,\dots,\Lambda_J\}$ of all surviving saturated affine lattices, and let $U_e:=\bigcup_{j=1}^J \Lambda_j\subseteq\cR_r(X)$.
+\end{enumerate}
+The total number of enumerated candidates (and hence $J$) is bounded by
+\[
+  J \le \sum_{h=0}^k \bigl(2\lfloor L^e\rfloor+1\bigr)^{k(h+1)} \le (k+1)\bigl(3L^e\bigr)^{k(k+1)} = C_k L^{k(k+1)e},
+\]
+where $C_k:=(k+1)3^{k(k+1)}$ depends only on $k$. Testing the $\binom{k}{h}\le 2^k$ fixed-size determinants takes $\poly(\log L)$ bit time, and each call to \Cref{lem:s17-pullback}(iii) with $M=L^e$ takes $\poly(L+L^e)=\poly_e(L)$ bit time; therefore $\cA_e$ runs in deterministic $\poly(L)$ bit time for every fixed $e$.
+
+We now prove that for a suitably large fixed integer $e=e(k,c)$, we have $U_e=\cR_r(X)$ for every input $X$ of bit-length $L\ge 2$. Suppose for contradiction that $\cR_r(X)\setminus U_e\ne\varnothing$, and choose an uncovered witness $a\in\cR_r(X)\setminus U_e$ minimizing $N:=\|a\|_\infty$. By Step~1~\eqref{eq:s17-pointwise-lat}, there exists a saturated feasible affine lattice $\Lambda=b+V\Z^h\subseteq\cR_r(X)$ ($0\le h\le k$) containing $a$ such that
+\[
+  M_\Lambda := \max\bigl(\|b\|_\infty,\,\|V\|_\infty\bigr) \le \bigl(L+2+\log(2+N)\bigr)^c.
+\]
+
+\begin{claim}\label{clm:s17-min-witness}
+We have $N\le (1+kJ)M_\Lambda$.
+\end{claim}
+\begin{proof}[Proof of \Cref{clm:s17-min-witness}]
+\renewcommand{\qedsymbol}{$\triangleleft$}%
+If $h=0$, then $\Lambda=\{b\}=\{a\}$, so $N=\|b\|_\infty=M_\Lambda\le(1+kJ)M_\Lambda$. Assume $h\ge 1$, and for each listed lattice $\Lambda_j=b^{(j)}+V^{(j)}\Z^{h_j}\in\cL_e$ ($1\le j\le J$) define the affine rational subspace
+\[
+  E_j := \bigl\{u\in\Q^h : b+Vu \in b^{(j)}+V^{(j)}\Q^{h_j}\bigr\} \subseteq \Q^h.
+\]
+We claim that $E_j\subsetneq\Q^h$ for every $j=1,\dots,J$. Indeed, write $a=b+Vu_a$ with $u_a\in\Z^h$. If $E_j=\Q^h$, then $u_a\in E_j$ would imply $a\in\Z^k\cap(b^{(j)}+V^{(j)}\Q^{h_j})$; because $\Lambda_j$ is saturated in $\Z^k$, this forces $a\in\Lambda_j\subseteq U_e$, contradicting $a\notin U_e$. Thus each $E_j$ obeys a nontrivial linear equation $\sum_{i=1}^h \alpha_i u_i=\beta$ with some $\alpha_{i_0}\ne 0$. Fixing the remaining $h-1$ coordinates in $\{0,1,\dots,J\}^{h-1}$ determines $u_{i_0}$ uniquely, so $|E_j\cap\{0,1,\dots,J\}^h|\le (J+1)^{h-1}$. Summing over $j=1,\dots,J$ yields
+\[
+  \Bigl|\bigcup_{j=1}^J \bigl(E_j\cap\{0,1,\dots,J\}^h\bigr)\Bigr| \le J(J+1)^{h-1} < (J+1)^h = \bigl|\{0,1,\dots,J\}^h\bigr|,
+\]
+which holds even when $J=0$. Hence there exists $u^*\in\{0,1,\dots,J\}^h\setminus\bigcup_{j=1}^J E_j$. Setting $a^*:=b+Vu^*\in\Lambda\subseteq\cR_r(X)$, we have $a^*\notin\Lambda_j$ for all $j$, so $a^*\in\cR_r(X)\setminus U_e$. By minimality of $N=\|a\|_\infty$,
+\[
+  N \le \|a^*\|_\infty = \|b+Vu^*\|_\infty \le \|b\|_\infty + h\|V\|_\infty\|u^*\|_\infty \le (1+kJ)M_\Lambda. \qedhere
+\]
+\end{proof}
+
+Set $t:=\log(2+N)\ge\log 2$. Using $L\ge 2$ (so $L+2+t\le L(2+t)$) together with $J\le C_k L^{k(k+1)e}$, \Cref{clm:s17-min-witness} gives
+\[
+  2+N \le (3+kC_k)\,L^{k(k+1)e + c}\,(2+t)^c.
+\]
+Taking natural logarithms and using the elementary bound $c\log(2+t)\le \frac{t}{2}+1+c\log(2c)$ (valid for all $t\ge 0$, since $x\mapsto c\log x-x/2$ attains its maximum at $x=2c$), we obtain
+\[
+  \frac{t}{2} \le \bigl(k(k+1)e+c\bigr)\log L + \log(3+kC_k) + 1 + c\log(2c).
+\]
+Since $L\ge 2$ implies $1\le(\log 2)^{-1}\log L$, there exists a constant $B_{k,c}\ge 1$ depending only on $k$ and $c$ (independent of $e$ and $L$) such that $t\le B_{k,c}(e+1)\log L\le B_{k,c}(e+1)L$. Consequently, $L+2+t\le 3B_{k,c}(e+1)L$, and therefore
+\[
+  M_\Lambda \le (L+2+t)^c \le \bigl(3B_{k,c}(e+1)\bigr)^c L^c.
+\]
+Now fix once and for all an integer $e=e(k,c)>c$ large enough that
+\[
+  \bigl(3B_{k,c}(e+1)\bigr)^c \le 2^{e-c},
+\]
+which exists because the left-hand side grows polynomially in $e$ while $2^{e-c}$ grows exponentially. Then for every $L\ge 2$,
+\[
+  M_\Lambda \le 2^{e-c}L^c \le L^{e-c}L^c = L^e.
+\]
+Because $M_\Lambda$ is an integer, $M_\Lambda\le\lfloor L^e\rfloor$, meaning that the saturated feasible lattice $\Lambda=b+V\Z^h$ was enumerated and accepted in $\cL_e$. Hence $a\in\Lambda\subseteq U_e$, contradicting $a\notin U_e$. This proves $U_e=\cR_r(X)$ for every $L\ge 2$ and finishes the proof of \Cref{thm:s17-return}.
+\end{proof}
+
+Note that the algorithm $\cA_e$ never computes the algebraic cosets $a+H$ of \Cref{thm:s10-log-const}; those cosets serve solely to prove the uniform numerical bound $M_\Lambda\le L^e$, while the algorithm itself performs purely integer lattice enumeration and fixed-dimension real algebraic feasibility checks.
+
+\subsection{Variable \texorpdfstring{$K$}{K}-Rational Inputs and Decision/Enumeration of \texorpdfstring{$X(K)$}{X(K)}}\label{subsec:s17-var-points}
+
+Fixing only the ambient abelian variety $A/K$ and its projective embedding—while letting both the closed subset $X\subseteq A$ and the list of $K$-rational points $P_0,\dots,P_k\in A(K)$ (including the count $k$) vary as part of the input—retains deterministic polynomial-bit-time complexity and polynomially bounded output lattice entries.
+
+\begin{corollary}[Variable \texorpdfstring{$K$}{K}-rational inputs and \texorpdfstring{$X(K)$}{X(K)} decision/enumeration]\label{cor:s17-var-points}
+Assume the external inputs of \Cref{thm:s10-log-const} (\Cref{in:p051,in:geom}). Fix a number field $K$, an abelian variety $A/K$, and a projective embedding $A\hookrightarrow\PP^{M_A}_K$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Variable points and variable $k$.)} Given as input a dense homogeneous presentation of a closed subset $X\subseteq A$ over $K$ together with $K$-rational points $P_0,P_1,\dots,P_k\in A(K)$ ($k\ge 0$ part of the input) of total input bit-length $L\ge 2$, there is a deterministic $\poly(L)$-bit-time algorithm that expresses
+  \[
+    \bigl\{n\in\Z^k : P_0 + [n_1]P_1 + \cdots + [n_k]P_k \in X\bigr\}
+  \]
+  as a finite union of at most $L^{O(1)}$ affine integer lattices, with every base point and every basis direction vector having numerical magnitude at most $L^{O(1)}$. All implicit constants and exponents depend only on $(K,A,A\hookrightarrow\PP^{M_A}_K)$ (not on $k$).
+  \item \textup{(Decision and explicit enumeration of $X(K)$.)} Given only a dense homogeneous presentation of a closed subset $X\subseteq A$ over $K$ of bit-length $L\ge 2$, one can decide in deterministic $\poly(L)$ bit time whether $X(K)$ is empty, finite, or infinite; moreover, whenever $X(K)$ is finite, the algorithm outputs the complete explicit list of points of $X(K)$ in $\poly(L)$ bit time.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+By the Mordell--Weil theorem, the fixed group $A(K)$ is finitely generated. Precompute and fix once and for all a decomposition
+\[
+  A(K) = \bigoplus_{j=1}^r \Z G_j \;\oplus\; \bigoplus_{\rho=1}^\kappa (\Z/m_\rho\Z) E_\rho,
+\]
+where $G_1,\dots,G_r\in A(K)$ form a $\Z$-basis of the free part (fixed rank $r\ge 0$) and $E_1,\dots,E_\kappa\in A(K)_{\tors}$ generate the fixed finite torsion subgroup of orders $m_1,\dots,m_\kappa\ge 2$ and total cardinality $\tau:=|A(K)_{\tors}|=\prod_{\rho=1}^\kappa m_\rho$. (If $r=\kappa=0$, then $A(K)=\{0_A\}$ and both parts are immediate by testing whether $0_A\in X$.)
+
+\paragraph{Proof of~(i).}
+If $k=0$, simply evaluate the defining polynomials of $X$ at $P_0$ in $\poly(L)$ bit time. Assume $k\ge 1$. Because the total input bit-length is $L\ge 2$, we have $k+1\le L$, and the projective coordinates of each input point $P_i\in A(K)\subseteq\PP^{M_A}(K)$ have bit-length at most $L$, hence projective logarithmic Weil height $h_{\mathrm{proj}}(P_i)=O(L)$. Fixing a symmetric ample line bundle on $A$ with N\'eron--Tate canonical height $\htate_A$ (\Cref{in:equidist}(e); \cite{HS00}), height comparison gives $\htate_A(P_i)\le O(1+h_{\mathrm{proj}}(P_i))=O(L)$. Because $\htate_A$ restricts to a fixed positive-definite quadratic form on $\bigoplus_{j=1}^r \R G_j$, there is a fixed constant $C_{\mathrm{MW}}\ge 1$ such that writing
+\[
+  P_i = \sum_{j=1}^r [q^{(i)}_j]G_j + \sum_{\rho=1}^\kappa [t^{(i)}_\rho]E_\rho \qquad \bigl(q^{(i)}\in\Z^r,\ 0\le t^{(i)}_\rho < m_\rho\bigr)
+\]
+forces $\|q^{(i)}\|_\infty\le C_{\mathrm{MW}}\sqrt{1+L}$ for every $0\le i\le k$. Since $r$ and $\tau$ are fixed, there are at most $\tau(2C_{\mathrm{MW}}\sqrt{1+L}+1)^r=\poly(L)$ candidate coordinate tuples for each $P_i$. Evaluating each candidate point $\sum [q_j]G_j+\sum [t_\rho]E_\rho$ via fixed binary double-and-add on $A/K$ and testing projective equality with $P_i$ takes $\poly(L)$ bit time (just as in \Cref{lem:s17-pullback} with $M=O(\sqrt{L})$), recovering the exact vectors $q^{(i)}\in\Z^r$ and $t^{(i)}\in\Z^\kappa$ for all $0\le i\le k$ in deterministic $\poly(L)$ bit time.
+
+Next, for each fixed torsion element $T=\sum_{\rho=1}^\kappa [t_\rho(T)]E_\rho\in A(K)_{\tors}$ (at most $\tau=O(1)$ choices), invoke \Cref{thm:s17-return} with the \emph{fixed} generators $(T;G_1,\dots,G_r)$ and the variable target $X\subseteq A$ (when $r=0$, simply test whether $T\in X$). This runs in $\poly(L)$ bit time and outputs at most $L^{O(1)}$ affine lattices $\Lambda=\gamma+W\Z^h\subseteq\Z^r$ ($0\le h\le r$, $W\in\Z^{r\times h}$ of full column rank $h$, $\max(\|\gamma\|_\infty,\|W\|_\infty)\le L^{O(1)}$), whose union over all $T$ and $\Lambda$ is $X(K)$.
+
+Fix one pair $(T,\Lambda)$. A vector $n=(n_1,\dots,n_k)\in\Z^k$ places $P_0+\sum_{i=1}^k [n_i]P_i$ in $T+\sum_{j=1}^r [\gamma_j+(W\lambda)_j]G_j$ for some $\lambda\in\Z^h$ if and only if there exist $\lambda\in\Z^h$ and quotient integers $z=(z_1,\dots,z_\kappa)\in\Z^\kappa$ solving the integer linear system
+\begin{equation}\label{eq:s17-var-lin}
+  \begin{cases}
+    \displaystyle \sum_{i=1}^k q^{(i)} n_i - W\lambda = \gamma - q^{(0)} & \text{in }\Z^r,\\[6pt]
+    \displaystyle \sum_{i=1}^k t^{(i)}_\rho n_i - m_\rho z_\rho = t_\rho(T) - t^{(0)}_\rho & \text{in }\Z\quad (1\le\rho\le\kappa)
+  \end{cases}
+\end{equation}
+(omitting the $W\lambda$ term when $h=0$, or the first $r$ equations when $r=0$). Write~\eqref{eq:s17-var-lin} compactly as $A_{\mathrm{sys}} x=\beta$, where $x=(n,\lambda,z)\in\Z^{N_{\mathrm{var}}}$ has $N_{\mathrm{var}}:=k+h+\kappa=O(L)$ variables, $A_{\mathrm{sys}}\in\Z^{R_0\times N_{\mathrm{var}}}$ has the \emph{fixed} row count $R_0:=r+\kappa$, and every entry of $A_{\mathrm{sys}}$ and $\beta$ is an integer of numerical magnitude $L^{O(1)}$. Crucially, because $W$ has full column rank $h$ and each $m_\rho\ge 2$ is nonzero, the auxiliary tuple $(\lambda,z)$ is \emph{uniquely} determined by $n$ in~\eqref{eq:s17-var-lin}; consequently, the coordinate projection $\pi_n:\Z^{N_{\mathrm{var}}}\to\Z^k$, $(n,\lambda,z)\mapsto n$, is injective on both the solution set of~\eqref{eq:s17-var-lin} and the homogeneous kernel $\ker_\Z(A_{\mathrm{sys}})$.
+
+We now solve $A_{\mathrm{sys}} x=\beta$ over $\Z$ in deterministic $\poly(L)$ bit time while keeping all output base and basis entries bounded by $L^{O(1)}$. First, test rational consistency over $\Q$ by Gaussian elimination on the $R_0$-row augmented matrix $(A_{\mathrm{sys}}\mid\beta)$ (since $R_0$ is fixed, exact rational arithmetic stays within bit-length $O(R_0\log L)$ and takes $\poly(L)$ bit time). If the system is inconsistent over $\Q$, discard $(T,\Lambda)$. Otherwise let $s:=\rank_\Q(A_{\mathrm{sys}})\in\{0,\dots,R_0\}$. If $s=0$, then $A_{\mathrm{sys}}=0$ and $\beta=0$, so the solution set is $\Z^{N_{\mathrm{var}}}$, projecting to $\Z^k$.
+
+Assume $s\ge 1$. To avoid row-reduction coefficient growth and preserve integer entries of bounded magnitude, scan the $R_0$ \emph{original integer rows} of $A_{\mathrm{sys}}$ sequentially and select a maximal linearly independent subset of $s$ original rows, forming a full-row-rank integer submatrix $A'\in\Z^{s\times N_{\mathrm{var}}}$ and corresponding right-hand subvector $\beta'\in\Z^s$. Because $\rank_\Q(A_{\mathrm{sys}}\mid\beta)=\rank_\Q(A_{\mathrm{sys}})=s=\rank_\Q(A')$, every discarded row of $(A_{\mathrm{sys}}\mid\beta)$ is a $\Q$-linear combination of the $s$ kept rows of $(A'\mid\beta')$; hence for every $x\in\Z^{N_{\mathrm{var}}}$,
+\[
+  A_{\mathrm{sys}} x = \beta \;\Longleftrightarrow\; A' x = \beta',
+\]
+while $A'$ and $\beta'$ retain integer entries satisfying $\max(\|A'\|_\infty,\|\beta'\|_\infty)\le L^{O(1)}$.
+
+Select $s$ linearly independent columns of $A'$ to form an invertible $s\times s$ integer pivot block $C\in\Z^{s\times s}$, and permute columns (recording the permutation) to write $A'=(C\mid D)$ and $x=(x_{\mathrm{piv}},v)$ with $x_{\mathrm{piv}}\in\Z^s$ and $v\in\Z^p$, where $p:=N_{\mathrm{var}}-s$. Put $\Delta:=|\det C|\in\Z_{\ge 1}$. Because $s\le R_0$ is fixed and $\|C\|_\infty\le L^{O(1)}$, Hadamard's bound yields
+\[
+  \Delta \le s^{s/2}\|C\|_\infty^s \le L^{O(1)}, \qquad \|\adj(C)\|_\infty \le L^{O(1)}.
+\]
+For any $v\in\Z^p$, the unique rational solution $x_{\mathrm{piv}}=(\det C)^{-1}\adj(C)(\beta'-Dv)$ lies in $\Z^s$ if and only if
+\begin{equation}\label{eq:s17-mod-delta}
+  \adj(C)\,D v \equiv \adj(C)\,\beta' \pmod{\Delta} \qquad \text{in } G_\Delta := (\Z/\Delta\Z)^s.
+\end{equation}
+(When $p=0$, $A'=C$ is square invertible, so~\eqref{eq:s17-mod-delta} reduces to testing $\adj(C)\beta'\equiv 0\pmod{\Delta}$ and, when this holds, returning the singleton $\{\pi_n((\det C)^{-1}\adj(C)\beta')\}$ after undoing the column permutation; assume henceforth that $p\ge 1$.) Because $s$ is fixed, the finite abelian group $G_\Delta$ has polynomial cardinality $|G_\Delta|=\Delta^s\le L^{O(1)}$. Write $w_1,\dots,w_p\in G_\Delta$ for the columns of $\adj(C)D\bmod\Delta$ and $\bar{\beta}:=\adj(C)\beta'\bmod\Delta\in G_\Delta$, and consider the ascending subgroup chain $H_0:=\{0\}\le H_1\le\cdots\le H_p\le G_\Delta$, where $H_i:=\langle w_1,\dots,w_i\rangle$. Proceeding sequentially for $i=1,\dots,p$, we maintain a table listing every $g\in H_i$ together with an explicit coefficient vector $c^{(i)}(g)\in\{0,\dots,\Delta-1\}^i$ satisfying $\sum_{j=1}^i c^{(i)}_j(g)w_j=g$ in $G_\Delta$:
+\begin{itemize}
+  \item Given $H_{i-1}$ and $c^{(i-1)}$, let $d_i\in\{1,\dots,\Delta\}$ be the least positive integer with $d_i w_i\in H_{i-1}$ (namely the order of $w_i$ in $G_\Delta/H_{i-1}$, which divides $\Delta$ since $\Delta w_i=0$).
+  \item Put $u^{(i)}:=c^{(i-1)}(d_i w_i)\in\{0,\dots,\Delta-1\}^{i-1}$, and define the homogeneous kernel vector
+  \[
+    \zeta^{(i)} := \bigl(-u^{(i)}_1,\dots,-u^{(i)}_{i-1},\,d_i,\,0,\dots,0\bigr) \in \Z^p,
+  \]
+  which satisfies $\sum_{j=1}^p \zeta^{(i)}_j w_j=0$ in $G_\Delta$ and $\|\zeta^{(i)}\|_\infty\le\Delta\le L^{O(1)}$.
+  \item Update $H_i=\bigsqcup_{a=0}^{d_i-1}(H_{i-1}+aw_i)$, assigning to each $g=g'+aw_i$ ($g'\in H_{i-1}$, $0\le a<d_i$) the unique table entry $c^{(i)}(g):=(c^{(i-1)}(g'),a)\in\{0,\dots,\Delta-1\}^i$.
+\end{itemize}
+Each step inspects at most $\Delta\cdot|G_\Delta|\le\Delta^{s+1}=L^{O(1)}$ group elements and handles length-$p$ vectors of bit-length $O(\log L)$, so the entire table construction finishes in deterministic $\poly(L)$ bit time.
+
+If $\bar{\beta}\notin H_p$, then~\eqref{eq:s17-mod-delta} has no integer solution and we discard $(T,\Lambda)$. Otherwise set $v^{(0)}:=c^{(p)}(\bar{\beta})\in\{0,\dots,\Delta-1\}^p$ (so $\|v^{(0)}\|_\infty<\Delta\le L^{O(1)}$). We verify that $\zeta^{(1)},\dots,\zeta^{(p)}$ is a $\Z$-basis of $K_v:=\{v\in\Z^p : \sum_{j=1}^p v_j w_j=0\text{ in }G_\Delta\}$. Linear independence is immediate because the matrix $(\zeta^{(1)},\dots,\zeta^{(p)})$ is upper triangular with positive diagonal entries $d_1,\dots,d_p$. For spanning, let $v\in K_v\setminus\{0\}$ and let $i\in\{1,\dots,p\}$ be the largest index with $v_i\ne 0$. Then $v_i w_i=-\sum_{j=1}^{i-1} v_j w_j\in H_{i-1}$, so the exact order $d_i$ of $w_i$ modulo $H_{i-1}$ divides $v_i$; subtracting $(v_i/d_i)\zeta^{(i)}$ clears the $i$-th coordinate while remaining in $K_v$, and downward induction on $i$ expresses $v$ as a $\Z$-linear combination of $\zeta^{(1)},\dots,\zeta^{(p)}$. \claimqed
+
+Back-substituting into the pivot block yields the particular solution $x^{(0)}=(x^{(0)}_{\mathrm{piv}},v^{(0)})\in\Z^{N_{\mathrm{var}}}$ and kernel basis $\eta^{(i)}=(\eta^{(i)}_{\mathrm{piv}},\zeta^{(i)})\in\Z^{N_{\mathrm{var}}}$ ($1\le i\le p$), where
+\[
+  x^{(0)}_{\mathrm{piv}} := (\det C)^{-1}\adj(C)\bigl(\beta'-Dv^{(0)}\bigr), \qquad
+  \eta^{(i)}_{\mathrm{piv}} := -(\det C)^{-1}\adj(C)D\zeta^{(i)}.
+\]
+Since $p=O(L)$ and $\|D\|_\infty,\|\beta'\|_\infty,\|\adj(C)\|_\infty,\Delta\le L^{O(1)}$, every coordinate of $x^{(0)}$ and $\eta^{(1)},\dots,\eta^{(p)}$ has numerical magnitude $L^{O(1)}$. Undoing the column permutation and applying the projection $\pi_n:\Z^{N_{\mathrm{var}}}\to\Z^k$—which is injective on $\ker_\Z(A_{\mathrm{sys}})$—yields an exact affine lattice $\pi_n(x^{(0)})+\bigoplus_{i=1}^p \Z\,\pi_n(\eta^{(i)})\subseteq\Z^k$ with basis vectors still $\Z$-linearly independent and entries bounded by $L^{O(1)}$. Taking the union over all $\tau=O(1)$ torsion elements $T$ and all $L^{O(1)}$ lattices $\Lambda$ from \Cref{thm:s17-return} outputs at most $L^{O(1)}$ lattices (with exponent independent of $k$) in $\poly(L)$ bit time, proving~(i).
+
+\paragraph{Proof of~(ii).}
+Apply \Cref{thm:s17-return} directly to each of the $\tau=O(1)$ fixed generator tuples $(T;G_1,\dots,G_r)$ ($T\in A(K)_{\tors}$) and the input $X\subseteq A$. We obtain in $\poly(L)$ bit time a finite collection of affine integer lattices $\Lambda_{T,\ell}=b^{(T,\ell)}+V^{(T,\ell)}\Z^{h_{T,\ell}}\subseteq\Z^r$ ($0\le h_{T,\ell}\le r$) of numerical magnitude $L^{O(1)}$ whose images cover $X(K)$. Since the parametrization $A(K)_{\tors}\times\Z^r\to A(K)$, $(T,y)\mapsto T+\sum_{j=1}^r [y_j]G_j$, is bijective:
+\begin{itemize}
+  \item $X(K)=\varnothing$ if and only if the output collection is empty for every $T\in A(K)_{\tors}$;
+  \item $X(K)$ is infinite if and only if at least one returned lattice has positive rank $h_{T,\ell}\ge 1$;
+  \item otherwise every returned lattice is a singleton $\{b^{(T,\ell)}\}$ ($h_{T,\ell}=0$), so $X(K)$ is finite of cardinality at most $L^{O(1)}$. Deduplicating the pairs $(T,b^{(T,\ell)})$ and computing the projective coordinates of each $T+\sum_{j=1}^r [b^{(T,\ell)}_j]G_j\in A(K)$ by binary double-and-add on $A/K$ (with $\|b^{(T,\ell)}\|_\infty\le L^{O(1)}$) lists all points of $X(K)$ explicitly in $\poly(L)$ bit time. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Real Semialgebraic Targets and Strictly Increasing Visit Times}\label{subsec:s17-real-ordered}
+
+When $K\subset\R$ carries a fixed real embedding and the real-closure hypothesis of \Cref{thm:s18-mazur} is retained, the return-lattice algorithm extends from algebraic equalities to real semialgebraic targets and linearly constrained visit times.
+
+\begin{corollary}[Real semialgebraic targets and strictly increasing visit times]\label{cor:s17-real-ordered}
+Assume the external inputs of \Cref{thm:s10-log-const} together with the real-closure premise of \Cref{thm:s18-mazur} (\Cref{in:p051,in:geom}). Fix a real-embedded number field $K\subset\R$, an abelian variety $A/K$ with a fixed projective embedding $A\hookrightarrow\PP^{M_A}_K$, and finitely many points $P_0,P_1,\dots,P_k\in A(K)\subset A(\R)$. By a \emph{dense real semialgebraic target} $S\subseteq A(\R)$ of input bit-length $L\ge 2$, we mean a subset described on the standard affine charts $\{X_a\ne 0\}$ ($0\le a\le M_A$) of $\PP^{M_A}(\R)$ by a quantifier-free Boolean combination (or, more generally, a first-order real algebraic formula with a fixed total number of quantified real variables) of dense polynomials over $K$ in the affine coordinates $X_j/X_a$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Constrained real semialgebraic return and $K$-rational point existence.)} Given a dense real semialgebraic target $S\subseteq A(\R)$ of bit-length $L\ge 2$ together with a fixed number of integer linear inequality constraints $A_{\mathrm{ineq}}n\ge c_{\mathrm{ineq}}$ on $n\in\Z^k$ (for instance $n_i\ge 0$ or $0<n_1<\cdots<n_k$) whose entries have numerical magnitude at most $L^{O(1)}$, one can decide in deterministic $\poly(L)$ bit time whether there exists $n\in\Z^k$ obeying $A_{\mathrm{ineq}}n\ge c_{\mathrm{ineq}}$ such that $P_0+\sum_{i=1}^k [n_i]P_i\in S$. In particular, one can decide in deterministic $\poly(L)$ bit time whether $S\cap A(K)\ne\varnothing$.
+  \item \textup{(Strictly increasing visit times from a common real initial point.)} Fix an integer $r\ge 1$ and a point $P\in A(K)\subset A(\R)$. Given $r$ dense real semialgebraic targets $S_1,\dots,S_r\subseteq A(\R)$ of total input bit-length $L\ge 2$, one can decide in deterministic $\poly(L)$ bit time whether there exist a common real initial point $x_0\in A(\R)$ and strictly increasing integer visit times $0<n_1<n_2<\cdots<n_r$ (or unconstrained strictly increasing integers $n_1<n_2<\cdots<n_r$) such that
+  \[
+    x_0 + [n_j]P \in S_j \qquad \text{for all } j=1,\dots,r.
+  \]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+We first prove~(i), handling real-closure density of the positive semigroup, sign-preserving even-degree homogenization, and affine-monoid decomposition of the constrained lattice slice.
+
+\paragraph{Step 1: Positive-semigroup density on \texorpdfstring{$B(\R)^0$}{B(R)^0}.}
+Let $P=(P_1,\dots,P_k)\in A^k(K)\subset A^k(\R)$ and $B=(\overline{\Z P}^{\,\Zar})^0\subseteq A^k$, defined over $K\subset\R$. Both the algebraic component group $\overline{\Z P}^{\,\Zar}/B$ and the real Lie component group $B(\R)/B(\R)^0$ are finite; fix a positive integer $m\ge 1$ divisible by both exponents, and put $Q:=[m]P\in B(K)\cap B(\R)^0$. As in \Cref{subsec:s17-pullback}, $\Z Q$ is Zariski dense in $B$.
+
+When $g=\dim B\ge 1$, fix a real period basis matrix $\Omega\in\R^{g\times g}$ for the compact real torus $B(\R)^0\cong\R^g/\Omega\Z^g\cong(\R/\Z)^g$ and choose a real logarithm $z=\Omega\theta\in\Lie(B)_\R$ ($\theta=(\theta_1,\dots,\theta_g)\in\R^g$) with $\exp_B(z)=Q$. By \Cref{prop:s18-rel-indep} (as applied in the proof of \Cref{thm:s18-mazur}), the coordinates $\theta_1,\dots,\theta_g$ are algebraically independent over the period field $\Qbar(\Pi)$, and in particular the $g+1$ real numbers $1,\theta_1,\dots,\theta_g$ are linearly independent over $\Q$. Because strictly increasing or nonnegative integer constraints restrict from the full subgroup $\Z Q$ to the \emph{positive semigroup} $\Z_{>0}Q$ (and the nonnegative monoid $\Z_{\ge 0}Q$), we explicitly verify positive-semigroup density via Kronecker/Weyl recurrence on the compact real torus $B(\R)^0$ (cf.~\Cref{thm:s18-mazur}): for every nonzero integer character $\xi\in\Z^g\setminus\{0\}$, the $\Q$-linear independence of $1,\theta_1,\dots,\theta_g$ implies $\xi\cdot\theta\notin\Z$, whence $e^{2\pi\ii\xi\cdot\theta}\ne 1$ and the forward Weyl sum satisfies
+\[
+  \left|\frac{1}{N}\sum_{n=1}^{N} e^{2\pi\ii n(\xi\cdot\theta)}\right|
+  = \frac{\bigl|1 - e^{2\pi\ii N(\xi\cdot\theta)}\bigr|}{N\,\bigl|1 - e^{2\pi\ii(\xi\cdot\theta)}\bigr|}
+  \le \frac{2}{N\,\bigl|1 - e^{2\pi\ii(\xi\cdot\theta)}\bigr|}
+  \xrightarrow[\;N\to\infty\;]{} 0.
+\]
+By Weyl's equidistribution criterion on the compact real torus $B(\R)^0\cong(\R/\Z)^g$, the forward orbit $\Z_{>0}Q$ is equidistributed—and hence Euclidean dense—in $B(\R)^0$. Consequently, both $\Z_{>0}Q$ and $\Z_{\ge 0}Q$ are dense in $B(\R)^0$, and for every integer $q\ge 1$ the product monoid $(\Z_{\ge 0}Q)^q$ is dense in $(B(\R)^0)^q$.
+
+\paragraph{Step 2: Real DNF decomposition and even-degree homogenization.}
+Encode the fixed real number field $K\subset\R$ by a fixed real primitive element $\xi_K\in K$ with minimal polynomial $p_{\xi_K}\in\Z[T]$ and rational isolating interval $(a_K,b_K)\subset\R$. On each of the $M_A+1$ standard affine charts $\{X_a\ne 0\}\subset\PP^{M_A}(\R)$, apply fixed-dimension real algebraic quantifier elimination (\Cref{in:noether}(d); \cite{Renegar92a,Renegar92b,Renegar92c} and~\cite[Appendix~A, Theorem~4]{OW14}) to rewrite $S\cap\{X_a\ne 0\}$ in deterministic $\poly(L)$ bit time in disjunctive normal form as a union of at most $\poly(L)$ basic semialgebraic cells
+\[
+  C = \Bigl\{x\in A(\R)\cap\{X_a\ne 0\} : p_1(x/x_a)=\cdots=p_\mu(x/x_a)=0,\; q_1(x/x_a)>0,\dots,q_\nu(x/x_a)>0\Bigr\},
+\]
+where $\mu,\nu$, all polynomial degrees, and all coefficient bit-lengths are $\poly(L)$ over $K$. (Even when $S$ is already given quantifier-free, applying~\cite[Appendix~A, Theorem~4]{OW14} or enumerating consistent sign assignments in fixed dimension $M_A$ avoids exponential Boolean blowup and yields only $\poly(L)$ realizable cells.)
+
+Fix one chart index $a\in\{0,\dots,M_A\}$ and one basic cell $C$. Homogenize each equality polynomial $p_j$ of total degree $d_j$ to $\widetilde{p}_j(X):=X_a^{d_j}p_j(X/X_a)$, and let $Z_C\subseteq A$ be the Zariski-closed subset cut out on $A$ by $\widetilde{p}_1=\cdots=\widetilde{p}_\mu=0$ (of dense homogeneous bit-length $\poly(L)$). For each strict inequality $q_\ell(X/X_a)>0$ of total degree $e_\ell$, multiplying by an odd power of $X_a$ would reverse the inequality whenever $X_a<0$; instead, define the \emph{even-degree homogenization}
+\[
+  \widetilde{q}_\ell(X_0,\dots,X_{M_A}) := X_a^{2\lceil e_\ell/2\rceil}\, q_\ell(X_0/X_a,\dots,X_{M_A}/X_a).
+\]
+Because $X_a^{2\lceil e_\ell/2\rceil}>0$ whenever $X_a\ne 0$ regardless of the sign of $X_a$, and because rescaling $X\mapsto\lambda X$ ($\lambda\in\R^\times$) preserves the sign of every homogeneous polynomial of even degree, the condition $X_a\ne 0$ is captured by the even-degree inequality $X_a^2>0$ and we obtain globally on $A(\R)$:
+\[
+  C = Z_C(\R) \cap \Omega_C, \qquad \Omega_C := \bigl\{x\in A(\R) : X_a(x)^2>0,\ \widetilde{q}_1(x)>0,\dots,\widetilde{q}_\nu(x)>0\bigr\}.
+\]
+Thus $\Omega_C$ is a relatively open real semialgebraic subset of $A(\R)$ defined by $\poly(L)$ even-degree homogeneous strict inequalities of degree and bit-length $\poly(L)$.
+
+\paragraph{Step 3: Pointed cones and affine-monoid decomposition of constrained lattices.}
+Fix one basic cell $C=Z_C(\R)\cap\Omega_C$ and one residue class $\rho\in\{0,\dots,m-1\}^k$ ($n=\rho+m\alpha$, $\alpha\in\Z^k$). If $B=0$, the point $P_0+\sum_{i=1}^k [\rho_i]P_i\in A(K)$ is fixed; we test whether it lies in $C$ in $\poly(L)$ bit time and, if so, test below whether $\{\alpha\in\Z^k : A_{\mathrm{ineq}}(\rho+m\alpha)\ge c_{\mathrm{ineq}}\}$ is nonempty. Assume henceforth that $g=\dim B\ge 1$.
+
+Applying \Cref{thm:s17-return} to the closed subset $Z_C\subseteq A$ with the fixed shifted base point $P_0+\sum_{i=1}^k [\rho_i]P_i$ and the fixed generators $[m]P_1,\dots,[m]P_k$ outputs in $\poly(L)$ bit time at most $\poly(L)$ affine lattices $\Lambda=b+V\Z^h\subseteq\Z^k$ ($0\le h\le k$, $\max(\|b\|_\infty,\|V\|_\infty)\le L^{O(1)}$) covering $\{\alpha\in\Z^k : P_0+\sum_{i=1}^k [\rho_i+m\alpha_i]P_i\in Z_C\}$. Substituting $n=(\rho+mb)+(mV)u$ ($u\in\Z^h$) into the fixed-count linear constraints $A_{\mathrm{ineq}}n\ge c_{\mathrm{ineq}}$ (after converting any strict integer inequality such as $n_{i+1}>n_i$ into $n_{i+1}-n_i\ge 1$) produces a rational polyhedron
+\[
+  \cP := \bigl\{u\in\R^h : \eta_\ell\cdot u + \beta_\ell \ge 0 \text{ for } 1\le\ell\le m_{\mathrm{ineq}}\bigr\},
+\]
+where $h\le k$ and $m_{\mathrm{ineq}}=O(1)$ are fixed and every $\eta_\ell\in\Z^h$, $\beta_\ell\in\Z$ has numerical magnitude $L^{O(1)}$. (If $h=0$, simply verify $\beta_\ell\ge 0$ for all $\ell$.) For $h\ge 1$, we decompose $\cP\cap\Z^h$ into at most $L^{O(1)}$ affine integer monoids in deterministic $\poly(L)$ bit time as follows:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Homogenization and orthant splitting.} Define the homogenized cone $\cK:=\{(u,t)\in\R^{h+1} : t\ge 0,\ \eta_\ell\cdot u+\beta_\ell t\ge 0\ (1\le\ell\le m_{\mathrm{ineq}})\}$, so $\cP=\{u\in\R^h : (u,1)\in\cK\}$. For each of the $2^h$ sign patterns $\sigma\in\{-1,+1\}^h$, intersect $\cK$ with the closed orthant $\cO_\sigma\times\R_{\ge 0}=\{(u,t) : t\ge 0,\ \sigma_j u_j\ge 0\ (1\le j\le h)\}$ to obtain a \emph{pointed} rational cone $\cK_\sigma=\{z\in\R^{h+1} : M_\sigma z\ge 0\}$ defined by $m_{\mathrm{tot}}:=m_{\mathrm{ineq}}+h+1=O(1)$ integer rows of magnitude $L^{O(1)}$.
+  \item \emph{Extreme rays via fixed-size minors.} Every extreme ray of the pointed cone $\cK_\sigma\subset\R^{h+1}$ spans the $1$-dimensional kernel of $h$ linearly independent rows of $M_\sigma$. Enumerating all $\binom{m_{\mathrm{tot}}}{h}=O(1)$ subsets of $h$ linearly independent rows, forming the $h\times h$ cofactor kernel vector $w\in\Z^{h+1}\setminus\{0\}$ (whose entries satisfy $\|w\|_\infty\le h^{h/2}\|M_\sigma\|_\infty^h\le L^{O(1)}$), and keeping whichever of $\pm w$ belongs to $\cK_\sigma$ lists all extreme ray generators $w^{(1)},\dots,w^{(s)}\in\Z^{h+1}\setminus\{0\}$ ($s=O(1)$, $\|w^{(j)}\|_\infty\le L^{O(1)}$) such that $\cK_\sigma=\sum_{j=1}^s \R_{\ge 0} w^{(j)}$.
+  \item \emph{Carath\'eodory simplicial cones and $t=1$ remainder slicing.} By Carath\'eodory's theorem, every $(u,1)\in\cK_\sigma\cap(\Z^h\times\{1\})$ lies in the conical hull $\sum_{\iota=1}^{q'} \R_{\ge 0} w^{(j_\iota)}$ of some linearly independent subset $\{w^{(j_1)},\dots,w^{(j_{q'})}\}$ ($1\le q'\le h+1$, at most $\sum_{q'=1}^{h+1}\binom{s}{q'}=O(1)$ subsets). Fix one such subset and write $w^{(j_\iota)}=(v^{(\iota)},t_\iota)$ with $v^{(\iota)}\in\Z^h$ and $t_\iota\in\Z_{\ge 0}$. Given $(u,1)=\sum_{\iota=1}^{q'} \lambda_\iota(v^{(\iota)},t_\iota)$ ($\lambda_\iota\ge 0$, $u\in\Z^h$), split $\lambda_\iota=m_\iota+\theta_\iota$ with $m_\iota:=\lfloor\lambda_\iota\rfloor\in\Z_{\ge 0}$ and $\theta_\iota:=\{\lambda_\iota\}\in[0,1)$, and set
+  \[
+    (u_{\mathrm{rem}},t_{\mathrm{rem}}) := \sum_{\iota=1}^{q'} \theta_\iota(v^{(\iota)},t_\iota) \in \Z^{h+1}.
+  \]
+  Then $\|u_{\mathrm{rem}}\|_\infty\le\sum_{\iota=1}^{q'}\|v^{(\iota)}\|_\infty\le L^{O(1)}$, while $1=t_{\mathrm{rem}}+\sum_{\iota=1}^{q'} m_\iota t_\iota$ with $t_{\mathrm{rem}},m_\iota,t_\iota\in\Z_{\ge 0}$ forces $t_{\mathrm{rem}}\in\{0,1\}$. By linear independence of $w^{(j_1)},\dots,w^{(j_{q'})}$, membership of an integer candidate $(u_{\mathrm{rem}},t_{\mathrm{rem}})$ in the half-open fundamental parallelepiped $\Pi:=\{\sum_{\iota=1}^{q'}\theta_\iota w^{(j_\iota)} : \theta_\iota\in[0,1)\}$ is decided in $\poly(\log L)$ bit time by solving for the unique rational coordinates $(\theta_1,\dots,\theta_{q'})$; testing all $L^{O(1)}$ integer candidates enumerates $\Pi\cap(\Z^h\times\{0,1\})$ in $\poly(L)$ bit time.
+
+  Let $I_0:=\{\iota : t_\iota=0\}$ and $I_+:=\{\iota : t_\iota\ge 1\}$. In the equation $t_{\mathrm{rem}}+\sum_{\iota\in I_+} m_\iota t_\iota=1$:
+  \begin{itemize}
+    \item if $t_{\mathrm{rem}}=1$, then necessarily $m_\iota=0$ for all $\iota\in I_+$, while $m_\iota\in\Z_{\ge 0}$ ($\iota\in I_0$) are arbitrary, yielding the affine monoid $u_{\mathrm{rem}}+\sum_{\iota\in I_0}\Z_{\ge 0} v^{(\iota)}$;
+    \item if $t_{\mathrm{rem}}=0$, then necessarily there is a unique index $\iota_*\in I_+$ with $t_{\iota_*}=1$ and $m_{\iota_*}=1$, while $m_\iota=0$ for all $\iota\in I_+\setminus\{\iota_*\}$ and $m_\iota\in\Z_{\ge 0}$ ($\iota\in I_0$) are arbitrary, yielding $(u_{\mathrm{rem}}+v^{(\iota_*)})+\sum_{\iota\in I_0}\Z_{\ge 0} v^{(\iota)}$ for each $\iota_*\in I_+$ having $t_{\iota_*}=1$.
+  \end{itemize}
+  Conversely, every integer point in each such affine monoid produces a nonnegative combination of $w^{(j_1)},\dots,w^{(j_{q'})}$ with last coordinate $1$, hence belongs to $\cP\cap\Z^h$.
+\end{enumerate}
+Taking the union over all $2^h$ orthants, all $O(1)$ linearly independent ray subsets, and all $L^{O(1)}$ remainders expresses $\cP\cap\Z^h$ in deterministic $\poly(L)$ bit time as a union of at most $L^{O(1)}$ affine integer monoids $u_0+\sum_{s=1}^q \Z_{\ge 0} d_s$ ($0\le q\le h\le k$), with every $u_0,d_s\in\Z^h$ of numerical magnitude $L^{O(1)}$. (In the case $B=0$, this decomposition already decides $\cP\cap\Z^k\ne\varnothing$.)
+
+\paragraph{Step 4: Open-condition testing on \texorpdfstring{$(B(\R)^0)^q$}{(B(R)^0)^q}.}
+For each affine monoid $u_0+\sum_{s=1}^q \Z_{\ge 0} d_s\subseteq\cP\cap\Z^h$, substituting $u=u_0+\sum_{s=1}^q \lambda_s d_s$ ($\lambda\in\Z_{\ge 0}^q$) into $\alpha=b+Vu$ yields $\alpha=\widetilde{b}+\widetilde{V}\lambda$ with $\max(\|\widetilde{b}\|_\infty,\|\widetilde{V}\|_\infty)\le L^{O(1)}$. Define the continuous map $\widetilde{\Psi}_{\widetilde{b},\widetilde{V}}:(B(\R)^0)^q\to A(\R)$ by
+\[
+  \widetilde{\Psi}_{\widetilde{b},\widetilde{V}}(Y_1,\dots,Y_q) := P_0 + \sum_{i=1}^k [\rho_i]P_i + \sum_{i=1}^k \pi_i\Bigl([\widetilde{b}_i]Q + \sum_{s=1}^q [\widetilde{V}_{is}]Y_s\Bigr).
+\]
+For every $\lambda\in\Z_{\ge 0}^q$, setting $n=\rho+m(\widetilde{b}+\widetilde{V}\lambda)$ automatically satisfies both $A_{\mathrm{ineq}}n\ge c_{\mathrm{ineq}}$ and $\widetilde{\Psi}_{\widetilde{b},\widetilde{V}}([\lambda_1]Q,\dots,[\lambda_q]Q)=P_0+\sum_{i=1}^k [n_i]P_i\in Z_C(\R)$. Because $\Omega_C$ is relatively open in $A(\R)$, its preimage $\widetilde{\Psi}_{\widetilde{b},\widetilde{V}}^{-1}(\Omega_C)$ is open in $(B(\R)^0)^q$. By the positive-semigroup density of Step~1, $(\Z_{\ge 0}Q)^q$ is dense in $(B(\R)^0)^q$, and therefore
+\[
+  \exists\,\lambda\in\Z_{\ge 0}^q\text{ with }\widetilde{\Psi}_{\widetilde{b},\widetilde{V}}([\lambda_1]Q,\dots,[\lambda_q]Q)\in\Omega_C
+  \;\Longleftrightarrow\;
+  \widetilde{\Psi}_{\widetilde{b},\widetilde{V}}^{-1}(\Omega_C) \ne \varnothing \text{ in } (B(\R)^0)^q.
+\]
+(When $q=0$, this simply checks whether the single point $P_0+\sum_{i=1}^k [\rho_i+m\widetilde{b}_i]P_i$ lies in $\Omega_C$.)
+
+Because $B/K$ is a fixed real algebraic variety, its identity component $B(\R)^0$ is a fixed real semialgebraic subset of $B(\R)$ (\cite{Coste00,vdD98}) admitting a precomputed quantifier-free real semialgebraic description over $K$ on a fixed finite $K$-defined affine atlas of $B$ (indeed definable over $\Q\subseteq K$, since the connected components of the compact manifold $B(\R)$ are compact and pairwise disjoint, so $B(\R)^0$ can be separated from $B(\R)\setminus B(\R)^0$ by finitely many rational balls in the chart atlas). Expanding $\widetilde{\Psi}_{\widetilde{b},\widetilde{V}}$ via the $K$-defined binary double-and-add rational branches of \Cref{lem:s17-pullback} (with $M=L^{O(1)}$) yields $\poly(L)$ branches with nonvanishing denominator conditions $g_{\beta,j}^2>0$ and cleared projective coordinate tuples $P_\beta=(P_{\beta,0},\dots,P_{\beta,M_A})$ over $K$. Because every defining inequality $X_a^2>0$ and $\widetilde{q}_\ell>0$ of $\Omega_C$ is homogeneous of \emph{even} degree, substituting $P_\beta$ preserves signs identically without denominator sign ambiguity. Testing whether $\widetilde{\Psi}_{\widetilde{b},\widetilde{V}}^{-1}(\Omega_C)\ne\varnothing$ on each branch is therefore a fixed-dimension existential real algebraic sentence (in $qN_B+1$ real variables, including the primitive element $t=\xi_K$) with $\poly(L)$ polynomials of degree and bit-length $\poly(L)$, decided deterministically in $\poly(L)$ bit time by~\cite[Appendix~A, Theorem~4]{OW14} (\Cref{in:noether}(d)). Taking the disjunction over all cells $C$, residue classes $\rho$, lattices $\Lambda$, and affine monoids completes the first assertion of~(i). Taking $(P_0;P_1,\dots,P_k)$ to range over the finitely many fixed torsion cosets $(T;G_1,\dots,G_{r_{\mathrm{MW}}})$ of a precomputed Mordell--Weil basis of $A(K)$ (with no linear constraints on $n$) decides whether $S\cap A(K)\ne\varnothing$ in deterministic $\poly(L)$ bit time, completing~(i).
+
+\paragraph{Proof of~(ii).}
+Fix $r\ge 1$ and $P\in A(K)\subset A(\R)$, and let $S_1,\dots,S_r\subseteq A(\R)$ be dense real semialgebraic targets of total bit-length $L\ge 2$. Introduce the shift-tuple target
+\[
+  \widetilde{S} := \Bigl\{(y_1,\dots,y_r)\in A^r(\R) : \exists\, x_0\in A(\R)\text{ such that } x_0+y_j\in S_j\text{ for all } j=1,\dots,r\Bigr\} \subseteq A^r(\R).
+\]
+Because the group addition law $+:A\times A\to A$ is represented on the fixed finite $K$-defined affine charts of $A$ by fixed rational formulas, $\widetilde{S}$ is defined on the fixed standard Segre affine charts of $A^r\hookrightarrow(\PP^{M_A})^r\hookrightarrow\PP^{M_r}$ by an existential first-order real algebraic formula over $K$ whose quantified variable block $x_0\in A(\R)$ has fixed dimension $M_A$ and total bit-length $O(L)$. Eliminating $x_0$ via fixed-dimension quantifier elimination (\cite[Appendix~A, Theorem~4]{OW14}, \Cref{in:noether}(d)) yields an explicit quantifier-free dense real semialgebraic presentation of $\widetilde{S}\subseteq A^r(\R)$ of bit-length $\poly(L)$ in deterministic $\poly(L)$ bit time.
+
+Now apply part~(i) on the fixed ambient abelian variety $A^r/K$ with base point $\widetilde{P}_0:=0_{A^r}$, fixed generators
+\[
+  \widetilde{P}_1:=(P,0,\dots,0),\quad \widetilde{P}_2:=(0,P,0,\dots,0),\quad \dots,\quad \widetilde{P}_r:=(0,\dots,0,P) \in A^r(K),
+\]
+target $\widetilde{S}\subseteq A^r(\R)$, and the fixed-count linear inequality constraints $n_1\ge 1$ and $n_{j+1}-n_j\ge 1$ for $1\le j\le r-1$ (omitting $n_1\ge 1$ for unconstrained strictly increasing integers $n_1<\cdots<n_r$). Because $\sum_{j=1}^r [n_j]\widetilde{P}_j=([n_1]P,\dots,[n_r]P)$, part~(i) decides in deterministic $\poly(L)$ bit time whether there exist $x_0\in A(\R)$ and $0<n_1<\cdots<n_r$ with $x_0+[n_j]P\in S_j$ for all $1\le j\le r$.
+\end{proof}
+
+\begin{remark}[Decision versus short witnesses and fixed visit count]\label{rem:s17-real-caveats}
+Two caveats apply to \Cref{cor:s17-real-ordered}. First, whenever a target involves strict inequalities, nonemptiness is certified via topological density of $(\Z_{\ge 0}Q)^q$ in $(B(\R)^0)^q$; hence \Cref{cor:s17-real-ordered} provides a deterministic decision procedure without asserting a polynomially bounded integer witness $(n_1,\dots,n_r)$ or $K$-rational point witness. Second, the visit count $r$ in part~(ii) must be fixed: if $r$ were allowed to grow with the input, both the ambient dimension of $A^r$ and the number of variables in real algebraic elimination would vary, so the fixed-dimension polynomial-bit-time bound does not directly extend.
+\end{remark}
+
+Together, \Cref{prop:s17-slice,thm:s17-return,cor:s17-var-points,cor:s17-real-ordered} complete the proof of \Cref{thm:main-return-lat}.

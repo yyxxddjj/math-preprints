@@ -1,0 +1,225 @@
+\section{Technical Overview and Top-Down Assembly}\label{sec:overview}
+
+This section presents a self-contained roadmap of the entire monograph without assuming any technical definitions from later chapters. We first examine the four bottlenecks that stop classical methods short of our main theorems, then explain the five core mechanisms that overcome them, display the global dependency architecture and geometric schematics, and finally assemble Theorems~\ref{thm:main-elliptic}--\ref{thm:main-first-order} top-down from the milestone theorems of Parts~I--VII.
+
+\subsection{Why Classical Approaches Fall Short}\label{subsec:ov-obstacles}
+
+Pushing quantitative exponential geometry from the multiplicative torus $\Gm^s$~\cite{HJ-QEG1,HJ-QEG2} to elliptic curves, non-split semiabelian varieties, and our seven arithmetic and algorithmic applications encounters four distinct structural barriers.
+
+\paragraph{Barrier 1: From single-scale comparison to arbitrary-precision lifting and closed constraints.}
+The finite-precision comparison input for mixed Shimura varieties (\Cref{in:p051}(ii)) operates at a single fixed ``low-complexity'' exponential precision and assumes a single shared low-degree number field for a fixed system of equations. It does not directly produce a single nearby point annihilating \emph{every} per-polynomial budget-$X$ complex or real test (across arbitrary varying number fields) up to an arbitrarily high target precision $T\ge X^b$ with displacement $\exp(-T/X^{b/4})$, nor does it yield continuous graph paths respecting closed real budget inequalities (needed for compact-box first-order decision) or handle high-multiplicity singular intersections.
+
+\paragraph{Barrier 2: Group-theoretic obstructions---failure of AST height bounds, chart boundaries and non-split torsion loss.}
+Qualitative transcendence bounds~\cite{Goel26-EllSchanuel,LBL26-1Motives} control neither relation coefficient lengths nor isolated-root spacings. Conversely, applying W\"ustholz's analytic subgroup theorem~\cite{Wus89,HW22} to exact algebraic logarithms yields a connected algebraic subgroup $H$, but without polynomial bounds on the projective degree, defining equation height, or period-lattice generators of $H$---a fatal gap for polynomial-bit-time algorithms. Even more subtly, on a non-split semiabelian extension $0\to T\to G\xrightarrow{\pi} A\to 0$, while an \emph{algebraic-point} translate coset always retains the lossless dimension $\dim H\le p$, forcing the translate to be a \emph{torsion point} triggers an unavoidable dimension jump to $d_{n,t}(p)>p$ as soon as $n\ge 2$, $t\ge 3$, and $p\ge 4$, driven by weight-$(-1)/(-2)$ commutators in the Lie algebra.
+
+\paragraph{Barrier 3: From pointwise separation to single Galois orbits and non-split shearing.}
+Via the two-logarithm lock~\eqref{eq:intro-torsion-lock} on $A^2$, fixed-precision lifting immediately yields the degree-free pointwise bound $\psi_X(P)\le C(\log(2N))^b$. Proving Ih's conjecture~\cite{BIR08} and the Grant--Ih conjecture~\cite{GI13}, however, requires uniform integrability along \emph{individual} Galois orbits: pointwise separation alone cannot rule out a positive fraction of an orbit clustering near a divisor $D$. In non-split semiabelian varieties, the obstruction deepens: homotheties $s\in\Z_p^\times$ on $A$ act by $s^2$ on $T$, while the extension introduces an upper-triangular shearing cocycle on the full Tate module that destroys scalar homothety translations and pushes finite-place $p$-adic proximity onto a non-compact ambient group.
+
+\paragraph{Barrier 4: Removing feasibility oracles and controlling multivariate bit complexity.}
+Classical Pfaffian and Noetherian elimination procedures~\cite{GV04,BN15} operate in the real-RAM model with undecidable feasibility oracles rather than deterministic Turing polynomial bit time. Meanwhile, effective Mordell--Lang on a fixed abelian variety $A/K$ must handle subvarieties $X\subseteq A$ of arbitrary input degree and bit-length $L$, outputting all return lattices with basis vectors whose \emph{numerical magnitudes} are bounded by $L^{O(1)}$.
+
+\subsection{Five Core Mechanisms}\label{subsec:ov-mechanisms}
+
+We resolve these four barriers through five interlocking engines.
+
+\paragraph{Mechanism 1: Dual-track nonstandard and purely finite analytic leaf engines (Part~I, \Cref{sec:leaf-engine}).}
+Abstracting away group geometry, we formulate an engine on any smooth algebraic sheet $H(x,v)=0$ carrying an analytic integral leaf $\phi=0$. In a compact nonstandard real closed field $\regR$, we combine single-scale perturbation with per-polynomial low real-closed-field projections (CAD arc selection and closure), local high-order Taylor extension, and rank-controlled conjugate realification: whenever any per-polynomial low family is infinitesimal at a center, a single leaf center-reselection forces \emph{all} such tests to vanish simultaneously within any target accuracy $e^{-T/X^{b/4}}$, producing a continuous closed-constraint path (\Cref{thm:s04-upgrade,thm:s04-criterion}). We build a parallel purely complex leaf engine avoiding realification (\Cref{thm:s04-complex-upgrade}), and a completely finitary multi-step center-reselection engine (\Cref{thm:s04-finite-iso,thm:s04-finite-upgrade}) that powers our explicit polynomial exponent conversions in Part~IV without any nonstandard logic.
+
+\paragraph{Mechanism 2: Curve-sum cohomology, AST-free Gauss fibers and two-weight commutators (Parts~II--III, \Cref{sec:elliptic-lifting}--\ref{sec:torsion-cosets}).}
+For elliptic curves, open-curve $H^1(1)$ comparison blocks (supplemented in the model-uniform regime by SNC compactifications and level-$4$ canonical extensions) feed into the leaf engine to yield fixed and model-uniform lifting, exact logarithmic model dependence $\Theta_s(1+\log(DH))$, and matching lower bounds (\Cref{sec:elliptic-lifting}). Compact Riemann-surface trace pairings and endomorphism Lie projections then prove sharp total log-lengths $\min(d,r)X+\Theta_{E,s}(\log X)$ and period/quasi-period tables (\Cref{sec:elliptic-rank}), while David's theorem~\cite{David95} alone closes the unconditional single-slot ($b_0=10^{12}$) and near-rank-one branches (\Cref{sec:elliptic-uncond}).
+
+For general non-split semiabelian varieties, we realize $G$ via sums of smooth affine curves and embed closed charts and logarithmic poles into suspension-surface $H^2(1)$ comparison blocks (\Cref{sec:semi-lifting}), proving arbitrary-precision lifting, boundary barriers, and sharp two-weight integer row lengths $\lambda_i X+O(\log X)$. To bypass the analytic subgroup theorem completely, \Cref{sec:cosets-hom} introduces \emph{AST-free Gauss-fiber low subgroups}: extracting local tangent equations from fibers of the Gauss map on the smooth locus of a low monodromy orbit, assembling short period-lattice generators from spanning trees of the nerve of an open cover, and intersecting via B\'ezout bounds yields lossless algebraic-translate cosets ($\dim H\le p$) with all arithmetic complexity bounded by $X^b$ (\Cref{thm:s09-alg-coset}). \Cref{sec:torsion-cosets} then isolates the two-weight commutator defect producing $d_{n,t}(p)$, establishes chart-interior polynomial torsion-coset bounds with matching unconditional counterexamples for every $(n,t,p)$ (\Cref{thm:s10-nonsplit-torsion,thm:s10-counterexamples}), and incorporates algebraic-point logarithm constants and per-test elliptic period tables (\Cref{thm:s10-log-const,thm:s10-period-const}).
+
+\paragraph{Mechanism 3: Fixed-pair pointwise--tail equivalence and non-split Tate-module cocycle elimination (Parts~V--VI, \Cref{sec:torsion-tail}--\ref{sec:grant-ih}).}
+On a fixed abelian pair $(A,X)$, we prove unconditionally that pointwise polylogarithmic separation is equivalent to uniform stretched-exponential Galois-orbit tail bounds (\Cref{thm:s13-equiv}): Serre homotheties~\cite{Serre86-Hom} produce power-residue orbits whose one-dimensional Fourier decay yields approximate translation invariance along arbitrary short period directions; pairing this with the weakly special decomposition $\WS(X)$ and $\Ran$ o-minimal segment sojourn estimates enables dimension induction on abelian quotients. Plugging in the $A^2$ two-logarithm lock immediately connects to Yuan~\cite{Yuan08} and de Jong--Laga--Shokrieh~\cite{DLS26} to prove single-orbit and full-$N$-torsion logarithmic equidistribution, power-saving division-fiber averages (using a short-chord/long-chord dichotomy on the non-convex set $\{d_X\ge t\}$), and Ih's conjecture over number fields (\Cref{sec:ih-abelian}).
+
+On an arbitrary non-split semiabelian variety $0\to T\to G\xrightarrow{\pi} A\to 0$, \Cref{sec:semi-tail} introduces \emph{two-weight cocycle elimination}: choosing $e=M\varphi(M)$ annihilates the non-split extension cocycle on all $N$-torsion so that Galois homotheties act cleanly by $s$ on $A$ and $s^2$ on $T$. The resulting character sums reduce to elementary quadratic exponential sums with $q^{-1/10}$ decay, yielding short-direction approximate invariance and---via the real-analytic {\L}ojasiewicz inequality---uniform stretched-exponential tail bounds (\Cref{thm:s15-tail}). \Cref{sec:grant-ih} then assembles finite-place torsion compactness, Scanlon's $p$-adic torsion separation~\cite{Scanlon99} on projective compactifications, a max-modulus identity, and a horizontal-divisor Newton-vertex/Jensen/$\PGL(V_\ell)$ argument paired with K\"uhne's Bogomolov and equidistribution theorems~\cite{Kuehne22} to complete the Grant--Ih torsion theorem (\Cref{thm:s16-grant-ih}).
+
+\paragraph{Mechanism 4: Algebraic-logarithm slicing and real-closure convergence (Part~VII, \Cref{sec:return-lattices}--\ref{sec:mazur-real}).}
+For a fixed abelian variety $A/K$ and dense homogeneous input $X\subseteq A$, embedding bounded logarithms of $P_0,\dots,P_k\in A(K)$ as constants in \Cref{thm:s10-log-const} forces any minimal uncovered witness into a low-complexity algebraic coset; polarized orthogonal projection slices out a short affine integer hyperplane of magnitude $L^{O(1)}$, enabling deterministic polynomial-bit-time lattice recursion (\Cref{sec:return-lattices}). In \Cref{sec:mazur-real}, fixed-basepoint comparison yields relative algebraic independence of dense cyclic generator logarithms over $\Qbar(\Pi)$ and hence Mazur's real-closure theorem; adjoining quantitative lifting gives polylogarithmic Diophantine bounds, Fej\'er equidistribution rates, and real-orbit logarithmic equidistribution (contrasted with a Baire divergence example for complex subvarieties).
+
+\paragraph{Mechanism 5: Fixed Noetherian Taylor closures and closed-constraint lifting margins (Part~VII, \Cref{sec:first-order}).}
+On a fixed compact box $I^s$ with fixed variable count $s$, semiabelian exponential functions form a fixed algebraic-coefficient Noetherian chain. Unconditionally---via Binyamini--Novikov multiplicity bounds~\cite{BN15} and a two-pass extremal-order analysis---we construct polynomial-degree fiberwise constant-rank stratifications and Taylor closure criteria reducing arbitrary quantifier alternations to pointwise feasibility along a finite history tree (using fixed-dimension real algebraic elimination~\cite{Renegar92a,OW14}). Finally, closed-constraint lifting (\Cref{thm:s08-semi-lift}) supplies a uniform exponential separation margin on every feasible branch, eliminating the feasibility oracle and yielding deterministic polynomial-bit-time decidability, definable-constant separation, and witness selection (\Cref{thm:s19-decide,cor:s19-constants}).
+
+\subsection{Master Dependency Graph and Geometric Schematics}\label{subsec:ov-figures}
+
+\Cref{fig:master-dag} maps the exact logical dependencies across \Crefrange{sec:leaf-engine}{sec:first-order}, color-coding modules conditional on \Cref{in:p051}(ii) versus unconditional modules. \Cref{fig:geo-intuition} illustrates three signature geometric mechanisms.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  >=Stealth,
+  font=\footnotesize,
+  cond/.style={rectangle,rounded corners=3pt,draw=ink,fill=paperbg,thick,align=center,inner sep=4pt,minimum height=10.5mm},
+  uncond/.style={rectangle,rounded corners=3pt,draw=leaf,fill=greenbg,thick,align=center,inner sep=4pt,minimum height=10.5mm},
+  ext/.style={rectangle,rounded corners=2pt,draw=clay,fill=warmbg,thick,dashed,align=center,inner sep=4pt,minimum height=9.5mm},
+  app/.style={rectangle,rounded corners=3pt,draw=sea,fill=paperbg,thick,align=center,inner sep=4pt,minimum height=10.5mm},
+  edge/.style={->,thick,ink!80},
+  uedge/.style={->,thick,leaf!85,densely dashed}
+]
+  % Layer 0: External Inputs (column pitch 5.1cm, clean 0.7cm gaps)
+  \node[ext,minimum width=4.3cm] (inp051) at (0,0) {\textbf{\Cref{in:p051}}\\Finite-precision comparison};
+  \node[ext,minimum width=4.3cm] (ingeom) at (5.1,0) {\textbf{\Cref{in:geom}}\\Cohomology, SNC, MHS};
+  \node[ext,minimum width=4.3cm] (indavid) at (10.2,0) {\textbf{\Cref{in:david}}\\David elliptic forms};
+  \node[ext,minimum width=4.3cm] (inother) at (15.3,0) {\textbf{\Cref{in:equidist,in:noether}}\\Equidist., o-min., Noetherian};
+
+  % Layer 1: Part I (Sec 4), centered cleanly between col 1 and col 3
+  \node[uncond,minimum width=7.6cm] (s04) at (5.1,-2.1) {\textbf{\Cref{sec:leaf-engine}: Analytic Leaf \& Finite Engines}\\Real/complex upgrading, closed paths, explicit reselection};
+
+  % Layer 2: Part II (Sec 5, 6, 7) & Part IIIa (Sec 8)
+  \node[cond,minimum width=4.3cm] (s05) at (0,-4.35) {\textbf{\Cref{sec:elliptic-lifting}: Elliptic Lifting}\\Fixed/uniform, $\log(DH)$\\[-1pt]{\scriptsize (Lower bounds uncond.)}};
+  \node[cond,minimum width=4.3cm] (s06) at (5.1,-4.35) {\textbf{\Cref{sec:elliptic-rank}: Elliptic Rank}\\$\min(d,r)X+\Theta(\log X)$\\[-1pt]{\scriptsize Periods, selection}};
+  \node[uncond,minimum width=4.3cm] (s07) at (10.2,-4.35) {\textbf{\Cref{sec:elliptic-uncond}: Uncond. Elliptic}\\$s=1$ ($b_0=10^{12}$), slope\\[-1pt]{\scriptsize Near-rank-one chain}};
+  \node[cond,minimum width=4.3cm] (s08) at (15.3,-4.35) {\textbf{\Cref{sec:semi-lifting}: Semiab. Lifting}\\Non-split lift, barriers\\[-1pt]{\scriptsize Sharp $\lambda_i X+O(\log X)$}};
+
+  % Layer 3: Part IV (Sec 11, 12) & Part IIIb-c (Sec 9, 10)
+  \node[uncond,minimum width=4.3cm] (s11) at (0,-6.75) {\textbf{\Cref{sec:equivalences}: Equivalences}\\Elliptic/semiab. equiv.\\[-1pt]{\scriptsize Explicit $a_s d,\,a_s\sum d^j$}};
+  \node[uncond,minimum width=4.3cm] (s12) at (5.1,-6.75) {\textbf{\Cref{sec:converse}: Converse}\\Reduction to $J(A,d)$\\[-1pt]{\scriptsize Sample $(1,\sqrt{2})$}};
+  \node[cond,minimum width=4.3cm] (s09) at (10.2,-6.75) {\textbf{\Cref{sec:cosets-hom}: Alg. Cosets}\\AST-free Gauss ($\le p$)\\[-1pt]{\scriptsize Fixed abelian $D_A(p)$}};
+  \node[cond,minimum width=4.3cm] (s10) at (15.3,-6.75) {\textbf{\Cref{sec:torsion-cosets}: Torsion Cosets}\\Non-split $d_{n,t}(p)$ \& ex.\\[-1pt]{\scriptsize Log/period constants}};
+
+  % Layer 4: Applications Parts V, VI, VII (Sec 13-18) — 5 boxes across [-2.2, 17.5]
+  \node[uncond,minimum width=3.3cm] (s13) at (-0.5,-9.25) {\textbf{\Cref{sec:torsion-tail}}\\Pointwise $\Leftrightarrow$ tail\\[-1pt]{\scriptsize Uncond. equivalence}};
+  \node[app,minimum width=3.3cm] (s14) at (3.6,-9.25) {\textbf{\Cref{sec:ih-abelian}}\\Log equidist. \&\\number-field Ih};
+  \node[app,minimum width=3.4cm] (s1516) at (7.7,-9.25) {\textbf{\Cref{sec:semi-tail}--\ref{sec:grant-ih}}\\Non-split tails \&\\Grant--Ih torsion};
+  \node[app,minimum width=3.3cm] (s17) at (11.8,-9.25) {\textbf{\Cref{sec:return-lattices}}\\Poly-time return\\lattices / ML};
+  \node[app,minimum width=3.2cm] (s18) at (15.8,-9.25) {\textbf{\Cref{sec:mazur-real}}\\Mazur closure\\\& real orbits};
+
+  % Layer 5: Sec 19
+  \node[app,minimum width=8.6cm] (s19) at (7.7,-11.55) {\textbf{\Cref{sec:first-order}: Compact-Box First-Order Decision}\\Noetherian closures \& history trees (uncond.) + lifting margins (cond.)};
+
+  % --- Edges from Layer 0 (all strictly outside s04 box) ---
+  \draw[edge] ($(inp051.south)+(-0.4,0)$) -- ($(s05.north)+(-0.4,0)$);
+  \draw[edge] ($(inp051.south)+(0.4,0)$) -- ++(0,-0.42) -| ($(s08.north)+(-0.35,0)$);
+  \draw[edge] ($(ingeom.south)+(-0.35,0)$) -- ++(0,-0.64) -| ($(s05.north)+(0.25,0)$);
+  \draw[edge] ($(ingeom.south)+(0.35,0)$) -- ++(0,-0.64) -| ($(s08.north)+(0.35,0)$);
+  \draw[uedge] (indavid.south) -- (s07.north);
+
+  % --- Edges from Layer 1 (Sec 4) ---
+  \draw[edge] ($(s04.south)+(-0.8,0)$) -- ++(0,-0.45) -| ($(s05.north)+(1.0,0)$);
+  \draw[uedge] ($(s04.south)+(0.8,0)$) -- ++(0,-0.45) -| ($(s07.north)+(-0.75,0)$);
+  \draw[edge] ($(s04.south)+(1.6,0)$) -- ++(0,-0.70) -| ($(s08.north)+(-1.1,0)$);
+  \draw[uedge] ($(s04.south)+(-1.6,0)$) -- ++(0,-0.70) -- (-2.70,-3.38) |- (s11.west);
+
+  % --- Edges in Layers 2 & 3 ---
+  \draw[edge] (s05.east) -- (s06.west);
+  \draw[edge] ($(s05.south)+(0.5,0)$) -- ++(0,-0.34) -| ($(s10.north)+(-0.9,0)$);
+  \draw[uedge] ($(s07.south)+(-0.5,0)$) -- ++(0,-0.58) -| ($(s12.north)+(0.5,0)$);
+  \draw[uedge] (s11.east) -- (s12.west);
+  \draw[edge] ($(s08.south)+(-0.5,0)$) -- ++(0,-0.58) -| (s09.north);
+  \draw[edge] (s09.east) -- (s10.west);
+
+  % --- Conditional lifting trunk from Sec 8 to Layer 4 & Sec 19 ---
+  \draw[thick,ink!80] (s08.east) -- (18.0,-4.35) -- (18.0,-7.85);
+  \draw[edge] (18.0,-7.85) -| (s18.north);
+  \draw[edge] (18.0,-7.85) -| (s1516.north);
+  \draw[edge] (18.0,-7.85) -| (s14.north);
+  \draw[edge] (18.0,-7.85) |- (s19.east);
+
+  % --- Other Layer 3 -> Layer 4 & intra-Layer 4 edges ---
+  \draw[edge] ($(s10.south)+(-0.5,0)$) -- ++(0,-0.72) -| (s17.north);
+  \draw[uedge] (s13.east) -- (s14.west);
+  \draw[edge] (s14.east) -- (s1516.west);
+  \draw[edge] (s18.west) -- (s17.east);
+
+  % --- Unconditional Equidist./Noetherian trunk from Layer 0 to Layer 4 & Sec 19 ---
+  \draw[thick,leaf!85,densely dashed] (inother.east) -- (18.55,0) -- (18.55,-10.35);
+  \draw[uedge] (18.55,-10.35) -| (s13.south);
+  \draw[uedge] (18.55,-10.35) -| (s14.south);
+  \draw[uedge] (18.55,-10.35) -| (s1516.south);
+  \draw[uedge] (18.55,-10.35) -| ($(s19.north)+(2.6,0)$);
+\end{tikzpicture}%
+}
+\caption{Master Part-level module dependency graph. Green boxes and dashed arrows mark modules independent of \Cref{in:p051}(ii) (using at most David's theorem~\cite{David95} and classical equidistribution, o-minimal, or Noetherian inputs); blue boxes and solid arrows mark core and application modules conditional on \Cref{in:p051}(ii). In \Cref{sec:torsion-tail}, the pointwise--tail equivalence is unconditional, while its companion pointwise lifting lemma routes fixed-precision lifting from \Cref{sec:semi-lifting} directly into \Cref{sec:ih-abelian}.}
+\label{fig:master-dag}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth,font=\scriptsize]
+  % Panel (a)
+  \begin{scope}[xshift=0cm]
+    \draw[rounded corners=3pt,draw=ink!50,fill=paperbg] (-0.2,-0.3) rectangle (4.8,3.6);
+    \node[font=\footnotesize\bfseries,ink] at (2.3,3.28) {(a) $A^2$ two-log torsion lock};
+    \draw[->,gray] (0.20,0.45) -- (4.35,0.45) node[right] {$z$};
+    \draw[->,gray] (0.50,0.15) -- (0.50,2.78) node[left] {$w$};
+    \draw[thick,sea] (0.50,0.45) -- (4.05,2.75) node[pos=0.58,above,sloped] {$w=Nz$};
+    \draw[thick,clay,dashed] (0.30,2.24) -- (4.48,2.24) node[pos=0.28,above] {$\exp_A(w)=0_A$};
+    \fill[wine] (3.26,2.24) circle (2.2pt);
+    \node[below right,wine] at (3.34,2.20) {$(z,w)$};
+    \draw[ink,densely dotted,thick] (3.26,2.24) circle (0.32cm);
+    \node[align=left,ink,fill=paperbg,inner sep=1.5pt] at (3.02,1.05) {shift $\le e^{-L^{3b/4}}$\\discrete $\Lambda_A\Rightarrow w'=w$\\torsion-free $\Rightarrow z'=z$};
+  \end{scope}
+
+  % Panel (b)
+  \begin{scope}[xshift=5.2cm]
+    \draw[rounded corners=3pt,draw=ink!50,fill=paperbg] (-0.2,-0.3) rectangle (5.45,3.6);
+    \node[font=\footnotesize\bfseries,ink] at (2.625,3.28) {(b) Non-split torsion loss $d_{n,t}(p)$};
+    \node[draw=sea,fill=white,rounded corners=2pt,inner sep=2.5pt] (T) at (0.75,2.42) {$T=\Gm^3$};
+    \node[draw=ink,fill=white,rounded corners=2pt,inner sep=2.5pt] (G) at (2.55,2.42) {$G$};
+    \node[draw=sea,fill=white,rounded corners=2pt,inner sep=2.5pt] (A) at (4.35,2.42) {$A$ ($\dim 2$)};
+    \draw[->] (T) -- (G);
+    \draw[->] (G) -- (A);
+    \node[anchor=west] at (-0.05,1.60) {Algebraic coset:};
+    \fill[leaf!75] (2.40,1.47) rectangle (3.55,1.73);
+    \node[right,leaf] at (3.62,1.60) {$\dim\le 4$};
+    \node[anchor=west] at (-0.05,1.02) {Torsion coset:};
+    \fill[wine!75] (2.40,0.89) rectangle (3.80,1.15);
+    \node[right,wine] at (3.85,1.02) {$d_{2,3}(4)=5$};
+    \node[align=center,gray!80!black] at (2.625,0.32) {two-weight loss $\min(t-j,j^2-j)=1$\\matched for every $(n,t,p)$};
+  \end{scope}
+
+  % Panel (c)
+  \begin{scope}[xshift=11.05cm]
+    \draw[rounded corners=3pt,draw=ink!50,fill=paperbg] (-0.2,-0.3) rectangle (5.75,3.6);
+    \node[font=\footnotesize\bfseries,ink] at (2.775,3.28) {(c) Short-shift invariance \& sojourn};
+    \draw[ink,thick] (0.75,0.72) rectangle (4.75,2.78);
+    \draw[wine,very thick] plot[smooth] coordinates {(0.9,2.48) (1.9,1.98) (2.9,1.62) (4.4,0.98)};
+    \node[wine] at (4.22,1.42) {$X$};
+    \draw[wine!50,dashed] plot[smooth] coordinates {(0.9,2.68) (1.9,2.18) (2.9,1.82) (4.4,1.18)};
+    \draw[wine!50,dashed] plot[smooth] coordinates {(0.9,2.28) (1.9,1.78) (2.9,1.42) (4.4,0.78)};
+    \foreach \x/\y in {1.55/1.28, 2.05/1.54, 2.55/1.80, 3.05/2.06, 3.55/2.32} {
+      \fill[sea] (\x,\y) circle (1.7pt);
+    }
+    \draw[->,sea,thick] (1.55,1.28) -- (3.55,2.32) node[pos=0.80,above left] {$\mathbf{v}$};
+    \node[align=center,ink] at (2.775,0.22) {Fourier decay $\Rightarrow$ invariant along $\mathbf{v}$\\$\Ran$ sojourn pushes mass off $X$};
+  \end{scope}
+\end{tikzpicture}%
+}
+\caption{Three core geometric mechanisms: (a) two-logarithm locking~\eqref{eq:intro-torsion-lock} converting lifting into degree-free pointwise separation; (b) first strict non-split torsion-coset dimension jump at $(n,t,p)=(2,3,4)$; (c) approximate short-direction translation invariance of Galois orbits and sojourn estimates.}
+\label{fig:geo-intuition}
+\end{figure}
+
+\subsection{Top-Down Assembly of Theorems~\ref{thm:main-elliptic}--\ref{thm:main-first-order}}\label{subsec:ov-assembly}
+
+We now show how Theorems~\ref{thm:main-elliptic}--\ref{thm:main-first-order} follow directly from the milestone theorems established in Parts~I--VII.
+
+\begin{proof}[Top-down assembly of \Cref{thm:main-elliptic}]
+Under \Cref{in:p051,in:geom} (using only \Cref{in:geom}(a) for fixed-curve lifting, separation, exact rows, and period-table steps, and \Cref{in:geom}(a),(c) for model-uniform steps), \Cref{sec:elliptic-lifting} feeds the open elliptic curve $H^1(1)$ comparison block (\Cref{prop:s05-cohom}) into the nonstandard real leaf upgrading engine of \Cref{sec:leaf-engine} (\Cref{thm:s04-upgrade,thm:s04-criterion,prop:s04-rel-iso}) to prove fixed-curve arbitrary-precision common lifting, closed-constraint paths, and global/relative isolated-root separation (\Cref{thm:s05-fixed-lift}), with box-relaxation $X+2e^X R$ from \Cref{prop:s05-escape}; evaluating \Cref{thm:s05-fixed-lift} at precision $T'=T/A$ yields a single $\Lambda$-gap point ($\Lambda=T/A^2$) shared with \Cref{thm:s06-sharp-fixed}, establishing parts~(i) and~(iii). Feeding this same lifted point $z'$ into the compact Riemann-surface trace pairing and endomorphism Lie projections of \Cref{sec:elliptic-rank}, \Cref{thm:s06-sharp-fixed} delivers the exact homogeneous rank $s-r$, sharp total log-length~\eqref{eq:intro-sharp-row} with unconditional lower bounds, and polynomial modulo-period rows under per-test period/quasi-period tables, proving part~(ii). Finally, equipping the universal elliptic path system with SNC compactifications and level-$4$ canonical extensions (\Cref{prop:s05-univ}) yields model-uniform lifting and separation (\Cref{thm:s05-uniform-lift}), which combined with model-uniform quadratic and pole-distance-conditioned linear row lengths (\Cref{thm:s06-uniform-rank}) and exact logarithmic model dependence $\Theta_s(1+\log(DH))$ (\Cref{thm:s05-log-model}) completes part~(iv).
+\end{proof}
+
+\begin{proof}[Top-down assembly of \Cref{thm:main-elliptic-uncond}]
+Part~(i) follows directly from the explicit single-slot logarithm separation lemma (\Cref{lem:s07-log-sep}) and the single-slot explicit theorem (\Cref{thm:s07-single-slot}) of \Cref{sec:elliptic-uncond}, which rely solely on David's theorem (\Cref{in:david}(a)). Part~(ii) follows from the endomorphism rational-map height bound (\Cref{prop:s07-end-height}) and the arbitrary-slot near-rank-one chain (\Cref{thm:s07-near-rank1}). Part~(iii) collects the unconditional fixed-curve lower bounds ($b\ge 6s-2$, pure vanishing $b\ge 2s+2$, isolated separation $c_E(s)\ge 2s+1$), the unrelaxed truncation-escape counterexample, and the quasi-period obstructions proved in \Cref{thm:s05-lower-bounds,prop:s05-escape,prop:s06-quasi-bounds}. None of these steps uses \Cref{in:p051}(ii).
+\end{proof}
+
+\begin{proof}[Top-down assembly of \Cref{thm:main-semiabelian}]
+In \Cref{sec:semi-lifting}, curve-sum presentations and suspension-surface $H^2(1)$ comparison blocks (\Cref{prop:s08-curve-comp}) enter the leaf engine to yield general non-split semiabelian lifting, closed-constraint paths, and global/relative separation (\Cref{thm:s08-semi-lift}), accompanied by boundary barriers (\Cref{prop:s08-boundary-barriers}), proving part~(i); \Cref{thm:s08-int-rows} establishes the sharp integer-row counts $l_i$, leading slopes $\lambda_i X$, and unconditional matching lower bounds, proving part~(ii). \Cref{sec:cosets-hom} constructs AST-free lossless algebraic-translate cosets via Gauss fibers and nerve spanning trees (\Cref{thm:s09-alg-coset}) and analyzes untranslated homogeneous barriers and $D_A(p)$ (\Cref{prop:s09-hom-barrier,thm:s09-fixed-abelian}), while \Cref{sec:torsion-cosets} proves split lossless torsion cosets (\Cref{thm:s10-split-torsion}), optimal non-split torsion cosets $d_{n,t}(p)$ (\Cref{thm:s10-nonsplit-torsion}), and unconditional counterexamples for every $(n,t,p)$ (\Cref{thm:s10-counterexamples}), completing part~(iii). Part~(iv) is proved by the algebraic-logarithm and per-test elliptic-period constant extensions of \Cref{thm:s10-log-const,thm:s10-period-const}.
+\end{proof}
+
+\begin{proof}[Top-down assembly of \Cref{thm:main-equiv}]
+Every step is independent of \Cref{in:p051}(ii). Part~(i) combines the same-dimension equivalences on ordinary elliptic graphs (\Cref{thm:s11-elliptic-equiv}) and fixed semiabelian closed charts (\Cref{thm:s11-semi-equiv}). Part~(ii) combines the purely finite explicit engines (\Cref{thm:s04-finite-iso,thm:s04-finite-upgrade}) with \Cref{thm:s11-explicit-conv} to obtain $a_s d$ and $a_s(1+d+\cdots+d^{2s})$. Part~(iii) follows from the elliptic converse reduction to $J(A,d)$ (\Cref{thm:s12-converse-j}) and its fixed-sample characterization at $(1,\sqrt{2})$ (\Cref{prop:s12-sample}).
+\end{proof}
+
+\begin{proof}[Top-down assembly of \Cref{thm:main-torsion-tail,thm:main-logeq-ih}]
+\Cref{thm:main-torsion-tail} is \Cref{thm:s13-equiv}, proved unconditionally via power-residue Fourier decay (\Cref{lem:s13-fourier}) and $\WS(X)$ sojourn induction (\Cref{lem:s13-sojourn}). For \Cref{thm:main-logeq-ih}, the fixed-precision $A^2$ special case of \Cref{thm:s08-semi-lift} gives pointwise torsion separation (\Cref{lem:s13-pointwise}), which \Cref{thm:s13-equiv} converts into uniform stretched-exponential Galois-orbit tail bounds; \Cref{thm:s14-logeq,prop:s14-divfiber,thm:s14-ih} in \Cref{sec:ih-abelian} then establish single-orbit and full-$N$-torsion logarithmic equidistribution, division-fiber averages (with power-saving rate for canonical or smooth-metric local N\'eron functions), and Ih's conjecture over number fields.
+\end{proof}
+
+\begin{proof}[Top-down assembly of \Cref{thm:main-grant-ih}]
+\Cref{sec:semi-tail} deduces semiabelian pointwise torsion separation (\Cref{lem:s15-pointwise}) from the fixed-precision case of \Cref{thm:s08-semi-lift}, then uses non-split Tate-module cocycle elimination (\Cref{prop:s15-galois-split}) and quadratic exponential sums (\Cref{lem:s15-quad-sum}) to prove uniform stretched-exponential tail bounds and archimedean logarithmic equidistribution (\Cref{thm:s15-tail}), establishing part~(i). \Cref{sec:grant-ih} establishes finite-place projective Scanlon separation and the max-modulus identity (\Cref{prop:s16-finite-places}), and concludes the Grant--Ih torsion theorem for both vertical and horizontal divisors (\Cref{thm:s16-grant-ih}), proving part~(ii).
+\end{proof}
+
+\begin{proof}[Top-down assembly of \Cref{thm:main-return-lat,thm:main-mazur,thm:main-first-order}]
+\Cref{thm:main-return-lat} follows from \Cref{prop:s17-slice,thm:s17-return,cor:s17-var-points,cor:s17-real-ordered} in \Cref{sec:return-lattices} (with real semialgebraic targets invoking \Cref{thm:s18-mazur}). \Cref{thm:main-mazur} follows from \Cref{prop:s18-rel-indep,thm:s18-mazur,thm:s18-eff-equidist,thm:s18-real-logeq} in \Cref{sec:mazur-real}. \Cref{thm:main-first-order} follows from \Cref{prop:s19-strat,prop:s19-closure,thm:s19-decide,cor:s19-constants} in \Cref{sec:first-order}.
+\end{proof}

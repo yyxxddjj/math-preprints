@@ -1,0 +1,446 @@
+\section{Polynomial-Bit-Time First-Order Decidability on Fixed Semiabelian Boxes}\label{sec:first-order}
+
+This section proves \Cref{thm:main-first-order}: on a fixed compact box $I^s = [-1,1]^s$ with a fixed number $s\ge 1$ of real variables, every bounded first-order sentence over the real and imaginary coordinate graphs of finitely many fixed semiabelian varieties (allowing non-split extensions) can be decided in deterministic Turing polynomial bit time, with arbitrary quantifier alternations, equalities, strict inequalities, and isolated parameters.
+
+We separate the argument cleanly into two logical layers:
+\begin{itemize}
+  \item \textbf{Unconditional local Noetherian geometry (\Cref{subsec:s19-strat,subsec:s19-closure}).} Relying solely on Binyamini--Novikov Noetherian multiplicity bounds, the o-minimality of $\Ran$, and fixed-dimension real algebraic elimination (\Cref{in:noether}), we establish fiberwise constant-rank stratification, a two-pass extremal-order lemma (\Cref{prop:s19-strat}), a polynomial-order Taylor closure criterion, and finite history-tree quantifier elimination (\Cref{prop:s19-closure}). None of these steps uses \Cref{in:p051}(ii).
+  \item \textbf{Conditional arithmetic readout (\Cref{subsec:s19-decide,subsec:s19-constants}).} Combining unconditional uniform polynomial approximation on $I^s$ with the closed-constraint lifting paths of \Cref{thm:s08-semi-lift} (conditional on \Cref{in:p051,in:geom}), we obtain uniform exponential separation margins across all finite history tables, eliminate the feasibility oracle, and prove deterministic polynomial-bit-time decidability, one-parameter critical-value isolation (\Cref{thm:s19-decide}), uniform definable-constant separation, and deterministic $\poly(H+k)$-bit-time witness selection (\Cref{cor:s19-constants}).
+\end{itemize}
+
+Throughout the section, fix an integer $s\ge 1$ and write $I := [-1,1]$. Fix finitely many positive-dimensional semiabelian varieties $G_1,\dots,G_r$ defined over $\Qbar$ (allowing non-split torus extensions), algebraic Lie coordinates on each $\Lie(G_j)$, nonempty $\Qbar$-defined affine opens $U_j\subset G_j$ equipped with closed embeddings $x_j : U_j \hookrightarrow \A^{N_j}$, and algebraic-coefficient real affine maps $L_j : \R^s \to \Lie(G_j)_{\C}$ satisfying the chart-domain hypothesis $\exp_{G_j}(L_j I^s) \subset U_j$. Set
+\begin{equation}\label{eq:s19-graph-map}
+  F(t) := \bigl(\RePart x_j(\exp_{G_j}(L_j t)),\,\ImPart x_j(\exp_{G_j}(L_j t))\bigr)_{j=1}^r \in \R^{2\sum_{j=1}^r N_j}, \qquad t\in I^s.
+\end{equation}
+An input formula $\Phi(t, F(t))$ is an explicit Boolean combination of polynomial sign comparisons $P(t, F(t)) \mathrel{\bowtie} 0$ ($\bowtie\,\in\{=,>,\ge,<,\le,\ne\}$), where each atom $P$ is given in dense binary representation with integer coefficients; its \emph{total input bit-length} is denoted by $H\ge 2$. In particular, in dense representation both the total degree and coefficient bit-length of every atom, as well as the number of atoms, are bounded by $H$.
+
+\subsection{Fixed Noetherian Chains, Constant-Rank Stratification and Extremal Order}\label{subsec:s19-strat}
+
+We work in the general setting of a fixed algebraic-coefficient real-analytic Noetherian chain. Let $\Omega\subset\R^N$ be an open neighborhood of a compact box $I^N$, and let $Y = (Y_1,\dots,Y_m) : \Omega \to \R^m$ be a tuple of real-analytic functions satisfying a polynomial first-order partial differential system
+\begin{equation}\label{eq:s19-noether-pde}
+  \frac{\partial Y_b}{\partial u_a} = A_{ab}(u, Y), \qquad 1\le a\le N,\quad 1\le b\le m,
+\end{equation}
+where every $A_{ab}$ is a fixed polynomial with coefficients in a fixed real algebraic number field $K_{\R}\subset\R$. Note that the right-hand side $A_{ab}(u, Y)$ may involve all components $Y_1,\dots,Y_m$ simultaneously (so the system need not be triangular or Pfaffian). All ambient dimensions $N$, chain lengths $m$, and PDE degrees $\delta_{\mathrm{ch}} := \max_{a,b}\deg A_{ab}$ are fixed constants; for any polynomial $P(u, Y)\in K_{\R}[u, Y]$, its \emph{formal degree} $\deg P$ means its total degree as a polynomial in the independent indeterminates $(u, Y)$.
+
+\paragraph{Encoding fixed real number fields and real sign enumeration.}
+To perform deterministic bit-complexity computations over the fixed real number field $K_{\R} = \Q(\alpha)$, fix an integral basis of $\cO_{K_{\R}}$ (so every element is represented by rational coordinates of bounded denominator relative to a fixed multiplication table), together with the minimal polynomial of $\alpha$ over $\Z$ and a rational isolating interval for $\alpha$. Adjoining $\alpha$ as a single extra real variable subject to its minimal polynomial and isolating interval reduces every fixed-dimension real algebraic decision query, quantifier-elimination query, and sign-condition enumeration over $K_{\R}$ directly to the integer-coefficient fixed-dimension algorithms of Renegar~\cite{Renegar92a,Renegar92b,Renegar92c} (see also Ouaknine--Worrell~\cite[Appendix~A, Theorem~4]{OW14}, boxed in \Cref{in:noether}(d)). When enumerating realizable sign vectors of a finite family of chain polynomials $P_\nu(u, Y)$, we temporarily treat the components of $Y$ as independent real variables; this may produce spurious sign vectors not realized on the actual graph $Y = Y(u)$, which simply yield empty strata and do no harm.
+
+\paragraph{Noetherian multiplicity bounds.}
+Near any point $q\in\Omega$, the real-analytic Noetherian chain $Y$ complexifies to a holomorphic tuple satisfying the same polynomial differential system~\eqref{eq:s19-noether-pde} by analytic continuation. We use two consequences of Binyamini--Novikov~\cite[Theorems~1 and~4, Proposition~11]{BN15} (cf.~Gabrielov--Khovanskii~\cite{GK98}, boxed in \Cref{in:noether}(a)):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Isolated intersection multiplicity:} for any $n$ chain polynomials $F_1,\dots,F_n$ of formal degrees at most $D$ in $n$ complex variables (treating any remaining coordinates as fixed complex parameters), every isolated intersection point in the domain of complexification has intersection multiplicity at most $M(D)$, where $M$ is an explicit polynomial in $D$ depending only on the fixed chain data and ambient dimension.
+  \item \emph{Deformation order along one-dimensional branches:} for any $n-1$ chain polynomials $H_1,\dots,H_{n-1}$ and one additional chain polynomial $h$, all of formal degrees at most $D$ in $n$ complex variables, consider the complex analytic zero germ $(Z_{\C}, p)$ of $H_1=\dots=H_{n-1}=0$ at a point $p$ (which is permitted to possess irreducible components of dimension $\ge 2$). Along any one-dimensional irreducible component $\Gamma$ of $(Z_{\C}, p)$ on which $h$ is nonconstant, if $\varphi : (\Delta_\eps, 0) \to (\Gamma, p)$ is a local holomorphic normalization, then the vanishing order $\ord_{\tau=0}(h(\varphi(\tau)) - h(p))$ is at most $B(D)$ (indeed, the multiplicity-weighted sum of these orders over all such one-dimensional components is at most $B(D)$), where $B$ is an explicit polynomial in $D$ depending only on the fixed chain data and dimension. When $n=1$, this reduces directly to~\textup{(1)}.
+\end{enumerate}
+Observe that the deformation in~\textup{(2)} perturbs only the constant right-hand side of $h$, so no conjectural arbitrary-parameter deformation multiplicity bound is invoked.
+
+\begin{proposition}[Semiabelian Noetherian chains, fiberwise constant-rank stratification and extremal order]\label{prop:s19-strat}
+Assume only \Cref{in:noether} (independently of \Cref{in:p051}(ii)).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Semiabelian Noetherian chain realization.)} The map $F(t)$ in~\eqref{eq:s19-graph-map}, together with any fixed finite collection of algebraic-coefficient real affine pullbacks $F \circ \psi_k$ ($\psi_k : \R^N \to \R^s$ satisfying $\psi_k(I^N)\subseteq I^s$), extends to a real-analytic Noetherian chain~\eqref{eq:s19-noether-pde} over a fixed real algebraic number field $K_{\R}$ on an open neighborhood $\Omega\supset I^{N}$ of the compact box $I^N$.
+  \item \textup{(Fiberwise constant-rank stratification.)} For a fixed Noetherian chain~\eqref{eq:s19-noether-pde} with coordinates split as external parameters $p\in\R^d$ and fiber variables $v\in\R^n$, let $\Psi$ be an explicit Boolean combination of $K_{\R}$-polynomial sign comparisons in $(p,v,Y)$ (including any box-face constraints on $v\in I^n$) of total input bit-length $H\ge 2$, and let $h_1,\dots,h_q$ be a fixed finite list of polynomial maps $h_\nu : (p,v,Y) \mapsto \R^{k_\nu}$ of bit-length at most $H$. Then in deterministic $\poly(H)$ bit time one can partition $\Psi$ into $\poly(H)$ pairwise disjoint quantifier-free sign strata (of degrees and bit-lengths $\poly(H)$) such that for every stratum $\Sigma$, every parameter $p$, and every nonempty fiber $\Sigma_p \subset \R^n$:
+  \begin{itemize}
+    \item $\Sigma_p$ is a smooth boundaryless real-analytic submanifold of $\R^n$ of constant dimension $n-\ell$ ($0\le\ell\le n$), cut out locally in $\R^n$ by an explicit tuple $H_\Sigma = (H_{\Sigma,1},\dots,H_{\Sigma,\ell}) = 0$ whose fiber Jacobian $D_v H_\Sigma$ has full row rank $\ell$ everywhere on $\Sigma_p$;
+    \item each map $h_\nu|_{\Sigma_p}$ has constant differential rank on $\Sigma_p$.
+  \end{itemize}
+  \item \textup{(Extremal-order lemma.)} Fix a parameter value $p$ and a fiber center $q\in\Omega_p$, and set $R(v) := \|v-q\|_2^2$. Let $C\subset\Omega_p$ be a closed fiber condition defined by non-strict inequalities and equalities in chain polynomials of formal degrees at most $D_0$ and equation count at most $E_0$, and let $h\ge 0$ be a nonnegative chain polynomial on $C$ of formal degree at most $D_0$. For each sufficiently small $r>0$ with $C\cap\{R=r\}\ne\varnothing$, let $v(r)\in C\cap\{R=r\}$ be the unique representative obtained by maximizing (or minimizing) $h$ on $C\cap\{R=r\}$ and breaking ties by successively maximizing $v_1$, then $v_2$, \dots, then $v_n$. Then there exists an explicitly computable integer $b\ge 1$, bounded polynomially in $(D_0, E_0)$ and depending solely on the fixed chain data and ambient dimension (in particular, independent of $p$, $q$, and their arithmetic complexities), such that for all sufficiently small $r>0$ (where the smallness threshold may depend on $p, q$ and the coefficients),
+  \begin{equation}\label{eq:s19-extremal-order}
+    h(v(r)) > 0 \;\Longrightarrow\; h(v(r)) > r^b.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We prove the three parts in turn.
+
+\emph{Proof of~\textup{(i)}.}
+Fix a semiabelian factor $G_j$ over $\Qbar$ with algebraic Lie coordinates and closed affine embedding $x_j : U_j \hookrightarrow \A^{N_j}$. Each translation-invariant vector field on $G_j$ corresponding to a coordinate basis vector of $\Lie(G_j)$ is a regular derivation on the affine coordinate ring $\Qbar[U_j]$. Because $x_j$ is a closed embedding, the coordinate ring $\Qbar[U_j]$ is a quotient of $\Qbar[X_1,\dots,X_{N_j}]$, so the action of every invariant vector field on the coordinate functions $x_{j,1},\dots,x_{j,N_j}$ lifts to fixed $\Qbar$-polynomials in $(x_{j,1},\dots,x_{j,N_j})$. Composing with the algebraic-coefficient real affine map $L_j : \R^s \to \Lie(G_j)_{\C}$ yields, by the chain rule, fixed $\Qbar$-polynomial differential equations for the complex functions $x_{j,a}(\exp_{G_j}(L_j t))$ with respect to each real variable $t_i$. Splitting every complex coordinate and every algebraic coefficient into real and imaginary parts (which is a constant linear transformation with entries in a fixed real algebraic number field $K_{\R}\subset\R$ containing the real and imaginary parts of all coefficients of the fixed varieties, embeddings, and affine maps) produces a closed real-analytic polynomial PDE system of the form~\eqref{eq:s19-noether-pde}. Because $I^s$ is compact and $\exp_{G_j}(L_j I^s) \subset U_j$ with $U_j(\C)$ open in $G_j(\C)$, there exists an open neighborhood $\Omega\supset I^s$ on which $\exp_{G_j}(L_j \Omega)\subset U_j(\C)$ for all $j$, so the chain is real-analytic on $\Omega$. Any fixed finite collection of algebraic-coefficient real affine pullbacks $F\circ\psi_k$ obeys the pulled-back polynomial PDEs on an open neighborhood of the corresponding compact box by the chain rule, enlarging $K_{\R}$ by at most finitely many fixed algebraic constants.
+
+\emph{Proof of~\textup{(ii)}.}
+We construct the partition recursively on the codimension $\ell = 0, 1, \dots, n$, beginning with the empty defining list $H = \varnothing$ ($\ell = 0$) and the input formula $\Psi$. At recursion level $\ell$, we maintain a current sign stratum $\Sigma'$ (specified by a conjunction of polynomial equalities and strict inequalities in $(p,v,Y)$), an explicit list $H = (H_1,\dots,H_\ell)$ of $\ell$ chain polynomials that vanish on $\Sigma'$, and an ambient formal degree bound $D_\ell$ for all polynomials appearing in $\Sigma'$, $H$, and $h_1,\dots,h_q$.
+
+Using the chain rules~\eqref{eq:s19-noether-pde}, compute symbolically the true fiber Jacobian matrix $D_v H$ (an $\ell\times n$ matrix of chain polynomials) and, for each $\nu = 1,\dots,q$, the augmented fiber Jacobian $D_v(H, h_\nu)$. Treating the chain components $Y$ temporarily as independent real variables over $K_{\R}$, invoke fixed-dimension sign-condition enumeration (\Cref{in:noether}(d)) to partition $\Sigma'$ according to the signs ($<0$, $=0$, $>0$) of all current constraints in $\Sigma'$, all minors of $D_v H$, and all minors of every augmented matrix $D_v(H, h_\nu)$ ($1\le\nu\le q$). Any sign vector where all $\ell\times\ell$ minors of $D_v H$ vanish is discarded (for $\ell = 0$, the empty determinant is $1$; for $\ell\ge 1$, the recursive invariant below ensures that $D_v H$ already has full row rank $\ell$ on every nonempty branch entering level $\ell$).
+
+Fix one resulting sign branch. If $\ell = n$, every nonempty fiber has $\det D_v H \ne 0$ and is therefore a discrete $0$-dimensional smooth submanifold on which every map $h_\nu$ trivially has rank $0$; we output this branch immediately. Suppose now that $\ell < n$. Choose in a fixed deterministic order the first $\ell\times\ell$ minor $\Delta := \det(H_T)$ of $D_v H$ that is strictly nonzero on this branch, partitioning the fiber variables $v = (v_S, v_T)$ into $\ell$ implicit variables $v_T$ and $n-\ell$ free variables $v_S$, with corresponding Jacobian blocks $H_T := \partial H / \partial v_T$ and $H_S := \partial H / \partial v_S$. Let $\cQ$ be the complete list of all polynomials constrained to vanish on the current sign branch: this includes every equality originally in $\Sigma'$ \emph{together with every minor of $D_v H$ and every minor of $D_v(H, h_\nu)$ ($1\le\nu\le q$) whose sign on this branch is $0$}. Including all zero minors in $\cQ$ is essential so that the differential ranks of all augmented Jacobians remain constant on an open neighborhood within the smooth sheet $H = 0$.
+
+Let $D_\ell^* := \max\bigl(1,\,\max_{P\in H\cup\cQ}\deg P\bigr)$ bound $1$ and the formal total degrees of $H$ and every polynomial in $\cQ$, and put $M_\ell := M(D_\ell^*)$ using the Binyamini--Novikov isolated intersection multiplicity bound~\textup{(1)}. For each integer direction vector $\lambda \in \{0, 1, \dots, M_\ell\}^{n-\ell}$, define the polynomial-coefficient first-order differential operator
+\begin{equation}\label{eq:s19-Tlambda}
+  T_\lambda := \Delta\,(\lambda \cdot \partial_S) - \bigl(\adj(H_T)\,H_S\,\lambda\bigr)\cdot \partial_T,
+\end{equation}
+where $\partial_S$ and $\partial_T$ denote total fiber partial derivatives computed via~\eqref{eq:s19-noether-pde}, and $\adj(H_T)$ is the classical adjugate matrix ($H_T\adj(H_T) = \Delta I_\ell$). Compute symbolically the iterated derivatives $T_\lambda^i Q$ for all $1\le i\le M_\ell$, all $\lambda\in\{0,\dots,M_\ell\}^{n-\ell}$, and all $Q\in\cQ$.
+
+We now establish the exact local detection property of these derivatives on the smooth sheet $M := \{v : H(p,v,Y(p,v)) = 0,\ \Delta(p,v,Y(p,v))\ne 0\}$.
+
+\begin{claim}[Minimal-order detection for the non-commuting operator $T_\lambda$]\label{clm:s19-Tlambda}
+Fix a point $x = (x_S, x_T) \in M$ and a polynomial $Q\in\cQ$ with $Q(x)=0$. Express $M$ locally near $x$ as the real-analytic graph $v_T = v_T(v_S)$, and write $\widetilde{Q}(v_S) := Q(p, v_S, v_T(v_S), Y(p, v_S, v_T(v_S)))$ and $\cL := \lambda\cdot\partial_{v_S}$ for the directional derivative in free coordinates.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item If $\widetilde{Q} \not\equiv 0$ as a germ at $x_S$, let $j\ge 1$ be the minimal nonzero total order in the Taylor expansion of $\widetilde{Q}$ at $x_S$, with nonzero leading homogeneous form $P_j$ ($\deg P_j = j$). Then $j \le M_\ell$, every lower test vanishes at $x$ (namely $(T_\lambda^i Q)(x) = 0$ for all $1\le i < j$ and all $\lambda$), and at order $j$,
+  \begin{equation}\label{eq:s19-Tlambda-minimal}
+    (T_\lambda^j Q)(x) = \Delta(x)^j (\cL^j \widetilde{Q})(x_S) = \Delta(x)^j\, j!\, P_j(\lambda) \qquad \forall \lambda\in\R^{n-\ell}.
+  \end{equation}
+  In particular, there exists $\lambda\in\{0,\dots,M_\ell\}^{n-\ell}$ with $(T_\lambda^j Q)(x) \ne 0$.
+  \item Conversely, if $(T_\lambda^i Q)(x) = 0$ for all $1\le i\le M_\ell$ and all $\lambda\in\{0,\dots,M_\ell\}^{n-\ell}$, then $Q|_M \equiv 0$ on an open neighborhood of $x$ in $M$.
+  \item Whenever $(i,\lambda,Q)$ is chosen so that $(T_\lambda^i Q)(x)\ne 0$ while $(T_{\lambda'}^{i'} Q)(x) = 0$ for all $1\le i' < i$ and all $\lambda'\in\{0,\dots,M_\ell\}^{n-\ell}$, one has $i = j$, $(T_\lambda^{i-1} Q)(x) = 0$, and the directional derivative along $M$ satisfies
+  \begin{equation}\label{eq:s19-Tlambda-diff}
+    \cL\bigl((T_\lambda^{i-1} Q)|_M\bigr)(x_S) = \Delta(x)^{-1}(T_\lambda^i Q)(x) \ne 0.
+  \end{equation}
+  Hence $\dd((T_\lambda^{i-1} Q)|_M)_x \ne 0$, and appending $T_\lambda^{i-1} Q$ to $H$ increases $\rank D_v H(x)$ from $\ell$ to $\ell+1$.
+\end{enumerate}
+\end{claim}
+
+\begin{proof}[Proof of \Cref{clm:s19-Tlambda}]
+Differentiating $H(p, v_S, v_T(v_S), Y(p, v_S, v_T(v_S))) \equiv 0$ with respect to $v_S$ gives $H_S + H_T (\partial v_T/\partial v_S) = 0$, so $\partial v_T/\partial v_S = -H_T^{-1} H_S = -\Delta^{-1}\adj(H_T) H_S$. Substituting into the chain rule shows that for any chain polynomial $G$,
+\[
+  (T_\lambda G)|_M = \Delta|_M \cdot \cL(G|_M).
+\]
+Because $\Delta|_M$ is generally nonconstant, the operator $T_\lambda|_M = \Delta|_M \cL$ does \emph{not} commute with multiplication by $\Delta|_M$, so in general $T_\lambda^i Q|_M \ne \Delta^i \cL^i \widetilde{Q}$. Instead, by induction on $i\ge 1$ using the Leibniz rule $T_\lambda(fg) = (T_\lambda f)g + f(T_\lambda g)$ and $T_\lambda(\cL^r \widetilde{Q}) = \Delta \cL^{r+1}\widetilde{Q}$, there exist real-analytic functions $c_{i,r}$ on $M$ (polynomials in $\Delta|_M$ and its $\cL$-derivatives) such that
+\begin{equation}\label{eq:s19-noncommute}
+  (T_\lambda^i Q)|_M = \Delta|_M^i (\cL^i \widetilde{Q}) + \sum_{r=1}^{i-1} c_{i,r}\,(\cL^r \widetilde{Q}) \qquad (i\ge 1).
+\end{equation}
+
+Suppose $\widetilde{Q}\not\equiv 0$ near $x_S$, with minimal nonzero Taylor order $j\ge 1$ and leading homogeneous polynomial $P_j\not\equiv 0$. Pick a generic complex direction $w\in\C^{n-\ell}$ with $P_j(w)\ne 0$, and cut out the complex line $\{x_S + \tau w : \tau\in\C\}$ in $\C^{n-\ell}$ by $n-\ell-1$ affine linear equations $A_1(v_S) = \dots = A_{n-\ell-1}(v_S) = 0$. Together with $H_1=\dots=H_\ell=0$ and $Q=0$, we obtain $n$ chain polynomials of formal degrees at most $D_\ell^*$ (since $D_\ell^*\ge 1$) in $n$ complex variables. By the complex implicit function theorem ($\det H_T(x) = \Delta(x)\ne 0$), the local intersection algebra at $x$ is isomorphic to $\C\{\tau\}/(\widetilde{Q}(x_S + \tau w)) = \C\{\tau\}/(\tau^j)$, so $x$ is an isolated intersection point of multiplicity exactly $j$. Bound~\textup{(1)} of Binyamini--Novikov therefore yields $j\le M_\ell$.
+
+Because $j$ is the minimal nonzero order of $\widetilde{Q}$ at $x_S$, every partial derivative of $\widetilde{Q}$ of order $1\le r < j$ vanishes at $x_S$; hence $(\cL^r \widetilde{Q})(x_S) = 0$ for all $1\le r < j$ and all $\lambda\in\R^{n-\ell}$. Evaluating~\eqref{eq:s19-noncommute} at $x$ kills every lower-order cross-term $c_{i,r}(x)(\cL^r \widetilde{Q})(x_S)$ for all $1\le r < i\le j$. Consequently, $(T_\lambda^i Q)(x) = 0$ for all $1\le i < j$, and at $i = j$ we obtain precisely~\eqref{eq:s19-Tlambda-minimal}. Since $\Delta(x)\ne 0$ and $P_j$ is a nonzero polynomial in $n-\ell$ variables of degree $j\le M_\ell$ in each variable, multivariate grid interpolation on $\{0,1,\dots,M_\ell\}^{n-\ell}$ guarantees at least one grid vector $\lambda$ with $P_j(\lambda)\ne 0$, whence $(T_\lambda^j Q)(x)\ne 0$. This proves~\textup{(a)}, and~\textup{(b)} follows immediately by contraposition.
+
+For~\textup{(c)}, if $j < i$, then part~\textup{(a)} would produce $\lambda'\in\{0,\dots,M_\ell\}^{n-\ell}$ with $(T_{\lambda'}^j Q)(x)\ne 0$, contradicting the hypothesis on $i' < i$; since $(T_\lambda^i Q)(x)\ne 0$, part~\textup{(a)} also rules out $j > i$, forcing $i = j$. Thus $(T_\lambda^{i-1} Q)(x) = 0$ (which is $Q(x)=0$ when $i=1$, and holds by hypothesis when $i\ge 2$). Applying the single-step identity $(T_\lambda G)|_M = \Delta|_M \cL(G|_M)$ to $G = T_\lambda^{i-1} Q$ at $x$ yields~\eqref{eq:s19-Tlambda-diff}. In particular, the differential of $(T_\lambda^{i-1} Q)|_M$ is nonzero at $x$, meaning the fiber gradient $\nabla_v(T_\lambda^{i-1} Q)(x)$ does not vanish on $T_x M = \ker D_v H(x)$ and therefore lies outside the row span of $D_v H(x)$. Hence appending $T_\lambda^{i-1} Q$ to $H$ strictly raises the fiber Jacobian rank at $x$ from $\ell$ to $\ell+1$. \claimqed
+\end{proof}
+
+Returning to the recursion at level $\ell$, order all triples $(i,\lambda,Q)$ with $1\le i\le M_\ell$, $\lambda\in\{0,\dots,M_\ell\}^{n-\ell}$, and $Q\in\cQ$ primarily by increasing $i$, breaking ties within each $i$ by a fixed deterministic order on $(\lambda,Q)$. Partition the current sign branch into mutually exclusive sub-branches:
+\begin{itemize}
+  \item \emph{Terminal branch:} impose $T_\lambda^i Q = 0$ for every triple $(i,\lambda,Q)$. By \Cref{clm:s19-Tlambda}(b), at every point $x$ of any nonempty fiber in this branch, every $Q\in\cQ$ (including every zero minor of $D_v H$ and $D_v(H,h_\nu)$) vanishes identically on an open neighborhood $W\subseteq M$ of $x$. Every strict inequality on the branch remains valid on a possibly smaller neighborhood $W'\subseteq W$, and every newly imposed equality $T_\lambda^i Q = 0$ also holds identically on $W'$ (since $Q|_M \equiv 0$ implies $T_\lambda^i Q|_M \equiv 0$). Therefore the fiber coincides locally near $x$ with the smooth boundaryless $(n-\ell)$-dimensional real-analytic submanifold $M$. Moreover, because every zero minor of $D_v(H, h_\nu)$ vanishes identically on $W'$ while the nonzero minors remain nonzero, $\rank D_v(H, h_\nu)$ is constant on the fiber; since $T_x M = \ker D_v H(x)$ has codimension $\ell$, linear rank-nullity gives $\rank\dd(h_\nu|_M)_x = \rank D_v(H, h_\nu)(x) - \ell$, which is constant on the fiber. Output this terminal branch.
+  \item \emph{Recursive branches:} for each triple $(i,\lambda,Q)$ and each choice of strict sign $\sigma\in\{+,-\}$, form the branch imposing $T_{\lambda'}^{i'} Q' = 0$ for all triples $(i',\lambda',Q')$ strictly preceding $(i,\lambda,Q)$ together with $\sigma\cdot T_\lambda^i Q > 0$, append $T_\lambda^{i-1} Q$ to $H$ (which vanishes on the branch because either $i=1$ and $Q\in\cQ$, or $i\ge 2$ and $(i-1,\lambda,Q)$ precedes $(i,\lambda,Q)$), and recurse to level $\ell+1$. By \Cref{clm:s19-Tlambda}(c), at every point of this branch the augmented list $(H, T_\lambda^{i-1} Q)$ has full row rank $\ell+1$, and all branches (terminal and recursive) are pairwise disjoint and cover the current sign branch.
+\end{itemize}
+
+\emph{Bit complexity.}
+The recursion depth is at most the fixed constant $n$. At level $\ell$, let $D_\ell$, $E_\ell$, and $B_\ell$ bound the formal degrees, number of constraints, and $K_{\R}$-coefficient bit-lengths of the current branch. Because $\ell\le n$ is fixed, all minors of $D_v H$ and $D_v(H,h_\nu)$, as well as $\Delta$ and the coefficients of $T_\lambda$ in~\eqref{eq:s19-Tlambda}, have formal degree $O_n(D_\ell)$, count $\poly(E_\ell)$, and coefficient bit-length $O_n(B_\ell + \log(2 + D_\ell + M_\ell))$. Applying the first-order operator $T_\lambda$ once increases the formal degree by at most $\deg(T_\lambda) + \delta_{\mathrm{ch}} = O_n(D_\ell)$ and multiplies the $\ell_1$-norm of coefficients (in the fixed integral basis of $K_{\R}$) by at most a polynomial factor in the current degree, fixed monomial count, and coefficient norm of $T_\lambda$ and the chain; taking logarithms, each step adds $O_n(B_\ell + \log(2 + D_\ell + M_\ell))$ bits. Iterating $i\le M_\ell = \poly(D_\ell)$ times therefore produces degrees $O_n(M_\ell D_\ell) = \poly(D_\ell)$ and coefficient bit-lengths $O_n(M_\ell(B_\ell + \log(2+D_\ell)))$. Because $n$ is fixed, the number of triples $(i,\lambda,Q)$ is at most $M_\ell(M_\ell+1)^{n-\ell}|\cQ| = \poly(D_\ell, E_\ell)$, so both the branching factor and the updated constraint count $E_{\ell+1}$ remain polynomial in $(D_\ell, E_\ell)$. Because the input is dense, $D_0, E_0, B_0 \le H$, so $M_0 = \poly(H)$ and by induction across the constant number $n$ of levels we maintain $D_\ell, E_\ell, B_\ell = \poly(H)$ throughout. Calling fixed-dimension sign-vector enumeration (\Cref{in:noether}(d)) at each of the $\poly(H)$ nodes across constant depth $n$ takes deterministic $\poly(H)$ bit time.
+
+\emph{Proof of~\textup{(iii)}.}
+Fix $p$ and $q\in\Omega_p$, and choose $r_0 > 0$ small enough that the closed Euclidean ball $\overline{B(q, \sqrt{r_0})}$ lies inside $\Omega_p$. For $0 < r \le r_0$, $C\cap\{R=r\}$ is compact; whenever it is nonempty, successive extremization of the continuous functions $h, v_1, \dots, v_n$ defines a nested sequence of nonempty compact subsets $K_0 \supseteq K_1 \supseteq \cdots \supseteq K_n \subseteq C\cap\{R=r\}$ where $K_0$ is the locus of $h$-extrema and $K_i$ maximizes $v_i$ on $K_{i-1}$, so $K_n = \{v(r)\}$ is a singleton.
+
+Apply the geometric constant-rank stratification of part~\textup{(ii)} to the closed condition $C$ (treating $(p, q)$ as external parameters, so $R(v) = \sum_{i=1}^n(v_i - q_i)^2$ has degree $2$ independent of the arithmetic complexity of $q$), requiring the $n+2$ maps
+\[
+  R, \qquad (R, h), \qquad (R, v_1),\ \dots,\ (R, v_n)
+\]
+to have constant rank \emph{separately} on each output stratum $M$. Note that the purely geometric stratification and formal-degree recursion of part~\textup{(ii)} (omitting only the $K_{\R}$ bit-complexity accounting) hold verbatim over $\R$ for arbitrary real-coefficient chain polynomials in the fixed fiber variables $v\in\R^n$, because symbolic chain differentiation, finite sign-vector partitioning, \Cref{clm:s19-Tlambda}, and Binyamini--Novikov bound~\textup{(1)} depend solely on formal degrees and equation counts; equivalently, any finite tuple of real scalar parameters (such as $(p,q)$ here or the arbitrary real constant $\beta>0$ in \Cref{prop:s19-closure}(i)) enters as external real parameters without affecting fiber dimension or bit-free formal-degree bounds. Let $D = \poly(D_0, E_0)$ be a uniform upper bound on the formal degrees of $h$ and all local defining equations $H_M$ across all strata produced by part~\textup{(ii)}; thus $D$ depends only on $(D_0, E_0)$ and the fixed chain data, and not on $p$, $q$, or the coefficients of $(C, h)$.
+
+\begin{claim}[Elimination of positive-dimensional level manifolds and $0$-dimensional strata]\label{clm:s19-level}
+Let $M$ be any stratum in the stratification of $C$ above.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For every $0 < r \le r_0$, the extremal representative $v(r)$ cannot lie in $M$ if $\dim M \ge 2$, nor if $\dim M = 1$ and $\rank(R|_M) = 0$.
+  \item If $\dim M = 0$, then $q$ is not a limit point of $M\setminus\{q\}$.
+\end{enumerate}
+\end{claim}
+
+\begin{proof}[Proof of \Cref{clm:s19-level}]
+For~\textup{(a)}, suppose for contradiction that $v = v(r)\in M$, where $k := \dim M$ satisfies either $k\ge 2$, or $k=1$ and $\rho := \rank(R|_M) = 0$. Since $R|_M$ has constant rank $\rho\in\{0,1\}$, the constant-rank theorem gives an open neighborhood $W\subseteq M$ of $v$ such that the level set $U_0 := W \cap \{R = r\}$ is a connected smooth real-analytic submanifold of $M$ of dimension $k - \rho \ge 1$. At every point $w\in U_0$, the tangent space is $T_w U_0 = \ker(\dd(R|_M)_w) \subseteq T_w M$. For any smooth real-valued function $\varphi$ on $M$, the linear functional $\dd(\varphi|_{U_0})_w : T_w U_0 \to \R$ has rank
+\begin{equation}\label{eq:s19-rank-diff}
+  \rank\bigl(\dd(\varphi|_{U_0})_w\bigr) = \rank\bigl(\dd(R, \varphi)|_{M,w}\bigr) - \rank\bigl(\dd(R|_M)_w\bigr),
+\end{equation}
+because $\dd(\varphi|_M)_w$ vanishes on $\ker(\dd(R|_M)_w)$ if and only if $\dd(\varphi|_M)_w \in \spn\{\dd(R|_M)_w\}$.
+
+Applying~\eqref{eq:s19-rank-diff} to $\varphi = h$ shows that $\rank(\dd(h|_{U_0})_w)$ is constant on $U_0$ (since both $R|_M$ and $(R, h)|_M$ have constant rank on $M$). Because $U_0 \subseteq M\cap\{R=r\} \subseteq C\cap\{R=r\}$ and $v$ is an extremum of $h$ on $C\cap\{R=r\}$, we have $\dd(h|_{U_0})_v = 0$. By constancy of rank, $\dd(h|_{U_0})$ vanishes identically on the connected manifold $U_0$, so $h$ is constant on all of $U_0$; in particular $U_0 \subseteq K_0$. Consequently, every point of $U_0$ attains the same extremal $h$-value, so $v$ must maximize $v_1$ on the \emph{same} positive-dimensional manifold $U_0$. Applying~\eqref{eq:s19-rank-diff} to $\varphi = v_1$ (using the separate constant rank of $R|_M$ and $(R, v_1)|_M$) shows that $\rank(\dd(v_1|_{U_0})_w)$ is constant on $U_0$, while maximality at $v$ gives $\dd(v_1|_{U_0})_v = 0$; hence $v_1$ is constant on the entire manifold $U_0$ without shrinking its dimension, giving $U_0 \subseteq K_1$. Repeating this step inductively for $i = 2, \dots, n$ shows that $v_1, \dots, v_n$ are all constant on the same positive-dimensional manifold $U_0 \subseteq \R^n$ (so $U_0 \subseteq K_n = \{v\}$), which is impossible since $\dim U_0 \ge 1$.
+
+For~\textup{(b)}, suppose $\dim M = 0$, so $M$ is locally cut out by $n$ chain equations $H_1 = \dots = H_n = 0$ whose fiber Jacobian has full rank $n$ at every point of $M$. Thus at every $w\in M$, the complex analytic zero set $Z_{\C} := \{H_1 = \dots = H_n = 0\}$ has local complex dimension $0$. Decomposing the complex analytic germ $(Z_{\C}, q)$ into finitely many irreducible components, every positive-dimensional component has local complex dimension $\ge 1$ at every point in a sufficiently small neighborhood of $q$, and therefore cannot meet $M$. Only the $0$-dimensional component $\{q\}$ can intersect $M$ near $q$, so $M\setminus\{q\}$ stays bounded away from $q$ (this also follows immediately from the o-minimality of $\Ran$ in \Cref{in:noether}(b)). \claimqed
+\end{proof}
+
+Now set $b := B(D) + 1$, where $B$ is the Binyamini--Novikov polynomial of~\textup{(2)}; clearly $b = \poly(D_0, E_0)$ is independent of $p$ and $q$. Suppose for contradiction that~\eqref{eq:s19-extremal-order} fails for arbitrarily small $r > 0$. Then there exists a sequence $r_m \downarrow 0$ such that $0 < h(v_m) \le r_m^b$, where $v_m := v(r_m)$. Because there are finitely many strata and \Cref{clm:s19-level} rules out all strata of dimension $0$, all strata of dimension $\ge 2$, and all $1$-dimensional strata with $\rank(R|_M)=0$, passing to a subsequence we may assume that all $v_m$ lie in a single $1$-dimensional stratum $M$, defined by $n-1$ chain equations $H_1 = \dots = H_{n-1} = 0$ whose fiber Jacobian $D_v H$ has full rank $n-1$ at every $v_m$.
+
+Hence the complex analytic zero set $Z_{\C} = \{H_1 = \dots = H_{n-1} = 0\}$ has local complex dimension exactly $1$ at every $v_m$. Decompose the complex analytic germ $(Z_{\C}, q)$ into finitely many irreducible components $\Gamma_1, \dots, \Gamma_K$. Shrinking a neighborhood of $q$, every irreducible component $\Gamma_\kappa$ of complex dimension $\ge 2$ has local complex dimension $\ge 2$ at every point in that neighborhood and therefore cannot contain $v_m$ for large $m$. Passing to a further subsequence, all $v_m$ lie on a single $1$-dimensional irreducible complex analytic branch $\Gamma$ of $(Z_{\C}, q)$. Let $\varphi : (\Delta_\eps, 0) \to (\Gamma, q)$ be a local holomorphic normalization with $\varphi(0) = q$ and $\varphi(u_m) = v_m$ ($u_m\to 0$). Since $\varphi$ is holomorphic at $0$, we have $\|\varphi(u) - q\|_2 \le C_1 |u|$ for small $|u|$, whence
+\[
+  r_m = R(v_m) = \|\varphi(u_m) - q\|_2^2 \le C_1^2 |u_m|^2 \le C_2 |u_m|
+\]
+for all sufficiently large $m$. If $h(q) > 0$, then $h(v_m) \to h(q) > 0$ contradicts $h(v_m) \le r_m^b \to 0$. Thus $h(q) = 0$. Since $h(v_m) > 0$, the holomorphic germ $h\circ\varphi$ is not identically zero on $\Gamma$. By Binyamini--Novikov's deformation multiplicity bound~\textup{(2)}, its vanishing order satisfies $\ord_{u=0}(h\circ\varphi) \le B(D)$, so there exists a constant $c > 0$ such that
+\[
+  h(v_m) = |h(\varphi(u_m))| \ge c\,|u_m|^{B(D)} \ge c\,C_2^{-B(D)} r_m^{B(D)}
+\]
+for all sufficiently large $m$. Because $b = B(D) + 1 > B(D)$ and $r_m\downarrow 0$, the right-hand side strictly exceeds $r_m^b$ for large $m$, contradicting $h(v_m) \le r_m^b$. This completes the proof of \Cref{prop:s19-strat}.
+\end{proof}
+
+\subsection{Polynomial-Order Taylor Closure and Finite History-Tree Elimination}\label{subsec:s19-closure}
+
+Applying \Cref{prop:s19-strat}(iii) twice in succession decouples the vanishing rates of equalities and strict inequalities, yielding a quantifier-free fiberwise closure operation and a finite history-tree reduction for arbitrary quantifier prefixes.
+
+\begin{proposition}[Polynomial-order Taylor closure criterion and finite history-tree elimination]\label{prop:s19-closure}
+Assume only \Cref{in:noether} (independently of \Cref{in:p051}(ii)), and fix a real-analytic Noetherian chain~\eqref{eq:s19-noether-pde} over $K_{\R}$ on an open neighborhood $\Omega\supset I^{d+n}$ with coordinates $(p, v)\in\R^d\times\R^n$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Polynomial-order Taylor closure.)} Let
+  \[
+    S := \bigl\{(p,v)\in I^{d+n} : f_1(p,v,Y) = \dots = f_a(p,v,Y) = 0,\ g_1(p,v,Y) > 0, \dots, g_c(p,v,Y) > 0\bigr\}
+  \]
+  be a basic sign block of total input bit-length $H\ge 2$ (where the box constraints of $I^n$ are encoded among the equalities $f_i = 0$ and strict inequalities $g_j > 0$; if $c = 0$, insert $g_1 \equiv 1$, whereas $a = 0$ is permitted explicitly). Write $S_p := \{v\in I^n : (p,v)\in S\}$. There exist uniformly computable integers $K, L = \poly(H)$ (depending only on the fixed chain, ambient dimension, formal degrees, and equation counts) such that for every $p\in I^d$, every $q\in I^n\setminus S_p$, and every pair of real constants $\alpha,\beta > 0$, setting $R(v) := \|v-q\|_2^2$, one has
+  \begin{equation}\label{eq:s19-closure-equiv}
+    \begin{aligned}
+      q\in\overline{S_p} \;\Longleftrightarrow\; q\in\operatorname{cl}\bigl\{v\in\Omega_p :\;& R(v)>0,\ |f_i(p,v,Y(p,v))|\le \alpha R(v)^L\ (\forall i),\\
+      & g_j(p,v,Y(p,v)) > \beta R(v)^K\ (\forall j)\bigr\}.
+    \end{aligned}
+  \end{equation}
+  Consequently, replacing each $f_i$ by its Taylor polynomial of order $2L$ at $q$, replacing each $g_j$ by its Taylor polynomial of order $2K$ at $q$, clearing factorial denominators by $(2L)!$ and $(2K)!$, applying fixed-dimension real algebraic quantifier elimination (\Cref{in:noether}(d)), and taking the disjunction with $q\in S_p$ produces in deterministic $\poly(H)$ bit time a quantifier-free $K_{\R}$-chain formula of size and bit-length $\poly(H)$ defining $\{(p,q)\in I^{d+n} : q\in\overline{S_p}\}$ exactly. The same holds for any explicit Boolean combination $\Psi$ by enumerating realizable sign vectors and taking the union of the block closures.
+  \item \textup{(Finite history-tree quantifier elimination.)} Let $Q_1 t_1\in I \cdots Q_s t_s\in I\,\Phi(t, Y(t))$ be a bounded first-order sentence (or a formula with one remaining outer free variable $t_1\in I$ and prefix $Q_2 t_2\in I \cdots Q_s t_s\in I$) built from dense $K_{\R}$-polynomial comparisons of total bit-length $H\ge 2$ on a fixed Noetherian chain $Y$ real-analytic on an open neighborhood of $I^s$. Then in deterministic $\poly(H)$ bit time one can construct a fixed-depth finite tree representation whose levels $\cN_0,\dots,\cN_s$ (with $\cN_0=\{\varnothing\}$ the singleton dummy root and $\cN_1,\dots,\cN_s$ the $s$ quantifier levels in outer-to-inner order; or $\cN_0(t_1),\dots,\cN_{s-1}(t_1)$ together with a finite critical-point table $E$ and midpoint level when $t_1$ is free) and true-leaf subset $\cT$ are defined by explicit quantifier-free formulas of size, degree, and bit-length $\poly(H)$ over a fixed finite collection of affine pullbacks of $Y$, with the following properties:
+  \begin{itemize}
+    \item every node coordinate in every level lies inside $I = [-1,1]$, the parent map deletes a fixed trailing block of coordinates, and every level set (as well as $E$) is finite;
+    \item evaluating the tree bottom-up by $\bigvee$ at existential levels and $\bigwedge$ at universal levels starting from the leaf truth labels $\cT$ yields the exact truth value of the sentence (and, when $t_1$ is free, the projection $D = \pi_{t_1}(E)\subset I$ is finite, contains $-1$ and $1$, and the labeled tree is constant in isomorphism type on every open subinterval of $I\setminus D$).
+  \end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We establish both parts in full detail.
+
+\emph{Proof of~\textup{(i)}.}
+Let $d_0\le H$ bound the formal degrees of all $f_i, g_j$, and ensure $c\ge 1$ by inserting $g_1\equiv 1$ whenever the strict-inequality list is empty. Fix $p\in I^d$, $q\in I^n\setminus S_p$, and constants $\alpha,\beta > 0$.
+
+\emph{Forward implication ($\Longrightarrow$) of~\eqref{eq:s19-closure-equiv} (first extremal pass).}
+Suppose $q\in\overline{S_p}$. Then there is a sequence in $S_p\setminus\{q\}$ converging to $q$, so for every sufficiently small $r > 0$ (within a ball $\overline{B(q,\sqrt{r_0})}\subset\Omega_p$) the closed fiber condition
+\[
+  C_1 := \bigl\{v\in\Omega_p : f_i(p,v,Y(p,v)) = 0\ (\forall i),\ g_j(p,v,Y(p,v)) \ge 0\ (\forall j)\bigr\}
+\]
+satisfies $S_p\cap\{R=r\} \subseteq C_1\cap\{R=r\}$ (note that $C_1\subseteq I^n$ because every box-face equality belongs to $\{f_i\}$ and every box-interior inequality $1\pm v_k > 0$ is relaxed to $1\pm v_k \ge 0$). Consider the nonnegative chain polynomial $h_1 := \prod_{j=1}^c g_j$, which has formal degree at most $c d_0 = \poly(H)$ and is strictly positive on $S_p$. For each small $r > 0$ with $S_p\cap\{R=r\}\ne\varnothing$, let $v(r)\in C_1\cap\{R=r\}$ be the unique representative maximizing $h_1$ (and tie-breaking $v_1,\dots,v_n$) as in \Cref{prop:s19-strat}(iii). Then $h_1(v(r)) > 0$, so \Cref{prop:s19-strat}(iii) yields a uniformly computable integer $b_1 = \poly(H)$ (independent of $p, q, \alpha, \beta$) such that $h_1(v(r)) > r^{b_1}$ for all sufficiently small $r > 0$. Since every $g_j$ is continuous on the compact ball $\overline{B(q,\sqrt{r_0})}$, there exists $M_0\ge 1$ with $|g_j| \le M_0$ on this ball, whence
+\[
+  g_j(v(r)) = \frac{h_1(v(r))}{\prod_{k\ne j} g_k(v(r))} > M_0^{-(c-1)} r^{b_1} \qquad (1\le j\le c).
+\]
+Set $K := b_1 + 1 = \poly(H)$. For all sufficiently small $r > 0$, we have $M_0^{-(c-1)} r^{b_1} > \beta r^K$, while $f_i(v(r)) = 0 \le \alpha r^L$ holds trivially for every $L\ge 1$ and $\alpha > 0$. Thus $v(r)$ witnesses the right-hand side of~\eqref{eq:s19-closure-equiv}.
+
+\emph{Backward implication ($\Longleftarrow$) of~\eqref{eq:s19-closure-equiv} (second extremal pass).}
+Suppose $q\notin\overline{S_p}$. Pick $r_0 > 0$ small enough that $\overline{B(q,\sqrt{r_0})}\subset\Omega_p$ and $B(q,\sqrt{r_0})\cap S_p = \varnothing$. We distinguish two cases according to whether the equality list is empty.
+\begin{itemize}
+  \item \emph{Case 1: empty equality list ($a = 0$).} Here $S_p = \{v\in\Omega_p : g_j(p,v,Y(p,v)) > 0\ (\forall j)\}$, so for every $r > 0$ the set $\{v\in\Omega_p : R(v) = r,\ g_j(p,v,Y(p,v)) > \beta r^K\ (\forall j)\}$ (as well as the closed slice $C_2\cap\{R=r\}$ where $C_2 := \{v\in\Omega_p : g_j \ge \beta R^K\ (\forall j)\}$) is contained in $S_p\cap\{R=r\}$. Because $B(q,\sqrt{r_0})\cap S_p = \varnothing$, both sets are empty for all $0 < r < r_0$, so the right-hand side of~\eqref{eq:s19-closure-equiv} fails vacuously (for any $L\ge 1$, say $L = 1$).
+  \item \emph{Case 2: nonempty equality list ($a\ge 1$).} With $K = b_1 + 1$ fixed from the first pass, define the closed fiber condition
+  \[
+    C_2 := \bigl\{v\in\Omega_p : g_j(p,v,Y(p,v)) - \beta R(v)^K \ge 0\ (\forall j)\bigr\}
+  \]
+  and the nonnegative chain polynomial $h_2 := \sum_{i=1}^a f_i^2$. Note carefully that when $S_p$ includes box-face equalities (such as $v_k\pm 1 = 0$) among $\{f_i\}$, points $v\in C_2$ near $q$ may lie slightly outside the closed box $I^n$; this is entirely valid because the Noetherian chain $Y$ is real-analytic on the \emph{open neighborhood} $\Omega_p \supset I^n$, so all $f_i, g_j$ are well-defined and real-analytic on $\overline{B(q,\sqrt{r_0})}\subset\Omega_p$. Furthermore, for any $0 < r < r_0$ and any point $v\in C_2\cap\{R=r\}$, if $h_2(v) = 0$ then simultaneously $f_i(p,v,Y(p,v)) = 0$ for all $1\le i\le a$ (enforcing every box-face equality) and $g_j(p,v,Y(p,v)) \ge \beta r^K > 0$ for all $1\le j\le c$ (enforcing every strict box-interior inequality), which forces $v\in S_p \subseteq I^n$. Since $B(q,\sqrt{r_0})\cap S_p = \varnothing$, it follows that $h_2(v) > 0$ everywhere on $C_2\cap\{R=r\}$ whenever $0 < r < r_0$ and $C_2\cap\{R=r\}\ne\varnothing$.
+
+  The defining equations of $C_2$ have formal degrees at most $\max(d_0, 2K) = \poly(H)$ (with the arbitrary real constant $\beta>0$ entering as a scalar coefficient, covered by the real-coefficient geometric stratification noted in the proof of \Cref{prop:s19-strat}(iii)), and $\deg h_2 \le 2d_0$. Applying \Cref{prop:s19-strat}(iii) to $(C_2, h_2)$ (minimizing $h_2$ on $C_2\cap\{R=r\}$) gives a uniformly computable integer $b_2 = \poly(H)$ (independent of $p, q, \alpha, \beta$) such that for all sufficiently small $r > 0$ with $C_2\cap\{R=r\}\ne\varnothing$, every $v\in C_2\cap\{R=r\}$ satisfies $h_2(v) > r^{b_2}$. Put $L := \lfloor b_2/2\rfloor + 1 = \poly(H)$, so $2L > b_2$. If the right-hand side of~\eqref{eq:s19-closure-equiv} held, there would exist a sequence $v_m\to q$ with $r_m := R(v_m)\downarrow 0$, $v_m\in C_2\cap\{R=r_m\}$, and $|f_i(p,v_m,Y(p,v_m))|\le \alpha r_m^L$ for all $i$, yielding
+  \[
+    r_m^{b_2} < h_2(v_m) = \sum_{i=1}^a f_i(p,v_m,Y(p,v_m))^2 \le a\alpha^2 r_m^{2L},
+  \]
+  which is impossible for small $r_m$ because $2L > b_2$.
+\end{itemize}
+This proves~\eqref{eq:s19-closure-equiv} in full generality.
+
+\emph{Taylor truncation, denominator clearing, and quantifier elimination.}
+Write $v = q + w$ so that $R(v) = \|w\|_2^2$, and let $T_q^{2L} f_i(w)$ and $T_q^{2K} g_j(w)$ denote the multivariate Taylor polynomials of $f_i(p, q+w, Y(p, q+w))$ and $g_j(p, q+w, Y(p, q+w))$ around $w = 0$ of total orders $2L$ and $2K$, respectively. By real-analyticity at $q$, the remainders obey
+\[
+  \begin{aligned}
+    f_i(p, q+w, Y(p, q+w)) - T_q^{2L} f_i(w) &= O(\|w\|_2^{2L+1}) = o(R^L),\\
+    g_j(p, q+w, Y(p, q+w)) - T_q^{2K} g_j(w) &= O(\|w\|_2^{2K+1}) = o(R^K)
+  \end{aligned}
+\]
+as $w\to 0$. Consequently, on a sufficiently small punctured ball $0 < \|w\|_2^2 < r_1$, the Taylor condition
+\[
+  \bigl|T_q^{2L} f_i(w)\bigr| \le \|w\|_2^{2L}\quad (\forall i), \qquad T_q^{2K} g_j(w) > \|w\|_2^{2K}\quad (\forall j)
+\]
+is implied by the right-hand condition of~\eqref{eq:s19-closure-equiv} with $(\alpha,\beta) = (1/2, 3/2)$, and implies the right-hand condition of~\eqref{eq:s19-closure-equiv} with $(\alpha,\beta) = (3/2, 1/2)$. Because~\eqref{eq:s19-closure-equiv} holds for every $\alpha,\beta > 0$, a point $q\in I^n\setminus S_p$ belongs to $\overline{S_p}$ if and only if (interpreting the empty conjunction as true when $a = 0$)
+\begin{equation}\label{eq:s19-taylor-qe}
+  \begin{aligned}
+    \forall\eps > 0\ \exists w\in\R^n:\quad & 0 < \|w\|_2^2 < \eps \;\land\; \bigwedge_{i=1}^a \bigl((2L)!\,T_q^{2L} f_i(w)\bigr)^2 \le \bigl((2L)!\bigr)^2 \|w\|_2^{4L}\\
+    &\land\; \bigwedge_{j=1}^c (2K)!\,T_q^{2K} g_j(w) > (2K)!\,\|w\|_2^{2K}.
+  \end{aligned}
+\end{equation}
+Using the fixed chain PDEs~\eqref{eq:s19-noether-pde}, every partial derivative $\partial_v^\gamma f_i$ ($|\gamma|\le 2L$) and $\partial_v^\gamma g_j$ ($|\gamma|\le 2K$) is computed symbolically as a $K_{\R}$-polynomial in $(p, q, Y(p,q))$ of formal degree $O(d_0 + \max(K,L)) = \poly(H)$ and coefficient bit-length $O(H + \max(K,L)\log(2 + H + \max(K,L))) = \poly(H)$. Because $\gamma!$ divides $(2L)!$ for all $|\gamma|\le 2L$ (and divides $(2K)!$ for all $|\gamma|\le 2K$), multiplying through by $(2L)!$ and $(2K)!$ clears all factorial denominators completely while adding at most $O(L\log(2L) + K\log(2K)) = \poly(H)$ bits. In fixed dimension $n$, the number of multi-indices $|\gamma|\le 2\max(K,L)$ is $\poly(H)$, so every polynomial in~\eqref{eq:s19-taylor-qe} has size, degree, and bit-length $\poly(H)$.
+
+Treating $(p, q, Y(p,q))$ (along with the fixed primitive element of $K_{\R}$) as free real variables in fixed total dimension,~\eqref{eq:s19-taylor-qe} has only two quantifier blocks ($\forall\eps>0\ \exists w\in\R^n$). Applying fixed-dimension real algebraic quantifier elimination (\Cref{in:noether}(d)) eliminates $(\eps, w)$ in deterministic $\poly(H)$ bit time, returning a quantifier-free $K_{\R}$-polynomial formula in $(p, q, Y)$. Substituting $Y = Y(p, q)$ back and taking the disjunction with $(p,q)\in S$ defines $\{(p,q)\in I^{d+n} : q\in\overline{S_p}\}$ exactly for every $p\in I^d$, without ever needing to compute the neighborhood radius $r_1$ on which the Taylor remainder estimate starts to hold. For a general Boolean formula $\Psi$, enumerate all realizable sign vectors (treating $Y$ as independent variables), compute the closure of each basic block, and take the finite disjunction.
+
+\emph{Proof of~\textup{(ii)}.}
+All subsets of compact boxes defined by the real-analytic Noetherian chain are definable in the o-minimal structure $\Ran$~\cite{DvdD88,vdD98} (\Cref{in:noether}(b)). By Coste~\cite[Theorems~3.18 and~3.22]{Coste00}, projections with finite fibers preserve o-minimal dimension, the frontier $\overline{Z}\setminus Z$ of any definable set $Z$ satisfies $\dim(\overline{Z}\setminus Z) < \dim Z$, and every $0$-dimensional definable set is finite.
+
+We eliminate the quantifiers from inside out. Initially (before any elimination, $r = 0$), the tree has depth $0$, with a single dummy root $\cN_0(p,t) = \{\varnothing\}$ carrying the empty history ($m_0 = 0$), which also serves as the leaf level with true-leaf subset $\cT_0(p,t)\subseteq\cN_0(p,t)$ cut out by the matrix $\Phi(p, t, Y(p, t))$. Inductively, suppose $r$ inner quantifiers have already been eliminated, leaving outer parameters $p = (t_1,\dots,t_{s-r-1})\in I^{s-r-1}$ and the next quantifier $Q_t t\in I$ (where $t = t_{s-r}$). The inductive invariant gives a depth-$r$ finite tree varying with $(p, t)$, whose levels $\cN_0(p,t),\dots,\cN_r(p,t)$ (with $\cN_0(p,t) = \{\varnothing\}$ the singleton dummy root, $m_0 = 0$, and $\cN_1(p,t),\dots,\cN_r(p,t)$ the $r$ quantifier witness levels) and true-leaf subset $\cT_r(p,t)\subseteq\cN_r(p,t)$ are described by quantifier-free chain formulas of size and bit-length $\poly(H)$ such that: every node at depth $d$ is a full history tuple $z\in I^{m_d}$ (with $0 = m_0 \le m_1 \le \cdots \le m_r =: m$), the parent map deletes the trailing coordinate block, every level $\cN_d(p,t)$ is finite, and bottom-up Boolean evaluation reproduces the truth value of the already-eliminated inner quantifiers at $(p,t)$.
+
+For each depth $d\in\{0,\dots,r\}$, consider the fiber set over $p$ given by
+\[
+  X_d(p) := \bigl\{(t, z)\in I\times I^{m_d} : z\in\cN_d(p,t)\bigr\},
+\]
+splitting the leaf level $X_r(p)$ into disjoint sets $X_r^+(p)$ (true leaves) and $X_r^-(p)$ (false leaves). Since every fiber of $X_d(p)$ over $t\in I$ is finite,~\cite[Theorem~3.18]{Coste00} yields $\dim X_d(p) \le 1$. Apply \Cref{prop:s19-strat}(ii) to each $X_d(p)$ (and to $X_r^\pm(p)$) with fiber variables $(t, z)\in I^{1+m_d}$, requiring the coordinate projection $\pi_t(t, z) = t$ to have constant rank on every output stratum.
+
+Any output stratum of formal dimension $\ge 2$ would, whenever nonempty, yield a fiber submanifold of dimension $\ge 2$, contradicting $\dim X_d(p) \le 1$; hence every such stratum is identically empty for all $p$ and is discarded. Similarly, on any $1$-dimensional output stratum $M$, if $\rank(\pi_t|_M) = 0$, then $t$ would be locally constant on $M$, giving a positive-dimensional fiber over a single value of $t$ and contradicting the finiteness of $\cN_d(p,t)$; thus every nonempty $1$-dimensional stratum satisfies $\rank(\pi_t|_M) = 1$, meaning $\pi_t|_M$ is a local diffeomorphism onto an open subset of $\R$.
+
+Pad every tuple $(t, z)\in I\times I^{m_d}$ on the right with zeros ($0\in I$) to uniform length $1 + m$, and form a single quantifier-free chain formula $E(p, u, z)$ (with $(u, z)\in I\times I^m$) as the disjunction of:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item the two boundary endpoints $(-1, 0^m)$ and $(1, 0^m)$;
+  \item every $0$-dimensional output stratum across all levels $X_d$ and $X_r^\pm$ (zero-padded);
+  \item for every $1$-dimensional output stratum $M$ across all levels $X_d$ and $X_r^\pm$ (zero-padded), its fiberwise frontier $\overline{M_p} \setminus M_p$, computed as a quantifier-free chain formula in deterministic $\poly(H)$ bit time by part~\textup{(i)}.
+\end{enumerate}
+For every $p\in I^{s-r-1}$, each $0$-dimensional stratum is finite, and each frontier $\overline{M_p}\setminus M_p$ of a $1$-dimensional definable set has dimension at most $0$ by~\cite[Theorem~3.22]{Coste00} and is therefore finite. Hence the fiber $E_p := \{(u, z)\in I^{1+m} : E(p, u, z)\}$ is finite, and so is its $t$-projection $D_p := \pi_t(E_p)\subset I$, which contains $-1$ and $1$.
+
+\begin{claim}[Constancy of the labeled finite tree on $I\setminus D_p$]\label{clm:s19-tree-const}
+For every $p\in I^{s-r-1}$ and every connected component (open subinterval) $J$ of $I\setminus D_p$, the isomorphism type of the leaf-labeled finite tree $(\cN_0(p,t),\dots,\cN_r(p,t);\cT_r(p,t))$ is constant for $t\in J$.
+\end{claim}
+
+\begin{proof}[Proof of \Cref{clm:s19-tree-const}]
+Fix $t_0\in J$. Every node $(t_0, z)\in X_d(p)$ must belong to some $1$-dimensional stratum $M$ (all $0$-dimensional strata project into $D_p$). Because $\pi_t|_M$ is a local diffeomorphism at $(t_0, z)$, there exist $\eps > 0$ and unique smooth local sections $\gamma_1,\dots,\gamma_\kappa : (t_0-\eps, t_0+\eps) \to X_d(p)$ passing through the finitely many nodes of $\cN_d(p, t_0)$ at $t_0$. We claim that after shrinking $\eps > 0$, no additional node of $X_d(p)$ lies over $(t_0-\eps, t_0+\eps)$. Indeed, suppose there existed a sequence $(t_\nu, w_\nu)\in X_d(p)$ with $t_\nu\to t_0$ avoiding the images of $\gamma_1,\dots,\gamma_\kappa$. Passing to a subsequence, all $(t_\nu, w_\nu)$ lie in a single $1$-dimensional stratum $M'$. Because $I^{m_d}$ is compact (all coordinates remain in $I = [-1,1]$ by the inductive invariant), passing to a further subsequence yields $(t_\nu, w_\nu)\to (t_0, w_*)\in\overline{M'_p}$. If $(t_0, w_*)\in M'_p$, then $(t_0, w_*)$ is one of the nodes at $t_0$, and local uniqueness of the diffeomorphic section $\pi_t|_{M'}$ forces $(t_\nu, w_\nu)$ onto the corresponding section $\gamma_\iota$ for large $\nu$, a contradiction. If instead $(t_0, w_*)\in\overline{M'_p}\setminus M'_p$, then its zero-padded tuple lies in $E_p$, forcing $t_0\in D_p$, contradicting $t_0\in J\subseteq I\setminus D_p$.
+
+Since each parent map is a continuous coordinate projection and the leaf level is partitioned into disjoint strata for $X_r^+(p)$ and $X_r^-(p)$, shrinking $\eps > 0$ ensures that the continuous sections $\gamma_\iota$ preserve parent-child relations and leaf truth labels bijectively over $(t_0-\eps, t_0+\eps)$. Thus the labeled tree isomorphism type is locally constant on the connected interval $J$, hence constant on $J$. \claimqed
+\end{proof}
+
+Now form the eliminated depth-$(r+1)$ tree over $p$ as follows. Keep $\cN_0^{\mathrm{new}}(p) := \{\varnothing\}$ as the singleton dummy root ($m_0^{\mathrm{new}} = 0$), and define the newly created top quantifier witness level $\cN_1^{\mathrm{new}}(p)$ (whose nodes are the children of the dummy root) by the quantifier-free formula
+\begin{equation}\label{eq:s19-midpoint-level}
+  E(p, u_1, z_1) \;\land\; E(p, u_2, z_2) \;\land\; 2t = u_1 + u_2,
+\end{equation}
+retaining the full witness tuple $w = (t, u_1, z_1, u_2, z_2)\in I^{2m+3}$. Notice the inductive coordinate invariance inside $I = [-1,1]$: because $I$ is closed and convex with $0\in I$, zero-padding keeps coordinates in $I$, taking the fiberwise closure inside $I^{1+m}$ keeps coordinates in $I$, and $u_1, u_2\in I$ implies $t = (u_1 + u_2)/2 \in I$. This simultaneously guarantees the compactness used in \Cref{clm:s19-tree-const} and ensures that every pulled-back affine map into $\Lie(G_j)_{\C}$ stays inside $L_j(I^s)$ and hence inside the chart domain $U_j$.
+
+Because $E_p$ is finite, the witness level $\cN_1^{\mathrm{new}}(p)$ in~\eqref{eq:s19-midpoint-level} is finite. Allowing $(u_1, z_1) = (u_2, z_2)$ includes every critical coordinate $u\in D_p$ (via $t = u$), and for every open subinterval $(a, b)$ of $I\setminus D_p$ with consecutive endpoints $a, b\in D_p$, choosing witnesses $(a, z_1), (b, z_2)\in E_p$ includes the midpoint $t = (a+b)/2 \in (a, b)$. For each old quantifier level $d\in\{1,\dots,r\}$, attach beneath each witness $w = (t, u_1, z_1, u_2, z_2)\in\cN_1^{\mathrm{new}}(p)$ the old level $\cN_d(p, t)$ by setting $\cN_{d+1}^{\mathrm{new}}(p) := \{(w, z) : w\in\cN_1^{\mathrm{new}}(p),\ z\in\cN_d(p,t)\}$ (concatenating the old history tuple onto $w$, so the parent map deletes the trailing coordinate block; when $r = 0$, $\cN_1^{\mathrm{new}}(p)$ is itself the leaf level with true-leaf condition $\varnothing\in\cT_0(p,t)$, whereas for $r\ge 1$ the leaf level is $\cN_{r+1}^{\mathrm{new}}(p)$ with $(w,z)\in\cT_{r+1}^{\mathrm{new}}(p) \iff z\in\cT_r(p,t)$). Distinct witnesses yielding the same coordinate $t$ receive identical subtrees and hence identical truth values. By \Cref{clm:s19-tree-const}, aggregating the new top quantifier level $\cN_1^{\mathrm{new}}(p)$ by $\bigvee$ (when $Q_t = \exists$) or $\bigwedge$ (when $Q_t = \forall$) reproduces the exact truth value of $Q_t t\in I$ applied to the old tree. After all $s$ rounds, $\cN_0 = \{\varnothing\}$ is the dummy root and $\cN_1,\dots,\cN_s$ are the $s$ quantifier levels in outer-to-inner order (with $\cN_s$ the leaf level).
+
+Each elimination round increases the maximum history length from $m$ to at most $(2m+3) + m = 3m + 3$, and introduces only finitely many fixed coordinate pullbacks of the existing Noetherian chain (duplicating, permuting, or zero-padding coordinates, with repeated pullbacks shared). Because the total number of rounds is bounded by the fixed constant $s$, the ambient dimensions, tree depth, and total Noetherian chain length remain bounded by constants depending only on $s$ and the fixed initial data, while composing at most $s$ polynomial-bit-time steps preserves $\poly(H)$ size, degree, bit-length, and running time. When one outer variable $t_1$ is left uneliminated, stopping after $s-1$ rounds and retaining the final critical table $E$, midpoint level~\eqref{eq:s19-midpoint-level}, and leaf labels yields the claimed one-parameter presentation.
+\end{proof}
+
+\begin{remark}[Relation to semi-Pfaffian closures]\label{rem:s19-gab-closure}
+The Taylor closure criterion~\eqref{eq:s19-closure-equiv} may be compared with Gabrielov's closure characterization for semi-Pfaffian sets~\cite[Lemma~2.6, eq.~(18)]{Gab98}. In the non-triangular Noetherian setting, our two-pass extremal argument decouples the inequality exponent $K$ from the equality exponent $L$ so that each pass invokes only the constant-perturbation deformation multiplicity bound of~\cite{BN15}, without requiring a uniform multi-parameter deformation conjecture.
+\end{remark}
+
+\subsection{Uniform Approximation, Lifting Margins and Polynomial-Bit-Time Decision}\label{subsec:s19-decide}
+
+We now connect the unconditional finite history-tree reduction of \Cref{prop:s19-closure} to the arithmetic lifting theory of \Cref{sec:semi-lifting}, proving the first half of \Cref{thm:main-first-order}.
+
+\begin{theorem}[Deterministic polynomial-bit-time first-order decision on fixed semiabelian boxes]\label{thm:s19-decide}
+Assume \Cref{thm:s08-semi-lift} (i.e., \Cref{in:p051,in:geom}) together with \Cref{in:noether}. Fix the variable count $s\ge 1$, semiabelian varieties $G_1,\dots,G_r$ over $\Qbar$ (allowing non-split extensions), algebraic Lie coordinates, closed affine embeddings $x_j : U_j \hookrightarrow \A^{N_j}$, and algebraic-coefficient real affine maps $L_j : \R^s \to \Lie(G_j)_{\C}$ with $\exp_{G_j}(L_j I^s) \subset U_j$, defining $F(t)$ by~\eqref{eq:s19-graph-map}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Closed sentences with arbitrary quantifier alternations.)} Given any quantifier prefix $Q_1 t_1\in I \cdots Q_s t_s\in I$ and an explicit Boolean formula $\Phi(t, F(t))$ whose atoms are dense binary integer-coefficient polynomial comparisons of total input bit-length $H\ge 2$, there is a deterministic Turing algorithm deciding the truth of the sentence in $\poly(H)$ bit time.
+  \item \textup{(One free real parameter.)} Given a formula with one free real parameter $t_1\in I$ and prefix $Q_2 t_2\in I \cdots Q_s t_s\in I$ of total bit-length $H\ge 2$, a deterministic Turing algorithm running in $\poly(H)$ bit time outputs pairwise disjoint rational isolating intervals for an ordered finite list of critical coordinates $-1 = \xi_1 < \xi_2 < \dots < \xi_K = 1$ (permitting redundant breakpoints), together with the exact truth value of the formula at each critical point $\xi_i$ and on each open subinterval $(\xi_i, \xi_{i+1})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We structure the proof into three stages: unconditional uniform polynomial approximation on $I^n$, conditional uniform separation margins via \Cref{thm:s08-semi-lift}, and gap-free semialgebraic table readout.
+
+\emph{Stage 1: Unconditional uniform polynomial approximation on fixed boxes.}
+Let $Y : \Omega\to\R^m$ be the fixed Noetherian chain on an open neighborhood $\Omega\supset I^n$ assembled from $F$ and all fixed affine pullbacks produced by \Cref{prop:s19-closure}(ii) (note that $n$ and $m$ depend only on $s$ and the fixed initial semiabelian data). We show that for any integer precision parameter $N\ge 1$, one can cover $I^n$ by a fixed finite collection of closed rational subboxes $\{B_\beta\}_{\beta=1}^{M_0}$ and compute, in deterministic $\poly(N)$ bit time, explicit rational-coefficient polynomials on each $B_\beta$ approximating every component of $Y$ uniformly on $B_\beta$ within $2^{-N}$:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item \emph{Fixed-center evaluation.} For any fixed algebraic Lie point $z_0 = L_j(c)\in\Lie(G_j)_{\C}$ ($c\in I^s\cap\Q^s$), fix a reference identity affine chart $(U_{e,j}, y_j)$ on $G_j$ (cf.~\Cref{thm:s10-selection}). The invariant vector field along $z_0$ acts on $y_j$ by fixed $\Qbar$-polynomials, allowing recursive symbolic computation of the Taylor coefficients of $y_j(\exp_{G_j}(\tau z_0))$ at $\tau = 0$. Fix an integer $r_0\ge 0$ (depending only on the fixed center $z_0$) so that $2^{-r_0} z_0$ lies within half the convergence radius of this Taylor series. Truncating the series at order $O(N)$ computes $y_j(\exp_{G_j}(2^{-r_0} z_0))$ to precision $2^{-O(N)}$ in $\poly(N)$ bit time. Performing $r_0$ doubling steps and a final transition to the target chart $(U_j, x_j)$—using regular rational group-law and chart-transition formulas selected for each fixed intermediate point $\exp_{G_j}(2^{-k} z_0)$ ($0\le k\le r_0$) so that all denominators are bounded below by fixed positive constants and all error-amplification factors are fixed constants—computes $x_j(\exp_{G_j}(z_0))$ to accuracy $2^{-N}$ in $\poly(N)$ bit time (approximating all fixed algebraic numbers by binary search on their isolating intervals).
+  \item \emph{Subbox Taylor approximants.} By compactness of $I^n$ and real-analyticity of $Y$ on $\Omega\supset I^n$, fix finitely many closed rational subboxes $B_1,\dots,B_{M_0}$ covering $I^n$, centered at fixed rational points $c_\beta\in I^n\cap\Q^n$, such that on each $B_\beta$ the multivariate Taylor series of $Y$ around $c_\beta$ obeys a uniform geometric tail bound. Truncating at order $O(N)$, expressing the Taylor coefficients at $c_\beta$ as formal $K_{\R}$-polynomials in $Y(c_\beta)$ via the chain PDEs~\eqref{eq:s19-noether-pde} (with factorial denominators, formal degrees, and coefficient bit-lengths all $\poly(N)$), and evaluating $Y(c_\beta)$ by~\textup{(a)} to $N + \poly(N)$ bits yields explicit rational polynomials $\widetilde{Y}_\beta(v)$ on each $B_\beta$ satisfying $\|\widetilde{Y}_\beta(v) - Y(v)\|_\infty \le 2^{-N}$ uniformly on $B_\beta$ in $\poly(N)$ bit time.
+  \item \emph{Atom approximation.} For any list of $K_{\R}$-polynomial atoms $P(v, Y(v))$ of total bit-length $\poly(H)$ (arising from \Cref{prop:s19-closure}(ii)), the partial derivatives of $P(v, Y(v))$ on a fixed compact neighborhood of $I^n$ inside $\Omega$ are bounded in absolute value by $M_H := 2^{\poly(H)}$. Composing each atom $P$ with the subbox approximants $\widetilde{Y}_\beta$ at accuracy $2^{-(N + \poly(H))}$ and expanding in the fixed number $n$ of variables (approximating the $K_{\R}$-coefficients via the fixed isolating interval of the primitive element) produces, in deterministic $\poly(N + H)$ bit time, explicit rational-coefficient polynomials $\widetilde{P}_\beta(v)$ on every $B_\beta$ satisfying
+  \begin{equation}\label{eq:s19-atom-approx}
+    \bigl|\widetilde{P}_\beta(v) - P(v, Y(v))\bigr| \le 2^{-N} \qquad \forall v\in B_\beta.
+  \end{equation}
+\end{enumerate}
+
+\emph{Stage 2: Conditional uniform exponential separation margins via \Cref{thm:s08-semi-lift}.}
+Run \Cref{prop:s19-closure}(ii) on the input formula to obtain all finite-table formulas (levels $\cN_0,\dots,\cN_s$, true-leaf set $\cT$, and when $t_1$ is free, the critical table $E$ and midpoint level~\eqref{eq:s19-midpoint-level}), each of bit-length $\poly(H)$ in fixed ambient dimension bounded by a constant $n_{\max}$. Padding shorter tuples with zeros so that all tables sit in $I^{n_{\max}}$ if desired (or working directly in each table's fixed dimension $n\le n_{\max}$), fix a finite table $S\subset I^n$ defined by a quantifier-free chain formula $\Psi$ of bit-length $\poly(H)$.
+
+Embed $S$ into a single fixed product semiabelian variety $\cG$ as follows:
+\begin{itemize}
+  \item For each real coordinate $v_i$ ($1\le i\le n$), adjoin one multiplicative torus factor $\Gm$ with Lie coordinate $w_i\in\C$ and closed affine chart $(e^{w_i}, e^{-w_i})\in\A^2$, imposing the closed real constraints $\ImPart(w_i) = 0$ and $-1\le \RePart(w_i)\le 1$, and identifying $v_i = \RePart(w_i)$. On $I = [-1,1]$, both $e^{v_i}$ and $e^{-v_i}$ lie in $[e^{-1}, e]$.
+  \item For each semiabelian factor $G_j$ occurring in the fixed Noetherian chain (including every fixed affine pullback created during \Cref{prop:s19-closure}(ii)), include a copy of $G_j$ with its closed chart $(U_j, x_j)$ in the product $\cG$, and impose the exact algebraic-coefficient real affine binding equations $\zeta_j = L_j^{\mathrm{pull}}(v)$ linking its Lie parameter $\zeta_j\in\Lie(G_j)_{\C}$ to $v = (\RePart w_1,\dots,\RePart w_n)$. Because every affine pullback maps $I^n$ into $L_j(I^s)$ and $\exp_{G_j}(L_j I^s)\subset U_j$ is compact, every chart coordinate on $\cG$ (including all torus inverses) is uniformly bounded on $I^n$ by a fixed constant.
+\end{itemize}
+Every binding equality $\ImPart(w_i) = 0$, $\zeta_j = L_j^{\mathrm{pull}}(v)$, and box inequality $-1\le v_i\le 1$ is a closed real budget constraint (with zero extra quantified variables) of fixed complexity on the graph $W_{\cG}$ of $\cG$, hence admissible in \Cref{thm:s08-semi-lift}.
+
+Let $v\in S$ be any true point, corresponding to a graph point $z$ on $\cG$. Define the closed real constraint set $K_v\subset I^n$ by the box and affine binding constraints above together with all equations $P(v', Y(v')) = 0$ for atoms $P$ of $\Psi$ that vanish at $v$. We verify that $v$ is an \emph{isolated point} of $K_v$: every atom $P$ of $\Psi$ that is nonzero at $v$ maintains its strict sign on an open neighborhood $U_v$ of $v$ in $\R^n$; thus every point $v'\in K_v\cap U_v$ shares the exact same sign vector on all atoms of $\Psi$ as $v$, hence satisfies $\Psi$ and belongs to $S$. Since $S$ is finite, $K_v\cap U_v \subseteq S$ is finite, so $v$ is isolated in $K_v$.
+
+Now let $Q(v, Y(v))$ be any additional polynomial test (for example, an atom of $\Psi$) such that $Q$ together with all atoms of $\Psi$ and the fixed binding constraints has budget at most $X = \poly(H)$ (with $X$ chosen large enough that $\|W_{\cG}(z)\|_\infty \le e^X$ throughout $I^n$). Let $b$ be a multiple of $4$ exceeding the computable threshold of \Cref{thm:s08-semi-lift} for the fixed ambient product $\cG$. If $|Q(v, Y(v))| \le e^{-X^b}$, then \Cref{thm:s08-semi-lift} produces a point $z'$ on the graph of $\cG$ at which $Q$ vanishes exactly, joined to $z$ by a continuous path on the graph whose image stays inside every closed real budget constraint set containing $z$—in particular, inside $K_v$. Because $v$ is an isolated point of $K_v$, any continuous path in $K_v$ starting at $v$ must be constant, forcing $z' = z$ and therefore $Q(v, Y(v)) = 0$. Consequently, every nonzero atom at $v\in S$ satisfies $|P(v, Y(v))| > e^{-X^b}$.
+
+Now apply the identical argument to the fixed constant number of tables produced by \Cref{prop:s19-closure}(ii) (after zero-padding all tables into $I^{n_{\max}}$):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item each individual table $S_\alpha$ inside $\cG$, testing every atom $P$ of its formula;
+  \item every pair of tables $S_\alpha \times S_\beta$ inside $\cG^2$, testing every coordinate difference $Q = v_i - v'_j$ ($1\le i,j\le n_{\max}$);
+  \item every triple of tables $S_\alpha \times S_\beta \times S_\gamma$ inside $\cG^3$, testing every midpoint relation $Q = 2t - u_1 - u_2$ across coordinate triples.
+\end{enumerate}
+Observe that for any $(v, v') \in S_\alpha \times S_\beta$ (even when $v$ and $v'$ come from different tables defined by different formulas), the product closed constraint $K_v \times K_{v'}$ is isolated at $(v, v')$, so the path-constancy argument applies verbatim (and likewise on triples $S_\alpha \times S_\beta \times S_\gamma$). Taking a single computable polynomial $p(H)$ (depending only on $s$ and the fixed initial semiabelian data) covering the thresholds of $\cG$, $\cG^2$, and $\cG^3$, we obtain a dyadic margin $\eta := 2^{-p(H)}$ such that:
+\begin{itemize}
+  \item for every table $S$, every $v\in S$, and every atom $P$ of $S$, either $P(v, Y(v)) = 0$ or $|P(v, Y(v))| > \eta$;
+  \item for any two scalar coordinate values $\xi, \xi'$ occurring anywhere across all tables, either $\xi = \xi'$ or $|\xi - \xi'| > \eta$;
+  \item for any three scalar coordinate values $(t, u_1, u_2)$ occurring anywhere across all tables, either $2t = u_1 + u_2$ or $|2t - u_1 - u_2| > \eta$.
+\end{itemize}
+
+\emph{Stage 3: Gap-free semialgebraic readout and tree evaluation.}
+Set $\delta := \eta / 128$ (so $0 < \delta < \eta / 100$). Let $X = \poly(H)$ bound the budgets of all atoms and binding constraints on $\cG$, let $b$ be a multiple of $4$ exceeding the threshold of \Cref{thm:s08-semi-lift} for $\cG$, and let $M_H = 2^{\poly(H)}$ be the uniform Lipschitz bound from Stage~1(c) such that $|P(v', Y(v')) - P(v, Y(v))| \le M_H \|W_{\cG}(z') - W_{\cG}(z)\|_\infty$ for every atom $P$ on the compact chart domain. Choose
+\[
+  T := X^{b/4}\Bigl(X^b + \bigl\lceil\log\bigl(2 + M_H/\delta + 4M_H/\eta\bigr)\bigr\rceil + 1\Bigr) = \poly(H),
+\]
+so that $T \ge X^b$ and the lifting displacement bound $r := \exp(-T/X^{b/4})$ satisfies
+\begin{equation}\label{eq:s19-r-choice}
+  r < \min\Bigl(\delta,\;\frac{\eta}{4 M_H}\Bigr).
+\end{equation}
+Choose an integer $N = \poly(H)$ large enough that $\eps := 2^{-N}$ obeys $3\eps \le e^{-T}$ and $\eps < \eta/4$. By Stage~1(c), compute in $\poly(H)$ bit time the uniform subbox approximants $\widetilde{P}_\beta(v)$ satisfying~\eqref{eq:s19-atom-approx} on each closed subbox $B_\beta$ covering $I^n$.
+
+For each finite table $S\subset I^n$ with quantifier-free formula $\Psi$, define an explicit semialgebraic set $A := \bigcup_{\beta=1}^{M_0} A_\beta \subseteq I^n$ by decreeing that $v\in B_\beta$ belongs to $A_\beta$ if and only if every atom $P$ of $\Psi$ satisfies one of the three gap-separated conditions
+\begin{equation}\label{eq:s19-three-zones}
+  \bigl|\widetilde{P}_\beta(v)\bigr| \le 2\eps, \qquad
+  \widetilde{P}_\beta(v) \ge \frac{\eta}{2}, \qquad
+  \widetilde{P}_\beta(v) \le -\frac{\eta}{2},
+\end{equation}
+and substituting the corresponding sign ($0$, $+$, or $-$) into $\Psi$ evaluates to true (any point for which some atom falls into the forbidden gap $(2\eps, \eta/2)$ or $(-\eta/2, -2\eps)$ is excluded from $A_\beta$). Explicitly, because $2\eps < \eta/2$ makes the three intervals in~\eqref{eq:s19-three-zones} pairwise disjoint, $A_\beta$ is written as a quantifier-free semialgebraic Boolean formula of size $O(|\Psi|) = \poly(H)$—without any exponential $3^{m_{\mathrm{at}}}$ DNF expansion—by conjoining the gap-exclusion clauses $\bigl(|\widetilde{P}_\beta(v)|\le 2\eps\bigr)\lor\bigl(\widetilde{P}_\beta(v)\ge\eta/2\bigr)\lor\bigl(\widetilde{P}_\beta(v)\le -\eta/2\bigr)$ over all atoms $P$ of $\Psi$ and substituting each atomic comparison directly inside $\Psi$ via $(P=0)\mapsto (|\widetilde{P}_\beta|\le 2\eps)$, $(P>0)\mapsto (\widetilde{P}_\beta\ge\eta/2)$, $(P<0)\mapsto (\widetilde{P}_\beta\le -\eta/2)$, $(P\ge 0)\mapsto (\widetilde{P}_\beta\ge -2\eps)$, $(P\le 0)\mapsto (\widetilde{P}_\beta\le 2\eps)$, and $(P\ne 0)\mapsto (|\widetilde{P}_\beta|\ge\eta/2)$.
+
+\begin{claim}[Exact two-sided containment]\label{clm:s19-sandwich}
+The explicit semialgebraic set $A$ satisfies
+\begin{equation}\label{eq:s19-sandwich}
+  S \;\subseteq\; A \;\subseteq\; \bigl\{v\in I^n : \dist_\infty(v, S) < \delta\bigr\}.
+\end{equation}
+In particular, if $S = \varnothing$, then $A = \varnothing$.
+\end{claim}
+
+\begin{proof}[Proof of \Cref{clm:s19-sandwich}]
+For the first inclusion, let $v\in S\subseteq I^n$ and pick any subbox $B_\beta$ containing $v$. If an atom $P$ vanishes at $v$, then $|\widetilde{P}_\beta(v)| \le \eps \le 2\eps$; if $P(v, Y(v)) > 0$, then Stage~2 gives $P(v, Y(v)) > \eta$, whence $\widetilde{P}_\beta(v) > \eta - \eps > \eta/2$; similarly $P(v, Y(v)) < 0$ gives $\widetilde{P}_\beta(v) < -\eta/2$. Thus every atom lands in the zone matching its exact sign at $v$, so $v\in A_\beta \subseteq A$.
+
+For the second inclusion (and the degenerate case $S = \varnothing$), let $v\in A$, so $v\in A_\beta$ for some $\beta$ (overlapping closed boundaries between distinct subboxes $B_\beta, B_{\beta'}$ are harmless because each $A_\beta$ uses the uniform bound~\eqref{eq:s19-atom-approx} valid throughout $B_\beta$). Let $\cZ_v$ be the set of atoms assigned sign $0$ at $v$ in~\eqref{eq:s19-three-zones}. For every $P\in\cZ_v$, we have
+\[
+  |P(v, Y(v))| \le |\widetilde{P}_\beta(v)| + \eps \le 3\eps \le e^{-T}.
+\]
+For every atom $P\notin\cZ_v$, we have $|P(v, Y(v))| \ge \eta/2 - \eps > \eta/4$, with the same sign as $\widetilde{P}_\beta(v)$. Apply \Cref{thm:s08-semi-lift} at the graph point $z$ on $\cG$ corresponding to $v$, with budget $X$, precision $T\ge X^b$, and the closed real constraints enforcing $\ImPart(w_i)=0$, $-1\le v_i\le 1$, and all affine bindings $\zeta_j = L_j^{\mathrm{pull}}(v)$. We obtain a single point $z'$ on the graph of $\cG$, joined to $z$ by a continuous path preserving all box and affine binding constraints—hence corresponding to a point $v'\in I^n$ with $\|v' - v\|_\infty \le \|W_{\cG}(z') - W_{\cG}(z)\|_\infty \le r < \delta$—such that $P(v', Y(v')) = 0$ for every $P\in\cZ_v$. Meanwhile, for every $P\notin\cZ_v$,~\eqref{eq:s19-r-choice} gives
+\[
+  \bigl|P(v', Y(v')) - P(v, Y(v))\bigr| \le M_H r < \frac{\eta}{4} < |P(v, Y(v))|,
+\]
+so every $P\notin\cZ_v$ retains its strict sign at $v'$. Thus $v'$ realizes the exact sign vector assigned to $v$ by~\eqref{eq:s19-three-zones}, proving $v'\in S$. If $S = \varnothing$, no such $v'$ can exist, forcing $A = \varnothing$; if $S\ne\varnothing$, then $\dist_\infty(v, S) \le \|v - v'\|_\infty < \delta$, proving~\eqref{eq:s19-sandwich}. \claimqed
+\end{proof}
+
+We now read out every finite table $S$ deterministically in $\poly(H)$ bit time. For each coordinate $i\in\{1,\dots,n\}$, apply fixed-dimension real algebraic quantifier elimination (\Cref{in:noether}(d)) to compute an explicit univariate sign-condition formula for the coordinate projection $\pi_i(A)\subseteq I$. Because $\pi_i(A)$ is defined by $\poly(H)$ univariate polynomials of degrees $\poly(H)$, it is a union of $\poly(H)$ points and intervals. By \Cref{clm:s19-sandwich}, $\pi_i(A)$ is contained in the $\delta$-neighborhood of $\pi_i(S)$, while Stage~2 guarantees that distinct values in $\pi_i(S)$ are separated by more than $\eta = 128\delta$. Hence each connected component of $\pi_i(A)$ intersects at most one $\delta$-ball around a point of $\pi_i(S)$, proving in particular that $|\pi_i(S)| = \poly(H)$.
+
+To recover the ordered coordinates of $\pi_i(S)$ without computing exact algebraic endpoints, perform dyadic bisection of $I = [-1,1]$ to depth $k_{\max} := \lceil\log_2(1/\delta)\rceil = \poly(H)$, at which each cell has width $w = 2^{1-k_{\max}}\in[\delta, 2\delta]$. At each depth $k$, retain only those closed dyadic cells $J$ for which the fixed-dimension real decision query $\exists x\in J,\, x\in\pi_i(A)$ holds (\Cref{in:noether}(d)). Because every true coordinate $\xi\in\pi_i(S)$ has its $\delta$-neighborhood covered by at most $4$ dyadic cells of width $\ge \delta$, at most $4|\pi_i(S)| = \poly(H)$ cells survive at every depth, so the entire bisection uses $\poly(H)$ queries and runs in deterministic $\poly(H)$ bit time.
+
+Form the union $\cC$ of the midpoints of all surviving final-depth cells across all coordinate projections of all tables of the tree. Every center $c\in\cC$ belongs to a cell of width $w\le 2\delta$ meeting the $\delta$-ball of a unique true scalar coordinate $\xi$ occurring in some table, so $|c - \xi| \le \delta + w/2 \le 2\delta$. Consequently:
+\begin{itemize}
+  \item any two centers $c, c'\in\cC$ attached to the same true coordinate $\xi$ satisfy $|c - c'| \le 4\delta < 10\delta$;
+  \item any two centers $c, c'\in\cC$ attached to distinct true coordinates $\xi \ne \xi'$ satisfy $|c - c'| > \eta - 4\delta = 124\delta > 10\delta$.
+\end{itemize}
+Clustering $\cC$ by the relation $|c - c'| < 10\delta$ therefore yields clusters in exact, order-preserving bijection with the sorted set of all true scalar coordinates $\xi_1 < \xi_2 < \dots < \xi_{M_{\mathrm{tot}}}$ occurring anywhere across all tables (with $M_{\mathrm{tot}} = \poly(H)$). Picking one representative midpoint $\hat{\xi}_a$ per cluster gives $|\hat{\xi}_a - \xi_a| \le 2\delta$ for every $a$.
+
+For each table $S\subset I^n$, iterate over all $n$-tuples $\hat{x} = (\hat{\xi}_{a_1},\dots,\hat{\xi}_{a_n})$ of cluster representatives belonging to the respective coordinate projections $\pi_1(A),\dots,\pi_n(A)$ (at most $M_{\mathrm{tot}}^n = \poly(H)$ candidates because $n$ is fixed). For each candidate $\hat{x}$, run a fixed-dimension real decision query testing whether the closed $4\delta$-box $B_\infty(\hat{x}, 4\delta) := \prod_{i=1}^n [\hat{x}_i - 4\delta, \hat{x}_i + 4\delta]$ intersects $A$.
+\begin{itemize}
+  \item If the true tuple $x^* = (\xi_{a_1},\dots,\xi_{a_n})$ belongs to $S$, then $x^*\in S\subseteq A$ and $\|x^* - \hat{x}\|_\infty \le 2\delta < 4\delta$, so $B_\infty(\hat{x}, 4\delta)\cap A\ne\varnothing$.
+  \item Conversely, if there exists $w\in B_\infty(\hat{x}, 4\delta)\cap A$, then by \Cref{clm:s19-sandwich} there exists $v\in S$ with $\|v - w\|_\infty < \delta$. For every coordinate $i$,
+  \[
+    |v_i - x^*_i| \le |v_i - w_i| + |w_i - \hat{x}_i| + |\hat{x}_i - x^*_i| < \delta + 4\delta + 2\delta = 7\delta < \eta,
+  \]
+  forcing $v_i = x^*_i$ by Stage~2, whence $x^* = v\in S$.
+\end{itemize}
+Hence the $4\delta$-box test recovers every finite table $S$ exactly as a list of canonical cluster-index tuples in deterministic $\poly(H)$ bit time.
+
+Because all levels $\cN_0,\dots,\cN_s$ and the true-leaf set $\cT$ share the same canonical scalar clustering, deleting the trailing block of indices reads off the exact parent-child edges of the finite history tree, and checking membership in $\cT$ reads off all leaf truth labels. Bottom-up Boolean evaluation ($\bigvee$ at $\exists$-levels, $\bigwedge$ at $\forall$-levels) across the constant depth $s$ decides the closed sentence in deterministic $\poly(H)$ bit time, proving part~\textup{(i)}.
+
+For part~\textup{(ii)} (one free real variable $t_1\in I$), apply the identical readout to the final critical table $E$, the midpoint level~\eqref{eq:s19-midpoint-level}, and the attached tree levels. The sorted cluster representatives $\hat{\xi}_1 < \dots < \hat{\xi}_K$ of $\pi_1(E)$ satisfy $\hat{\xi}_{i+1} - \hat{\xi}_i > 124\delta$, so the rational intervals $[\hat{\xi}_i - 2\delta, \hat{\xi}_i + 2\delta]$ are pairwise disjoint and strictly isolate the exact critical coordinates $-1 = \xi_1 < \xi_2 < \dots < \xi_K = 1$. Moreover, for any triple of cluster representatives $(\hat{t}, \hat{u}_1, \hat{u}_2)$ approximating true coordinates $(t, u_1, u_2)$, we have $|(2\hat{t}-\hat{u}_1-\hat{u}_2) - (2t-u_1-u_2)| \le 8\delta$; by Stage~2's three-fold product separation $\eta = 128\delta$, exact equality $2t = u_1 + u_2$ holds if and only if $|2\hat{t} - \hat{u}_1 - \hat{u}_2| \le 8\delta$ (versus $> 120\delta$ otherwise). This identifies the exact midpoint witness $(\xi_i + \xi_{i+1})/2$ for every consecutive pair $(\xi_i, \xi_{i+1})$ and outputs the exact truth value of the formula at each critical point $\xi_i$ and on every open subinterval $(\xi_i, \xi_{i+1})$ in deterministic $\poly(H)$ bit time.
+\end{proof}
+
+\begin{remark}[Scope, examples and comparison with prior literature]\label{rem:s19-scope}
+\Cref{thm:s19-decide} covers, for instance, arbitrary bounded first-order statements simultaneously involving the real and imaginary parts of $e^z$, $\wp_E(w)$, and $\wp'_E(w)$ on fixed rational complex boxes (with the elliptic box avoiding the period lattice $\Omega$). A fixed number of bounded nested compositions or restricted inverse branches may also be incorporated by introducing auxiliary graph variables with existential quantifiers and branch-selection constraints, provided every branch condition is expressible in the fixed atomic format and every added graph slot satisfies the chart-domain hypothesis $\exp_{G_j}(L_j I^{s'})\subset U_j$ throughout the extended fixed box. By contrast, the theorem does \emph{not} cover infinitely many independent transcendental slots, varying elliptic or abelian moduli, unbounded real exponentiation, or arbitrary mixtures of the Weierstrass $\zeta$ function with general semiabelian exponentials; furthermore, complexity thresholds depend on the fixed ambient data and may be built into the algorithm without claiming exponents suitable for practical implementation.
+
+Compared with the literature: Goel~\cite{Goel26-Decid} establishes qualitative Turing decidability for a substantially wider expansion of the real field (including global real exponentiation, varying elliptic curves, and modular functions), explicitly without elementary or primitive-recursive complexity bounds (see~\cite[p.~7, Open Question~8.1]{Goel26-Decid}). Gabrielov and Vorobjov~\cite{GV04} develop complexity bounds for Pfaffian and Noetherian computations in the real-RAM model equipped with a feasibility oracle. \Cref{thm:s19-decide} eliminates the feasibility oracle on fixed compact semiabelian boxes via closed-constraint lifting (\Cref{thm:s08-semi-lift}), yielding deterministic Turing polynomial bit time for non-triangular Noetherian chains. Finally, Bianconi~\cite[Problem~7, p.~314]{Bianconi16} asks about Wilkie's rational-point counting conjecture for elliptic and modular expansions, which is a distinct question from compact-box first-order decision; accordingly, \Cref{thm:s19-decide} makes no claim to resolve that problem or any prior named conjecture matching this exact specification.
+\end{remark}
+
+\subsection{Definable-Constant Separation and Deterministic Witness Selection}\label{subsec:s19-constants}
+
+Two immediate quantitative corollaries follow from \Cref{thm:s19-decide} without introducing any additional hypotheses.
+
+\begin{corollary}[Uniform definable-constant separation and deterministic witness selection]\label{cor:s19-constants}
+Under the hypotheses and fixed ambient data of \Cref{thm:s19-decide}:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Uniform exponential separation for definable constants and fixed tuples.)} Let $c\in I$ be uniquely specified by a bounded first-order formula $\Phi_c(x)$ (with one free variable $x\in I$ and at most $s-1$ bound variables) of total input bit-length $H\ge 2$ in the format of \Cref{thm:s19-decide}. Then for every dense integer polynomial $P\in\Z[X]$ of bit-size $\mathrm{size}(P)$,
+  \begin{equation}\label{eq:s19-const-sep}
+    P(c) = 0 \qquad\text{or}\qquad |P(c)| > 2^{-\poly(H + \mathrm{size}(P))},
+  \end{equation}
+  where the polynomial in the exponent depends solely on the fixed ambient data and $s$ (uniformly over all formulas $\Phi_c$ and all $P$, without choosing a separate exponent per constant). More generally, for any fixed number $r\ge 1$ of uniquely definable constants $c_1,\dots,c_r\in I$ of total defining bit-length at most $H$ and any dense integer polynomial $P\in\Z[X_1,\dots,X_r]$, either $P(c_1,\dots,c_r) = 0$ or $|P(c_1,\dots,c_r)| > 2^{-\poly(H + \mathrm{size}(P))}$, and the exact sign of $P(c_1,\dots,c_r)$ can be decided deterministically in $\poly(H + \mathrm{size}(P))$ bit time.
+  \item \textup{(Deterministic $\poly(H+k)$-bit-time witness selection.)} Let $\Psi(x_1,\dots,x_r)$ ($1\le r\le s$) be a bounded first-order formula (with $r$ free variables and at most $s-r$ bound variables) of total input bit-length $H\ge 2$ defining a nonempty subset of $I^r$. Then there exists a canonical true witness $x^*\in I^r$ satisfying $\Psi(x^*)$ such that, given any integer precision $k\ge 1$, a deterministic Turing algorithm running in $\poly(H+k)$ bit time outputs a rational tuple $\hat{x}\in\Q^r\cap I^r$ obeying $\|\hat{x} - x^*\|_\infty \le 2^{-k}$ (consistently targeting the same point $x^*$ across all $k\ge 1$). Likewise, whenever a universally quantified formula $\forall x_1\in I\cdots\forall x_r\in I\,\Psi(x_1,\dots,x_r)$ is false, the same procedure applied to $\neg\Psi$ outputs a $k$-bit approximation to a canonical counterexample in $\poly(H+k)$ bit time.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For part~\textup{(i)}, place the free variable $x\in I$ of $\Phi_c(x)$ as the outermost parameter in \Cref{prop:s19-closure}(ii), obtaining the finite quantifier-free critical table $E\subset I^{1+m}$ with finite projection $D = \pi_1(E)\subset I$. If $c\notin D$, then $c$ lies in some open subinterval $J$ of $I\setminus D$. By \Cref{clm:s19-tree-const}, the truth value of $\Phi_c(x)$ is constant on $J$; since $\Phi_c(c)$ holds, $\Phi_c(x)$ would hold for every $x\in J$, contradicting the uniqueness of $c$. Therefore $c\in D$, so $c$ is the first coordinate of some point in the finite table $E$. Applying Stage~2 of the proof of \Cref{thm:s19-decide} directly to $E$ (testing the additional polynomial $P(x)$ at the isolated closed constraint $K_v$ of a witness $v\in E$ with first coordinate $c$) immediately yields~\eqref{eq:s19-const-sep} with a uniform polynomial depending only on the fixed ambient data and $s$. For a fixed $r$-tuple $(c_1,\dots,c_r)$ defined by formulas with finite critical tables $E_1,\dots,E_r$, forming the fixed Cartesian product $E_1\times\cdots\times E_r$ inside the corresponding fixed product semiabelian variety yields the identical multivariate separation for $P(c_1,\dots,c_r)$. Finally, deciding the exact sign of $P(c_1,\dots,c_r)$ reduces directly to putting $\exists x_1,\dots,x_r\in I\,(\bigwedge_{j=1}^r \Phi_{c_j}(x_j) \land P(x_1,\dots,x_r)\mathrel{\bowtie} 0)$ into prenex form over $rs$ fixed variables and invoking \Cref{thm:s19-decide}(i) (or equivalently evaluating $P$ on the high-precision isolating intervals from Stage~3 of \Cref{thm:s19-decide}) in $\poly(H + \mathrm{size}(P))$ bit time.
+
+For part~\textup{(ii)}, prepend existential quantifiers $\exists x_1\in I\cdots\exists x_r\in I$ to $\Psi(x_1,\dots,x_r)$ and construct the finite history tree of \Cref{prop:s19-closure}(ii). Because the resulting sentence is true, the root evaluates to true. Starting at the root, at each of the first $r$ existential levels $d = 1,\dots,r$, deterministically select the unique child node in $\cN_d$ whose attached subtree evaluates to true and whose full coordinate tuple is lexicographically smallest with respect to the exact order $<$ on $\R$. Let $x^* = (x^*_1,\dots,x^*_r)\in I^r$ be the tuple of $x$-coordinates extracted from the selected node at level $r$; by construction, $\Psi(x^*)$ holds, and $x^*$ is canonically determined by the exact finite history tree alone, independently of any numerical approximation parameter.
+
+Given $k\ge 1$, execute Stage~3 of the proof of \Cref{thm:s19-decide} with the refined tolerance
+\[
+  \delta' := \min\Bigl(\frac{\eta}{128},\; 2^{-k-5}\Bigr),
+\]
+increasing $T$ and $N$ correspondingly in~\eqref{eq:s19-r-choice} (which remain $\poly(H+k)$ since $\log(1/\delta') = \poly(H) + O(k)$). In Stage~3, the dyadic bisection depth increases to $k_{\max} = \lceil\log_2(1/\delta')\rceil = \poly(H+k)$, while at every depth each true coordinate still intersects at most $4$ cells, keeping the total number of queries $\poly(H+k)$ and the running time $\poly(H+k)$ bits. The clustering threshold $10\delta'$ still separates every distinct pair of true coordinates (which are more than $\eta\ge 128\delta'$ apart, giving center separation $> 124\delta' > 10\delta'$) and preserves their exact order $<$. Thus the canonical lexicographically first true path in the read-out tree selects the exact same cluster indices representing $x^*$, and its representative tuple $\hat{x}\in\Q^r\cap I^r$ satisfies
+\[
+  \|\hat{x} - x^*\|_\infty \le 2\delta' \le 2^{-k-4} < 2^{-k}.
+\]
+The universal counterexample statement follows immediately by replacing $\Psi$ with $\neg\Psi$.
+\end{proof}

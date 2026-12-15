@@ -1,0 +1,716 @@
+\section{Elliptic Common Lifting, Isolated-Root Separation and Optimal Exponents}\label{sec:elliptic-lifting}
+
+This section initiates Part~II by establishing the lifting, isolated-root separation, model-dependence, lower-bound, and algebraic-box counting theory for elliptic exponential graphs. Throughout, we enforce the unified Weierstrass sign conventions of \Cref{sec:prelim}: for a nonsingular elliptic curve
+\[
+  E:\ y^2 = f(x) = 4x^3 - g_2 x - g_3, \qquad \Delta_E := g_2^3 - 27g_3^2 \ne 0,
+\]
+over $\Qbar$ with identity $\infty_E=[0:1:0]$ and affine locus $E^\circ=E\setminus\{\infty_E\}$, we fix the first- and second-kind differentials
+\[
+  \alpha := \frac{\dd x}{y}, \qquad \beta := -x\,\alpha = -\frac{x\,\dd x}{y},
+\]
+the period lattice $\Omega:=\{\int_\gamma\alpha:\gamma\in H_1(E(\C),\Z)\}=\Z\omega_1+\Z\omega_2$ with $\ImPart(\omega_2/\omega_1)>0$, the Weierstrass functions $\wp=\wp_\Omega$ and $\zeta=\zeta_\Omega$ obeying $\zeta'(z)=-\wp(z)$, the quasi-periods $\eta_j:=\eta(\omega_j)=\zeta(z+\omega_j)-\zeta(z)=\int_{\gamma_j}\beta$, and the columnwise period matrix
+\[
+  P := \begin{pmatrix} \omega_1 & \omega_2 \\ \eta_1 & \eta_2 \end{pmatrix}.
+\]
+Integrating $\zeta(z)\,\dd z$ around the positively oriented fundamental parallelogram spanned by $(\omega_1,\omega_2)$ (since $\ImPart(\omega_2/\omega_1)>0$) and using $\Res_{z=0}\zeta(z)=1$ yields Legendre's relation
+\begin{equation}\label{eq:s05-legendre}
+  \eta_1\omega_2 - \eta_2\omega_1 = 2\pi\ii =: \theta, \qquad \det P = \omega_1\eta_2 - \omega_2\eta_1 = -\theta = -2\pi\ii.
+\end{equation}
+For $s\ge 1$ slots, we set $U:=\prod_{j=1}^s(\C\setminus\Omega_j)$, $w(z):=(z_j,\wp_j(z_j))_{j=1}^s$, $W_0(z):=(z_j,\wp_j(z_j),\wp'_j(z_j))_{j=1}^s$, and $W(z):=(z_j,\wp_j(z_j),\wp'_j(z_j),\zeta_j(z_j))_{j=1}^s$, together with the truncated box
+\[
+  \cB_X(E_1,\dots,E_s) := \bigl\{z\in U : |z_j|,\,|\wp_j(z_j)|\le e^X,\ \dist(z_j,\Omega_j)\ge e^{-X}\ \text{for all }1\le j\le s\bigr\}
+\]
+(written $\cB_X(E,s)$ when $E_1=\cdots=E_s=E$). Inside the compact nonstandard model $\regR$ of \Cref{def:pre-nonstd} with infinite scale $u$ and low scale $D=u^{o(1)}$, we use the unified logarithmic precision scale of \Cref{def:pre-nonstd}(2) and \Cref{sec:leaf-engine}: for an internal $\mu\ge 1$, a quantity $x\in\regU$ is \emph{$\mu$-moderate} if $\log^+|x|\in\mu D$ (i.e., $|x|\le e^{\mu B}$ for some $B\in D$), \emph{$\mu$-negligible} if $|x|\le e^{-\mu B}$ for all $B\in D$, and \emph{$\mu$-gapped} if $|x|\ge e^{-\mu B}$ for some $B\in D$; two tuples are \emph{$\mu$-congruent} if their coordinatewise difference is $\mu$-negligible. At the base scale $\mu=1$, \Cref{in:p051}(ii) produces $1$-congruent gap representatives on the comparison graph.
+
+\paragraph{Dependency stratification across this section.}
+The logical premises vary sharply between the five subsections below:
+\begin{itemize}
+  \item \emph{Fixed-curve lifting and separation} (\Cref{subsec:s05-fixed}) relies solely on \Cref{in:p051} and the affine-curve presentation \Cref{in:geom}(a), requiring no strict normal crossings (SNC) compactification.
+  \item \emph{Model-uniform lifting and separation} (\Cref{subsec:s05-uniform}) additionally invokes \Cref{in:geom}(c) (SNC compactifications and level-$4$ canonical logarithmic extensions over the universal base).
+  \item \emph{Model-dependence lower bounds, truncation escape and dimension lower bounds} (\Cref{subsec:s05-model-escape,subsec:s05-lower-bounds}) are completely \emph{unconditional} (independent of \Cref{in:p051}(ii), invoking only David's theorem via \Cref{lem:s07-log-sep} or~\cite{Wus89} for the transcendence of $\wp(1/B)$), whereas the matching upper bounds in \Cref{thm:s05-log-model} inherit the model-uniform premises.
+  \item \emph{Algebraic-box interior correction and deterministic counting} (\Cref{subsec:s05-box-alg}) separates unconditional effective Weierstrass interval arithmetic (\Cref{lem:s05-interval}) from the conditional box-interior engine (\Cref{thm:s05-box-alg}), which uses \Cref{in:p051}, \Cref{in:geom}(a)--(c) (via \Cref{prop:s08-curve-comp} on $E^{n+2}\times\Gm$, which inherits \Cref{in:geom}(b)--(c)), and \Cref{prop:s04-extremal}.
+\end{itemize}
+
+\subsection{Fixed-Curve Open Cohomology, Real Integral Leaves and Lifting}\label{subsec:s05-fixed}
+
+We begin by packaging the open elliptic curve $H^1(1)$ comparison block, its level-$4$ framing, simultaneous complex graph restoration, and the real analytic integral-leaf structure (valid at all pole-free points, including $2$-torsion points where $\wp'=0$) into a single proposition.
+
+\begin{proposition}[Open elliptic $H^1(1)$ comparison, level-$4$ framing and real integral leaf]\label{prop:s05-cohom}
+Fix a finite list of nonsingular algebraic Weierstrass models $E_j:y^2=f_j(x)=4x^3-g_{2,j}x-g_{3,j}$ ($1\le j\le s$) with root-isolation data (allowing repeats and complex conjugates).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Single-curve $H^1(1)$ comparison, filtration and canonical extension; under \Cref{in:geom}(a).)} For a single curve $E$ with base $S=E^\circ=E\setminus\{\infty_E\}$ and moving point $P=(a,b)\in S$, the relative cohomology $V_P:=H^1(E\setminus\{\infty_E,P\},\Q)(1)$ is a relative dimension-$1$ positive-geometry generator over $S$ whose Betti lattice is trivialized modulo~$4$ on the connected $16$-sheeted finite \'etale cover $E\setminus E[4]\to S$, $R\mapsto P=[4]R$. For an oriented integral period basis $\omega=(\omega_1,\omega_2)$ with $\ImPart(\omega_2/\omega_1)>0$ and a local path logarithm $p=\int_{\infty_E}^P\alpha$ (so $(a,b)=(\wp(p),\wp'(p))$), there exist a flat integral Betti basis and an algebraic de Rham frame on $S$ (covering every interior point, including $b=0$ and $a=0$) in which the Betti-to-de Rham comparison matrix and Gauss--Manin connection are
+  \begin{equation}\label{eq:s05-fixed-c}
+    c = \begin{pmatrix} \omega_1 & \omega_2 & p \\ \eta_1 & \eta_2 & \zeta(p) \\ 0 & 0 & 1 \end{pmatrix},
+    \qquad \det c = -\theta = -2\pi\ii,
+    \qquad \nabla = \dd - \begin{pmatrix} \alpha_P \\ -a\,\alpha_P \\ 0 \end{pmatrix}(0,0,1),
+  \end{equation}
+  where $\alpha_P=\dd a/b$ extends regularly across $b=0$ as $2\,\dd b/f'(a)$. In both Betti and de Rham coordinates, the weight filtration is $W_{-2}=0$, $W_{-1}=\spn(e_1,e_2)$, $W_0=V$, while the de Rham Hodge filtration is $F^1=0$, $F^0=\{\text{first coordinate}=0\}$, $F^{-1}=V_{\C}$. Near $\infty_E$, setting $t_0:=-2a/b$ and $h:=b/(2a)=-1/t_0$, adding $h$ times the third row of $c$ to its second row defines an algebraic frame of the canonical logarithmic extension (with trivial local monodromy $N=0$) in which $F^0$ remains given by vanishing of the first coordinate.
+
+  \item \textup{(Multi-slot level-$4$ framing and winding bounds; under \Cref{in:geom}(a).)} Pull back the systems of~\textup{(i)} to $\prod_{j=1}^s(E_j\setminus E_j[4])$, form their direct sum, and adjoin an independent Tate block $\Q(1)$, choosing identical absolute Betti bases for repeated models. In the compact model $\regR$, there exist a standard finite semialgebraic atlas of interior discs and boundary sectors (with slightly larger extension domains) and a standard constant $C\ge 1$ such that on every sector of each slot: compactification affine coordinates and the extended comparison matrix $c_{\mathrm{ext}}$ together with $c_{\mathrm{ext}}^{-1}$ are bounded by $C$; in particular $|p|,|\omega_i|,|\eta_i|\le C$ and $|\ImPart(\bar\omega_1\omega_2)|\ge 1/C$. On boundary sectors, the local boundary equation is $t=-2a/b$ with $|1/t|\le C(1+|a|)$, the interior matrix $c$ is recovered by subtracting $h=b/(2a)=-1/t$ times the third row from the second row (and $h=0$ on interior charts), and $(a,b)$ are standard algebraic polynomials in the punctured-chart coordinates. For every internal $X\ge 2$ and every $z_j\notin\Omega_j$ satisfying $|z_j|,|\wp_j(z_j)|\le e^X$ (without any lower bound on $\dist(z_j,\Omega_j)$), writing $P_j=(\wp_j(z_j),\wp'_j(z_j))=[4]R_j$, any sector marking satisfies
+  \begin{equation}\label{eq:s05-winding}
+    z_j = p_j + \omega_j n_j, \qquad \zeta_j(z_j) = \zeta_j(p_j) + \eta_j n_j \qquad (n_j\in\Z^2),
+  \end{equation}
+  and all punctured-chart coordinates, $h_j$, $n_j$, $a_j$, $b_j$, $\zeta_j(z_j)$, and $c_j^{\pm 1}$ have modulus at most $\exp(CX)$.
+
+  \item \textup{(Simultaneous complex restoration and tangent formula; under \Cref{in:p051}(ii) and \Cref{in:geom}(a).)} Let $2\le X\in D$, let $z_j\notin\Omega_j$ satisfy $|z_j|,|\wp_j(z_j)|\le e^X$, and adjoin $W(z)=(z_j,\wp_j(z_j),\wp'_j(z_j),\zeta_j(z_j))_j$ as free coordinates to the direct-sum system of~\textup{(ii)}. At base scale $1$ (or any standard scale $u^g$, $g\ge 0$), the congruence class of the resulting comparison-graph point contains a gap comparison-graph point $q$ whose free coordinates equal $W(z^*)$ for a single pole-free tuple $z^*\in U$. Let $Y$ be the exact low locus of $q$ and let $M$ be the generic Mumford--Tate group of the residual low locus of its base projection. On $Y$, the interior frames recovered via~\textup{(ii)} take the form $\sigma_j=\binom{D_j\ L_j}{0\ 1}$ ($D_j$ of size $2\times 2$) with identical $D_j$ on repeated models, $D_j(q)=P_j$, and low integer columns $n_j\in\Z^2$ ($\log(2+\|n_j\|_\infty)\in D$) obeying
+  \[
+    (A_j,B_j) = [4]R_j, \qquad \begin{pmatrix} Z_j \\ Q_j \end{pmatrix} = L_j + D_j n_j
+  \]
+  identically on $Y$ (where $(Z_j,A_j,B_j,Q_j)$ denote the free coordinates of $W$). The comparison differential $\Omega_q:T_qY\to\Lie(M)_{\C}$ is surjective, and if the $j$-th block of $\Omega_q(\xi)$ equals $\binom{U_j\ v_j}{0\ 0}$, then
+  \begin{equation}\label{eq:s05-tangent}
+    \begin{pmatrix} \dd Z_j - \alpha_j \\ \dd Q_j + A_j\alpha_j \end{pmatrix}(\xi) = P_j(v_j + U_j n_j), \qquad \alpha_j = \frac{\dd A_j}{B_j}.
+  \end{equation}
+
+  \item \textup{(Complexifiable real analytic integral leaf; unconditional.)} Fix $l\in\{1,2\}$ and set $W_l(z):=(z_j,\wp_j(z_j),\wp'_j(z_j)[,\zeta_j(z_j)])_{j=1}^s$ (including $\zeta_j$ only for $l=2$), $w(z):=(\RePart W_l(z),\ImPart W_l(z))$, and $p:=w(z)$ for any $2\le X\in D$ and $z_j\notin\Omega_j$ with $|z_j|,|\wp_j(z_j)|\le e^X$. On an open ball around $p$ of $1$-gapped radius, the real graph coincides with a complexifiable real analytic integral leaf in the sense of \Cref{def:pre-leaf}, defined slotwise by the real and imaginary parts of the smooth algebraic sheet $B_j^2=f_j(A_j)$ and the low rational differentials
+  \begin{equation}\label{eq:s05-leaf-diff}
+    \dd Z_j - \alpha_j, \qquad \dd Q_j + A_j\alpha_j \quad (l=2), \qquad \alpha_j = \frac{\dd A_j}{B_j} = \frac{2\,\dd B_j}{f'_j(A_j)},
+  \end{equation}
+  choosing whichever denominator has a $1$-moderate inverse at the center. Under $(x,y)\mapsto(x+\ii y,x-\ii y)$, the complexified leaf splits as the product of the original elliptic graph and the conjugate-model elliptic graph on the complex ball. Moreover, on a parameter ball around $z$ of $1$-gapped radius contained in $U$, the map $z\mapsto W_l(z)$ has a $1$-moderate Lipschitz constant, with inverse given by coordinate projection.
+
+  \item \textup{(Conjugate direct sum and real-imaginary gap representative; under \Cref{in:p051}(ii) and \Cref{in:geom}(a).)} In the setting of~\textup{(iv)} at any standard precision scale $\lambda=u^g$ ($g\ge 0$), there exists a pole-free tuple $z_0\in U$ such that $a:=w(z_0)$ is a real $\lambda$-gap point on the real integral leaf of~\textup{(iv)} that is $\lambda$-congruent to $p=w(z)$. For every complex-coefficient low polynomial $F$ (in either $w$ or $(W_l,\overline{W_l})$), one has $F(a)=0$ if and only if $F(p)$ is $\lambda$-negligible. Furthermore, applying~\textup{(iii)} to the direct sum of the curves $E_j$ and their complex conjugates $\overline{E_j}$ at input $(z,\bar z)$ produces a complex representative whose projected halves have the exact same complex low vanishing polynomials as $(W_l(z_0),\overline{W_l(z_0)})$, and whose first half shares the same exact complex low locus as $W_l(z_0)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{Proof of~\textup{(i)}.}
+The family $E\times S$ minus the constant section $\infty_E\times S$ and the diagonal section $\Delta_S$ has smooth projective compactification $E\times S$ whose boundary consists of two disjoint smooth sections. On the affine part $E^\circ\setminus\{P\}$, adjoining an auxiliary coordinate $r$ gives the closed affine presentation
+\begin{equation}\label{eq:s05-affine-open}
+  y^2 = f(x), \qquad 2r(x-a) = y+b, \qquad 2r(y-b) = 4(x^2+xa+a^2) - g_2.
+\end{equation}
+Indeed, multiplying the second equation by $y-b$ and using $y^2-b^2=f(x)-f(a)=(x-a)(4(x^2+xa+a^2)-g_2)$ shows that whenever $(x,y)\ne(a,b)$, the last two equations are compatible and uniquely determine $r$ as a regular function. At $(x,y)=(a,b)$, if $b\ne 0$ the second equation gives $0=2b\ne 0$, while if $b=0$ the third gives $0=12a^2-g_2=f'(a)\ne 0$ because $\Delta_E\ne 0$. Hence~\eqref{eq:s05-affine-open} presents $E\setminus\{\infty_E,P\}$ as a smooth affine relative curve over $S$, so \Cref{in:geom}(a) realizes $V_P=H^1(E\setminus\{\infty_E,P\},\Q)(1)$ as a relative dimension-$1$ PG generator.
+
+To verify the uniformization normalization directly, note that $\alpha=\dd x/y=2\,\dd y/f'(x)$ is everywhere holomorphic and nowhere vanishing on $E^\circ$; at $\infty_E=[0:1:0]$, the local parameter $t_0:=-2x/y$ satisfies $t_0^{-2}=x-g_2/(4x)-g_3/(4x^2)$, whence $x=t_0^{-2}+O(t_0^2)$ and $\alpha=(1+O(t_0^4))\,\dd t_0$. The Abel--Jacobi map $E(\C)\to\C/\Omega$, $Q\mapsto\int_{\infty_E}^Q\alpha\bmod\Omega$, is a local biholomorphism between compact connected Riemann surfaces whose image on $\pi_1$ is $\Omega$ by definition, so it is a degree-$1$ isomorphism. In the uniformizing coordinate $t$, the function $x(t)$ has its unique pole modulo $\Omega$ at $t=0$ with expansion $t^{-2}+O(t^2)$, so subtracting $\wp_\Omega(t)$ yields a bounded holomorphic function on $\C/\Omega$ vanishing at $0$, hence $x(t)=\wp(t)$ and $y(t)=\wp'(t)$. Since $-\wp$ has zero residues everywhere, its unique odd antiderivative $\zeta(t)=t^{-1}+O(t^3)$ satisfies $\zeta'(t)=-\wp(t)$ and Legendre's relation~\eqref{eq:s05-legendre}.
+
+On the untwisted affine family, consider the three regular relative $1$-forms $\alpha=\dd x/y$, $\beta=-x\alpha$, and $\gamma=r\alpha$. In the uniformizing coordinate $t$, we claim that
+\[
+  r(t) = \frac{\wp'(t)+\wp'(p)}{2(\wp(t)-\wp(p))} = \zeta(t-p) - \zeta(t) + \zeta(p).
+\]
+Both sides are elliptic functions of $t$ with poles only at $t\equiv 0$ and $t\equiv p\pmod\Omega$. At $t=p$, if $b=\wp'(p)\ne 0$ the numerator tends to $2\wp'(p)$ while the denominator is $2\wp'(p)(t-p)+O((t-p)^2)$, giving residue $1$; if $b=0$ then $\wp''(p)=f'(a)/2\ne 0$, so the numerator is $\wp''(p)(t-p)+O((t-p)^2)$ and the denominator is $\wp''(p)(t-p)^2+O((t-p)^3)$, again giving residue $1$. At $t=0$, using $\wp(t)=t^{-2}+O(t^2)$ and $\wp'(t)=-2t^{-3}+O(t)$, both sides expand as $-t^{-1}+O(t)$ with zero constant term; their difference is therefore a constant equal to $0$.
+
+Now fix $P\ne\infty_E$ in a small disc around $\infty_E$ with the small branch of $p$. Choose two oriented integral cycles $\gamma_1,\gamma_2$ on $E$ avoiding this disc that represent the periods $\omega_1,\omega_2$, together with a small positively oriented loop $\gamma_3$ around $P$. By the relative homology sequence of filling back two small discs around $\infty_E$ and $P$ (whose boundary circles satisfy the single relation summing to zero), $(\gamma_1,\gamma_2,\gamma_3)$ is a $\Z$-basis of $H_1(E\setminus\{\infty_E,P\},\Z)$. Clearly $\int_{\gamma_j}\alpha=\omega_j$, $\int_{\gamma_j}\beta=\int_{\gamma_j}\zeta'(t)\,\dd t=\eta_j$ for $j=1,2$, and $\int_{\gamma_3}\alpha=\int_{\gamma_3}\beta=0$. For $\gamma$, observe that $\int_{\gamma_j}(\gamma-\zeta(p)\alpha)=\int_{\gamma_j}(\zeta(t-p)-\zeta(t))\,\dd t$ tends to $0$ as $p\to 0$, while differentiating in $p$ gives
+\[
+  \frac{\dd}{\dd p}\int_{\gamma_j}\bigl(\zeta(t-p)-\zeta(t)\bigr)\,\dd t
+  = \int_{\gamma_j}\wp(t-p)\,\dd t
+  = -\int_{\gamma_j}\beta = -\eta_j,
+\]
+whence $\int_{\gamma_j}\gamma=\zeta(p)\omega_j-p\eta_j$. Finally, $\int_{\gamma_3}\gamma=2\pi\ii=\theta$ by the residue $+1$ of $r(t)$ at $t=p$. Writing forms as rows and cycles as columns produces the period matrix
+\[
+  B = \begin{pmatrix} P & 0 \\ (\zeta(p),-p)P & \theta \end{pmatrix},
+  \qquad P = \begin{pmatrix} \omega_1 & \omega_2 \\ \eta_1 & \eta_2 \end{pmatrix},
+  \qquad \det P = -\theta.
+\]
+Analytic continuation along any path in $S$ preserves this formula for the transported flat basis and branch of $p$ (all branches arise since $S$ surjects onto $\pi_1(E)$). Because $\det B = -\theta^2\ne 0$, the regular relative forms $(\alpha,\beta,\gamma)$ frame $H^1_{\dR}(E\setminus\{\infty_E,P\}/S)$ over the entire base $S$.
+
+Passing to the dual Betti basis and applying the Tate twist $(1)$ multiplies the Betti-to-de Rham comparison by $\theta$, yielding
+\[
+  \theta B^{-\trans} = \begin{pmatrix} \theta P^{-\trans} & \begin{pmatrix} -\zeta(p) \\ p \end{pmatrix} \\ 0 & 1 \end{pmatrix},
+  \qquad \theta P^{-\trans} = \begin{pmatrix} -\eta_2 & \eta_1 \\ \omega_2 & -\omega_1 \end{pmatrix},
+\]
+where we used $\det P=-\theta$ in $P^{-1}=(-\theta)^{-1}\binom{\eta_2\ -\omega_2}{-\eta_1\ \omega_1}$. Set $J:=\binom{0\ 1}{-1\ 0}\in\SL_2(\Z)$. Multiplying $\theta B^{-\trans}$ on both the left and the right by the unimodular integral matrix $\operatorname{diag}(J,1)$ yields
+\[
+  c = \operatorname{diag}(J,1)\,(\theta B^{-\trans})\,\operatorname{diag}(J,1)
+  = \begin{pmatrix} \omega_1 & \omega_2 & p \\ \eta_1 & \eta_2 & \zeta(p) \\ 0 & 0 & 1 \end{pmatrix},
+\]
+with $\det c = \det P = -\theta$. Differentiating $p$ and $\zeta(p)$ with respect to $P=(a,b)$ gives $\dd p=\alpha_P$ and $\dd\zeta(p)=-\wp(p)\,\dd p=-a\,\alpha_P$, so $\nabla c=0$ yields~\eqref{eq:s05-fixed-c}. Along any closed loop in $S$ shifting $p\mapsto p+\omega n$ ($n\in\Z^2$), we have $\zeta(p+\omega n)=\zeta(p)+\eta n$, so $c$ transforms on the right by $\binom{I_2\ n}{0\ 1}$. Since multiplication by~$4$ is a finite \'etale isogeny of degree~$16$ and $E\setminus E[4]$ is connected, every loop in $E\setminus E[4]$ descends to a loop in $S$ with $n\in 4\Z^2$, trivializing the Betti lattice modulo~$4$.
+
+For the mixed Hodge filtrations, \Cref{in:geom}(a) computes $F^1$ of the untwisted cohomology as the span of global logarithmic $1$-forms on $(E,\{\infty_E,P\})$. Any such form becomes holomorphic upon subtracting a scalar multiple of $\gamma$ (since residues sum to zero), hence lies in $\spn(\alpha,\gamma)=\{v_\beta=0\}$. After twisting by $(1)$ and left-multiplying by $\operatorname{diag}(J,1)$, the coordinates transform as $(v_\alpha,v_\beta,v_\gamma)^{\trans}\mapsto(v_\beta,-v_\alpha,v_\gamma)^{\trans}$, so $F^0$ is precisely $\{v_1=0\}$. The Hodge indices of $V_P$ lie in $\{-1,0\}$, confining weights to $\{-2,-1,0\}$. Taking the residue at $P$ induces a morphism of mixed Hodge structures $V_P\to\Q(0)$ with kernel $\spn(e_1,e_2)$, so $W_{-1}\subseteq\spn(e_1,e_2)$. Conversely, $\Gr^W_0$ has pure type $(0,0)$ and carries a positive-definite polarization; unipotent monodromy preserving a positive-definite form must be trivial, so all monodromy differences $T-I$ land in $W_{-1}$. Varying $n\in\Z^2$ across two independent directions spans $\spn(e_1,e_2)$, forcing $W_{-1}=\spn(e_1,e_2)$. Since the weight-$(-1)$ pure part has even dimension (being a sum of conjugate types $(0,-1)$ and $(-1,0)$), any nonzero $W_{-2}$ would equal all of $\spn(e_1,e_2)$; yet pure type $(-1,-1)$ intersects $F^0$ trivially, whereas $F^0\cap\spn(e_1,e_2)$ is $1$-dimensional, contradiction. Thus $W_{-2}=0$.
+
+Finally, near $\infty_E$ we have $t_0=-2a/b$ and $h=b/(2a)=-1/t_0=-1/p+O(p^3)$ on the small branch of $p$. Because $\zeta(p)=1/p+O(p^3)$, the combination $\zeta(p)+h=O(p^3)$ extends holomorphically across $p=0$ (and likewise for any other branch differing by a constant period). Local monodromy around $\infty_E$ is trivial ($N=0$), so the row operation $c_{\mathrm{ext}}=\begin{psmallmatrix} 1 & 0 & 0 \\ 0 & 1 & h \\ 0 & 0 & 1 \end{psmallmatrix} c$ defines an algebraic frame over an affine neighborhood of $\infty_E$ (pulled back to every preimage in $E[4]$) whose comparison matrix is holomorphic with constant determinant $-\theta$, giving the canonical logarithmic extension; since row~$1$ is untouched, $F^0$ remains $\{v_1=0\}$.
+
+\medskip\noindent\textbf{Proof of~\textup{(ii)}.}
+We first construct the standard finite algebraic and semialgebraic data for a single curve $E$. All varieties, differentials, filtrations, and frames from~(i) are defined over $\Qbar$, with the identity anchor and standard polarizations (the oriented alternating area form on $W_{-1}$ and the unit form on $\Gr^W_0$). Because the punctured torus $E\setminus\{\infty_E,P\}$ retracts to a wedge of circles, $H^1$ is free abelian and $H^2=0$, so its $2$-adic \'etale cohomology stabilizes directly on the finite number field defining $E$ and the level-$4$ map without introducing non-geometric arithmetic arrows. Compactify $E\setminus E[4]$ to $E$. At each boundary point $R_0\in E[4]$, pull back $t=-2a/b$ along $R\mapsto[4]R$; since $[4]$ is \'etale, $t$ is a local uniformizer. Choose affine charts around $R_0$ avoiding all other points of $E[4]$ and extra zeros of denominators, with $t$ an \'etale coordinate, $t^2 a$ and $t^3 b$ regular, and $|a|>1$ on a punctured disc around $R_0$; adjoining $1/t$ yields the punctured chart, on which $a,b$ are standard algebraic polynomials. Interior charts avoid $E[4]$ and include $a,b$ directly. Using rational-box isolation of inverse branches of \'etale coordinates and compactness of $E(\C)$, cover $E$ by finitely many semialgebraic discs and boundary sectors (with algebraic centers, radii, and rays, each sitting inside a slightly larger extension domain).
+
+To record the flat Betti bases semialgebraically without encoding any transcendental period values, view $x:E\to\PP^1$ as a double cover branched over the three roots of $f$ and $\infty_E$. Take two simple polygonal arcs with algebraic vertices successively joining the three roots and meeting only at the middle root with distinct tangent rays; their lifts to $E$ form two closed loops intersecting transversely once at the shared branch point (visible in local square coordinates), hence yielding an oriented $\Z$-basis of $H_1(E,\Z)$ after adjusting orientation. Avoiding a small disc around $\infty_E$ and adding a small positive loop around $P$ gives the basepoint homology basis. Transport these cycles to each chart center along piecewise-linear semialgebraic paths avoiding $\infty_E$ using piecewise-affine homeomorphisms supported in coordinate squares. On overlaps, cylindrical real-algebraic decomposition (via Sylvester subresultants) decomposes each overlap into finitely many connected cells on which the integral transition matrix is constant and computable at an algebraic sample point via oriented intersection numbers. For multi-slot inputs, take products and direct sums in all three realizations plus the independent Tate block; every finite certificate is verified by a fixed universal first-order theory in $\regR$ independent of transcendental period values.
+
+In $\regR$, compactification coordinates have a standard bound on the smaller covering discs by real-algebraic inequalities. Because $N=0$ at every boundary point of $E[4]$, the extended comparison matrix $c_{\mathrm{ext}}$ from~\textup{(i)} extends holomorphically across $E[4]$ with constant determinant $-\theta\ne 0$; by compactness of the finite closed covering atlas of $E(\C)$ (transferred to $\regR$), there exists a standard bound $C\ge 1$ on $c_{\mathrm{ext}}$ and $c_{\mathrm{ext}}^{-1}$ across the finite cover (without invoking \Cref{in:p051}(ii)); since the row operation fixes row~$1$ and columns~$1,2$, we get $|p|,|\omega_i|,|\eta_i|\le C$. On a small $t_0$-disc around $\infty_E$ where $|\alpha/\dd t_0|\ge 1/2$ (a verifiable semialgebraic bound since $\alpha/\dd t_0=1$ at $t_0=0$), the area identity
+\begin{equation}\label{eq:s05-area}
+  |\ImPart(\bar\omega_1\omega_2)| = \int_E \frac{\ii}{2}\,\alpha\wedge\bar\alpha \ge \frac{1}{4}\operatorname{Area}(t_0\text{-disc})
+\end{equation}
+yields a standard positive lower bound on $|\ImPart(\bar\omega_1\omega_2)|$, hence a standard bound on the real inverse of $\omega:\R^2\to\C$. On boundary sectors where $|a|>1$,
+\[
+  |1/t|^2 = \left|a - \frac{g_2}{4a} - \frac{g_3}{4a^2}\right| \le |a| + \frac{|g_2|}{4} + \frac{|g_3|}{4},
+\]
+so $|h|=|1/t|\le C(1+|a|)$ after enlarging $C$. Now let $X\ge 2$ and $z_j\notin\Omega_j$ satisfy $|z_j|,|\wp_j(z_j)|\le e^X$. Choose $R_j\in E_j\setminus E_j[4]$ with $[4]R_j=(\wp_j(z_j),\wp'_j(z_j))$ and a covering sector. Because $z_j$ and $p_j$ lift the same point $P_j$, we have $z_j=p_j+\omega_j n_j$ with $n_j\in\Z^2$, and the quasi-periodicity of $\zeta_j$ gives $\zeta_j(z_j)=\zeta_j(p_j)+\eta_j n_j$. Applying the standardly bounded real inverse of $\omega_j$ to $z_j-p_j$ gives $\|n_j\|_\infty\le C'(e^X+1)$; subtracting $h_j$ times row~$3$ from row~$2$ of $c_{\mathrm{ext},j}$ recovers $c_j$, and the curve equation $b_j^2=f_j(a_j)$ together with~\eqref{eq:s05-winding} bounds all listed quantities by $\exp(CX)$ for a suitable standard $C\ge 1$.
+
+\medskip\noindent\textbf{Proof of~\textup{(iii)}.}
+By~(ii) and $X\in D$, all punctured-chart coordinates, extended comparison matrices and their inverses, $W(z)$, and the Tate comparison $2\pi\ii$ are $1$-moderate, while the integer vectors $n_j\in\Z^2$ satisfy $\log(2+\|n_j\|_\infty)=O(X)\in D$ and are therefore low. Applying \Cref{in:p051}(ii) once to the direct-sum system with free coordinates $W$ yields a $1$-congruent comparison-graph point $q$ with gap lying in the same slightly larger extension sector.
+
+On the exact low locus $Y$ of $q$, each $(A_j,B_j)$ equals the standard polynomial expression of $[4]R_j$, and the interior frame $\sigma_j$ recovered from the extended frame by subtracting $h_j$ times row~$3$ from row~$2$ is a standard algebraic polynomial matrix in the chart and frame coordinates. Consequently, the equations asserting that the bottom row of $\sigma_j$ is $(0,0,1)$, that repeated models share the same top-left $2\times 2$ block $D_j$, and that $(Z_j,Q_j)^{\trans}=L_j+D_j n_j$ are all \emph{low polynomial equations} (involving no transcendental period coefficients) that vanish at the original point. By congruence and gap they vanish at $q$, and by minimality of the exact low locus they hold identically on $Y$ with the same integers $n_j$. Because $q$ lies on the actual comparison graph, $D_j(q)=P_j$ and $L_j(q)=(p_j^*,\zeta_j(p_j^*))^{\trans}$ for the new marking branch $p_j^*$ of $[4]R_j^*\in E_j^\circ$. Therefore $Z_j(q)=z_j^*:=p_j^*+\omega_j n_j\notin\Omega_j$, $Q_j(q)=\zeta_j(z_j^*)$, and $(A_j(q),B_j(q))=[4]R_j^*=(\wp_j(z_j^*),\wp'_j(z_j^*))$, restoring all coordinates at a single pole-free tuple $z^*$.
+
+For the tangent formula, \Cref{in:p051}(ii) ensures that $\Omega_q:T_qY\to\Lie(M)_{\C}$ is surjective. Because left multiplication by the unipotent row-operation matrix acts simultaneously on $c$ and $\sigma$, it leaves $\Phi=c^{-1}\sigma$ unchanged. At $q$ we have $c=\sigma$, so $\Omega_q=c^{-1}(\dd\sigma-\dd c)$. On each slot, $\dd\sigma_j$ has zero bottom row and $\dd c_j$ has only the entries $(\alpha_j,-A_j\alpha_j,0)^{\trans}$ in its third column by~\eqref{eq:s05-fixed-c}. Expanding $c_j\Omega_{q,j}=\dd\sigma_j-\dd c_j$ yields
+\[
+  P_j U_j = \dd D_j, \qquad P_j v_j = \dd L_j - \begin{pmatrix} \alpha_j \\ -A_j\alpha_j \end{pmatrix}.
+\]
+Differentiating $(Z_j,Q_j)^{\trans}=L_j+D_j n_j$ along $T_qY$ and substituting these two identities yields~\eqref{eq:s05-tangent}.
+
+\medskip\noindent\textbf{Proof of~\textup{(iv)}.}
+We first verify unconditionally (without invoking~\textup{(ii)}) that every coordinate of $p=w(z)$ is $1$-moderate. Each $z_j$ and $\wp_j(z_j)$ is $1$-moderate by hypothesis ($X\in D$), and $\wp'_j(z_j)$ is $1$-moderate directly from $(\wp'_j)^2=4\wp_j^3-g_{2,j}\wp_j-g_{3,j}$. When $l=2$, fix a standard oriented period basis $\omega_j=(\omega_{j,1},\omega_{j,2})$ of $\Omega_j$ with quasi-periods $\eta_j=(\eta_{j,1},\eta_{j,2})$, and write $z_j=t_j+\omega_j n_j$ with $n_j\in\Z^2$ and $t_j$ in the compact fundamental parallelogram $K_j:=\{\theta_1\omega_{j,1}+\theta_2\omega_{j,2}:\theta_1,\theta_2\in[-1/2,1/2]\}$. Because $0$ is the unique lattice point in $K_j$, both $\wp_j(t)-t^{-2}$ and $\zeta_j(t)-t^{-1}$ extend holomorphically across a neighborhood of $K_j$ and are bounded by a standard constant $C_j$ on $K_j$ (transferred to $\regR$). Since $t_j\ne 0$ and $|\wp_j(t_j)|=|\wp_j(z_j)|\le e^X$, we obtain $|t_j|^{-2}\le e^X+C_j$ (making $|t_j|^{-1}$ $1$-moderate), while $\|n_j\|_\infty=O_{E_j}(|z_j|+1)$ is $1$-moderate; by quasi-periodicity, $|\zeta_j(z_j)|=|\zeta_j(t_j)+\eta_j n_j|\le |t_j|^{-1}+C_j+|\eta_j n_j|$ is $1$-moderate as well. We now work slotwise and then take the minimum of the $s$ radii. Fix a slot and omit subscripts, writing $(a,b)=(\wp(z),\wp'(z))$. Since $f(x)=4x^3-g_2 x-g_3$ has nonzero discriminant, Euclid's algorithm yields standard algebraic polynomials $U,V$ with $Uf+Vf'=1$. Evaluating at $a$ gives $U(a)b^2+V(a)f'(a)=1$, so at least one of $b$ and $f'(a)$ has a $1$-moderate inverse. If $b^{-1}$ is $1$-moderate, choose $t=A$ as the free coordinate and $v=B$ as the dependent coordinate; otherwise choose $t=B$ and $v=A$. For $H(A,B):=B^2-f(A)$, the derivative $H_v$ has a $1$-moderate inverse at $(t_0,v_0)$.
+
+Choose a $1$-moderate real $M\ge 2$ bounding $|H_v(t_0,v_0)^{-1}|$, $|t_0|$, $|v_0|$, and the first- and second-derivative operator norms of $H$ on the closed ball of radius~$1$ around $(t_0,v_0)$. Set $r:=1/(16M^2)$. For $|t-t_0|<r/(4M^2)$, the frozen-derivative Newton map
+\[
+  v \longmapsto \cN_t(v) := v - H_v(t_0,v_0)^{-1}H(t,v)
+\]
+maps the closed disc $|v-v_0|\le r$ into itself as a contraction: $|\cN_t(v_0)-v_0|\le M\cdot M|t-t_0|<r/4$, while $|\cN'_t(v)|=|H_v(t_0,v_0)^{-1}(H_v(t_0,v_0)-H_v(t,v))|\le M\cdot M(|t-t_0|+r)\le 2M^2 r=1/8$. Hence there is a unique holomorphic branch $v=v(t)$ on $|t-t_0|<r/(4M^2)$ with $|v(t)-v_0|\le r$, capturing every curve point in that bidisc, with $|H_v(t,v(t))^{-1}|\le 2M$ and $1$-moderate first and second derivatives for $A(t),B(t)$. On this disc, the selected form $\alpha=u_0(t)\,\dd t$ (with $u_0=1/B$ or $2/f'(A)$, agreeing on overlaps via $2B\,\dd B=f'(A)\,\dd A$) has $1$-moderate bounds on $u_0$, $u'_0$, and $|u_0(t_0)^{-1}|$.
+
+Define holomorphic antiderivatives $I(t):=\int_{t_0}^t\alpha$ and $J(t):=\int_{t_0}^t A\alpha$ on $|t-t_0|<r/(4M^2)$, and pick a $1$-moderate $N\ge 2$ bounding $|I'|$, $|I''|$, $|J'|$, and $|I'(t_0)^{-1}|$. On the smaller disc $|t-t_0|<r_1:=\min\{r/(8M^2),1/(8N^2)\}$, every secant slope of $I$ differs from $I'(t_0)$ by at most $Nr_1\le 1/(8N)\le |I'(t_0)|/8$, so $I$ is injective; moreover, for $|w|<r_1/(4N)$, the contraction $t\mapsto t-I'(t_0)^{-1}(I(t)-w)$ on $|t-t_0|\le r_1/2$ solves $I(t)=w$ uniquely with inverse-branch derivative bounded by $2N$. Consider on the sheet $H=0$ the local equations
+\[
+  Z - z - I(t) = 0, \qquad Q - \zeta(z) + J(t) = 0 \quad (l=2).
+\]
+By uniformization and $\zeta'=-\wp$, every point of this locus satisfies $(A(t),B(t))=(\wp(z+I(t)),\wp'(z+I(t)))$ with no poles along the path and $Q=\zeta(z)-\int_{t_0}^t\wp(z+I)\,\dd I=\zeta(z+I(t))$. Conversely, every $Z$ with $|Z-z|<r_1/(4N)$ solves $I(t)=Z-z$ uniquely on this branch, so on a sufficiently small ball of $1$-gapped radius these equations are bidirectionally equivalent to the elliptic graph (with no spurious period-translated sheets) and yield a $1$-moderate Lipschitz constant for $Z\mapsto W_l(Z)$.
+
+Splitting $H=0$ and the differentials~\eqref{eq:s05-leaf-diff} into real and imaginary parts gives dependent-block real Jacobian determinants equal to $|H_v|^2$ (whose inverse is $1$-moderate) and real low rational differentials upon multiplying denominators by their conjugates. Complexifying the real and imaginary coordinates independently and decomposing via $(x,y)\mapsto(x+\ii y,x-\ii y)$ produces two independent copies of the preceding holomorphic construction, the second with conjugated coefficients, center, and power-series coefficients. Because conjugation preserves the lattice relation ($\wp_{\bar\Omega}(\bar z)=\overline{\wp_\Omega(z)}$ and $\zeta_{\bar\Omega}(\bar z)=\overline{\zeta_\Omega(z)}$, by uniqueness of the odd antiderivative and the Weierstrass series), the complexified leaf coincides with the product of the original and conjugate elliptic graphs on a ball of $1$-gapped radius.
+
+\medskip\noindent\textbf{Proof of~\textup{(v)}.}
+Apply~(iii) at scale $\lambda=u^g$ to the direct sum of the curves $E_j$ and their complex conjugates $\overline{E_j}$ at input $(z,\bar z)$, and project to the coordinates of $W_l$ to obtain a $\lambda$-congruent complex $\lambda$-gap pair $(P_+,P_-)$ whose halves lie on the original and conjugate graphs respectively. Set
+\[
+  q := \Bigl(\frac{P_+ + P_-}{2},\,\frac{P_+ - P_-}{2\ii}\Bigr).
+\]
+Substituting $(v+\ii w,v-\ii w)$ into a low polynomial of degree $d\in D$ in $N$ (standard) variables at most doubles the coefficient-field degree (by adjoining $\ii$), leaves finite-place norms unchanged (up to multiplying by local bounds of $(1/2,\pm\ii/2)$ to the $d$-th power), and inflates archimedean norms by at most $(d+1)^N C^d$, so both this linear map and its inverse preserve low complexity, $\lambda$-congruence, and $\lambda$-gap. Because $q$ is $\lambda$-congruent (hence $1$-congruent) to $p$ and its split halves lie on the two graphs, $q$ belongs to the complexified integral leaf of~(iv). Conjugate realification (\Cref{prop:s04-realify}) therefore produces a real $\lambda$-gap point $a$ on the real integral leaf of~(iv), $\lambda$-congruent to $p$, sharing the exact same complex low vanishing polynomials as $q$. By the bidirectional local characterization of~(iv), $a=w(z_0)$ for a pole-free $z_0\in U$. For any complex low $F$, $F(a)=0\iff F(q)=0\iff F(p)$ is $\lambda$-negligible; inverting the linear change gives the identical-vanishing and exact-low-locus assertions for $(W_l(z_0),\overline{W_l(z_0)})$ and its first half.
+\end{proof}
+
+Feeding \Cref{prop:s05-cohom} into the nonstandard upgrading, closed-constraint path, and single-threshold relative isolation engines of \Cref{sec:leaf-engine} yields the complete fixed-curve lifting and separation theorem.
+
+\begin{theorem}[Fixed-curve arbitrary-precision lifting, closed-constraint paths and separation]\label{thm:s05-fixed-lift}
+Assume \Cref{in:p051} and \Cref{in:geom}(a) (without invoking SNC compactifications). Fix $s\ge 1$, nonsingular algebraic Weierstrass curves $E_1,\dots,E_s$ (allowing repeats) with root-isolation data, and an integer $k\ge 0$. There exists an integer $b_0\ge 8$, recursively computable from $(E_1,\dots,E_s,s,k)$ (and uniformly computable from $(s,k,D,H)$ over all curves whose coefficients $g_{2,j},g_{3,j}$ have absolute degree at most $D$ and absolute logarithmic Weil height at most $H$), such that for every integer $b\ge b_0$, every real $X\ge 2$, every real $T\ge X^b$, and every pole-free tuple $z\in U=\prod_{j=1}^s(\C\setminus\Omega_j)$ obeying $|z_j|,|\wp_j(z_j)|\le e^X$ (with no lower bound on $\dist(z_j,\Omega_j)$ required in~\textup{(i)}--\textup{(iii)}), setting $W(z)=(z_j,\wp_j(z_j),\wp'_j(z_j),\zeta_j(z_j))_{j=1}^s$ and $Y(z)=(\RePart W(z),\ImPart W(z))$, there exists a single $z'\in U$ satisfying the following for every $v\in\C^s$ with $\|v-z\|_\infty\le e^{-T}$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Closed-constraint paths and uniform displacement.)} One has $v\in U$, and $v$ joins $z'$ by a continuous path in $U$ along which $\|W-W(z)\|_\infty\le\exp(-T/X^{b/4})$ and every closed real constraint satisfied at $Y(v)$—given by a real-closed-field prenex formula in at most $k$ quantified real variables of arbitrary Boolean length whose atoms are sign conditions on real budget-$X$ polynomials—continues to hold along the entire path.
+  \item \textup{(Simultaneous exact vanishing and nonvanishing lower bound.)} Every complex budget-$X$ polynomial $Q$ in $(W,\overline{W})$ or $Y$ with $|Q(v)|\le e^{-T}$ vanishes at $z'$, whereas if $Q(z')\ne 0$ then $\min(|Q(v)|,|Q(z')|)>\exp(-T/X^{b/8})$.
+  \item \textup{(Global isolated-root separation.)} If $z$ is globally isolated in $U$ among common solutions of any finite collection of closed real constraints as in~\textup{(i)} and/or complex budget-$X$ polynomial equations in $(W,\overline{W})$ or $Y$ (allowing arbitrary multiplicity, non-isolated other roots, and other roots violating the center size bound), then every other common solution in $U$ lies at $\ell_\infty$-distance strictly greater than $\exp(-X^b)$ from $z$, and every complex budget-$X$ polynomial nonvanishing at $z$ has modulus strictly greater than $\exp(-X^b)$ at $z$.
+  \item \textup{(Box-relative isolated-root separation.)} If $z\in\cB_X=\cB_X(E_1,\dots,E_s)$ is isolated in the relative topology of $\cB_X$ among common solutions of such a system, then every other common solution in $\cB_X$ lies at $\ell_\infty$-distance strictly greater than $\exp(-X^b)$ from $z$, and every complex budget-$X$ polynomial nonvanishing at $z$ has modulus strictly greater than $\exp(-X^b)$ at $z$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We apply the non-monotone recursive threshold extraction lemma (\Cref{lem:s04-overspill}), encoding $(E_1,\dots,E_s,s,k)$ by a standard natural number and quantifying $X,T,z,v,z'$ and the test/constraint families internally. Fix any countable saturated model $\regR$ and any infinite internal integer $b$, and put $u:=X^b$ and $\Lambda:=T/u^{1/4}\ge u^{3/4}$. Because $bc\ge 1$ for every standard rational $c>0$, we have $X\in D=u^{o(1)}$.
+
+\medskip\noindent\textbf{Parts~\textup{(i)}--\textup{(iii)}.}
+Apply \Cref{prop:s05-cohom}(iv) and~(v) with $l=2$ at base scale $1$: the real graph $Y$ coincides with a complexifiable real analytic integral leaf on a ball of $1$-gapped radius around $p=Y(z)$, admits a $1$-congruent real $1$-gap point $a_0$ on the leaf, and has a $1$-moderate Lipschitz constant on a $1$-gapped parameter ball inside $U$. Both hypotheses of the general lifting and separation criterion (\Cref{thm:s04-criterion}) are thus satisfied, yielding~(i), (ii), and the closed-real-constraint case of~(iii) with the same endpoint $z'$ (taking $Y(z')$ to be any $\Lambda$-congruent $\Lambda$-gap point on the leaf provided by \Cref{thm:s04-upgrade} starting from $a_0$, with no second invocation of \Cref{in:p051}(ii) at scale $\Lambda$).
+
+To incorporate complex budget-$X$ polynomial equations $Q(W,\overline{W})=0$ directly into the path preservation of~(i) and global separation of~(iii)—without inflating the standard budget $X$ externally—we decompose each such $Q$ into its real and imaginary parts as polynomials in $Y$ \emph{inside $\regR$}. A polynomial $Q$ of budget at most $X$ in $8s$ variables has at most $(1+X)^{8s}$ coefficients, hence joint affine height at most $X(1+X)^{8s}$. Substituting $W_r=x_r+\ii y_r$ and $\overline{W_r}=x_r-\ii y_r$ adjoins $\ii$ (at most doubling the field degree), leaves finite-place maximum norms unincreased, and inflates archimedean norms by at most $(1+X)^{8s}2^X$; splitting into real and imaginary parts merges the field with its complex conjugate and $\ii$, at most squaring the degree and doubling the height plus an absolute constant. Because $X\in D$, all resulting real polynomials remain per-polynomial low. By the internal finiteness of budget-$X$ polynomials at fixed $(s,X)$ used in \Cref{thm:s04-criterion}, we append all these real/imaginary decompositions directly into the per-polynomial low list fed to \Cref{thm:s04-upgrade}, so the same path from $v$ to $z'$ preserves all complex budget-$X$ equations vanishing at $v$. Taking $T=X^b$ when $z$ is globally isolated in $U$, the singleton $\{z\}$ is clopen in the common solution locus, so the path from $z$ to $z'$ forces $z'=z$; any other common solution $v\in U$ with $\|v-z\|_\infty\le e^{-X^b}$ would join $z'=z$ by a continuous path inside the common solution locus, forcing $v=z$, a contradiction. Since $Y(z)=Y(z')$ is a $\Lambda$-gap point with $\Lambda=u^{3/4}$, at least one of the real or imaginary parts of any complex budget-$X$ polynomial $Q$ nonvanishing at $z$ has modulus at least $e^{-\Lambda d}$ for some $d\in D$, which strictly exceeds $e^{-u}=e^{-X^b}$ because $u>\Lambda D$.
+
+\medskip\noindent\textbf{Part~\textup{(iv)} (Midpoint bound and single-threshold reduction).}
+Suppose $z\in\cB_X$ is isolated in the relative topology of $\cB_X$ among common solutions of the given system. For each $1\le j\le s$, consider the set of active lattice points
+\[
+  I_j := \bigl\{\omega\in\Omega_j : |z_j-\omega| = e^{-X}\bigr\}.
+\]
+We claim that $|I_j|\le 4$. Indeed, the quotient $\Omega_j/2\Omega_j$ has cardinality~$4$; if two distinct elements $\omega_1,\omega_2\in I_j$ satisfied $\omega_1\equiv\omega_2\pmod{2\Omega_j}$, then their midpoint $\omega_3:=(\omega_1+\omega_2)/2$ would belong to $\Omega_j$ and obey the parallelogram identity
+\[
+  |z_j-\omega_3|^2 = \frac{|z_j-\omega_1|^2+|z_j-\omega_2|^2}{2} - \frac{|\omega_1-\omega_2|^2}{4} = e^{-2X} - \frac{|\omega_1-\omega_2|^2}{4} < e^{-2X},
+\]
+contradicting $\dist(z_j,\Omega_j)\ge e^{-X}$. Because the lattice points inside $\{|z_j-\omega|\le 2\}$ are internally finite, every $\omega\in\Omega_j\setminus I_j$ has a strictly positive margin at $z_j$, so in a sufficiently small positive neighborhood of $z$ the constraint $\dist(z'_j,\Omega_j)\ge e^{-X}$ is equivalent to $|z'_j-\omega|\ge e^{-X}$ for all $\omega\in I_j$.
+
+To encode every nonzero active period $\omega\in I_j$ without introducing transcendental coefficients, pick a shortest nonzero period $2\alpha\in\Omega_j$ and adjoin two auxiliary slots of the curve $E_j$ centered at
+\[
+  a_\omega := \alpha, \qquad b_\omega := \alpha + \omega.
+\]
+Then $\alpha\notin\Omega_j$, both $a_\omega$ and $b_\omega$ are pole-free, $|\alpha|\le|\omega|/2$, and $|\omega|\le |z_j|+e^{-X}\le e^X+1$, so both parameters are $1$-moderate. Since $2a_\omega,2b_\omega\in\Omega_j$, both points are $2$-torsion points on $E_j$: their $\wp'$-values vanish while their $\wp$-values are roots of $4x^3-g_{2,j}x-g_{3,j}$, hence bounded by $1+|g_{2,j}|+|g_{3,j}|$ and $1$-moderate. Moreover, differentiating $(\wp'_j)^2=f_j(\wp_j)$ gives $\wp''_j=f'_j(\wp_j)/2\ne 0$ at every $2$-torsion point, so the low polynomial equations $\wp'_j(a_\omega)=0$ and $\wp'_j(b_\omega)=0$ locally lock the auxiliary parameters at their centers. Since $|I_j|\le 4$, the total number of slots is at most $s+8s=9s$ (a standard bound; $\omega=0$ requires no auxiliary slots).
+
+Apply \Cref{prop:s05-cohom}(iv) and~(v) to the augmented system of at most $9s$ slots (whose $1$-moderate coordinates lie within $\exp(X')$ for a single $X'\in D$) to obtain a real integral leaf around the augmented center $\tilde p$ and a $1$-congruent real $1$-gap point on the leaf. Let $S$ be the intersection of the given closed real constraints (pulled back along coordinate projection), the real/imaginary decompositions of the given complex equations, and the auxiliary equations $\wp'_j(a_\omega)=\wp'_j(b_\omega)=0$; the total number of real variables including the at most $k$ quantified variables is bounded by the standard integer $72s+k$. Set the single arbitrary real threshold $r:=e^{2X}$ and impose on the original slots the low polynomial inequalities
+\[
+  |Z_j|^2 \le r, \qquad |\wp_j(Z_j)|^2 \le r, \qquad 1 \le r\,|Z_j - (b_\omega - a_\omega)|^2 \quad (\omega\in I_j),
+\]
+writing $b_\omega-a_\omega$ as $0$ when $\omega=0$. Every right-hand factor multiplying $r$ is strictly positive at $\tilde p$, and by the local equivalence established above, $\tilde p$ is isolated in the intersection of the leaf with $S$ and these inequalities. By the single-threshold relative isolation proposition (\Cref{prop:s04-rel-iso}), $\tilde p$ is itself a $1$-gap point and is the unique point in this intersection that is $1$-congruent to $\tilde p$. If any other common solution $v\in\cB_X$ satisfied $\|v-z\|_\infty\le e^{-X^b}=e^{-u}$, holding the auxiliary slots fixed would produce a point on the same leaf (by the $1$-moderate Lipschitz bound of \Cref{prop:s05-cohom}(iv)) that is $1$-congruent to $\tilde p$ and satisfies all constraints and active inequalities, contradicting uniqueness. Finally, the real and imaginary parts of any budget-$X$ polynomial nonvanishing at $z$ cannot both vanish at the $1$-gap point $\tilde p$, so at least one has a $1$-moderate inverse, giving modulus strictly greater than $e^{-u}=e^{-X^b}$.
+
+\medskip\noindent\textbf{Recursive threshold extraction and uniform $(D,H)$-enumeration.}
+Both~(i)--(iii) and~(iv) are expressed by first-order formulas quantifying $X,T,z,v,z'$ and encoded constraints inside $\regR$; \Cref{lem:s04-overspill} extracts a recursively computable threshold $b_0\ge 8$ valid for all integers $b\ge b_0$. If every model coefficient $g_{2,j},g_{3,j}$ has absolute degree at most $D$ and absolute logarithmic Weil height at most $H$, then its primitive minimal polynomial $a_m T^m+\cdots+a_0\in\Z[T]$ ($m\le D$) has coefficients bounded by $2^m|a_m|\prod_{i=1}^m\max(1,|\alpha_i|)=2^m e^{mh(\alpha)}\le 2^D e^{DH}<2^D 3^{DH}$ (since primitivity makes all finite-place Gauss norms equal to $1$). Enumerating all finitely many nonsingular tuples of curves up to this integer bound and taking the maximum of their computable thresholds yields a uniform computable $b_0(s,k,D,H)\ge 8$.
+\end{proof}
+
+\begin{remark}[Specialization to the ordinary graph]\label{rem:s05-fixed-spec}
+Taking $E_1=\cdots=E_s=E$, $k=0$, $v=z$, and projecting $W$ to the ordinary graph $w(z)=(z,\wp_\Omega(z))$ in \Cref{thm:s05-fixed-lift} immediately recovers the fixed-curve common lifting and global/relative isolated-root separation parts of \Cref{thm:main-elliptic}(i) and~(iii) with a shared computable threshold $b_E(s)=c_E(s)=b_0\ge 8$. Moreover, the proof of \Cref{thm:s05-fixed-lift}(iv) operates on any varying family of curves with low algebraic coefficients as soon as the augmented $9s$-slot system satisfies the leaf and $1$-gap properties of \Cref{prop:s05-cohom}(iv)--(v).
+\end{remark}
+
+\subsection{Universal Elliptic Path System and Model-Uniform Lifting}\label{subsec:s05-uniform}
+
+In \Cref{thm:s05-fixed-lift}, obtaining a uniform threshold over bounded $(D,H)$ enumerated finitely many curves and therefore gave no quantitative control on how $b_0$ grows with $(D,H)$, nor did it allow $(g_2,g_3)$ to vary inside the budget $X$. We now pass to a single universal Weierstrass path system over the $3$-dimensional moduli-with-point base, which requires \Cref{in:geom}(c) to handle nontrivial nilpotent boundary monodromy along the degenerate discriminant divisor.
+
+\begin{proposition}[Universal elliptic path system, SNC framing and model-uniform real leaf]\label{prop:s05-univ}
+Assume \Cref{in:p051} and \Cref{in:geom}(a),(c).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(General affine-base boundary-inverse and frame moderateness.)} Let $S$ be a fixed standard smooth connected affine base with closed affine coordinates $x$, let $T\to S$ be a standard finite \'etale level, and let $\bar T$ be a standard smooth projective SNC compactification covered by standard affine charts $U$ (closed coordinates $v$ bounded on covering sectors, boundary $t_1\cdots t_k=0$, punctured coordinates $v,t_i^{-1}$) carrying a direct sum of standard PG generators plus an independent Tate block. At base scale $1$ in $\regR$, for every internal point $x\in S$ with $1$-moderate coordinates, in any lift to $T$ and covering sector, all $t_i^{-1}$, $|\log t_i|$, the comparison matrix $c$, and $c^{-1}$ are $1$-moderate; moreover, $x$, every standard regular function on $U\cap T$, and every standard regular invertible algebraic frame change on $U\cap T$ are standard algebraic polynomials in $(v,t_i^{-1})$ preserving $1$-moderateness of $c^{\pm 1}$.
+
+  \item \textup{(Universal Weierstrass path system.)} On the $3$-dimensional smooth geometrically irreducible affine base
+  \begin{equation}\label{eq:s05-univ-base}
+    S := \bigl\{(g_2,g_3,\delta,a,b)\in\A^5 : \delta(g_2^3-27g_3^2)=1,\ b^2=4a^3-g_2a-g_3\bigr\},
+  \end{equation}
+  the universal open elliptic curve $E\setminus\{\infty_E,P\}$ (with $P=(a,b)$) defines a single fixed PG generator $H^1(1)$ admitting a standard connected finite \'etale level-$4$ cover $T\to S$, a smooth projective SNC compactification $\bar T$, and standard markings (whose finite products and direct sums plus an independent Tate block are usable inside a single universal first-order theory). On every sector, a standard regular invertible algebraic frame change on $U\cap T$ transforms the canonical logarithmic extension frame into the interior comparison matrix $c=\binom{P\ (p,\zeta(p))^{\trans}}{0\ 1}$ of~\eqref{eq:s05-fixed-c} with identical filtrations $W_\bullet,F^\bullet$. Whenever multiple slots share the same $(g_2,g_3)$, their oriented absolute period bases $\omega$ can be unified by a standard flat $\SL_2(\Z)$ basis change (even across distinct endpoints, level points, and sectors). On tangent directions holding $(g_2,g_3)$ constant, $\dd c$ has last column $(\alpha_P,-a\alpha_P,0)^{\trans}$ and zeros elsewhere.
+
+  \item \textup{(Model-uniform complex restoration and fixed-period locking.)} Let $s$ be standard, and for each $1\le j\le s$ let $E_j:y^2=4x^3-g_{2,j}x-g_{3,j}$ be an internal nonsingular curve whose coefficients $g_{2,j},g_{3,j}$ are low algebraic numbers (allowing distinct, repeated, or conjugate curves), and let $z_j\notin\Omega_j$ have $1$-moderate $z_j,\wp_j(z_j)$. Feeding the product into~\textup{(ii)} with base coordinates $(g_{2,j},g_{3,j},\delta_j,a_j,b_j)$:
+  \begin{itemize}
+    \item every $\omega_j$, $\eta_j$, $p_j$, $\zeta_j(p_j)$, $\wp'_j(z_j)$, $\zeta_j(z_j)$, and the real inverse of $\omega_j:\R^2\to\C$ are $1$-moderate, repeated models share unified $\omega_j$, and there exist low integer columns $n_j\in\Z^2$ ($\log(2+\|n_j\|_\infty)\in D$) obeying~\eqref{eq:s05-winding};
+    \item adjoining $W(z)$ as free coordinates yields a $1$-congruent gap comparison-graph point $q$ whose free coordinates equal $W(z^*)$ for a pole-free $z^*$ on the \emph{exact same curves} $E_j$ with the \emph{exact same period matrices} $P_j$ and the same integers $n_j$, such that on the residual low locus $X$ of the base, $g_{2,j},g_{3,j}$ are constant and the base projection of $q$ is smooth; on the exact low locus $Y$ of $q$, the recovered interior frames $\sigma_j=\binom{D_j\ L_j}{0\ 1}$ satisfy $(Z_j,Q_j)^{\trans}=L_j+D_j n_j$, $D_j(q)=P_j$, and the tangent formula~\eqref{eq:s05-tangent} along $T_qY$;
+    \item the joint tuple consisting of $W(z^*)$, all chosen $\omega_j,\eta_j$, $2\pi\ii$, and any standard finite list $K$ of $1$-moderate periods $\tau\in\Omega_j$ and their quasi-periods $\eta_j(\tau)$ has complex $1$-gap and is $1$-congruent to the original tuple, with every entry of $K$ strictly unchanged.
+  \end{itemize}
+
+  \item \textup{(Model-uniform real integral leaf with fixed-period slots.)} Under the hypotheses of~\textup{(iii)}, fix $l\in\{1,2\}$ and a standard finite (possibly empty) list $K$ of fixed coordinates drawn from $2\pi\ii$, $1$-moderate periods $\tau\in\Omega_j$, and their quasi-periods $\eta_j(\tau)$. Put $W_{l,K}(z):=(W_l(z),K)$ and $p:=(\RePart W_{l,K}(z),\ImPart W_{l,K}(z))$. Near $p$, the graph with fixed models and fixed $K$ is a complexifiable real analytic integral leaf on a ball of $1$-gapped radius (defined by the real and imaginary parts of $B_j^2=f_j(A_j)$ and differentials $\dd Z_j-\alpha_j$, $\dd Q_j+A_j\alpha_j$ for $l=2$, and $\dd K$), with a $1$-moderate Lipschitz constant on a $1$-gapped parameter ball. Moreover, there is a $1$-congruent real $1$-gap point $a_0$ on this leaf whose restored complex tuple shares the exact same complex low vanishing polynomials and exact complex low locus as the first half of the conjugate-sum representative produced by~\textup{(iii)}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{Proof of~\textup{(i)}.}
+Because $T\to S$ is finite, $T$ is affine and admits standard closed affine coordinates $y=(y_1,\dots,y_N)$ each obeying a monic polynomial with coefficients that are standard polynomials in $x$ (for instance, the characteristic polynomial of multiplication by $y_j$ on the finite $\Qbar[S]$-module $\Qbar[T]$). Since each root of a monic polynomial is bounded by $1$ plus the maximum modulus of its coefficients, every $y_j$ is $1$-moderate. Because $\bar T$ is separated, the graph $T\hookrightarrow T\times\bar T$ is a closed immersion; intersecting with $T\times U$ presents $U\cap T$ as a closed subvariety of $T\times U$. Hence each regular function $1/t_i$ on $U\cap T$ is a fixed standard algebraic polynomial in $(y,v)$ chosen once and for all on the standard compactification data. Since $v$ is standardly bounded on sectors and $y$ is $1$-moderate, every $t_i^{-1}$ is $1$-moderate. Conversely, the coordinate ring of the principal open subset $U\cap T\subset U$ is generated by $v$ and the $t_i^{-1}$, so $x$ and all standard regular functions and invertible frame-change matrices on $U\cap T$ are standard algebraic polynomials in $(v,t_i^{-1})$.
+
+On each covering sector, $|t_i|$ has a standard upper bound, $|t_i^{-1}|$ is $1$-moderate, and the chosen branch of $\arg t_i$ has a standard bound, whence $|\log t_i|\in D$. By \Cref{in:geom}(c) and \Cref{in:p051}(ii), the regularized comparison matrix $c_{\mathrm{reg}}$ and its inverse have standard bounds on the smaller covering domains, while the monodromy logarithms $N_i$ are standard commuting nilpotent rational matrices. Recovering
+\[
+  c = c_{\mathrm{reg}}\exp\!\left(\sum_i \frac{\log t_i}{\theta}\,N_i\right),
+  \qquad
+  c^{-1} = \exp\!\left(-\sum_i \frac{\log t_i}{\theta}\,N_i\right)c_{\mathrm{reg}}^{-1}
+\]
+multiplies $c_{\mathrm{reg}}$ and $c_{\mathrm{reg}}^{-1}$ by standard-degree polynomial matrices in $\log t_i$, keeping $c^{\pm 1}$ (and its algebraic frame changes) $1$-moderate.
+
+\medskip\noindent\textbf{Proof of~\textup{(ii)}.}
+Eliminating $g_3=4a^3-g_2 a-b^2$ identifies $S$ with the principal open subset $\{g_2^3-27(4a^3-g_2 a-b^2)^2\ne 0\}\subset\A^3_{g_2,a,b}$, which is smooth and geometrically irreducible. The closed affine family~\eqref{eq:s05-affine-open} over $S$ defines $E\setminus\{\infty_E,P\}$ globally, and the three regular relative $1$-forms $(\alpha,\beta,\gamma)$ together with the constant unimodular conjugation $\operatorname{diag}(J,1)$ from \Cref{prop:s05-cohom}(i) frame the twisted de Rham cohomology globally over $S$. Fiberwise, any oriented integral basis of $H_1(E\setminus\{\infty_E,P\},\Z)$ whose third cycle is a positive loop around $P$ and whose first two cycles project to an oriented basis of $H_1(E,\Z)$ differs from the basepoint basis of \Cref{prop:s05-cohom}(i) by an element of $\SL_2(\Z)$ and integral multiples of the small loop; adding $(-n_2,n_1)$ copies of the small loop $\gamma_3$ to $(\gamma_1,\gamma_2)$ shifts the bottom row of $B$ by $\theta(-n_2,n_1)$, which matches changing the branch of $p$ to $p+\omega n$ because by~\eqref{eq:s05-legendre},
+\[
+  (\eta n, -\omega n) P = \bigl(n_2(\eta_2\omega_1-\omega_2\eta_1),\; n_1(\eta_1\omega_2-\omega_1\eta_2)\bigr) = \theta(-n_2,n_1).
+\]
+Hence the interior comparison matrix takes the exact form~\eqref{eq:s05-fixed-c} across all fibers, with the same filtrations $W_\bullet,F^\bullet$ and the same constant-$(g_2,g_3)$ differential formula.
+
+Applying \Cref{in:geom}(c) once to this single fixed universal family produces a connected finite \'etale level-$4$ cover $T\to S$ over a number field (geometrically irreducible since smooth and connected over $\Qbar$), a smooth projective SNC compactification $\bar T$ over the same number field (whose boundary remains SNC over $\Qbar$ because splitting a smooth divisor yields disjoint components), canonical logarithmic extensions with subbundle Hodge filtration, and a finite semialgebraic atlas of charts, sectors, and triangulated Betti markings. Because both the canonical extension frame and the global $(\alpha,\beta,\gamma)$-frame are regular on $U\cap T$, the transition matrix between them is regular and invertible on $U\cap T$. For any pair of covering sectors, the fiber product over the $(g_2,g_3)$-parameter space is a standard semialgebraic set; filling in the punctures $P$ identifies the two absolute $H_1(E,\Z)$ local systems canonically over this fiber product, so the $\SL_2(\Z)$ transition matrix between the first two columns is locally constant on each cell of a finite semialgebraic triangulation and computable at algebraic sample points. Adjoining these finitely many standard certificates to the universal theory yields~(ii).
+
+\medskip\noindent\textbf{Proof of~\textup{(iii)}.}
+Since $g_{2,j},g_{3,j}$ are low algebraic numbers with $\Delta_{E_j}\ne 0$, the reciprocal $\delta_j=\Delta_{E_j}^{-1}$ is also low (in particular $1$-moderate), and $b_j^2=4a_j^3-g_{2,j}a_j-g_{3,j}$ makes $b_j$ $1$-moderate. Applying~(i) and~(ii) shows that all chart coordinates, $c_j^{\pm 1}$, $\omega_j$, $\eta_j$, $p_j$, and $\zeta_j(p_j)$ are $1$-moderate, with repeated models unified via standard $\SL_2(\Z)$ basis changes.
+
+To bound the real inverse of $\omega:\R^2\to\C$ uniformly in the varying low model $(g_2,g_3)$, set $M:=2+|g_2|+|g_3|$ (which is $1$-moderate). On the annulus $M\le|x|\le 2M$, the triangle inequality gives
+\[
+  0 < 4M^3 - 2M^2 - M \le |4x^3 - g_2 x - g_3| \le 32M^3 + 2M^2 + M < 40M^3.
+\]
+Since $x:E\to\PP^1$ is a double cover over this annulus and $\frac{\ii}{2}\alpha\wedge\bar\alpha = |y|^{-2}\,\frac{\ii}{2}\dd x\wedge\dd\bar x$ on each sheet, the area identity gives
+\begin{equation}\label{eq:s05-annulus-area}
+  |\ImPart(\bar\omega_1\omega_2)| = \int_E \frac{\ii}{2}\,\alpha\wedge\bar\alpha
+  \ge \frac{2\cdot\pi\bigl((2M)^2-M^2\bigr)}{40M^3} = \frac{3\pi}{20M}.
+\end{equation}
+Thus $|\ImPart(\bar\omega_1\omega_2)|^{-1}$ is $1$-moderate, whence the real inverse of $\omega:\R^2\to\C$ is $1$-moderate. Applying this real inverse to $z_j-p_j\in\Omega_j$ produces low integer columns $n_j\in\Z^2$ ($\log(2+\|n_j\|_\infty)\in D$) obeying~\eqref{eq:s05-winding} and shows that $\zeta_j(z_j)$ is $1$-moderate.
+
+Adjoining $W(z)$ as free coordinates and invoking \Cref{in:p051}(ii) once produces a $1$-congruent gap comparison-graph point $q$ with exact low locus $Y$ and base residual low locus $X$. Because each $g_{2,j},g_{3,j}$ is a low algebraic number, the equations $g_2-g_{2,j}=0$ and $g_3-g_{3,j}=0$ are low polynomial equations in the chart coordinates (by~(i)) that vanish at the original point, hence at $q$ by congruence and gap, and identically on $X$ by minimality. In particular, $q$ lies over the exact same elliptic curves $E_j$ with the same period lattices $\Omega_j$, its base projection is a smooth point of $X$ (being a generic point of its exact low locus), and every tangent vector in $T_qY$ projects to a direction holding all $(g_{2,j},g_{3,j})$ constant.
+
+As in \Cref{prop:s05-cohom}(iii), the low equations defining $(A_j,B_j)$, the bottom row of $\sigma_j$, equality of $D_j$ on repeated models, and $(Z_j,Q_j)^{\trans}=L_j+D_j n_j$ persist identically on $Y$. Crucially, we verify that the \emph{absolute} period bases do not shift between the original point and $q$: on each slot, the original basis $\omega$ and the new basis $\omega^*$ are both bases of the \emph{same} lattice $\Omega_j$ and are coordinatewise $1$-congruent, so $\omega^*_i-\omega_i\in\Omega_j$ is $1$-negligible; applying the $1$-moderate real inverse of $\omega$ produces a $1$-negligible integer vector, which must vanish. Hence $\omega^*=\omega$ and $\eta^*=\eta$ identically (with no need to track connectedness of fixed-model slices inside sectors). It follows that $Z_j(q)=z_j^*:=p_j^*+\omega_j n_j\notin\Omega_j$, $Q_j(q)=\zeta_j(z_j^*)$, and~\eqref{eq:s05-tangent} holds along $T_qY$ because algebraic frame changes cancel from $c^{-1}\sigma$ and flat integral basis changes conjugate $\Omega_q$ harmlessly. Finally, every $1$-moderate period $\tau\in\Omega_j$ writes as $\tau=\omega_j m$ with low $m\in\Z^2$ (via the $1$-moderate real inverse of $\omega_j$) and $\eta_j(\tau)=\eta_j m$; thus $W(z^*)$, all $\omega_j,\eta_j$, $2\pi\ii$, and all entries of $K$ are low polynomial readouts of $q$ (with the values of $K$ unchanged since $\omega^*=\omega$). Composing any low polynomial of degree $d\in D$ with a standard finite list of low polynomial readouts preserves low complexity (multiplying degree and field degree by standard constants and inflating archimedean heights by at most $d\log K_{\mathrm{terms}}\in D$), establishing the joint $1$-gap and $1$-congruence.
+
+\medskip\noindent\textbf{Proof of~\textup{(iv)}.}
+The leaf construction repeats \Cref{prop:s05-cohom}(iv) verbatim, with two adjustments: first, since $g_{2,j},g_{3,j}$ are now internal low algebraic numbers rather than standard constants, we obtain low-coefficient Bezout polynomials $U_j f_j + V_j f'_j = 1$ by inverting the fixed-size $5\times 5$ Sylvester matrix of $(f_j,f'_j)$ (whose determinant is a nonzero rational multiple of $\Delta_{E_j}$), requiring only a standard number of low algebraic operations; second, the fixed coordinates $K$ enter via local leaf equations $K-K_0=0$ with differential $\dd K=0$ (so the possibly transcendental constants $K_0$ enter only as integration constants, never as polynomial coefficients). For the real $1$-gap point $a_0$, apply~(iii) to the direct sum of the curves $E_j$ and their complex conjugates $\overline{E_j}$ at $(z,\bar z)$, appending both $K$ and $\overline{K}$ (with $\overline{2\pi\ii}=-2\pi\ii$). Projecting to $(P_+,P_-)$, forming $q=((P_++P_-)/2,(P_+-P_-)/(2\ii))$, and applying conjugate realification (\Cref{prop:s04-realify}) produces $a_0$ on the real integral leaf with all asserted vanishing and exact-locus properties.
+\end{proof}
+
+We now extract the model-uniform lifting and global/relative separation theorems, tracking carefully how fixed model height bounds $H$ scale the exponent without enlarging the truncation box $\cB_X$.
+
+\begin{theorem}[Model-uniform arbitrary-precision lifting and global/relative separation]\label{thm:s05-uniform-lift}
+Assume \Cref{in:p051} and \Cref{in:geom}(a),(c). Fix integers $s\ge 1$, $m\ge 0$, and $k\ge 0$. There exist recursively computable integers $b_*(s,m)\ge 8$ and $c_*(s,m,k)\ge 8$, depending solely on $(s,m)$ and $(s,m,k)$ respectively, such that for every real $X\ge 2$, every choice of $s$ nonsingular elliptic curves $E_j:y^2=4x^3-g_{2,j}x-g_{3,j}$ whose coefficients $g_{2,j},g_{3,j}$ each have absolute degree and absolute logarithmic Weil height at most $X$, every pole-free tuple $z\in U=\prod_{j=1}^s(\C\setminus\Omega_j)$ with $|z_j|,|\wp_j(z_j)|\le e^X$, and every fixed table $K$ of length at most $m$ consisting of $2\pi\ii$, periods $\tau\in\Omega_j$ with $|\tau|\le e^X$, or their quasi-periods $\eta_j(\tau)$, the following hold with $W(z)=(z_j,\wp_j(z_j),\wp'_j(z_j),\zeta_j(z_j))_j$ and $W_K(z)=(W(z),K)$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Model-uniform arbitrary-precision lifting.)} For every integer $b\ge b_*(s,m)$ and every real $T\ge X^b$, there exists a pole-free $z'\in U$ satisfying
+  \[
+    \|W(z')-W(z)\|_\infty \le \exp\!\left(-\frac{T}{X^{b/4}}\right),
+  \]
+  at which every complex budget-$X$ polynomial in $(W_K,\overline{W_K})$ with modulus at most $\exp(-T/X^{b/8})$ at $z$ vanishes simultaneously and exactly (keeping $K$ fixed). If instead the model degrees and heights are bounded by an integer $H\ge 2$ (without requiring $H\le X$), then for every $b\ge (1+\lceil\log_2 H\rceil)b_*(s,m)$ and $T\ge X^b$, the same displacement bound holds and every budget-$X$ test of modulus at most $e^{-T}$ vanishes at $z'$.
+
+  \item \textup{(Model-uniform global and $\cB_X$-relative separation.)} Set $c:=c_*(s,m,k)$ and $Y:=(\RePart W_K,\ImPart W_K)$. Consider any finite collection of complex budget-$X$ equations in $(W_K,\overline{W_K})$ or $Y$ together with any finite collection of closed real budget-$X$ constraints in at most $k$ quantified variables.
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item If $z$ is globally isolated in $U$ among common solutions, then every other common solution in $U$ lies at $\ell_\infty$-distance strictly greater than $e^{-X^c}$ from $z$.
+    \item If $z\in\cB_X=\cB_X(E_1,\dots,E_s)$ is isolated in the relative topology of $\cB_X$ among common solutions, then every other common solution in $\cB_X$ lies at $\ell_\infty$-distance strictly greater than $e^{-X^c}$ from $z$.
+    \item In both cases, every complex budget-$X$ polynomial nonvanishing at $z$ has modulus strictly greater than $e^{-X^c}$ at $z$.
+  \end{enumerate}
+  Moreover, if the model degrees and heights are bounded by an integer $H\ge 2$ without requiring $H\le X$, then~\textup{(a)}--\textup{(c)} hold with $c$ replaced by $c_0(s,m,k)\max(1,\lceil\log_2 H\rceil)$ (for a computable $c_0\ge 8$), while~\textup{(b)} retains the \emph{original} truncation box $\cB_X$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Proof of~\textup{(i)}.}
+In \Cref{lem:s04-overspill}, encode only the standard pair $(s,m)$, quantifying the curves $E_j$, their coefficients, $X,T,z,z'$, $K$, and the test polynomials internally. Fix an infinite internal integer $b$ and set $u:=X^b$ and $\Lambda:=T/u^{1/4}\ge u^{3/4}$. Then $X\in D$, so all model coefficients are low algebraic numbers and $z_j,\wp_j(z_j)$ and the periods in $K$ are $1$-moderate. By \Cref{prop:s05-univ}(iii)--(iv) with $l=2$, the real graph of $W_K$ near $p=(\RePart W_K(z),\ImPart W_K(z))$ is a real integral leaf admitting a $1$-congruent real $1$-gap point $a_0$. Applying \Cref{thm:s04-upgrade} at precision $\Lambda$ yields a $\Lambda$-congruent $\Lambda$-gap point $a_*$ on the same leaf. Since $a_*$ is also $1$-congruent to $p$, \Cref{prop:s05-univ}(iv) identifies $a_*=(\RePart W_K(z'),\ImPart W_K(z'))$ for a pole-free $z'\in U$ with each real coordinate displacement at most $e^{-2\Lambda}$, hence $\|W(z')-W(z)\|_\infty\le 2e^{-2\Lambda}\le e^{-\Lambda}$. Every budget-$X$ polynomial in $(W_K,\overline{W_K})$ has at most $(1+X)^{8s+2m}$ coefficients and transforms under $v\pm\ii w$ into a complex low polynomial in $Y$ (with field degree at most $2X$ and archimedean norm inflated by at most $(1+X)^{8s+2m}2^X$). Because $(T/u^{1/8})/\Lambda = u^{1/8}$ exceeds every element of $D$, the threshold $\exp(-T/X^{b/8})$ is $\Lambda$-negligible, so \Cref{thm:s04-upgrade} forces all such tests to vanish simultaneously at $a_*$. \Cref{lem:s04-overspill} then extracts the computable integer $b_*(s,m)\ge 8$.
+
+For the fixed-model bound $H\ge 2$, set $B:=b_*(s,m)$, $d:=1+\lceil\log_2 H\rceil$, and $Y_*:=\max(X,H)\le X^d$ (using $X\ge 2$). For $b\ge dB$ and $T\ge X^b\ge Y_*^B$, apply the model-uniform statement at budget $Y_*$ and exponent $B$: any budget-$X$ test of modulus at most $e^{-T}$ automatically satisfies $|Q|\le e^{-T}\le\exp(-T/Y_*^{B/8})$, and the output displacement is at most $\exp(-T/Y_*^{B/4})\le\exp(-T/X^{b/4})$. (Note that this scaling transfers the original threshold $e^{-T}$, not the tightened threshold $\exp(-T/X^{b/8})$.)
+
+\medskip\noindent\textbf{Proof of~\textup{(ii)}.}
+In \Cref{lem:s04-overspill}, encode only $(s,m,k)$, and quantify internally an integer $H\ge 2$ bounding all model degrees and heights together with $X\ge 2$ and all curves, points, tables, and constraints. Set $X_0:=\max(X,H)$, take an infinite internal integer $b$, and put $u:=X_0^b$. Then $X,H\in D$, so all model coefficients are low algebraic numbers and we aim for separation $e^{-X_0^b}=e^{-u}$.
+
+In case~(a), leave the fixed table $K$ unchanged. In case~(b), for each $1\le j\le s$ define the active-period set $I_j:=\{\omega\in\Omega_j:|z_j-\omega|=e^{-X}\}$. By the midpoint argument proved in \Cref{thm:s05-fixed-lift}(iv), $|I_j|\le 4$, every $\omega\in I_j$ obeys $|\omega|\le e^X+1$ (hence is $1$-moderate), and all inactive lattice points have strict local margins. Rather than doubling $2$-torsion slots as in the fixed-curve proof, we directly adjoin the at most $4s$ active periods $\omega\in\bigcup_j I_j$ as \emph{additional fixed period slots} in \Cref{prop:s05-univ}(iv) (which requires only $1$-moderateness, not $|\omega|\le e^X$, and does not enlarge the original test budget).
+
+By \Cref{prop:s05-univ}(iii)--(iv), the augmented graph is a real integral leaf around the center $\tilde p$ admitting a $1$-congruent real $1$-gap point and a $1$-moderate Lipschitz constant on a $1$-gapped parameter ball. Take $S$ in \Cref{prop:s04-rel-iso} to consist of the real/imaginary decompositions of the given complex equations (which remain per-polynomial low as verified above) together with the pulled-back closed real constraints (whose total variable count is standardly bounded). In case~(a), take the truncation list in \Cref{prop:s04-rel-iso} to be empty; in case~(b), use the \emph{original} threshold $r:=e^{2X}$ to write the truncation constraints as
+\[
+  |Z_j|^2 \le r, \qquad |\wp_j(Z_j)|^2 \le r, \qquad 1 \le r\,|Z_j - \omega|^2 \quad (\omega\in I_j),
+\]
+where each $\omega$ stands for the corresponding fixed coordinate variable. Every right-hand factor multiplying $r$ is strictly positive at $\tilde p$, and by local equivalence $\tilde p$ is isolated in the resulting intersection. \Cref{prop:s04-rel-iso} therefore concludes that $\tilde p$ is $1$-gapped and is the unique point in the intersection that is $1$-congruent to $\tilde p$. Any other solution $v$ (in $U$ for~(a), or in $\cB_X$ for~(b)) within distance $e^{-X_0^b}=e^{-u}$ yields, via the Lipschitz bound with fixed slots held constant, a $1$-congruent point in the same intersection, a contradiction. The nonvanishing bound $|Q(z)|>e^{-X_0^b}$ follows immediately from the $1$-gap of $\tilde p$.
+
+\Cref{lem:s04-overspill} extracts a computable integer $c_0=c_0(s,m,k)\ge 8$ giving separation and nonvanishing lower bound $e^{-\max(X,H)^{c_0}}$ while keeping $\cB_X$ at the original $X$. When model coefficients are included in $X$, taking $H=\lceil X\rceil\le X^2$ yields $c_*(s,m,k):=2c_0$; for a fixed integer bound $H\ge 2$, using $\max(X,H)\le X^{\max(1,\lceil\log_2 H\rceil)}$ yields the stated logarithmic scaling without ever transferring relative isolation to a larger box.
+\end{proof}
+
+\subsection{Exact Logarithmic Model Dependence and Truncation-Escape Obstructions}\label{subsec:s05-model-escape}
+
+We now show that the logarithmic model-complexity factor $\log(DH)$ obtained in \Cref{thm:s05-uniform-lift} is sharp up to a multiplicative constant depending only on $s$, even within a single $\Qbar$-isomorphism class of elliptic curves ($j=1728$), and we clarify why unrelaxed containment inside $\cB_X$ fails unconditionally for arbitrary real $X$.
+
+\begin{theorem}[Exact logarithmic model dependence]\label{thm:s05-log-model}
+Fix an integer $s\ge 1$ and integers $D\ge 1$, $H\ge 2$. Consider the class of all nonsingular Weierstrass models $E:y^2=4x^3-g_2 x-g_3$ over $\Qbar$ whose coefficients satisfy $[\Q(g_i):\Q]\le D$ and $h(g_i)\le H$ ($i=2,3$), with ordinary graph $w(z)=(z,\wp_\Omega(z))$ and box $\cB_X=\cB_X(E,s)$. Let $b_1,b_2,b_3\ge 8$ denote the minimal integer exponents (when they exist) valid uniformly over this class for all real $X\ge 2$, $z\in\cB_X$, and $T\ge X^b$ for:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item common exact lifting on $w(z)$ with displacement at most $\exp(-T/X^{b/4})$ for all budget-$X$ tests bounded by $e^{-T}$;
+  \item $p$-covered exact homogeneous endomorphism rows ($0\le p<s$: whenever every $(p+1)$-tuple of scalar coordinates of $w$ admits a nonzero budget-$X$ test bounded by $e^{-T}$, the lifted point $z'$ of~\textup{(1)} admits $s-p$ $k$-independent rows $q_i\in O^s$ with $q_i\cdot z'=0$ and $\log(2+\|q_i\|_\infty)\le X^b$);
+  \item integer-coefficient isolated-root separation $\ge\exp(-X^b)$ in $\ell_\infty$-distance (either globally in $U$ or relatively in $\cB_X$).
+\end{enumerate}
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Unconditional logarithmic lower bounds and fixed-$j$ obstruction; independent of \Cref{in:p051}(ii).)} There exist absolute constants $L>0$, $X_0\ge 2$, and positive integers $r,A,B$ such that whenever $DH\ge L$, there exists a real algebraic number $a\in(3/4,1)$ with $[\Q(a):\Q]\le D$ and $h(a)\le H$ such that on $E_a:y^2=4x^3-ax$ (with $j=1728$) at $z_0=1/r$,
+  \begin{equation}\label{eq:s05-log-lower}
+    0 < |B\wp_a(z_0) - A| < e^{-DH/20}, \qquad \exists\,z_a\ne z_0:\ B\wp_a(z_a)=A,\quad |z_a-z_0|<e^{-DH/20},
+  \end{equation}
+  where both $z_0$ and $z_a$ lie in $\cB_{X_0}(E_a,1)$ and $rZ-1$, $BW-A$, and $(rZ-1)(BW-A)$ all lie in integer budget $X_0$. Consequently, any valid uniform exponent $b_i$ must obey $X_0^{b_i}>DH/20$ (even if~\textup{(1)} drops the displacement bound, or~\textup{(2)} restricts to $p=0$ and drops test vanishing, displacement, and row-length bounds), whence $b_i=\Omega(1+\log(DH))$. In addition, within the single isomorphism class $E_t:y^2=4x^3-t^4 x$ ($t\in I\subset(0,1)$, discriminants uniformly bounded away from~$0$), neither bounding degree alone ($t\in\Q_{>0}$) nor bounding height alone ($t=2+\xi+\xi^{-1}$ for roots of unity $\xi$, $h(t^4)\le 4\log 4$) admits any uniform exponent for~\textup{(1)}, \textup{(2)}, or~\textup{(3)}.
+
+  \item \textup{(Conditional matching upper bounds; under \Cref{in:p051} and \Cref{in:geom}(a),(c).)} All three minimal exponents exist and satisfy
+  \[
+    b_i = \Theta_s\bigl(1 + \log(DH)\bigr) \qquad (i=1,2,3).
+  \]
+  Moreover, a single recursively computable common upper bound of order $O_s(1+\log(DH))$ satisfies~\textup{(1)}--\textup{(3)} simultaneously.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Proof of~\textup{(i)}.}
+Let $f:=\wp_1$ be the Weierstrass function of the base model $E_1:y^2=4x^3-x$ with period lattice $\Omega_1$. For $a\in[3/4,1]$, set $t:=a^{1/4}>0$. The isomorphism $(x,y)\mapsto(t^2 x,t^3 y)$ from $E_1$ to $E_a$ pulls back $\dd x/y$ to $t^{-1}\dd x/y$, so $\Omega_a=t^{-1}\Omega_1$ and $\wp_a(z)=t^2 f(tz)$. Because $E_1$ is defined over $\R$, its lattice is stable under conjugation and $f$ is real-valued on the punctured real axis near~$0$. Comparing coefficients of $z^{-2}$ in $(f')^2=4f^3-f$ using parity and $f(z)=z^{-2}+O(z^2)$ yields
+\[
+  f(z) = z^{-2} + \frac{z^2}{20} + O(z^4), \qquad \wp_a(z) = z^{-2} + \frac{a z^2}{20} + O(z^4),
+\]
+where the $O(z^4)$ remainder is uniform and termwise differentiable in $a\in[3/4,1]$ because $t$ varies in a compact positive interval. Choose a fixed large integer $r$ such that $z_0:=1/r$ satisfies $4z_0<\min_{0\ne\omega\in\Omega_1}|\omega|$ (hence also less than the shortest nonzero period of every $\Omega_a$ since $t\le 1$), $\frac{\partial}{\partial a}\wp_a(z_0)>0$, and $\wp'_a(z_0)\ne 0$ for all $a\in[3/4,1]$. Pick a positive rational $A/B$ in the interior of the image of $a\mapsto\wp_a(z_0)$ on $(3/4,1)$, with unique preimage $a_*\in(3/4,1)$. By the complex implicit function theorem, there is a holomorphic branch $a\mapsto z_a$ near $a_*$ with $z_{a_*}=z_0$ and $B\wp_a(z_a)=A$. Restricting to a small closed interval around $a_*$ inside $(3/4,1)$ guarantees $|z_a-z_0|<z_0/2$ (so both points lie at distance at least $z_0/2$ from $\Omega_a$ with uniformly bounded $\wp_a$-values) and
+\[
+  |B\wp_a(z_0) - A| + |z_a - z_0| \le C|a - a_*|
+\]
+for an absolute constant $C>0$; whenever $a\ne a_*$, both terms are strictly positive. Fix an integer $X_0\ge 2$ accommodating the box bounds for $z_0,z_a$ and the integer budgets of $rZ-1$, $BW-A$, and their product.
+
+Now let $D\ge 1$ and $H\ge 2$ with $DH\ge L$ ($L$ chosen large below), and set $M:=\lfloor e^{H/2}\rfloor\ge 2$. We claim that $\log(Ma_*)\ge H/10$: for $2\le H\le 3$ we have $M\ge 2$ and $Ma_*>3/2$, so $\log(Ma_*)>\log(3/2)>3/10\ge H/10$; for $H\ge 3$ we have $M\ge e^{H/2}/2$ and $a_*>3/4$, so $\log(Ma_*)>H/2-\log(8/3)>H/2-1\ge H/10$. Define the integer $N$ and positive real $D$-th root $a$ by
+\[
+  N := \lfloor (Ma_*)^D \rfloor - 1, \qquad a := \frac{N^{1/D}}{M}.
+\]
+For $L$ sufficiently large, $(Ma_*)^D\ge e^{DH/10}\ge 3$, so $N\ge 1$. Clearly $[\Q(a):\Q]\le D$. Because $a^D=N/M^D\in(0,1)$, the placewise definition of the absolute logarithmic Weil height yields
+\[
+  h(a) = \frac{1}{D}\,h(a^D) = \frac{1}{D}\log\frac{M^D}{\gcd(N,M^D)} \le \log M \le \frac{H}{2} < H.
+\]
+Moreover, $1\le (Ma_*)^D - N < 2$, and since $0<a<a_*$, factoring $a_*^D - a^D = (a_*-a)\sum_{j=0}^{D-1} a_*^{D-1-j}a^j \ge (a_*-a)a_*^{D-1}$ yields
+\[
+  0 < a_* - a \le \frac{a_*^D - a^D}{a_*^{D-1}} = \frac{(Ma_*)^D - N}{M(Ma_*)^{D-1}} < \frac{2a_*}{(Ma_*)^D} \le 2e^{-DH/10}.
+\]
+Choosing $L$ large enough that $2e^{-DH/10}$ keeps $a$ inside the chosen interval around $a_*$ and $2Ce^{-DH/10}<e^{-DH/20}$ yields~\eqref{eq:s05-log-lower}.
+
+To deduce the three lower bounds for any $s\ge 1$, suppose $X_0^b\le DH/20$ and set $X=X_0$, $T=DH/20$, placing $z=(z_0,\dots,z_0)\in\cB_{X_0}(E_a,s)$. Every scalar coordinate of $w(z)$ is bounded by $e^{-T}$ under either $rZ_j-1$ or $BW_j-A$. Simultaneous exact vanishing of these tests forces $z'_j=z_0$ and $B\wp_a(z'_j)=A$, contradicting $B\wp_a(z_0)\ne A$. For~(2) at $p=0$, $s$ $k$-independent rows in $O^s$ form an invertible matrix in $\GL_s(\C)$ (as $\End(E_a)$ embeds into $\C$ via tangent differentials), forcing $z'=0$, which is a pole. For~(3), the integer system $(rZ_1-1)(BW_1-A)=0$ together with $rZ_j-1=0$ ($2\le j\le s$) has distinct isolated complex roots $(z_0,\dots,z_0)$ and $(z_a,z_0,\dots,z_0)$ in $\cB_{X_0}(E_a,s)$ at distance $|z_a-z_0|<e^{-DH/20}\le e^{-X_0^b}$. Thus $X_0^{b_i}>DH/20$ for $i=1,2,3$.
+
+For the fixed-$j$ obstruction along $E_t:y^2=4x^3-t^4 x$ ($t\in I\subset(0,1)$ with $\min_{0\ne\omega\in\Omega_1}|\omega|>4\max I$), the function $H(t):=t^2 f(t)=1+t^4/20+O(t^6)$ is strictly increasing on $I$ with $f'(t)\ne 0$. Picking $A/B\in\operatorname{int} H(I)$ with unique preimage $t_*$, we obtain two sequences $t\to t_*$ ($t\ne t_*$) inside $I$: first, distinct positive rationals $t$ (degree~$1$); second, $t=2+\xi+\xi^{-1}$ as $\xi$ ranges over roots of unity (dense in $[0,4]$, algebraic integers whose conjugates all lie in $[0,4]$, so $h(t^4)\le 4\log 4$). In both sequences, $0<|B\wp_t(1)-A|\to 0$ and the implicit simple root $z_t\to 1$ ($z_t\ne 1$) of $B\wp_t(z_t)=A$ lies with $1$ inside $\cB_{X_0}(E_t,1)$ for a fixed $X_0$, contradicting any uniform exponent for~(1), (2), or~(3) by the same argument.
+
+\medskip\noindent\textbf{Proof of~\textup{(ii)}.}
+Put $M:=\max(D,H)\ge 2$ and $j:=\lceil\log_2 M\rceil\ge 1$, so $X':=X^j\ge\max(X,M)$ for every $X\ge 2$. Let $B_s\ge 8$ be the maximum of three computable thresholds depending only on $s$: $b_*(s,0)$ from \Cref{thm:s05-uniform-lift}(i), $c_0(s,0,0)$ from \Cref{thm:s05-uniform-lift}(ii), and the empty-table model-uniform rank threshold from \Cref{thm:s06-uniform-rank} (note that \Cref{thm:s06-uniform-rank} depends only on \Cref{prop:s05-univ} and \Cref{sec:leaf-engine}, so there is no circularity). Set $b:=jB_s$. For~(1) and~(2), given $T\ge X^b=(X')^{B_s}$, apply \Cref{thm:s05-uniform-lift}(i) and \Cref{thm:s06-uniform-rank} at budget $X'$ and exponent $B_s$: all model coefficients and original budget-$X$ tests lie in budget $X'$, the original threshold $e^{-T}$ obeys $e^{-T}\le\exp(-T/(X')^{B_s/8})$, the displacement bound is $\exp(-T/(X')^{B_s/4})=\exp(-T/X^{b/4})$, and the $s-p$ exact rows have log-lengths at most $(X')^{B_s/8}=X^{b/8}\le X^b$. For~(3), apply the fixed-$H$ clause of \Cref{thm:s05-uniform-lift}(ii) directly with integer bound $M$ (preserving the original box $\cB_X$ in the relative case), which gives exponent $j c_0(s,0,0)\le b$. Combining $b=O_s(1+\log\max(D,H))=O_s(1+\log(DH))$ with the unconditional lower bound $b_i\ge\max(8,\log(DH/20)/\log X_0)=\Omega(1+\log(DH))$ completes the proof.
+\end{proof}
+
+Next, we settle whether the lifted point $z'$ can be forced to stay inside the original unrelaxed truncation box $\cB_X(E,s)$ for arbitrary real $X\ge 2$.
+
+\begin{proposition}[Unconditional truncation-escape barrier and relaxed containment]\label{prop:s05-escape}
+Let $E:y^2=4x^3-g_2 x-g_3$ be any fixed nonsingular algebraic elliptic curve. Independently of \Cref{in:p051}(ii):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Escape from unrelaxed $\cB_X$.)} There exist constants $C>2$, $\kappa>0$, and a fixed linear integer test such that for every integer $b\ge 8$ and every sufficiently large real $T$ (with lower bound depending on $b$), there exist a real number $X\in[2,C]$ with $T\ge X^b$ and a point $z\in\cB_X(E,1)$ at which the test has budget at most $X$ and modulus at most $e^{-T}$, yet every graph point annihilating the test lies outside $\cB_{X+\kappa e^{-T}}(E,1)$. The same obstruction holds for the $1$-dimensional torus graph $w_{\Gm}(z)=(z,e^z,e^{-z})$ on $\{\|w_{\Gm}(z)\|_\infty\le e^X\}$.
+  \item \textup{(Relaxed containment.)} Conversely, for every $s\ge 1$, $b\ge 8$, $X\ge 2$, and $T\ge X^b$, if $z\in\cB_X(E,s)$ and $z'\in(\C\setminus\Omega)^s$ satisfies $\|w(z')-w(z)\|_\infty\le R:=\exp(-T/X^{b/4})$, then $z'\in\cB_{X+2e^X R}(E,s)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), along the positive real axis near~$0$, the expansion $\wp_\Omega(t)=t^{-2}(1+O(t^4))$ gives $h(t):=\log|\wp_\Omega(t)|=-2\log t+O(t^4)$ and $h'(t)=-2/t+O(t^3)$. Fix a large integer $n$ so that in a small neighborhood of $t_0:=1/n$, we have $h'(t)<-n$ together with the strict inequalities
+\[
+  h(t) > \max(2,\log n), \qquad t < e^{h(t)}, \qquad \dist(t,\Omega) = t > e^{-h(t)}.
+\]
+Put $C:=h(t_0)>2$. For any integer $b\ge 8$ and any sufficiently large $T\ge C^b$, set $z:=t_0+e^{-T}/n$ and $X:=h(z)\in[2,C]$. Then $z\in\cB_X(E,1)$, the linear integer test $nZ-1$ has budget $\max(1,\log n)\le X$ and modulus exactly $e^{-T}$ at $z$, and its unique zero is $z'=t_0$. By the mean value theorem, $h(t_0)-h(z)>n\cdot(e^{-T}/n)=e^{-T}$, so $|\wp_\Omega(t_0)|=e^{h(t_0)}>e^{X+e^{-T}}$, showing $t_0\notin\cB_{X+\kappa e^{-T}}(E,1)$ for $\kappa=1/2$. On $\Gm$, setting $z=X=3-e^{-T}$ and taking the linear test $Z-3$ on $\{|z|,|e^z|,|e^{-z}|\le e^X\}$ forces $z'=3$, where $|e^{z'}|=e^3=e^{X+e^{-T}}>e^{X+\frac{1}{2}e^{-T}}$, again escaping with $\kappa=1/2$.
+
+For~(ii), set $\delta:=2e^X R$. Since $b\ge 8$ and $X\ge 2$, we have $T/X^{b/4}\ge X^{3b/4}\ge X^6$, whence $0<\delta=2\exp(X-T/X^{b/4})\le 2e^{2-64}<1$. For $\delta\in(0,1]$, elementary convexity gives $e^\delta\ge 1+\delta$ and $1-e^{-\delta}\ge \delta/2$, so
+\[
+  e^{X+\delta} \ge e^X(1+\delta) > e^X + R, \qquad e^{-(X+\delta)} = e^{-X} - e^{-X}(1-e^{-\delta}) \le e^{-X} - \frac{e^{-X}\delta}{2} = e^{-X} - R.
+\]
+Since $|z'_j|\le |z_j|+R$, $|\wp_\Omega(z'_j)|\le|\wp_\Omega(z_j)|+R$, and $\dist(\cdot,\Omega)$ is $1$-Lipschitz, we conclude that $z'\in\cB_{X+\delta}(E,s)$.
+\end{proof}
+
+\begin{remark}[Real versus algebraic truncation thresholds]\label{rem:s05-real-vs-alg-box}
+Notice that the escape threshold $X=h(t_0+e^{-T}/n)$ in \Cref{prop:s05-escape}(i) is a transcendental real number tuned to the exact boundary value of $\log|\wp_\Omega(z)|$. When $X$ is instead a \emph{real algebraic number} whose degree and height are accounted for in the budget, \Cref{thm:s05-box-alg}(i) restores exact containment $z'\in\cB_X(E,s)$ by embedding $(e^X,e^{-X})$ into an auxiliary $\Gm$-slot.
+\end{remark}
+
+\subsection{Unconditional Dimension Lower Bounds}\label{subsec:s05-lower-bounds}
+
+Every upper bound in \Cref{thm:s05-fixed-lift,thm:s05-uniform-lift} produces an exponent growing with the slot count $s$. We now prove completely unconditionally (without \Cref{in:p051}(ii)) that linear growth in $s$ is intrinsic for every fixed nonsingular elliptic curve $E$: specifically, common lifting requires $b\ge 6s-2$ ($s\ge 2$), pure common vanishing without displacement requires $b\ge 2s+2$, pure $p=s-1$ rank requires $b\ge 4(s+2)/5$, and integer isolated-root separation requires $c_E(s)\ge 2s+1$. We first assemble two self-contained unconditional building blocks: finite-degree linearly independent samples along elliptic translates, and high-order half-period vanishing with symmetric $y$-elimination.
+
+\begin{lemma}[Polynomial-range linear independence along elliptic translates and $2s$-scalar samples]\label{lem:s05-indep-samples}
+The following two statements hold unconditionally (without \Cref{in:p051}(ii)):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Wronskian--resultant independence along translates.)} Let $E:y^2=4x^3-g_2 x-g_3$ be a complex nonsingular elliptic curve with invariant differential $\alpha=\dd x/y$, let $\partial:\C\to\C$ be a field derivation with constant field $F\ni g_2,g_3$, and let $Q\in E(\C)$ be a non-torsion point with $v:=\alpha_Q(\partial Q)\ne 0$ (where $\partial Q$ applies $\partial$ in $F$-defined local coordinates). Given any $P\in E(\C)$, $F$-linearly independent $f_1,\dots,f_m\in\C$ ($m\ge 1$), and integer $D\ge 1$, set $L:=m(D+1)$, $B:=4L^2$, and $M:=1000B^2$. Then fewer than $M/3$ integers $n\in\{1,\dots,M\}$ fail to satisfy both $P+nQ\ne\infty_E$ and $F$-linear independence of the indexed $L$-tuple $\{f_i x(P+nQ)^j : 1\le i\le m,\ 0\le j\le D\}$.
+
+  \item \textup{(Full $2s$-scalar finite-degree independent samples.)} For every fixed nonsingular algebraic elliptic curve $E$ and integer $s\ge 1$, there exist an integer $B\ge 1$, distinct primes $\ell_0,\dots,\ell_s$, and constants $\delta,C>0$ such that for every sufficiently large odd prime $D$, setting $\alpha_i:=\ell_i^{1/D}>0$, there exist integers $1\le n_j\le C D^{4s}$ ($1\le j\le s$) such that $z_j:=(\alpha_j+n_j)/B$ satisfies $\dist(z_j,\Omega)\ge 2\delta$, $|\wp_\Omega|$ is uniformly bounded on the closed polydisc of radius $\delta$ around $z$, and the $D^{2s+1}$ complex numbers
+  \[
+    \left(\alpha_0^r \prod_{j=1}^s z_j^{a_j}\wp_\Omega(z_j)^{b_j}\right)_{0\le r,a_j,b_j<D}
+  \]
+  are linearly independent over $\Q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{Proof of~\textup{(i)}.}
+Set $u:=\alpha_P(\partial P)$. Because group addition on $E$ is defined over $F$ and pulls back $\alpha$ to the sum of the two projections of $\alpha$, we have $\alpha_{P+nQ}(\partial(P+nQ))=u+nv$. Let $\cD$ be the invariant derivation on $\C(E)$ dual to $\alpha$ (differentiation in the uniformizing coordinate). Introducing a constant parameter $T$, a curve variable $R$, and a formal indeterminate $t$, define the truncated power series
+\begin{align*}
+  F_i(t) &:= \sum_{k=0}^{L-1}\frac{\partial^k f_i}{k!}\,t^k,
+  \qquad
+  S_T(t) := \sum_{k=1}^{L-1}\frac{\partial^{k-1}u + T\partial^{k-1}v}{k!}\,t^k, \\
+  H_{ij}(t;T,R) &:= F_i(t)\sum_{a=0}^{L-1}\frac{\cD^a(x^j)(R)}{a!}\,S_T(t)^a \pmod{t^L}
+\end{align*}
+for $1\le i\le m$ and $0\le j\le D$. Let $W(T,R)\in\C(E)[T]$ be the $L\times L$ determinant whose columns are indexed by $(i,j)$ and whose rows record the coefficients of $t^0,\dots,t^{L-1}$ in $H_{ij}(t;T,R)$. Whenever $R=P+nQ\ne\infty_E$, every $F$-rational function $g$ regular at $R$ obeys $\partial(g(R))=(u+nv)(\cD g)(R)$; iterating by the Leibniz rule shows that $H_{ij}(t;n,P+nQ)$ is the truncated $\partial$-Taylor series of $f_i x(P+nQ)^j$ (as $S'_n(t)$ is the truncated $\partial$-Taylor series of $u+nv$), so $W(n,P+nQ)$ is the normalized Wronskian of the tuple in question and vanishes whenever the tuple is $F$-linearly dependent. In $T$, $\deg_T W\le\sum_{k=0}^{L-1} k < B$; each coefficient of $W$ in $\C(E)$ has poles only at $\infty_E$, of order at most $\sum_{k=0}^{L-1}(2D+k)\le B$ (since $x$ has a double pole at $\infty_E$ and $\cD$ increases pole order by at most~$1$).
+
+We next prove that $W(T,R)$ is not identically zero. First, the $m\times m$ Wronskian matrix of $f_1,\dots,f_m$ is invertible: inducting on $m$, divide each $f_i$ by $f_1\ne 0$ and apply triangular row operations via the Leibniz rule to turn column~$1$ into $(1,0,\dots,0)^{\trans}$ and the complementary minor into the Wronskian of $\partial(f_i/f_1)$ ($i\ge 2$), which are $F$-linearly independent because any nontrivial $F$-relation would place a nontrivial $F$-combination of $f_i/f_1$ in $F$. Consequently, applying a constant invertible column transformation to the $F_i(t)$ (repeated for each $j$) replaces them by $t^i+O(t^m)$ ($0\le i<m$). Now substitute $t\mapsto t/T$, multiply each $(i,j)$-column by $T^i$, and let $T\to\infty$. Since $S_T(t/T)\to vt$, writing $R=\exp_E(r)$ yields the limit columns $t^i\wp(r+vt)^j\bmod t^L$ ($0\le i<m$, $0\le j\le D$). The meromorphic functions $y^i\wp(y)^j$ are $\C$-linearly independent: any nontrivial relation evaluated at $y+k\omega_0$ ($k\in\Z$, $\omega_0\in\Omega\setminus\{0\}$) produces a univariate polynomial in $k$ with infinitely many zeros, and varying $y$ forces all coefficients to vanish because $\wp$ takes infinitely many values. By the same induction for $\dd/\dd y$, their Wronskian is not identically zero; evaluating at a non-zero point $r$ and making the triangular substitution $y=r+vt$ proves $W\not\equiv 0$.
+
+Put $e:=\deg_T W < B$. If $e=0$, then $W\in\C(E)^\times$ has at most $B$ zeros (since zeros and poles have equal total order on $E$), leaving at most $B+1<M/3$ exceptional indices (including at most one $n$ with $P+nQ=\infty_E$). Assume now $e>0$. We claim that $W(T,R)$ and $W(T+h,R+hQ)$ are coprime in $\C(E)[T]$ for all but at most $e^2$ positive integers $h$. Indeed, the shift $(T,R)\mapsto(T+h,R+hQ)$ is an automorphism of $\C(E)[T]$; if some pair of monic irreducible factors of $W$ were carried to each other by two distinct shifts $h_1<h_2$, then a monic irreducible factor of degree $d\ge 1$ would be invariant under the nonzero shift $k=h_2-h_1$. Comparing its $T^{d-1}$-coefficient $c(R)\in\C(E)$ gives $c(R)=kd+c(R+kQ)$. The finite pole divisor of $c$ would then be invariant under translation by the non-torsion point $kQ$, forcing $c$ to have no poles and hence to be constant, contradicting $kd\ne 0$. For each coprime $h\ge 1$, the resultant $\Res_T(W(T,R),W(T+h,R+hQ))\in\C(E)^\times$ is nonzero with poles only at $\infty_E$ and $-hQ$, each of order at most $eB$, hence has at most $2eB<2B^2$ zeros on $E$. Whenever both $n$ and $n+h$ ($1\le n<n+h\le M$) are non-pole zeros of $W(n,P+nQ)$, the Sylvester B\'ezout identity forces $R=P+nQ$ to be a zero of the resultant (even if the leading $T$-coefficient of $W$ vanishes at $R$); since the points $P+nQ$ are pairwise distinct ($Q$ is non-torsion), each coprime $h$ contributes fewer than $2B^2$ pairs, while each of the at most $e^2$ non-coprime $h$ contributes at most $M$ pairs. Letting $q$ be the number of non-pole zeros in $\{1,\dots,M\}$, grouping pairs by $h$ gives
+\[
+  \binom{q}{2} \le e^2 M + 2B^2 M \le 3B^2 M,
+\]
+whence $q+1 \le 2 + \sqrt{6B^2 M} < M/3$ for $M=1000B^2$. Counting the at most one pole $P+nQ=\infty_E$ yields fewer than $M/3$ exceptional indices.
+
+\medskip\noindent\textbf{Proof of~\textup{(ii)}.}
+Pick an integer $B\ge 1$ so large that $q:=1/B < \frac{1}{4}\min_{0\ne\omega\in\Omega}|\omega|$. We claim that $\wp_\Omega(q)$ is transcendental over $\Q$: if $\wp_\Omega(q)\in\Qbar$, then $Q:=\exp_E(q)\in E(\Qbar)$ would have the nonzero rational elliptic logarithm $q$, contradicting the unconditional elliptic logarithm separation bound \Cref{lem:s07-log-sep} applied with $v=a=q$ (proved in \Cref{sec:elliptic-uncond} from David's theorem~\cite{David95} alone, with no dependence on \Cref{sec:elliptic-lifting}; this also follows directly from W\"ustholz's analytic subgroup theorem~\cite{Wus89}). In particular, $Q$ is non-torsion (all torsion points are algebraic) and $y(Q)\ne 0$. Extend $\partial(\wp_\Omega(q)):=1$ by zero on the remaining elements of a transcendence basis of $\C/\Qbar$ containing $\wp_\Omega(q)$ and uniquely across the algebraic closure to a derivation $\partial:\C\to\C$ with constant field $F\supseteq\Qbar$; then $\alpha_Q(\partial Q)=1/y(Q)\ne 0$.
+
+Fix distinct primes $\ell_0,\dots,\ell_s$ and a constant $\delta>0$ with $4\delta<\dist(q,\Omega)$. For any sufficiently large odd prime $D$, we choose integers $n_1,\dots,n_s$ inductively. At step $j\ge 1$, take the $m=D^{j-1}$ monomials $\prod_{i=1}^{j-1}\wp_\Omega(z_i)^{b_i}$ ($0\le b_i<D$) as $f_1,\dots,f_m$ (with $f_1=1$ at $j=1$), which are $F$-linearly independent by the induction hypothesis. Apply~(i) with degree parameter $D-1$ and $P=\exp_E(\alpha_j/B)$, so $L=D^j$, $B_{\mathrm{(i)}}=4D^{2j}$, and $M=16000 D^{4j}$ is even. Fewer than $M/3$ indices in $\{1,\dots,M\}$ fail $F$-linear independence. On the other hand, if two consecutive integers $n,n+1$ both satisfied $\dist(\alpha_j/B+nq,\Omega)<2\delta$, the triangle inequality would give $\dist(q,\Omega)<4\delta$, contradicting the choice of $\delta$. Thus at most $M/2$ indices violate $\dist(z_j,\Omega)\ge 2\delta$. Because $M/3+M/2<M$, a valid $n_j\in[1,16000 D^{4j}]$ exists, completing the induction and giving $F$-linear independence of $\{\prod_{j=1}^s\wp_\Omega(z_j)^{b_j} : 0\le b_j<D\}$. The uniform bound on $|\wp_\Omega|$ on the closed $\delta$-polydisc follows from periodicity and compactness of $\{\dist(\cdot,\Omega)\ge\delta\}$.
+
+Finally, we check that the $D^{s+1}$ radical monomials $\alpha_0^r\prod_{j=1}^s \alpha_j^{a_j}$ ($0\le r,a_j<D$) are linearly independent over $\Q$ (and even over $K:=\Q(\zeta_D)$). If $\prod_{i=0}^s \ell_i^{c_i}$ is a $D$-th power in $K$, taking the norm $N_{K/\Q}$ raises each prime valuation by $[K:\Q]=D-1$, which is coprime to $D$, forcing $D\mid c_i$ for every $i$. The Galois group of $K(\alpha_0,\dots,\alpha_s)/K$ embeds into $\F_D^{s+1}$ via the roots of unity multiplying each $\alpha_i$; if its image were a proper subspace, a nonzero annihilating row would yield a radical monomial fixed by the Galois group, hence in $K$, contradicting the valuation property. Thus $[K(\alpha_0,\dots,\alpha_s):K]=D^{s+1}$ and the $D^{s+1}$ monomials form a $K$-basis. Replacing $\alpha_j$ by the invertible rational affine transform $z_j=(\alpha_j+n_j)/B$ preserves $\Q$-linear independence inside $\Qbar\subseteq F$; grouping any $\Q$-linear relation of the full $D^{2s+1}$-tuple by powers of $\wp_\Omega(z_j)$ and using $F$-linear independence completes the proof.
+\end{proof}
+
+Our second unconditional building block constructs integer polynomials vanishing to order $\Omega(n^{3/2}/\sqrt{\log n})$ at a $2$-torsion point and eliminates the $y$-coordinate symmetrically across the sum and difference branches.
+
+\begin{lemma}[High-order half-period vanishing and symmetric $y$-elimination]\label{lem:s05-half-period}
+Let $E:y^2=f(x)=4x^3-g_2 x-g_3$ be any fixed nonsingular algebraic elliptic curve, let $e$ be a root of $f$ with half-period $a\in\C\setminus\Omega$ mapping to $(e,0)$ ($2a\in\Omega$), and set $K:=\Q(g_2,g_3,e)$, $w(t):=\wp_\Omega(a+t)-e$, $b_1:=3e$, and $c:=f'(e)/4\ne 0$. Independently of \Cref{in:p051}(ii):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(High-order integer vanishing polynomial.)} There exists $\eps=\eps(E,e)>0$ (with $\eps=1/4$ on $E:y^2=4x^3-4x$ at $e=0$) such that for every sufficiently large integer $n$, there exists a nonzero polynomial $P\in\Z[U,V]$ of total degree at most $n$ and coefficients $|c_{ij}|\le e^n$ satisfying
+  \[
+    \infty > \ord_{t=0} P\bigl(t,w(t)\bigr) \ge \eps\,\frac{n^{3/2}}{\sqrt{\log n}}.
+  \]
+  \item \textup{(Symmetric elimination of the $y$-coordinate.)} Let $D(A,B):=(AB-c)^2$, so $D(0,0)=c^2\ne 0$. For every integer $n\ge 1$ and every nonzero $P\in\Z[U,V]$ of total degree at most $n$ and coefficients bounded by $e^n$, there exists $R\in K[U,A,B]$ of total degree $O_E(n)$ and joint affine height $O_E(n)$ such that for $(t,u)$ near $(0,0)$,
+  \begin{equation}\label{eq:s05-sym-elim}
+    R\bigl(u,w(t),w(t+u)\bigr) = D\bigl(w(t),w(t+u)\bigr)^n\, P\bigl(u,w(u)\bigr)\, P\bigl(u,w(2t+u)\bigr).
+  \end{equation}
+  When $E:y^2=4x^3-4x$ and $e=0$ (so $b_1=0$, $c=-1$, $D(A,B)=(1+AB)^2$ with $D(0,0)=1$), one has $R\in\Z[U,A,B]$, $\deg R\le 6n$, and $\ell_1$-coefficient norm $\|R\|_1\le e^{10n}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\textbf{Proof of~\textup{(i)}.}
+Since $f(e+w)=4w(w^2+b_1 w+c)$ and $2a\in\Omega$, the function $w(t)=\wp_\Omega(a+t)-e$ is even and satisfies
+\[
+  w(0) = w'(0) = 0, \qquad (w'/2)^2 = w(w^2 + b_1 w + c), \qquad w'' = 6w^2 + 4b_1 w + 2c,
+\]
+with $w(t)=ct^2+O(t^4)$. Consider the derivation
+\[
+  \cD := \partial_U + Y\partial_V + (6V^2 + 4b_1 V + 2c)\partial_Y
+\]
+on $K[U,V,Y]$. By the chain rule, $\frac{\dd^k}{\dd t^k}F(t,w(t),w'(t))\big|_{t=0}=(\cD^k F)(0,0,0)$ for every $F\in K[U,V,Y]$. Fix a $\Q$-basis of $K$ containing~$1$. Clearing the denominators of the matrices of multiplication by $4b_1$ and $2c$ in this basis produces positive integers $q,C_1$ depending only on $(E,e)$ (and $q=1, C_1=8$ on $y^2=4x^3-4x$ at $e=0$, where $\cD=\partial_U+Y\partial_V+(6V^2-2)\partial_Y$) such that for every monomial $U^i V^j$ of total degree $i+j\le n$, the vector $q^k(\cD^k(U^i V^j))(0,0,0)$ has integer coordinates in the chosen $\Q$-basis of absolute value at most $[C_1(n+k)]^k$.
+
+Set $N:=\binom{n+2}{2}$, $M:=\lfloor e^n\rfloor$, and $h:=\lceil\eps n^{3/2}/\sqrt{\log n}\rceil$. Assigning each of the $N$ monomials $U^i V^j$ ($i+j\le n$) an integer coefficient in $\{0,\dots,M\}$ produces $(M+1)^N$ polynomials $Q$, with $\log((M+1)^N) > Nn \ge n^3/2$. For each $Q$, the tuple of cleared derivatives $(q^k(\cD^k Q)(0,0,0))_{0\le k<h}$ consists of $h[K:\Q]$ integers whose $k$-th coordinates have modulus at most $NM[C_1(n+h)]^k$. For large $n$, we have $N\le n^2$ and $C_1(n+h)\le n^2$, so the logarithm of the total number of possible derivative tuples is at most
+\[
+  [K:\Q]\sum_{k=0}^{h-1}\Bigl(n + \log(3(n+1)^2) + k\log\bigl(C_1(n+h)\bigr)\Bigr)
+  \le [K:\Q](\eps^2 + o(1))n^3
+\]
+(and $(\frac{1}{16}+o(1))n^3$ for $[K:\Q]=1, \eps=1/4$). Choosing $\eps>0$ small enough that $[K:\Q]\eps^2 < 1/2$ forces a collision by the pigeonhole principle; taking the difference $P:=Q_1-Q_2\in\Z[U,V]\setminus\{0\}$ yields $\deg P\le n$, coefficients bounded by $M\le e^n$, and $\ord_{t=0} P(t,w(t))\ge h$. Finally, write $P(U,V)=\sum_{j=0}^d p_j(U)V^j$ with $p_d\not\equiv 0$. If $d=0$ then $P(t,w(t))$ is a nonzero polynomial; if $d\ge 1$, pick a point $b\in\Omega-a$ with $p_d(b)\ne 0$: then $p_d(t)w(t)^d$ has a pole of order $2d$ at $b$ that cannot be cancelled by lower powers of $w$, so $P(t,w(t))\not\equiv 0$ and its vanishing order at~$0$ is finite.
+
+\medskip\noindent\textbf{Proof of~\textup{(ii)}.}
+On the shifted curve $Y^2=X(X^2+b_1 X+c)$ (where $X=x-e$, $Y=y/2$), consider two points $P_1=(A,T)=(w(t),w'(t)/2)$ and $P_2=(B,S)=(w(t+u),w'(t+u)/2)$, corresponding to parameters $a+t$ and $a+t+u$. The chord joining $P_1$ and $\pm P_2$ has slope $(S\mp T)/(B-A)$, so substituting into the cubic gives
+\[
+  x_{\mathrm{sh}}(P_1\pm P_2)
+  = \left(\frac{S\mp T}{B-A}\right)^2 - b_1 - A - B
+  = \frac{(A+B)(AB+c) + 2b_1 AB \mp 2TS}{(A-B)^2},
+\]
+using $T^2=A(A^2+b_1 A+c)$ and $S^2=B(B^2+b_1 B+c)$. Multiplying the two expressions eliminates $b_1$ identically:
+\begin{align*}
+  x_{\mathrm{sh}}(P_1+P_2)\,x_{\mathrm{sh}}(P_1-P_2)
+  &= \frac{\bigl((A+B)(AB+c)+2b_1 AB\bigr)^2 - 4AB(A^2+b_1 A+c)(B^2+b_1 B+c)}{(A-B)^4} \\
+  &= \frac{(AB-c)^2}{(A-B)^2}.
+\end{align*}
+Translation by the $2$-torsion point $(0,0)$ (parameter $a$) sends any affine point $(X,Y)$ to $(Y/X)^2-b_1-X = c/X$. Since $P_1+P_2$ has parameter $2a+2t+u\equiv 2t+u\pmod\Omega$ and $P_2-P_1$ has parameter $u$, adding $(0,0)$ sends their shifted abscissae to $v_+:=w(2t+u)=c/x_{\mathrm{sh}}(P_1+P_2)$ and $v_-:=w(u)=c/x_{\mathrm{sh}}(P_1-P_2)$. Setting $D:=(AB-c)^2$, $L_1:=2c((A+B)(AB+c)+2b_1 AB)$, and $L_2:=c^2(A-B)^2$, we obtain on an open dense set—and hence holomorphically near $(t,u)=(0,0)$ because $D(0,0)=c^2\ne 0$—the symmetric identities
+\[
+  v_- + v_+ = \frac{L_1}{D}, \qquad v_- v_+ = \frac{L_2}{D}.
+\]
+Define polynomials $Q_k\in K[A,B]$ recursively by $Q_0:=2$, $Q_1:=L_1$, and $Q_k:=L_1 Q_{k-1} - D L_2 Q_{k-2}$ ($k\ge 2$), so $Q_k = D^k(v_-^k + v_+^k)$ by induction. Writing $P(U,V)=\sum_{i=0}^n P_i(U)V^i$ and pairing $(i,j)$ with $(j,i)$ yields
+\[
+  R(U,A,B) := \sum_{i=0}^n P_i(U)^2 L_2^i D^{n-i} + \sum_{0\le i<j\le n} P_i(U)P_j(U) L_2^i D^{n-j} Q_{j-i} \in K[U,A,B],
+\]
+which satisfies~\eqref{eq:s05-sym-elim} identically.
+
+Since $\deg D=4$, $\deg L_1=3$, $\deg L_2=2$, induction gives $\deg Q_k\le 3k$, and each summand of $R$ has total degree at most $(n-i)+(n-j)+2i+4(n-j)+3(j-i)=6n-2i-2j\le 6n$. To bound the joint affine height of $R$, at each place $v$ of $K$ define $\|\cdot\|_v$ on polynomials as the maximum coefficient modulus (capped below by~$1$) for non-archimedean $v$, and as the sum of coefficient moduli (capped below by~$1$) for archimedean $v$. Let $B_v$ be the maximum of $\|2\|_v,\|D\|_v,\|L_1\|_v,\|L_2\|_v$, multiplied by~$2$ when $v\mid\infty$. Induction on the recurrence gives $\|Q_k\|_v\le B_v^{2k+1}$. Since $\|P_i\|_v=1$ for $v\nmid\infty$ and $\|P_i\|_v\le(n+1)e^n$ for $v\mid\infty$, we obtain $\|R\|_v\le B_v^{4n+2}$ for $v\nmid\infty$ and $\|R\|_v\le (n+1)^4 e^{2n} B_v^{4n+2}$ for $v\mid\infty$. Only finitely many $B_v$ exceed~$1$, so averaging $\log\|R\|_v$ over $v\in M_K$ yields $\haff(R)=O_E(n)$. In the special case $y^2=4x^3-4x$ with $e=0$, we have $b_1=0$, $c=-1$, $D=(1+AB)^2$, $L_1=2(A+B)(1-AB)$, $L_2=(A-B)^2\in\Z[A,B]$ with $\ell_1$-norms $4,8,4$ respectively; induction gives $\|Q_k\|_1\le 2\cdot 10^k$ (as $8/10+16/100<1$), $\|P_i\|_1\le (n+1)e^n\le e^{2n}$, and $\|R\|_1\le (n+1)^2 e^{4n}\cdot 2\cdot 10^n\le e^{10n}$.
+\end{proof}
+
+We can now prove all four unconditional fixed-curve dimension lower bounds in one theorem.
+
+\begin{theorem}[Unconditional fixed-curve dimension lower bounds]\label{thm:s05-lower-bounds}
+Let $E:y^2=f(x)=4x^3-g_2 x-g_3$ be any fixed nonsingular algebraic elliptic curve with ordinary graph $w(z)=(z,\wp_\Omega(z))$ and box $\cB_X=\cB_X(E,s)$. Independently of \Cref{in:p051}(ii):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Common-lifting exponents $b\ge 6s-2$ for $s\ge 2$ and $b>4s$ for $s\ge 1$.)} Fix $s\ge 2$. Suppose that for each sufficiently large $X$ there exist $K_X,D_X>0$ such that for all sufficiently large $T$ and every $z\in\cB_X$, all budget-$X$ tests bounded by $e^{-T}$ at $w(z)$ vanish simultaneously at some pole-free $z'$ obeying $\|w(z')-w(z)\|_\infty\le K_X e^{-T/D_X}$. Then
+  \begin{equation}\label{eq:s05-dx-lower}
+    D_X \ge c_{E,s}\,\frac{X^{(3s-1)/2}}{(\log X)^{(s-1)/2}}
+  \end{equation}
+  for a constant $c_{E,s}>0$, using only $s$ tests over the fixed number field $K=\Q(g_2,g_3,e)$ (for any root $e$ of $f$), and purely \emph{integer-coefficient} tests on $E:y^2=4x^3-4x$. Consequently, any real common-lifting exponent $b$ with $D_X=X^{b/4}$ obeys $b\ge 6s-2$. For every $s\ge 1$ (including $s=1$), common lifting on every fixed $E$ forces $b>4s$ (integer $b\ge 4s+1$); furthermore, for fixed integer budget $X=N$ and all sufficiently large $T$, integer tests force $D_N\ge 2N^s$ on $y^2=4x^3-4x$ (for $w$) and $D_N\ge (3N)^s$ on $y^2=4x^3+1$ (when $\wp'$ is included).
+
+  \item \textup{(Pure common vanishing $b\ge 2s+2$ and pure-rank lower bound $b\ge 4(s+2)/5$.)} For every $s\ge 1$, there exists $\lambda=\lambda(E,s)>0$ such that for all sufficiently large real $X$, there exist $z\in\cB_X$ and a finite family of budget-$X$ tests of modulus at most $\exp(-\lambda X^{2s+2})$ at $w(z)$ having \emph{no} common zero anywhere on $(\C\setminus\Omega)^s$; hence common vanishing for $T\ge X^b$ requires $b\ge 2s+2$ even without any displacement bound. Moreover, if one omits test vanishing completely and requires only that whenever every $s$-scalar projection of $w$ admits a nonzero budget-$X$ test of modulus at most $e^{-T}$ ($T\ge X^b$) there exist a pole-free $z'$ with $\|w(z')-w(z)\|_\infty\le e^{-T/X^{b/4}}$ and a nonzero $q\in O^s$ with $q\cdot z'=0$ and $\log(2+\|q\|_\infty)\le X^b$, then necessarily $b\ge 4(s+2)/5$.
+
+  \item \textup{(Integer isolated-root separation $c_E(s)\ge 2s+1$.)} For every $s\ge 1$, there exists $\lambda=\lambda(E,s)>0$ such that for all sufficiently large real $X$, there exists a finite system of integer-coefficient budget-$X$ polynomial equations on $w(z)$ possessing two distinct isolated complex roots in $\cB_X$ at $\ell_\infty$-distance strictly smaller than
+  \[
+    \exp\!\left(-\lambda\,\frac{X^{2s+1}}{(\log X)^{2s}}\right).
+  \]
+  Hence both global and $\cB_X$-relative integer isolated-root separation exponents satisfy $c_E(s)\ge 2s+1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Proof of~\textup{(i)}.}
+First fix $s\ge 2$, a root $e$ of $f$, and the half-period $a\mapsto(e,0)$ of \Cref{lem:s05-half-period}. Write $Z_j,X_j$ for the formal coordinates corresponding to $z_j,\wp_\Omega(z_j)$, and set $U_j:=Z_j-Z_1$ and $A_j:=X_j-e$. For sufficiently large $X$, put $n:=\lfloor X/C_2\rfloor$ for a large constant $C_2=C_2(E,e)$ chosen below, take $P\in\Z[U,V]$ and $R\in K[U,A,B]$ from \Cref{lem:s05-half-period} with $m:=\ord_{t=0} P(t,w(t))\ge\eps n^{3/2}/\sqrt{\log n}$, and consider the $s$ polynomials
+\begin{equation}\label{eq:s05-nested-tests}
+  U_2 - A_1^{2n}, \qquad U_{j+1} - R(U_j,A_1,A_j) \quad (2\le j<s), \qquad R(U_s,A_1,A_s).
+\end{equation}
+On $E:y^2=4x^3-4x$ with $e=0$ and integer $X=N$, replace $U_2-A_1^{2n}$ by $U_2-X_1^N$ and set $n=\lfloor N/100\rfloor$, yielding integer-coefficient tests whose $\ell_1$-norms satisfy $2+e^{10n}2^{10n}\le e^N$ and degrees $\le 6n\le N$. On general $E$, substituting the fixed affine forms $U_j=Z_j-Z_1$ and $A_j=X_j-e$ into $R$ keeps degrees and joint affine heights $O_E(n)$, so for $C_2$ large enough and $X$ large enough all $s$ polynomials in~\eqref{eq:s05-nested-tests} lie in budget $X$ over the fixed field $K=\Q(g_2,g_3,e)$.
+
+Near $(a,\dots,a)$, the first $s-1$ equations of~\eqref{eq:s05-nested-tests} cut out a unique parametric analytic arc
+\[
+  z_1 = a + t, \qquad z_j = a + t + u_j(t) \quad (2\le j\le s),
+\]
+defined recursively by $u_2(t):=w(t)^{2n}$ (or $w(t)^N$ in the integer case) and $u_{j+1}(t):=S(t,u_j(t))$ for $2\le j\le s$, where $u_{s+1}(t)$ evaluates the final equation and
+\[
+  S(t,u) := R\bigl(u,w(t),w(t+u)\bigr) = D\bigl(w(t),w(t+u)\bigr)^n\, P\bigl(u,w(u)\bigr)\, P\bigl(u,w(2t+u)\bigr).
+\]
+We verify inductively that each $h_j:=\ord_{t=0} u_j(t)$ is finite and satisfies $h_2=4n>2n$ (respectively $h_2=2N>2n$) and $h_{j+1}\ge m h_j$. Suppose $2n<h_j<\infty$. Because $D(0,0)=c^2\ne 0$ is a holomorphic unit and $\ord_0 P(u,w(u))=m$, the factor $P(u_j(t),w(u_j(t)))$ has exact vanishing order $m h_j$. Meanwhile, for the conjugate branch, $w(2t+u_j(t))=4ct^2+O(t^3)$ has exact order~$2$ (since $h_j>2n\ge 2$). Substituting $(u_j(t),w(2t+u_j(t)))$ into each nonzero monomial $U^i V^k$ of $P(U,V)$ yields initial order $i h_j + 2k$; because $0\le k\le n$ and $h_j>2n$, these numbers $i h_j + 2k$ are \emph{pairwise distinct}, so the minimal-order monomial cannot cancel. Hence $P(u_j(t),w(2t+u_j(t)))$ has finite nonnegative vanishing order, proving $\infty>h_{j+1}\ge m h_j$. In particular, the last equation in~\eqref{eq:s05-nested-tests} is non-identically-zero, $(a,\dots,a)$ is an isolated common zero of~\eqref{eq:s05-nested-tests}, and
+\[
+  r := h_{s+1} \ge 4n\,m^{s-1} \ge c_{E,s}\,\frac{X^{(3s-1)/2}}{(\log X)^{(s-1)/2}}
+\]
+(with $2N m^{s-1}$ in the integer case on $y^2=4x^3-4x$).
+
+Fix $X$ large enough that $(a,\dots,a)$ satisfies all three box inequalities of $\cB_X$ strictly. On a small disc around $t=0$ where $(a,\dots,a)$ is the unique common zero of~\eqref{eq:s05-nested-tests}, we have $|u_{s+1}(t)|\le B|t|^r$ for a constant $B\ge 1$. For all sufficiently large $T$, take real $t:=B^{-1/r}e^{-T/r}>0$ and evaluate at $z(t)$ on the arc. Then $z(t)\in\cB_X$, the first $s-1$ tests vanish identically, and the last has modulus at most $e^{-T}$. Every common zero $z'$ of~\eqref{eq:s05-nested-tests} is either $(a,\dots,a)$ (at distance $|z_1(t)-a|=t$) or outside the isolating neighborhood (at distance $>t$ for large $T$). Thus $B^{-1/r}e^{-T/r}\le \|z'-z(t)\|_\infty\le \|w(z')-w(z(t))\|_\infty\le K_X e^{-T/D_X}$. Taking logarithms, dividing by $T$, and letting $T\to\infty$ forces $D_X\ge r$, proving~\eqref{eq:s05-dx-lower}. Setting $D_X=X^{b/4}$ and letting $X\to\infty$ gives $b/4\ge (3s-1)/2$, hence $b\ge 6s-2$.
+
+For the $b>4s$ bound valid for all $s\ge 1$ on every fixed $E$, take any large integer $X=N$ and the $s$ rational-coefficient tests $X_j^N-X_{j+1}$ ($1\le j<s$) and $X_s^N/2$ (height $\log 2\le N$, degree $N$). Since $\wp_\Omega$ is nonconstant meromorphic on the compact torus $\C/\Omega$, it attains~$0$ and is an open map near a zero $a_0$, so inside a fixed compact pole-free disc around $a_0$ (contained in $\cB_N$ for large $N$), for all sufficiently large $T$ we may choose $z_j$ with $\wp_\Omega(z_1)=(2e^{-T})^{1/N^s}$ and $\wp_\Omega(z_{j+1})=\wp_\Omega(z_j)^N$. Every common exact zero $z'$ satisfies $\wp_\Omega(z'_j)=0$, forcing $\|w(z')-w(z)\|_\infty\ge |\wp_\Omega(z_1)|=2^{1/N^s}e^{-T/N^s}$, which strictly exceeds $e^{-T/N^{b/4}}$ whenever $b\le 4s$; hence $b>4s$.
+
+For the fixed-budget integer bounds $D_N\ge 2N^s$ on $E_1:y^2=4x^3-4x$ and $D_N\ge (3N)^s$ on $E_2:y^2=4x^3+1$ (allowing $\wp'$), pick $a\mapsto(0,0)$ on $E_1$ (where $\wp$ has zero order $d=2$ since $\wp''(a)=-2$, setting $H_j=X_j$, $k=1$) and $a\mapsto(0,1)$ on $E_2$ (where $\wp$ has zero order $d=1$ since $\wp'(a)=1$, setting $H_j=Y_j-1=4X_j^3/(Y_j+1)$, $k=3$). The $s$ integer tests $P_j=H_j^N-X_{j+1}$ ($1\le j<s$) and $P_s=H_s^N$ have degree $N$ and coefficients bounded by $2^N\le e^N$. On a small pole-free closed disc $B=\{|u-a|\le\rho\}$ where $a$ is the unique zero of $\wp$ (and $|y+1|\ge 1$ on $E_2$), we have $|x(u)|\le M|u-a|^d$ and $|h(u)|\le M|x(u)|^k$, and local holomorphic $d$-th root inversion solves $x(u)=v$ inside $B$ for all $|v|<\eps$. Putting $r:=d(kN)^s$ (equal to $2N^s$ and $(3N)^s$ respectively), $A_1:=M$, $A_{j+1}:=M^N A_j^{kN}$, $c:=A_{s+1}^{-1/r}$, and $\delta:=c e^{-T/r}$, setting $z_1:=a+\delta$ and inductively solving $x(z_{j+1})=h(z_j)^N$ in $B$ gives $P_1=\cdots=P_{s-1}=0$ and $|P_s|\le A_{s+1}\delta^r=e^{-T}$. Since $h(u)=0\implies x(u)=0$ globally on both curves, any common exact zero $z'$ satisfies $x(z'_1)=0$, whence $\|z'-z\|_\infty\ge\delta=c e^{-T/r}$. Letting $T\to\infty$ forces $D_N\ge r$.
+
+\medskip\noindent\textbf{Prime-existence step for~\textup{(ii)} and~\textup{(iii)}.}
+Before proving~(ii) and~(iii), we record the elementary Chebyshev bound ensuring that $(y/4,y]$ contains an odd prime for all sufficiently large $y$. Writing $\vartheta(y):=\sum_{p\le y}\log p$, every prime $p\in(n,2n]$ divides $\binom{2n}{n}\le 4^n$, so dyadic summation with $n=\lfloor y/2\rfloor$ gives $\vartheta(y)\le 2y\log 2 + O((\log y)^2)$. Conversely, $\binom{2n}{n}\ge 4^n/(2n+1)$ and the $p$-adic valuation of $\binom{2n}{n}$ is at most $\lfloor\log(2n)/\log p\rfloor$ (each floor difference in Legendre's formula is at most~$1$), whence $\vartheta(y)\ge y\log 2 - O(\sqrt{y}\log y)$ (higher prime powers contributing at most $\sqrt{y}\log y$). Comparing the two bounds gives $\vartheta(y)-\vartheta(y/4)\ge \frac{1}{2}y\log 2 - O(\sqrt{y}\log y)>0$ for all large $y$, guaranteeing a prime in $(y/4,y]$.
+
+\medskip\noindent\textbf{Proof of~\textup{(iii)}.}
+Let $\eps>0$ be a small constant fixed below, and for sufficiently large $X$ choose an odd prime $D\in(\frac{\eps X}{4\log X},\frac{\eps X}{\log X}]$. Apply \Cref{lem:s05-indep-samples}(ii) at this $D$ to obtain $z=(z_1,\dots,z_s)$, $B,n_j,\ell_i,\alpha_i,\delta$, with $z_j=(\alpha_j+n_j)/B$, $1\le n_j\le C D^{4s}$, and uniform bounds $|w(z')|\le O_{E,s}(D^{4s})$ and $\dist(z'_j,\Omega)\ge\delta$ on the closed $\delta$-polydisc around $z$. The $N_D:=\binom{D-1+2s}{2s}\ge c_s D^{2s}$ monomials of total degree $<D$ in the $2s$ scalar coordinates of $w(z)$ are $\Q$-linearly independent. Assigning each monomial an integer coefficient in $\{0,\dots,\lfloor e^{X/10}\rfloor\}$ produces at least $\exp(N_D X/10)$ polynomials whose values at $w(z)$ are \emph{pairwise distinct} and lie in a disc of radius $\exp(O_{E,s}(X))$. Covering the enclosing square by subsquares of side length $e^{-\eta}/2$ with $\eta:=c_s X D^{2s}/40$ requires at most $\exp(2\eta+O_{E,s}(X))<\exp(N_D X/10)$ subsquares. By the pigeonhole principle, subtracting two polynomials landing in the same subsquare yields $P\in\Z[Z,U]$ with
+\[
+  0 < |P(w(z))| < e^{-\eta}, \qquad \deg P < D, \qquad \max|\mathrm{coeff}(P)| \le e^{X/10}.
+\]
+Set $H_j(Z):=(BZ-n_j)^D-\ell_j\in\Z[Z]$ ($1\le j\le s$). Then $H_j(z_j)=0$, $|H'_j(z_j)|=BD\alpha_j^{D-1}\ge D$, and $\|H_j\|_1\le (B+n_j)^D+\ell_j\le (C' D^{4s})^D\le e^{X/10}$ upon fixing $\eps>0$ sufficiently small (depending only on $E,s$). Pick $\nu\in\{0,1\}$ so that $f(t):=P(w(z+t e_1))+\nu H_1(z_1+t)$ obeys $|f'(0)|\ge D/2$ (the two derivatives differ by $H'_1(z_1)$). On $|t|\le\delta$, we have $|f(t)|\le\exp(O_{E,s}(X))$, so Cauchy's inequality gives $|f''(t)|\le\exp(O_{E,s}(X))$ on $|t|\le\delta/2$. Put $r:=e^{-\eta/2}$. On the circle $|t|=r$,
+\[
+  |f(t) - t f'(0)| \le |f(0)| + \frac{r^2}{2}\sup_{|u|\le r}|f''(u)| \le e^{-\eta} + r^2\exp(O_{E,s}(X)) < r|f'(0)|
+\]
+for large $X$. By Rouch\'e's theorem, $f$ has a unique zero $t_*$ inside $|t|<r$, and $t_*\ne 0$ because $f(0)=P(w(z))\ne 0$. Consider the integer polynomial system
+\[
+  H_1(Z_1)\bigl(P(Z,U)+\nu H_1(Z_1)\bigr) = 0, \qquad H_j(Z_j) = 0 \quad (2\le j\le s).
+\]
+Each equation has total degree at most $2D\le X$ and $\ell_1$-coefficient norm at most $(N_D+1)e^{X/5}\le e^X$. Both $z$ and $z+t_* e_1$ lie in $\cB_X$, are distinct isolated complex roots (since $H_2,\dots,H_s$ lock $z_2,\dots,z_s$ discretely while the first equation is a non-identically-zero holomorphic function of $z_1$), and satisfy $\|(z+t_* e_1)-z\|_\infty = |t_*| < e^{-\eta/2} \le \exp(-\lambda X^{2s+1}/(\log X)^{2s})$ for a suitable $\lambda=\lambda(E,s)>0$. Letting $X\to\infty$ forces $c_E(s)\ge 2s+1$.
+
+\medskip\noindent\textbf{Proof of~\textup{(ii)}.}
+For pure common vanishing without displacement, choose an odd prime $D\in(X/4,X]$ and apply \Cref{lem:s05-indep-samples}(ii). Using the same $N_D=\binom{D-1+2s}{2s}\ge c_s D^{2s}$ monomials of total degree $<D$, assign each monomial an algebraic-integer coefficient in $\Z[\alpha_0]$ of the form
+\[
+  \sum_{r=0}^{D-1} b_r\alpha_0^r, \qquad b_r\in\bigl\{0,\dots,\lfloor e^{X/10}\rfloor\bigr\}.
+\]
+By the $\Q$-linear independence of the $D^{2s+1}$ numbers in \Cref{lem:s05-indep-samples}(ii), all at least $\exp(N_D D X/10)$ polynomials take pairwise distinct values at $w(z)$ inside a disc of radius $\exp(O_{E,s}(X\log X))$. Pigeonholing in subsquares of side $e^{-\eta}/2$ with $\eta:=c_s X D^{2s+1}/40$ produces a difference polynomial $P$ with $0<|P(w(z))|<e^{-\eta}$, degree $<D\le X$, coefficient field $\Q(\alpha_0)$ of degree $D\le X$, and algebraic-integer coefficients whose conjugates all have modulus at most $D\ell_0 e^{X/10}<e^X$ (hence height $<X$). Adjoin the $s$ linear tests $Z_j-z_j$, each defined over $\Q(\alpha_j)$ of degree $D\le X$ with $h(z_j)\le\log(B+n_j+\ell_j)+\log B=O_{E,s}(\log X)\le X$. All $s+1$ tests lie in budget $X$ and have modulus at most $e^{-\eta}\le\exp(-\lambda X^{2s+2})$ at $w(z)$, yet the linear tests lock $z'=z$ while $P(w(z))\ne 0$, precluding any common zero anywhere on $(\C\setminus\Omega)^s$. Letting $X\to\infty$ forces $b\ge 2s+2$.
+
+Finally, for the pure-rank lower bound $b\ge 4(s+2)/5$, suppose $0\le b<4(s+2)/5$ (negative $b$ violates $\log(2+\|q\|_\infty)\le X^b$). Fix a positive rational $a$ smaller than half the shortest nonzero period of $\Omega$, and fix a small pole-free closed polydisc $\Delta\subset(\C\setminus\Omega)^s$ centered at $(a,\dots,a)$. Take a large odd prime $D=X$ and a prime $\ell_0$ with $\alpha_0=\ell_0^{1/D}$. For any $s$-scalar projection of $w$ and \emph{any} point $z\in\Delta$, assigning each of the $\binom{D+s}{s}$ monomials of total degree $\le D$ an independent coefficient $\sum_{r=0}^{D-1} b_r\alpha_0^r$ ($0\le b_r\le\lfloor e^{D/3}\rfloor$) yields at least $\exp(c_s D^{s+2})$ \emph{distinct polynomials} (here we only need distinct polynomials, not distinct values, so subtracting two landing in the same square yields a nonzero difference polynomial of degree $\le D$, field degree $D$, and height $\le D$). Because all $2s$ graph coordinates are uniformly bounded on $\Delta$, setting $T:=c_s D^{s+2}/4$ ensures by the pigeonhole principle that at \emph{every} $z\in\Delta$, every $s$-scalar projection admits a nonzero budget-$D$ test of modulus at most $e^{-T}$. On the other hand, multiplying $O=\End(E)$ by a fixed nonzero period embeds $O$ into the discrete lattice $\Omega$, so the number of nonzero rows $q\in O^s$ with $\|q\|_\infty\le Q_0:=e^{D^b}$ is $O_E((1+Q_0)^{2s})$. Whenever a center $z\in\Delta$ admits a point $z'$ with $\|w(z')-w(z)\|_\infty\le e^{-T/D^{b/4}}$ and $q\cdot z'=0$, we have $|q\cdot z|\le s\|q\|_\infty e^{-T/D^{b/4}}$. Fixing all coordinates except an index $j$ attaining $|q_j|=\|q\|_\infty$, the slice of this bad set lies in a disc of radius $s e^{-T/D^{b/4}}$ (area $\pi s^2 e^{-2T/D^{b/4}}$). Integrating over $\Delta$ and summing over all candidate rows gives total bad $2s$-dimensional Lebesgue volume at most
+\[
+  C_{E,s,a}\exp\!\left(2s D^b - \frac{2T}{D^{b/4}}\right)
+  = C_{E,s,a}\exp\!\left(2s D^b - \frac{c_s}{2}D^{s+2-b/4}\right) \longrightarrow 0
+\]
+as $D\to\infty$, because $b<4(s+2)/5\iff b<s+2-b/4$. Since $\Delta$ has positive volume, for sufficiently large $D$ there exists $z\in\Delta$ admitting no such nearby annihilated row, contradiction.
+\end{proof}
+
+\subsection{Algebraic-Box Interior Correction, Component Separation and Counting}\label{subsec:s05-box-alg}
+
+We conclude Section~5 by turning from arbitrary real truncation thresholds (where \Cref{prop:s05-escape}(i) proved boundary escape) to \emph{real algebraic} thresholds $X\ge 2$. First, we establish completely unconditional effective interval arithmetic for periods, lattice distances, and $(\wp_\Omega,\wp'_\Omega)$ from algebraic curve data alone.
+
+\begin{lemma}[Unconditional effective period-lattice, distance and Weierstrass interval arithmetic]\label{lem:s05-interval}
+Given nonsingular algebraic $g_2,g_3$ ($g_2^3\ne 27g_3^2$) with root-isolation data for $E:y^2=4x^3-g_2 x-g_3$, there exist uniform unconditional Turing algorithms computing:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item arbitrary-precision rational approximations to an integral basis $\omega=(\omega_1,\omega_2)$ of $\Omega$ and a positive rational $c>0$ such that $|\omega m|\ge c\|m\|_\infty$ for all $m\in\R^2$;
+  \item convergent rational interval enclosures for $\dist(z,\Omega)$ on every bounded rational box in $\C$;
+  \item convergent rational interval enclosures for $\wp_\Omega(z)$ and $\wp'_\Omega(z)$ on every rational box disjoint from $\Omega$, with interval width tending to~$0$ as boxes shrink toward any pole-free point.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), isolate the three distinct roots $e_1,e_2,e_3$ of $4x^3-g_2 x-g_3$ (if they are collinear, order $e_2$ between $e_1$ and $e_3$). The two line segments $[e_1,e_2]$ and $[e_2,e_3]$ meet only at $e_2$; lifting each segment to both sheets of the double cover $x:E\to\PP^1$ produces two closed loops meeting transversely once at $(e_2,0)$ (in local square coordinates), hence with intersection number $\pm 1$, which therefore form a $\Z$-basis of $H_1(E,\Z)$ (since on $\C/\Omega$ the intersection number equals the determinant of basis coordinates). For a segment $[\alpha,\beta]$ with third root $\gamma\notin[\alpha,\beta]$, parametrizing $x=\alpha+(\beta-\alpha)u$ ($0\le u\le 1$) and desingularizing by $u=t^2/D(t)$ with $D(t):=t^2+(1-t)^2\ge 1/2$ turns the loop period into the nonsingular integral
+\[
+  \frac{1}{\ii}\int_0^1 \frac{\dd u}{\sqrt{u(1-u)}\sqrt{x-\gamma}}
+  = \frac{2}{\ii}\int_0^1 \frac{\dd t}{D(t)\sqrt{x(t)-\gamma}},
+\]
+up to sign. Because $0$ does not lie on the closed segment $[x(0)-\gamma,x(1)-\gamma]$, enumerating Gaussian rationals $a\in\Q(\ii)^\times$ finds one with $\RePart(a(x-\gamma))>0$ at both endpoints (hence along the entire segment); evaluating the principal right-half-plane square root of $a(x(t)-\gamma)$ and dividing by $\sqrt{a}$ yields a smooth integrand with explicitly computable derivative bounds, so equidistant Riemann sums provide arbitrary-precision rational intervals for $\omega_1,\omega_2$. Refining the real determinant and cofactor intervals yields a rational $c>0$ obeying $|\omega m|\ge c\|m\|_\infty$.
+
+For~(ii), on any rational box contained in $\{|z|\le M\}$ ($M\ge 1$ rational), since $0\in\Omega$ gives $\dist(z,\Omega)\le M$, every lattice point $\tau=\omega m$ achieving or competing for the minimum satisfies $|\omega m|\le 2M+1$, hence $\|m\|_\infty\le (2M+1)/c$. Evaluating the minimum over this finite set of lattice vectors via rational interval arithmetic (combined with the $1$-Lipschitz property of $\dist(\cdot,\Omega)$) produces convergent enclosures for $\dist(z,\Omega)$, certifying strict positivity on any sufficiently fine box disjoint from $\Omega$.
+
+For~(iii), use the defining Weierstrass series
+\[
+  \wp_\Omega(z) = z^{-2} + \sum_{0\ne\tau\in\Omega}\bigl((z-\tau)^{-2}-\tau^{-2}\bigr),
+  \qquad
+  \wp'_\Omega(z) = -2\sum_{\tau\in\Omega}(z-\tau)^{-3}.
+\]
+On $\{|z|\le M\}$, whenever $\tau=\omega m$ has shell index $j:=\|m\|_\infty > 2M/c$, we have $|\tau|\ge cj > 2M$, so $|z-\tau|\ge|\tau|/2\ge cj/2$. Consequently,
+\[
+  \bigl|(z-\tau)^{-2}-\tau^{-2}\bigr| = \frac{|z(2\tau-z)|}{|z-\tau|^2|\tau|^2} \le \frac{M\cdot\frac{5}{2}|\tau|}{\frac{1}{4}|\tau|^4} = \frac{10M}{|\tau|^3} \le \frac{10M}{(cj)^3},
+  \qquad
+  2|z-\tau|^{-3} \le \frac{16}{(cj)^3}.
+\]
+Because each shell $\|m\|_\infty=j$ contains $8j$ lattice points, truncating at any integer $J>2M/c$ bounds the remainders by
+\[
+  \sum_{j=J+1}^\infty \frac{80M}{c^3 j^2} \le \frac{80M}{c^3 J},
+  \qquad
+  \sum_{j=J+1}^\infty \frac{128}{c^3 j^2} \le \frac{128}{c^3 J},
+\]
+respectively. Choosing $J$ large enough to make the tail arbitrarily small and evaluating the remaining finite sum with refined period intervals produces convergent enclosures with widths shrinking to~$0$ on pole-free boxes, requiring no equality tests on transcendental numbers.
+\end{proof}
+
+Combining \Cref{lem:s05-interval} with the path-component extremum principle (\Cref{prop:s04-extremal}) and the semiabelian base-scale comparison on $E^{n+2}\times\Gm$ yields interior correction, component separation, and deterministic counting and approximation inside algebraic boxes.
+
+\begin{theorem}[Algebraic-box interior correction, component separation and deterministic counting]\label{thm:s05-box-alg}
+Assume \Cref{in:p051} and \Cref{in:geom}(a)--(c) (specifically via the base-scale comparison of \Cref{prop:s08-curve-comp} on $E^{n+2}\times\Gm$, which uses \Cref{in:geom}(b)--(c)). Fix a nonsingular algebraic elliptic curve $E:y^2=4x^3-g_2 x-g_3$ with root-isolation data and an integer $s\ge 1$. Write $U=(\C\setminus\Omega)^s$, $W_0(z)=(z,\wp_\Omega(z),\wp'_\Omega(z))$, and $\cB_X=\cB_X(E,s)$. Let $X\ge 2$ be a \emph{real algebraic number}, let $Y\ge X$ be a real budget bounding the absolute degree and absolute logarithmic Weil height of $X$, and let $F$ be any finite system of complex algebraic-coefficient polynomials in $(W_0,\overline{W_0})$ of per-polynomial budget at most $Y$. Set $Z_X:=\{z\in\cB_X : F(W_0(z),\overline{W_0(z)})=0\}$, and define the box residual on $U$ by
+\begin{align*}
+  R_X(z) := \max\Bigl\{&\max_i |F_i(W_0(z),\overline{W_0(z)})|,\ \max_{1\le j\le s}\bigl(|z_j|^2-e^{2X}\bigr)_+, \\
+  &\max_{1\le j\le s}\bigl(|\wp_\Omega(z_j)|^2-e^{2X}\bigr)_+,\ \max_{1\le j\le s}\bigl(e^{-2X}-\dist(z_j,\Omega)^2\bigr)_+\Bigr\},
+\end{align*}
+where $h_+:=\max(h,0)$ (and $\max_i|F_i|:=0$ when $F$ is empty).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Interior correction staying inside $\cB_X$.)} There exists an integer $b\ge 8$, recursively computable from $(E,s)$ (and valid for every larger integer), such that for every real $T\ge Y^b$ and every $z\in U$ with $R_X(z)\le e^{-T}$, there exists $z'\in Z_X$ satisfying $\|W_0(z')-W_0(z)\|_\infty\le\exp(-T/Y^{b/4})$. Moreover, if $z\in\cB_X$, then $z$ joins $z'$ by a continuous path lying entirely inside $\cB_X$ along which every equation of $F$ already vanishing at $z$ continues to vanish. (When $X$ is an integer and $F$ has budget at most $X$, one may take $Y=X$.)
+
+  \item \textup{(Component separation and non-singleton diameter lower bound.)} The path components of $Z_X$ coincide with its connected components and are finite in number. Every pair of distinct connected components of $Z_X$ has $\ell_\infty$-distance strictly greater than $e^{-Y^b}$, and every non-singleton connected component of $Z_X$ has $\ell_\infty$-diameter strictly greater than $e^{-Y^b}$.
+
+  \item \textup{(Deterministic counting and approximation algorithm.)} Given finite algebraic codes for $(E,s,X,F)$ and a rational tolerance $\eta>0$, there is a deterministic Turing algorithm (needing no transcendental equality oracle) that:
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item decides whether $Z_X$ is empty, computes its exact number of connected components, and outputs for each connected component a finite set of Gaussian rational points at $\ell_\infty$-Hausdorff distance strictly less than $\eta$ from that component;
+    \item decides whether $Z_X$ is finite, counts (by distinct points, ignoring multiplicity) and approximates to accuracy $\eta$ all $\cB_X$-relative isolated solutions and all $U$-globally isolated solutions in $Z_X$, and identifies which relative isolated solutions are globally isolated.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Proof of~\textup{(i)} and~\textup{(ii)}.}
+Apply \Cref{lem:s04-overspill} with standard input $(E,s)$ and internal quantifiers over $X,Y,T,F,z,z'$; take an infinite internal integer $b$ and set $u:=Y^b$, so $Y\in D=u^{o(1)}$. Because $X$ is real algebraic of degree and height at most $Y\in D$, the equality $h-X=0$ is a \emph{low} linear equation.
+
+Consider the fixed semiabelian variety $G_n:=E^{n+2}\times\Gm$ (with $n=s$ for~(i) and component separation, and $n=2s$ for non-singleton diameters), equipped with the closed affine chart $(E^\circ)^{n+2}\times\Gm\hookrightarrow\A^{2(n+2)+2}$ carrying coordinates $(A_j,B_j)=(\wp_\Omega(z_j),\wp'_\Omega(z_j))$ on each elliptic slot and $(r,r^{-1})=(e^h,e^{-h})$ on $\Gm$, together with all Lie coordinates. Fix an integral period basis $(\omega_1,\omega_2)$ of $\Omega$ with standard constant $C\ge 1$ exceeding the operator norm of its real inverse (from \Cref{prop:s05-cohom}(ii)). Initialize the two auxiliary elliptic slots at the $2$-torsion half-periods $v_1:=\omega_1/2$ and $v_2:=\omega_2/2$, and initialize the torus Lie coordinate at $h:=X$. Impose the low equations
+\[
+  h - X = 0, \qquad \wp'_\Omega(v_1) = 0, \qquad \wp'_\Omega(v_2) = 0.
+\]
+Since $\wp_\Omega(v_i)$ are roots of $4x^3-g_2 x-g_3$ and $\wp''_\Omega(v_i)\ne 0$, the values $(v_i,\wp_\Omega(v_i),0)$ are $1$-moderate and any continuous path preserving $\wp'_\Omega(v_i)=0$ holds $v_1,v_2$ (and likewise $h=X$) strictly constant.
+
+Whenever the original slots satisfy $|z_j|\le e^X+1$, every lattice point $\omega=2m_1 v_1+2m_2 v_2\in\Omega$ with $\max(|m_1|,|m_2|)>C(e^X+2)$ obeys $|\omega|>e^X+2$, hence $|z_j-\omega|>1>e^{-X}$. Thus $\dist(z_j,\Omega)\ge e^{-X}$ is equivalent on $\{|z_j|\le e^X+1\}$ to the internally finite family of closed low polynomial inequalities
+\[
+  |Z_j - 2m_1 v_1 - 2m_2 v_2|^2 \ge |r^{-1}|^2 \qquad \bigl(m_1,m_2\in\Z,\ |m_1|,|m_2|\le C(e^X+2)\bigr),
+\]
+whose integer coefficients satisfy $\log^+\le O(X+1)\in D$ (so the family is per-polynomial low, even though its cardinality is exponential in $X$). Together with $|Z_j|^2\le|r|^2$, $|A_j|^2\le|r|^2$, and the real/imaginary decompositions of $F=0$, every condition defining $Z_X$ becomes a closed per-polynomial low real constraint on the graph of $G_n$.
+
+Under $R_X(z)\le e^{-T}$, we have $|z_j|,|\wp_\Omega(z_j)|\le e^X+1$, so all coordinates of the augmented graph on $G_n$ are $1$-moderate. Combining the elliptic real integral leaf of \Cref{prop:s05-cohom}(iv) with the trivial multiplicative leaf $r\cdot r^{-1}=1$, $\dd h - r^{-1}\,\dd r=0$ (and its conjugate split) exhibits the real graph of $G_n$ near the augmented center as a complexifiable real analytic integral leaf with $1$-moderate parameter-ball Lipschitz constant. Applying the fixed-semiabelian base-scale comparison \Cref{prop:s08-curve-comp} on $G_n\times\overline{G_n}$ (which uses \Cref{in:p051}(ii) and \Cref{in:geom}(b)--(c) and has zero dependence on this theorem) followed by conjugate realification (\Cref{prop:s04-realify}) produces a $1$-congruent real $1$-gap point on the real integral leaf.
+
+Now set $\Lambda:=T/Y^{b/4}\ge u^{3/4}$, so $e^{-T}$ is $\Lambda$-negligible. Applying \Cref{thm:s04-upgrade} at precision $\Lambda$ produces a $\Lambda$-congruent $\Lambda$-gap point on the leaf and a continuous leaf path joining the center to this endpoint, preserving all closed constraints already satisfied at the center (in particular fixing $h=X$ and $v_1,v_2$). For every boundary inequality violated at the center, the defect is at most $R_X(z)\le e^{-T}$, hence $\Lambda$-negligible, so the $\Lambda$-gap endpoint satisfies the corresponding polynomial with exact equality; similarly all real and imaginary parts of $F$ vanish at the endpoint. Because the path stays within $\Lambda$-negligible distance of the center, the projection $z'$ satisfies $\|W_0(z')-W_0(z)\|_\infty\le e^{-\Lambda}=\exp(-T/Y^{b/4})$ and $z'\in Z_X$; if $z\in\cB_X$, every box inequality holds along the entire path, establishing~(i).
+
+For component separation in~(ii), take $T=Y^b$ and any $z\in Z_X$. If another point $w\in Z_X$ satisfies $\|w-z\|_\infty\le e^{-Y^b}$, then holding $(v_1,v_2,h)$ fixed yields a point on the augmented leaf that is $\Lambda$-congruent to the augmented center of $z$ (by the Lipschitz bound). By \Cref{thm:s04-upgrade}, both augmented points connect within the closed-constraint locus to the same $\Lambda$-gap endpoint; projecting to the first $s$ slots connects $z$ and $w$ by a continuous path in $Z_X$. Thus every path component of $Z_X$ is relatively open and closed in $Z_X$. Since $Z_X$ is compact (closed, bounded, and bounded away from $\Omega$), $Z_X$ has only finitely many path components, which therefore coincide with its connected components, and the minimum $\ell_\infty$-distance between any two distinct components is strictly greater than $e^{-Y^b}$.
+
+Finally, to bound diameters of non-singleton components in~(ii), suppose $C_0\subseteq Z_X$ is a non-singleton connected component. By compactness, choose $z,w\in C_0$ and an index $1\le j\le s$ attaining $\diam_\infty(C_0)=|z_j-w_j|>0$. Pass to the doubled group $G_{2s}=E^{2s+2}\times\Gm$, imposing the closed constraints of $Z_X$ independently on both $s$-tuples $(Z^{(1)},Z^{(2)})$ with shared auxiliary slots $(v_1,v_2,h)$. Consider the real low polynomial
+\[
+  f := |Z_j^{(1)} - Z_j^{(2)}|^2,
+\]
+which is strictly positive at the center $(z,w)$. Every continuous path in the augmented closed-constraint locus starting at $(z,w)$ keeps $(v_1,v_2,h)$ fixed and therefore projects into $C_0\times C_0$, so $f$ attains its maximum on its path component at $(z,w)$. By the path-component extremum proposition (\Cref{prop:s04-extremal}) at base scale~$1$, the nonzero value $f(z,w)$ has a $1$-moderate inverse, whence $|z_j-w_j|=\sqrt{f(z,w)}>e^{-u}=e^{-Y^b}$. \Cref{lem:s04-overspill} then extracts a single recursively computable threshold $b\ge 8$ satisfying both~(i) and~(ii).
+
+\medskip\noindent\textbf{Proof of~\textup{(iii)}.}
+From the finite algebraic codes of $(E,s,X,F)$, compute an integer $Y\ge\max(X+1,2)$ simultaneously bounding the degrees and heights of $X$, $X+1$, and all polynomials in $F$ (bounding compositum degrees by products of coefficient degrees and heights from primitive minimal polynomials as in \Cref{thm:s05-fixed-lift}). Compute the threshold $b\ge 8$ of~(i)--(ii) for $(E,s)$, choose a positive rational $r<e^{-Y^b}$ (approximating $e^{\pm X},e^{\pm(X+1)},e^{-Y^b}$ to arbitrary accuracy via truncated Taylor series with explicit remainder bounds), choose a positive rational $h<\min(\eta/4,r/100)$, and choose an integer $T\ge Y^b$ satisfying $e^{-T/Y^{b/4}}<h$. By~(ii), in both $Z_X$ and $Z_{X+1}$, distinct connected components lie at distance $>r$ and every non-singleton component has diameter $>r$.
+
+To approximate $Z_X$, choose a rational closed cube $K\subset\C^s$ strictly containing $\cB_X$. Systematically enumerate open rational boxes $B\subset\C^s$ of $\ell_\infty$-diameter $<h$ and interleave searches using \Cref{lem:s05-interval} for two classes of interval certificates on the closure $\overline{B}$:
+\begin{itemize}
+  \item \emph{Type~I (certified disjoint from $Z_X$):} either some slot has $\dist(\overline{B}_j,\Omega)<e^{-X}$, or $|z_j|>e^X$ throughout $\overline{B}$, or (after certifying $\overline{B}\subset U$) either $|\wp_\Omega(z_j)|>e^X$ or $|F_i|>0$ throughout $\overline{B}$;
+  \item \emph{Type~II (certified near-solution):} $\overline{B}\subset U$ and the interval upper bound on $R_X$ over $\overline{B}$ is strictly less than $e^{-T}$.
+\end{itemize}
+Every point of $Z_X$ lies in $U$ with $R_X=0<e^{-T}$ and therefore belongs to a small Type~II box; every point of $K\setminus Z_X$ either lies at distance $<e^{-X}$ from $\Omega$ or violates a box inequality or equation strictly, hence belongs to a small Type~I box (boxes admitting both certificates are harmless). By compactness of $K$, a finite subcover is reached in finite time, and exact covering of $K$ by finitely many rational open boxes is decided at each step by subdividing each real coordinate at all box endpoints. Upon termination, let $P_X$ be the finite set of Gaussian rational centers of all listed Type~II boxes. Every $z\in Z_X$ lies in some Type~II box (since Type~I boxes are disjoint from $Z_X$), hence $\dist_\infty(z,P_X)<h$; conversely, every $p\in P_X$ obeys $R_X(p)<e^{-T}$, so~(i) produces $z'\in Z_X$ with $\|z'-p\|_\infty\le e^{-T/Y^{b/4}}<h$. Thus $\dist_{\mathrm{Haus}}(P_X,Z_X)<h$, and $Z_X=\varnothing\iff P_X=\varnothing$.
+
+Form the finite graph $G_X$ on vertex set $P_X$ by joining $p,q\in P_X$ whenever $\|p-q\|_\infty<4h$ (an exact rational inequality on squared real and imaginary coordinate differences). Since $2h<r$, every $p\in P_X$ lies within $h$ of a unique connected component of $Z_X$; points associated to distinct components lie at distance $>r-2h>4h$ and are never joined. Conversely, all points associated to a single connected component $C\subseteq Z_X$ form a single graph component of $G_X$: the open $\ell_\infty$-balls of radius $h$ around them cover $C$ and each meets $C$, so if they split into two non-adjacent subsets (distance $\ge 4h$), the corresponding unions of open $h$-balls would disconnect $C$. Therefore the connected components of $G_X$ stand in bijection with the connected components of $Z_X$, each approximating its component to Hausdorff distance $<h<\eta$. Moreover, a singleton component yields a graph component of diameter $\le 2h < r/2$, whereas a non-singleton component yields a graph component of diameter $>r-2h>r/2$; hence the $r/2$ diameter test exactly separates relative isolated solutions from infinite connected components, proving~(a) and the relative-isolation part of~(b).
+
+Finally, repeat the identical procedure with $X+1$ in place of $X$ (using the same $Y,r,h,T$) to obtain $P_{X+1}$ and its graph components. Because $\cB_X\subset\operatorname{int}(\cB_{X+1})$, every $U$-globally isolated solution in $Z_X$ is already $\cB_X$-relatively isolated; conversely, a $\cB_X$-relatively isolated solution $z_0\in Z_X$ is globally isolated in $U$ if and only if its connected component $C_{X+1}(z_0)$ in $Z_{X+1}$ is a singleton (since $Z_{X+1}$ has finitely many closed components and contains a neighborhood of $z_0$ in $U$). For each singleton component representative $p\in P_X$ approximating $z_0$, there is a point $q\in P_{X+1}$ belonging to $C_{X+1}(z_0)$ with $\|p-q\|_\infty<2h$, while every point of $P_{X+1}$ belonging to any other component of $Z_{X+1}$ lies at distance $>r-2h>4h$ from $p$. Thus the $4h$-threshold uniquely identifies $C_{X+1}(z_0)$ and tests whether it is a singleton, completing~(b) and the proof.
+\end{proof}

@@ -1,0 +1,233 @@
+% Build using: latexmk -pdf main.tex (TeX Live 2025)
+% ============================================================================
+% Quantitative Exponential Geometry on Semiabelian Varieties:
+% Exact Lifting, Logarithmic Equidistribution and Integral Torsion Points
+% ============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% --- 1. Encoding, typography & geometry ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in,headheight=15pt,headsep=17pt]{geometry}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\allowdisplaybreaks[2]
+\DeclareMathSizes{9.35}{9.35}{7}{5}
+\numberwithin{equation}{section}
+
+% --- 2. Lists, tables, captions, TikZ & headers ---
+\usepackage{enumitem}
+\setlist[itemize]{topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+\setlist[enumerate]{topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=2em}
+\usepackage{booktabs,array,tabularx,longtable,graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds,decorations.pathreplacing,patterns}
+\usepackage{fancyhdr}
+
+% --- 3. Color palette (consistent with QEG I/II) ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{ink}{HTML}{12385A}
+\definecolor{sea}{HTML}{006863}
+\definecolor{clay}{HTML}{9F431D}
+\definecolor{leaf}{HTML}{176442}
+\definecolor{wine}{HTML}{8E2630}
+\definecolor{paperbg}{HTML}{F7F9FB}
+\definecolor{warmbg}{HTML}{FFF8EB}
+\definecolor{greenbg}{HTML}{F1F8F4}
+
+\setlength{\emergencystretch}{2.2em}
+\clubpenalty=8000
+\widowpenalty=8000
+\raggedbottom
+
+% --- 4. Hyperlinks, page backreferences & cleveref ---
+\usepackage{xurl}
+\usepackage[
+  hypertexnames=false,
+  colorlinks=true,
+  linkcolor=wine,
+  citecolor=leaf,
+  urlcolor=ink,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  bookmarksnumbered=true,
+  pdfauthor={Kun He and Wenjie Jian},
+  pdftitle={Quantitative Exponential Geometry on Semiabelian Varieties: Exact Lifting, Logarithmic Equidistribution and Integral Torsion Points},
+  pdfsubject={Exact lifting, semiabelian varieties, logarithmic equidistribution, Ih conjecture, Grant-Ih conjecture, Mordell-Lang, Mazur conjecture, first-order decidability}
+]{hyperref}
+\usepackage{bookmark}
+
+% Use printed page numbers for page backreferences independently of theorem anchors
+\makeatletter
+\let\QEGPageAnchor\Hy@EveryPageAnchor
+\def\Hy@EveryPageAnchor{\begingroup\Hy@hypertexnamestrue\QEGPageAnchor\endgroup}
+\makeatother
+
+\renewcommand*{\backref}[1]{}
+\renewcommand*{\backrefalt}[4]{%
+  \ifcase #1\relax\or
+    \textcolor{gray}{\footnotesize(Cited on p.~#2.)}%
+  \else
+    \textcolor{gray}{\footnotesize(Cited on pp.~#2.)}%
+  \fi
+}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% --- 5. Theorem environments (shared section counter + restatable) ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\declaretheorem[name=Theorem,numberwithin=section]{theorem}
+\declaretheorem[name=Lemma,sibling=theorem]{lemma}
+\declaretheorem[name=Proposition,sibling=theorem]{proposition}
+\declaretheorem[name=Corollary,sibling=theorem]{corollary}
+\declaretheorem[name=Claim,sibling=theorem]{claim}
+\declaretheorem[name=Fact,sibling=theorem]{fact}
+\declaretheorem[name=Conjecture,sibling=theorem]{conjecture}
+\declaretheorem[name=Definition,sibling=theorem,style=definition]{definition}
+\declaretheorem[name=Problem,sibling=theorem,style=definition]{problem}
+\declaretheorem[name=Open Problem,sibling=theorem,style=definition]{openproblem}
+\declaretheorem[name=Example,sibling=theorem,style=definition]{example}
+\declaretheorem[name=Input,sibling=theorem,style=definition]{extinput}
+\declaretheorem[name=Assumption,sibling=theorem,style=definition]{hypothesis}
+\declaretheorem[name=Remark,sibling=theorem,style=remark]{remark}
+
+\crefname{extinput}{Input}{Inputs}
+\Crefname{extinput}{Input}{Inputs}
+\crefname{hypothesis}{Assumption}{Assumptions}
+\Crefname{hypothesis}{Assumption}{Assumptions}
+\crefname{claim}{Claim}{Claims}
+\Crefname{claim}{Claim}{Claims}
+\crefname{fact}{Fact}{Facts}
+\Crefname{fact}{Fact}{Facts}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\Crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{problem}{Problem}{Problems}
+\Crefname{problem}{Problem}{Problems}
+\crefname{openproblem}{Open Problem}{Open Problems}
+\Crefname{openproblem}{Open Problem}{Open Problems}
+\crefname{example}{Example}{Examples}
+\Crefname{example}{Example}{Examples}
+\crefname{remark}{Remark}{Remarks}
+\Crefname{remark}{Remark}{Remarks}
+
+% --- 6. Macros, Part banners & headers ---
+\input{macros}
+
+\newcommand{\qegpart}[2]{%
+  \clearpage
+  \refstepcounter{part}%
+  \addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+  \markboth{#2}{#2}%
+  \noindent{\small\sffamily\bfseries\color{sea}PART \thepart}\par
+  \vspace{4pt}%
+  \noindent{\LARGE\bfseries\color{ink}#1\par}%
+  \noindent{\color{sea}\rule{\linewidth}{0.75pt}}\par
+  \vspace{6pt}%
+}
+
+\fancypagestyle{qeg}{%
+  \fancyhf{}%
+  \fancyhead[L]{\small\textcolor{ink}{\sffamily QEG III\quad\textbar\quad\leftmark}}%
+  \fancyhead[R]{\small\textcolor{ink}{Kun He and Wenjie Jian}}%
+  \fancyfoot[C]{\small\thepage}%
+  \renewcommand{\headrulewidth}{0.3pt}%
+}
+\renewcommand{\sectionmark}[1]{}
+\renewcommand{\subsectionmark}[1]{}
+
+% --- 7. Title & Authors (consistent with QEG I/II) ---
+\title{\vspace{-1em}\textbf{Quantitative Exponential Geometry on Semiabelian Varieties:\\[4pt]Exact Lifting, Logarithmic Equidistribution and Integral Torsion Points}}
+\author{%
+  Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and
+  Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}%
+}
+\date{}
+
+% ============================================================================
+\begin{document}
+
+% ---- Front matter (Roman numerals) ----
+\pagenumbering{roman}
+\pdfbookmark[0]{Title and abstract}{front}
+\maketitle
+\thispagestyle{empty}
+\input{sections/00-abstract}
+
+\clearpage
+\input{sections/00-questions}
+
+\clearpage
+\pdfbookmark[0]{Contents}{contents}
+\setcounter{tocdepth}{2}
+\begingroup\small\setlength{\parskip}{0pt}\linespread{0.96}\selectfont
+\tableofcontents
+\endgroup
+
+% ---- Main body (Arabic numerals from 1) ----
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\pagestyle{qeg}
+\markboth{Introduction}{Introduction}
+\input{sections/01-intro}
+
+\markboth{Technical overview}{Technical overview}
+\input{sections/02-overview}
+
+\markboth{Preliminaries and inputs}{Preliminaries and inputs}
+\input{sections/03-prelim}
+
+\qegpart{Analytic Leaves, Upgrading and Isolated-Root Separation Engines}{Leaf and upgrading engines}
+\input{sections/04-leaf-engine}
+
+\qegpart{Elliptic Exponential Graphs: Lifting, Endomorphism Ranks, Sharp Lengths and Unconditional Regimes}{Elliptic exponential graphs}
+\input{sections/05-elliptic-lifting}
+\input{sections/06-elliptic-rank}
+\input{sections/07-elliptic-unconditional}
+
+\qegpart{General Semiabelian Varieties: Lifting, Integer Rows, Algebraic and Torsion Cosets}{General semiabelian theory}
+\input{sections/08-semiabelian-lifting}
+\input{sections/09-cosets-homogeneous}
+\input{sections/10-torsion-cosets}
+
+\qegpart{Same-Dimension Equivalences and Converse Reduction}{Equivalences and converse}
+\input{sections/11-equivalences}
+\input{sections/12-converse}
+
+\qegpart{Logarithmic Equidistribution and Ih's Conjecture on Abelian Varieties}{Abelian equidistribution and Ih}
+\input{sections/13-torsion-tail}
+\input{sections/14-ih-abelian}
+
+\qegpart{The Grant--Ih Torsion Theorem on Non-Split Semiabelian Varieties}{Non-split Grant--Ih theorem}
+\input{sections/15-semiabelian-tail}
+\input{sections/16-grant-ih}
+
+\qegpart{Algorithms and Real Topology}{Algorithms and real topology}
+\input{sections/17-return-lattices}
+\input{sections/18-mazur-real}
+\input{sections/19-first-order}
+
+\clearpage
+\markboth{Concluding remarks}{Concluding remarks}
+\input{sections/20-conclusion}
+
+\clearpage
+\markboth{References}{References}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup
+\fontsize{9.35}{10.95}\selectfont
+\let\qegOldBib\thebibliography
+\renewcommand{\thebibliography}[1]{\qegOldBib{#1}\setlength{\itemsep}{2.5pt}\setlength{\parsep}{0pt}}
+\bibliographystyle{alphaurl}
+\bibliography{refs}
+\endgroup
+
+\end{document}
