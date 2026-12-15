@@ -1,0 +1,267 @@
+\section{Polynomial-time lattice descriptions in fixed dimension}
+\label{laur:section}
+
+In \Cref{unit:lattice} one could try all pairs of monomials in
+place of all partitions if one knew how far apart their exponent
+vectors could be in a minimal block. The exponent in
+\Cref{unit:main} depends on the size of the block. We now replace
+this dependence by a bound on the dimension of the support.
+This will allow both the number of equations and the number
+of integer parameters to vary.
+
+\begin{theorem}[A polynomial list of affine lattices]\label{laur:main}
+Assume \Cref{in:lift,gap:freeze}. Fix positive integers $s,r$.
+Let $g_1,\ldots,g_r$ be nonzero complex algebraic numbers and let
+$M(n)$ be an $s$ by $r$ matrix of integer affine forms on
+$n\in\Z^k$. Define
+\[
+          X_i(n)=\prod_{j=1}^r g_j^{M_{ij}(n)}
+                         \qquad(1\le i\le s).
+\]
+Given a list of explicit polynomials $P_1,\ldots,P_b$ in $s$
+variables, one can compute
+\[
+       \{n\in\Z^k:P_1(X(n))=\cdots=P_b(X(n))=0\}
+\]
+as a finite union of affine integer lattices in deterministic
+polynomial bit time, including the output. All forms are given
+by their full binary coefficient lists, so the input charges $k$.
+Use the algebraic representations of \Cref{thm:rank}, with
+rational coefficients or coefficients in one effectively
+presented number field as specified there. Degrees of the
+polynomials are charged by value. Negative powers are allowed
+with the same convention on absolute degrees.
+\end{theorem}
+
+The assertion keeps $s$ and $r$ fixed, even when $k$ is large.
+In particular the same matrix of forms is used by all equations.
+The following bound will be applied to subsets of their supports,
+without first finding those subsets.
+
+\subsection{The diameter of a minimal block}
+
+\begin{lemma}\label{laur:diameter}
+Let $g$ be independent modulo torsion and let $M$ be any integer
+$s$ by $r$ matrix. Suppose
+\[
+          \sum_{\nu\in E} c_\nu g^{\nu M}=0
+\]
+is a minimal zero sum, where $E\subset\Z^s$ is finite and nonempty,
+the $c_\nu$ are nonzero, and the elements of $E$ are rows.
+Let $B\ge2$ bound $|E|$, the norms $\|\nu\|_\infty$, the
+logarithmic heights of the $c_\nu,g_j$ and the degree of their
+joint number field. Under the assumptions of \Cref{laur:main},
+\begin{equation}\label{laur:pair}
+           H=\max_{\nu,\mu\in E}\|(\nu-\mu)M\|_\infty
+                      \le B^{C(s,r)}
+\end{equation}
+for a computable integer $C(s,r)$.
+\end{lemma}
+\begin{proof}
+Choose $\nu_0$ maximizing $|g^{\nu M}|$ and divide the sum by
+$g^{\nu_0 M}$. Write $v=\nu-\nu_0$, let $E_0=E-\nu_0$,
+put $\ell_v=\log|g^{vM}|\le0$, and set $Y=B+\log(2+H)$.
+The row $\nu_0 M$ itself may be arbitrarily large.
+
+\smallskip\noindent\textit{Enlarging a span.}
+Start with the empty list and $R=Y$. Maintain independent
+$v_1,\ldots,v_a\in E_0$ with $|\ell_{v_i}|\le R$, and let
+$W$ be their rational span. When $W$ misses a support difference,
+minimality implies
+\[
+         S_W=\sum_{v\in E_0\cap W}c_{\nu_0+v}g^{vM}\ne0 .
+\]
+We claim $|S_W|>\exp(-R^{C_1})$, with $C_1$ depending only
+on $s,r$. For $a=0$ this follows from the product formula for
+$c_{\nu_0}$. Otherwise take the absolute value $\Delta$ of a
+nonzero $a$ by $a$ minor of the rows. Cramer's rule gives
+\[
+   \Delta v=\sum_{i=1}^a u_i(v)v_i,\qquad
+   1\le\Delta\le a!(2B)^a,\qquad |u_i(v)|\le a!(2B)^a
+\]
+for all included $v$. Set $y_i=\operatorname{Log}(g^{v_iM})$.
+Then, for some $\Delta$-th root of unity $\omega_v$,
+\begin{equation}\label{laur:omega}
+             g^{vM}=\omega_v
+                \prod_i \exp(y_i/\Delta)^{u_i(v)}.
+\end{equation}
+Indeed the $\Delta$-th powers agree. This accounts for the
+branch choices even for nonreal generators.
+
+Choose one $\Delta$-th root of each $g_j$ and a primitive
+$\Delta$-th root of unity. Each $\exp(y_i/\Delta)$ is a product
+of powers of these $r+1$ bases. The exponents on the first $r$
+bases are the entries of $v_iM$ of modulus at most $H$, and the
+remaining exponent can be taken between zero and $\Delta-1$.
+The field degree after adjunction is at most $B\Delta^{r+1}$.
+The moduli and inverse moduli of the resulting products are at
+most $e^R$. Formula \eqref{laur:omega} represents $S_W$ as a
+Laurent polynomial, with coefficients in this field, in at most
+$s$ such products. Clearing negative powers gives a polynomial
+of degree $R^{O_{s,r}(1)}$ and coefficient heights at most
+$R^{O_{s,r}(1)}$. Here the number of summands is at most $B$.
+The clearing monomial and its inverse have logarithmic moduli
+bounded above by $R^{O_{s,r}(1)}$. Apply \Cref{gap:freeze} with
+arguments zero and the indicated shifts. The budget is a fixed
+power of $R$ since the binary lengths of the shift exponents
+are $O_{s,r}(R)$. Undoing the clearing gives the claim.
+
+If every omitted row had
+$\ell_v<-R^{C_1}-B^2-\log|E|-2$, then the omitted sum would
+have modulus less than $|S_W|$, since $|c_\nu|\le e^{B^2}$.
+Thus an independent row can be added with new budget
+$R+R^{C_1}+B^2+\log|E|+2$. At most $s$ enlargements give a
+basis for the entire difference span. In particular each final
+$|y_i|$ is bounded by $Y^{O_{s,r}(1)}$, using the principal
+argument bound.
+
+\smallskip\noindent\textit{Returning to the integer exponents.}
+Take $\Delta$ for the final basis. If its size $a$ is zero
+then $H=0$ already. Otherwise \eqref{laur:omega} holds for
+every $v\in E_0$. The normalized zero sum has exponents
+$\sum_i u_i(v)y_i/\Delta$ with coefficients
+$c_{\nu_0+v}\omega_v$. For $v=0$ and $v=v_i$ choose $\omega_v=1$
+and coefficient rows $0,\Delta e_i$ respectively. These are
+exactly the marked terms required in \Cref{unit:elimination}.
+All $y_i$ are integer forms on $\lambda$ with first $r$ entries
+$v_iM$, and the last coefficients have absolute value at most
+$rH+1$. Hence every hypothesis of that lemma holds with parameter
+a fixed power of $Y$, even when $|E|$ varies. It follows that each
+$\|v_iM\|_\infty\le Y^{O_{s,r}(1)}$. Cramer's formulas give this
+bound for all $vM$ and then for their pairwise differences.
+Absorb $\log(2+H)$ as in \eqref{unit:absorb} to obtain
+\eqref{laur:pair}.
+\end{proof}
+
+\subsection{Cutting the parameter lattice by pairs}
+
+\begin{proof}[Proof of \Cref{laur:main}]
+First let the generators be independent modulo torsion. Choose
+one integer $B$ for all the supports as in \Cref{laur:diameter}.
+The representation assumptions give such a $B$ of polynomial
+numerical size, for instance by the degree product bound for
+the fixed list of generators and the field of coefficients.
+In the prescribed power basis the height inequalities from
+\Cref{sec:input} bound the height of each coefficient by a
+polynomial in the description length. Remove zero terms.
+For each pair in one support list the constraints
+\begin{equation}\label{laur:slices}
+           (\nu-\mu)M(n)=b',\qquad
+           b'\in\Z^r,\quad \|b'\|_\infty\le B^{C(s,r)} .
+\end{equation}
+There are polynomially many since $r$ is fixed. They refer to
+the original supports, not to expansions after lattice substitution.
+
+Start on the full integer lattice. At a node with affine lattice
+$\Lambda=n_0+U\Z^h$, consider each equation separately.
+Group its terms by equality of the linear parts of
+$\nu M(n_0+Uz)$ as functions of $z$. Within one group the
+evaluation at $n_0+Uz$ is its value at $n_0$ times a common
+nonzero factor. Check the group sum at $n_0$ by applying
+\Cref{thm:rank} to the corresponding subpolynomial, with additive
+exponents zero. For Laurent input first multiply by a monomial
+to make every exponent nonnegative. This can rotate the value
+but preserves simultaneous vanishing of both real and imaginary
+parts, and costs only polynomial degree. The entries of $M(n_0)$ are used in binary,
+even for a lattice far from the origin.
+
+If every group vanishes, output $\Lambda$. Otherwise choose an
+equation with a nonvanishing group. For each constraint
+\eqref{laur:slices} from that equation which is nonconstant on
+$\Lambda$, recurse on the intersection if nonempty. At each child
+we test all the original equations again. To prove completeness
+consider a solution $n_*$ in $\Lambda$ and partition the chosen
+equation at $n_*$ into minimal zero sums. Some block meets two
+different groups, since otherwise each group would vanish at
+$n_*$ and hence at $n_0$. By \Cref{laur:diameter} a crossing
+pair in that block satisfies one of \eqref{laur:slices} at $n_*$.
+The constraint is nonconstant on $\Lambda$ by the grouping rule.
+Thus some child retains $n_*$. Soundness follows from the test
+at output nodes. The algorithm never enumerates the partitions.
+
+All scalar constraint rows belong to the rational span of the
+linear parts of the $sr$ entries of $M$. Each nonempty recursive
+step increases the rank of the imposed rows, so the depth is at
+most $sr$, even for large $k$. One may recompute the lattice at
+a node from the constraints along its path. There are at most
+$sr^2$ scalar equations. For clarity, handle one equation at a
+time in the current free variables. Apply two-coordinate
+unimodular gcd operations to put its row in the form
+$(h',0,\ldots,0)$. A nonzero $h'$ gives a divisibility test and
+fixes one new coordinate, while a zero row is checked directly.
+The running gcd and each new entry combined with it have bit
+length bounded by the row input length up to a constant. The
+product of $O(k)$ such elementary transformations has polynomial
+bit length by the matrix norm bound. As the number of equations
+per path is bounded, all matrices, point coordinates and the
+number of nodes have polynomial cost. This proves the claim for
+independent generators.
+
+For general generators apply \Cref{unit:torsion}. Express the
+original products in the new basis, and let $J$ be a common
+multiple of the torsion orders, taking their product if needed.
+Its numerical size is polynomial for fixed $r$. Split the
+$sr$ entries of $M(n)$ into residue classes modulo $J$.
+This gives only polynomially many branches. One must not
+enumerate residues of all $k$ parameters. In each branch the
+torsion factors enter the coefficients. Their common field has
+polynomial degree since the roots of unity used here are powers
+of products from the original fixed tuple. Their heights are zero.
+For the group tests at $n_0$ simply use the corresponding
+subpolynomial in the original generators. This avoids any
+assumption about constructing a new power basis. If all
+generators were torsion, one such evaluation suffices per
+equation per branch.
+
+One can implement the entry congruences by adjoining one integer
+variable per congruence and one scalar equation. In the enlarged
+lattice the extra variables are determined by $n$, so projection
+is injective on this lattice. Its projected generators describe
+the required lattice of parameters. The rank bound for subsequent
+cuts still applies to the linear parts of $M$ restricted to that
+lattice. This completes the polynomial time and output bounds.
+\end{proof}
+
+There is a second test for vanishing of a group in the independent
+case. Join two of its exponent vectors at $n_0$ when their distance
+is at most $B^{C(s,r)}$. A minimal vanishing block lies inside
+one connected component by \Cref{laur:diameter}. Thus the sum is
+zero exactly when the sum in each component is zero. Subtraction
+of one anchor exponent in a component leaves entries bounded by
+the number of terms times $B^{C(s,r)}$. In an effective common
+field these tests use only ordinary arithmetic on powers of
+polynomial numerical size.
+
+\begin{corollary}[Several affine matrix clocks]\label{laur:matrix}
+Under the same assumptions, fix a number of invertible rational
+matrices $A_i$ of fixed sizes, diagonalizable over $\C$, and give
+integer affine forms $L_i(n)$ in binary on the same $\Z^k$.
+For an explicit list of rational polynomial equations in the
+entries of the matrices $A_i^{L_i(n)}$, their full common solution
+set in $\Z^k$ can be output as a polynomial-size list of affine
+integer lattices in deterministic polynomial bit time.
+\end{corollary}
+\begin{proof}
+For each pair consisting of a matrix and one of its distinct
+eigenvalues introduce a coordinate $\lambda^{L_i(n)}$. Retain
+separate coordinates even when two eigenvalues are equal or
+multiplicatively dependent across matrices. The spectral projectors
+give linear expressions in these coordinates for the matrix
+entries. For instance the projector for $\lambda$ is the product
+of $(A_i-\eta I)/(\lambda-\eta)$ over the other distinct eigenvalues
+$\eta$ of $A_i$. Invertibility allows negative times. The spectral
+data lie in a field of bounded degree and have polynomial
+description length, by the fixed-size algebraic operations of
+\Cref{sec:digits,sec:mixed}. Equivalently one may retain the fixed
+list of nonzero projector entries as extra coordinates with constant
+exponent one and use rational coefficients. Polynomial expansion
+in this fixed number of variables, at explicit degrees, has
+polynomial size and coefficient bit length. Apply \Cref{laur:main}.
+\end{proof}
+
+For nonnegative clocks intersect this description with the
+corresponding linear inequalities. Even in one variable a sign
+condition can define a proper half-line. Such a set is not a
+finite union of affine integer lattices. The next sections
+address existence for systems with inequalities.
+

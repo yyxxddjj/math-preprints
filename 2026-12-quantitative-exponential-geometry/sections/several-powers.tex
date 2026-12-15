@@ -1,0 +1,560 @@
+\section{Several power predicates}\label{pow:section}
+
+Can one decide existential sentences about integers with addition,
+order and the three sets of powers of $2,3,5$? Nieuwveld asks this
+question explicitly \cite[p.~15]{Nieuwveld} and points to a difficulty
+already visible in the relative order of powers. One has to understand
+how closely the three logarithmic scales can align. A second difficulty
+is cancellation. Even if two terms are by far the largest in a sum,
+their difference may be much smaller than either one. We use density
+for the first issue and separate exact from approximate cancellation
+for the second.
+
+For $b>1$ write $b^\N=\{b^n:n\ge0,\ n\in\Z\}$ and
+$b^\Z=\{b^n:n\in\Z\}$. Each set denotes a unary membership predicate.
+The multiplicative rank of a list of positive bases is the rank of
+the subgroup of $\R_{>0}$ they generate.
+
+\begin{theorem}[Three bases and longer lists]\label{pow:main}
+Assume \Cref{in:lift} with its computable thresholds, hence also
+\Cref{gap:freeze}. For a finite list $b_1,\ldots,b_k>1$ of
+multiplicative rank $s$, suppose
+\[
+                         s=k\qquad\text{or}\qquad s\le2 .
+\]
+There is a uniform decision procedure for existential sentences in
+each of the following structures, with the indicated input bases.
+\begin{enumerate}
+\item For integers $b_j$, the structure is
+$\langle\Z,0,1,+,<,b_1^\N,\ldots,b_k^\N\rangle$.
+\item For real algebraic $b_j$, the structure is
+$\langle\R,0,1,+,-,\cdot,<,b_1^\Z,\ldots,b_k^\Z\rangle$.
+Real algebraic parameters are allowed.
+\end{enumerate}
+In particular both results hold for every triple of bases in the
+respective domains, including $2,3,5$.
+\end{theorem}
+
+The bases, their number, and the number of variables may vary with
+the input. Real algebraic numbers are specified by integer polynomials
+and rational isolating intervals. The quantifier-free matrix can use
+arbitrary Boolean operations. The languages contain neither a function
+$n\mapsto b^n$ nor a B\"uchi predicate giving the largest power dividing
+an integer. We claim decidability without a time bound.
+
+Karimov, Luca, Nieuwveld, Ouaknine and Worrell
+\cite[Theorem~1]{PowKLNOW} proved the integer result for two bases
+unconditionally. Bacik et al.\ \cite[Section~1]{PowBacik} also identify
+three or more predicates as a remaining difficulty. Over the reals,
+Gallego-Hern\'andez and Mansutti \cite[Section~8]{GHM} ask for even
+one pair with $b_1^\Z\cap b_2^\Z=\{1\}$. For two fixed independent
+algebraic generators, Goel \cite[Proposition~6.2]{Goel} already
+covers the sign problem below using the arithmetic inputs of that
+preprint. We give a uniform proof from the same lifting input as in
+the higher-rank case. The distinction between rank and list length is
+essential to this proof. Any dependent triple has rank at most two.
+
+\begin{theorem}[Algebraic bases together with exponentials]\label{pow:mixed}
+Assume \Cref{in:lift} with its computable thresholds. The real
+result holds for the combined list
+\[
+          g_1,\ldots,g_r,\quad e^{\beta_1},\ldots,e^{\beta_q},
+\]
+where the $g_j>1$ are multiplicatively independent real algebraic
+numbers and the $\beta_j$ are positive real algebraic numbers given
+as input. Assume that $\beta_1,\ldots,\beta_q$ are linearly independent
+over $\Q$ and that $1/\beta_1,\ldots,1/\beta_q$ are also linearly
+independent over $\Q$. The bases themselves may be named as constants.
+Either list may be empty. When $r=0$ it suffices to assume the bound
+in \Cref{gap:freeze} with computable exponents.
+\end{theorem}
+
+For example one may take $2,3,5,e,e^{\sqrt2},e^{\sqrt3}$.
+The two independence tests for $1,\sqrt2,\sqrt3$ follow from
+independent sign changes in $\Q(\sqrt2,\sqrt3)$ and the fact that
+each reciprocal is a nonzero rational multiple of the original entry.
+
+\subsection{From membership to simultaneous signs}
+
+We prove both theorems together. Write $g_{r+j}=e^{\beta_j}$ in
+\Cref{pow:mixed} and put $s=r+q$. For the algebraic case alone take
+$q=0$ and choose positive generators $g_1,\ldots,g_s$ forming a basis
+of the multiplicative group of the input list. By \Cref{unit:torsion}
+we can compute these generators and the integer exponent vectors of
+the input bases. Positivity excludes all torsion except $1$, and we
+can invert a generator less than $1$. For an independent input list
+take the list itself. The conditions on the $\beta_j$ can be checked
+by rational linear algebra in a common number field.
+
+Our intermediate problem asks whether a Boolean combination of signs
+of finitely many rows is realized at some $x\in\Z^d$. A row has form
+\begin{equation}\label{pow:row}
+   F_i(x)=\sum_{j\in J_i} f_{ij}(x),\qquad
+   f_{ij}(x)=c_{ij}\prod_{\ell=1}^s g_\ell^{L_{ij\ell}(x)},\qquad
+   L_{ij\ell}(x)=p_{ij\ell}+m_{ij\ell}\cdot x ,
+\end{equation}
+with nonzero real algebraic $c_{ij}$ and integral affine forms $L_{ij\ell}$.
+We allow two cases.
+\begin{enumerate}
+\item In the \emph{grouped case}, partition the variables as
+$x=(x^{(1)},\ldots,x^{(s)})$. In every row $L_{ij\ell}$ uses only
+$x^{(\ell)}$. This applies to independent algebraic lists and to
+\Cref{pow:mixed}.
+\item In the \emph{low-rank case}, $q=0$, $s\le2$, and
+each form can use all the variables.
+\end{enumerate}
+If $s=0$ all rows are constants. For $s=2$ in the second case the
+reduction to the formulation in \cite[Proposition~6.2]{Goel} takes
+one pair of exponents per term and expresses each sign as a
+semialgebraic condition on the resulting pairs of powers.
+
+To obtain these rows, first push negations down to atoms. A positive
+power atom on $u$ imposes $u=v$ for a fresh value $v$ ranging over
+the indicated powers. Over the reals its negation is expressed by
+\[
+          u\le0 \quad\lor\quad
+          \exists v\in b^\Z\ \ (v<u<bv).
+\]
+This follows from the consecutive intervals between powers.
+The new witnesses can all be brought to the front since their domains
+are nonempty. Treat the power values and the bases as free parameters
+and eliminate the ordinary real variables over real closed fields
+as in \Cref{in:rcf}. Substitute the powers in the resulting
+polynomial signs. Each new integer exponent belongs to the block
+of its base when the list is independent. Rewriting a dependent list
+in the chosen generators may mix blocks, which is allowed at rank
+at most two. Powers of named constants contribute to the offsets
+$p_{ij\ell}$, so the $c_{ij}$ remain algebraic. We always omit terms
+with zero algebraic coefficient.
+
+Over the integers the negation is
+\[
+          u<1 \quad\lor\quad
+          \exists v\in b^\N\ \ (v<u<bv).
+\]
+Here multiplication by the given integer $b$ is repeated addition.
+Presburger elimination of the ordinary variables gives linear signs
+and congruences with fixed positive moduli in the power values
+\cite[Section~2.1]{PowKLNOW}.
+Clear any rational denominators in a congruence, multiplying its
+modulus by the same positive integer. For each $v=b^z$, $z\in\N$,
+iterate multiplication by $b$ modulo the least common multiple of
+these moduli (one for the empty list) until a residue repeats. This computes
+a finite prefix and a period even when $b$ is not a unit modulo the
+modulus. Split $z$ into prefix singletons and progressions $a+Th$,
+where $a$ is the first index in its progression, $T>0$ and $h\in\N$.
+Every occurrence of the same parameter receives the same substitution.
+All congruences now have known truth values. Let $h$ range over $\Z$
+and include the test $b^h\ge1$ to recover $h\ge0$. This last test too
+has form \eqref{pow:row} after rewriting the bases. It remains in the
+Boolean formula throughout the reduction to signs.
+
+\subsection{Eliminating equalities without losing the variable blocks}
+
+At any specified $x\in\Z^d$ we can test for zero by grouping terms with
+the same algebraic exponent
+\[
+              \alpha_{ij}(x)=\sum_{h=1}^q\beta_h L_{ij,r+h}(x).
+\]
+Within each group sum the algebraic factors
+$c_{ij}\prod_{\ell\le r}g_\ell^{L_{ij\ell}(x)}$ exactly.
+By Lindemann--Weierstrass \cite[Theorem~1.1]{Huang} the row vanishes
+precisely when each such sum vanishes. Once zero is excluded, refinement
+of certified approximations gives the sign.
+
+\begin{lemma}\label{pow:zero}
+The integer solutions of any finite family of row equalities form
+an effectively computable finite union of affine integer lattices.
+In the grouped case each lattice is a product over the blocks.
+\end{lemma}
+\begin{proof}
+For each row enumerate the partitions of its terms. Impose equality
+of the $\alpha_{ij}$ within each part and vanishing of its sum of
+algebraic factors. Every solution occurs for the partition by actual
+values, and every successful partition gives a solution, even if
+distinct parts have equal values. Rational independence of the
+$\beta_h$ turns equality of two exponents into the separate equations
+$L_{ij,r+h}=L_{ij',r+h}$ for all $h$. For the algebraic factors
+use \Cref{unit:lattice}, or just sum constants when $r=0$.
+Thus each branch requires only integral linear equations, separate
+in each block in the grouped case. Intersect branches across rows
+and use Smith normal form to discard inconsistencies and obtain
+parametrizations $x=x_0+Uy$ with $U$ integral of full column rank,
+block diagonal when required.
+\end{proof}
+
+Enumerate all joint sign vectors accepted by the Boolean formula.
+On each branch solve all its equalities by \Cref{pow:zero} and
+substitute the resulting parametrizations into its strict inequalities,
+reversing negative signs. This leaves conjunctions $F_i>0$ of the
+same type. Substitution does not increase the number of terms per
+retained row. In particular, even if a zero sum involves only terms
+with identical linear parts, removing the equality deletes those terms
+from the problem. We can keep all offsets and repeated terms in the
+other rows. Combining them into a single coefficient could introduce
+transcendental coefficients in \Cref{pow:mixed}.
+
+We decide strict conjunctions by induction in lexicographic order on
+\[
+                        \left(d,\ \sum_i |J_i|\right).
+\]
+A return to a Boolean problem in smaller dimension is allowed by
+the preceding reduction. An empty conjunction succeeds, an empty row
+fails and dimension zero uses the sign test above.
+
+\subsection{When a discrete variable can be eliminated by density}
+
+Write $\lambda_\ell=\log g_\ell$, and put
+\[
+ a_{ij}=\sum_\ell\lambda_\ell m_{ij\ell},\qquad
+ \gamma_{ij}=c_{ij}\prod_\ell g_\ell^{p_{ij\ell}},\qquad
+ f_{ij}(x)=\gamma_{ij}\exp(a_{ij}\cdot x).
+\]
+Under \eqref{eq:sc} the logarithms of the independent algebraic
+generators are algebraically independent over $\Qbar$, since
+adjoining algebraic constants does not change transcendence degree.
+Consequently the field generated over the real algebraic numbers by
+the $\lambda_\ell$ admits exact tests of equality and order. Test
+polynomial identities formally in the first $r$ entries, with
+$\lambda_{r+h}=\beta_h$ algebraic, and approximate any certified
+nonzero value until its sign is known. In particular
+\begin{equation}\label{pow:indep}
+        1/\lambda_1,\ldots,1/\lambda_s
+        \quad\text{are linearly independent over }\Q .
+\end{equation}
+Indeed, on multiplying a relation by $\prod_{\ell\le r}\lambda_\ell$,
+the coefficients of the monomials missing one of the first $r$
+logarithms vanish separately. The remaining relation is among the
+$1/\beta_h$. For $r=0$ all these facts follow from the assumptions
+on the $\beta_h$ and algebraic arithmetic alone.
+
+Choose a reference $j_i\in J_i$ in each row. Stack the differences
+$a_{ij}-a_{ij_i}$ as the rows of a real matrix $B$ with $d$ columns.
+After division by $\exp(a_{ij_i}\cdot x)>0$, the strict tests read
+\begin{equation}\label{pow:open}
+            \sum_{j\in J_i}\gamma_{ij}\exp((Bx)_{ij})>0 .
+\end{equation}
+They define an open set in the coordinates $Bx$. We will exploit
+this only after eliminating all equalities.
+
+We recall a density criterion. A subgroup of a finite-dimensional
+real vector space $V$ is dense if and only if every real linear
+functional on $V$ taking integral values on the subgroup is zero.
+For completeness, let $H$ be the closure and let $E$ be a largest
+vector subspace contained in $H$. In a Euclidean metric the projection
+of $H$ onto $E^\perp$ equals $H\cap E^\perp$. This is discrete, since
+a sequence of nonzero elements tending to zero with convergent unit
+directions would give a line in the limit by taking integer multiples.
+If $H\ne V$, this discrete subgroup admits a nonzero integral-valued
+functional on $E^\perp$. Indeed take a functional vanishing on its
+span if the span is proper. Otherwise a basis from the subgroup
+generates a lattice of finite index, since a compact fundamental
+parallelepiped meets the closed discrete subgroup in finitely many
+points. Multiply a dual basis vector by that index. Extending by zero
+on $E$ proves the criterion, the converse following by continuity.
+
+\begin{lemma}[Elimination by density]\label{pow:dense}
+Suppose an integral unimodular change $x=Un+Vy$ with $n\in\Z^a$,
+$a>0$, is given, blockwise in the grouped case. Suppose
+$BU\Z^a$ is dense in a real subspace $D$ for which a rational basis
+is known. Feasibility of \eqref{pow:open} reduces to a Boolean sign
+problem of the same type in the $d-a$ variables $y$.
+\end{lemma}
+\begin{proof}
+Fix $y$. The open conditions meet $BVy+BU\Z^a$ if and only if they
+meet $BVy+D$. Clear denominators in a basis of $D$ to write a general
+element as $\sum_\nu t_\nu v_\nu$ with $v_\nu$ integral. Replacing
+$e^{t_\nu}$ by arbitrary $Y_\nu>0$ gives the factors
+\[
+       \exp((BVy)_{ij})\prod_\nu Y_\nu^{(v_\nu)_{ij}} .
+\]
+Treat the bases and the powers of each base in the remaining integer
+variables as formal parameters. Both $\exp((BVy)_{ij})$ and the
+offset factors of $\gamma_{ij}$ are Laurent monomials in these
+parameters. Multiplication by positive monomials clears all negative
+exponents. Eliminate $Y_\nu>0$ over the reals and expand the resulting
+polynomial tests after substitution. Products add integral affine
+forms, preserving the prescribed blocks. If $D=0$ one simply deletes
+$n$.
+\end{proof}
+
+Suppose first that $B$ has deficient column rank in the grouped case.
+Then $B=(\lambda_1 A_1\ \cdots\ \lambda_s A_s)$ with integral $A_\ell$.
+Removing the column scalings, find a nonzero integral kernel vector
+$(v_1,\ldots,v_s)$ for $(A_1\ \cdots\ A_s)$. For each nonzero block
+write $v_\ell=h_\ell u_\ell$ with $h_\ell>0$ integral and $u_\ell$
+primitive, and put $V_\ell=A_\ell u_\ell$. Thus
+$\sum_\ell h_\ell V_\ell=0$ over the selected blocks. Complete each
+$u_\ell$ to a unimodular basis of its block. The selected columns
+have images $\lambda_\ell V_\ell$ and generate a dense subgroup of
+$\spn_\R\{V_\ell\}$. Indeed a functional taking integer values
+$k_\ell$ on those images satisfies
+$\sum_\ell h_\ell k_\ell/\lambda_\ell=0$, so \eqref{pow:indep} forces
+all $k_\ell=0$. The span is rational, including when it is zero.
+This proves the hypotheses of \Cref{pow:dense} using just one
+relation among the unscaled columns.
+
+\begin{example}
+Consider $2^x<3^y<5^z<2^{x+1}$ with $x,y,z\in\Z$. The three
+successive logarithmic differences are
+\[
+     x\log 2\,(-1,0,1)+y\log 3\,(1,-1,0)
+      +z\log 5\,(0,1,-1)+(0,0,\log 2).
+\]
+The three integer directions sum to zero. By \eqref{pow:indep}
+and the preceding argument these differences range densely in the
+plane of coordinate sum $\log 2$. Its positive part contains the
+point with all coordinates $(\log 2)/3$, so the inequalities are
+feasible. Requiring that particular point exactly would fail, since
+the first coordinate would give $3^{3y}=2^{3x+1}$.
+\end{example}
+
+For one algebraic generator a nonzero rational kernel direction of
+$B/\lambda_1$ suffices. For two generators with unrestricted forms
+we need a further fact. The real kernel may have no rational basis,
+yet enlarging it to its smallest rational subspace gives a rational
+\emph{image} as well. Here a rational subspace means a real subspace
+spanned by rational vectors.
+
+\begin{lemma}[A matrix pencil]\label{pow:pencil}
+Let $A,C$ be rational matrices with $d$ columns, let $t$ be a
+computable transcendental real number and let $B=\lambda(A+tC)$,
+$\lambda\ne0$ real. Let $W$ be the smallest rational subspace of
+$\R^d$ containing $\ker B$. Then $B(W\cap\Z^d)$ is dense in $BW$,
+and rational bases for $W$ and $BW$ are computable.
+\end{lemma}
+\begin{proof}
+Over $\Q(T)$ compute a basis for the right kernel of $A+TC$.
+Clear denominators in each basis vector to obtain polynomial vectors
+$v(T)=\sum_{i=0}^h T^iv_i$. Their specializations at $t$ span the
+real kernel, since nonzero minors remain nonzero. A rational row
+annihilates these specializations exactly when it annihilates every
+coefficient vector $v_i$ in the list. Thus their coefficient vectors
+span $W$ over $\R$.
+
+If a functional on $BW$ takes integer values on $B(W\cap\Z^d)$,
+its pullback to $W$ has rational coefficients in a lattice basis
+and vanishes on $\ker B$. Its kernel is therefore a rational
+subspace containing $\ker B$, hence all of $W$. The density
+criterion applies.
+
+For each polynomial vector put $v_{-1}=0$. Comparing coefficients
+gives $Av_i=-Cv_{i-1}$ for $0\le i\le h$, and $Cv_h=0$. Hence
+\[
+            (A+tC)v_i=-Cv_{i-1}+tCv_i .
+\]
+Starting at $i=h$ and descending shows that each $Cv_i$ belongs
+to $(A+tC)W$. Conversely these rational vectors over the entire list
+span that image by the displayed identity. Multiplication by
+$\lambda$ leaves this subspace unchanged.
+\end{proof}
+
+For two independent algebraic generators, $B=\lambda_1(A+tC)$
+with $t=\lambda_2/\lambda_1$ transcendental by \eqref{eq:sc}.
+If the rank is deficient, $W\ne0$ in \Cref{pow:pencil}. A basis of
+$W\cap\Z^d$ extends effectively to a unimodular basis of $\Z^d$
+by Smith normal form, since the lattice is saturated. Taking those
+first columns for $U$ gives \Cref{pow:dense} again. No restriction
+on mixing the remaining variables is needed.
+
+\subsection{Full column rank and simultaneous leading terms}
+
+We now have $d>0$ and $B$ of full column rank. The slopes in a
+single row can tie in some directions. We select all the maximizers
+in that row, using the same direction in every row.
+
+\begin{lemma}[A finite cover by leading terms]\label{pow:cover}
+Consider finitely many nonempty lists $(a_{ij})_{j\in J_i}$ of
+vectors in $\R^d$ with coordinates in an effectively ordered
+subfield of $\R$. Suppose $d>0$
+and the within-row differences span $\R^d$. One can list all tuples
+$T=(T_i)_i$ realized by a common $w\ne0$ through
+\[
+               T_i=\arg\max_{j\in J_i}a_{ij}\cdot w .
+\]
+Each tuple omits a term in at least one row. One can compute a
+rational $\rho>0$ such that for every $\|\theta\|_\infty=1$ some
+listed tuple satisfies
+\begin{equation}\label{pow:separation}
+      (a_{ij}-a_{ik})\cdot\theta>\rho
+      \qquad(i\ \text{arbitrary},\ j\in T_i,\ k\in J_i\setminus T_i).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The conditions on $w$ are linear equalities and strict inequalities,
+with $w\ne0$ a finite disjunction. They are decidable by linear
+elimination. A tuple retaining every term would give a nonzero
+annihilator of the differences. For each listed tuple take the minimum
+of the nonempty list of left sides in \eqref{pow:separation}, then
+take the maximum of these minima over the tuples. This continuous
+function is positive on the unit sphere in the maximum norm, by
+taking the tuple of actual maximizers at each point. Compactness
+gives a positive minimum. Try successive positive dyadics tending
+to zero, testing coverage by linear elimination on each face of
+$[-1,1]^d$. The tuple covering $\theta$ need not have its retained
+terms tied at $\theta$. They tie at a realizing direction $w$.
+\end{proof}
+
+For a listed tuple let $H_i(x)=\sum_{j\in T_i}f_{ij}(x)$. The next
+step uses a computable threshold $N_0$ and tests the following finite
+disjunction.
+\begin{enumerate}
+\item Test the original strict conjunction at all integer points
+with $\|x\|_\infty<N_0$.
+\item Choose a row and a nonempty proper subset of its terms. Impose
+that their sum vanishes and retain the strict inequality on the
+complement together with the other rows.
+\item Choose a listed tuple $T$ and test whether all $H_i(x)>0$ at
+a common integer $x$. Impose no size or direction constraint on $x$.
+\end{enumerate}
+
+\begin{proof}[Completion of the proof of \Cref{pow:main,pow:mixed}]
+First consider a solution of the original system at which the second
+test does not apply. Each row has no nonempty zero subsum, since its
+full sum is positive. Put $N=\|x\|_\infty$. We can assume $N\ge1$
+since the first test includes the origin. For any retained
+list the entire list is an inclusion-minimal representation of its
+sum. By \Cref{thm:relative}, for some computable integer $C\ge1$
+depending on the current finite system,
+\begin{equation}\label{pow:lower}
+       |H_i(x)|>
+       \exp\big(-C(1+\log(2+N))^C\big)
+       \max_{j\in T_i}|f_{ij}(x)|.
+\end{equation}
+Indeed the first $r$ integer exponents are bounded by a computable
+multiple of $1+N$. The additive argument $\alpha_{ij}(x)$ belongs
+to the fixed number field generated by the $\beta_h$ and has
+logarithmic height $O(1+\log(2+N))$ by the height inequalities.
+These estimates use the original $c_{ij}$ and include the offsets in
+the exponents. In particular \eqref{pow:lower} never treats a
+transcendental $\gamma_{ij}$ as an algebraic coefficient. Take a
+common bound over the finitely many nonempty sublists.
+
+Apply \Cref{pow:cover} to $\theta=x/N$. In each row we have
+\[
+      |F_i(x)-H_i(x)|\le K e^{-\rho N}
+                          \max_{j\in T_i}|f_{ij}(x)| ,
+\]
+where we may take an integer
+$K\ge1+(\sum_{i,j}|\gamma_{ij}|)/\min_{i,j}|\gamma_{ij}|$.
+Such a bound follows by approximation since the individual factors
+are nonzero. Choose $N_0=2^{j_0}$ where $j_0\ge4C+2$ is large
+enough that
+\[
+                  \rho\,2^{j_0}>K+C(j_0+3)^C .
+\]
+The inequality persists as $j_0$ increases, since the polynomial
+term grows by a factor at most $e^{C/(j_0+3)}<2$ at the next step.
+For $2^j\le N<2^{j+1}$ one has $1+\log(2+N)\le j+3$.
+Thus for $N\ge N_0$ every omitted sum has modulus below the bound
+in \eqref{pow:lower} and $H_i(x)$ has the sign of $F_i(x)$.
+This proves necessity, with the first test covering all smaller $N$.
+
+Conversely, the first two tests give solutions directly. Suppose
+the third succeeds at $x_0$, and take a direction $w$ realizing
+the chosen tuple. There exist positive integers $t_\nu\to\infty$
+and $z_\nu\in\Z^d$ such that $z_\nu-t_\nu w\to0$. Indeed, partition
+$[0,1)^d$ into $Q^d$ half-open boxes of side $1/Q$ and take
+differences of two of the fractional parts of $0,w,\ldots,Q^dw$
+in the same box. If the resulting times stay bounded along a
+subsequence as $Q\to\infty$, some positive time gives an exact
+return and we take its multiples. With
+$\eta_i=\max_j a_{ij}\cdot w$ we obtain
+\[
+       e^{-t_\nu\eta_i}F_i(x_0+z_\nu)
+          \longrightarrow \sum_{j\in T_i}\gamma_{ij}
+                              e^{a_{ij}\cdot x_0}
+          =H_i(x_0)>0 .
+\]
+The retained terms have extra factors tending to one, and every
+omitted term has an extra factor tending to zero. All rows hold
+for the same sufficiently large $\nu$. The argument requires no
+effective return time.
+
+In the second test solve the chosen equality immediately by
+\Cref{pow:zero}. Its parametrizations have at most $d$ variables,
+and all selected terms disappear from the strict conjunction.
+The third test also decreases the total term count. Every use of
+\Cref{pow:dense} reduces the number of integer variables even if
+real elimination increases the number of terms. This proves
+termination and both theorems. With only $e^{\beta_h}$ bases the
+sole quantitative input is \Cref{thm:relative}, obtained from
+\Cref{gap:freeze}.
+\end{proof}
+
+The proof leaves open the general case of dependent lists of rank
+at least three. For instance a power of $30$ expressed in the
+generators $2,3,5$ uses the same variable in all three blocks.
+The grouped argument cannot change these coordinates separately,
+and \Cref{pow:pencil} treats only a single ratio of logarithms.
+
+\subsection{Common zeros in positive characteristic}\label{pow:modules}
+
+The independent-list case has an application even when the bases
+are simply distinct primes. Dong and Shafrir
+\cite[Theorems 1.3 and 1.6, \S4.2]{PowDS} compute zero sets as
+intersections indexed by the primes dividing an annihilator.
+They point out that the effective descriptions do not by
+themselves decide emptiness of the intersection. We give the
+remaining step.
+
+\begin{corollary}[Intersections of prime-power descriptions]\label{pow:prime}
+Assume \Cref{in:lift}. For a finite list of primes and effectively
+given $p$-normal sets in the sense of \cite[Definitions 2.2 and
+4.3]{PowDS}, one can decide whether their intersection is empty,
+both on $\Z^n$ and on $\N^n$. Additional Presburger constraints on
+the common tuple are allowed.
+\end{corollary}
+\begin{proof}
+On $\Z^n$ each set is a finite union of pieces of the form
+\[
+ H+\left\{v_0+\sum_{i=1}^h p^{d k_i}v_i:k_i\in\N\right\},
+ \qquad v_i\in\Q^n,\quad d\ge1 ,
+\]
+with $H$ a subgroup specified by integer generators. On $\N^n$
+one additionally intersects pieces with products of singletons
+and integer tails. For each prime $p$ let $D_p$ be a common
+multiple of all its positive steps $d$ (one if there are none).
+Write each $k_i=(D_p/d)h_i+r_i$ with $0\le r_i<D_p/d$ and
+enumerate the residues. Thus $p^{d k_i}$ can be replaced by
+$p^{d r_i}z_i$ with a fresh variable
+$z_i\in(p^{D_p})^\N$. Express membership of one shared tuple in
+each piece by linear equalities, using integer variables for
+the coefficients of the generators of $H$ and clearing rational
+denominators. The grid conditions are linear. Presburger
+elimination handles any extra Presburger conditions before the
+power predicates are introduced. The finitely many bases
+$p^{D_p}$, one per distinct prime, are multiplicatively
+independent by unique factorization. Apply \Cref{pow:main} to
+the resulting existential sentence.
+\end{proof}
+
+\begin{corollary}[Multidimensional recurrence zeros]\label{pow:module}
+In addition to \Cref{in:lift}, use the effective zero-set results
+of \cite[Theorems 1.3 and 1.6]{PowDS}. Let $R$ be a commutative
+ring and $M$ an $R$-module with a given positive integer
+$\ell$ satisfying $\ell M=0$. Assume the effective presentations
+of \cite[\S2.1]{PowDS}, for example a finitely presented ring
+over $\Z$ and a finitely presented module over it. One can decide
+whether either of the following inputs has a zero.
+\begin{enumerate}
+\item A map $a\mapsto\sum_i(\prod_{j=1}^n r_{ij}^{a_j})m_i$
+on $\Z^n$, with $m_i\in M$ and $r_{ij}\in R^\times$.
+\item A map $\gamma:\N^n\to M$ given by the initial box
+$\{0,\ldots,d-1\}^n$ and recurrences
+$\gamma(a)=\sum_{h=1}^d c_{ih}\gamma(a-he_i)$ whenever
+$a_i\ge d$, with $c_{ih}\in R$.
+\end{enumerate}
+There is no restriction on the number of distinct prime divisors
+of $\ell$.
+\end{corollary}
+\begin{proof}
+For $\ell=1$ the module is zero. Otherwise factor $\ell$.
+In the first and second cases the respective cited theorems
+compute a $p$-normal set for each prime divisor whose common
+intersection is the zero set in the specified domain. Apply
+\Cref{pow:prime}. In either case the same argument handles a
+finite list of maps on the same domain required to vanish at the
+same tuple, by retaining every one of their descriptions.
+\end{proof}
+

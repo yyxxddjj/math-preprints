@@ -105,9 +105,17 @@ requires an extra test for repeated nonreal roots. We give both a
 general reduction and a direct four-term test in
 \Cref{disc:main,disc:voutier}. The sign theorem covers the possible
 four-term obstruction discussed by Boniface, Deng and Rojas
-\cite[\S1.2]{BDR}. We do not settle their Conjecture 1.9.
+\cite[\S1.2]{BDR}.
 The \hyperref[guide:problems]{problem index} lists the questions
 and their precise scope.
+
+Comparisons between different sparse equations can also be made
+inside a cluster. Under \Cref{in:affine} we recover a complete sign
+table on the line and compare rational powers of positive roots
+specified by rank (\Cref{ord:table,ord:powers}). For trinomials with nonzero constant term we
+obtain rational starting points meeting Smale's error condition.
+For four terms there is an unconditional obstruction to short
+outputs of this kind (\Cref{ord:smale,ord:four}).
 
 \subsection{Other results}
 All complexity statements in this overview have the conditions
@@ -202,7 +210,7 @@ prove the necessity of a logarithmic remainder, and determine the
 sharp extra coefficient for each prescribed number of old rows
 that must occur in the list (\Cref{st:sharp,st:tradeoff}). We prove
 additional rigidity for one small nonzero value and uniform
-relations along holomorphic families. The final extensions concern
+relations along holomorphic families. Further extensions concern
 one point for all bounded-length exponential extensions, tests with
 large Laurent powers, and component algorithms on complex boxes
 without a closedness promise. They include results requiring further
@@ -217,6 +225,68 @@ bounded zero problem can be undecidable. We answer two questions of
 \cite{CHN} in \Cref{etp:main}, then apply the compact-box theorem of
 \cite{HJ} to classify the degrees obtained by changing the
 presentation of one fixed field (\Cref{etp:degrees}).
+
+\subsection{From exact cancellation to decisions with many times}
+
+The last two parts use a distinction between a very small term and
+an exact cancellation. Consider the equation
+\[
+                  2^a+3^b=5^c,\qquad a,b,c\in\Z .
+\]
+Dividing by $5^c$ fixes one exponent row to zero. The two
+remaining rows $(a,0,-c)$ and $(0,b,-c)$ have difference
+$(a,-b,0)$, in which $c$ no longer appears. Comparison with
+the constant term reads off $-c$ directly. In general \Cref{unit:main} bounds every
+exponent difference in a minimal zero sum of powers of given
+generators independent modulo torsion. With the numbers of
+generators and terms fixed, the bound is polynomial in the
+degrees and logarithmic heights of the algebraic data. It uses
+the actual scale $\max(1,\|z\|_\infty)$ in \Cref{in:lift}.
+After normalization the logarithms of the terms are small, and
+the one-scale bound gives an integer relation whose \emph{entries}
+are small enough for repeated substitution.
+
+This permits enumeration of exponent differences. For many terms,
+enumerating all the possible cancellations would still be expensive.
+\Cref{laur:main} instead cuts a lattice by a pair of monomials
+at a time. It computes a polynomial-size list of lattices for
+arbitrary systems of explicit polynomial equations in a fixed
+number of products of powers, with a fixed number of generators
+and any number of integer parameters.
+
+\paragraph{Three predicates.}
+In the integer structure with addition and order, ask whether
+there exist $x\in2^\N$, $y\in3^\N$ and $z\in5^\N$ satisfying
+$x+y=z$. This particular sentence has the witness $(2,3,5)$.
+The decision problem of \cite[p.~15]{Nieuwveld} allows any
+number of variables and any Boolean combination of the available
+tests. With \Cref{in:lift}, \Cref{pow:main} decides this problem
+for every triple of integer bases greater than one. Equality
+constraints give lattice restrictions. Strict inequalities allow
+the use of density, provided that a single sequence of integer
+points can realize all the required signs. We also treat several
+predicates over the reals, including mixed lists of algebraic
+and transcendental bases (\Cref{pow:mixed}). Distinct primes
+are an independent list. Together with the descriptions in
+\cite{PowDS} this observation gives a zero test for multidimensional
+recurrences in modules annihilated by a given positive integer
+(\Cref{pow:module}).
+
+\paragraph{One orbit or many starts.}
+If both the initial state and the visiting times can be chosen,
+what changes when the \emph{same} initial state must work on every
+visit? \Cref{ret:finite} answers the finite question under lifting
+for diagonalizable systems with two independent growth rates and
+arbitrarily many rotation phases. It also gives results at higher
+rank for small numbers of visits. The infinite question admits
+a different proof. \Cref{ret:infinite} computes the closure of the
+set of successful initial states without assuming lifting. This
+set itself can have no algebraic point even when it is dense in
+the source. \Cref{ret:cutoff} uses lifting to give a time bound
+on a family of regions removed in the closure computation.
+These statements address the separate cases of
+\cite[Question 8.1]{Goel}.
+
 
 \section{How the proofs fit together}\label{sec:overview}
 
@@ -324,9 +394,40 @@ from projection polynomials small at \emph{every} required choice
 of coordinates. Here the integer row, discarded in the sparse
 problem, becomes decisive.
 
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[font=\small,
+ block/.style={draw=ink!75,rounded corners=2pt,align=center,
+ inner sep=4pt,text width=42mm,minimum height=11.8mm,fill=paperbg},
+ arrow/.style={-{Stealth[length=1.7mm]},semithick,draw=ink!75}]
+\node[block,fill=sea!7] (r) at (-3,0)
+ {Relative separation\\\Cref{thm:relative}};
+\node[block,fill=sea!7] (l) at (3,0)
+ {Short relations\\\Cref{unit:short}};
+\node[block,text width=61mm] (u) at (0,-1.97)
+ {Polynomial bounds on exponents\\\Cref{unit:main,laur:diameter}};
+\node[block] (a) at (-5,-4.05)
+ {Lattice descriptions\\\Cref{laur:main}};
+\node[block] (b) at (0,-4.05)
+ {Several power predicates\\\Cref{pow:main}};
+\node[block] (c) at (5,-4.05)
+ {Finite ordered visits\\\Cref{ret:finite}};
+\draw[arrow] (r.south) -- ([xshift=-14mm]u.north);
+\draw[arrow] (l.south) -- ([xshift=14mm]u.north);
+\draw[arrow] ([xshift=-20mm]u.south) -- (a.north);
+\draw[arrow] (u.south) -- (b.north);
+\draw[arrow] ([xshift=20mm]u.south) -- (c.north);
+\end{tikzpicture}
+\caption{Two estimates play different roles in a zero sum. The first
+controls the sizes of the logarithms. The second controls the integer
+substitutions that eliminate them. The last two applications use
+additional density arguments for strict inequalities.}
+\label{fig:units}
+\end{figure}
+
 \clearpage
 \subsection{Reading the paper}
-For the sparse algorithms it suffices to read \Cref{in:affine}
+For the sparse counting algorithm it suffices to read \Cref{in:affine}
 and the elementary numerical estimates before \Cref{sp:start}.
 For algebraic powers one can start at \Cref{gap:freeze}.
 For the real geometry the key estimates are
@@ -359,6 +460,9 @@ Component formulas & Dimension of the real box & \Cref{real:component}&\pageref{
 Alternating sentences & Total variable count & \Cref{real:quantifiers}&\pageref{real:quantifiers}\\
 Ultimate positivity and a threshold & Order of a simple real algebraic recurrence & \Cref{alg:main} & \pageref{alg:main}\\
 Infinitely many or cofinitely many visits & Dimension, rational diagonalizable case & \Cref{thm:bool}&\pageref{thm:bool}\\
+Joint sign table & Terms per polynomial & \Cref{ord:table} & \pageref{ord:table}\\
+Minimal zero sums & Term and generator counts & \Cref{unit:main} & \pageref{unit:main}\\
+Lattice list for zero sets & Products and generators & \Cref{laur:main} & \pageref{laur:main}\\
 \bottomrule
 \end{tabularx}
 \caption{A guide to polynomial bit bounds. Each row uses the
@@ -380,8 +484,9 @@ why the encoding accompanies each algorithm.
 
 \paragraph{How to find a question.}
 The \hyperref[guide:problems]{first index page} groups original
-questions with their extensions and separates the results that
-use no lifting. The \hyperref[guide:classical]{second page} gives
-other routes to classical statements and links them to the
-corresponding quantitative conclusions.
+questions with their extensions. The
+\hyperref[guide:further]{second page} covers several power predicates,
+ordered and infinite visits, and root order. The
+\hyperref[guide:classical]{third page} gives alternative routes
+to classical statements.
 

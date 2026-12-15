@@ -1,0 +1,446 @@
+\subsection{The order of the real roots in a cluster}\label{ord:cluster}
+
+Suppose that a cluster contains a simple real root and a double
+real root. The counts by multiplicity leave open which one comes
+first. A rational cut between the roots might be expensive to
+write. We can ask the order question directly of the power sums
+in \eqref{sp:integral}. This will also allow us to merge root lists
+belonging to different polynomials.
+
+\begin{lemma}[Ordered multiplicities]\label{ord:list}
+Under \Cref{in:affine}, fix $t$ and let $f$ be a nonzero polynomial
+as in \eqref{sp:input}. In deterministic polynomial bit time one
+can compute the list
+\[
+ \bigl((\sgn \xi_1,\ord_{\xi_1} f),\ldots,
+       (\sgn \xi_s,\ord_{\xi_s} f)\bigr),
+ \qquad \xi_1<\cdots<\xi_s,
+\]
+where the $\xi_i$ are all the distinct real roots of $f$.
+The multiplicities are written in binary.
+\end{lemma}
+
+\begin{proof}
+In a disc of \Cref{sp:local} let $W$ be the monic polynomial whose
+roots, with multiplicities, are the $m$ local zeros in the
+$z$-coordinate. As in \Cref{sp:hermite}, its coefficients are real
+and are rational polynomials in $p_1,\ldots,p_m$ evaluated at $X^*$.
+For each list of positive integers $d_1,\ldots,d_k$ with
+$\sum_i d_i\le m$, use the following test on $W$. There must exist
+real $r_1<\cdots<r_k$ such that
+\[
+ \begin{aligned}
+ & W^{(j)}(r_i)=0 \quad(1\le i\le k,\ 0\le j<d_i),
+       \qquad W^{(d_i)}(r_i)\ne0 \quad(1\le i\le k),\\
+ & \forall u\in\R\quad
+   \bigl(W(u)=0\ \Longrightarrow\ \textstyle\bigvee_{i=1}^k u=r_i\bigr).
+ \end{aligned}
+\]
+The empty list asks whether $W$ has no real root. Exactly one list
+passes. Quantifier elimination over real closed fields expresses
+each test as a Boolean combination of signs of rational polynomials
+in the power sums. This elimination is performed once for each
+$m<t$ and list, with the power sums as free variables.
+
+Add the resulting polynomials $\Phi$ to those in \eqref{sp:G}.
+The coefficient construction in \Cref{sp:template} applies to
+every such fixed $\Phi$. In particular \eqref{sp:growth} and
+\eqref{sp:fixedtest} still supply the two hypotheses of
+\Cref{sp:weight}. First take the radii estimates of \Cref{sp:discs}.
+Then choose $P_{\rm loc}$ to dominate the thresholds for the entire
+enlarged finite family, and finally choose the grid polynomial $P$
+as in the proof of \Cref{sp:main}. This preserves the order of
+choices and the fixed-parameter qualification of \Cref{sp:effectivity}.
+
+The discs meet the line in disjoint intervals. Ordering their
+centres by \Cref{sp:low} therefore orders the local lists. There are
+no further real roots on that grid interval. For intervals without a tail, \Cref{sp:low}
+already gives the desired list. Concatenate in grid order on each
+open branch of \eqref{sp:branch}, omitting $w=0$, and reverse that
+branch list if $\varepsilon\sigma<0$. Insert the roots at $-1,0,1$
+by the separate tests of \Cref{sp:scales}. This gives the stated
+list with the bit cost of the counting proof up to a change of its
+fixed polynomials.
+\end{proof}
+
+\subsection{Simultaneous sign determination on the line}\label{ord:line}
+
+\begin{theorem}[Ordered sign table]\label{ord:table}
+Assume \Cref{in:affine}. Fix $t$ and allow any number of univariate
+integer polynomials, each with at most $t$ nonzero terms in binary
+sparse representation. In deterministic polynomial time in the
+total bit length one can do all of the following.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item List the union of the real roots of the nonzero polynomials
+in increasing order, recording all coincidences and the individual
+multiplicities. Represent each point by an input polynomial and
+its rank there among distinct real roots.
+\item Give the sign vector of all the polynomials at each listed point
+and throughout each complementary interval, including unbounded ones.
+\item For a Boolean combination of sign conditions on these inputs,
+decide nonemptiness and give all connected components, with endpoint
+inclusion and the same representation of finite endpoints. Here
+the length of the formula counts towards the input length.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Record an identically zero input by a constant zero column and
+work with the other inputs. Increase $t$ to at least two. For any
+nonzero input $f$ and any $\xi\ne0$, write $m_f(\xi)=\ord_\xi f$,
+allowing zero. Then $m_f(\xi)<t$. Indeed, if $f$ has $n$ terms,
+the values of $(x\,\dd/\dd x)^j f$ at $\xi$ for $0\le j<n$
+are the Vandermonde matrix on its exponents times the vector of
+its term values. This vector is nonzero.
+
+For each pair $f,g$ form
+\[
+                   H=f\,g^t .
+\]
+Expansion gives at most $t^{t+1}$ terms before collection, and
+the coefficients and exponents still have polynomial bit length.
+Apply \Cref{ord:list} to $H$. At each nonzero point on its list,
+\[
+ \ord_\xi H=m_f(\xi)+t\,m_g(\xi).
+\]
+The remainder and quotient upon division by $t$ recover the two
+multiplicities. At zero use the least exponents of $f,g$ directly.
+Scanning this list and advancing each rank precisely when its
+multiplicity is positive gives the exact merge of the two lists,
+including equalities.
+
+Use \Cref{ord:list} also on the individual inputs. The pairwise
+merges compare every two root identifiers, so sorting and merging
+equal identifiers gives (i). For (ii), start on the rightmost
+interval with the signs of the leading coefficients. At a point set
+the vanishing entries to zero, retaining the other signs. On the
+interval immediately to its left reverse the previous interval
+signs exactly in the entries of odd multiplicity. If the union is
+empty, the whole line is one interval. Finally evaluate the formula
+on the successive intervals and points. Each maximal consecutive
+run of true cells is a component, possibly a single point.
+
+With $s$ input polynomials there are $O(s^2)$ pair computations
+and $O_t(s+1)$ cells, since the number of distinct real roots per
+input is bounded in terms of $t$ by \eqref{sp:branch} and Rolle's
+theorem. Even a full sign vector per cell has polynomial total cost.
+Only the sparsity bounds $t$ and $t^{t+1}$ enter the choices of
+finite tables.
+\end{proof}
+
+For example, the factors $f=2x-1-x^D$ and $g=2x-1-3x^D$ in
+the first row of \Cref{sp:six} give the successive multiplicities
+$1,3$ for $fg^3$ on the short interval there. They identify the
+first root as belonging to $f$ and the second to $g$, even though
+every intervening rational has denominator greater than $2^{D-2}$.
+
+\begin{corollary}[Rational powers of sparsely specified numbers]\label{ord:powers}
+Under \Cref{in:affine}, let $\alpha,\beta>0$ each be specified by
+a nonzero polynomial as in \eqref{sp:input} and a rank among its
+distinct positive roots. For fixed $t$ and arbitrary binary rationals
+$u,v$, the sign of $\alpha^u-\beta^v$ is computable in deterministic
+polynomial time in the total bit length.
+\end{corollary}
+
+\begin{proof}
+Raise both sides of the comparison to a common positive denominator.
+A zero exponent gives the number $1$, represented by $X-1$ with
+exponent one. To remove a negative exponent replace the base by its
+reciprocal. For a defining polynomial $f$ use $X^{\deg f}f(1/X)$
+and reverse the positive ranks, whose total is given by
+\Cref{sp:main}. We are left with $\alpha^n$ and $\beta^m$ for
+positive integers $n,m$. Taking positive $mn$-th roots reduces
+the comparison to
+\[
+                       \alpha^{1/m}\quad\text{and}\quad\beta^{1/n}.
+\]
+For defining polynomials $f,g$ these have the original positive
+ranks in $f(X^m)$ and $g(X^n)$, respectively. Both substitutions
+preserve sparsity and require only binary multiplication of exponents.
+Apply \Cref{ord:table}, using the positive parts of the lists.
+The algebraic degrees of the bases can be exponential in the input
+length.
+\end{proof}
+
+\begin{corollary}[Real roots of a gcd]\label{ord:gcd}
+Under the hypotheses of \Cref{ord:table}, suppose at least one
+input is nonzero and put $G=\gcd_i f_i$. In deterministic polynomial
+bit time one can count the distinct real roots of $G$ in any
+interval of \Cref{sp:main}, classified by sign and exact multiplicity.
+Only multiplicities with positive counts need be listed. One can
+also round a real root of $G$ by rank, with or without repetitions,
+under the conventions and cost bound of \Cref{sp:round}.
+\end{corollary}
+
+\begin{proof}
+Omit the zero inputs. At each listed point take the minimum of all
+the multiplicities, using zero for a nonvanishing input. Keep the
+positive minima, which are exactly the multiplicities in $G$.
+This includes the origin, whose multiplicity may be exponentially
+large. For a rational endpoint $a/b$ with $b>0$, append $bx-a$ to
+the sign computation solely to locate the cut. Thus strict and
+weak prefix counts, weighted or unweighted, are available. The
+searches and midpoint test of \Cref{sp:round} apply using any
+nonzero input for the modulus bounds on nonzero common roots.
+No coefficient of $G$ is needed.
+\end{proof}
+
+\subsection{Smale approximate roots for trinomials with nonzero constant term}\label{ord:trinomials}
+
+There is another way to ask for a real root by rank. Can we
+give a short rational point from which Newton iteration converges
+rapidly to that particular root? We specify the rate because the
+behaviour in the first few steps matters.
+
+For a simple real root $\alpha$ of $F$, a \emph{Smale approximate
+root} associated to $\alpha$ is a point $x_0$ for which all iterates
+$x_{i+1}=N_F(x_i)=x_i-F(x_i)/F'(x_i)$, $i\ge0$, are defined and
+\begin{equation}\label{ord:rate}
+ |x_i-\alpha|\le 2^{1-2^i}|x_0-\alpha|\qquad(i\ge1).
+\end{equation}
+This is the error convention
+of \cite[Definition~1]{OrdHS}. We require the numerator and positive
+denominator of $x_0\in\Q$ explicitly in binary. For a double root
+of a trinomial $f$ use $F=f'$ as in \cite[Theorem~1.1]{BDR}.
+The exponent as printed in item~2 of that theorem in the cited
+version gives a growing factor. We use \eqref{ord:rate} throughout.
+
+\begin{theorem}[Trinomial starting points]\label{ord:smale}
+Let $f=c_0+c_1x^a+c_2x^D$, with nonzero integer coefficients
+and $0<a<D$, have sparse bit length $L$. Each distinct real
+root admits a dyadic Smale approximate root of bit length
+$O(L^3)$, unconditionally. Under \Cref{in:affine} one can produce
+one such point for every distinct real root, in root order and
+with multiplicities indicated, in deterministic polynomial bit
+time. This includes the ill-conditioned inputs of
+\cite[equation~(1)]{BDR}.
+\end{theorem}
+
+\begin{proof}
+The real roots are nonzero and have multiplicity at most two
+by the Vandermonde argument in \Cref{ord:table}. For a simple
+root $\alpha$ put $F=f$. Koiran's separation theorem
+\cite[Theorem~18]{Koiran} bounds its distance to every other
+complex root from below by $2^{-O(L^3)}$. For a double root put
+\[
+                F=f'=x^{a-1}(ac_1+Dc_2x^{D-a}).
+\]
+Now $\alpha$ is simple in $F$. Its modulus is
+$|ac_1/(Dc_2)|^{1/(D-a)}\ge 2^{-O(L)}$, and the nonzero roots
+are equally spaced in argument on that circle. If $D-a\ge2$
+their least distance is $2|\alpha|\sin(\pi/(D-a))\ge
+4|\alpha|/(D-a)$. This also leaves a distance of $|\alpha|$
+to zero if zero is a root. Thus a single dyadic
+$\sigma=2^{-C L^3}$, for a sufficiently large fixed integer $C$,
+is a valid separation bound in both cases.
+
+Write $F(x)=(x-\alpha)U(x)$. If $e=|x-\alpha|\le\sigma/(8D)$,
+then, summing with multiplicity over the other roots of $F$,
+\[
+ \left|\frac{U'(x)}{U(x)}\right|
+ \le\sum_{\beta\ne\alpha}\frac{1}{|x-\beta|}
+ \le\frac{2D}{\sigma}.
+\]
+Consequently $F'(x)\ne0$ and
+\[
+ |N_F(x)-\alpha|
+ =e^2\left|\frac{U'(x)/U(x)}{1+(x-\alpha)U'(x)/U(x)}\right|
+ \le \frac{4D}{\sigma}e^2.
+\]
+Starting within this radius gives $(4D/\sigma)e_0\le1/2$,
+where $e_i=|x_i-\alpha|$. Induction keeps every iterate in
+the radius and gives $e_i\le e_0((4D/\sigma)e_0)^{2^i-1}$.
+The modulus bound of \Cref{sp:round} and a dyadic mesh of step
+at most $\sigma/(8D)$ now give the asserted bit length.
+
+For the algorithm, bisect a dyadic interval containing all roots,
+using the strict and weak counts of \Cref{sp:main} at each midpoint
+to retain the root of the prescribed distinct rank. Return a
+midpoint on equality, or stop at width $\sigma/(8D)$. A closed
+interval this short contains no second distinct root of $f$,
+so the count with multiplicity there also identifies which
+Newton map to use. A singleton query does the same on equality.
+The initial interval can be taken as $[-2^{L+1},2^{L+1}]$.
+There are $O(L^3)$ bisections per root with $O(L^3)$-bit
+endpoints and a bounded number of roots.
+\end{proof}
+
+The use of bisection agrees with the forward direction of
+\cite[Lemma~1.5 and \S4]{BDR}. Here every comparison comes from
+an interval count. The proof needs no inference about signs from
+the accuracy of an approximation, an issue illustrated by
+\Cref{sp:whichside}.
+
+\subsection{A four-term obstruction to short starting points}\label{ord:tetranomials}
+
+Boniface, Deng and Rojas \cite[p.~4]{BDR} discuss the difficulty
+of obtaining small-height approximate roots of tetranomials.
+Close roots alone do not prove an output lower bound. A short
+rational far from the target might be carried very close to it
+in one Newton step. For the following family the possible first
+steps can be controlled arithmetically.
+
+\begin{proposition}[Size of a tetranomial starting point]\label{ord:four}
+For all sufficiently large even $D$, the unique root $\alpha>4$ of
+\[
+ F(x)=x^D(x-4)^2-1=x^{D+2}-8x^{D+1}+16x^D-1
+\]
+is simple. Every rational Smale approximate root $x_0=a/b$ associated
+to $\alpha$, with $b>0$, satisfies the unconditional bound
+\[
+         h=\log\max(2,|a|,b)=\Omega\!\left(\sqrt{D/\log D}\right).
+\]
+\end{proposition}
+
+\begin{proof}
+Set $P=F+1$ and $N=N_F$. The function $P$ increases strictly
+from zero to infinity on the right of $4$, and
+\[
+  \alpha=4+\delta,\qquad 0<\delta=\alpha^{-D/2}<2^{-D}.
+\]
+Use the parameters
+\[
+ c=\frac{4D}{D+2},\qquad p=\frac{4D}{D+1},\qquad r=4-p,\qquad
+ \eps=2^{-D/4},\quad \eta=2^{-D/8},\quad J=\lceil\log_2 D\rceil .
+\]
+The critical points $0,c,4$ are nonroots for large $D$ and
+cannot occur in a valid orbit.
+
+\smallskip\noindent\textit{Restricting the orbit.}
+For $x<0$ we have $P>0$ and $P'/P=D/x+2/(x-4)<0$.
+If $P<1$ then $N(x)<x$. Otherwise
+$0\le N(x)-x\le |x|/D$. Thus a negative start stays negative.
+For $x\ge\alpha$ the same logarithmic derivative gives
+\begin{equation}\label{ord:right}
+                  N(x)-4\ge (x-4)/2 .
+\end{equation}
+If $y=x_0-4>10\delta$, two applications yield
+$|x_2-\alpha|\ge y/4-\delta>(y-\delta)/8$, contradicting
+\eqref{ord:rate}. If $0<y\le10\delta$, then $1/b\le y$ already
+gives $h=\Omega(D)$.
+
+It remains to consider $0<x_0<4$. By \eqref{ord:rate},
+$x_j\ge\alpha/2>2$ for every $j\ge1$, and
+\begin{equation}\label{ord:late}
+ |x_J-4|\le\delta+2^{1-D}\alpha<11\cdot 2^{-D}<\eps.
+\end{equation}
+On $[2,c)$ the function $P$ increases and $P(2)>1$, so $N(x)<x$.
+Entering this interval at a positive step would force the subsequent
+orbit to decrease while remaining above $2$, contrary to convergence
+to $\alpha$. Thus $x_j>c$ for every $j\ge1$.
+
+\smallskip\noindent\textit{Slow contraction near $4$.}
+For $c<x<4$ put $t=4-x$ and $Q=x/(2x-Dt)$. Direct substitution
+gives
+\begin{equation}\label{ord:left}
+                 4-N(x)=t\bigl(1-Q+Q/P(x)\bigr).
+\end{equation}
+If $\eps\le t\le3r/5$, then $P(x)\ge 2^D\eps^2=2^{D/2}$
+and $Dt/x\le3/5$, so $1/2\le Q\le5/7$. It follows that
+\[
+                    t/4\le4-N(x)\le t .
+\]
+On the right of $4+\eps$ we have \eqref{ord:right}. Since
+$4^J\eps<\eta$ for large $D$, for $1\le j\le J$ we obtain
+\begin{equation}\label{ord:near}
+ \bigl(x_j>4\ \text{or}\ 0<4-x_j\le3r/5\bigr)
+          \quad\Longrightarrow\quad |x_j-4|\le\eta .
+\end{equation}
+Indeed, from a greater distance these bounds would keep the
+orbit on the same side of $4$ and at distance at least
+$4^{-(k-j)}|x_j-4|>\eps$ through step $k=J$, violating
+\eqref{ord:late}.
+
+\smallskip\noindent\textit{Two possible targets for the first step.}
+First, neither $x_0$ nor $x_1$ can equal $p$. At $p$ we have
+$Q=1$ and $N(p)=4-s$ with $s=1/(rp^D)$. Put
+$Q_s=(4-s)/(2(4-s)-Ds)$. The next iterate lies to the
+left of $4$. In fact \eqref{ord:left} gives
+\[
+ \frac{4-N(4-s)}{r}
+   =\frac{s}{r}(1-Q_s)+Q_s\left(\frac{p}{4-s}\right)^D
+   \longrightarrow\frac{1}{2e}.
+\]
+Indeed $s/r$ and $Ds$ tend to zero, $Q_s\to1/2$, and
+$(p/4)^D=(1+1/D)^{-D}\to e^{-1}$. Thus
+$r/8<4-N(4-s)<3r/5$ for large $D$, contradicting
+\eqref{ord:near} at step two or three since $\eta<r/8$.
+
+We claim that
+\begin{equation}\label{ord:targets}
+            0<|x_1-a_*|\le5\eta
+            \qquad\text{for some }a_*\in\{4,p\}.
+\end{equation}
+If \eqref{ord:near} applies at step one take $a_*=4$.
+Otherwise $c<x_1<4$ and $t=4-x_1>3r/5$.
+Write $P_1=P(x_1)\ge2^{D/2}$. If $x_2>4$ then
+\eqref{ord:near} applies at step two. If $x_2<4$, positivity
+in \eqref{ord:left} gives $Dt<x_1(1+1/P_1)$, hence
+$t<1.01r$ for large $D$. Using $Q\ge1/2$ gives
+\[
+             0<4-x_2\le t(1/2+1/(2P_1))<3r/5 .
+\]
+Again \eqref{ord:near} yields $|x_2-4|\le\eta$. Rewriting
+\eqref{ord:left} as
+\[
+ x_2-4=t\frac{(D+1)t-4-x_1/P_1}{2x_1-Dt}
+\]
+and using $t>3r/5$ now gives
+\[
+ 0<|x_1-p|=|t-r|
+       \le\frac{8\eta/t+4/P_1}{D+1}\le5\eta .
+\]
+This proves \eqref{ord:targets}.
+
+\smallskip\noindent\textit{The height of a preimage.}
+Separate the power of $x_0$ in the Newton step by writing
+\[
+ \begin{aligned}
+ N_0(x)&=x-\frac{x(x-4)}{(D+2)x-4D},\\
+ A&=N_0(x_0)-a_*,\qquad
+ B=\frac{x_0}{(x_0-4)((D+2)x_0-4D)},\\
+ N(x_0)-a_*&=A+B x_0^{-D}.
+ \end{aligned}
+\]
+Both $A,B$ have logarithmic height $O(h+\log D)$ and both are
+nonzero. Indeed $N_0(x)=4$ in the allowed range forces $x=p$,
+already excluded. For $0<x<c$ we have $N_0(x)<x<c<p$, while
+for $c<x<4$ we have
+$N_0(x)=x+(4-x)Q>4-(4-c)/2>p$.
+
+For like signs the modulus of the sum is at least $|A|$.
+For opposite signs its modulus is $|A|\,|1-e^\Lambda|$, where
+\[
+                 \Lambda=\log|B/A|-D\log x_0\ne0
+\]
+by \eqref{ord:targets}. The Baker--W\"ustholz estimate in
+\cite[Theorem~3]{Koiran}, applied to these two positive rationals
+with integer coefficients $1,-D$, gives
+\[
+       |\Lambda|\ge\exp\bigl(-C(1+\log D)(h+\log D)^2\bigr).
+\]
+A zero logarithm may be omitted. Using
+$|1-e^v|\ge\frac13\min(1,|v|)$ for real $v$ and the height
+bound on $A$, we obtain in either case
+\[
+ 5\cdot 2^{-D/8}\ge |N(x_0)-a_*|
+      \ge \exp\bigl(-C'(1+\log D)(h+\log D)^2\bigr).
+\]
+Taking logarithms and using $\log D=o(\sqrt{D/\log D})$ gives
+the claim.
+\end{proof}
+
+The last step illustrates the role of relative separation. Under
+the hypothesis of \Cref{thm:relative}, the two terms $A,Bx_0^{-D}$
+have no nonempty zero subsum, and their maximum modulus is at
+least $|A|$. That theorem would already exclude $h$ polynomial in
+$\log D$. The two-logarithm estimate gives the stated explicit
+bound independently of any lifting hypothesis.
+
+Thus \Cref{sp:round} can provide any requested precision for the
+largest root of this tetranomial under \Cref{in:affine}, yet the
+cost of writing a rational starting point satisfying \eqref{ord:rate}
+exceeds every polynomial in the sparse input length $O(\log D)$.
+The lower bound concerns the Newton map of the displayed polynomial
+and the specified rate from the first step. It gives no estimate for
+the size of the full basin of convergence.
