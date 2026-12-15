@@ -1,0 +1,139 @@
+\subsection{Positivity with real algebraic input}\label{alg:sec}
+
+Ouaknine and Worrell \cite[Theorems 8--9 and \S5]{OW} ask whether
+their complexity bounds for simple integer recurrences of order at
+most nine persist over the real algebraic numbers. A recurrence of
+order two can already have coefficients of arbitrarily high degree.
+The number of algebraic parameters, however, stays bounded.
+We give the changes to the tail argument which allow the field degree
+to grow. The following assertion concerns bit complexity. For
+decidability without such a bound see also \cite[Theorem 3]{Anon}.
+
+\begin{theorem}[Algebraic data and an effective threshold]\label{alg:main}
+Assume \Cref{in:lift} in the purely discrete case and
+\Cref{gap:freeze}. Fix an order bound $k$. In \eqref{eq:rec}
+allow real algebraic coefficients and initial values, each specified
+by a dense integer minimal polynomial and a rational isolating
+interval. Suppose the characteristic polynomial has no repeated
+roots. Given this input of length $L$ one can decide in deterministic
+polynomial bit time whether $u_n\ge0$ for every sufficiently large
+$n$. If so, one can return in the same time a binary $N$ such that
+$u_n\ge0$ for every $n\ge N$. Deciding whether $u_n\ge0$ for
+\emph{all} $n\ge0$ belongs to $\mathsf{coNP}$. Both conclusions
+also hold for strict positivity.
+\end{theorem}
+
+\begin{proof}
+\textit{Preparing the algebraic parameters.}
+Enlarge $L$ to at least two. The degree of the field of the at most
+$2k$ input numbers is at most $L^{2k}$. Passing to a splitting
+field costs a factor at most $k!$. It already contains the conjugates
+of the roots, since the input is real. Adjoining the moduli of the
+nonzero roots and $\ii$ costs a factor at most $2^{k+1}$. Thus the
+joint degree throughout the spectral expansion is polynomial in $L$.
+
+Test $n=0$ separately. For $n\ge1$ write
+\[
+ u_n=\sum_i d_i\lambda_i^n,\qquad
+ \rho_i=|\lambda_i|>0,\qquad \beta_i=\lambda_i/\rho_i .
+\]
+Use all the roots, including a possible zero root, in the initial
+Vandermonde system, with the zeroth power equal to one. A zero root
+then drops out. Omit zero amplitudes. The identically zero tail
+is allowed. To check the representation cost, specify the input
+parameters by their isolating conditions, the distinct roots by the
+characteristic equation in real and imaginary parts, and their
+ordering by lexicographic comparison. Add the equations for the
+amplitudes, moduli and phases. The tuple is unique, and the
+number of real variables depends only on $k$. By \Cref{in:rcf}
+and the univariate algebraic operations of \cite[pp.~7--8]{OW},
+one obtains isolated algebraic coordinates of polynomial degree
+and bit length, hence polynomial logarithmic height. One can, for
+example, eliminate down to each coordinate, isolate the selected
+real root and use its irreducible factor.
+
+\smallskip\noindent\textit{Separating the progressions.}
+Theorem 1 of \cite{OW} fixes the \emph{number} of phases and gives
+a relation basis with entries polynomially bounded in their total
+description length. Consequently the proof of \Cref{lem:phases}
+still gives $T$ and $v_i$ of polynomial numerical size with
+$\beta_i^T=a^{v_i}$ for a subtuple $a$ independent modulo roots
+of unity. On $n=j+Th>0$, $0\le j<T$, group by modulus:
+\[
+ u_{j+Th}=\sum_\rho \rho^{Th}F_{j,\rho}(a^h),\qquad
+ F_{j,\rho}(Z)=\sum_{\rho_i=\rho}d_i\lambda_i^j Z^{v_i}.
+\]
+Here and below, grouping includes exact collection and deletion of
+zero coefficients. To represent the collected coefficients use the
+same fixed-variable construction, now adjoining equations for the
+sums of $d_i\lambda_i^j$. Their real expansions have polynomial
+size since $j<T$ and the number of variables is bounded. This also
+tests equality to zero and avoids repeated field conversions.
+Each layer is real on the whole torus. Indeed it is real on the
+dense set $a^h$ by conjugate pairing. Empty progressions of layers
+mean that all the positive-index terms in that class are zero.
+
+\smallskip\noindent\textit{The cutoff with a growing degree.}
+On a nonempty progression let $\rho_*$ be the largest remaining
+modulus. Choose an integer $Q\ge2$, polynomially bounded and
+computable in polynomial time, dominating the joint degree,
+the heights of the phases and coefficients, and the degrees after
+clearing negative powers by a monomial. Increase $Q$ so that
+for every class and every smaller layer
+\[
+  1-\rho/\rho_*\ge 2^{-Q},\qquad
+  \sum_{\rho<\rho_*}\sup_{Z\in\mathbb T^{|a|}}|F_{j,\rho}(Z)|\le 2^Q .
+\]
+The first bound follows by applying the product formula to the
+nonzero difference, and the second by summing absolute coefficient
+bounds. For example, multiply the logarithmic height bounds for each
+difference and coefficient by the joint degree bound, then allow
+for the number of terms and the change of logarithm base. All these
+quantities have polynomial numerical bounds. This is where the
+degree in \Cref{lem:cutoff} enters the estimate.
+
+Choose a common lifting exponent $b$ for all possible phase counts.
+For $2^{l-1}\le h<2^l$ put $X=Q(1+l)$. When $h\ge X^b$,
+\Cref{in:lift} with $s=r=0$ and all discrete exponents $h$
+gives $|F_{j,\rho_*}(a^h)|>e^{-X^b}$. Indeed the cleared
+polynomial is nonzero, has budget $X$, and a smaller or equal
+value would give the excluded zero-coordinate cover. Clearing
+has modulus one. For the empty phase tuple use the product formula
+directly, increasing $Q$ if needed. After division by
+$\rho_*^{Th}$ the other layers sum in modulus to at most
+$2^Q\exp(-h2^{-Q})$.
+
+Starting at $l=\max(4b,Q+1)$ increase $l$ until
+\[
+                 2^{l-1-Q}>(Q(1+l))^b+Q+1 .
+\]
+The left side doubles and the right side grows by a factor at most
+$e^{1/4}$. The first successful $l=l_0$ is
+$O_b(Q+\log(Q+2))$, and only polynomial-bit integers were used.
+The inequality persists and implies both the lifting threshold
+and strict domination. Thus $N=T2^{l_0}$ suffices to compare signs
+with the leading layer in every nonempty class.
+
+\smallskip\noindent\textit{From the torus back to the sequence.}
+A negative value of a leading layer somewhere on the torus gives
+a nonempty open subset, visited arbitrarily late by the density
+argument after \Cref{lem:phases}. If no such value exists, that
+layer is strictly positive at all the sampled points past the
+cutoff, by the nonvanishing estimate. Replace negative powers by
+conjugates on the unit circles. The test for a negative value is a
+fixed-dimensional real algebraic decision with polynomial degrees
+and coefficient lengths. The bounded number of algebraic parameters
+can again be specified by their isolating conditions. This gives
+the stated polynomial algorithm. For strict positivity also reject
+any identically zero class.
+
+Failure of the eventual test already disproves the assertion about
+all indices. In the remaining case a counterexample has $n<N$.
+Guess its polynomial-length binary index. For $n>0$ use
+\Cref{thm:rank} with powers $\lambda_i^n$ and $d_i^1$ and the
+polynomial $\sum_i X_iY_i$. The parameters have the joint degree
+and height bounds just proved. The sign check is polynomial even
+for a certificate of equality to zero in the strict version.
+This proves both $\mathsf{coNP}$ bounds.
+\end{proof}
+

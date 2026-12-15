@@ -1,0 +1,223 @@
+\section{Bounded zeros and positivity over computable real fields}
+\label{etp:sec}
+
+An algorithm for equality in the coefficient field need not recognize
+when one coefficient is the exponential of another. Even on a fixed
+compact interval this distinction can change decidability. We first
+answer two questions of Collins, Hanzon and Neumann
+\cite[\S5, Open Problems 1 and 2]{CHN}. Neither answer uses a lifting
+hypothesis. We then use the compact-box theorem of \cite{HJ} to
+determine how the degree of the bounded zero problem can depend on
+the presentation of a single field.
+
+\subsection{Two changes of order}\label{etp:orders}
+Use the input of \cite{CHN}. An exponential-trigonometric polynomial
+of order $r$ over $K\subseteq\R$ is given by
+\[
+ y^{(r)}=\sum_{j=0}^{r-1}c_j y^{(j)},\qquad
+ (y(0),\ldots,y^{(r-1)}(0))=u,\qquad c_j,u_j\in K .
+\]
+A computable discrete subfield comes with a decidable set of names
+mapping onto the field, computable addition, multiplication and
+inversion off zero, decidable equality, and a uniform algorithm for
+rational approximations with error less than $2^{-n}$ on request
+\cite[Definition 4]{CHN}. This gives order comparison by testing
+equality and then refining enclosures until disjoint. Here
+discreteness concerns the representation.
+
+\begin{theorem}[Two low-order thresholds]\label{etp:main}
+There is a single computable discrete subfield of $\R$ with both of
+the following properties.
+\begin{enumerate}
+\item Existence of a zero in $[0,1]$ is undecidable at order two.
+At order one, existence on any nonempty compact interval is decidable.
+\item Nonnegativity on $[0,\infty)$ is decidable through order two
+and undecidable at order three. The latter holds even for
+$y'''-2y''+y'=0$ with variable initial data.
+\end{enumerate}
+For this field, existence of a zero on $[0,\infty)$ is not even
+semidecidable at order three.
+\end{theorem}
+
+\begin{proof}
+\textit{A computable presentation.}
+Take any computably enumerable set $A\subseteq\N$, with an enumeration
+by stages starting at one. Put $r_n=2^{-s}$ if $n$ first appears at
+stage $s$ and $r_n=0$ otherwise. These are uniformly computable
+reals. Running through stage $h+1$ and using zero for any value
+still unknown gives error less than $2^{-h}$.
+
+Let $p_0=2,p_1=3,\ldots$ be the successive primes,
+$q_j=1/\sqrt{p_j}$ and $F=\Qbar\cap\R$. Form
+\begin{equation}\label{etp:names}
+ x_{2n}=e^{q_{2n}}+r_n,\qquad
+ x_{2n+1}=e^{q_{2n+1}}-r_n,\qquad
+ K=F(x_j:j\ge0).
+\end{equation}
+Every finite list of distinct $q_j$ is rationally independent.
+The prime square classes are independent by unique factorization,
+so in their multiquadratic field one can change each square root's
+sign separately. Subtracting after each change proves the assertion.
+By the classical Lindemann--Weierstrass theorem
+\cite[Theorem 1.1]{Huang}, the $e^{q_j}$ are algebraically independent
+over $F$. Indeed distinct monomials have distinct algebraic exponents.
+Translation of each coordinate by a rational preserves this
+independence, regardless of how the rationals are presented.
+
+Use formal rational functions in finitely many indexed variables
+over the effectively presented real algebraic numbers, evaluated at
+the $x_j$. Validity of a denominator and equality after cross
+multiplication are formal polynomial tests. This gives all field
+operations. The generators admit uniform approximations by the
+stage construction. For each valid denominator interval refinement
+eventually excludes zero, so division yields arbitrary precision.
+This verifies all the presentation requirements. In particular,
+equality testing nowhere requires deciding which $r_n$ vanish.
+
+\smallskip\noindent\textit{Encoding nonmembership.}
+Now choose $A$ to be the halting set. For $j=2n$ use
+\[
+ g(t)=e^{q_jt}-x_j,\qquad
+ g''=q_jg',\qquad (g(0),g'(0))=(1-x_j,q_j).
+\]
+The function is strictly increasing with $g(1)=-r_n\le0$.
+It has a zero on $[0,1]$ exactly when $n\notin A$. The endpoint
+belongs to the interval in Open Problem 1. In order one, the
+solution is an initial value times a nowhere vanishing exponential.
+
+For either parity of $j$ take
+\[
+ f_j(t)=(t-q_j-1)e^t+x_j,\qquad
+ (f_j(0),f_j'(0),f_j''(0))=(x_j-q_j-1,-q_j,1-q_j).
+\]
+These are valid names for initial values of the fixed third-order
+equation in the statement. The derivative $(t-q_j)e^t$ shows that
+the global minimum on the half-line occurs at $q_j\in(0,1)$.
+For $j=2n+1$ this minimum is $-r_n$. Thus nonnegativity is equivalent
+to $n\notin A$. For $j=2n$ the minimum is $r_n$, and now existence
+of any zero on the half-line is equivalent to $n\notin A$. The
+latter set is not computably enumerable. This also answers the
+semidecidability question preceding Open Problem 1 in \cite{CHN}.
+
+\smallskip\noindent\textit{The lower orders.}
+For two distinct real characteristic roots $\lambda>\mu$, division
+by $e^{\lambda t}$ leaves $a+b e^{(\mu-\lambda)t}$. Its sign is
+nonnegative throughout the half-line exactly when $a\ge0$ and
+$a+b\ge0$, since the exponential ranges over $(0,1]$. For a double
+real root, division leaves an affine function and one tests its
+intercept and slope. For a nonreal pair every nonzero solution
+changes sign, and the zero solution is recognized by the initial
+data. All comparisons are algebraic over $K$ and can be made by
+real closed field elimination followed by sign tests in $K$.
+The order-one case just tests the sign of the initial value.
+This proves the claimed threshold in Open Problem 2.
+\end{proof}
+
+
+\subsection{Changing the presentation of one field}\label{etp:degree-sec}
+The underlying subset of $\R$ in \eqref{etp:names} is always
+\[
+                  K=F(e^{q_j}:j\ge0),
+\]
+since the translations are rational. Call the rational-function
+presentation on these untranslated generators the standard one.
+For a computable discrete presentation $p$ of this same field,
+write $Z_p$ for the bounded zero problem in arbitrary order
+with input interval $[0,T]$, $T\ge0$ rational, and $Z_p^{(2)}$ for
+its restriction to order two on $[0,1]$. A Turing degree identifies
+decision problems that can be solved using each other as oracles.
+The join $\vee$ of two degrees is the degree of access to both
+oracles. A computably enumerable degree is one represented by a
+computably enumerable set. Complementing a set preserves its degree.
+
+\begin{theorem}[Degrees of bounded zero detection]\label{etp:degrees}
+For each such $p$ put
+\[
+   G_p=\{(j,a): a\text{ is a valid name and }p(a)=e^{q_j}\}.
+\]
+Unconditionally,
+\[
+  \deg_T Z_p=\deg_T Z_{\rm std}\vee\deg_T G_p,\qquad
+  \deg_T Z_p^{(2)}=\deg_T Z_{\rm std}^{(2)}\vee\deg_T G_p .
+\]
+Under the compact-box emptiness theorem
+\cite[Theorem 1.8]{HJ}, with its External Inputs 2.5 and 2.6,
+the three problems $Z_p$, $Z_p^{(2)}$ and $G_p$ have the same
+Turing degree. As $p$ varies, the degrees so obtained are exactly
+the computably enumerable degrees.
+\end{theorem}
+
+\begin{proof}
+\textit{Recovering the generators.}
+Work with a fixed presentation $p$. Names for real algebraic
+constants can be found by enumerating names and checking their
+defining equations and rational isolating intervals. Names for zero
+and one can first be found by searching for the additive idempotent
+and for a nonzero multiplicative idempotent. With a $G_p$ oracle
+one can also find names for every $e^{q_j}$. Thus one can evaluate
+any standard expression in $p$. Conversely enumerate standard
+rational expressions, evaluate them using these names and compare
+with each given input name in $K$. Surjectivity of the standard
+presentation ensures termination. This translates inputs in either
+direction, preserving order and interval.
+
+To recover $G_p$ from $Z_p^{(2)}$, fix once for this presentation
+a name for $C=e^{2q_0}\in K$. This finite choice need not be uniform
+in presentations. Given a valid name of $y$, ask whether each of
+\[
+            e^{q_jt}-y,\qquad e^{(q_j-2q_0)t}-y/C
+\]
+has a zero in $[0,1]$. For $y=0$ return false directly. Both
+queries have order two, with the initial data given by their
+displayed formulas. They test membership in $[1,e^{q_j}]$ and
+$[e^{q_j},C]$ respectively. The intersection is the singleton
+$\{e^{q_j}\}$. Thus $G_p\le_T Z_p^{(2)}\le_T Z_p$. Together with
+the two translations this proves both unconditional equalities.
+
+\smallskip\noindent\textit{Standard inputs.}
+We now use the compact-box theorem. The input uses finitely many
+generators. Give each $q_j$ used its own exponential coordinate and
+fix its argument to this real algebraic value. All coefficients and
+initial values are now rational expressions in the graph coordinates.
+Introduce real variables for their values and impose the denominator
+and cross-multiplication conditions.
+
+In companion form the problem asks for a real $t\in[0,T]$ with
+$e_1^{\mathsf T}\exp(tM)u=0$. Enumerate the finitely many Jordan
+block sizes and impose $M=SJS^{-1}$ in complex coordinates written
+as real pairs. Use auxiliary variables for both $S$ and its inverse,
+with the equations for inverse matrices. For a block
+$\lambda I+N$ of size $v$, impose $z=t\lambda$ on an exponential
+argument. The required block of the exponential is then
+\[
+                e^z\sum_{h=0}^{v-1}\frac{t^hN^h}{h!}.
+\]
+Consequently the desired zero is expressed by an existential
+real algebraic formula on the graph. Conversely any such
+decomposition gives the actual matrix exponential. Compute an
+integer $H>1+T\|M\|_\infty$ from rational upper bounds on the
+entries, using the maximum absolute row sum. Every argument
+$q_j$ or $t\lambda$ has modulus below $H$. Auxiliary matrix
+variables need no bound. This is a finite disjunction of inputs
+to \cite[Theorem 1.8]{HJ}, with all shifts one. It gives a halting
+decision algorithm with no asserted complexity bound. Thus both
+standard degrees are zero under the stated assumptions.
+
+\smallskip\noindent\textit{Attainable degrees.}
+The complement of $G_p$ is computably enumerable. Invalid names
+are detected immediately, and unequal reals eventually have
+disjoint enclosures. For any computably enumerable $A$, take
+the presentation \eqref{etp:names}. A query to $G_p$ about
+$x_{2n}$ and $2n$ decides nonmembership in $A$. Conversely an
+oracle for $A$ recovers every translation exactly, by waiting for
+the first stage of enumeration only on a positive answer. One can
+then test membership in $G_p$ by formal rational-function equality
+in the standard presentation. This realizes precisely the claimed
+degrees.
+\end{proof}
+
+The field in this construction has infinitely many independent
+generators. The negative results make no assertion about
+algebraic input or a particular finitely generated field such
+as $\Q(\pi)$.
+

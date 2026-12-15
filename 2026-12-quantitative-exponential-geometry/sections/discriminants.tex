@@ -1,0 +1,313 @@
+\subsection{Real feasibility and the sign of a sparse discriminant}
+\label{disc:start}
+
+Bihan, Rojas and Stella \cite[\S1.2]{BRS} ask whether two
+problems for univariate tetranomials belong to $\mathsf P$.
+For $\mathrm{FEAS}_{\R}(\mathcal F_{1,4})$ we just ask whether
+the count in \Cref{sp:main} on $\R$ is positive. For
+$\mathrm{ADISC}_{>}(\mathcal F_{1,4})$, which asks for the sign
+including zero \cite[Definition 1.6]{BRS}, even the multiplicities
+of all real roots leave a difficulty. For instance
+\[
+ 32+10x^2-5x^3-x^5=(2-x)(x^2+x+4)^2
+\]
+has a single simple real root but its discriminant vanishes.
+We first detect multiple roots over $\C^\times$. Only after this
+step does the number of real roots suffice.
+
+Let $A$ be the actual support, with at least three elements.
+Use the torus convention for the $A$-discriminant
+\cite[p.~6]{RY}, with the choice of sign specified below. Thus
+$\Delta_A$ is a primitive irreducible equation for the Zariski
+closure in coefficient space of the polynomials with a multiple
+root in $\C^\times$. We remove a common monomial before applying
+the degeneracy criterion of \cite[Definition 2.8]{BRS}. A forced
+zero at the origin would otherwise make every coefficient tuple
+degenerate when the least exponent is at least two.
+
+Translate $A$ to start at zero and divide the exponents by their
+greatest common divisor. These operations leave the coefficient
+hypersurface unchanged. Multiplication by a monomial preserves
+nonzero multiplicities and a power map on $\C^\times$ is surjective
+and locally invertible. Write the resulting polynomial as
+\begin{equation}\label{disc:form}
+ f=\sum_{j=0}^{m}c_jx^{e_j},\qquad
+ 0=e_0<e_1<\cdots<e_m=D,\quad
+ a=e_1,\quad b=e_{m-1},\quad \gcd(e_1,\ldots,e_m)=1 .
+\end{equation}
+We choose $\Delta_A(1,0,\ldots,0,1)>0$. The calculation below
+shows that this fixes the sign.
+
+\begin{theorem}[Discriminant signs at fixed sparsity]\label{disc:main}
+For every fixed bound on the number of terms, vanishing of
+$\Delta_A$ for binary sparse integer input can be decided
+unconditionally in deterministic polynomial bit time. Under
+\Cref{in:affine}, the full sign can be computed within the same
+complexity bound. In the nonvanishing case, if $R$ is the real
+root count of the \emph{reduced} polynomial \eqref{disc:form}, then
+\begin{equation}\label{disc:sign}
+ \sgn\Delta_A(f)=
+ (-1)^{D(D-1)/2+(D-R)/2}
+ (\sgn c_0)^{a-1}(\sgn c_m)^{D-b-1}.
+\end{equation}
+\end{theorem}
+
+Our input restriction matters here. The univariate discriminant
+complexity problem in \cite[p.~6]{RY} allows varying support size
+and asks about arithmetic complexity with complex specializations.
+The theorem concerns integer inputs with a fixed bound on sparsity.
+The bound on the table size in the counting algorithm is understood
+as in \Cref{sp:effectivity}.
+
+\subsection{Detecting a common nonzero complex root}\label{disc:common}
+We give the reduction in some detail since both large coefficients
+and multiple nonreal roots matter. The arithmetic tool is the
+low-height alternative of Amoroso, Sombra and Zannier
+\cite[Theorem 2.6]{ASZ}. When its height condition fails, the degree
+is small enough for a dense algorithm.
+
+\begin{lemma}\label{disc:gcd}
+Fix $q$. For a system of integer univariate Laurent polynomials
+with at most $q$ terms in total, existence of a common zero in
+$\C^\times$ is decidable in deterministic polynomial time in
+the binary lengths of the coefficients and exponents.
+\end{lemma}
+
+\begin{proof}
+Discard zero equations. An empty system has a solution and a
+monomial equation has none. Translate the support of each equation
+\emph{separately} to start at zero. Then divide every exponent by
+the same integer, the gcd of the union of all positive exponents.
+The argument preceding \eqref{disc:form} applies to simultaneous
+zeros. Write the system using its joint support:
+\[
+ f_i(x)=L_i(x^{a_1},\ldots,x^{a_N}),\qquad
+ L_i(Y)=\gamma_{i0}+\sum_{j=1}^N\gamma_{ij}Y_j,\qquad
+ 0<a_1<\cdots<a_N=D .
+\]
+All $\gamma_{i0}$ are nonzero. Each positive column is used in at
+least one row. If $N=1$, then $D=1$ and dense gcd suffices.
+
+\smallskip\noindent\textit{Small degree or a common factor in bounded dimension.}
+Choose an integer $H\ge2$ bounding the logarithmic heights of the
+coefficients, at most linear in their bit length. Let $B$ be an
+integer upper bound for the effective constant of
+\cite[Theorem 2.6]{ASZ} for $N$ and ground field $\Q$.
+If $D\le (B(1+H))^{2(N-1)}$, use a dense univariate gcd over
+$\Q$, for example by the subresultant algorithm. In this case
+$D$ is polynomially bounded and the determinant bounds for
+subresultants give polynomial coefficient lengths.
+
+Otherwise the cited theorem factors the map
+$\phi(x)=(x^{a_1},\ldots,x^{a_N})$ as $\psi\circ\phi_1$, for
+homomorphisms of algebraic tori through a torus of dimension
+between one and $N$. The injective map $\psi$ has exponent matrix
+with entries of absolute value at most $B$. Set
+\[
+ G=\gcd_i(L_i\circ\psi),\qquad g=G\circ\phi_1 ,
+\]
+using Laurent rings. Then $g$ divides every $f_i$. A common root
+not detected by $g$ is either a root of unity or satisfies, for
+some \emph{one} nonempty proper subset
+$\Lambda\subsetneq\{1,\ldots,N\}$,
+\begin{equation}\label{disc:split}
+ \gamma_{i0}+\sum_{j\in\Lambda}\gamma_{ij}x^{a_j}=0
+                  \qquad\text{for all }i .
+\end{equation}
+
+Here is an implementation that accounts for the varying bit length
+of the coefficients. Enumerate all full-column-rank matrices $C$
+of the indicated dimensions and entry bound. There are constantly
+many for fixed $q$. Solve $C\theta=(a_j)_j$ and keep integral
+solutions. Each solution is unique for its matrix and has
+$O_q(1+\log D)$ bits per coordinate. The resulting maps
+$\psi,\phi_1$ include a pair guaranteed by the theorem.
+For each pair clear Laurent monomials and compute $G$ up to units.
+The degrees and number of variables are bounded by constants.
+For example, recursively take coefficient contents and run the
+Euclidean algorithm in one variable over the rational-function
+field in the others, clearing denominators and taking primitive
+parts by Gauss's lemma. The number of rational operations and
+intermediate degrees are bounded in terms of $q$, so this has
+polynomial bit cost. Substitute the powers specified by $\theta$
+and collect equal exponents. The result cannot vanish identically,
+since specialization preserves divisibility and every $f_i$ is
+nonzero. If it has at least two terms, it has a nonzero complex
+root and we accept. This implication works for every candidate
+matrix. We need the residual alternative only for the guaranteed
+pair. No dense expansion of the substituted powers is required.
+
+\smallskip\noindent\textit{Roots of unity.}
+We recall the elementary argument behind the bound on a minimal
+vanishing sum. Suppose $r\le q$ nonzero rational multiples of roots of
+unity sum to zero without a nonempty proper zero subsum. Divide
+the phases by the first phase, and let $M$ be the order of the
+group generated by the resulting phases. For $p^e\Vert M$, write
+each as a power of a primitive $p^e$-th root times a root of order
+dividing $M/p^e$. Group by the power modulo $p$, with coefficients
+in $\Q(\zeta_{M/p})$. If $e\ge2$, the primitive $p^e$-th root has
+degree $p$ over this field by the cyclotomic degree formula.
+Every group must sum to zero, so minimality allows only one
+nonempty group. Since one phase is one, this contradicts the
+definition of $M$. If $e=1$, the degree is $p-1$ and the only
+relation up to scale has all coefficients equal. They cannot all
+be zero by the same argument, so $p\le r$. Thus $M$ divides
+$P_q=\prod_{p\le q,\ p\ {\rm prime}}p$.
+
+Enumerate all partitions of the terms of each equation into blocks
+of at least two terms. For a simultaneous choice of partitions
+let $d$ be the gcd of all within-block exponent differences. It is
+positive. At a common root of unity $\xi$, taking the blocks to
+be minimal zero sums shows that $\xi^d$ is a $P_q$-th root of
+unity. For each $\omega^{P_q}=1$ and each block with least
+exponent $e_*$, test
+\[
+                \sum_{e\ \mathrm{in\ the\ block}}
+                         c_e\,\omega^{(e-e_*)/d}=0 ,
+\]
+where $c_e$ is the coefficient in the corresponding equation.
+If all tests pass for one choice, any solution of $\xi^d=\omega$
+is a common root. The computation takes place in a fixed cyclotomic
+field and the powers reduce modulo $P_q$.
+
+\smallskip\noindent\textit{The residual alternative.}
+For each $\Lambda$ in \eqref{disc:split} require both the selected
+part and its complement to vanish, in every equation at once.
+Drop empty parts and recurse. Solutions of the resulting system
+satisfy the original equations. Conversely any remaining common
+root satisfies one such system. The total number of terms stays
+the same, while the number of nonempty equations strictly increases:
+every selected part contains its constant term, and some row uses
+a column outside $\Lambda$. This is the reason for the separate
+translations at the start of each call. The recursion depth,
+branching and number of calls are bounded in terms of $q$.
+Translations, gcd reductions and splittings keep all bit lengths
+polynomial. This proves the lemma.
+\end{proof}
+
+\subsection{Recovering the sign}\label{disc:normal}
+\begin{proof}[Proof of \Cref{disc:main}]
+Apply \Cref{disc:gcd} to $f$ and $xf'$. The coefficients
+$e_jc_j$ have polynomial bit length. To verify the normalization
+and to see why this test is exact, write $f=c_0+h$ with the
+coefficients regarded for now as independent variables.
+The derivative $h'$ has a zero of order $a-1$ at zero (order
+zero is allowed). Its remaining $D-a$ roots $\gamma$ are generically
+simple, as one sees by keeping only the terms of degrees $a,D$.
+For the ordinary discriminant defined by squared root differences,
+the resultant formula gives
+\begin{equation}\label{disc:critical}
+ \operatorname{Disc}(f)=
+ (-1)^{D(D-1)/2}D^D c_m^{D-1}c_0^{a-1}
+ \prod_{\gamma\ne0,\ h'(\gamma)=0}(c_0+h(\gamma)).
+\end{equation}
+The generic critical values in this product are nonzero and
+pairwise distinct. Indeed, differentiate a putative identity
+$h(\gamma)=0$ or $h(\gamma)=h(\eta)$ over the coefficient
+function field with respect to each $c_j$ for $j>0$.
+The derivations extend to the algebraic roots in characteristic
+zero. The chain-rule terms vanish, so $\gamma^{e_j}=0$ or
+$\gamma^{e_j}=\eta^{e_j}$ for all $j$. The first is impossible,
+and the second gives $\gamma=\eta$ by the gcd condition.
+
+The incidence variety $f(x)=xf'(x)=0$, $x\ne0$, is irreducible:
+solve for $c_0,c_1$ using $x,c_2,\ldots,c_m$ as parameters.
+Its projection has generically finite fibres since a nonzero
+polynomial has finitely many roots. Its closure is consequently
+an irreducible hypersurface. The factors from nonzero critical
+points in \eqref{disc:critical} describe this hypersurface over
+the generic coefficient field, with multiplicity one by distinctness
+of the critical values. Any further factor independent of $c_0$
+divides the leading coefficient in $c_0$, namely a constant times
+$c_m^{D-1}$. Reversing the polynomial preserves the ordinary
+discriminant and gives the exponent $D-b-1$ at $c_m=0$.
+Substitution of $1+x^D$ now fixes the sign. For some $C>0$,
+\[
+ \operatorname{Disc}(f)=(-1)^{D(D-1)/2} C\,
+ c_0^{a-1}c_m^{D-b-1}\Delta_A(f).
+\]
+Both end coefficients of the input are nonzero. Thus the common-root
+test decides vanishing, including any repeated nonreal pair.
+
+In the squarefree case use \Cref{sp:main} on \eqref{disc:form}.
+The Vandermonde on the roots changes under conjugation by one
+transposition per conjugate pair. Its square has sign
+$(-1)^{(D-R)/2}$, and the leading coefficient occurs to an even
+power in the ordinary discriminant. This gives \eqref{disc:sign}.
+All remaining powers of signs require only parity tests.
+\end{proof}
+
+
+\paragraph{An example of the sign convention.}
+For $f=1+x-x^2-x^3=(1-x)(1+x)^2$, the multiple-root test returns
+zero. In contrast, $1+x+x^2+x^3=(1+x)(1+x^2)$ has one real root
+and one conjugate pair. The ordinary discriminant is negative.
+Here $a=1$, $b=2$ and $D=3$, so the sign in \eqref{disc:sign}
+is positive, in agreement with the normalization at $1+x^3$.
+
+\clearpage
+\subsection{A direct multiple-root test for four terms}\label{disc:four}
+For the original tetranomial question the following calculation
+can replace \Cref{disc:gcd}. In conjunction with the direct
+four-term count in \Cref{sp:small} and the interval reduction,
+it avoids both the higher-dimensional common-factor argument
+and the tables of \Cref{sp:series}.
+
+\begin{proposition}\label{disc:voutier}
+Suppose \eqref{disc:form} has four terms. Let $\ell$ be the
+maximum of two and the binary lengths of $D$ and the coefficient
+magnitudes. A multiple root which is not a root of unity forces
+$D<1296\ell^8$. Every multiple root which is a root of unity is
+a twelfth root of unity.
+\end{proposition}
+
+\begin{proof}
+Let $\xi$ be a multiple root and put $z=\xi^D$. The two equations
+$f(\xi)=\xi f'(\xi)=0$ give
+\[
+ \xi^a=\frac{(D-b)c_3 z-bc_0}{(b-a)c_1},\qquad
+ \xi^b=\frac{ac_0-(D-a)c_3 z}{(b-a)c_2}.
+\]
+The two affine functions of $z$ and $z$ itself have three
+distinct zeros. For $v=\lfloor\sqrt D\rfloor$ the $(v+1)^2>D$
+residues $ia+jb\bmod D$ with $0\le i,j\le v$ include a repetition.
+Taking differences gives a nonzero row $(r,s,t)$ with
+$ra+sb+tD=0$, $|r|,|s|\le v$ and $|t|\le2v$. Substitute the
+three functions in $(\xi^a)^r(\xi^b)^s z^t=1$ and clear
+denominators. The resulting integer polynomial $H$ is nonzero
+since the zeros of the three functions are distinct.
+For the coefficient sum norm, each affine numerator and each
+denominator contributes at most $2^{2\ell+1}$ per factor, so
+\[
+ \|H\|_1\le 2(2^{2\ell+1})^{4\sqrt D},
+ \qquad \log\|H\|_1\le9\ell\sqrt D .
+\]
+The gcd condition and the displayed formulas imply
+$\Q(\xi)=\Q(z)$, of degree $d\le D$. The primitive minimal
+polynomial of $z$ divides $H$. By multiplicativity of Mahler
+measure, its lower bound one on nonzero integer polynomials,
+and the unit-circle bound,
+\[
+            Dd h(\xi)=d h(z)\le\log\|H\|_1 .
+\]
+For a nontorsion root of degree $d\ge2$, Voutier's bound
+\cite[Corollary 2]{Voutier} gives
+$d h(\xi)>2/\log^3(3d)>1/(4\ell^3)$. The last lower bound also
+holds in degree one by $h(\xi)\ge\log 2$. Combining the estimates
+gives $\sqrt D<36\ell^4$ as claimed.
+
+If $\xi$ is a root of unity, delete any one term by using
+$xf'-e_j f$ at $\xi$. The remaining three phases satisfy a linear
+relation with nonzero integer coefficients. Move one term to
+the right and take squared moduli. For the ratio $\rho$ of the
+other two phases, $\rho+\rho^{-1}$ is a rational algebraic integer
+in $[-2,2]$, so $\rho^{12}=1$. Any pair can be retained, and
+$\gcd(a,b,D)=1$ implies $\xi^{12}=1$.
+\end{proof}
+
+Below the degree bound one may use dense gcd. At or above it,
+reduce the two polynomials $f,xf'$ modulo $x^{12}-1$ and test for
+a common root with $x^{12}-1$. The pigeonhole argument is only
+used in the proof of the bound. The algorithm never enumerates
+the residues in it.
+
