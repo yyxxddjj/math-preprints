@@ -1,0 +1,241 @@
+\section{Preliminaries and Spectral Framework}\label{sec:prelim}
+
+In this section, we fix standing conventions, recall the exact local and global spectral inputs cited from~\cite{OAI26-emw}, and prove a unified first-order differentiation lemma in Fontaine's first-order quotient (\Cref{lem:diff}) that streamlines the local $p$-adic jet estimates in \Cref{sec:good-primes,sec:bad-primes}.
+Throughout the paper, all logarithms are natural logarithms, and we write $x_+ := \max(x, 0)$ for $x \in \R$.
+
+\subsection{Number-Field Conventions and Split Coordinates}\label{subsec:conventions}
+
+Throughout \Cref{sec:prelim,sec:topdown,sec:good-primes,sec:bad-primes}, we fix the real quadratic base field
+\[
+  F := \Q(\sqrt{3}), \qquad f := [F : \Q] = 2, \qquad \cO_F = \Z[\sqrt{3}],
+\]
+whose ring of integers $\cO_F$ is a principal ideal domain of discriminant $12$, so that its normalized root-discriminant logarithm is $D_F := \frac{1}{f}\log|\disc(\cO_F)| = \frac{1}{2}\log 12$ (hence $2D_F = \log 12$).
+We fix the primitive roots of unity $\zeta_{24} := \exp(\pi i/12)$ (satisfying $\zeta_{24}^{12} = -1$) and $\zeta := \zeta_{24}^2 = \exp(\pi i/6)$ (so $i = \zeta^3 = \zeta_{24}^6$ and $\sqrt{3} = \zeta + \zeta^{-1}$), and define the cyclotomic fields
+\[
+  K := F(i) = \Q(\zeta) = \Q(\zeta_{12}), \qquad K_{24} := \Q(\zeta_{24}).
+\]
+Let $\mu_{12}$ and $\mu_{24}$ denote the groups of $12$th and $24$th roots of unity in $\C$.
+
+For any number field $E \supset F$ that is totally imaginary and Galois over $\Q$, we write $k := [E : F] \ge 2$, $e := [E : \Q] = fk$, and $\cO := \cO_E$.
+For each place $v$ of $E$ (finite or infinite), let $|\cdot|_v$ be the absolute value extending the standard absolute value on $\Q$ (so $|p|_v = p^{-1}$ for $v \mid p$), and let $n_v := [E_v : \Q_v]/e$ be the normalized local degree, satisfying $\sum_{v \mid p} n_v = 1$ for every prime $p$, $\sum_{v \mid \infty} n_v = 1$, and the product formula $\sum_v n_v \log|x|_v = 0$ for all $x \in E^\times$.
+For a finite place $v \mid p$, we write
+\[
+  \nu_v(x) := -\log|x|_v, \qquad V_v(x) := \frac{\nu_v(x)}{\log p} \quad \text{(so } V_v(p) = 1\text{)},
+\]
+and we use the same symbols $\nu$ and $V$ for their unique extensions to $\Cp$.
+At the archimedean places, $\avg$ denotes the arithmetic mean over all $e$ complex embeddings $E \hookrightarrow \C$ (counting both embeddings in each complex conjugate pair).
+
+Following~\cite[Section~15.2]{OAI26-emw}, we define the $2 \times 2$ matrix and linear map
+\begin{equation}\label{eq:P0-L}
+  P_0 := \begin{pmatrix} 1 & \zeta \\ 1 & \zeta^{-1} \end{pmatrix} \in \GL_2(\cO_K), \qquad L(z) := (z, 1) P_0.
+\end{equation}
+Since $\det P_0 = \zeta^{-1} - \zeta = -i \in \cO_K^\times$, both $P_0$ and $P_0^{-1} = i\begin{pmatrix}\zeta^{-1} & -\zeta \\ -1 & 1\end{pmatrix}$ have integral entries in $\cO_K$, so multiplication by $P_0$ preserves the sup norm at every finite place.
+Moreover, $(\zeta - \zeta^{-1})^2 = -1$, so $K/F$ is unramified at all finite places; and for every $t_0 \in \mu_{12}$ we have $\overline{L(t_0)} = (\bar{t}_0, 1)\begin{pmatrix}1 & \zeta^{-1} \\ 1 & \zeta\end{pmatrix} = t_0^{-1}(1, t_0)\begin{pmatrix}1 & \zeta^{-1} \\ 1 & \zeta\end{pmatrix} = t_0^{-1} L(t_0)$, whence the projective point $[L(t_0)] \in \PP^1(F)$ is defined over $F$.
+
+For a nonzero row vector $u$, the entries of $u P_0^{-1}$ are its \emph{split coordinates}, and the ratio of the first entry to the second in $\PP^1$ is its \emph{split ratio}~\cite[Definition~15.5]{OAI26-emw}; in particular, $L(z)$ has split ratio $z$.
+In any complex embedding of a number field containing $F$, we extend the embedding to the compositum with $K$ and apply the image of $P_0$ uniformly to all rows; changing the image of $i$ swaps the two split coordinates.
+The \emph{split height} $\hsp([u])$ of a nonzero row vector $u$ over a number field $E \supset F$ is defined~\cite[Definition~15.7]{OAI26-emw} by summing $n_v \log\|u\|_v$ over all places $v$ of $E$, where $\|u\|_v$ is the sup norm at finite places and the Euclidean norm $\|u P_0^{-1}\|_2$ in split coordinates at infinite places.
+It is independent of the choice of nonzero scalar multiple, extension of embedding to $K$, and field extension $E$; for every $t_0 \in \mu_{12}$, one has the constant split height
+\begin{equation}\label{eq:l-const}
+  l := \hsp([L(t_0)]) = \frac{1}{2}\log 2.
+\end{equation}
+
+\subsection{Fontaine First-Order Lifts and the One-Dimensional Spectral Inequality}\label{subsec:external}
+
+We record the exact local and global statements from~\cite{OAI26-emw} that enter the proof of \Cref{thm:main-gap}.
+
+\paragraph{Local rings and first-order coefficients.}
+Fix a prime $p$.
+For background on Fontaine's tilt ring, $p$-adic period rings, and Gauss valuations, see~\cite{Fon82,FF14}; we follow the notation of~\cite{OAI26-emw}.
+For a finite extension $J_0/\Qp$ inside $\Cp$, let $\pi_{J_0}$ be a uniformizer and let $\fD_{J_1/J_0}$ denote the relative different of a finite extension $J_1/J_0$ ($\fD_{J_1/J_0}^{-1} = \{a \in J_1 : \Tr_{J_1/J_0}(a\cO_{J_1}) \subseteq \cO_{J_0}\}$).
+Let $S := \cO_{\Cp^\flat} = \varprojlim_{x \mapsto x^p} \cO_{\Cp}/p$ be the tilt ring with surjective evaluation $x^\sharp = \lim_{n \to \infty} \tilde{x}_n^{p^n} \in \cO_{\Cp}$ (where $\tilde{x}_n \in \cO_{\Cp}$ lifts the $n$th coordinate of $x \in S$)~\cite[Definition~2.1]{OAI26-emw}; for $a \in \cO_{\Cp}$, we write $a^\flat \in S$ for any compatible system of $p$-power roots with $(a^\flat)^\sharp = a$, and $\nu(x) := \nu(x^\sharp)$ on $S$.
+Fixing $\pi_{J_0}^\flat$ over $\pi_{J_0}$, define the ramified Witt ring $A_{J_0} := W_{J_0}(S)$, the kernel generator $\xi_{J_0} := \pi_{J_0} - [\pi_{J_0}^\flat]$, and the first-order quotient $\cD_{J_0} := A_{J_0}[1/p]/(\xi_{J_0}^2)$~\cite[Definition~2.4]{OAI26-emw}.
+For an expansion $a = \sum_{j \ge 0} \pi_{J_0}^j [a_j]$ ($a_j \in S$), define the evaluation $\theta_{J_0}(a) := \sum_{j \ge 0} \pi_{J_0}^j a_j^\sharp$ and the Gauss function $G(a) := \min_{j \ge 0} \{j\nu(\pi_{J_0}) + \nu(a_j)\}$ (with $G(0) = +\infty$)~\cite[Definition~2.6]{OAI26-emw}.
+Whenever we work in base-$p$ units $V = \nu/\log p$ (so $V(p) = 1$), we scale $G$ by $1/\log p$ accordingly so that $G|_{\cO_{J_0}} = V$.
+
+\begin{lemma}[Infinitesimal calculation, {\cite[Lemma~2.7 and Definition~2.8]{OAI26-emw}}]\label{lem:emw-prism}
+Let $J_0/\Qp$ be a finite extension in $\Cp$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The ring $A_{J_0}$ is an integral domain with $A_{J_0}/\pi_{J_0} A_{J_0} = S$, and every element has a unique expansion $a = \sum_{j \ge 0} \pi_{J_0}^j [a_j]$ ($a_j \in S$).
+  The map $\theta_{J_0} : A_{J_0} \to \cO_{\Cp}$ is a surjective $\cO_{J_0}$-algebra homomorphism with $\theta_{J_0}([x]) = x^\sharp$ and $\ker \theta_{J_0} = (\xi_{J_0})$.
+  \item The function $G$ is a valuation on $A_{J_0}$ satisfying $\nu(\theta_{J_0} a) \ge G(a)$, $G(\xi_{J_0}) = \nu(\pi_{J_0})$, and $G|_{\cO_{J_0}} = \nu$.
+  \item For every finite extension $J_1/J_0$ in $\Cp$, there is an $\cO_{J_0}$-algebra comparison homomorphism $\phi : A_{J_0} \to A_{J_1}$ preserving Teichm\"uller brackets, satisfying $\theta_{J_1}\phi = \theta_{J_0}$, and compatible with towers and changes of uniformizer.
+  If $J_1/J_0$ is unramified, then $\phi$ is a $G$-preserving isomorphism; in general, $\phi(\xi_{J_0}) = w\xi_{J_1}$ for some $w \in A_{J_1}$ with $\nu(\theta_{J_1} w) = \nu(\fD_{J_1/J_0})$.
+  \item The map $\theta_{J_0}$ induces a surjection $\cD_{J_0} \to \Cp$ with square-zero kernel, the inclusion $\Qpbar \subset \Cp$ lifts uniquely to a $\Qp$-algebra embedding $\Qpbar \hookrightarrow \cD_{J_0}$ compatible with $\phi$, and the natural map $A_{J_0}/(\xi_{J_0}^2) \to \cD_{J_0}$ is injective.
+  \item For $a \in \ker \theta_{J_0}$ (in $A_{J_0}$ or $\cD_{J_0}$), writing $a = \xi_{J_0} b$, the \emph{first-order coefficient} $\theta_{J_0}(a/\xi_{J_0}) := \theta_{J_0}(b)$ is well-defined; if $a \in \ker\theta_{J_0} \cap A_{J_0}$, then $\nu(\theta_{J_0}(a/\xi_{J_0})) \ge G(a) - \nu(\pi_{J_0})$.
+  Moreover, for an integral algebraic element $s \in \Qpbar \cap \cO_{\Cp}$, changing the compatible root system $s^\flat \in S$ alters $\theta_{J_0}((s - [s^\flat])/\xi_{J_0})$ by an element of valuation at least $\nu(s)$.
+\end{enumerate}
+\end{lemma}
+
+Specializing to $F = \Q(\sqrt{3})$ and a finite place $v \mid p$ of $E$, let $F_0 \subset \Cp$ be the completion of the image of $F$ under an embedding $E \hookrightarrow \Cp$ inducing $v$.
+Because $\disc(\cO_F) = 12$, the uniformizer $\pi_{F_0}$ satisfies
+\begin{equation}\label{eq:g0-def}
+  g_0(p) := V(\pi_{F_0}) = \begin{cases} 1/2, & p \in \{2, 3\}, \\ 1, & p > 3. \end{cases}
+\end{equation}
+An \emph{integral lift} of $a \in \Qpbar \cap \cO_{\Cp}$ is an element $Z \in A_{F_0}$ with $\theta_{F_0}(Z) = a$~\cite[Definition~15.11]{OAI26-emw}; writing $a = Z + \xi_{F_0} u$ in $\cD_{F_0}$ (with the canonical algebraic lift on the left), we say $a$ has \emph{defect at most $\Delta$} ($\Delta \ge 0$) if $V(\theta_{F_0} u) \ge -\Delta$ for some integral lift $Z$, and \emph{defect zero} if one can take $\Delta = 0$.
+For any finite unramified extension $J/F_0$, the inverse of the $G$-preserving isomorphism $A_{F_0} \xrightarrow{\sim} A_J$ of \Cref{lem:emw-prism}(iii) assigns to each $a \in \cO_J$ a unique \emph{canonical unramified integral lift} $a \in A_{F_0}$ with $G(a) = V(a)$ whose image in $\cD_{F_0}$ is the canonical algebraic lift (hence zero first-order coefficient and defect zero).
+We write $F_0^{\nr} \subset \Qpbar$ for the maximal unramified algebraic extension of $F_0$ inside $\Cp$.
+
+\begin{lemma}[Transfer of first-order bounds, {\cite[Lemma~15.12]{OAI26-emw}}]\label{lem:emw-transfer}
+In the setting above over $F_0$ (with $V$ and $G$ scaled so that $V(p) = 1$):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item A defect bound $\Delta \ge 0$ for $a \in \Qpbar \cap \cO_{\Cp}$ is independent of the integral lift $Z \in A_{F_0}$ (in particular, it is equivalent to $V(\theta_{F_0}((a - [a^\flat])/\xi_{F_0})) \ge -\Delta$).
+  \item For a common bound $\Delta \ge 0$, having defect at most $\Delta$ is preserved under addition, multiplication, and inversion of $v$-adic units.
+  \item More generally, if $Z, Z' \in A_{F_0}$ are two integral lifts of $a$ with $G(Z), G(Z') \ge d' + g_0(p)$, then having first-order coefficient of $V$-valuation at least $d'$ relative to $Z$ implies the same bound relative to $Z'$.
+  \item In particular, any integral element $a \in \cO_{F_0^{\nr}}$ unramified over $F_0$ has first-order coefficient of $V$-valuation at least $V(a) - g_0(p)$ relative to $[a^\flat]$.
+\end{enumerate}
+\end{lemma}
+
+\paragraph{Flags, frequency intervals, and the spectral inequality.}
+For a line $\ell \subset F^2$, a \emph{flag basis} is an ordered pair of rows $(\alpha, \beta)$ forming a matrix in $\GL_2(\cO_F)$ with $F\alpha = \ell$~\cite[Definition~2.9]{OAI26-emw}; since $\cO_F$ is a principal ideal domain, every line in $F^2$ admits a flag basis.
+Given a choice of flag bases $(\alpha_v, \beta_v)$ and real weights $w_v \ge 0$ (finitely supported) at the finite places $v$ of $E$, places with $w_v > 0$ are \emph{active} and those with $w_v = 0$ are \emph{inactive}.
+The \emph{stability margin}~\cite[Definition~2.10]{OAI26-emw} is
+\[
+  \rho := \frac{1}{2}\sum_{v\ \text{finite}} n_v w_v - \max_{\ell \subset F^2} \sum_{v:\, F\alpha_v = \ell} n_v w_v.
+\]
+
+For a fixed frequency interval $I = [a_I, b_I]$ with $0 < a_I < b_I$, define~\cite[Definition~3.1]{OAI26-emw}
+\[
+  B := \int_I \frac{du}{u} = \log\!\left(\frac{b_I}{a_I}\right), \qquad R := \int_I \frac{du}{u^2} = \frac{1}{a_I} - \frac{1}{b_I},
+\]
+and let $\Theta \in \R$ satisfy $\Theta \ge \psi(b_I/a_I) - \frac{1}{2}\log(2\pi\exp(1))$, where $\psi(x) := \frac{x(1 - \gamma + \log(x/(x-1))) + \log(x-1)}{2(x-1)}$ for $x > 1$ ($\gamma$ denoting Euler's constant).
+For $F = \Q(\sqrt{3})$, two validated \emph{quadratic frequency intervals}~\cite[Definition~3.6]{OAI26-emw} are given by $a_I = 3/(8b_I)$ with
+\begin{equation}\label{eq:quad-intervals}
+  (b_I, \Theta) \in \bigl\{(\sqrt{3},\, -0.962),\; (b_*,\, -0.9752)\bigr\}, \qquad b_* := 1 + \sqrt{\frac{5}{8}},
+\end{equation}
+yielding $B = \log(8b_I^2/3)$ and $R = 8b_I/3 - 1/b_I$; at $b_I = \sqrt{3}$, we have $B = \log 8$ and $R = 7/\sqrt{3}$.
+
+\begin{definition}[Arithmetic data, {\cite[Definition~3.2]{OAI26-emw}}]\label{def:emw-data}
+Let $E \supset F$ be totally imaginary and Galois over $\Q$ with $k = [E:F] \ge 2$.
+A collection of data $(\lambda; (\alpha_v, \beta_v), w_v, c_v, d_v)$ satisfies the \emph{arithmetic data conditions} for $I = [a_I, b_I]$ if:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The vector $\lambda = (\lambda_1, \lambda_2) \in \cO_E^2$ is a nonzero integral row whose $F$-conjugates $\tau(\lambda)$ ($\tau \in \Gal(E/F)$) span $E^2$ over $E$ (i.e., $\rank T_\lambda = 2$, where $T_\lambda$ is the $k \times 2$ matrix with rows $\tau(\lambda)$ indexed by $\tau \in \Gal(E/F)$; repeated projective directions are explicitly allowed); put $\delta_v := \min\{\nu_v(\lambda_1), \nu_v(\lambda_2)\}$.
+  \item At each finite place $v$, $(\alpha_v, \beta_v) \in \GL_2(\cO_F)$ is a flag basis and $w_v \ge 0$, $c_v \ge 0$, $d_v \le c_v$ are real numbers (zero outside finitely many places) satisfying the \emph{strict stability inequality}
+  \begin{equation}\label{eq:emw-stability}
+    \rho = \frac{1}{2}\sum_{v\ \text{finite}} n_v w_v - \max_{\ell \subset F^2}\sum_{v:\, F\alpha_v = \ell} n_v w_v > \frac{R}{f}.
+  \end{equation}
+  \item At every finite place $v$ (including inactive places), there exist $r \in E^\times$ and $s \in E$ depending on $v$ such that
+  \begin{equation}\label{eq:emw-local}
+    \lambda = r(\alpha_v + s\beta_v), \qquad \nu_v(s) \ge c_v,
+  \end{equation}
+  and for every embedding $E \hookrightarrow \Cp$ inducing $v$ (with $F_0$ the closure of the image of $F$), there exist $s^\flat \in S$ and $b_s \in \cD_{F_0}$ satisfying
+  \begin{equation}\label{eq:emw-jet}
+    s = [s^\flat] + \xi_{F_0} b_s, \qquad (s^\flat)^\sharp = s, \qquad \nu_v(\theta_{F_0} b_s) \ge d_v,
+  \end{equation}
+  where $s$ on the left denotes its canonical algebraic lift in $\cD_{F_0}$.
+\end{enumerate}
+\end{definition}
+
+Note that by \Cref{lem:emw-prism}(v), once~\eqref{eq:emw-jet} holds for one choice of $s^\flat$ in an embedding, it holds for every choice because $d_v \le c_v \le \nu_v(s)$.
+At each finite place $v$, the \emph{spectral contribution} of the jet is defined~\cite[Definition~3.4]{OAI26-emw} by
+\begin{equation}\label{eq:Psi-def}
+  \Psi_v := \int_I \min\!\left(2w_v,\; \frac{2c_v}{u},\; w_v + \frac{d_v}{u}\right)\frac{du}{u} - B w_v.
+\end{equation}
+In particular, at any inactive place ($w_v = 0$, $c_v \ge 0$, $d_v \le c_v$), we have $\Psi_v = R\min(0, d_v) = -R\max(0, -d_v)$.
+With $\Xi := I_2 + \exp(-4B/e)\, T_\lambda^* T_\lambda$ at each complex embedding, $j_\lambda := \frac{1}{2}\avg\log\det\Xi$, and $S_v := \frac{1}{2}j_\lambda + \avg\log\|\alpha_v \Xi^{-1/2}\|_2$~\cite[Definition~3.3]{OAI26-emw}, we record the spectral inequality and its three companion lemmas from~\cite{OAI26-emw}.
+
+\begin{theorem}[Spectral inequality, {\cite[Theorem~3.5]{OAI26-emw}}]\label{thm:emw-spectral}
+Let $F$ be a number field of degree $f$, let $I = [a_I, b_I]$ ($0 < a_I < b_I$) and $\Theta$ be as above, and let $E \supset F$ be totally imaginary and Galois over $\Q$ with $k = [E:F] \ge 2$ and $e = fk$.
+For any integral row $\lambda \in \cO_E^2$ with $\rank T_\lambda = 2$ and local data satisfying \Cref{def:emw-data},
+\begin{equation}\label{eq:emw-ineq}
+  \sum_{v\ \text{finite}} n_v \bigl(\Psi_v + 2R\delta_v - f w_v S_v\bigr) \le R\bigl(j_\lambda + 2B/f + 4B/e + 2D_F + 4\Theta\bigr).
+\end{equation}
+\end{theorem}
+
+The next two lemmas apply to any point $[L(z)] \in \PP^1(E)$ over $F = \Q(\sqrt{3})$ ($f = 2$, $l = \frac{1}{2}\log 2$) satisfying the standing hypothesis of~\cite[Section~15.3]{OAI26-emw}: $E \supset F$ is totally imaginary and Galois over $\Q$ with $k = [E:F] \ge 2$; at every complex embedding of $E$ (extended to the compositum with $K$), all $k$ conjugates of $[L(z)]$ over $F$ (counted with multiplicity) have split ratios of moduli $M^{\pm 1}$ for a constant $M > 1$ independent of the embedding; and at every active place $v$, the flag row $\alpha_v$ is a primitive $\cO_F$-row representing some $[L(t_0)]$ with $t_0 \in \mu_{12}$.
+
+\begin{lemma}[Wedge estimate, {\cite[Lemma~15.8]{OAI26-emw}}]\label{lem:emw-wedge}
+Under the standing hypothesis above, suppose~\eqref{eq:emw-local} holds at every finite place for some representative $\lambda \in E^2$ of $[L(z)]$.
+Then for every $F$-line $\ell \subset F^2$,
+\[
+  \sum_{v\ \text{active},\, F\alpha_v = \ell} n_v c_v \le \hsp([L(z)]) + l.
+\]
+If moreover $C \ge 0$ satisfies $c_v \le w_v \le C c_v$ at every finite place, then
+\[
+  \rho \ge \frac{1}{2}\sum_{v\ \text{finite}} n_v c_v - C\bigl(\hsp([L(z)]) + l\bigr).
+\]
+\end{lemma}
+
+\begin{lemma}[Frame estimate, {\cite[Lemma~15.9]{OAI26-emw}}]\label{lem:emw-frame}
+Under the standing hypothesis above, fix flag bases, weights, and proximity bounds $(c_v, d_v)$ independently of the representative of $[L(z)]$, and assume that~\eqref{eq:emw-ineq} holds for every integral representative $\lambda \in \cO_E^2$ of $[L(z)]$.
+At each complex embedding, let $t_\tau$ ($\tau \in \Gal(E/F)$, counted with multiplicity) be the split ratios of the $k$ conjugate rows relative to a common image of $P_0$, and define
+\[
+  \cH := \frac{2}{k}\sum_{\tau \in \Gal(E/F)} \frac{(t_\tau, 1)^*(t_\tau, 1)}{1 + |t_\tau|^2}.
+\]
+Then the diagonal entries of $\cH$ equal $1$, and the off-diagonal entries have modulus at most $2/M$.
+If $\eps_{\mathrm{fr}} \le 1/2$ bounds the off-diagonal moduli of $\cH$ at every embedding (in particular, without assuming rotational invariance, $\eps_{\mathrm{fr}} := 2/M$ is admissible whenever $M \ge 4$), then
+\begin{equation}\label{eq:emw-frame}
+  \sum_{v\ \text{finite}} n_v (\Psi_v - w_v \log 2) \le R\bigl(2\hsp([L(z)]) + \log(k/2) + B + 2D_F + 4\Theta\bigr) + 2\eps_{\mathrm{fr}}\sum_{v\ \text{finite}} n_v w_v.
+\end{equation}
+\end{lemma}
+
+\begin{lemma}[Choice of weight, {\cite[Lemma~15.10]{OAI26-emw}}]\label{lem:emw-optimal}
+Let $I = [3/(8b_I), b_I]$ be either quadratic interval in~\eqref{eq:quad-intervals}.
+Suppose $c_v > 0$ and $q := d_v/c_v \in [1/2, 1]$.
+Setting
+\[
+  s_* := \frac{2}{\sqrt{3}}, \qquad \vartheta := s_*\sqrt{q(2 - q)}, \qquad w_v := \vartheta c_v
+\]
+maximizes $\Psi_v - w_v\log 2$ over $w_v \ge 0$, satisfies $1 \le \vartheta \le s_*$, and achieves the maximum value $c_v J_m$, where $m := 1/(1 - q) \in [2, \infty]$ ($m = \infty$ if $q = 1$) and
+\[
+  J_m := 2s_*\sqrt{1 - m^{-2}} - \frac{2}{b_I}.
+\]
+In particular, $Y := J_2 = 2 - 2/b_I$ satisfies $J_m \ge Y$ for all $m \in [2, \infty]$ and $A := Y - R/6 > 0$.
+At $b_I = \sqrt{3}$, we have $Y = 2 - 2/\sqrt{3}$ and $A_0 := Y - R/6 = 2 - 19/(6\sqrt{3}) > 0$.
+\end{lemma}
+
+\subsection{Unified First-Order Differentiation in \texorpdfstring{$\cD_{F_0}$}{D\_F0}}\label{subsec:diff}
+
+In \Cref{sec:good-primes,sec:bad-primes}, we repeatedly pass first-order jet bounds through $m$th powers ($m = 2, 12$) and square roots of unramified bases.
+We isolate both formulas in one self-contained lemma derived directly from \Cref{lem:emw-prism}.
+
+\begin{lemma}[First-Order Differentiation for Powers and Unramified-Base Square Roots]\label{lem:diff}
+Fix a prime $p$ and a completion $F_0 \subset \Cp$ of $F = \Q(\sqrt{3})$ above $p$, with $V(p) = 1$, $g_0 := g_0(p) = V(\pi_{F_0})$, ring $A_{F_0}$, Gauss valuation $G$ in base-$p$ units, $\xi := \xi_{F_0}$, $\theta := \theta_{F_0}$, and $\cD_{F_0} = A_{F_0}[1/p]/(\xi^2)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textbf{General power differentiation.}
+  Let $m \ge 1$ be an integer, let $y, z \in \Qpbar \cap \cO_{\Cp}$ satisfy $y = z^m$, and let $Y_0, Z \in A_{F_0}$ be any integral lifts of $y, z$.
+  Write $y = Y_0 + \xi u_y$ and $z = Z + \xi u_z$ in $\cD_{F_0}$ using canonical algebraic lifts on the left.
+  Then $Y_0 - Z^m \in \xi A_{F_0}$ and
+  \begin{equation}\label{eq:diff-power}
+    m z^{m-1}\,\theta u_z = \theta u_y + \theta\!\left(\frac{Y_0 - Z^m}{\xi}\right)
+  \end{equation}
+  (with $z^{m-1} := 1$ when $m = 1$), where the second term on the right is integral and satisfies
+  \[
+    V\!\left(\theta\!\left(\frac{Y_0 - Z^m}{\xi}\right)\right) \ge G(Y_0 - Z^m) - g_0.
+  \]
+  \item \textbf{Unramified-base square-root differentiation.}
+  Let $J/F_0$ be a finite unramified extension inside $\Cp$, let $A_0 \in \cO_J$, and let $\eta \in \Qpbar \cap \cO_{\Cp}$ satisfy $\eta^2 = A_0$; set $a_\eta := V(\eta) = \frac{1}{2}V(A_0)$.
+  Denote again by $A_0 \in A_{F_0}$ its canonical unramified integral lift, choose any $\eta^\flat \in S$ with $(\eta^\flat)^\sharp = \eta$, set $Z_\eta := [\eta^\flat] \in A_{F_0}$, and write $\eta = Z_\eta + \xi u$ in $\cD_{F_0}$.
+  Then $A_0 - Z_\eta^2 \in \xi A_{F_0}$, $G(A_0 - Z_\eta^2) \ge 2a_\eta$, and
+  \begin{equation}\label{eq:diff-sqrt}
+    2\eta\,\theta u = \theta\!\left(\frac{A_0 - Z_\eta^2}{\xi}\right).
+  \end{equation}
+  In particular, if $\eta \neq 0$, then $V(\theta u) \ge a_\eta - g_0 - v_p(2)$, while if $\eta = 0$, then $\theta u = 0$ (defect zero).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), since $\theta : A_{F_0} \to \cO_{\Cp}$ is a ring homomorphism with $\ker\theta = (\xi)$ (\Cref{lem:emw-prism}(i)), we have $\theta(Y_0 - Z^m) = y - z^m = 0$, so $Y_0 - Z^m = \xi q$ for a unique $q \in A_{F_0}$.
+Hence $\theta((Y_0 - Z^m)/\xi) = \theta(q) \in \cO_{\Cp}$ is integral, and by \Cref{lem:emw-prism}(ii),(v),
+\[
+  V\!\left(\theta\!\left(\frac{Y_0 - Z^m}{\xi}\right)\right) = V(\theta(q)) \ge G(q) = G(Y_0 - Z^m) - G(\xi) = G(Y_0 - Z^m) - g_0
+\]
+(both sides equal $+\infty$ if $Y_0 = Z^m$).
+In $\cD_{F_0}$, because $\Qpbar \hookrightarrow \cD_{F_0}$ is a ring homomorphism and $\xi^2 = 0$, expanding $y = z^m$ gives
+\[
+  Y_0 + \xi u_y = (Z + \xi u_z)^m = Z^m + m Z^{m-1}\xi u_z.
+\]
+Rearranging and substituting $Y_0 - Z^m = \xi q$ in $\cD_{F_0}$ yields $\xi(m Z^{m-1} u_z - u_y) = \xi q$.
+Taking the first-order coefficient (\Cref{lem:emw-prism}(v)) and noting $\theta(Z) = z$ gives $m z^{m-1}\,\theta u_z - \theta u_y = \theta(q)$, which rearranges to~\eqref{eq:diff-power}.
+
+For~(ii), if $\eta = 0$, then $A_0 = 0$, its canonical integral lift is $0 \in A_{F_0}$, and necessarily $\eta^\flat = 0$ (since $V(x^\sharp) = +\infty$ implies $x = 0$ in $S$), so $Z_\eta = 0$; hence $\xi u = 0$ in $\cD_{F_0}$, giving $\theta u = 0$, $A_0 - Z_\eta^2 = 0$, and $G(0) = +\infty \ge 2a_\eta$.
+Assume now that $\eta \neq 0$, so $a_\eta \in [0, +\infty)$.
+By the properties of the canonical unramified integral lift, $A_0 \in A_{F_0}$ satisfies $G(A_0) = V(A_0) = 2a_\eta$ and represents the canonical algebraic lift in $\cD_{F_0}$, so we may take $u_{A_0} = 0$.
+Meanwhile, $Z_\eta = [\eta^\flat]$ has Gauss valuation $G(Z_\eta) = V(\eta^\flat) = a_\eta$, so $G(Z_\eta^2) = 2a_\eta$.
+Applying~(i) with $m = 2$, $y = A_0$, $z = \eta$, $Y_0 = A_0$, and $Z = Z_\eta$ gives $A_0 - Z_\eta^2 \in \xi A_{F_0}$ and~\eqref{eq:diff-sqrt}.
+By the ultrametric inequality for $G$, we have $G(A_0 - Z_\eta^2) \ge \min(G(A_0), G(Z_\eta^2)) = 2a_\eta$, whence~(i) yields
+\[
+  V(2\eta\,\theta u) = V\!\left(\theta\!\left(\frac{A_0 - Z_\eta^2}{\xi}\right)\right) \ge 2a_\eta - g_0.
+\]
+Since $2\eta \neq 0$ has valuation $V(2\eta) = v_p(2) + a_\eta < +\infty$, subtracting $V(2\eta)$ yields $V(\theta u) \ge a_\eta - g_0 - v_p(2)$.
+\end{proof}

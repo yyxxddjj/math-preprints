@@ -1,0 +1,136 @@
+\section{Exact Enumeration Algorithm and Certified Computation up to \texorpdfstring{$10^{14}$}{10\^{}14}}\label{sec:computation}
+
+In this section, we prove \Cref{thm:computation}(i) unconditionally by presenting and analyzing an $O(B^{1/3})$-space, $O(\sqrt{B}\log B)$-time streaming merge algorithm for exact powerful-triple certification (\Cref{subsec:algorithm}), report the complete certified computational results up to $B = 10^{14}$ establishing \Cref{thm:computation}(ii) (\Cref{subsec:results-10e14}), and briefly summarize independent high-precision numerical sanity checks on our degree-$24$ two-branch construction (\Cref{subsec:sanity}).
+
+\thmComputation*
+
+\subsection{Cubic-Core Streaming Merge Algorithm (Proof of \texorpdfstring{\Cref{thm:computation}}{Theorem 1.5}(i))}\label{subsec:algorithm}
+
+\begin{proof}[Proof of \Cref{thm:computation}(i)]
+\textbf{Step 1: Unique $r^2 s^3$ decomposition and disjoint streams.}
+Every positive integer $n = \prod_\ell \ell^{e_\ell}$ is powerful if and only if $e_\ell \in \{0\} \cup \Z_{\ge 2}$ for every prime $\ell$.
+Setting $\beta_\ell := e_\ell \bmod 2 \in \{0, 1\}$ and $\alpha_\ell := (e_\ell - 3\beta_\ell)/2 \ge 0$ gives the unique representation $n = r^2 s^3$ with $r, s \in \Z_{\ge 1}$ and $s$ squarefree (uniqueness holds because $v_\ell(s) \equiv e_\ell \pmod{2}$ determines $v_\ell(s) \in \{0, 1\}$ and hence $v_\ell(r)$).
+For $B \ge 2$, let $N(B) := |\{n \in [1, B] : n \text{ is powerful}\}|$, $S := \lfloor B^{1/3} \rfloor \ge 1$, and $\cS := \{s \in [1, S] : s \text{ squarefree}\}$.
+For each $s \in \cS$, let $R_s := \lfloor \sqrt{B/s^3} \rfloor \ge 1$ and define the strictly increasing list $L_s := (r^2 s^3 : r = 1, 2, \dots, R_s)$.
+By uniqueness of $(r, s)$ and the condition $s^3 \le r^2 s^3 \le B$, the lists $\{L_s\}_{s \in \cS}$ are pairwise disjoint and their union is precisely the set of all powerful integers in $[1, B]$.
+
+\paragraph{Step 2: Exact integer arithmetic model.}
+In the unit-cost word RAM model with word size $w = \Theta(\log B)$ (with $w \ge \lceil \log_2(B + 1) \rceil \ge 2$), put $b_0 := \lfloor w/2 \rfloor \ge 1$ and radix $M_0 := 2^{b_0} \ge 2$.
+For any $a_0, c_1, c_2, d_0 \in [0, M_0 - 1]$, we have $a_0 d_0 + c_1 + c_2 \le M_0^2 - 1 \le 2^w - 1$, so schoolbook multiply-accumulate with carry never overflows a $w$-bit unsigned word.
+Every integer in $[0, 8B]$ occupies $O(1)$ radix-$M_0$ digits and supports exact arithmetic in $O(1)$ word operations.
+For fixed positive integers $p, q$ and integers $0 < d < B$, $1 < u \le B$, computing $d^q$ by $q$ repeated multiplications by $d$ uses $O(q^2)$ word operations and $O(q)$ words, computing $u^p$ uses $O(p^2)$ word operations and $O(p)$ words, and comparing $d^q < u^p$ takes $O(p + q)$ word operations.
+Because $p, q$ are fixed, each exact triple test runs in $O(1)$ time and $O(1)$ space with zero floating-point error.
+
+\paragraph{Step 3: Algorithm description.}
+Given $B \ge 2$ and fixed positive integers $p, q$, proceed in four stages:
+\begin{enumerate}[label=\textup{Stage~\arabic*.},leftmargin=4.2em]
+  \item \emph{Exact integer cube root $S = \lfloor B^{1/3} \rfloor$.}
+  Initialize $hi \leftarrow 1$; double $hi \leftarrow 2\cdot hi$ while $hi^3 \le B$.
+  Set $lo \leftarrow hi / 2$ (so $lo^3 \le B < hi^3$ and every cubed quantity stays $\le 8B$).
+  Binary search on $[lo, hi]$ until $hi = lo + 1$, and set $S \leftarrow lo$.
+  \item \emph{Squarefree sieve on $[1, S]$.}
+  Allocate $\mathrm{sqfree}[1..S]$ initialized to $1$.
+  For each integer $d \ge 2$ with $d^2 \le S$, mark $\mathrm{sqfree}[m] \leftarrow 0$ for all multiples $m = d^2, 2d^2, \dots \le S$.
+  Scan $1..S$ in ascending order to collect $\cS$ and let $K := |\cS|$.
+  \item \emph{Initialize $K$-way min-heap and sliding window.}
+  Allocate a $1$-indexed array $H[1..K]$ storing tuples $(v, s, r, c)$ keyed by $v = r^2 s^3$ with $c = s^3$.
+  Populate $H[1..K]$ in strictly increasing order of $s \in \cS$ with $(s^3, s, 1, s^3)$; set heap size $m \leftarrow K$, output count $t \leftarrow 0$, sliding window $(u_{\mathrm{prev2}}, u_{\mathrm{prev1}})$, and flag $\mathrm{found} \leftarrow \mathrm{false}$.
+  \item \emph{Streaming multiway merge and online certification.}
+  While $m \ge 1$:
+  \begin{itemize}
+    \item Read root $(v, s, r, c) \leftarrow H[1]$, increment $t \leftarrow t + 1$, and emit $u_t = v$ with $(r, s)$.
+    \item If $t \ge 3$, set $j := t - 2$ and examine the consecutive triple $(u_j, u_{j+1}, u_{j+2}) = (u_{\mathrm{prev2}}, u_{\mathrm{prev1}}, v)$.
+    If $u_j > 1$, $u_{j+1} - u_j \neq u_{j+2} - u_{j+1}$, and $(u_{j+2} - u_j)^q < u_j^p$ (tested exactly via Step~2), set $\mathrm{found} \leftarrow \mathrm{true}$ and emit witness index $j$.
+    Update $(u_{\mathrm{prev2}}, u_{\mathrm{prev1}})$ to shift $v$ into the window.
+    \item Compute $v' := v + (2r + 1)c = (r + 1)^2 s^3$ (note $v' \le 4v \le 4B$).
+    If $v' \le B$, set $H[1] \leftarrow (v', s, r + 1, c)$ and sift down from index $1$; otherwise set $H[1] \leftarrow H[m]$, $m \leftarrow m - 1$, and sift down from index $1$ if $m \ge 1$.
+  \end{itemize}
+  Return $\mathrm{found}$ upon heap exhaustion.
+\end{enumerate}
+
+\paragraph{Step 4: Correctness.}
+Stage~1 maintains $lo^3 \le B < hi^3$ and terminates at $S = \lfloor B^{1/3} \rfloor$.
+Stage~2 marks precisely integers divisible by $d^2$ for some $d \ge 2$, collecting $\cS$ exactly (with $1 \le K \le S$).
+In Stage~3, since $s^3$ is strictly increasing in $s$, $H[\lfloor i/2 \rfloor].v < H[i].v$ holds for all $2 \le i \le K$, so $H[1..K]$ is initially a valid min-heap.
+In Stage~4, induction on $t$ preserves the loop invariant that $H[1..m]$ contains precisely the next unemitted term $(r_s(t)^2 s^3, s, r_s(t), s^3)$ of every non-exhausted list $L_s$ in valid min-heap order, while $(u_1, \dots, u_t)$ are the $t$ smallest powerful integers in $[1, B]$ in strictly increasing order and $(u_{\mathrm{prev2}}, u_{\mathrm{prev1}}) = (u_{t-1}, u_t)$ for $t \ge 2$.
+Because the lists $L_s$ are pairwise disjoint and strictly increasing, the root $H[1].v$ is always the unique minimum unemitted powerful integer; replacing it by $(r + 1)^2 s^3$ (or deleting the exhausted list) and sifting down restores the min-heap invariant.
+Hence the loop terminates after precisely $N(B)$ iterations, emitting every powerful integer in $[1, B]$ once in strictly increasing order and testing every consecutive triple $(u_j, u_{j+1}, u_{j+2})$ exactly once at step $t = j + 2$.
+
+\paragraph{Step 5: Space and time complexity.}
+Working space is $O(1)$ words for Stage~1, the sliding window, and fixed-$(p, q)$ multiprecision buffers, plus $S \le B^{1/3}$ words for $\mathrm{sqfree}$ and $O(K) = O(B^{1/3})$ words for $H[1..K]$; total working space is $O(B^{1/3})$ words.
+For the running time, note the elementary bound
+\[
+  N(B) = \sum_{s \in \cS} \left\lfloor \sqrt{\frac{B}{s^3}} \right\rfloor
+  \le \sqrt{B}\sum_{s=1}^\infty s^{-3/2}
+  \le \sqrt{B}\left(1 + \int_1^\infty x^{-3/2}\,dx\right) = 3\sqrt{B}.
+\]
+Stage~1 executes $O(\log B)$ operations; Stage~2 marks $\sum_{2 \le d \le \sqrt{S}} \lfloor S/d^2 \rfloor \le S = O(B^{1/3})$ entries; Stage~3 takes $O(K) = O(B^{1/3})$ operations; and Stage~4 performs $N(B) \le 3\sqrt{B}$ iterations, each taking $O(1)$ time for window/certification updates plus $O(1 + \log K) = O(\log B)$ time for sifting down a heap of size at most $B^{1/3}$.
+Summing yields $O(\sqrt{B}\log B)$ word operations.
+\end{proof}
+
+\subsection{Certified Computational Results up to \texorpdfstring{$10^{14}$}{10\^{}14} (Proof of \texorpdfstring{\Cref{thm:computation}}{Theorem 1.5}(ii))}\label{subsec:results-10e14}
+
+Implementing the algorithm of \Cref{subsec:algorithm} in C (using \texttt{unsigned \_\_int128} for $r^2 s^3$ and $\rad(u_j u_{j+1} u_{j+2}) \le B^{3/2}$ and radix-$2^{32}$ exact integer power comparisons) and cross-checking against an independent brute-force smallest-prime-factor sieve at $B = 5 \times 10^5$ (agreeing on all $1423$ powerful integers $(u_t, r_t, s_t)$, $1418$ non-arithmetic and $2$ arithmetic triples, and minimum non-arithmetic exponent $\log 44 / \log 228{,}484 = 0.30667977\ldots$ at $(228{,}484, 228{,}488, 228{,}528)$), we executed full certification at $B = 10^{14}$ in both the radical-tracking mode and the strict $O(B^{1/3})$-space mode, with independent Python/SymPy factorization and $50$-digit \texttt{mpmath} verification of all extremal and small-span samples.
+The certified findings are as follows:
+
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \textbf{Counts and exact extremal exponent ($B = 10^{14}$).}
+  There are $N(10^{14}) = 21{,}663{,}503$ powerful integers in $[1, 10^{14}]$ ($S = 46{,}415$, $K = 28{,}224$ squarefree cubic cores), giving $21{,}663{,}500$ consecutive triples with $u_j > 1$ and $u_{j+2} \le 10^{14}$: $21{,}663{,}482$ non-arithmetic and $18$ arithmetic.
+  Among the non-arithmetic triples, $498{,}873$ ($2.303\%$) consist of three squares ($s_1 = s_2 = s_3 = 1$) and $4{,}586{,}980$ ($21.174\%$) satisfy $\gcd(u_j, u_{j+1}, u_{j+2}) > 1$.
+  Exact multiprecision certification finds \emph{zero} non-arithmetic witnesses to $(u_{j+2} - u_j)^{1000} < u_j^{216}$ and a \emph{unique} witness to $(u_{j+2} - u_j)^{1000} < u_j^{217}$, namely
+  \[
+    j = 700{,}111: \quad (105{,}879{,}134{,}691,\; 105{,}879{,}134{,}792,\; 105{,}879{,}134{,}933),
+  \]
+  with $(a, b, D) = (101, 141, 242)$ and $\log D / \log u_j = 0.216222799585\ldots$.
+  By contrast, the minimum exponent among the $18$ arithmetic consecutive triples is $\log 632 / \log 729{,}000 = 0.477715715894\ldots$ at $(729{,}000, 729{,}316, 729{,}632)$.
+  \Cref{tab:top10} lists the $10$ smallest-exponent non-arithmetic consecutive triples up to $10^{14}$.
+
+  \item \textbf{Empirical confirmation of the linear radical barrier.}
+  Among all $21{,}663{,}482$ non-arithmetic consecutive triples with $u_j > 1$ and $u_{j+2} \le 10^{14}$, precisely $21{,}163{,}333$ ($97.691281\%$) satisfy $\rad(u_j u_{j+1} u_{j+2}) > u_{j+1}$ (leaving only $500{,}149$, or $2.308719\%$, with $\rad \le u_{j+1}$).
+  Among the $30$ smallest-exponent non-arithmetic triples, $29$ of $30$ satisfy $\rad(u_j u_{j+1} u_{j+2}) > u_{j+1}$ (with $\log\rad / \log u_{j+1} \in [1.0383, 1.4024]$; only rank~$15$ falls barely below $1$ at $0.99800$).
+  This empirically confirms the structural obstruction of \Cref{prop:linear-radical}.
+
+  \item \textbf{Complete census of small spans $D \le 20$ up to $10^{14}$.}
+  There are precisely $14$ non-arithmetic consecutive triples (and $0$ arithmetic triples) with $u_j > 1$, $u_{j+2} \le 10^{14}$, and $D \le 20$; all $14$ satisfy $u_j \le 1352$:
+  \begin{itemize}
+    \item $D = 5$: $(4, 8, 9)$; \quad $D = 7$: $(25, 27, 32)$, $(121, 125, 128)$; \quad $D = 8$: $(8, 9, 16)$;
+    \item $D = 9$: $(27, 32, 36)$; \quad $D = 11$: $(16, 25, 27)$, $(961, 968, 972)$; \quad $D = 16$: $(9, 16, 25)$;
+    \item $D = 17$: $(32, 36, 49)$, $(64, 72, 81)$, $(108, 121, 125)$; \quad $D = 19$: $(125, 128, 144)$;
+    \item $D = 20$: $(196, 200, 216)$, $(1352, 1369, 1372)$.
+  \end{itemize}
+  Furthermore, the last two powerful integers up to $10^{14}$ are $u_{N(10^{14}) - 1} = 99{,}999{,}980{,}000{,}001$ and $u_{N(10^{14})} = 10^{14}$ (separated by $19{,}999{,}999 > 20$), and $(10^{14}, 10^{14} + 20]$ contains no powerful integer; hence no boundary-straddling triple $u_j \le 10^{14} < u_{j+2}$ has $D \le 20$, certifying that no consecutive powerful triple with $1352 < u_j \le 10^{14}$ has $D \le 20$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{The $10$ smallest-exponent non-arithmetic consecutive powerful triples $(u_j, u_{j+1}, u_{j+2})$ with $u_j > 1$ and $u_{j+2} \le 10^{14}$, certified with exact integer arithmetic. Notice that every entry satisfies $\log\rad(u_j u_{j+1} u_{j+2})/\log u_{j+1} > 1.12$.}
+\label{tab:top10}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}r r l r r r r c@{}}
+\toprule
+Rank & $j$ & $u_{j+1}$ (center $N$) & $(a, b, D)$ & $(s_1, s_2, s_3)$ & $\gcd$ & $\frac{\log D}{\log u_j}$ & $\frac{\log\rad}{\log u_{j+1}}$ \\
+\midrule
+1 & $700{,}111$ & $105{,}879{,}134{,}792$ & $(101, 141, 242)$ & $(11, 2, 173)$ & $1$ & $0.216223$ & $1.19988$ \\
+2 & $3{,}942{,}929$ & $3{,}328{,}891{,}475{,}912$ & $(287, 388, 675)$ & $(1, 2, 3)$ & $1$ & $0.225941$ & $1.18085$ \\
+3 & $1{,}403{,}130$ & $423{,}516{,}539{,}168$ & $(404, 564, 968)$ & $(11, 2, 173)$ & $4$ & $0.256808$ & $1.13775$ \\
+4 & $3{,}962$ & $3{,}721{,}000$ & $(8, 41, 49)$ & $(2, 10, 1)$ & $1$ & $0.257234$ & $1.30937$ \\
+5 & $7{,}895{,}025$ & $13{,}315{,}565{,}903{,}648$ & $(1148, 1552, 2700)$ & $(1, 2, 3)$ & $4$ & $0.261450$ & $1.12668$ \\
+6 & $6{,}320{,}925$ & $8{,}540{,}988{,}715{,}009$ & $(2309, 107, 2416)$ & $(47, 1, 11)$ & $1$ & $0.261617$ & $1.28566$ \\
+7 & $16{,}342{,}531$ & $56{,}944{,}938{,}243{,}197$ & $(4228, 3, 4231)$ & $(1, 4757, 2)$ & $1$ & $0.263637$ & $1.31162$ \\
+8 & $7{,}785{,}753$ & $12{,}950{,}037{,}115{,}407$ & $(2907, 49, 2956)$ & $(5, 7, 1)$ & $1$ & $0.264691$ & $1.21810$ \\
+9 & $3{,}665{,}754$ & $2{,}878{,}102{,}071{,}009$ & $(225, 2178, 2403)$ & $(6, 1, 3)$ & $9$ & $0.271348$ & $1.21697$ \\
+10 & $767{,}844$ & $127{,}276{,}270{,}056$ & $(544, 508, 1052)$ & $(2, 26, 1)$ & $4$ & $0.272137$ & $1.22524$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Numerical Sanity Checks on the Two-Branch Construction}\label{subsec:sanity}
+
+As an independent consistency check on the algebraic, archimedean, and $p$-adic identities in \Cref{prop:two-branch,prop:good-primes,prop:bad-primes} (not used logically anywhere in our proofs), we also ran $360$-digit complex-embedding and exact rational $p$-adic Newton-polygon stress tests across $25$ verified powerful triples (including $10$ extremal triples drawn from the $30$ smallest-exponent triples up to $10^{14}$, six of which appear in \Cref{tab:top10}, and $15$ targeted bad-prime stress instances) as well as the large synthetic triple $(N, a, b) = (2^{480}, 16, 1)$.
+All complex identities ($|w_0| = 1$, $|Z_\pm| \in \{M, M^{-1}\}$, \eqref{eq:exact-factor}, the unit diagonal entries of $\cH$ in \Cref{lem:emw-frame}, and the vanishing of off-diagonal entries on $12$-rotation orbits) matched to within $2.3 \times 10^{-359}$, and the conjugate-pair off-diagonal bound $|\omega| \le 2/M$ held strictly across all instances.
+Using exact $p$-adic Newton polygons of the quartic $P_Z(U) := (U^2 - 2Xt U + 1)^2 - 4(1 - X^2)(1 - t^2)U^2$ satisfied by $Z_\pm^{\pm 12}$ and $Q_Z(T) := P_Z(1 + T)$:
+(1) at every prime $p$ (and any $v \mid p$), the exact non-archimedean split-height contribution matched $\frac{1}{2}\max(|V_v(z)|, |V_v(w_0)|)\log p$ (i.e., base-$p$ coefficient $\frac{1}{2}\max(|V_v(z)|, |V_v(w_0)|)$) with zero error;
+(2) targeted Case~(3) instances such as $5^{26} \parallel N$, $5^{20} \parallel a$, $5 \nmid b$ (and $2^{26} \parallel N$, $2^{20} \parallel a$, $2 \nmid b$) confirmed that both branches can simultaneously exceed $m - \mu_p = 6$ (yielding $Q_Z$-root valuations $[16, 16, 10, 10]$ and $[16, 16, 12, 12]$) while maintaining a strictly separated unique dominant branch exactly as proved in \Cref{prop:bad-primes}(2);
+and (3) on the synthetic triple $(2^{480}, 16, 1)$, assuming no simple prime factors in $(N - 16)(N + 1)$ triggered a strict contradiction in \Cref{lem:emw-frame} even at worst-case $k = 2304$ and $\eps_{\mathrm{fr}} = 2/M$ (surplus $+69.13$ on $b_I = \sqrt{3}$ under the refined homogeneous local-defect budget, and still $+46.43$ under the coarser literal \Cref{prop:good-primes,prop:bad-primes} budget), while restoring the true simple prime factors of $2^{476} - 1$ and $2^{480} + 1$ restored a large positive margin ($+2604.50$ under the refined budget).
+We emphasize that these checks verify algebraic, $p$-adic Newton-polygon, and closed-form budget consistency rather than directly constructing Fontaine rings numerically.

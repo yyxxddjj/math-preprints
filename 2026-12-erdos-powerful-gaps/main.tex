@@ -1,0 +1,179 @@
+% ============================================================================
+% An Explicit Power Lower Bound for Gaps Between Three Powerful Numbers
+%
+% Build: latexmk -pdf main.tex  (or pdflatex + bibtex + pdflatex x 2)
+% ============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% --- 1. Typography and Layout ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in,headheight=15pt,headsep=17pt]{geometry}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+
+% --- 2. Lists, Tables, Figures, and Headers ---
+\usepackage{enumitem}
+\setlist[itemize]{topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=1.8em}
+\setlist[enumerate]{topsep=4pt,itemsep=2pt,parsep=0pt,leftmargin=2em}
+\usepackage{booktabs,array,tabularx,graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+\usepackage{fancyhdr}
+
+\setlength{\emergencystretch}{2.0em}
+\clubpenalty=8000
+\widowpenalty=8000
+\raggedbottom
+
+% --- 3. Colors, Hyperref, and Cleveref (Load order: xcolor -> hyperref -> cleveref) ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.55,0.10,0.10}
+\definecolor{DarkBlue}{rgb}{0.10,0.10,0.55}
+\definecolor{ForestGreen}{rgb}{0.13,0.45,0.13}
+\definecolor{ink}{HTML}{12385A}
+\definecolor{sea}{HTML}{006863}
+\definecolor{clay}{HTML}{9F431D}
+\definecolor{leaf}{HTML}{176442}
+\definecolor{wine}{HTML}{8E2630}
+\definecolor{paperbg}{HTML}{F7F9FB}
+\definecolor{warmbg}{HTML}{FFF8EB}
+\definecolor{greenbg}{HTML}{F1F8F4}
+\definecolor{accentbg}{HTML}{FDF4F2}
+
+\usepackage{xurl}
+\usepackage[
+  hypertexnames=false,
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  bookmarksnumbered=true,
+  pdfauthor={Kun He and Wenjie Jian},
+  pdftitle={An Explicit Power Lower Bound for Gaps Between Three Powerful Numbers},
+  pdfsubject={Powerful numbers, Erdos spacing conjecture, spectral height inequalities, Diophantine approximation, p-adic jets}
+]{hyperref}
+\usepackage{bookmark}
+
+\makeatletter
+\let\PGPageAnchor\Hy@EveryPageAnchor
+\def\Hy@EveryPageAnchor{\begingroup\Hy@hypertexnamestrue\PGPageAnchor\endgroup}
+\makeatother
+
+\renewcommand*{\backref}[1]{}
+\renewcommand*{\backrefalt}[4]{%
+  \ifcase #1\relax\or
+    \textcolor{gray}{\footnotesize(Cited on p.~#2.)}%
+  \else
+    \textcolor{gray}{\footnotesize(Cited on pp.~#2.)}%
+  \fi
+}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+
+% --- 4. Theorem Environments (Shared Section Counter + thm-restate) ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\declaretheorem[name=Theorem,numberwithin=section]{theorem}
+\declaretheorem[name=Lemma,sibling=theorem]{lemma}
+\declaretheorem[name=Proposition,sibling=theorem]{proposition}
+\declaretheorem[name=Corollary,sibling=theorem]{corollary}
+\declaretheorem[name=Claim,sibling=theorem]{claim}
+\declaretheorem[name=Fact,sibling=theorem]{fact}
+\declaretheorem[name=Observation,sibling=theorem]{observation}
+\declaretheorem[name=Conjecture,sibling=theorem]{conjecture}
+\declaretheorem[name=Definition,sibling=theorem,style=definition]{definition}
+\declaretheorem[name=Problem,sibling=theorem,style=definition]{problem}
+\declaretheorem[name=Open Problem,sibling=theorem,style=definition]{openproblem}
+\declaretheorem[name=Example,sibling=theorem,style=definition]{example}
+\declaretheorem[name=Remark,sibling=theorem,style=remark]{remark}
+
+\crefname{claim}{Claim}{Claims}
+\Crefname{claim}{Claim}{Claims}
+\crefname{fact}{Fact}{Facts}
+\Crefname{fact}{Fact}{Facts}
+\crefname{observation}{Observation}{Observations}
+\Crefname{observation}{Observation}{Observations}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\Crefname{conjecture}{Conjecture}{Conjectures}
+\crefname{problem}{Problem}{Problems}
+\Crefname{problem}{Problem}{Problems}
+\crefname{openproblem}{Open Problem}{Open Problems}
+\Crefname{openproblem}{Open Problem}{Open Problems}
+\crefname{example}{Example}{Examples}
+\Crefname{example}{Example}{Examples}
+\crefname{remark}{Remark}{Remarks}
+\Crefname{remark}{Remark}{Remarks}
+
+% --- 5. Shared Macros ---
+\input{macros}
+
+% --- 6. Running Headers ---
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\small\thepage}%
+}
+
+% --- 7. Title and Author Block ---
+\title{\vspace{-0.8em}\textbf{An Explicit Power Lower Bound for Gaps\\[3pt]
+Between Three Powerful Numbers}}
+
+\author{%
+  Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and
+  Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}%
+}
+\date{}
+
+% ============================================================================
+\begin{document}
+
+% --- Front Matter ---
+\pagenumbering{roman}
+\maketitle
+\thispagestyle{plain}
+
+\input{sections/00-abstract}
+
+\clearpage
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+
+% --- Main Body ---
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{sections/01-intro}
+\input{sections/02-overview}
+\input{sections/03-prelim}
+\input{sections/04-topdown-and-geometry}
+\input{sections/05-good-primes}
+\input{sections/06-bad-primes}
+\input{sections/07-obstructions}
+\input{sections/08-computation}
+\input{sections/09-concluding}
+
+% --- Bibliography ---
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{alphaurl}
+\bibliography{refs}
+
+\end{document}
