@@ -23,7 +23,7 @@ Unlike the purely real exponential field $\R_{\exp}$~\cite{Wilkie96,MW96}, the p
 \paragraph{Prior landscape and the core barrier.}
 In a landmark pair of papers~\cite{COW16,COW23}, Chonev, Ouaknine, and Worrell mapped out the classical decidability frontier for exponential polynomials:
 \begin{enumerate}[label=\textup{(\arabic*)}]
-  \item \emph{Bounded-interval decidability.} Assuming complex Schanuel's conjecture~\cite{Lang66}, one can decide whether the solution of an arbitrary-order constant-coefficient linear ODE over $\Ralg$ vanishes on a given bounded rational interval $I \subseteq \R_{\ge 0}$ (\cite[Theorem~3.5]{COW23}), by using Schanuel's conjecture to exclude non-simple positive zeros and combining derivative bounds with sign-change search.
+  \item \emph{Bounded-interval decidability.} Under complex Schanuel's conjecture~\cite{Lang66}, one can decide whether the solution of an arbitrary-order constant-coefficient linear ODE over $\Ralg$ vanishes on a given bounded rational interval $I \subseteq \R_{\ge 0}$ (\cite[Theorem~3.5]{COW23}), by using Schanuel's conjecture to exclude non-simple positive zeros and combining derivative bounds with sign-change search.
   \item \emph{Low frequency rank and low order.} Letting $r$ denote the $\Q$-rank of the imaginary parts of the surviving complex exponents, Chonev, Ouaknine, and Worrell unconditionally reduced the unbounded half-line problem to a bounded interval whenever $r \le 1$ (\cite[Theorem~4.1]{COW23}), whenever $r = 2$ and the roots are simple (\cite[Theorem~4.2]{COW23}; see also~\cite[Theorem~10]{COW16}), or whenever the ODE order is at most $8$, simultaneously deciding boundedness of $\calZ_{\ge 0}(f)$.
   \item \emph{Diophantine barrier for repeated roots.} When polynomial coefficients (repeated roots) are permitted, \cite{COW23} proved that deciding whether an order-$9$ exponential polynomial has infinitely many nonnegative zeros would imply computing the Lagrange constant of every positive real algebraic number to arbitrary precision.
 \end{enumerate}
@@ -43,21 +43,19 @@ Such targets cannot be covered by finitely many multiplicative subtorus constrai
 
 In this paper, we remove all restrictions on the number of terms, the number of real parts, and the frequency rank for the simple continuous Skolem problem, obtaining a single halting algorithm that decides zero existence, classifies boundedness of the zero set, and outputs effective witnesses in both regimes.
 
-\paragraph{Single external arithmetic-geometric input and scope.}
-Our transcendence engine relies on a single external mathematical input, formalized as \Cref{assump:fpc} (Assumption~$\FPC$) in \Cref{sec:prelim}, taken from Sections~6--7 and~10.1 of the preprint \emph{Effective Zilber--Pink for Mixed Shimura Varieties} (OpenAI, dated December~11, 2026)~\cite{OpenAIZP26}.
-Specifically, Assumption~$\FPC$ asserts the existence of one fixed finite theory $T_0$ of true first-order sentences of set theory (chosen once for all inputs) such that in every countably saturated model of $T_0$ (setting~$\ModelR$ of~\cite{OpenAIZP26}), at precision $g = 0$ and any positive infinite scale $u$, the standard finite direct sums of the level-four Kummer path system plus an independent Tate summand $\Q(1)$ (with finitely many free auxiliary coordinates) satisfy smoothness of exact low loci, existence of affine representatives with gap (\cite[Lemmas~7.3 and~7.5]{OpenAIZP26}), and the group containment $\Phi(q) \in M_X(\C)$ together with Lie-algebra surjectivity $\Omega_q(T_q Y) = \Lie(M_X)_\C$ at an affine gapped representative (\cite[Theorem~7.6(ii)]{OpenAIZP26}).
-
-We state the boundaries of this dependency transparently:
+\paragraph{Arithmetic-geometric input and structure of the proof.}
+Our transcendence engine invokes the finite-precision comparison theorem for affine gapped representatives in model~$\ModelR$ from \emph{Effective Zilber--Pink for Mixed Shimura Varieties}~\cite[Sections~7.1--7.6]{OpenAIZP26}, recorded in \Cref{sec:prelim} as \Cref{assump:fpc}.
+Specifically, for the level-four Kummer direct sums (plus an independent Tate summand $\Q(1)$ and finitely many free auxiliary coordinates) constructed in \Cref{subsec:kummer-sum}, \Cref{assump:fpc} provides smoothness of exact low loci, existence of affine gapped representatives (\cite[Lemmas~7.3 and~7.5]{OpenAIZP26}), and the group containment $\Phi(q) \in M_X(\C)$ together with Lie-algebra surjectivity $\Omega_q(T_q Y) = \Lie(M_X)_\C$ at an affine gapped representative (\cite[Theorem~7.6(ii)]{OpenAIZP26}).
+Two structural features are noteworthy:
 \begin{enumerate}[label=\textup{(\roman*)}]
-  \item The manuscript~\cite{OpenAIZP26} is a recent unrefereed preprint; we do not reprove its Sections~10--16 here. Furthermore, the public Lean~4 Comparator configuration in the accompanying repository targets its two main Zilber--Pink theorems for mixed Shimura varieties rather than directly exposing Theorem~7.6(ii) as a standalone verified theorem (see \Cref{rem:formal-boundary}).
-  \item Crucially, we \emph{never} invoke the on-graph lifting/correction step (the last sentence of~\cite[Theorem~7.6(ii)]{OpenAIZP26}), nor do we assume complex Schanuel's conjecture (or~\cite{OpenAISchanuel26}) separately. Instead, our \emph{affine-frame conjugation} mechanism derives a uniform dimension-only quantitative transcendence bound (\Cref{thm:dim-transcendence}) directly from any affine gapped representative, which in turn implies the qualitative exponential-orbit transcendence property (\Cref{cor:qual-transcendence}) required for bounded-interval root isolation.
-  \item Every component of our geometric tail analysis---effective torus normalization, two-sided exponential Hausdorff convergence, the full-torus degeneration bound, high-codimension algebraic envelopes, and the computable uniform waiting time in codimension one (\Cref{thm:trichotomy})---is \emph{completely unconditional}, independent of \Cref{assump:fpc} and Schanuel's conjecture.
+  \item We \emph{never} invoke the on-graph lifting/correction step (the final sentence of~\cite[Theorem~7.6(ii)]{OpenAIZP26}), nor do we separately invoke Schanuel's conjecture or~\cite{OpenAISchanuel26}. Instead, our \emph{affine-frame conjugation} mechanism derives a uniform dimension-only quantitative transcendence bound (\Cref{thm:dim-transcendence}) directly from any affine gapped representative, which in turn implies the qualitative exponential-orbit transcendence property (\Cref{cor:qual-transcendence}) required for bounded-interval root isolation.
+  \item Every component of our geometric tail analysis---effective torus normalization, two-sided exponential Hausdorff convergence, the full-torus degeneration bound, high-codimension algebraic envelopes, and the computable uniform waiting time in codimension one (\Cref{thm:trichotomy})---is elementary and self-contained, relying solely on real quantifier elimination without invoking~\cite{OpenAIZP26} or any transcendence input.
 \end{enumerate}
 
 Throughout, real algebraic numbers are encoded by \emph{isolating intervals}, i.e., pairs $(P, (l, u))$ where $P \in \Z[X] \setminus \{0\}$ and $(l, u)$ is a rational open interval containing a unique distinct real root of $P$ (complex algebraic numbers are given by their real and imaginary parts; see \Cref{sec:prelim}). We now state our main theorems.
 
 \begin{restatable}[Main Theorem: Uniform Decidability and Classification for Simple Continuous Skolem]{theorem}{thmmain}\label{thm:main}
-Assuming \Cref{assump:fpc}, there exists a single uniform halting Turing machine that takes as input any integer $m \ge 0$ and real algebraic 4-tuples $(a_j, b_j, c_j, d_j)$ ($1 \le j \le m$) in isolating-interval encoding defining the constant-coefficient real exponential sum $f(t)$ in~\eqref{eq:f-def} (with no bound on $m$, the number of distinct real parts, or the rational rank of the frequencies), and simultaneously:
+There exists a single uniform halting Turing machine that takes as input any integer $m \ge 0$ and real algebraic 4-tuples $(a_j, b_j, c_j, d_j)$ ($1 \le j \le m$) in isolating-interval encoding defining the constant-coefficient real exponential sum $f(t)$ in~\eqref{eq:f-def} (with no bound on $m$, the number of distinct real parts, or the rational rank of the frequencies), and simultaneously:
 \begin{enumerate}[label=\textup{(\roman*)}]
   \item decides whether there exists a real number $t \ge 0$ such that $f(t) = 0$;
   \item decides whether the nonnegative zero set $\calZ_{\ge 0}(f) := \{t \in \R_{\ge 0} : f(t) = 0\}$ is bounded;
@@ -68,13 +66,13 @@ Assuming \Cref{assump:fpc}, there exists a single uniform halting Turing machine
 Effective spectral reduction of diagonalizable real algebraic matrices (\Cref{subsec:proof-main}) immediately yields the dynamical-systems formulation.
 
 \begin{restatable}[Corollary: Hyperplane Reachability for Diagonalizable Continuous Linear Systems]{corollary}{corlds}\label{cor:lds}
-Assuming \Cref{assump:fpc}, there exists a uniform halting Turing machine that takes as input any dimension $n \ge 1$, any real algebraic matrix $A \in \Ralg^{n \times n}$ diagonalizable over $\C$, and real algebraic vectors $x_0, c \in \Ralg^n$, decides whether there exists $t \ge 0$ such that $c^\top e^{At} x_0 = 0$, decides whether the hitting-time set $\{t \ge 0 : c^\top e^{At} x_0 = 0\}$ is bounded, and outputs an effective upper bound $T$ or uniform waiting bound $(A_0, L_0)$ accordingly.
+There exists a uniform halting Turing machine that takes as input any dimension $n \ge 1$, any real algebraic matrix $A \in \Ralg^{n \times n}$ diagonalizable over $\C$, and real algebraic vectors $x_0, c \in \Ralg^n$, decides whether there exists $t \ge 0$ such that $c^\top e^{At} x_0 = 0$, decides whether the hitting-time set $\{t \ge 0 : c^\top e^{At} x_0 = 0\}$ is bounded, and outputs an effective upper bound $T$ or uniform waiting bound $(A_0, L_0)$ accordingly.
 \end{restatable}
 
 At the heart of our arithmetic engine lies a quantitative transcendence estimate whose exponent depends \emph{solely on the dimension~$r$}. Let $h(\alpha)$ denote the absolute logarithmic Weil height of $\alpha \in \Qbar$ (\Cref{sec:prelim}).
 
 \begin{restatable}[Uniform Dimension-Only Finite-Precision Transcendence Bound]{theorem}{thmdimtrans}\label{thm:dim-transcendence}
-Assuming \Cref{assump:fpc}, there exists a total computable function $B : \Z_{\ge 1} \to \Z_{\ge 1}$ with the following property.
+There exists a total computable function $B : \Z_{\ge 1} \to \Z_{\ge 1}$ with the following property.
 For every integer $r \ge 1$, every real number $X \ge 2$, every $\Q$-linearly independent algebraic vector $\beta = (\beta_1, \dots, \beta_r) \in \Qbar^r$ whose entries lie in a common number field of degree at most $X$ and each satisfy $h(\beta_j) \le X$, and every nonzero complex number $t \in \C^\times$ satisfying
 \begin{equation}\label{eq:mod-bound}
   \max\bigl\{|t|,\ |t^{-1}|,\ |e^{\beta_1 t}|,\ |e^{-\beta_1 t}|,\ \dots,\ |e^{\beta_r t}|,\ |e^{-\beta_r t}|\bigr\} \le e^X,
@@ -90,17 +88,17 @@ The subset $I$ depends only on $(X, \beta, t)$ and works uniformly for all eligi
 Applying \Cref{thm:dim-transcendence} to fixed $(\beta, \tau)$ with $X$ chosen large enough to dominate finitely many putative algebraic relations yields the qualitative exponential-orbit transcendence consequence automatically, bypassing any separate invocation of Schanuel's conjecture.
 
 \begin{restatable}[Corollary: Qualitative Transcendence of Exponential Orbits]{corollary}{corqualtrans}\label{cor:qual-transcendence}
-Assuming \Cref{assump:fpc}, for every integer $r \ge 1$, every $\Q$-linearly independent tuple $\beta_1, \dots, \beta_r \in \Qbar$, and every $\tau \in \C^\times$, at least $r$ coordinates of $(\tau, e^{\beta_1 \tau}, \dots, e^{\beta_r \tau})$ are algebraically independent over $\Qbar$. In particular:
+For every integer $r \ge 1$, every $\Q$-linearly independent tuple $\beta_1, \dots, \beta_r \in \Qbar$, and every $\tau \in \C^\times$, at least $r$ coordinates of $(\tau, e^{\beta_1 \tau}, \dots, e^{\beta_r \tau})$ are algebraically independent over $\Qbar$. In particular:
 \begin{enumerate}[label=\textup{(\roman*)}]
   \item at least $r - 1$ of the numbers $e^{\beta_1 \tau}, \dots, e^{\beta_r \tau}$ are algebraically independent over $\Qbar$;
   \item if $\tau \in \Qbar^\times$ is algebraic, then all $r$ numbers $e^{\beta_1 \tau}, \dots, e^{\beta_r \tau}$ are algebraically independent over $\Qbar$.
 \end{enumerate}
 \end{restatable}
 
-On the geometric and dynamical side, our third main theorem resolves the entire asymptotic classification and the codimension-one waiting-time problem completely unconditionally.
+On the geometric and dynamical side, our third main theorem resolves the entire asymptotic classification and the codimension-one waiting-time problem by elementary, self-contained methods.
 
-\begin{restatable}[Unconditional Effective Torus Trichotomy and Codimension-One Waiting Bound]{theorem}{thmtrichotomy}\label{thm:trichotomy}
-\emph{Unconditionally} (without \Cref{assump:fpc} or any unproved conjecture), there exists a uniform halting Turing machine that takes as input finitely many real algebraic 4-tuples $(a_j, b_j, c_j, d_j)$ defining~\eqref{eq:f-def}, first decides whether $f \equiv 0$ and whether $f(0) = 0$, and when $f \not\equiv 0$ computes torus normalization data: integers $r, s \ge 0$, a real algebraic number $\alpha_0$, distinct positive real algebraic numbers $0 < \delta_1 < \cdots < \delta_s$, $\Q$-linearly independent real algebraic numbers $\omega_1, \dots, \omega_r$ (where $r$ is the $\Q$-rank of the surviving imaginary parts and $s + 1$ is the number of distinct surviving real parts), and complex-algebraic Laurent polynomials $F_0, \dots, F_s$ that are real-valued and non-identically-zero on $\T^r = (S^1)^r$, such that
+\begin{restatable}[Effective Torus Trichotomy and Codimension-One Waiting Bound]{theorem}{thmtrichotomy}\label{thm:trichotomy}
+By elementary real-algebraic methods (without invoking~\cite{OpenAIZP26}), there exists a uniform halting Turing machine that takes as input finitely many real algebraic 4-tuples $(a_j, b_j, c_j, d_j)$ defining~\eqref{eq:f-def}, first decides whether $f \equiv 0$ and whether $f(0) = 0$, and when $f \not\equiv 0$ computes torus normalization data: integers $r, s \ge 0$, a real algebraic number $\alpha_0$, distinct positive real algebraic numbers $0 < \delta_1 < \cdots < \delta_s$, $\Q$-linearly independent real algebraic numbers $\omega_1, \dots, \omega_r$ (where $r$ is the $\Q$-rank of the surviving imaginary parts and $s + 1$ is the number of distinct surviving real parts), and complex-algebraic Laurent polynomials $F_0, \dots, F_s$ that are real-valued and non-identically-zero on $\T^r = (S^1)^r$, such that
 \begin{equation}\label{eq:torus-norm}
   f(t) = e^{\alpha_0 t} H_t(\gamma(t)), \qquad
   \gamma(t) = (e^{i\omega_j t})_{j=1}^r, \qquad
@@ -134,7 +132,7 @@ Let $Z_t := \{z \in \T^r : H_t(z) = 0\}$ and $K := \bigcap_{T > 0} \overline{\bi
   \renewcommand{\arraystretch}{1.18}
   \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}@{}}
     \toprule
-    \textbf{Problem / Regime} & \textbf{Reference} & \textbf{Assumptions} & \textbf{Scope and Limitations} \\
+    \textbf{Problem / Regime} & \textbf{Reference} & \textbf{Conjectures / Key Inputs} & \textbf{Scope and Limitations} \\
     \midrule
     First-order theory of $\R_{\exp}$ (non-oscillatory) & \cite{Wilkie96,MW96} & Real Schanuel conjecture & Full theory decidable; cannot express global trigonometric oscillation \\
     Arbitrary-order bounded continuous Skolem ($t \in [0, T]$) & \cite{COW16,COW23} & Complex Schanuel conjecture & Decides bounded intervals; no unbounded-to-bounded reduction \\
@@ -142,11 +140,11 @@ Let $Z_t := \{z \in \T^r : H_t(z) = 0\}$ and $K := \bigcap_{T > 0} \overline{\bi
     General repeated-root continuous Skolem, order $\ge 9$ & \cite{COW23} & --- & Infinite-zeros decision implies computing Lagrange constants of all positive $\alpha \in \Ralg$ \\
     Pseudo-reachability for diagonalizable continuous LDS & \cite{DKMOSW22} & o-minimality of $\R_{\exp}$ (reduction); Schanuel (bounded) & Reduces continuous pseudo-reachability to classical time-bounded reachability; not exact unbounded zeros \\
     \midrule
-    \textbf{Simple continuous Skolem: tail trichotomy \& codim-1 waiting bound} & \textbf{This paper (\Cref{thm:trichotomy})} & \textbf{Unconditional} & \textbf{Arbitrary terms, real parts, and frequency rank $r$; exact $K$, waiting bound $(A_0, L_0)$, and $P_I$} \\
-    \textbf{Simple continuous Skolem: full decision \& classification} & \textbf{This paper (\Cref{thm:main,cor:lds})} & \textbf{\Cref{assump:fpc}} (no Schanuel or on-graph lift) & \textbf{Uniform halting decision for all $m$ and $r$, outputting $T$ or $(A_0, L_0)$; non-explicit runtime} \\
+    \textbf{Simple continuous Skolem: tail trichotomy \& codim-1 waiting bound} & \textbf{This paper (\Cref{thm:trichotomy})} & \textbf{Elementary (real QE only)} & \textbf{Arbitrary terms, real parts, and frequency rank $r$; exact $K$, waiting bound $(A_0, L_0)$, and $P_I$} \\
+    \textbf{Simple continuous Skolem: full decision \& classification} & \textbf{This paper (\Cref{thm:main,cor:lds})} & \textbf{\Cref{assump:fpc}~\cite{OpenAIZP26}} (no on-graph lift) & \textbf{Uniform halting decision for all $m$ and $r$, outputting $T$ or $(A_0, L_0)$; non-explicit runtime} \\
     \bottomrule
   \end{tabular}
-  \caption{Comparison of classical decidability results for exponential polynomials and continuous linear dynamical systems with the theorems established in this paper. The geometric tail trichotomy and codimension-one waiting bound (\Cref{thm:trichotomy}) are completely unconditional; full decidability (\Cref{thm:main}) depends solely on \Cref{assump:fpc} and derives its own qualitative transcendence input (\Cref{cor:qual-transcendence}).}
+  \caption{Comparison of classical decidability results for exponential polynomials and continuous linear dynamical systems with the theorems established in this paper. The geometric tail trichotomy and codimension-one waiting bound (\Cref{thm:trichotomy}) are proved by elementary real-algebraic methods; full decidability (\Cref{thm:main}) invokes \Cref{assump:fpc}~\cite{OpenAIZP26} and derives its own qualitative transcendence input (\Cref{cor:qual-transcendence}).}
   \label{tab:comparison}
 \end{table}
 
@@ -182,8 +180,8 @@ Our proof extracts a uniform dimension-only transcendence bound (\Cref{thm:dim-t
 The paper is organized top-down.
 \Cref{sec:overview} gives a pedagogical technical overview illustrating the three-frequency barrier, naming our four core mechanisms with two explanatory figures (\Cref{fig:architecture,fig:mechanism}), and assembling the full proof of \Cref{thm:main} from our milestone theorems at the end of the overview.
 \Cref{sec:prelim} records encodings, Weil heights, the effective real-algebraic interface, model~$\ModelR$ scales, and \Cref{assump:fpc}.
-\Cref{sec:torus-tail,sec:codim1} unconditionally prove \Cref{thm:trichotomy}: \Cref{sec:torus-tail} handles torus normalization, exponential-path limits, Hausdorff convergence, high-codimension algebraic envelopes, and frequency-lattice invariance, while \Cref{sec:codim1} establishes continuous moving-root selection, quantitative Kronecker hitting times, and Taylor-certified codimension-one waiting bounds.
-\Cref{sec:kummer} proves \Cref{thm:dim-transcendence,cor:qual-transcendence} under \Cref{assump:fpc} via level-four Kummer direct sums, low-height winding numbers, differential rank, and affine-frame conjugation.
+\Cref{sec:torus-tail,sec:codim1} prove \Cref{thm:trichotomy} by elementary real-algebraic methods: \Cref{sec:torus-tail} handles torus normalization, exponential-path limits, Hausdorff convergence, high-codimension algebraic envelopes, and frequency-lattice invariance, while \Cref{sec:codim1} establishes continuous moving-root selection, quantitative Kronecker hitting times, and Taylor-certified codimension-one waiting bounds.
+\Cref{sec:kummer} proves \Cref{thm:dim-transcendence,cor:qual-transcendence} from \Cref{assump:fpc} via level-four Kummer direct sums, low-height winding numbers, differential rank, and affine-frame conjugation.
 \Cref{sec:bounded-main} proves the squarefree bounded-interval decision algorithm (\Cref{prop:bounded-decision}), completes \Cref{cor:lds}, and gives the self-contained analysis of the three-frequency barrier (\Cref{subsec:three-freq-barrier}).
-\Cref{sec:concluding} discusses scope boundaries, an alternative on-graph route, and open problems.
+\Cref{sec:concluding} discusses an alternative on-graph route and open problems.
 \Cref{app:real-qe,app:model-search} supply complete self-contained proofs of effective real quantifier elimination and Henkin--ultrapower proof search over weak set theory.

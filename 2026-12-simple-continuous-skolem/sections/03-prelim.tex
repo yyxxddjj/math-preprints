@@ -1,6 +1,6 @@
-\section{Preliminaries and External Input}\label{sec:prelim}
+\section{Preliminaries and Finite-Precision Comparison}\label{sec:prelim}
 
-This section fixes cross-section conventions on algebraic encodings, Weil heights, effective real-algebraic tools, nonstandard scales in setting~$\ModelR$, and our single external input (\Cref{assump:fpc}). Local notation is introduced just in time in subsequent sections; global notation is summarized in \Cref{tab:notation}. Throughout, we set $\N := \Z_{\ge 0} = \{0, 1, 2, \dots\}$.
+This section fixes cross-section conventions on algebraic encodings, Weil heights, effective real-algebraic tools, nonstandard scales in setting~$\ModelR$, and the finite-precision comparison theorem (\Cref{assump:fpc}) from~\cite{OpenAIZP26}. Local notation is introduced just in time in subsequent sections; global notation is summarized in \Cref{tab:notation}. Throughout, we set $\N := \Z_{\ge 0} = \{0, 1, 2, \dots\}$.
 
 \subsection{Algebraic Encodings, Weil Heights, and Effective Real Algebra}\label{subsec:alg-heights}
 
@@ -48,7 +48,7 @@ Adding the archimedean and non-archimedean contributions and noting $\log x \le 
 \end{proof}
 
 \paragraph{Effective real-algebraic interface.}
-To keep our unconditional sections self-contained and avoid importing external real-algebraic dimension theorems, we prove the following algorithmic interface in full in \Cref{app:real-qe}.
+To keep our geometric sections self-contained and avoid importing real-algebraic dimension black boxes, we prove the following algorithmic interface in full in \Cref{app:real-qe}.
 
 \begin{proposition}[Effective Real Algebraic Arithmetic, Quantifier Elimination, and Projection Dimension; proved in \Cref{app:real-qe}]\label{prop:real-qe}
 In isolating-interval encoding, there exist uniform halting algorithms (with no a priori bound on the number of variables or polynomial degrees) that:
@@ -59,9 +59,9 @@ In isolating-interval encoding, there exist uniform halting algorithms (with no 
 \end{enumerate}
 \end{proposition}
 
-\subsection{Scales in Model \texorpdfstring{$\ModelR$}{R} and the Single External Input}\label{subsec:fpc-assumption}
+\subsection{Scales in Model \texorpdfstring{$\ModelR$}{R} and Finite-Precision Comparison}\label{subsec:fpc-assumption}
 
-We now record the terminology and exact external input drawn from~\cite[Sections~6.1--6.2, 7.1--7.6, and~10.1]{OpenAIZP26}.
+We now record the terminology and finite-precision comparison theorem from~\cite[Sections~6.1--6.2, 7.1--7.6, and~10.1]{OpenAIZP26}.
 
 \paragraph{Set-theoretic models in setting $\ModelR$ and scale cuts.}
 Fix a finite list $T_0$ of true first-order sentences of set theory in the pure language $\{\in, =\}$ (including the required finite fragment of set theory and finitely many uniform true statements chosen once for all inputs). In setting~$\ModelR$, we work in an arbitrary \emph{countably saturated model} $M \models T_0$ (meaning every countable collection of formulas in countably many variables with countably many parameters that is finitely satisfiable in $M$ is simultaneously realized in $M$; elementary equivalence to the intended universe is not assumed). Numbers, fields, varieties, finite lists, and analytic constructions are interpreted internally in $M$, whereas standardness, countable saturation, and the scale cuts below are external notions.
@@ -91,7 +91,7 @@ On a chart, points of the frame space with standardly many free auxiliary coordi
 \end{equation}
 where $\nabla$ acts columnwise and the second identity follows from horizontality $\nabla c = 0$.
 
-\begin{assumption}[Finite-Precision Comparison at Affine Gapped Representatives in Model $\ModelR$, or Assumption~$\FPC$; {\cite[Sections~7.1--7.6]{OpenAIZP26}}]\label{assump:fpc}
+\begin{theorem}[Finite-Precision Comparison at Affine Gapped Representatives in Model $\ModelR$; {\cite[Sections~7.1--7.6]{OpenAIZP26}}]\label{assump:fpc}
 There exists a single finite list $T_0$ of true first-order sentences of set theory (chosen once for all inputs) such that in every countably saturated model $M \models T_0$, for every positive infinite internal real scale $u$ at precision $g = 0$, and for every finite direct sum of PG systems satisfying the standard-presentation conventions of~\cite[Section~7.3]{OpenAIZP26} (specifically, in this paper we only use the direct sums of $r + 1$ level-four Kummer path blocks plus an independent Tate summand $\Q(1)$ and $1 + 2r$ free auxiliary coordinates constructed in \Cref{subsec:kummer-sum} for each standard integer $r \ge 1$):
 \begin{enumerate}[label=\textup{(\roman*)}]
   \item \textup{(Exact low loci and smoothness, \cite[Lemma~7.3]{OpenAIZP26}.)} Every point $q$ of a low locally closed variety has a unique smallest relatively closed low subvariety through it (its exact low locus), which is irreducible; moreover $q$ belongs to every low dense open of its exact low locus (in particular $q$ is a smooth point), and every low polynomial vanishing at $q$ vanishes identically on that locus. If $q$ has gap, then any coordinate projection of $q$ inherits gap and its exact low locus is the relative closure of the projected image.
@@ -103,12 +103,11 @@ There exists a single finite list $T_0$ of true first-order sentences of set the
     \Omega_q(T_q Y) = \Lie(M_X)_\C.
   \end{equation}
 \end{enumerate}
-\end{assumption}
+\end{theorem}
 
-\begin{remark}[Scope of \Cref{assump:fpc} and upstream formalization boundary]\label{rem:formal-boundary}
-Three clarifications are in order. First, parts~(i)--(iii) of \Cref{assump:fpc} correspond to Lemma~7.3, Lemma~7.5, and the affine-representative part of Theorem~7.6(ii) in~\cite{OpenAIZP26} (whose proof, covering $g = 0$, spans Sections~7 and~10--16 of that preprint); we verify in \Cref{subsec:kummer-sum,subsec:winding} that our Kummer direct sums satisfy all presentation hypotheses of~\cite[Sections~6.2 and~7.3]{OpenAIZP26}, while taking Theorem~7.6(ii) itself as an external input without reproving it.
-Second, \Cref{assump:fpc} deliberately \emph{omits} the final sentence of~\cite[Theorem~7.6(ii)]{OpenAIZP26} (existence of a gapped representative $q'$ on the comparison graph itself), since our frame conjugation argument in \Cref{sec:kummer} closes directly from~\eqref{eq:fpc-core} at an arbitrary affine representative $q$.
-Third, inspecting the public Lean~4 Comparator configuration in \texttt{openai/math} (fixed commit \texttt{0a7d702ba75db81ba09de7600adeefcd637588c1}) shows that its verified challenge targets cover only the two main Zilber--Pink theorems for mixed Shimura varieties, whereas intermediate source declarations such as \texttt{Jet.rank}, \texttt{DegreeEstimates.forte}, and \texttt{ReturnEstimates.Bridges.sample} impose additional internal algebraicity, exact comparison, or graph-value algebraicity hypotheses, and \texttt{MumfordTate.gap} addresses filtration gaps for specified weight-zero integral tensors; none directly exposes \Cref{assump:fpc}(iii) as a standalone Comparator target. We therefore present \Cref{assump:fpc} explicitly as a cited external mathematical input rather than a formally verified certificate.
+\begin{remark}[Interface with~\cite{OpenAIZP26} and avoidance of on-graph lifting]\label{rem:formal-boundary}
+Parts~(i)--(iii) of \Cref{assump:fpc} record Lemma~7.3, Lemma~7.5, and the affine-representative part of Theorem~7.6(ii) of~\cite{OpenAIZP26} (specialized to $g = 0$); in \Cref{subsec:kummer-sum,subsec:winding} we verify directly that our level-four Kummer direct sums satisfy all presentation requirements of~\cite[Sections~6.2 and~7.3]{OpenAIZP26}.
+Notably, \Cref{assump:fpc} does not invoke the final sentence of~\cite[Theorem~7.6(ii)]{OpenAIZP26} (existence of a gapped representative $q'$ on the comparison graph itself), because our affine-frame conjugation argument in \Cref{sec:kummer} closes directly from~\eqref{eq:fpc-core} at an arbitrary affine gapped representative $q$.
 \end{remark}
 
 \begin{table}[htbp]

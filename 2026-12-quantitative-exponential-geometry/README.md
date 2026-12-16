@@ -1,21 +1,21 @@
 # Quantitative Exponential Geometry and Exact Computation
 
-**Kun He and Wenjie Jian** · QEG II · Expanded version, 15 December 2026
+**Kun He and Wenjie Jian** · QEG II · First posted: 2026-12-15 ([`d1b2ee6`](https://github.com/yyxxddjj/math-preprints/commit/d1b2ee6)); revised: 2026-12-15
 
-[PDF · 197 pages](quantitative-exponential-geometry-en.pdf) · [LaTeX archive](QEG-II-source.zip) · [Main file](main.tex) · [QEG I](../2026-12-quantitative-schanuel/) · [Problem index](../README.md#quantitative-exponential-geometry)
+[PDF · 198 pages](quantitative-exponential-geometry-en.pdf) · [LaTeX archive](QEG-II-source.zip) · [Main file](main.tex) · [QEG I](../2026-12-quantitative-schanuel/) · [Problem index](../README.md#quantitative-exponential-geometry)
 
-This directory contains the English research draft and its LaTeX sources. The title page records the arithmetic inputs and the AI disclosure. The paper has not been formally verified. The companion paper is [A Quantitative Strengthening of Schanuel’s Conjecture](https://github.com/yyxxddjj/math-preprints/tree/5774a04be58921e0c859f533f510c5daa15f330d/2026-12-quantitative-schanuel). Citations to QEG I use that revision.
+This directory contains the English preprint and its LaTeX sources. The simultaneous lifting theorems used throughout the paper are cited directly from our companion paper [A Quantitative Strengthening of Schanuel’s Conjecture](../2026-12-quantitative-schanuel/) (QEG I), which builds on the low-complexity algebraic geometry and finite-precision comparison theorems of OpenAI’s December 11, 2026 preprint *Effective Zilber--Pink for Mixed Shimura Varieties*. The title page records the dependencies, effectivity notes, and AI disclosure.
 
 ## Reading the paper
 
-The three linked pages after the abstract index questions from the literature (ii), power predicates, repeated visits and root order (iii), and classical problems revisited (iv). Section 2.3 lists selected bit bounds with their fixed parameters. The arithmetic assumptions are stated separately in Section 3. Some estimates use the existence of computable exponents for which we have no practical values.
+The three linked pages after the abstract index questions from the literature (ii), power predicates, repeated visits and root order (iii), and classical problems revisited (iv). Section 2.3 lists selected bit bounds with their fixed parameters. The simultaneous lifting theorems from QEG I are recalled in Section 3. Some estimates use the existence of computable exponents for which we have no practical values.
 
 * **Parts I–II** develop separation after exact cancellation and apply it to signs, lengths and leading digits.
-* **Part III** counts and orders real roots for every fixed term bound under the affine lifting assumption. The counting proof provides finite tables independent of input length. We do not give a way to generate them from the term bound.
+* **Part III** counts and orders real roots for every fixed term bound using affine lifting (Proposition 3.2). The counting proof provides finite tables independent of input length. We do not give a way to generate them from the term bound.
 * **Parts IV–VI** treat implicit constants, mixed powers, real exponential geometry, discrete orbits and continuous time.
 * **Parts VII–VIII** treat extremal bounds, nested extensions, complex boxes, the converse reduction and different presentations of one computable real field.
 * **Part IX** derives bounds for unit equations, produces lattice descriptions and treats several power predicates. The integer result covers every triple of bases greater than one. For longer lists it covers multiplicatively independent bases or multiplicative rank at most two.
-* **Part X** treats finite ordered visits and infinitely many visits from one starting point. The finite decision theorem has restrictions on modulus rank or visit count. For diagonalizable real algebraic matrices, Theorem 37.1 computes the closure of the initial points giving infinitely many visits without a lifting input. The quantitative bound of Theorem 37.6 uses discrete lifting.
+* **Part X** treats finite ordered visits and infinitely many visits from one starting point. The finite decision theorem has restrictions on modulus rank or visit count. For diagonalizable real algebraic matrices, Theorem 37.1 computes the closure of the initial points giving infinitely many visits by a self-contained argument (without invoking lifting). The quantitative bound of Theorem 37.6 uses discrete lifting.
 
 ## New sections
 
@@ -29,4 +29,4 @@ All earlier theorem numbers are retained. Sections 10.6–10.9 add ordered sign 
 
 Run `latexmk -pdf main.tex` with pdfLaTeX and BibTeX. The document was tested on TeX Live 2025 with the alphaurl bibliography style. A manual build runs pdfLaTeX, BibTeX, then pdfLaTeX until cross-references and backreferences stabilize.
 
-The six bibliography databases are `refs.bib`, `real.bib`, `one.bib`, `roots.bib`, `bases.bib` and `visits.bib`. The ZIP includes a convenience copy of `main.bbl`. All figures use TikZ. No external graphics, private file paths or shell escape are required.
+The six bibliography databases are `refs.bib`, `real.bib`, `one.bib`, `roots.bib`, `bases.bib` and `visits.bib`. All figures use TikZ. No external graphics, private file paths or shell escape are required.

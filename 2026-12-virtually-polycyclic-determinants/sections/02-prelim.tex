@@ -1,6 +1,6 @@
-\section{Preliminaries and External Arithmetic Inputs}\label{sec:prelim}
+\section{Preliminaries}\label{sec:prelim}
 
-In this section we fix notation used throughout the paper and state the precise normalization of our external arithmetic input.
+In this section we fix notation used throughout the paper and recall the varying-field three-term $abc$ inequality of~\cite{OpenAIVojta26} in the exact normalization used below.
 All logarithms are natural unless stated otherwise.
 For real $u$, we write $u_+ := \max(u, 0)$, and for $r \ge 0$ we set $\logp r := \max(0, \log r)$ (with $\logp 0 := 0$) and define the zero-omitted logarithm by
 \[
@@ -93,27 +93,23 @@ For a tuple $a = (a_0, a_1, a_2) \in (E^\times)^3$, define its \emph{normalized 
   \rad_E(a) := \frac{1}{d_E} \sum_{\substack{\fp \subset \cO_E \text{ nonzero prime} \\ v_\fp(a_0),\, v_\fp(a_1),\, v_\fp(a_2) \text{ not all equal}}} \log \Norm\fp.
 \end{equation}
 
-Our Layer~I proofs rely on a single nonclassical arithmetic input: the following varying-field three-term $abc$ height inequality.
+Our proofs in \Crefrange{sec:quadrature}{sec:groups} rely on the following varying-field three-term $abc$ height inequality of OpenAI~\cite{OpenAIVojta26}.
 
-\begin{theorem}[Varying-Field Three-Term $abc$ Inequality~{\cite{OpenAIVojta26,Sutherland26}}]\label{thm:ext-abc}
+\begin{theorem}[Varying-Field Three-Term $abc$ Inequality~{\cite{OpenAIVojta26}}]\label{thm:ext-abc}
 For every pair of real numbers $\eps > 0$ and $u > 0$, there exists a constant $C = C(\eps, u) > 0$ (depending only on $\eps$ and $u$, independent of the number field and its degree) such that for every number field $E$ of degree $d_E = [E:\Q]$ and every triple $a = (a_0, a_1, a_2) \in (E^\times)^3$ with $a_0 + a_1 + a_2 = 0$,
 \begin{equation}\label{eq:ext-abc}
   h_E(a) \le (1 + \eps)\,\rad_E(a) + C\,d_E^u \left( 1 + \frac{\log |\disc(E)|}{d_E} \right).
 \end{equation}
 \end{theorem}
 
-\begin{remark}[Exact Lean~4 correspondence and normalizations]\label{rem:lean-audit}
-\Cref{thm:ext-abc} is the exact specialization $(n = 2, b = 1, F = E)$ of the Lean~4 theorem \nolinkurl{OAI.NumberTheory.Vojta.Unbounded.sharp_higher_abc} in \texttt{openai/math} (commit \nolinkurl{0a7d702ba75db81ba09de7600adeefcd637588c1}, file \nolinkurl{OAI/NumberTheory/Vojta/Unbounded/SharpHigherAbc.lean})~\cite{OpenAIVojta26}, compiled against \texttt{mathlib4} commit \nolinkurl{d13f23b723b8a846827a245b89c10fc7d3f11612}~\cite{Mathlib26}.
-Let us record the exact correspondence of each term, verified directly in the Lean and Mathlib sources:
+\begin{remark}[Specialization and normalizations]\label{rem:lean-audit}
+\Cref{thm:ext-abc} is the specialization $(n = 2, b = 1, F = E)$ of the higher-dimensional varying-field $abc$ inequality of~\cite{OpenAIVojta26} (formalized as \texttt{OAI.\allowbreak NumberTheory.\allowbreak Vojta.\allowbreak Unbounded.\allowbreak sharp\_higher\_abc} in \texttt{openai/math}).
+Concretely:
 \begin{enumerate}
-  \item \emph{Quantifier order and exceptional polynomial:} The Lean statement quantifies $n \ge 2$, $\eps > 0$, $b \ge 1$, produces a nonzero homogeneous polynomial $P \in \Q[X_0, \dots, X_{n-1}]$ with $(n = 2 \implies P = 1)$, then quantifies $u > 0$ and yields a constant $C \in \R$ (which we may replace by $\max(C, 1) > 0$, since \texttt{cost u E} is positive) \emph{before} quantifying over all number fields $F, E$ with an $F$-algebra structure on $E$ and tuples $a : \mathrm{Fin}(n+1) \to E$.
-  For $n = 2$ and $b = 1$, we have $P = 1$ (so the nonvanishing hypothesis $P(a_0, a_1) \ne 0$ holds automatically), and taking $F = E$ with the identity algebra makes the coordinate-ratio intermediate field equal to~$E$, so its relative degree over~$F$ is $1 \le b$, while the error term \texttt{C * cost u F} specializes to \texttt{C * cost u E}.
-  \item \emph{Vanishing relative ramification:} In \texttt{FieldTerms.lean}, the relative ramification term \texttt{charge F E} sums $((e_{\fp}(E/F) - 1) \log \Norm\fp)/d_E$ over nonzero prime ideals $\fp \subset \cO_E$.
-  By \nolinkurl{Mathlib.RingTheory.RamificationInertia.Ramification}, for the identity extension $F = E$ every nonzero prime ideal $\fp$ has $e_\fp(E/E) = \operatorname{length}_{(\cO_E)_\fp}\bigl((\cO_E)_\fp / \fp(\cO_E)_\fp\bigr) = 1$, so \texttt{charge E E = 0}.
-  \item \emph{Height, radical, and discriminant normalizations:} In \nolinkurl{Mathlib.NumberTheory.Height.NumberField}, \texttt{Height.logHeight a} is the unnormalized sum over infinite places (counted with multiplicity $1$ if real and $2$ if complex, matching all $d_E$ complex embeddings in~\eqref{eq:weil-height}) and finite places (normalized by $|x|_\fp \cdot (\Norm\fp)^{v_\fp(x)} = 1$).
-  Hence $\texttt{tupleHeight a} = \texttt{Height.logHeight a} / [E : \Q]$ equals~\eqref{eq:weil-height}, \texttt{radical a} equals~\eqref{eq:radical-def}, \texttt{NumberField.discr E} equals $\disc(E)$, and \texttt{cost u E} equals $d_E^u (1 + d_E^{-1} \log|\disc(E)|)$.
+  \item \emph{Exceptional polynomial and base field:} For $n = 2$ and $b = 1$, the exceptional homogeneous polynomial is $P = 1$ (so the nonvanishing condition holds automatically), and choosing $F = E$ makes the coordinate-ratio intermediate field equal to~$E$ (relative degree $1 \le b$) while specializing the field-cost error term to $C\,d_E^u(1 + d_E^{-1}\log|\disc(E)|)$ (replacing $C$ by $\max(C, 1) > 0$).
+  \item \emph{Vanishing relative ramification:} For the identity extension $F = E$, every nonzero prime ideal $\fp \subset \cO_E$ has ramification index $e_\fp(E/E) = 1$, so the relative ramification contribution vanishes identically.
+  \item \emph{Height, radical, and discriminant normalizations:} The projective Weil height $h_E(a)$ in~\eqref{eq:weil-height} divides the unnormalized logarithmic height over all infinite places (real places with weight~$1$, complex places with weight~$2$, matching all $d_E$ embeddings $E \hookrightarrow \C$) and finite places by $d_E = [E : \Q]$; the radical $\rad_E(a)$ in~\eqref{eq:radical-def} and absolute discriminant $\disc(E)$ match the corresponding normalizations of~\cite{OpenAIVojta26}.
 \end{enumerate}
-Independent multi-kernel verification of \texttt{sharp\_higher\_abc} (via Lean's default and paranoid kernels, \texttt{nanoda}, \texttt{con-leche}, \texttt{con-ron}, and \texttt{comparator}) is archived by Sutherland~\cite{Sutherland26}, confirming dependence solely on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 \end{remark}
 
 \subsection{Virtually Polycyclic Groups and Lattice Conjugation Actions}\label{subsec:prelim-polycyclic}
