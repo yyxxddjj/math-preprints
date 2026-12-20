@@ -1,0 +1,86 @@
+\section{Reducing a group orbit to commutative sequences}\label{sec:groups}
+
+This section proves the algebraic part of the reduction. It has no Diophantine hypothesis. After dealing with components and kernels, we separate the central part of the group. In the remaining linear group the main issue is the position of the unipotent radical relative to a chosen Levi subgroup.
+
+\begin{proposition}\label{prop:readout}
+For a translated endomorphism as in \Cref{thm:main}, one can compute a finite prefix and finitely many branches covering the tail. On each branch there are a connected commutative algebraic group, a sequence of the form \eqref{eq:sequence} on that group, a locally closed domain containing all its values and a morphism on the domain taking the sequence to the given orbit on the branch. All data may be taken over a computable finite extension.
+\end{proposition}
+
+\subsection{The commutative calculation}
+
+Let $G$ be connected commutative and use additive notation, with $Q_{n+1}=a+\psi Q_n$. The induced endomorphism $\bar\psi$ of $S_G=G/U$ is annihilated by a monic integral polynomial. On the torus this follows from the character lattice. On the abelian quotient it follows from finite generation of the endomorphism group as a $\Z$-module \cite[Theorem~10.15]{av}, by applying Cayley--Hamilton to left multiplication. The product of the two annihilators kills $\bar\psi$ since the factor for the abelian quotient maps into the torus and the other factor kills the torus. We can find an annihilator by enumeration and verification of morphism identities.
+
+Multiply this polynomial by $E-1$ to obtain $P(E)$ of degree $k$. The projected sequence satisfies $P(E)\bar Q=0$, because its first differences iterate under $\bar\psi$. Put
+\[
+ \iota(R_n)=(P(E)Q)_n,\qquad R_{n+1}=\psi|_U R_n .
+\]
+The second equality uses $P(1)=0$. Take the $k$ integral recurrences $a_i$ with annihilator $P$ whose first $k$ values are the standard basis vectors, numbered from zero. Then
+\[
+ Q_n-\sum_{i=0}^{k-1}a_i(n)Q_i=\iota(v(n)),\qquad P(E)v=R.
+\]
+Indeed the projected difference has zero initial values and is killed by $P$. The characteristic polynomial of the linear map $\psi|_U$ annihilates $R$, hence its product with $P$ annihilates $v$. The first $k+\dim U$ orbit points and the inverse on $\iota(U)$ give the needed initial values. When $U=0$ one just omits $v$. This calculation allows arbitrary eigenvalues in the vector direction. For instance the map $x\mapsto x/2$ on $\Ga$ need not satisfy any monic integral relation.
+
+\subsection{Components, stable images and central factors}\label{sec:stable}
+
+On the finite geometric component group the orbit is eventually periodic. For a residue class in the cycle of length $r$, choose a representative $c$ of the visited component. Writing its points as $cy$ gives on $G^0$
+\[
+ c^{-1}f^r(cy)=c^{-1}f^r(c)\,\psi^r(y).
+\]
+The component sequence, its prefix and these maps are computed by decomposition and evaluation. We may now assume $G$ is connected.
+
+The groups $\psi^j(G)$ are closed and connected and form a decreasing chain. Compute the first equality by elimination, or compare dimensions, and denote the stable group by $G_*$. The translates $f^j(G)=f^j(1)\psi^j(G)$ are nested as well, hence stationary once the groups agree. Translating the stable coset back to $G_*$ gives a translated endomorphism there. Its group endomorphism is surjective with finite kernel by dimension. In particular it is \'etale in characteristic zero. This proves the reduction to \'etale dynamics used in the qualitative comparison in the introduction.
+
+Suppose then that $\psi$ is an isogeny on a connected group. By \Cref{sec:inputs}, $G=HC$ with $H=G_{\aff}$ and $C=G_{\ant}$ central. The image of $H$ under $\psi$ is affine, connected and normal, and its image in the abelian quotient is trivial. The image of $C$ in the affine quotient by $C$ is trivial by anti-affineness. Both restrictions are surjective since they have finite kernels. Split $a=a_Ha_C$ and $x=x_Hx_C$. With $f_i(y)=a_i\psi|_i(y)$ for $i=H,C$,
+\[
+ f^n(x)=f_H^n(x_H)\,f_C^n(x_C).
+\]
+Centrality proves the identity for any choices of lifts, even if $H\cap C$ has positive dimension. Algorithmically it suffices to enumerate two commuting connected subgroups with $H$ affine and $C$ commutative. Check these properties, surjectivity of the product, preservation and the isogeny conditions, and find the two factorizations. The preceding argument guarantees success. The commutative calculation handles $C$.
+
+\subsection{Two unipotent factors}
+
+Write $H=N\rtimes L$ for a Levi decomposition, with $N$ the unipotent radical. In this subsection $\psi$ denotes its restriction to $H$. Then $\psi(N)=N$ by normality, unipotence and dimension. Also $\psi(L)$ is reductive, being a finite central quotient of $L$ (a finite normal subgroup of a connected group is central). Its intersection with $N$ is normal and unipotent, hence finite and therefore trivial. It maps onto $H/N$, so it is a Levi subgroup. By existence and conjugacy of Levi subgroups in characteristic zero \cite[25.49]{milne}, choose $b\in N$ with
+\[
+ \tau=\Int(b^{-1})\circ\psi,\qquad \tau(N)=N,\quad \tau(L)=L,
+ \qquad \Int(b)(y)=byb^{-1}.
+\]
+Factor $a_H b=u_* l_*$, with $u_*\in N$ and $l_*\in L$. We have $f_H(y)=u_*l_*\tau(y)b^{-1}$. Write the initial point as $u_0 l_0$ and put $w_0=1$. Keeping the right translation at the right end gives
+\begin{equation}\label{eq:three}
+ \begin{aligned}
+ f_H^n(x_H)&=u_n l_n w_n,\\
+ u_{n+1}&=u_*\,\Int(l_*)\bigl(\tau(u_n)\bigr),\\
+ l_{n+1}&=l_*\,\tau(l_n),\\
+ w_{n+1}&=\tau(w_n)b^{-1}.
+ \end{aligned}
+\end{equation}
+Indeed only $\tau(u_n)$ moves past $l_*$ in the product. Absorbing $w_n$ into $u_n$ would introduce conjugation by the changing $l_n$.
+
+\begin{lemma}\label{lem:unipotent}
+On a unipotent group in characteristic zero the logarithm coordinates of an orbit of $u\mapsto c\sigma(u)$ or $u\mapsto\sigma(u)c$, with $\sigma$ a group endomorphism, are computable field recurrences.
+\end{lemma}
+\begin{proof}
+The exponential and logarithm identify $N$ polynomially with its nilpotent Lie algebra $\mathfrak n$. The group law is the finite Baker--Campbell--Hausdorff series and $\sigma$ acts by its differential \cite[Propositions~14.32 and~14.36, Theorem~14.37]{milne}. Choose complements of $\mathfrak n^{j+1}$ in $\mathfrak n^j$ for the lower central series, assigning their coordinates weight $j$. If $N$ is trivial there are no coordinates. Otherwise let $s$ be the nilpotency class.
+
+The differential preserves the filtration. An iterated bracket of layers $i_1,\ldots,i_k$ belongs to layer $i_1+\cdots+i_k$ or deeper by the Jacobi identity. Thus the output in weight $j$ has weighted degree at most $j$, even after a left or right multiplication by a constant element. Pullback preserves the span of monomials of weight at most $s$, including $1$ and every coordinate. Compute its matrix by substitution and use Cayley--Hamilton.
+\end{proof}
+
+Both outer recursions in \eqref{eq:three} meet the hypotheses of \Cref{lem:unipotent}.
+
+\subsection{The reductive factor and the readout}
+
+The central torus $Z=Z(L)^0$ and the semisimple group $D=L^{\mathrm{der}}$ multiply onto $L$ with finite kernel \cite[Proposition~21.60 and its proof]{milne}. Both are preserved by the surjective $\tau|_L$ and have surjective restrictions. Lift $l_*$ and $l_0$ to $Z\times D$ and iterate separately. The torus uses the commutative calculation.
+
+For clarity, we justify why some positive power of $\tau|_D$ is inner even though we start with an isogeny. Its kernel is central. An element mapping into $Z(D)$ has commutators with all of $D$ in this finite kernel, hence commutes with $D$ by connectedness. Thus on $D/Z(D)$ the induced map is an automorphism. The outer automorphisms of a split semisimple group form a finite group. Indeed they act faithfully on the based root datum \cite[Corollary~23.46]{milne}, and the roots span the rational character space \cite[Proposition~21.48]{milne}. Pass to the algebraic closure for this argument. Some power therefore acts on the adjoint quotient by conjugation. Lift the conjugating element to $h\in D$. The discrepancy between $\tau^m|_D$ and $\Int(h)$ takes values in the finite center and is trivial at the identity, so is trivial everywhere.
+
+Search for $m\ge1,h$ by testing equality of morphisms. On each residue class modulo $m$, recompute the starting point $d_0$ of the semisimple factor. Its evolution in the branch index $j$ is
+\[
+ d_{j+1}=c h d_j h^{-1},\qquad d_j=(c h)^j d_0 h^{-j},
+\]
+where $c$ is the value at the identity of the $m$-step translated map. In a faithful matrix representation every entry is a field recurrence by matrix powering and closure under products.
+
+\begin{proof}[Completion of \Cref{prop:readout}]
+The auxiliary data can all be found by finite searches. In the linear part enumerate a faithful closed matrix model with inverse, subgroups $N,L$ with $N$ normal in $H$, and the multiplication isomorphism $N\times L\to H$ of varieties. Exhibit an isomorphism of $N$ with a closed subgroup of upper unitriangular matrices. Check the element $b$, preservation under $\tau$, and the displayed factorizations. For $L$ it suffices to verify commuting invariant factors with surjective product, a split torus model for the first and a closed matrix model with an inner power for the second. Faithful representations exist for affine groups \cite[Theorem~4.9]{milne}. The existence proofs guarantee that such finite data occur, and the recursions need only the verified identities.
+
+Take the product of $C$, $Z$ and vector spaces for both unipotent logarithms and the semisimple matrix entries. Refine all sequences to the same branches. The product sequence has form \eqref{eq:sequence}, taking separate lists of fixed points in the factors and concatenating vector coordinates. On the locally closed condition that the middle matrix be in the represented group, apply its inverse representation, exponentiate the two logarithms, and multiply in the order of \eqref{eq:three}, including the torus and central factors. Restore the fixed coset translations. This gives the required morphism. Its domain includes every actual term by construction.
+\end{proof}
+
+For an anti-affine group every regular self-map qualifies in \Cref{thm:main}. Translate the value at the identity to the identity and apply \cite[Proposition~3.3.4]{brion}.

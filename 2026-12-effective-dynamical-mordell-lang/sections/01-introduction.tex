@@ -1,0 +1,119 @@
+\section{Introduction}\label{sec:intro}
+
+A linear recurrence can be evaluated by iterating its companion matrix. Asking whether the recurrence ever vanishes then amounts to asking whether a single orbit hits a hyperplane. The Skolem--Mahler--Lech theorem describes the zero set as finitely many arithmetic progressions together with a finite set. Even if one knows the progressions, there remains a decision problem. At what point can one stop testing individual indices?
+
+We ask this question on an algebraic group $G$ over a field $F$ of characteristic zero. For $a,x\in G(F)$, a group endomorphism $\psi$ and a closed target $X\subseteq G$, put
+\[
+ f(g)=a\psi(g),\qquad
+ \Hit(f,x,X)=\{n\in\N:f^n(x)\in X\},\qquad
+ \N=\{0,1,2,\ldots\}.
+\]
+This is a case of the dynamical Mordell--Lang problem \cite[Question~1.1]{gt}, \cite[\S1]{xie}. Its qualitative answer follows from the \'etale theorem of Bell, Ghioca and Tucker \cite[Theorem~1.3]{bgt}. Indeed one can follow a cycle of components and pass to the stable image of the group endomorphism (\Cref{sec:stable}). On an infinite orbit with no repetitions the orbit-intersection statement translates directly into an assertion about indices. An orbit with a repetition is eventually periodic.
+
+Our aim is to recover \emph{all} the indices, including the last isolated hit if there is one. We give a reduction to one recent arithmetic input, the effective truncated height inequality stated by OpenAI in \cite[Theorem~A]{vojta}. We call the rational-point case used here \emph{Input V} and specify it in \Cref{sec:V}. All algorithmic conclusions depending on it are conditional on that statement.
+
+\subsection{Results}
+
+Throughout, $F$ is a finitely generated field of characteristic zero presented as a finite extension of a rational function field over $\Q$. Varieties, maps and points are given by finite exact algebraic data as detailed in \Cref{sec:inputs}. By computing an \emph{exact return set} we mean outputting $N\ge0$, $d\ge1$, a list $A\subseteq\{0,\ldots,N-1\}$ and residues $R\subseteq\{0,\ldots,d-1\}$ giving the disjoint union
+\begin{equation}\label{eq:answer}
+ A\ \sqcup\ \bigsqcup_{r\in R}(N+r+d\N).
+\end{equation}
+Either list can be empty. We make no complexity claim.
+
+\begin{restatable}[Translated endomorphisms]{theorem}{mainTheorem}\label{thm:main}
+Assume Input V. Given a finite-type algebraic group $G/F$, an algebraic group endomorphism $\psi:G\to G$, points $a,x\in G(F)$ and a closed subvariety $X\subseteq G$, a uniform halting algorithm computes the exact return set of $x$ to $X$ under $g\mapsto a\psi(g)$. The group may be disconnected or noncommutative and the kernel may have any dimension.
+\end{restatable}
+
+Right translations are included since $a\psi(g)b=(ab)(b^{-1}\psi(g)b)$. Constructible targets follow by Boolean operations on \eqref{eq:answer}. Data in a larger characteristic-zero field can be treated when the finitely generated subfield carrying them is presented in this way. We consider a single iteration index throughout.
+
+The main intermediate result separates two types of coefficients. In a connected commutative group, integer multiplication acts on the whole group. Arbitrary field scalars act on the vector subgroup. We call a homogeneous constant-coefficient recurrence with a monic integral annihilator and integer initial values an \emph{integral recurrence}.
+
+\begin{restatable}[Sequences on commutative groups]{theorem}{sequenceTheorem}\label{thm:sequence}
+Assume Input V. Let $G/F$ be connected and commutative with maximal vector subgroup $\iota:U\simeq\Ga^q\hookrightarrow G$. Given $P_0,\ldots,P_r\in G(F)$, integral recurrences $a_1,\ldots,a_r$ and a vector $v(n)\in F^q$ whose coordinates are homogeneous constant-coefficient recurrences over $F$, put
+\begin{equation}\label{eq:sequence}
+ Q_n=P_0+\sum_{i=1}^r a_i(n)P_i+\iota(v(n)).
+\end{equation}
+For every given closed $X\subseteq G$ one can compute $\{n\in\N: Q_n\in X\}$ in the form \eqref{eq:answer}.
+\end{restatable}
+
+Neither the torus extension nor the vector extension of the abelian quotient needs to split. The two lists of recurrences may have repeated or zero characteristic roots. The second may involve arbitrary field coefficients, including transcendental elements.
+
+Our application uses a quasi-finite morphism, that is, a finite-type morphism with finite geometric fibers. The morphism need not be surjective or unramified. No compatibility between the morphism and the dynamics is part of the input.
+
+\begin{restatable}[Quasi-finite maps to semiabelian varieties]{theorem}{liftTheorem}\label{thm:lift}
+Assume Input V. Let $Y/F$ be quasi-projective with a given quasi-finite morphism $p:Y\to S$ to a semiabelian variety. For every given regular self-map $u$ of $Y$, $y_0\in Y(F)$ and closed $X\subseteq Y$, one can compute the exact return set. If $S$ is abelian, the same holds for a rational self-map supplied on a specified open domain. In this case one also decides whether the orbit terminates and, if so, computes the last defined index. Only iterates obtained by successive applications on the supplied domain are counted.
+\end{restatable}
+
+\subsection{Technical overview}
+
+\paragraph{An example with two rates of growth.}
+Take an abelian variety $A$ over a number field and a point $P$ of infinite order. Consider
+\[
+ (nP,2^n)\in A\times\Ga,\qquad
+ X\subset A\times\Ga.
+\]
+For instance $X$ could be the closure of the graph of a rational function on $A$. The height of the abelian coordinate grows quadratically in $n$, while $h(2^n)=n\log 2$. Suppose a height inequality on $X$ bounds the first height by a constant times one plus the second, away from a proper closed subset. Then a computable threshold forces every later hit into the smaller subset. This is the descent that we use. It requires a finite translation stabilizer. If the stabilizer has positive dimension we first take the quotient by its identity component, keeping the membership test exact.
+
+One might try instead to compute the intersection of $X$ with a finitely generated group containing the orbit. Replacing $2^n$ by $2^{-n}$ in the example takes the additive coordinates outside every finitely generated subgroup of $\Q$. And in $\Ga^2$ the parabola $y=x^2$ meets $\Z^2$ in an infinite set containing no translate of a nonzero subgroup, as in \cite[Example~1.1]{gh}. The variation of the coefficients along one sequence is information we can use.
+
+\paragraph{Putting the vector height on a nonsplit extension.}
+There need be no global vector coordinate. We compactify the vector torsor by a projective bundle and measure the height of its hyperplane at infinity $I$. A coordinate from one fixed chart can contain denominators of very large height coming from $A$. At each place we select a chart where the base coordinates have normalized size at most one. The defect of addition in the three selected charts is then bounded independently of the two points. We prove $h_I(Q_n)=O(n+1)$ with an explicit height presentation.
+
+To obtain the reverse comparison on a target, take its translated tangent spaces, that is, its Gauss map. Positive-dimensional Gauss fibers can occur even with finite stabilizer. We show that their general variation is confined to the vector directions. On a resolution $h:Y\to\bar X$ with reduced boundary $D$, the Gauss coordinates give sections of a log canonical bundle with controlled poles at vector infinity. The missing positivity on the Gauss fibers comes from $h^*I$ itself. It follows that $K_Y+D+c h^*I$ is big for suitable $c$. Input V with this big bundle gives the desired comparison on integral points outside a computable exceptional set.
+
+\paragraph{The two roles of a torus.}
+Taking $G$ to be a torus in the same geometric argument gives a height estimate with the cost of nonunit places counted once. Apply it to a minimal zero sum. After dividing by one summand, the ratios have height bounded in terms of this cost. For an integral recurrence $a(m)$ with $|a(m)|\le m$, append the value $-a(m)$ to its exponential expansion. The appended coefficient costs only $O(\log m)$ in height. On a branch without torsion ratios, a surviving nontorsion base would force linear height in a minimal vanishing block. Thus on suitable branches every nonconstant free coordinate of the abelian projection eventually has absolute value at least $cm$. The canonical height gives the quadratic lower bound.
+
+The second use arises when the abelian projection is constant. The remaining problem involves expressions such as
+\[
+ p_1(m)2^{a(m)}+p_2(m)3^{b(m)}+p_3(m)=0.
+\]
+The exponents themselves are recurrences. We merge monomials differing by constant factors and apply the same zero-sum bound to the rest. A surviving exponent difference in a free multiplicative basis grows at least linearly, whereas the polynomial coefficients cost only logarithmic height.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[node distance=7mm and 8mm,
+ block/.style={draw=DarkBlue,rounded corners=2pt,align=center,inner sep=4pt,
+ fill=DarkBlue!3,font=\small,text width=53mm},
+ flow/.style={-{Latex[length=2mm]},draw=DarkBlue,semithick}]
+\node[block,text width=75mm] (top) {Closed irreducible target $X$ with finite stabilizer\\Split by the projection to the abelian quotient};
+\node[block,below=8mm of top,xshift=-31mm] (a) {Constant projection\\Translate to $T\times U$};
+\node[block,below=8mm of top,xshift=31mm] (b) {Growing projection\\Compare $cm^2-C$ and $O(m+1)$};
+\node[block,below=of a] (c) {Group equal monomials\\Bound the isolated hits};
+\node[block,below=of b] (d) {Check a finite prefix\\Recurse on $Z\subsetneq X$};
+\draw[flow] (top.south -| a.north) -- (a.north);
+\draw[flow] (top.south -| b.north) -- (b.north);
+\draw[flow] (a)--(c);
+\draw[flow] (b)--(d);
+\end{tikzpicture}
+\caption{The number-field calculation on one branch. The torus estimate bounds both small values of integral recurrences and zeros of sums with recurrent exponents. On the right, $m$ is the branch index and $Z$ is the exceptional set of the height comparison. A positive-dimensional stabilizer is removed before this split.}
+\label{fig:descent}
+\end{figure}
+
+\paragraph{Specialization without a test for genericity.}
+A finite hit set on one number-field fiber gives a candidate list to check over the original field. Why should such a fiber exist on a branch that does not hit identically? After refinement the projected differences on every infinite subsequence generate a group with the same connected Zariski closure. Over number fields the height descent shows that if there are infinitely many hits, then for infinitely many indices the target contains the entire coset of the anti-affine subgroup through the orbit point. This last condition lives on an affine quotient. We specialize so as to preserve density on the abelian side and a finite list of nonvanishing conditions on the affine side. The algorithm can simply search for a finite answer in a fiber while independently testing all-index containment on the original branch.
+
+\paragraph{Assembly.}
+The remaining group-theoretic step is \Cref{prop:readout}. It represents a general orbit, branch by branch, by a morphism applied to a sequence \eqref{eq:sequence}. In a Levi decomposition we keep separate unipotent factors to the left and right of the reductive factor. This avoids a time-dependent conjugation in their recursions.
+
+\begin{proof}[Proof of \Cref{thm:main} from \Cref{prop:readout,thm:sequence}]
+Compute the prefix, branches and maps of \Cref{prop:readout}. Pull $X$ back on each locally closed domain of the map. The resulting subset is constructible in the ambient commutative group, and every term lies in the domain. Apply \Cref{thm:sequence} to the closed sets in a Boolean description, combine the answers and undo the affine index changes. Testing the original prefix finishes the computation.
+\end{proof}
+
+For \Cref{thm:lift} we record a finite window of consecutive images under $p$. This window evolves by a translated endomorphism. Once the base orbit avoids a computable list of bad visits, the irreducible components above a base orbit closure give a finite transition table that tracks the chosen lift.
+
+\subsection{Related work and scope}
+
+\paragraph{Qualitative results.}
+Bell \cite[Theorem~1.3]{bell} treats automorphisms of affine varieties. Ghioca and Tucker \cite[Theorem~1.8]{gt} treat semiabelian endomorphisms. The \'etale theorem \cite{bgt} applies after the reduction described above. In the wider Noetherian setting, Bell, Ghioca and Tucker \cite[Theorem~1.4]{weak} obtain a remainder of Banach density zero. Bell and Ghioca \cite[Theorem~1.1]{bg} study visits to a finitely generated subgroup of a semiabelian variety. Uniform bounds for the cardinalities of finite fiber intersections under \'etale dynamics \cite[Theorem~1.1]{bgs} address a different quantitative question. A bound of one visit, for example, still permits that visit to occur arbitrarily late as the target varies.
+
+\paragraph{Algorithms for recurrences and semiabelian groups.}
+For context on the difficulty of bounding isolated zeros, see the large-zero analysis of Luca, Ouaknine and Worrell \cite[Theorem~5.1]{low} and the bounds outside exceptional families in Shirandami \cite[Theorem~1.1]{shir}. Recent manuscripts derive effective recurrence zero sets from the effective truncated Vojta inequality. These include Kravatskiy \cite[Theorem~1]{krav} for rational recurrences, Goel \cite[Theorem~2]{goelring} in a broader ring setting, and our toric descent in \cite[\S4]{hj}. We use the idea of descending on the exceptional set in a torus and give all the required estimates here. We assume no separate zero-set algorithm or exponential lifting theorem.
+
+Goel \cite[Theorems~1 and~2(b)]{goeldml} states algorithms over number fields for abelian varieties and several semiabelian and split cases. His later preprint \cite[Theorems~1 and~2(a)]{goelring} supplies another route to the semiabelian case over finitely generated fields. Indeed the commutative calculation in \Cref{sec:groups} then has $U=0$. It puts the orbit in a specified finitely generated group with integral recurrence coordinates. A finite union of affine lattices in those coordinates gives, by Smith normal form, only linear recurrence zero tests and fixed congruences. For related explicit bounds on curves under additional hypotheses see Harrison \cite[Theorems~1.2 and~1.5]{harrison}. We use these recent manuscripts for comparison and attribution. Their conclusions are not additional hypotheses of our proofs.
+
+\paragraph{Beyond semiabelian groups.}
+Ghioca, Hu, Scanlon and Zannier \cite[Examples~1.1--1.2 and Theorems~1.4--1.6]{gh} study the static Mordell--Lang problem with additive directions. Morrow and Vojta \cite[Theorems~A and~B]{mv} study exceptional loci in unipotent rank one and toric rank zero. Our argument allows arbitrary vector rank and arbitrary mixed closed targets by restricting to the sequences in \eqref{eq:sequence}. It gives a height comparison for nonsplit extensions, a simultaneous specialization argument, and reductions to these sequences for noncommutative groups and quasi-finite lifts. Multiple independently chosen iteration counts exhibit other behavior even on tori \cite[\S6]{gtz}. On a vector group the maps in \Cref{thm:main} are affine linear.
+
+\paragraph{Organization.}
+After the input conventions in \Cref{sec:inputs}, \Cref{sec:groups} proves the orbit reduction. \Cref{sec:height,sec:affine,sec:descent} give the number-field algorithm of \Cref{fig:descent}. \Cref{sec:spec} proves termination over finitely generated fields, and \Cref{sec:lift} treats quasi-finite morphisms. Appendices~\ref{app:relations} and~\ref{app:spec} give the algorithms for point relations and the finite-cover proof of abelian specialization.

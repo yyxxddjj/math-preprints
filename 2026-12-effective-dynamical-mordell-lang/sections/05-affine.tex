@@ -1,0 +1,80 @@
+\section{From short zero sums to the affine algorithm}\label{sec:affine}
+
+We continue over number fields and assume Input V. Two different scales occur in the proof. Polynomial values at $m$ have height $O(\log(m+2))$, whereas an integral recurrence that remains nonconstant on a suitably refined branch grows at least linearly in absolute value. In the affine problem the latter recurrence can itself occur in an exponent. We need a height bound in terms of the coefficients alone.
+
+\subsection{A bound with moving coefficients}
+
+\begin{lemma}\label{lem:sum}
+Fix $K,S$ and $k\ge2$. Let $z_1,\ldots,z_k\in K^\times$ sum to zero with no nonempty proper vanishing subsum, and put $y=(z_2/z_1,\ldots,z_k/z_1)$. Then
+\[
+ \sum_{i=2}^k h(z_i/z_1)\le C(1+R_S(y))
+\]
+for a computable $C$ depending only on $K,S,k$. In particular, for $z_i=c_i u_i$ with $u_i\in\OO_{K,S}^\times$ and $c_i\in K^\times$,
+\begin{equation}\label{eq:units}
+ h(u_i/u_j)\le C'\left(1+\sum_{\nu=1}^k h(c_\nu)\right)\qquad(1\le i,j\le k)
+\end{equation}
+with the same parameter dependence.
+\end{lemma}
+\begin{proof}
+Consider $1+\sum_{i=2}^k y_i=0$ in $\Gm^{k-1}$, and mark the finite union of loci of proper vanishing subsums, including those involving $1$. Every irreducible closed subvariety of this hypersurface meeting the unmarked locus has finite stabilizer. Otherwise a positive-dimensional subtorus stabilizes it. Translate this torus through an unmarked point and restrict the equation to it. There are at least two distinct characters among the constant and the coordinate restrictions. Linear independence of characters forces the coefficients in each class to sum to zero, contradicting the choice of the point.
+
+On each positive-dimensional component meeting the unmarked locus apply \eqref{eq:rad}, and repeat on the exceptional set. Components entirely marked are discarded. In dimension zero we bound heights by direct evaluation, which also handles $k=2$. Dimension strictly decreases. Field extensions for the decompositions are harmless by the normalization of $R_S$. Taking the maximum gives the first bound.
+
+Outside $S$ any contributing place has $\operatorname{ord}_w c_\nu\ne0$ for some $\nu$. The sum of normalized log norms of those places for one coefficient is at most $h(c_\nu)+h(c_\nu^{-1})=2h(c_\nu)$. The height inequalities for products and quotients now give \eqref{eq:units}.
+\end{proof}
+
+For comparison, Goel \cite[Theorem~6.3]{goelring} gives a logarithmic ratio estimate for polynomial coefficients and monomials with several integer indices. The moving coefficient in our first application is the value of the recurrence itself.
+
+\subsection{A common refinement for integral recurrences}
+
+Over a splitting field a recurrence has, after a computable prefix, an expansion
+$\sum_\beta p_\beta(n)\beta^n$ with distinct nonzero roots and polynomial coefficients. This follows by Jordan decomposition, with the nilpotent blocks accounting for the prefix. In a finite list include $1$ and take a step divisible by the exponent of the torsion in the group of all nonzero roots (\Cref{app:relations}). On each branch the new bases generate a torsion-free group. Combine equal bases and delete identically zero polynomials. These expressions are unique, since $E-\beta$ lowers degree on the $\beta$ term and acts invertibly on polynomial multiples of each other exponential of bounded degree.
+
+\begin{lemma}\label{lem:growth}
+After this common refinement, every rational linear combination of the integral recurrences and $1$ is either constant or satisfies
+\[
+ |u(m)|\ge c m\qquad(m\ge m_0).
+\]
+The decision and $c>0,m_0$ are effective for each specified combination. The assertion persists under any further arithmetic refinement.
+\end{lemma}
+\begin{proof}
+Clear denominators. If the only possible base is $1$, compare the leading polynomial term with the sum of the lower terms. Otherwise select a nonzero term $p_\beta(m)\beta^m$ with $\beta\ne1$. Pass beyond all integer zeros of the nonzero coefficient polynomials. Enlarge $S$ so every base is an $S$-unit.
+
+Suppose $m\ge1$ and $|u(m)|\le m$ for this integer sequence. Append $-u(m)$ as an extra term with base $1$ if the value is nonzero. Partition the resulting zero sum into minimal vanishing blocks by removing a minimal block at each step. In the block containing the selected term choose any other term. Its base $\beta'$ has nontorsion ratio $\theta=\beta/\beta'$, including when the extra term was chosen. Polynomial evaluations have effectively bounded height $O(1+\log m)$, and the appended integer has height at most $\log m$. Thus \eqref{eq:units} gives
+\[
+ m h(\theta)\le C(1+\log m).
+\]
+Take the worst constant over the finitely many possible block sizes and a positive rational lower bound for the heights of the finitely many possible ratios. The heights are positive since a height-zero algebraic number in $K^\times$ is torsion. The inequality is impossible beyond a computable bound, for instance by $\log m\le 2\sqrt m$. This proves the claim after rescaling. The refinement is independent of the linear combination, and a further arithmetic subsequence inherits the bound.
+\end{proof}
+
+\subsection{Torus powers with recurrent exponents}
+
+\begin{proposition}\label{prop:affine}
+Over a number field the conclusion of \Cref{thm:sequence} holds for $G=T\times U$.
+\end{proposition}
+\begin{proof}
+Consider an equation Laurent in torus coordinates and polynomial in vector coordinates. The vector entries in \eqref{eq:sequence} are ordinary recurrences and the torus entries are products of fixed nonzero numbers to integral recurrence powers. Expand the former into polynomial-exponential form. After a prefix the equation becomes
+\begin{equation}\label{eq:power}
+ \sum_{j=1}^h p_j(n)\,\alpha^{z_j(n)}=0,\qquad
+ \alpha^z=\prod_{\nu=1}^b\alpha_\nu^{z_\nu}.
+\end{equation}
+Here $p_j\in K[n]$ after extension and each $z_j$ is a vector of integral recurrences. For example a root from a vector entry contributes exponent $n$, itself an integral recurrence. Compute a basis of the group of the bases modulo torsion. After splitting by the eventual residues of the exponents modulo the torsion order, the torsion factors are constants and can be absorbed in $p_j$. Thus we may use multiplicatively independent $\alpha_\nu$.
+
+Apply \Cref{lem:growth} to all coordinates of all exponent differences. In the new index $m$, group terms whenever their exponents differ by a constant vector on the branch. Factoring out a representative monomial leaves polynomial coefficients. Delete zero polynomials. If the list becomes empty, the whole branch satisfies the equation. Otherwise, outside a computable finite prefix all coefficients are nonzero. A single remaining term cannot vanish, which includes the case $b=0$ after grouping.
+
+Include all nonunit places of the bases in $S$. At any remaining zero choose a minimal vanishing block and two distinct terms $i,j$ in it. By \eqref{eq:units} and \Cref{app:relations},
+\[
+ c_0\|z_i(m)-z_j(m)\|_\infty
+ \le h\bigl(\alpha^{z_i(m)-z_j(m)}\bigr)
+ \le C(1+\log(m+1)).
+\]
+At least one coordinate on the left grows at least linearly by \Cref{lem:growth}. All constants can be made uniform over the finitely many pairs and block sizes. This gives a finite cutoff for every branch with a nonempty list. Test the prefix and take intersections over equations. Constructible conditions follow by Boolean operations.
+\end{proof}
+
+\paragraph{What survives a specialization.}
+We record a consequence used in \Cref{sec:spec}. Suppose in \eqref{eq:power} the exponent coordinates already satisfy the common conclusion of \Cref{lem:growth} for all rational linear combinations. Allow the specialized $\alpha_\nu$ to have relations. If, for each remaining pair, there exist $m_1,m_2$ for which
+\begin{equation}\label{eq:witness}
+ \alpha^{(z_i-z_j)(m_1)-(z_i-z_j)(m_2)}
+ \quad\text{has infinite order},
+\end{equation}
+the proof still gives only finitely many zeros provided the coefficient polynomials are nonzero. Indeed, on passing to a free basis modulo torsion in the new field, the exponent differences become integral linear images of the old ones. Condition \eqref{eq:witness} gives a nonconstant coordinate in each such image. This coordinate grows on the whole tail and hence on each further residue class used to absorb torsion. This argument requires only one witness per pair.

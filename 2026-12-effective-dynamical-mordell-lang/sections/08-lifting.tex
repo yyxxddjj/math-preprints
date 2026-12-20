@@ -1,0 +1,76 @@
+\section{Quasi-finite maps and partially defined orbits}\label{sec:lift}
+
+A base hit gives no information about which point of a finite fiber is being visited. We solve this problem first with an equivariant map to a base whose return sets are computable. We then construct such a map from the given quasi-finite morphism. In this section an orbit of a partial map $u$ includes its last point, even when that point is outside the given domain of $u$. Put $D_0=Y$ and
+\[
+ D_{j+1}=\{y\in\dom u:u(y)\in D_j\}.
+\]
+Thus $u^j$ is used only on $D_j$. This convention prevents cancellations in a composed rational formula from adding spurious steps.
+
+\subsection{Tracking components over the base}
+
+\begin{lemma}[Quasi-finite lifting]\label{lem:lift}
+Let $q:Y\to B$ be quasi-finite, let $\beta:B\to B$ be regular and suppose $qu=\beta q$ on the specified open domain of a partial morphism $u:Y\dashrightarrow Y$. For a given $y_0$ assume an algorithm computes exact return sets of $b_n=\beta^n(q(y_0))$ for every closed target, including targets over finite extensions, as finite sets and progressions. Then one can decide termination of the lifted orbit, compute its last index if finite and compute its exact return set for every closed target $X\subset Y$.
+\end{lemma}
+\begin{proof}
+All closures and components in this proof are geometric.
+
+\paragraph{Existence of suitable base components.}
+The closures of successive orbit tails form a decreasing chain. On the stable closure $W_*$ the image of $\beta$ is dense and contained in $W_*$. The image closures of its irreducible components therefore permute those components. Indeed each component of $W_*$ must be covered by one image closure, each image closure lies in one component, and the numbers agree. From a sufficiently late point choose one component containing it and follow the permutation. The tail is dense in $W_*$, so this cycle accounts for every component. For its length $r$ each residue tail is dense in the corresponding component $W$, since the other components miss a dense open of $W$. The same holds after deleting any finite prefix, and $\beta^r$ dominates $W$.
+
+In fact every infinite subsequence in this residue is dense in $W$. If a proper closed subset contained such a subsequence, the base return theorem intersected with this residue would put an entire progression of step $kr$ in that subset. We may apply the theorem since the equations of the subset are defined over a finite extension. The closures of its images under $\beta^{jr}$, $0\le j<k$, have dimension smaller than $\dim W$, but together they contain a dense tail of the residue. This is impossible.
+
+\paragraph{A search with finite tests.}
+Enumerate $N,r$ with $N\ge0,r\ge1$ and for each $0\le i<r$ a candidate geometrically irreducible closed $W\subset B$ containing $b_{N+i}$. Verify $\beta^r(W)\subseteq W$ and dominance. Work with the indices $N+i+rm$ of this residue. Call a component of $q^{-1}(W)$ \emph{dominant} if its image is dense in $W$. Each dominant component $C$ has dimension $\dim W$ by quasi-finiteness. If $C\cap D_r=\varnothing$, label $C$ terminal. Otherwise the closure of $u^r(C\cap D_r)$ is a dominant component. Indeed its image under $q$ is dense in $W$ by equivariance and dominance. The closure is irreducible of dimension at least $\dim W$ and lies in $q^{-1}(W)$, all of whose components have dimension at most $\dim W$. This gives a deterministic transition for each nonterminal component.
+
+Form a closed bad subset $E_W\subset W$ by taking the union of the closures of the $q$-images of
+\begin{itemize}
+\item all nondominant components and all intersections of distinct dominant components,
+\item $C\setminus D_r$ for each nonterminal dominant component $C$,
+\item $C\cap X$ for each dominant component $C$ not contained in $X$.
+\end{itemize}
+Every listed image closure is proper, by definition or by the strict dimension drop inside a dominant component. Use the base algorithm to test whether this residue visits $E_W$ only finitely often. Accept when the test succeeds for every residue. The preceding existence argument guarantees success for some candidates. The algorithm never has to certify density. It uses only forward invariance, dominance and the tested finiteness. In particular the construction still works if the base orbit is contained in a branch locus of $q$.
+
+\paragraph{Following the lift.}
+Choose a common later start in the same residue convention beyond all bad visits. Simulate up to the first point of every residue there, returning directly if the orbit ends. Each such point lies on a unique dominant component. At any later visited index in that residue the component decides membership in $X$, and its transition gives the component $r$ steps later if it is nonterminal. This follows by induction from avoidance of $E_W$. A terminal component means that fewer than $r$ further steps are possible. If a terminal state is reachable in a residue, direct simulation finds the first failure in finite time. Otherwise the finite transition tables enter cycles and guarantee indefinite continuation. They give eventually periodic membership in each residue. Adjoin the simulated prefix. All decisions use actual component membership of the lift at initialization.
+\end{proof}
+
+\begin{example}
+Take $q:\Gm\to\Gm$, $y\mapsto y^2$, with $u(y)=-y$, $\beta=\id$, $y_0=1$ and $X=\{1\}$. The base is constantly $1$, and the two dominant components above that point are exchanged. The table gives $2\N$. Using only membership in $q(X)$ would give $\N$.
+\end{example}
+
+\subsection{Constructing the base from a short window}
+
+\begin{lemma}\label{lem:window}
+Suppose $Y$ is geometrically integral and $p:Y\to S$ is a morphism to a semiabelian variety. If $u$ is regular, there are computable $d\ge1$, integers $c_0,\ldots,c_{d-1}$ and a point $b\in S$ over a finite extension such that
+\begin{equation}\label{eq:window}
+ p\circ u^d=b+\sum_{i=0}^{d-1}c_i(p\circ u^i).
+\end{equation}
+The same holds as an equality of rational maps if $S$ is abelian and $u$ is a dominant rational self-map.
+\end{lemma}
+\begin{proof}
+For existence work over $\C$. In the regular case the group of morphisms $Y\to S$ under pointwise addition, modulo constants, is finitely generated. Indeed restriction to a dense smooth open induces an injection on these quotients. By the quasi-Albanese property \cite[Theorem~3.16]{fujino} and the rigidity of morphisms between semiabelian varieties \cite[Lemma~5.4.8]{brion}, the quotient on the smooth open identifies with a homomorphism group between semiabelian varieties. The latter injects into the direct sum of the homomorphisms between their tori and between their abelian quotients. A map in the kernel would factor from an abelian variety to a torus and vanish. Both summands are finitely generated by the character lattice description and \cite[Theorem~10.15]{av}.
+
+For the rational case use rational maps modulo constants. On a smooth projective model of $Y$ all rational maps to $S$ extend by Weil's extension theorem \cite[Theorem~3.2]{av}. Apply the preceding finite-generation argument there. Dominance ensures that precomposition by $u$ is well defined on rational maps. In the regular case precomposition always acts on the whole group of morphisms modulo constants.
+
+An endomorphism of a finitely generated abelian group is killed by a monic integer polynomial. Use Cayley--Hamilton on the free quotient and then an eventual equality of two powers on the finite torsion subgroup. Applied to the class of $p$, this gives \eqref{eq:window}. We can enumerate the integer data and check constancy of the difference on the common domain by elimination. Evaluate it at an algebraic point there to find $b$. This descends the identity and requires no computation of a quasi-Albanese variety.
+\end{proof}
+
+\liftTheorem*
+
+\begin{proof}[Proof of \Cref{thm:lift}]
+First let $Y$ be geometrically integral and suppose the hypotheses of \Cref{lem:window} hold. On $D_{d-1}$ set
+\[
+ q=(p,p\circ u,\ldots,p\circ u^{d-1}),\qquad
+ \beta(s_0,\ldots,s_{d-1})=
+ \left(s_1,\ldots,s_{d-1},b+\sum_{i<d}c_i s_i\right).
+\]
+The first coordinate makes $q$ quasi-finite. The base map is a translated endomorphism of $S^d$. By \Cref{thm:main} it has the algorithm required in \Cref{lem:lift}. On the new source $D_{d-1}$ the actual map to that source has domain $D_d$. Equation \eqref{eq:window} holds there pointwise, since both sides are morphisms there agreeing generically and $S$ is separated. Thus \Cref{lem:lift} applies with target $X\cap D_{d-1}$. If $y_0\notin D_{d-1}$, simulate directly until termination. If the window orbit ends at index $n$, the original orbit ends at $n+d-1$, since the point at $n$ admits $d-1$ more steps and fails to admit $d$. Check these last steps as well. The rule includes $d=1$.
+
+For a general source or a nondominant map compute
+\[
+ Y_0=Y,\qquad Y_{j+1}=\cl{u(Y_j\cap\dom u)}\subseteq Y.
+\]
+These closed sets decrease and stabilize effectively. The actual orbit, so long as it continues, is in $Y_j$ at index $j$. Simulate the prefix to stabilization. An empty stable set therefore guarantees termination. Otherwise the image closures of the components on their open domains permute the components, by the same counting argument as for $W_*$. In particular each component meets the domain densely. For a cycle of length $r$, the $r$-fold composition is dominant on each of its components, with actual open domain $D_r$ intersected with that component. Dominance at each step ensures this open is dense. A point on several components may follow any chosen such cycle, since the inclusions of the images in the next components hold everywhere the map is defined.
+
+Initialize the first $r$ points of the tail by simulation if possible. Use the integral-source argument on each residue with this $r$-step map and the restricted quasi-finite morphism. If any residue ends, simulate the original single steps to the first failure and test every visited point. Otherwise combine the output sets by the corresponding affine index changes. The regular case stays regular under these reductions. This proves the result also for reducible sources and all specified partial domains in the abelian case.
+\end{proof}
