@@ -1,0 +1,267 @@
+% ==============================================================================
+\section{Effective Sparse Pisot and Hadamard Quotient Theorems Without Dominant Roots}\label{sec:sparse}
+
+In this section we prove \Cref{thm:sparse-pisot-hadamard}, resolving \Cref{prob:goel} (\cite[Question~6.1(1)]{Goe26}) in the computable sense without any dominant-root hypothesis and establishing uniform computable cutoffs over bounded-height families.
+We begin with two unconditional algebraic results on torsion-free Hadamard quotients: \Cref{prop:hadamard-multiplier} characterizes and computes the unique minimal monic polynomial multiplier $V$, while \Cref{prop:no-fixed-coeff} gives an explicit counterexample showing that without a strictly dominant root, no single original denominator coefficient can serve as a uniform multiplier across residue classes.
+We then prove the three parts of \Cref{thm:sparse-pisot-hadamard} in \Cref{subsec:proof-pisot,subsec:proof-hadamard,subsec:proof-uniform}.
+
+\thmsparse*
+
+\subsection{Minimal Polynomial Multipliers and a Non-Uniformity Counterexample}\label{subsec:hadamard-algebra}
+
+\begin{proposition}[Minimal Polynomial Multipliers and Descent on Torsion-Free Branches]\label{prop:hadamard-multiplier}
+This proposition is unconditional.
+Let $L$ be a number field, let $\gamma_1,\dots,\gamma_s \in L^\times$ be multiplicatively independent ($s \ge 0$), put $\Gamma := \langle \gamma_1,\dots,\gamma_s \rangle$, and set $R := L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$.
+For $D \in R$, write $D_m := D(m, \gamma^m)$ ($m \ge 0$).
+Given $F, G \in R$ with $G \neq 0$, reduce $F/G = U/W$ to lowest terms in the UFD $R$ (taking $U = 0, W = 1$ if $F = 0$).
+Fix any finite extension $E/L$.
+Consider identities of the form
+\begin{equation}\label{eq:mult-id}
+  P(m) F_m = G_m H_m \qquad (m \ge 0),
+\end{equation}
+where $0 \neq P \in E[t]$ and $(H_m)_{m \ge 0}$ is a homogeneous constant-coefficient LRS over some number field admitting a monic annihilating polynomial with nonzero constant term (i.e., no zero characteristic root; the zero sequence is allowed).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $W$ contains at least two distinct $X$-exponent vectors, then no identity~\eqref{eq:mult-id} exists for any $E$, $P$, and $H$.
+  \item Otherwise, scaling $U$ and $W$ by a common unit of $R$ so that $W = V \in L[t]$ is monic (preserving $F/G = U/V$), an identity~\eqref{eq:mult-id} exists for $P \in E[t]$ if and only if $V \mid P$ in $E[t]$, in which case $H_m = (P/V)(m) U_m$ is uniquely determined.
+  In particular, $V$ divides every nonzero $X$-coefficient polynomial of $G$, so any such coefficient serves as a valid multiplier $P$; whenever $F \neq 0$, this choice yields $\deg_t((P/V)U) \le \deg_t F$.
+  \item Under any refinement $m = qj + r$ ($q \in \Z_{\ge 1}, r \in \Z_{\ge 0}$), case~(i) remains unsolvable and in case~(ii) the minimal monic multiplier becomes the monic normalization of $V(qt + r)$.
+  If in addition $L/K$ is a finite Galois extension, $\Gamma$ is $\Gal(L/K)$-stable, and $F, G$ are invariant under the simultaneous $\Gal(L/K)$-action on coefficients and exponents, then in case~(ii) we have $V \in K[t]$, and whenever $P \in K[t]$ satisfies $V \mid P$, the unique recurrence $H$ is computable over $K$.
+\end{enumerate}
+The classification and all constructions are effective using only polynomial greatest common divisors and number-field arithmetic.
+\end{proposition}
+
+\begin{proof}
+Suppose~\eqref{eq:mult-id} holds for some $0 \neq P \in E[t]$ and some zero-root-free LRS $H$.
+Let $M$ be a finite number-field extension of $E$ over which the annihilating polynomial of $H$ splits completely.
+Since $H$ has no zero characteristic root, its Jordan expansion $H_m = \sum_{\beta \in M^\times} h_\beta(m) \beta^m$ ($h_\beta \in M[t]$) holds for \emph{all} $m \ge 0$.
+Group the nonzero bases $\beta$ by cosets of $\Gamma$ in $M^\times$, choosing a representative $\delta$ for each coset (taking $\delta = 1$ for $\Gamma$ itself).
+Because $\gamma_1,\dots,\gamma_s$ are multiplicatively independent, each coset sum takes the unique form $\delta^m D_{\delta, m}$ for $D_\delta \in M[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$.
+Multiplying by $G_m$ preserves cosets of $\Gamma$, while $P(m) F_m$ involves only bases in $\Gamma$.
+By linear independence of distinct exponential-polynomial sequences on $\Z_{\ge 0}$ (proved in Step~1 of \Cref{prop:torsion-free}), we deduce $G D_\delta = 0$ (hence $D_\delta = 0$) for every coset $\delta\Gamma \neq \Gamma$, and
+\[
+  P F = G D_1 \qquad \text{in } M[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]
+\]
+(with $D_1 = 0$ if the $\Gamma$-coset is absent).
+This also shows that $D_1$, and hence $H$, is uniquely determined even if $G_m = 0$ at isolated indices.
+
+Choose an $L$-basis $\{b_i\}$ of $M$ and expand $P = \sum_i b_i P_i$ ($P_i \in L[t]$) and $D_1 = \sum_i b_i D_i'$ ($D_i' \in R$).
+Comparing $b_i$-coordinates yields $P_i F = G D_i'$ in $R$, hence $P_i U = W D_i'$ for every $i$.
+Since $R$ is a UFD and $\gcd(U, W) = 1$, we have $W \mid P_i$ in $R$ for every $i$.
+Because $P \neq 0$, some $P_i \neq 0$.
+For each variable $X_j$, the span (maximum exponent minus minimum exponent) of a nonzero element of $R$ is additive under multiplication; since $P_i$ has span~$0$ in every $X_j$, $W$ must also have span~$0$ in every $X_j$.
+Thus $W$ is a unit $c X^a$ times a monic polynomial $V \in L[t]$, proving~(i) and necessity in~(ii).
+Reading the $X^0$-coefficient of $V \mid P_i$ gives $V \mid P_i$ in $L[t]$ for all $i$, hence $V \mid P$ in $M[t]$ and therefore in $E[t]$ by univariate division.
+
+Conversely, if $V \mid P$ in $E[t]$, then $H_m := ((P/V)U)_m$ satisfies~\eqref{eq:mult-id} identically for all $m \ge 0$ (including any indices where $\gcd(F, G)$ vanishes), and every summand $h(m)\xi^m$ is annihilated by $(E - \xi)^{1 + \deg h}$ with $\xi \in \Gamma \subset L^\times$, so $H$ has no zero characteristic root.
+Because $V \mid G$ in $R$, $V$ divides every $X$-coefficient of $G$; choosing $P$ to be any nonzero $X$-coefficient of $G$ gives $\deg P \le \deg_t G$, and when $F \neq 0$, comparing $t$-degrees in $PF = G \cdot ((P/V)U)$ gives $\deg_t((P/V)U) = \deg P + \deg_t F - \deg_t G \le \deg_t F$.
+
+For~(iii), substituting $m = qj + r$ corresponds to the $L$-algebra automorphism $(t, X_i) \mapsto (qt + r, \gamma_i^r X_i)$ of $R$ with independent basis $\gamma_1^q, \dots, \gamma_s^q$, which preserves coprimality and the number of distinct $X$-exponents.
+Under the Galois-invariance hypothesis, the normalized coprime representation $F/G = U/V$ ($V \in L[t]$ monic) is unique (since two monic polynomials in $L[t]$ that are associates in $R$ are equal), so $\sigma(V) = V$ and $\sigma(U) = U$ for all $\sigma \in \Gal(L/K)$.
+Hence $V \in K[t]$, and when $P \in K[t]$ with $V \mid P$, $(P/V)U$ is $\Gal(L/K)$-invariant; taking the product over all $\Gal(L/K)$-conjugates of its annihilating polynomial produces a zero-root-free recurrence over $K$.
+Computing $\gcd(F, G)$ in $R$ reduces to multivariate $\gcd$ after clearing negative $X$-powers and dropping monomial factors (\Cref{app:algebra}).
+\end{proof}
+
+In the dominant-root setting of~\cite[Theorem~1.4]{Goe26}, a single fixed original coefficient polynomial $Q_1$ of the dominant root $\beta_1$ of $G$ yields a valid multiplier $(Q_1(w_K m + r)\beta_1^r)^{M_r}$ on every residue class.
+The next proposition shows that this structural feature breaks down completely without a strictly dominant root.
+
+\begin{proposition}[Failure of a Uniform Original-Coefficient Multiplier Without Dominant Roots]\label{prop:no-fixed-coeff}
+This proposition is unconditional.
+There exist integer polynomial-exponential recurrences $F(n)$ and $G(n)$ with nonzero rational characteristic roots such that $G(n) \neq 0$ for all $n \ge 0$, $G$ has no strictly dominant root at any place of $\Q$, and $F(n)/G(n) \in \Z$ for infinitely many even $n$ and infinitely many odd $n$, yet writing $G(n) = \sum_{j=1}^4 Q_j(n) \beta_j^n$ with distinct $\beta_j \in \Q^\times$, there is \emph{no} single index $j \in \{1,2,3,4\}$ for which both $r = 0$ and $r = 1$ admit an integer $M_r \ge 1$ and a zero-root-free LRS $H_r$ over a number field satisfying
+\[
+  \bigl(Q_j(2m + r) \beta_j^r\bigr)^{M_r} F(2m + r) = G(2m + r) H_r(m) \qquad (m \ge 0).
+\]
+Moreover, no further arithmetic refinement of the failing residue class can remedy this failure; by contrast, choosing a nonzero \emph{merged} coefficient of $G$ on each residue class works with exponent~$1$.
+\end{proposition}
+
+\begin{proof}
+Define
+\begin{align*}
+  G(n) &:= \bigl(1 + (-1)^n\bigr)(n + 1) + \bigl(2^n - (-2)^n\bigr) n, \\
+  F(n) &:= \bigl(1 + (-1)^n\bigr)(2^{n+1} - 2) + \bigl(2^n - (-2)^n\bigr)(2^n - 2).
+\end{align*}
+Both are finite sums of integer polynomials times powers of nonzero integers, hence integer LRS.
+The four distinct characteristic roots of $G$ are $\beta_1 = 1$, $\beta_2 = -1$, $\beta_3 = 2$, $\beta_4 = -2$, with respective coefficients $Q_1(n) = Q_2(n) = n + 1$ and $Q_3(n) = -Q_4(n) = n$.
+At every place $v \in M_\Q$, $|1|_v = |-1|_v$ and $|2|_v = |-2|_v$, so $G$ has no strictly dominant root at any place.
+Evaluating by parity gives $G(2m) = 2(2m + 1) > 0$, $G(2m + 1) = 4 \cdot 4^m (2m + 1) > 0$, and on \emph{both} parity classes $r \in \{0, 1\}$,
+\[
+  \frac{F(2m + r)}{G(2m + r)} = \frac{2(4^m - 1)}{2m + 1}.
+\]
+For every odd prime $p$, setting $m = (p - 1)/2$ gives $2(4^{(p-1)/2} - 1)/p = (2^p - 2)/p \in \Z$ by Fermat's little theorem, so both parity classes contain infinitely many integer quotients.
+
+On each parity class $r \in \{0, 1\}$, using the torsion-free basis $\gamma_1 = 4$, the reduced fraction in $\Q[t, X^{\pm 1}]$ is $2(X - 1)/(2t + 1)$, so by \Cref{prop:hadamard-multiplier}(ii) the minimal monic multiplier is $V(t) = t + 1/2$, i.e., any valid multiplier must be divisible by $2t + 1$.
+However, for $j \in \{1, 2\}$, $Q_j(2m + 1) = 2m + 2$ is coprime to $2m + 1$, so no positive power of $Q_j(2m + 1)\beta_j$ works on $r = 1$; for $j \in \{3, 4\}$, $Q_j(2m) = \pm 2m$ is coprime to $2m + 1$, so no positive power works on $r = 0$.
+By \Cref{prop:hadamard-multiplier}(iii), refining either class preserves coprimality to the shifted minimal multiplier.
+Meanwhile, on each class $r \in \{0, 1\}$, the merged denominator $G(2m + r)$ has a single nonzero coefficient (a nonzero constant multiple of $2m + 1$), which succeeds as a multiplier with exponent~$1$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:sparse-pisot-hadamard}(i)}{Theorem 1.6(i)} (Sparse Pisot \texorpdfstring{$d$}{d}-th Root)}\label{subsec:proof-pisot}
+
+\begin{proof}[Proof of \Cref{thm:sparse-pisot-hadamard}(i)]
+Apply \Cref{prop:torsion-free} to $a(n)$ over $K$ to obtain a finite Galois splitting field $L/K$, a zero-root prefix $0 \le n < N$, a torsion-free modulus $w \ge 1$, and a free basis $\gamma_1,\dots,\gamma_s \in L^\times$ of $\Gamma = \langle \alpha^w \rangle$.
+Because all nonzero characteristic roots of $a(n)$ are simple, each residue class $b \in \{N,\dots,N+w-1\}$ satisfies
+\[
+  a(b + wm) = F_b(\gamma^m) \qquad (m \ge 0),
+  \qquad F_b \in L[X_1^{\pm 1}, \dots, X_s^{\pm 1}]
+\]
+(independent of $t$).
+When the input is already split as $a(n) = \sum_i c_i \alpha_i^n$ ($c_i, \alpha_i \in K^\times$, distinct $\alpha_i$) and a modulus $w$ divisible by $\lcm(d, |\mu(K)|)$ is prescribed, we take $L = K$, $N = 0$, and fix this $w$ in \Cref{prop:torsion-free} (since every torsion element of $\langle \alpha_i \rangle \subset K^\times$ lies in $\mu(K)$, $\Gamma = \langle \alpha_i^w \rangle$ is torsion-free, and $|\mu(K)|$ is computable by \Cref{app:algebra}); recording the expression of each $\gamma_j$ in terms of $\{\alpha_i^w\}$ also writes every $\gamma_j$ explicitly as a $d$-th power in $K^\times$ (since $d \mid w$).
+
+For the finite prefix $0 \le n < N$, test whether $a(n) \in K^d$ by factoring $T^d - a(n)$ over $K$ (\Cref{app:algebra}).
+Now fix a residue class $b$.
+If $F_b = 0$, every $m \ge 0$ hits and we output the zero recurrence $B(m) = 0$.
+Otherwise, factor $F_b$ in the UFD $L[X_1^{\pm 1}, \dots, X_s^{\pm 1}]$ as
+\[
+  F_b = a_0 X^u \prod_{i=1}^h f_i^{e_i},
+  \qquad a_0 \in L^\times,\quad u \in \Z^s,\quad e_i \in \Z_{\ge 1},
+\]
+where $f_1,\dots,f_h$ are pairwise non-associate irreducible non-units.
+Every $f_i$ has at least two distinct $X$-exponents, and remains pairwise non-associate and irreducible in $L[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$ (adjoining $t^{\pm 1}$ preserves primality and non-units).
+
+\proofstep{Case 1: $d \nmid e_i$ for some $i$.}
+Apply \Cref{cor:linear-exclusive} to $f_1,\dots,f_h$ over $L$, letting $S_0 \subset M_L^\fin$ consist of all finite places where $a_0$ or some $\gamma_j$ is not a unit.
+This computes $M \ge 0$ such that for every $m > M$, there exists a finite place $v \notin S_0$ with $v(f_i(\gamma^m)) = 1$ and $v(f_j(\gamma^m)) = 0$ ($j \neq i$), whence $v(a(b + wm)) = e_i$.
+In particular, $a(b + wm) \neq 0$, and $a(b + wm) \notin K^d$ since every nonzero $d$-th power in $K$ has valuation divisible by $d$ at every place of $L$.
+Testing $0 \le m \le M$ directly yields the exact finite set of hits in this class.
+
+\proofstep{Case 2: $d \mid e_i$ for all $i$ (including $h = 0$ and $s = 0$).}
+Set $G := \prod_{i=1}^h f_i^{e_i / d} \in L[X_1^{\pm 1}, \dots, X_s^{\pm 1}]$.
+\begin{itemize}
+  \item \emph{Split input ($L = K$, $\lcm(d, |\mu(K)|) \mid w$).}
+  Since every $\gamma_j$ is an explicit $d$-th power in $K^\times$, we compute $\lambda \in K^\times$ with $\lambda^d = \gamma^u$, obtaining
+  \[
+    a(wm + r) = a_0 \bigl(\lambda^m G(\gamma^m)\bigr)^d \qquad (m \ge 0).
+  \]
+  Test whether $a_0 \in K^d$.
+  If $a_0 = c_0^d$ ($c_0 \in K^\times$), then $B(m) := c_0 \lambda^m G(\gamma^m)$ is a simple LRS over $K$ with all characteristic roots in $\lambda \Gamma \subset K^\times$ satisfying $a(wm + r) = B(m)^d$ identically.
+  If $a_0 \notin K^d$, then $a(wm + r) \in K^d$ holds if and only if $G(\gamma^m) = 0$; applying \Cref{thm:zero-sets}(i) (and testing $m = 0$) lists all finitely many hits.
+
+  For uniqueness when $F_b \neq 0$ and $a_0 = c_0^d$: suppose $B_1(m), B_2(m)$ are two simple LRS over $K$ with roots in $\lambda \Gamma$ satisfying $B_1(m)^d = B_2(m)^d = a(wm + r)$ for all $m \ge 0$.
+  Writing $B_\nu(m) = \lambda^m D_\nu(\gamma^m)$ (the coefficients of $D_\nu$ lie in $K$ because $B_\nu(m) \in K$ for all $m$ and the Vandermonde system on distinct roots in $K^\times$ is invertible over $K$), we have $D_1(\gamma^m)^d = D_2(\gamma^m)^d$ for all $m \ge 0$.
+  By linear independence of distinct characters on $\Z_{\ge 0}$, $D_1^d = D_2^d$ in $K[X^{\pm 1}]$.
+  Factoring $D_1^d - D_2^d = \prod_{j=0}^{d-1}(D_1 - \zeta_d^j D_2) = 0$ in the integral domain $K(\zeta_d)[X^{\pm 1}]$ gives $D_1 = \zeta D_2$ for some $\zeta \in \mu_d(\Kbar)$; comparing a nonzero coefficient of $D_2 \neq 0$ forces $\zeta \in K \cap \mu_d(\Kbar) = \mu_d(K)$.
+
+  \item \emph{General (possibly non-split) input.}
+  For each $h_0 \in \{0,\dots,d-1\}$, apply \Cref{lem:power-descent} with $P = 1$ to compute $A_{h_0} \in K^\times$ and a simple LRS $H_{h_0}(j)$ over $K$ such that
+  \[
+    a\bigl(b + w(h_0 + dj)\bigr) = A_{h_0} H_{h_0}(j)^d \qquad (j \ge 0).
+  \]
+  If $A_{h_0} = c_{h_0}^d$ for some $c_{h_0} \in K^\times$, then $B_{h_0}(j) := c_{h_0} H_{h_0}(j)$ is a simple LRS over $K$ satisfying $a(b + w(h_0 + dj)) = B_{h_0}(j)^d$ for all $j \ge 0$.
+  If $A_{h_0} \notin K^d$, then hits occur only where $a(b + w(h_0 + dj)) = 0$, which are listed by filtering the exact finite zero set of $F_b(\gamma^m) = 0$ computed by \Cref{thm:zero-sets}(i) (plus $m = 0$).
+\end{itemize}
+Merging the disjoint arithmetic progressions and finite hit lists over all classes completes the proof.
+\end{proof}
+
+\begin{remark}[Sharpness of coset uniqueness and non-split descent]\label{rem:pisot-sharp}
+Both restrictions in \Cref{thm:sparse-pisot-hadamard}(i) are necessary:
+(1) without fixing the root coset $\lambda\Gamma$, the constant sequence $1$ has square-root recurrences both $1$ and $(-1)^m$, which do not differ by a constant;
+(2) for non-split input, $a(n) = ((\sqrt{2})^n + (-\sqrt{2})^n)/2$ over $K = \Q$ with $d = 2$ gives $a(2m) = 2^m$, which is a square in $\Q$ only for even $m$ (requiring descent modulo $d = 2$), even though every $2^m$ is a square in the splitting field $\Q(\sqrt{2})$.
+\end{remark}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:sparse-pisot-hadamard}(ii)}{Theorem 1.6(ii)} (Sparse Hadamard Quotient)}\label{subsec:proof-hadamard}
+
+\begin{proof}[Proof of \Cref{thm:sparse-pisot-hadamard}(ii)]
+Apply \Cref{prop:torsion-free} jointly to $F$ and $G$ over $K$ to obtain a finite Galois splitting field $L/K$, a zero-root prefix $0 \le n < N$, a torsion-free modulus $w \ge 1$, and a free basis $\gamma_1,\dots,\gamma_s \in L^\times$ of $\Gamma$.
+(For split input with no zero roots, take $L = K$, $N = 0$, and fix $w = |\mu(K)|$.)
+Test $0 \le n < N$ directly for $G(n) \neq 0$ and $F(n)/G(n) \in \OO_{K,S}$.
+
+Fix a residue class $b \in \{N,\dots,N+w-1\}$, writing $F(b + wm) = A(m, \gamma^m)$ and $G(b + wm) = B(m, \gamma^m)$ with $\Gal(L/K)$-invariant $A, B \in R := L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$.
+If $B = 0$, then $G(b + wm) = 0$ identically and the class contributes no hits.
+Assume $B \neq 0$.
+Apply \Cref{thm:zero-sets}(i) (plus checking $m = 0$) to compute the exact finite set $Z_B := \{m \ge 0 : B(m, \gamma^m) = 0\}$; we permanently exclude $Z_B$ from all hits below (so we never falsely include an index where a common factor of $A$ and $B$ vanished).
+
+Reduce $A/B = U/W$ to lowest terms in the UFD $R$ (\Cref{app:algebra}).
+By \Cref{prop:hadamard-multiplier}, we decide whether $W$ has at least two distinct $X$-exponents (no multiplier exists) or can be normalized to a unique monic $V \in K[t]$ (minimal multiplier, with $H$ computable over $K$ for $V$ and for any multiple $P \in K[t]$ of $V$; for split input, any nonzero merged coefficient of $B$ works with exponent~$1$ and degree bound $\deg_t((P/V)U) \le \deg_t A$).
+When all nonzero roots of $G$ are simple, $B$ is independent of $t$, so $V$ divides a nonzero constant and hence $V = 1$; if $F$ also has only simple nonzero roots, then $U$ is independent of $t$, giving a simple quotient recurrence.
+
+Let $S_L \subset M_L^\fin$ be the set of all finite places of $L$ lying above $S$.
+For any $x \in K^\times$, $x \in \OO_{K,S}$ if and only if $v(x) \ge 0$ for all $v \in M_L^\fin \setminus S_L$ (since extending valuations multiplies by positive ramification indices).
+Moreover, for $m \notin Z_B$, $W(m, \gamma^m) \neq 0$ and $F(b+wm)/G(b+wm) = U(m, \gamma^m)/W(m, \gamma^m)$.
+
+\proofstep{Case 1: No polynomial multiplier exists ($W$ has at least two distinct $X$-exponents).}
+Here $U \neq 0$, and $W$ has an irreducible factor $f \in R$ containing at least two distinct $X$-exponents.
+Factor $U$ and $W$ in $L[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$.
+Localizing at $t$ preserves the coprimality of $U$ and $W$ as well as the irreducibility and positive multiplicity of $f$ in $W$.
+Collect a deduplicated list $f_1,\dots,f_h$ of pairwise non-associate irreducible non-unit factors appearing in $U$ or $W$ (with $f_1 = f$), writing $U = c_U t^{e_U} X^{a_U} \prod_i f_i^{r_i}$ and $W = c_W t^{e_W} X^{a_W} \prod_i f_i^{s_i}$ with $r_1 = 0$ and $s_1 \ge 1$.
+Apply \Cref{cor:linear-exclusive} to $f_1,\dots,f_h$ over $L$, setting $S_0$ to be $S_L$ union all finite places where $c_U$, $c_W$, or any $\gamma_j$ is not a unit.
+This computes $M \ge 0$ such that for every $m > M$, there exists $v \in M_L^\fin \setminus S_0$ with $v(m) = 0$, $v(f_1(m, \gamma^m)) = 1$, and $v(f_i(m, \gamma^m)) = 0$ ($i \ge 2$).
+At this place $v \notin S_L$, we have $v(U(m, \gamma^m)) = 0$ while $v(W(m, \gamma^m)) = s_1 \ge 1$, so $F(b+wm)/G(b+wm) \notin \OO_{K,S}$.
+Testing $0 \le m \le M$ (excluding $Z_B$) lists all finitely many hits in the class.
+
+\proofstep{Case 2: Minimal multiplier $V = 1$.}
+Here $W = 1$ (absorbing the unit into $U$), so for $m \notin Z_B$ we test $U(m, \gamma^m) \in \OO_{L, S_L}$.
+If $U = 0$, every $m \in \Z_{\ge 0} \setminus Z_B$ hits.
+Otherwise write
+\[
+  U(m, \gamma^m) = \sum_{a \in J} U_a(m) \beta_a^m,
+  \qquad \varnothing \neq J \subset \Z^s \text{ finite},\quad 0 \neq U_a \in L[t],\quad \beta_a := \gamma^a.
+\]
+Only the finitely many places $v \in M_L^\fin \setminus S_L$ at which some $\beta_a$ or some coefficient of some $U_a$ has negative valuation can violate $v(U(m, \gamma^m)) \ge 0$.
+Let $T_{\mathrm{bad}}$ be this finite set of places.
+\begin{itemize}
+  \item If there exists $v \in T_{\mathrm{bad}}$ such that $\min_{a \in J} v(\beta_a) \le -1$, apply \Cref{cor:local-slopes} to $U$ over $L$ with $\eta = 1/2$ to compute $M \ge 0$ such that $v(U(m, \gamma^m)) \le -m/2 < 0$ for all $m > M$.
+  Testing $0 \le m \le M$ (excluding $Z_B$) lists all finitely many hits.
+  \item Otherwise, $v(\beta_a) \ge 0$ for every $v \in T_{\mathrm{bad}}$ and every $a \in J$.
+  For each $v \in T_{\mathrm{bad}}$, choose a positive rational integer $c_v$ clearing the denominators of all coefficients of all $U_a$ locally at $v$, and set $h_v := v(c_v) \ge 0$.
+  If $h_v = 0$, then $v(U(m, \gamma^m)) \ge 0$ holds automatically for all $m \ge 0$.
+  If $h_v \ge 1$, let $R_v := \OO_{L, v} / \mathfrak{p}_v^{h_v} \cong \OO_L / \mathfrak{p}_v^{h_v}$ be the finite quotient ring.
+  For $m \ge 0$, we have $v(U(m, \gamma^m)) \ge 0$ if and only if
+  \[
+    \sum_{a \in J} (c_v U_a)(m) \beta_a^m \equiv 0 \pmod{\mathfrak{p}_v^{h_v}}.
+  \]
+  Because all $\beta_a$ and all coefficients of $c_v U_a$ lie in $\OO_{L,v}$, and $|R_v| \in \mathfrak{p}_v^{h_v}$ by Lagrange's theorem on the finite additive group $R_v$ (so $(c_v U_a)(m) \bmod \mathfrak{p}_v^{h_v}$ depends only on $m \bmod |R_v|$), the finite-state transition
+  \[
+    \bigl(m \bmod |R_v|,\; (\beta_a^m \bmod \mathfrak{p}_v^{h_v})_{a \in J}\bigr)
+    \longmapsto
+    \bigl((m + 1) \bmod |R_v|,\; (\beta_a \cdot \beta_a^m \bmod \mathfrak{p}_v^{h_v})_{a \in J}\bigr)
+  \]
+  starting from $(0, (1)_{a \in J})$ enters a cycle after finitely many steps (even when some $\beta_a$ is not a $v$-unit, i.e., has a non-empty pre-period), giving an explicit pre-period and period for $\{m \ge 0 : v(U(m, \gamma^m)) \ge 0\}$.
+  Intersecting these eventually periodic sets over all $v \in T_{\mathrm{bad}}$ and subtracting the finite set $Z_B$ yields the exact $S$-integrality set on the class as a disjoint union of an explicit finite set and finitely many infinite arithmetic progressions.
+\end{itemize}
+Mapping indices back via $m \mapsto b + wm$ finishes the proof.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:sparse-pisot-hadamard}(iii)}{Theorem 1.6(iii)} (Uniform Computable Cutoffs)}\label{subsec:proof-uniform}
+
+\begin{proof}[Proof of \Cref{thm:sparse-pisot-hadamard}(iii)]
+It suffices to compute a finite list of candidate number fields $K$ (up to isomorphism, duplicates allowed) covering all $K$ with $[K:\Q] \le D$ and $|\Disc K| \le B$, and for each candidate field $K$ to compute a finite list of candidate elements of $K$ covering all $x \in K$ with $h(x) \le J$ and a finite list of candidate place sets $S$ covering all $S \subset M_K^\fin$ with $\sum_{v \in S} \log \#\kappa(v) \le Q$.
+We can then form all finitely many valid split inputs $(a)$ (resp.\ $(F, G, S)$) within the stated term and degree bounds, run the algorithms of parts~(i) and~(ii) on every input in this finite table (without needing to test exact real inequalities $h(x) \le J$, since superfluous valid inputs only enlarge the maximum), and take:
+\begin{itemize}
+  \item $N_1$ to be the maximum hit index across all non-identity residue classes modulo $\lcm(d, |\mu(K)|)$ (or $0$ if empty); since any full-class root recurrence restricts to a simple root recurrence on every sub-progression and non-identity classes remain bounded by $N_1$ under refinement, the same bound $N_1$ holds for every positive multiple of $\lcm(d, |\mu(K)|)$;
+  \item $N_2$ to be the maximum hit index across all non-vanishing, multiplier-free residue classes modulo $|\mu(K)|$ (or $0$ if empty);
+  \item when $\Delta_G = 0$, the least common multiple of all eventual periods and the maximum of all pre-period thresholds across all candidate inputs.
+\end{itemize}
+Field isomorphisms preserve all indices, $d$-th powers, $S$-integrality, and multiplier identities, so these uniform bounds apply to every input meeting the parameter bounds.
+
+\proofstep{Step 1: Enumerating all number fields with $[K:\Q] \le D$ and $|\Disc K| \le B$.}
+Fix $n_0 = [K:\Q] \in \{1,\dots,D\}$, with $r_1$ real embeddings and $r_2$ conjugate pairs of complex embeddings ($r_1 + 2r_2 = n_0$).
+Under the canonical Minkowski embedding $\sigma : \OO_K \hookrightarrow \R^{r_1} \times \C^{r_2} \cong \R^{n_0}$ (using real and imaginary parts for one embedding from each complex pair), $\Lambda := \sigma(\OO_K)$ is a lattice of covolume $2^{-r_2} \sqrt{|\Disc K|} \le \sqrt{B}$.
+For any distinct $x, y \in \OO_K$, we have $1 \le |N_{K/\Q}(x - y)| = \prod_\tau |\tau(x - y)|$, so $\max_\tau |\tau(x - y)| \ge 1$ and hence $\|\sigma(x) - \sigma(y)\|_2 \ge 1$.
+
+Let $R \ge 1$ be an integer.
+Averaging $\#((t + [0, R)^{n_0}) \cap \Lambda)$ over $t \in \R^{n_0}/\Lambda$ gives $R^{n_0}/\operatorname{covol}(\Lambda) \ge R^{n_0}/\sqrt{B}$, so some translate of $[0, R)^{n_0}$ contains at least $R^{n_0}/\sqrt{B}$ lattice points.
+Subtracting one of them produces at least $R^{n_0}/\sqrt{B}$ lattice points inside $(-R, R)^{n_0} \subset B_2(0, \sqrt{n_0} R)$.
+Every element $x \in \OO_K$ that fails to generate $K$ satisfies $\tau(x) = \tau'(x)$ for some unordered pair of distinct embeddings $\tau \neq \tau' : K \hookrightarrow \C$.
+Each such pair cuts out a proper $\R$-linear subspace $H_{\tau, \tau'} \subsetneq \R^{n_0}$ of dimension $m \le n_0 - 1$.
+Inside $H_{\tau, \tau'}$, the open Euclidean balls of radius $1/2$ centered at the points of $\Lambda \cap H_{\tau, \tau'} \cap B_2(0, \sqrt{n_0} R)$ are pairwise disjoint and contained in the $m$-dimensional ball of radius $\sqrt{n_0} R + 1/2$; comparing $m$-dimensional volumes (the unit-ball volume $\omega_m$ cancels) yields
+\[
+  \#\bigl(\Lambda \cap H_{\tau, \tau'} \cap B_2(0, \sqrt{n_0} R)\bigr)
+  \le \bigl(2\sqrt{n_0} R + 1\bigr)^m
+  \le \bigl(1 + 2 n_0 R\bigr)^{n_0 - 1}.
+\]
+Search upward for an integer $R \ge 1$ satisfying
+\[
+  R^{n_0} > B \binom{n_0}{2} (1 + 2 n_0 R)^{n_0 - 1}
+\]
+(which terminates since the left-hand side has degree $n_0$ and the right-hand side has degree $n_0 - 1$; for $n_0 = 1$, $R = 1$ works).
+Then there exists a primitive element $\alpha \in \OO_K$ with $K = \Q(\alpha)$ and $\|\sigma(\alpha)\|_2 \le \sqrt{n_0} R$, whence $|\tau(\alpha)| \le n_0 R$ for every embedding $\tau : K \hookrightarrow \C$.
+The monic minimal polynomial of $\alpha$ over $\Z$ has degree $n_0$ and coefficients bounded in absolute value by $(1 + n_0 R)^{n_0}$.
+Enumerating all monic irreducible polynomials in $\Z[T]$ of degree $n_0 \le D$ within this coefficient bound covers all desired number fields $K$.
+
+\proofstep{Step 2: Enumerating bounded-height elements and bounded-$Q$ place sets.}
+For a fixed field $K$ of degree $n_0 \le D$ and any $x \in K^\times$ with $h(x) \le J$:
+every conjugate satisfies $|\tau(x)| \le \exp(n_0 J) \le 3^{DJ}$, and the denominator ideal $\mathfrak{b} := \prod_{v \in M_K^\fin} \mathfrak{p}_v^{\max(0, -v(x))}$ has absolute norm $b := N_{K/\Q}(\mathfrak{b}) \le \exp(n_0 J) \le 3^{DJ}$ (since $\frac{1}{n_0}\log b$ is the finite-place contribution to $h(x)$).
+Because $|\OO_K / \mathfrak{b}| = b$, Lagrange's theorem gives $b \in \mathfrak{b}$, so $b x \in \OO_K$ has every conjugate bounded by $b \cdot 3^{DJ} \le 3^{2DJ}$.
+Thus $bx$ is a root in $K$ of a monic integer polynomial of degree at most $D$ with coefficients bounded in absolute value by $(1 + 3^{2DJ})^D$.
+Enumerating all $1 \le b \le 3^{DJ}$ and all roots $\alpha \in K$ of all such polynomials, and collecting all quotients $\alpha/b$ (together with $x = 0$), produces a finite list covering all $x \in K$ with $h(x) \le J$.
+Finally, if $S \subset M_K^\fin$ satisfies $\sum_{v \in S} \log \#\kappa(v) \le Q$, then every $v \in S$ lies over a rational prime $p \le \#\kappa(v) \le e^Q \le 3^Q$; factoring all rational primes $p \le 3^Q$ in $\OO_K$ and enumerating subsets covers all admissible $S$.
+\end{proof}

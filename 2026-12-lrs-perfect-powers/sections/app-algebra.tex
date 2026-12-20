@@ -1,0 +1,36 @@
+% ==============================================================================
+\section{Effective Algebraic Subroutines}\label{app:algebra}
+
+Throughout \Cref{sec:prelim,sec:zerosets,sec:toric-valuations,sec:perfect-powers,sec:sparse,sec:irreducible}, we invoke standard effective algorithms over number fields.
+For completeness and to verify that every step is self-contained and guaranteed to terminate without hidden oracles, we briefly record elementary, terminating realizations of the four recurring algebraic subroutines.
+
+\paragraph{1. Univariate polynomial factorization over $\Q$ and number fields $L$.}
+To factor a nonzero $A \in \Q[t]$, clear denominators and divide by the content to obtain a primitive integer polynomial $G \in \Z[t]$ of degree $n$.
+By Gauss's lemma, any factorization of $G$ in $\Q[t]$ scales to a factorization into primitive polynomials in $\Z[t]$.
+If $n \ge 2$, choose $n + 1$ distinct integers $x_0,\dots,x_n$ with $G(x_i) \neq 0$, enumerate all tuples $(d_0,\dots,d_n)$ where each $d_i$ is a signed integer divisor of $G(x_i)$, interpolate the unique polynomial $H \in \Q[t]$ of degree at most $n$ with $H(x_i) = d_i$, and test whether $1 \le \deg H \le n - 1$ and $H \mid G$ in $\Q[t]$; recurse on $H$ and $G/H$ until no proper factor exists.
+
+Over a number field $L = \Q(\theta)$, to factor a monic polynomial $f(t) \in L[t]$, first replace $f$ by its squarefree part $f/\gcd(f, f')$ (recovering multiplicities afterward by repeated exact division).
+Compute the norm $N_{L/\Q}(f(t - c\theta)) \in \Q[t]$ for $c = 0, 1, 2, \dots$ until it is squarefree in $\Q[t]$ (only finitely many $c$ produce repeated roots).
+Factor this norm over $\Q[t]$ into irreducibles $q_1,\dots,q_m$, and recover the irreducible factors of $f(t)$ in $L[t]$ as $\gcd(f(t), q_i(t + c\theta))$.
+
+\paragraph{2. Multivariate factorization and greatest common divisors in $L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$.}
+To factor a nonzero $F \in L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$ (or $L[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$), multiply by a monomial to obtain a polynomial $\widetilde{F} \in L[y_0, y_1, \dots, y_s]$ with no negative exponents.
+Choose an integer radix $B \ge 2$ strictly exceeding the degree of $\widetilde{F}$ in every individual variable $y_j$, and apply the Kronecker substitution $\kappa(y_j) := T^{B^j}$ ($0 \le j \le s$) into $L[T]$.
+Every factor $g$ and cofactor $h$ of $\widetilde{F} = gh$ has individual degree in each $y_j$ strictly less than $B$, so the base-$B$ expansion of exponents recovers $g$ and $h$ uniquely from their univariate images $\kappa(g)$ and $\kappa(h)$.
+Factor the univariate polynomial $\kappa(\widetilde{F}) \in L[T]$ into irreducibles by Subroutine~1, enumerate all monic proper divisors $u(T)$ of $\kappa(\widetilde{F})$, set $v(T) := \kappa(\widetilde{F})/u(T)$ (retaining the leading constant of $\kappa(\widetilde{F})$), decode candidate pairs $(g, h) = (\kappa^{-1}(u), \kappa^{-1}(v))$ via base-$B$ exponent inversion, verify exact multiplication $\widetilde{F} = g h$ in $L[y_0,\dots,y_s]$ (discarding spurious univariate factorizations), and recurse by total degree.
+Finally, strip monomial units ($X^b$, or $t^e X^b$ when $t$ is inverted) to obtain the unique factorization up to associates.
+Greatest common divisors in the Laurent UFD follow immediately by comparing irreducible factorizations (or via multivariate subresultants / Gröbner bases).
+
+\paragraph{3. Minimal annihilating polynomial of a linear recurrence sequence.}
+Given a homogeneous LRS $(u_n)_{n \ge 0}$ of order $l \ge 1$ over a field $K$ (in particular $K = \Q$), a monic polynomial $f(T) = T^d + \sum_{j=0}^{d-1} a_j T^j \in K[T]$ ($0 \le d \le l$) annihilates $(u_n)_{n \ge 0}$ if and only if the sequence $v_n := u_{n+d} + \sum_{j=0}^{d-1} a_j u_{n+j}$ vanishes for $0 \le n \le l - 1$ (since $(v_n)$ satisfies the same order-$l$ recurrence as $(u_n)$, vanishing on the first $l$ terms forces $v_n = 0$ for all $n \ge 0$).
+Testing $d = 0, 1, \dots, l$ by solving this finite $K$-linear system yields the unique minimal monic annihilating polynomial $f(T) \in K[T]$.
+When $(u_n)$ satisfies a monic integer recurrence $P(T) \in \Z[T]$, polynomial division shows $f(T) \mid P(T)$ in $\Q[T]$; since $f$ is monic and $P \in \Z[T]$, Gauss's lemma implies $f(T) \in \Z[T]$.
+
+\paragraph{4. Computing $\mu(K)$, geometric irreducible decompositions, and certified ideal checks.}
+For a number field $K$ of degree $D = [K:\Q]$, any primitive $h$-th root of unity in $K$ satisfies $\varphi(h) \le D$.
+We have $\varphi(h)^2 \ge h/2$ for every positive integer $h$: on prime powers, $\varphi(2^e)^2 = 2^{2e-2} \ge 2^{e-1} = 2^e/2$ for all $e \ge 1$, while for every odd prime $p \ge 3$ and $e \ge 1$ we have $\varphi(p^e)^2 / p^e = (p - 1)^2 p^{e-2} \ge 4/3 > 1$, so multiplying across all prime-power factors of $h$ yields $\varphi(h)^2 \ge h/2$.
+Hence every root of unity in $K$ has order $h \le 2 D^2$, and factoring the cyclotomic polynomials $\Phi_h(T)$ over $K$ for $1 \le h \le 2 D^2$ computes $\mu(K)$ and $|\mu(K)|$ explicitly.
+
+Finally, all ideal operations invoked in \Cref{sec:zerosets,sec:toric-valuations}---elimination for graph closures and proper images, saturation by coordinate products, radical ideal equality (via Rabinowitsch's trick: $f \in \sqrt{I} \iff 1 \in I + (1 - zf)$), ideal membership ($p \in (q)$), and geometric irreducible decomposition---are terminating finite algorithms over number fields using Buchberger's Gröbner basis algorithm and exact number-field arithmetic.
+Specifically, to compute a geometric irreducible decomposition of a radical ideal $I \subset L[x_1,\dots,x_n]$, first compute its prime components over $L$ via primary decomposition; for each prime ideal $P$, compute a transcendence basis $x_{i_1},\dots,x_{i_d}$ of $\operatorname{Frac}(L[x]/P)/L$ by elimination, find a linear primitive element $u = \sum_j c_j x_j$ and its primitive minimal polynomial $m(x_{i_1},\dots,x_{i_d}, T) \in L[x_{i_1},\dots,x_{i_d}, T]$, and test whether $m$ admits a proper factorization $m = gh$ over $\overline{L}$ by checking Nullstellensatz infeasibility ($1 \in I_{\mathrm{fact}}$ via Gröbner bases) of the polynomial coefficient systems for each proper multidegree split.
+If all systems are infeasible, $m$ is absolutely irreducible and $P$ is certified geometrically prime; if some system is feasible, compute a point of $V(I_{\mathrm{fact}})(\overline{L})$ over a finite extension $L'/L$ (via elimination and univariate factoring), decompose $P L'[x]$ into prime ideals over $L'$, and recurse until every component is certified geometrically prime.

@@ -1,0 +1,478 @@
+% ==============================================================================
+\section{Simultaneous Toric Resolution and Exclusive Simple-Valuation Asymptotics}\label{sec:toric-valuations}
+
+This section builds the Diophantine core of our paper.
+Using only \Cref{thm:vojta-A}, \Cref{thm:weak-principalization}, and the effective zero-set theorem (\Cref{thm:zero-sets}) already established in \Cref{sec:zerosets}, we show how a simultaneous toric desingularization (\Cref{prop:toric-desing}) and a double invocation of truncated Vojta (\Cref{thm:double-vojta}) yield simultaneous effective asymptotics for exclusive simple valuations and full-place local slopes along multiplicatively independent orbits (\Cref{thm:exclusive-valuations}), linear-growth exclusive simple-valuation lower bounds for multi-base factors (\Cref{cor:linear-exclusive}), uniform local slopes for arbitrary Laurent polynomials (\Cref{cor:local-slopes}), and joint valuation-vector asymptotics for arbitrary families of recurrences and quotients (\Cref{thm:joint-valuation-vectors}).
+
+We present the main orbit theorems first and then prove the geometric and arithmetic engines in \Cref{subsec:toric-desing,subsec:double-vojta,subsec:orbit-asymptotics}.
+
+\begin{theorem}[Exclusive Simple Valuations and Simultaneous Full-Place Local Slopes]\label{thm:exclusive-valuations}
+Assume \Cref{thm:vojta-A}.
+Let $K$ be a number field of degree $D = [K:\Q]$, let $s \ge 0$, let $\gamma_1,\dots,\gamma_s \in K^\times$ be multiplicatively independent, and write $P_m := (m, \gamma_1^m, \dots, \gamma_s^m)$ for $m \ge 1$.
+Let $f_1,\dots,f_h \in K[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$ be nonzero Laurent polynomials ($h \ge 0$) with actual supports $A_i \subset \Z \times \Z^s$,
+\[
+  f_i(t, X) = \sum_{(e,a) \in A_i} c_{i,e,a} t^e X^a,
+\]
+such that $\prod_{i=1}^h f_i$ has no repeated irreducible factor in $K[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$.
+Let $S \subset M_K$ be a finite set of places containing $M_K^\infty$ and all finite places at which any $\gamma_j$ or any nonzero coefficient $c_{i,e,a}$ fails to be a unit.
+Define
+\[
+  \sigma_i := h\bigl([\gamma^a]_{(e,a) \in A_i}\bigr),
+  \qquad
+  \mu_{iv} := \min_{(e,a) \in A_i} v(\gamma^a) \quad (v \in M_K^\fin),
+  \qquad
+  \mathcal{G}_m := \{v \in M_K^\fin \setminus S : v(m) = 0\},
+\]
+and for each $1 \le i \le h$ define the exclusive simple-valuation weight
+\[
+  B_i(m) := \sum_{\substack{v \in \mathcal{G}_m \\ v(f_i(P_m)) = 1 \\ v(f_j(P_m)) = 0 \ (j \neq i)}} w_v.
+\]
+Then for every rational $\eta > 0$, one can compute an integer $M \ge 0$ (depending on all input data, including $S$ and $\eta$) such that for every integer $m > M$, all $f_i(P_m)$ are nonzero and simultaneously:
+\begin{align}
+  \absval{B_i(m) - m\sigma_i} &\le \eta m && (1 \le i \le h), \label{eq:Bi-asymp}\\
+  \absval{v\bigl(f_i(P_m)\bigr) - m\mu_{iv}} &\le \eta m && (1 \le i \le h,\; v \in M_K^\fin), \label{eq:finite-slope}\\
+  \absval{\log |f_i(P_m)|_v - m \max_{(e,a) \in A_i} \log |\gamma^a|_v} &\le \eta m && (1 \le i \le h,\; v \in M_K^\infty). \label{eq:inf-slope}
+\end{align}
+\end{theorem}
+
+Two immediate corollaries of \Cref{thm:exclusive-valuations} will be applied repeatedly in \Cref{sec:perfect-powers,sec:sparse}: the first produces linear-growth exclusive simple valuations for every factor involving at least two distinct $X$-exponents, and the second extends the local slopes~\eqref{eq:finite-slope}--\eqref{eq:inf-slope} to arbitrary (not necessarily squarefree) Laurent polynomials.
+
+\begin{corollary}[Linear Exclusive Simple-Valuation Bounds for Multi-Base Factors]\label{cor:linear-exclusive}
+Assume \Cref{thm:vojta-A}.
+Under the setup of \Cref{thm:exclusive-valuations}, suppose $f_1,\dots,f_h$ are pairwise non-associate irreducible non-units in $K[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$, and let $S_0 \subset M_K^\fin$ be any finite set of finite places ($|S_0| < \infty$).
+Let $I \subseteq \{1,\dots,h\}$ be the set of indices $i$ such that the support $A_i$ contains at least two distinct $X$-exponent vectors.
+Then one can compute an integer $M \ge 0$ and positive rational numbers $c_i > 0$ ($i \in I$) such that for every $m > M$, all $f_j(P_m)$ are nonzero and
+\[
+  \frac{1}{[K:\Q]} \sum_{\substack{v \in M_K^\fin \setminus S_0 \\ v(m) = 0,\; v(f_i(P_m)) = 1 \\ v(f_j(P_m)) = 0 \ (j \neq i)}} \log \#\kappa(v) \ge c_i m
+  \qquad (i \in I).
+\]
+\end{corollary}
+
+\begin{corollary}[Uniform Local Slopes for Arbitrary Laurent Polynomials]\label{cor:local-slopes}
+Assume \Cref{thm:vojta-A}.
+Let $K$ be a number field, $s \ge 0$, $\gamma_1,\dots,\gamma_s \in K^\times$ multiplicatively independent, and $P_m = (m, \gamma_1^m, \dots, \gamma_s^m)$ ($m \ge 1$).
+Let
+\[
+  H(t, X) = \sum_{a \in A} H_a(t) X^a \in K[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]
+\]
+be any nonzero Laurent polynomial (repeated factors allowed), with finite nonempty $X$-support $A \subset \Z^s$ and nonzero $H_a \in K[t^{\pm 1}]$.
+Then for every rational $\eta > 0$, one can compute $M \ge 0$ such that for all $m > M$, $H(P_m) \neq 0$ and simultaneously
+\begin{align*}
+  \absval{v\bigl(H(P_m)\bigr) - m \min_{a \in A} v(\gamma^a)} &\le \eta m && \text{for all } v \in M_K^\fin, \\
+  \absval{\log |H(P_m)|_v - m \max_{a \in A} \log |\gamma^a|_v} &\le \eta m && \text{for all } v \in M_K^\infty.
+\end{align*}
+\end{corollary}
+
+A further strengthening of \Cref{thm:exclusive-valuations} simultaneously controls the weighted counts of \emph{all} nonzero valuation vectors of a finite family of rational functions (such as multiple recurrences and their quotients) along the orbit $P_m$.
+
+\begin{theorem}[Joint Valuation-Vector Weight Asymptotics]\label{thm:joint-valuation-vectors}
+Assume \Cref{thm:vojta-A}.
+Let $K$ be a number field, $s \ge 0$, $\gamma_1,\dots,\gamma_s \in K^\times$ multiplicatively independent, and $P_m = (m, \gamma_1^m, \dots, \gamma_s^m)$ ($m \ge 1$).
+Given $r \ge 1$ nonzero rational functions $F_1,\dots,F_r \in K(t, X_1, \dots, X_s)$, factor them simultaneously in the UFD $K[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$ as
+\[
+  F_\ell = c_\ell t^{g_\ell} X^{b_\ell} \prod_{i=1}^h f_i^{e_{\ell i}}
+  \qquad (1 \le \ell \le r),
+\]
+where $c_\ell \in K^\times$, $g_\ell, e_{\ell i} \in \Z$, $b_\ell \in \Z^s$, the $f_i$ are pairwise non-associate irreducible non-units normalized to have minimum $t$-exponent~$0$ and support $A_i$, and each exponent vector $\mathbf{e}_i := (e_{\ell i})_{\ell=1}^r \in \Z^r \setminus \{0\}$ is nonzero.
+For each $\mathbf{j} \in \Z^r \setminus \{0\}$, set
+\[
+  \sigma_i := h\bigl([\gamma^a]_{(d,a) \in A_i}\bigr),
+  \qquad
+  \theta_{\mathbf{j}} := \sum_{\mathbf{e}_i = \mathbf{j}} \sigma_i.
+\]
+Let $S \subset M_K$ be a finite set containing $M_K^\infty$ and all finite places where any $\gamma_j$, $c_\ell$, or nonzero coefficient of any $f_i$ fails to be a unit, and set
+\[
+  N_{\mathbf{j}}(m) := \frac{1}{[K:\Q]} \sum_{\substack{v \in M_K^\fin \setminus S \\ (v(F_\ell(P_m)))_{\ell=1}^r = \mathbf{j}}} \log \#\kappa(v).
+\]
+Then for every rational $\eta > 0$, one can compute $M \ge 0$ such that for all $m > M$, every $F_\ell(P_m)$ is well-defined and nonzero, and
+\begin{equation}\label{eq:joint-val-bound}
+  \sum_{\mathbf{j} \in \Z^r \setminus \{0\}} \|\mathbf{j}\|_1 \, \absval{N_{\mathbf{j}}(m) - m\theta_{\mathbf{j}}} \le \eta m,
+\end{equation}
+where $\|\mathbf{j}\|_1 = \sum_{\ell=1}^r |j_\ell|$.
+Moreover, if all $F_\ell(P_m)$ take values in $\Q$ wherever defined, then for any finite set $S_0$ of rational primes one can compute a finite set $S_1 \supseteq S_0$ such that~\eqref{eq:joint-val-bound} holds for rational primes $p \notin S_1$ with $\ord_p$ and weights $\log p$; when excluding only $S_0$, the unweighted version (replacing $\|\mathbf{j}\|_1$ by $1$) still holds with a recomputed threshold.
+\end{theorem}
+
+\subsection{Simultaneous Toric Monomial-Graph Desingularization}\label{subsec:toric-desing}
+
+We now prove the geometric heart of \Cref{sec:toric-valuations}: resolving the monomial-graph maps of a squarefree family $f_1,\dots,f_h$ on a torus $\Gm^n$ so that the log-canonical divisor bounds the hyperplane pullback $L$.
+
+\begin{proposition}[Simultaneous Toric Desingularization and Log-Canonical Control]\label{prop:toric-desing}
+This proposition uses only classical characteristic-zero weak principalization (\Cref{thm:weak-principalization}) and does not assume \Cref{thm:vojta-A}.
+Let $K$ be a number field, $n \ge 1$, and $T = \Gm^n \subset Q := (\PP^1)^n$ with coordinates $x_1,\dots,x_n$.
+Let $f_i = \sum_{a \in A_i} c_{ia} x^a$ ($1 \le i \le h$, $h \ge 1$) be nonzero Laurent polynomials over $K$ with actual supports $A_i \subset \Z^n$ such that $F := \prod_{i=1}^h f_i$ has no repeated irreducible factor in $K[x_1^{\pm 1}, \dots, x_n^{\pm 1}]$.
+Set $U := T \setminus V(F)$.
+Then one can compute a smooth projective geometrically integral variety $Y/K$, a birational morphism $\pi : Y \to Q$, and morphisms $\psi_i : Y \to \PP^{|A_i|-1}$ ($1 \le i \le h$) such that $\pi^{-1}(U) \xrightarrow{\sim} U$ is an isomorphism with an explicit inverse, and $\psi_i|_{\pi^{-1}(U)}$ is given by $[x^a]_{a \in A_i}$.
+
+Setting $Z := (Y \setminus \pi^{-1}(U))_\red$ and $B := (\pi^{-1}(Q \setminus T))_\red$, both $B \le Z$ are reduced geometric simple normal crossings divisors on $Y$.
+Define the Cartier divisors
+\[
+  \omega := \bigwedge_{j=1}^n \dlog x_j,
+  \qquad
+  E := \divop(\pi^*\omega) + B,
+  \qquad
+  L_i := \psi_i^* V\!\left(\sum_{a \in A_i} c_{ia} z_a\right),
+  \qquad
+  L := \sum_{i=1}^h L_i.
+\]
+Then $E \ge 0$, the divisors $E$ and $L$ are supported in $Z$, and one can compute an integer $b \ge 1$ such that
+\begin{equation}\label{eq:J-effective}
+  J := Z - B + bE - L \ge 0,
+\end{equation}
+together with finite local equations on an affine open cover of $Y$ for all of $B, Z, E, L, J$; in particular, $\Supp(J) \subseteq Z$.
+\end{proposition}
+
+\begin{proof}
+\textbf{Step 1: Existence via weak principalization.}\enspace
+Let $X \subset Q \times \prod_{i=1}^h \PP^{|A_i|-1}$ be the Zariski closure of the graph of the morphism $T \to Q \times \prod_{i=1}^h \PP^{|A_i|-1}$ sending $x \mapsto (x, ([x^a]_{a \in A_i})_{i=1}^h)$ (where if $|A_i|=1$, $\PP^0 = \Spec K$ is a point and $L_i = 0$).
+Since each tuple $[x^a]_{a \in A_i}$ is everywhere defined on $T$, the projection $X \to Q$ is an isomorphism over $T$.
+Thus $X$ is a projective geometrically integral variety over $K$ (hence quasi-excellent and Noetherian of characteristic zero).
+Set $Z_X := (X \setminus U)_\red$, which contains $X_{\mathrm{sing}}$.
+By \Cref{thm:weak-principalization}, there exists a finite blow-up sequence $Y \to X$ supported over $Z_X$ such that $Y$ is regular, $Y \to X$ is an isomorphism over $U$, and $Z := (Z_X \times_X Y)_\red = (Y \setminus \pi^{-1}(U))_\red$ is a simple normal crossings divisor.
+Since blow-ups are projective and each center avoids the dense geometrically integral open subset $U$, $Y$ is projective and geometrically integral; over the perfect field $K$, regularity implies smoothness and simple normal crossings implies geometric simple normal crossings (all intersections of components remain smooth of the expected codimension after base change to $\Kbar$).
+Composing with the projections from $X$ yields $\pi : Y \to Q$ and $\psi_i : Y \to \PP^{|A_i|-1}$.
+Because $Q \setminus T$ is an effective Cartier divisor on $Q$ disjoint from $U$, its reduced preimage $B = (\pi^{-1}(Q \setminus T))_\red$ is a sub-divisor of $Z$ and hence also a reduced geometric simple normal crossings divisor.
+
+\proofstep{Step 2: Valuation analysis and effectiveness of $E$ and $J$.}
+Abuse notation and write $x_j$ for $\pi^* x_j$ on $Y$.
+Let $W \subset Y$ be any prime divisor with discrete valuation $\nu = \ord_W$ and uniformizer $u \in \OO_{Y,W}$.
+Writing $x_j = u^{r_j} v_j$ with $v_j \in \OO_{Y,W}^\times$ ($1 \le j \le n$), we have
+\[
+  \dlog x_j = r_j \frac{du}{u} + \dlog v_j.
+\]
+Expanding $\pi^*\omega = \bigwedge_{j=1}^n \dlog x_j$, the factor $du/u$ can appear at most once in any term (by antisymmetry), so $\nu(\pi^*\omega) \ge -1$, and if $W \not\subset B$ then all $r_j = 0$, giving $\nu(\pi^*\omega) \ge 0$.
+Hence $\nu(E) = \nu(\pi^*\omega) + \nu(B) \ge 0$ for every prime divisor $W$, so $E \ge 0$.
+Over $\pi^{-1}(U)$, $\pi^*\omega$ has no zeros or poles and none of the linear forms $\sum_{a \in A_i} c_{ia} z_a$ vanishes on $\psi_i(\pi^{-1}(U))$, so $\Supp(E) \cup \Supp(L) \subseteq Z$.
+
+Moreover, for every prime divisor $W$ and every $1 \le i \le h$, we claim that
+\begin{equation}\label{eq:nu-Li}
+  \nu(L_i) = \nu(f_i) - \min_{a \in A_i} \nu(x^a).
+\end{equation}
+Indeed, dividing the tuple $(x^a)_{a \in A_i}$ by $u^{m_i}$ where $m_i := \min_{a \in A_i} \nu(x^a)$ yields coordinates in $\OO_{Y,W}$ at least one of which is a unit; this defines a morphism $\Spec \OO_{Y,W} \to \PP^{|A_i|-1}$ agreeing with $\psi_i$ at the generic point, hence equal to $\psi_i|_{\Spec \OO_{Y,W}}$ by separatedness of $\PP^{|A_i|-1}$.
+Evaluating the defining hyperplane $\sum_{a \in A_i} c_{ia} z_a$ on this locally primitive tuple gives $u^{-m_i} f_i$, whose valuation is $\nu(f_i) - m_i$, proving~\eqref{eq:nu-Li}.
+
+To establish~\eqref{eq:J-effective} for sufficiently large $b \ge 1$, it suffices to show that every prime divisor $W \subset Y$ with $\nu(E) = 0$ satisfies $\nu(L) \le \nu(Z - B)$ (since only finitely many components of $Z$ have $\nu(E) > 0$, and on each of them we simply choose $b$ large enough that $b \nu(E) \ge \nu(L)$).
+Suppose $\nu(E) = 0$.
+\begin{itemize}
+  \item \emph{Case 1: $W \not\subset B$.}
+  Then $\nu(\pi^*\omega) = 0$ and all $x_j$ are units in $\OO_{Y,W}$.
+  Thus $\dlog x_1,\dots,\dlog x_n$ form a basis of the $n$-dimensional $K(W)$-vector space $\Omega^1_{Y/K} \otimes_{\OO_{Y,W}} K(W)$, so their images $\dlog \bar{x}_1,\dots,\dlog \bar{x}_n$ span the quotient $\Omega^1_{K(W)/K}$ (of dimension $n - 1$ over $K(W)$, as $\operatorname{char} K = 0$).
+  Hence $\trdeg_K K(\bar{x}_1,\dots,\bar{x}_n) \ge n - 1$, so the closure $W_0 := \overline{\pi(W) \cap T}$ is a prime divisor of $T$.
+  The DVR $\OO_{Y,W}$ dominates the DVR $\OO_{T,W_0}$ inside the common fraction field $K(Y) = K(T)$, so $\OO_{Y,W} = \OO_{T,W_0}$ (an element of negative valuation in $\OO_{T,W_0}$ has its inverse in the maximal ideal of $\OO_{T,W_0}$ and therefore cannot lie in $\OO_{Y,W}$).
+  Every monomial $x^a$ is a unit in $\OO_{T,W_0}$, so~\eqref{eq:nu-Li} yields $\nu(L) = \sum_{i=1}^h \nu(f_i) = \nu(F) \le 1$, because $F$ is squarefree in $K[x_1^{\pm 1},\dots,x_n^{\pm 1}]$.
+  If $\nu(L) = 1$, then $W_0 \subset V(F)$, so $W \subset Z \setminus B$, giving $\nu(Z - B) = 1 = \nu(L)$.
+
+  \item \emph{Case 2: $W \subset B$.}
+  Then $(r_1,\dots,r_n) \neq 0$, since $\pi(W)$ lies in the zero or pole locus of some $x_j$.
+  Choose a matrix $M \in \GL_n(\Z)$ defining Laurent monomial coordinates $\eta_1,\dots,\eta_n$ with $\nu(\eta_1) = d := \gcd(r_1,\dots,r_n) > 0$ and $\nu(\eta_2) = \cdots = \nu(\eta_n) = 0$.
+  Since $\det M = \pm 1$, we have $\pi^*\omega = \pm \bigwedge_{j=1}^n \dlog \eta_j$.
+  Writing $\eta_1 = u^d w_1$ ($w_1 \in \OO_{Y,W}^\times$), we obtain
+  \[
+    \pi^*\omega = \pm d \frac{du}{u} \wedge \bigwedge_{j=2}^n \dlog \eta_j + (\text{regular along } W).
+  \]
+  Because $W \subset B$ and $\nu(E) = 0$, $\pi^*\omega$ has a simple pole along $W$ with nonzero Poincaré residue
+  \[
+    \pm d\, \dlog \bar{\eta}_2 \wedge \cdots \wedge \dlog \bar{\eta}_n \neq 0
+    \qquad \text{in } \Omega^{n-1}_{K(W)/K}
+  \]
+  (taking the empty wedge product to be $1$ when $n = 1$).
+  Since $\operatorname{char} K = 0$ and $d > 0$, $\dlog \bar{\eta}_2, \dots, \dlog \bar{\eta}_n$ are $K(W)$-linearly independent, so the residual functions $\bar{\eta}_2,\dots,\bar{\eta}_n \in K(W)^\times$ are algebraically independent over $K$.
+  Rewriting each $f_i$ in the $\eta$-monomials, the terms achieving $\min_{a \in A_i} \nu(x^a)$ are precisely those with the minimal $\eta_1$-exponent $m_{i,1}$.
+  Dividing $f_i$ by $\eta_1^{m_{i,1}}$ and reducing modulo $u$ yields a nonempty $K$-linear combination of distinct Laurent monomials in the algebraically independent elements $\bar{\eta}_2,\dots,\bar{\eta}_n$ (or a single nonzero constant when $n = 1$), which cannot vanish in $K(W)$.
+  Therefore $\nu(f_i) = d m_{i,1} = \min_{a \in A_i} \nu(x^a)$, so $\nu(L_i) = 0$ by~\eqref{eq:nu-Li} for every $i$, whence $\nu(L) = 0 \le \nu(Z - B)$.
+\end{itemize}
+This proves that $J = Z - B + bE - L \ge 0$ for sufficiently large $b \ge 1$, with $\Supp(J) \subseteq Z$.
+
+\proofstep{Step 3: Terminating algebraic search.}
+To compute $(Y, \pi, \psi_i, b)$ and finite local equations without invoking effective complexity bounds for blow-ups, we interleave a search over candidate data certified by polynomial ideal computations:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item Enumerate an auxiliary projective space $\PP^N$ and a morphism $U \to \PP^N$ (on a finite principal affine open cover of $U$, verifying covering of $U$, absence of common zeros of the projective coordinate tuple on each chart via unit-ideal membership, and overlap proportionality), and compute the graph closure $Y \subset \PP^N \times Q \times \prod_i \PP^{|A_i|-1}$ by elimination and saturation on standard affine charts.
+  Any $Y$ from Step~1 admits a projective embedding into some $\PP^N$, so its graph closure appears in the enumeration; every candidate is automatically projective, geometrically integral, and isomorphic to $U$ over $U$ with explicit inverse.
+  \item Test smoothness of $Y$ via the Jacobian criterion.
+  Enumerate finite principal affine open refining covers of $Y$ together with regular functions on each chart whose full product cuts out the support of $Z$ (the pullback of $Q \setminus U = (Q \setminus T) \cup \overline{V(F)}$, cut out on $Q$ by clearing monomial denominators and multihomogenizing $F$) and a sub-product cuts out the support of $B$, certifying support equalities (radical ideal equality) and linear independence of differentials of every sub-tuple at its common zeros.
+  This certifies geometric simple normal crossings and yields reduced local equations for $B$ and $Z$.
+  \item Refine to affine charts admitting a local cotangent basis of $\Omega^1_{Y/K}$, compute the rational coefficient of $\pi^*\omega$ relative to the top wedge of that basis, and multiply by the local equation of $B$ to obtain a local equation for $E$; local equations for $L_i$ are read off directly from the coordinate charts of $\PP^{|A_i|-1}$.
+  Test $b = 1, 2, \dots$ sequentially by checking whether the resulting rational local equation $p/q$ of $J = Z - B + bE - L$ is regular on every affine chart (in an integral affine coordinate ring, $p/q$ is regular iff $p \in (q)$, checked by Gröbner bases).
+\end{enumerate}
+By Steps~1 and~2 (and normality of smooth $Y$), a valid candidate and integer $b \ge 1$ exist, so the interleaved search terminates and outputs all required certified data.
+\end{proof}
+
+\subsection{Double Truncated Vojta Inequality on Tori}\label{subsec:double-vojta}
+
+We now convert \Cref{prop:toric-desing} into a quantitative height inequality on $\Gm^n$ by constructing \emph{exact} difference-of-heights presentations and locally primitive Segre contact equations, then applying \Cref{thm:vojta-A} twice---to $(Y, B)$ and $(Y, Z)$.
+
+\begin{theorem}[Double Truncated Vojta Inequality for Toric Support Heights]\label{thm:double-vojta}
+Assume \Cref{thm:vojta-A}.
+Let $K$ be a number field, $n \ge 1$, $T = \Gm^n$, and let $f_i = \sum_{a \in A_i} c_{ia} x^a$ ($1 \le i \le h$, $h \ge 1$) be nonzero Laurent polynomials over $K$ with actual supports $A_i$ such that $F := \prod_{i=1}^h f_i$ has no repeated irreducible factor in $K[x_1^{\pm 1}, \dots, x_n^{\pm 1}]$.
+Let $S \subset M_K$ be a finite set of places containing $M_K^\infty$ and all finite places at which some nonzero coefficient $c_{ia}$ fails to be a unit.
+For $P = (x_1,\dots,x_n) \in T(K)$, set
+\[
+  \mathcal{G}(P) := \{v \in M_K^\fin \setminus S : v(x_j) = 0 \text{ for all } 1 \le j \le n\},
+  \qquad
+  q(P) := \sum_{v \in M_K^\fin \setminus (S \cup \mathcal{G}(P))} w_v.
+\]
+Then there is a computable integer $b \ge 1$ depending only on $(K, f_1,\dots,f_h)$ such that for every rational $\delta > 0$, one can compute a proper closed $K$-subset $W \subsetneq T$ containing $V(F)$ and an integer $C \ge 0$ (both allowed to depend on $S$, $\delta$, and all input data) such that for all $P \in (T \setminus W)(K)$,
+\begin{equation}\label{eq:double-vojta}
+  \sum_{i=1}^h h\bigl([P^a]_{a \in A_i}\bigr)
+  \le \sum_{\substack{v \in \mathcal{G}(P) \\ v(F(P)) > 0}} w_v
+      + b\, q(P) + \delta \sum_{j=1}^n h(x_j) + C.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Apply \Cref{prop:toric-desing} to obtain $(Y, \pi, \psi_i, B, Z, E, L, J, b)$ with $\pi^{-1}(U) \xrightarrow{\sim} U := T \setminus V(F)$ and $\Supp(E) \cup \Supp(L) \cup \Supp(J) \subseteq Z$.
+Set $K_Y := \divop(\pi^*\omega)$.
+By definition of $E$ and $J$, we have the exact divisor identities
+\begin{equation}\label{eq:div-identities}
+  K_Y + B = E,
+  \qquad
+  K_Y + Z = L + J - (b - 1)E.
+\end{equation}
+
+\proofstep{Step 1: Exact height presentations.}
+Let $A := \pi^* \OO_{(\PP^1)^n}(1,\dots,1)$, presented as a globally generated bundle via the Segre product of the coordinate sections $(u_j, v_j)$ on the $n$ factors of $Q = (\PP^1)^n$ (minus the trivial bundle with section~$1$).
+Then $A$ is big on $Y$ (since $\pi : Y \to Q$ is birational and $\OO_Q(1,\dots,1)$ is very ample, giving $h^0(Y, A^{\otimes k}) \ge (k+1)^n$ while $\dim Y = n$), and for $y = \pi^{-1}(P)$ ($P \in U(K)$) we have $h_A(y) = \sum_{j=1}^n h(x_j)$.
+Similarly, presenting $L = \bigotimes_{i=1}^h \psi_i^* \OO_{\PP^{|A_i|-1}}(1)$ via the Segre product of the coordinate sections of $\psi_i$ (minus the trivial bundle with section~$1$) yields $h_L(y) = \sum_{i=1}^h h([P^a]_{a \in A_i})$ identically.
+
+Next, for each effective Cartier divisor $H \in \{E, J\}$, fix a projective embedding $Y \hookrightarrow \PP^{N'}$.
+For sufficiently large $k \ge 1$, the twisted ideal sheaf $\OO_Y(k)(-H)$ is globally generated by restrictions of degree-$k$ homogeneous polynomials on $\PP^{N'}$ (indeed, starting from the local equations $h_\alpha = p_\alpha / g_\alpha^a$ of $H$ on the finite principal affine open cover $\{V_\alpha\}$ of $Y$ from \Cref{prop:toric-desing} with $V_\alpha = Y \cap D_+(g_\alpha)$, multiplying each $p_\alpha$ by a sufficiently high power of $g_\alpha$ clears denominators across all other charts so that it vanishes along $H$ globally on $Y$, and multiplying further by all complementary monomials up to a common degree $k$ produces the desired ambient homogeneous polynomials).
+Equivalently, one may enumerate $k \ge 1$ and finite tuples $(t_0,\dots,t_r)$ of degree-$k$ homogeneous polynomials on $\PP^{N'}$, certifying on the refined cover $\{V_\alpha \cap D_+(w_j)\}$ that $(t_0/w_j^k, \dots, t_r/w_j^k) = (h_\alpha)$ in $\OO_Y(V_\alpha \cap D_+(w_j))$; the explicit denominator-clearing construction guarantees termination.
+Now view $(t_0,\dots,t_r)$ as sections of $\OO_Y(k)$ via the canonical inclusion $\OO_Y(k)(-H) \hookrightarrow \OO_Y(k)$ (multiplication by the canonical section $1_H \in H^0(Y, \OO_Y(H))$), and augment them by all degree-$k$ monomials $(m_0,\dots,m_{M_k})$ of $\PP^{N'}$ to form a generating tuple of $\OO_Y(k)$.
+Presenting $\OO_Y(H) \cong \OO_Y(k) \otimes (\OO_Y(k)(-H))^{-1}$ with these two generating tuples defines $h_H := h_{\OO_Y(k)} - h_{\OO_Y(k)(-H)}$.
+At every point $y \in (Y \setminus \Supp(H))(K)$, the canonical inclusion $\OO_Y(k)(-H) \hookrightarrow \OO_Y(k)$ is an isomorphism on an open neighborhood of $y$; using a common local trivialization there, the sections $(t_0,\dots,t_r)$ evaluate to a sub-tuple of $(t_0,\dots,t_r, m_0,\dots,m_{M_k})$ at $y$.
+Hence at every place $v \in M_K$, $\max_j |t_j(y)|_v \le \max(\max_j |t_j(y)|_v, \max_\ell |m_\ell(y)|_v)$, which gives the exact non-negativity
+\begin{equation}\label{eq:hH-nonneg}
+  h_H(y) \ge 0 \qquad \text{for all } y \in (Y \setminus \Supp(H))(K)
+\end{equation}
+with zero additive error.
+
+Because the Segre product of generating tuples satisfies exact placewise multiplicativity,
+\[
+  \max_{a, b} |s_{1,a}(y) s_{2,b}(y)|_v = \Bigl(\max_a |s_{1,a}(y)|_v\Bigr)\Bigl(\max_b |s_{2,b}(y)|_v\Bigr),
+\]
+tensoring the positive and negative globally generated bundles in~\eqref{eq:div-identities} gives valid finite height presentations for $K_Y + B$ and $K_Y + Z$ satisfying the exact identities
+\[
+  h_{K_Y + B}(y) = h_E(y),
+  \qquad
+  h_{K_Y + Z}(y) = h_L(y) + h_J(y) - (b - 1) h_E(y).
+\]
+Since $\Supp(J) \subseteq Z = Y \setminus \pi^{-1}(U)$, \eqref{eq:hH-nonneg} for $H = J$ implies that for every $y = \pi^{-1}(P) \in \pi^{-1}(U)(K)$,
+\begin{equation}\label{eq:hL-exact-bound}
+  h_L(y) \le h_{K_Y + Z}(y) + (b - 1) h_{K_Y + B}(y).
+\end{equation}
+
+\proofstep{Step 2: Locally primitive Segre contact equations.}
+Embed $Y \hookrightarrow \PP^{N'} \times (\PP^1)^n$ via $Y \hookrightarrow \PP^{N'}$ paired with $\pi$, and compose with the Segre embedding into $\PP^M$, using homogeneous coordinates $[w_0:\cdots:w_{N'}]$ on $\PP^{N'}$ and $[u_j:v_j]$ ($x_j = u_j/v_j$) on each $\PP^1$.
+Set $G := \prod_{j=1}^n u_j v_j$, of multidegree $(0; 2,\dots,2)$, and let $\widetilde{F}$ be the multihomogenization of $F$: for each $1 \le j \le n$, let $m_j := \min \{a_j : a \in \supp(F)\}$, $M_j := \max \{a_j : a \in \supp(F)\}$, and $d_j := M_j - m_j \ge 0$, and put
+\[
+  \widetilde{F}(u, v) := \left(\prod_{j=1}^n u_j^{-m_j} v_j^{M_j}\right) F(u_1/v_1, \dots, u_n/v_n),
+\]
+which has multidegree $(0; d_1, \dots, d_n)$ and whose coefficients are precisely the coefficients of $F$.
+Set $D_0 := \max_{1 \le j \le n} (2 + d_j) \ge 2$.
+To express $\{G = 0\}$ and $\{G \widetilde{F} = 0\}$ as homogeneous equations in the Segre coordinates of $\PP^M$:
+\begin{itemize}
+  \item for $B$, take the degree-$2$ Segre monomials $Q_{\alpha,\beta} = (w_\alpha \prod_j u_j)(w_\beta \prod_j v_j)$ ($0 \le \alpha, \beta \le N'$), whose common zero locus on $Y$ has exact support $B$;
+  \item for $Z$, multiply $G \widetilde{F}$ by every monomial $w^{\mathbf{e}} \prod_{j=1}^n u_j^{r_j} v_j^{s_j}$ of multidegree $(D_0; D_0 - 2 - d_1, \dots, D_0 - 2 - d_n)$ (where $|\mathbf{e}| = D_0$), and rewrite each term as a degree-$D_0$ monomial in the Segre variables.
+  Since distinct multihomogeneous monomials map to distinct Segre monomials (fixing one canonical pairing of the $D_0$ factors from each projective space), each resulting homogeneous degree-$D_0$ Segre polynomial $H_\mu$ has the exact same nonzero coefficients as $F$, and the common zero locus of $\{H_\mu = 0\}$ on $Y$ has exact support $Z$.
+\end{itemize}
+We supply $\{Q_{\alpha,\beta}\}$ and $\{H_\mu\}$ as the projective contact equations for $(Y, B)$ and $(Y, Z)$ in \Cref{thm:vojta-A} with $S_0 = S$.
+
+Let $P \in U(K)$, $y = \pi^{-1}(P)$, and $v \in \mathcal{G}(P)$ (so $v \notin S$ and $v(x_j) = 0$ for all $j$).
+Choose locally primitive coordinates $(w_0,\dots,w_{N'}) \in \OO_{K,v}^{N'+1}$ with $v(w_{\alpha_0}) = 0$, and take $(u_j, v_j) = (x_j, 1)$ on each $\PP^1$ (all $v$-units).
+The resulting Segre coordinates of $y$ are locally primitive at $v$.
+First, $Q_{\alpha_0, \alpha_0}$ has coefficient~$1$ (locally primitive) and $v(Q_{\alpha_0, \alpha_0}(y)) = 0$, so $y \bmod v \notin \mathcal{B}$.
+Second, note that for $v \in \mathcal{G}(P)$, every coefficient of $F$ lies in $\OO_{K,v}$ and all $x_j$ are $v$-units, so $v(F(P)) \ge 0$ (whence $v(F(P)) \neq 0 \iff v(F(P)) > 0$).
+Suppose additionally that $v(F(P)) = 0$.
+Consider the polynomial $H_{\mu_0}$ obtained from the multiplier $w_{\alpha_0}^{D_0} \prod_{j=1}^n v_j^{D_0 - 2 - d_j}$.
+Because every $c_{ia}$ is a $v$-unit for $v \notin S$, every coefficient of $F$ (and hence every coefficient of $H_{\mu_0}$) belongs to $\OO_{K,v}$.
+On the other hand,
+\[
+  H_{\mu_0}(y) = w_{\alpha_0}^{D_0} \left(\prod_{j=1}^n v_j^{D_0 - 2 - d_j}\right) \left(\prod_{j=1}^n u_j v_j\right) \left(\prod_{j=1}^n u_j^{-m_j} v_j^{M_j}\right) F(P)
+\]
+is a product of $v$-units, so $v(H_{\mu_0}(y)) = 0$.
+Since all coefficients of $H_{\mu_0}$ and all Segre coordinates of $y$ lie in $\OO_{K,v}$, at least one coefficient of $H_{\mu_0}$ must be a $v$-unit; thus the coefficient vector of $H_{\mu_0}$ is automatically locally primitive at $v$, and its reduction does not vanish at $y \bmod v$, showing $y \bmod v \notin \mathcal{Z}$.
+Writing $N_S^{(1)}(D, y) := \sum_{v \in M_K^\fin \setminus S,\; y \bmod v \in \mathcal{D}} w_v$ for the truncated contact count of $(Y, D)$ in \Cref{thm:vojta-A}, we obtain
+\begin{equation}\label{eq:two-contact-bounds}
+  N_S^{(1)}(B, y) \le q(P),
+  \qquad
+  N_S^{(1)}(Z, y) \le q(P) + \sum_{\substack{v \in \mathcal{G}(P) \\ v(F(P)) > 0}} w_v.
+\end{equation}
+
+\proofstep{Step 3: Combining the two Vojta inequalities.}
+Apply \Cref{thm:vojta-A} twice---once to $(Y, B, A)$ and once to $(Y, Z, A)$---both with $S_0 = S$ and $\eps := \delta/b > 0$.
+Let $(V_B, C_B)$ and $(V_Z, C_Z)$ be the resulting proper closed $K$-subsets of $Y$ and positive integers.
+Since $Y$ is integral, $V_* := V_B \cup V_Z \subsetneq Y$ is a proper closed $K$-subset.
+Pull back $V_*$ via the explicit inverse $U \xrightarrow{\sim} \pi^{-1}(U)$, take its Zariski closure in $T$ (by clearing denominators and saturating on affine charts), and set $W := \overline{\pi(V_* \cap \pi^{-1}(U))} \cup V(F) \subsetneq T$.
+For every $P \in (T \setminus W)(K)$ with lift $y = \pi^{-1}(P)$, combining~\eqref{eq:hL-exact-bound}, \eqref{eq:two-contact-bounds}, and $(b - 1)$ times the $(Y, B)$-inequality plus the $(Y, Z)$-inequality yields
+\[
+  h_L(y) \le \sum_{\substack{v \in \mathcal{G}(P) \\ v(F(P)) > 0}} w_v
+             + b\, q(P) + \delta \sum_{j=1}^n h(x_j)
+             + (b - 1) C_B + C_Z + b\,\frac{\log|\Disc K|}{[K:\Q]}.
+\]
+Choosing any computable integer $C \ge (b-1)C_B + C_Z + b\frac{\log|\Disc K|}{[K:\Q]}$ gives~\eqref{eq:double-vojta}.
+\end{proof}
+
+\subsection{Proofs of the Orbit Valuation Theorems}\label{subsec:orbit-asymptotics}
+
+We now specialize \Cref{thm:double-vojta} to the orbit $P_m = (m, \gamma^m)$ using \Cref{thm:zero-sets}(i) to eliminate the exceptional locus $W$, and derive \Cref{thm:exclusive-valuations}, \Cref{cor:linear-exclusive,cor:local-slopes}, and \Cref{thm:joint-valuation-vectors}.
+
+\begin{proof}[Proof of \Cref{thm:exclusive-valuations}]
+If $h = 0$, take $M = 0$.
+Assume $h \ge 1$, and fix a rational tolerance $\delta > 0$ to be specified below.
+Apply \Cref{thm:double-vojta} on $T = \Gm^{s+1}$ to $f_1,\dots,f_h$ with place set $S$ and tolerance $\delta$, obtaining $b \ge 1$, a proper closed subset $W \subsetneq \Gm^{s+1}$ containing $V(\prod_i f_i)$, and $C \ge 0$.
+Apply \Cref{thm:zero-sets}(i) to compute the exact finite list $E_W := \{m \ge 1 : P_m \in W\}$, and restrict to $m > M_W := \max(\{0\} \cup E_W)$, so that all $f_i(P_m)$ are nonzero and~\eqref{eq:double-vojta} applies.
+
+Set $h_i := h([m^e (\gamma^a)^m]_{(e,a) \in A_i})$, $H := \sum_{j=1}^s h(\gamma_j)$, $a_{iv} := v(f_i(P_m))$, and $a_v := \sum_{i=1}^h a_{iv}$.
+For $P_m$, we have $\mathcal{G}(P_m) = \mathcal{G}_m$, on which $a_{iv} \in \Z_{\ge 0}$ for all $i$ (since all coefficients $c_{i,e,a}$, $m$, and $\gamma_j$ are $v$-units).
+Moreover, every place $v \in M_K^\fin \setminus (S \cup \mathcal{G}_m)$ satisfies $v(m) > 0$, so
+\[
+  q(P_m) \le \sum_{v \mid m} w_v \le \sum_{v \mid m} v(m) w_v = \log m.
+\]
+Substituting into~\eqref{eq:double-vojta} (with $\sum_{j} h(x_j) = \log m + m H$) yields
+\begin{equation}\label{eq:orbit-vojta}
+  \sum_{i=1}^h h_i
+  \le \sum_{\substack{v \in \mathcal{G}_m \\ a_v > 0}} w_v
+      + b \log m + \delta(\log m + m H) + C.
+\end{equation}
+
+For each $1 \le i \le h$ and each place $v \in M_K$, define the local defect
+\[
+  \lambda_{iv} := d_v \left( \max_{(e,a) \in A_i} \log \bigl|m^e (\gamma^a)^m\bigr|_v - \log \bigl|f_i(P_m)\bigr|_v \right).
+\]
+By the product formula, $h_i = \sum_{v \in M_K} \lambda_{iv}$.
+At every finite place $v \in M_K^\fin$, \eqref{eq:local-val-conv} yields
+\begin{equation}\label{eq:lambda-finite}
+  \lambda_{iv} = w_v \left(a_{iv} - \min_{(e,a) \in A_i}\bigl(e v(m) + m v(\gamma^a)\bigr)\right);
+\end{equation}
+in particular, for $v \in \mathcal{G}_m$, we have $\lambda_{iv} = w_v a_{iv} \ge 0$.
+At every place $v \in M_K$, the triangle (or ultrametric) inequality gives
+\[
+  (-\lambda_{iv})_+ \le d_v \log \max(1, C_{iv}),
+\]
+where $C_{iv} := \max_{(e,a) \in A_i} |c_{i,e,a}|_v$ for $v \in M_K^\fin$ and $C_{iv} := \sum_{(e,a) \in A_i} |c_{i,e,a}|_v$ for $v \in M_K^\infty$.
+Notice that $C_{iv} = 1$ for all $v \notin S$, so only finitely many terms are nonzero; let $C_0 \ge 0$ be a computable rational upper bound for $\sum_{i=1}^h \sum_{v \in S} d_v \log \max(1, C_{iv})$.
+
+Expanding $\sum_{i=1}^h h_i = \sum_{i,v} \lambda_{iv}$ in~\eqref{eq:orbit-vojta}, rewriting $\sum_{v \in \mathcal{G}_m} (a_v - \mathbf{1}_{a_v > 0}) w_v = \sum_{v \in \mathcal{G}_m} (a_v - 1)_+ w_v$, and moving all negative parts $(-\lambda_{iv})_+$ to the right gives
+\begin{equation}\label{eq:defect-budget}
+  A + \sum_{i=1}^h \sum_{v \notin \mathcal{G}_m} (\lambda_{iv})_+ \le T_m,
+  \qquad
+  A := \sum_{v \in \mathcal{G}_m} (a_v - 1)_+ w_v,
+  \qquad
+  T_m := \delta m H + (b + \delta)\log m + C + C_0.
+\end{equation}
+In particular, since $(-\lambda_{iv})_+ \le C_0 \le T_m$, we have $|\lambda_{iv}| \le T_m$ for all $i$ and all $v \notin \mathcal{G}_m$.
+On $\mathcal{G}_m$, $a_v = 1$ means precisely that $a_{iv} = 1$ for a unique index $i$ and $a_{jv} = 0$ for all $j \neq i$, while $a_v \ge 2$ implies $a_{iv} \le a_v \le 2(a_v - 1)$.
+Therefore
+\[
+  -C_0
+  \le \sum_{v \notin \mathcal{G}_m} \lambda_{iv} + \sum_{\substack{v \in \mathcal{G}_m \\ a_v \ge 2}} w_v a_{iv}
+  = h_i - B_i(m)
+  \le 2A + \sum_{v \notin \mathcal{G}_m} (\lambda_{iv})_+
+  \le 2 T_m.
+\]
+Put $E_i := \max_{(e,a) \in A_i} |e|$.
+Comparing $\max_{(e,a) \in A_i} \log |m^e (\gamma^a)^m|_v$ with $m \max_{(e,a) \in A_i} \log |\gamma^a|_v$ place by place gives
+\[
+  |h_i - m\sigma_i| \le E_i \sum_{v \in M_K} d_v \bigl|\log |m|_v\bigr| = 2 E_i \log m.
+\]
+Hence $|B_i(m) - m\sigma_i| \le 2 T_m + 2 E_i \log m$.
+
+For the local errors:
+\begin{itemize}
+  \item At any finite place $v \notin \mathcal{G}_m$, \eqref{eq:lambda-finite}, $v(m) w_v \le \log m$, and $w_v \ge (\log 2)/D$ (as $\#\kappa(v) \ge 2$) give
+  \[
+    |a_{iv} - m\mu_{iv}| \le \frac{|\lambda_{iv}| + E_i v(m) w_v}{w_v} \le \frac{T_m + E_i \log m}{w_v} \le 2D(T_m + E_i \log m),
+  \]
+  using $\log 2 > 1/2$.
+  \item At any $v \in \mathcal{G}_m$, we have $\mu_{iv} = 0$ and $0 \le a_{iv} \le 1 + (a_v - 1)_+ \le 1 + A/w_v \le 1 + 2D T_m$.
+  \item At any infinite place $v \in M_K^\infty$, we have $d_v \ge 1/D$, so $|\log|f_i(P_m)|_v - m\max_{(e,a)\in A_i} \log|\gamma^a|_v| \le |\lambda_{iv}|/d_v + E_i \log m \le D T_m + E_i \log m$.
+\end{itemize}
+Thus all three target errors in~\eqref{eq:Bi-asymp}--\eqref{eq:inf-slope} are simultaneously bounded by
+\[
+  1 + 2D\bigl(T_m + E_i \log m\bigr)
+  = 2D \delta H m + 2D\bigl(b + \delta + E_i\bigr)\log m + 2D(C + C_0) + 1.
+\]
+Compute a positive rational upper bound $H_* \ge \max(1, H)$, and choose a rational $\delta$ with $0 < \delta \le \eta / (4 D H_*)$ so that the linear term is at most $\frac{1}{2}\eta m$.
+With $\delta$ fixed, compute $b, C, C_0$, and $M_W$.
+Using $\log m \le \sqrt{m}$ to absorb the remaining logarithmic and constant terms into $\frac{1}{2}\eta m$ yields a computable integer threshold $M \ge M_W$ establishing~\eqref{eq:Bi-asymp}--\eqref{eq:inf-slope} for all $m > M$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:linear-exclusive}]
+If $h = 0$, take $M = 0$.
+Otherwise, enlarge $S_0$ to a finite set $S \subset M_K$ containing $M_K^\infty$ and all finite places at which any $\gamma_j$ or any nonzero coefficient of any $f_i$ fails to be a unit.
+Because $K[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$ is a UFD and $f_1,\dots,f_h$ are pairwise non-associate irreducibles, $\prod_{i=1}^h f_i$ is squarefree, so \Cref{thm:exclusive-valuations} applies.
+If $I = \varnothing$, invoke \Cref{thm:exclusive-valuations} with $\eta = 1$ to obtain $M$ guaranteeing $f_j(P_m) \neq 0$ for all $m > M$.
+
+For each $i \in I$, pick two elements $(e, a), (e', a') \in A_i$ with $a \neq a'$.
+Retaining only these two projective coordinates gives
+\[
+  \sigma_i = h\bigl([\gamma^u]_{(d,u) \in A_i}\bigr) \ge h\bigl([\gamma^a : \gamma^{a'}]\bigr) = h(\gamma^{a - a'}) > 0,
+\]
+since $\gamma^{a - a'}$ is not a root of unity by multiplicative independence of $\gamma_1,\dots,\gamma_s$.
+Compute a positive rational lower bound $\rho_i$ with $0 < \rho_i \le \sigma_i$, set $c_i := \rho_i / 2$, and apply \Cref{thm:exclusive-valuations} with $\eta := \min_{i \in I} c_i > 0$.
+For all $m > M$, $B_i(m) \ge (\sigma_i - \eta)m \ge c_i m$, and shrinking the excluded set from $S$ back to $S_0$ only adds non-negative terms.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:local-slopes}]
+Factor $H$ in the UFD $K[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$ (see \Cref{app:algebra}) as
+\[
+  H = c\, t^e X^b \prod_{i=1}^h f_i^{n_i},
+  \qquad c \in K^\times,\; e \in \Z,\; b \in \Z^s,\; n_i \ge 1,
+\]
+where $f_1,\dots,f_h$ are pairwise non-associate irreducible non-units with $X$-supports $A_i'$.
+For any real linear functional $\varphi : \Z^s \to \R$, assigning weight $\varphi(a)$ to every monomial $t^d X^a$ shows that the minimum (resp.\ maximum) weight is additive under multiplication of nonzero Laurent polynomials, because the product of the two minimum-weight (resp.\ maximum-weight) initial forms is nonzero in the integral domain $K[t^{\pm 1}, X^{\pm 1}]$.
+Applying this to $\varphi(a) = v(\gamma^a)$ ($v \in M_K^\fin$) and $\varphi(a) = \log|\gamma^a|_v$ ($v \in M_K^\infty$) shows that the target slopes of $H$ equal the weighted sums $\sum_{i=1}^h n_i \mu_{iv} + v(\gamma^b)$ and $\sum_{i=1}^h n_i \max_{a \in A_i'} \log|\gamma^a|_v + \log|\gamma^b|_v$.
+
+Set $N := \sum_{i=1}^h n_i$.
+If $N > 0$, apply \Cref{thm:exclusive-valuations} to $f_1,\dots,f_h$ (with $S$ consisting of $M_K^\infty$ and all finite places where any $\gamma_j$ or nonzero coefficient of any $f_i$ fails to be a unit) with tolerance $\eta/(2N)$ to obtain $M_1 \ge 0$ past which the product $\prod_i f_i(P_m)^{n_i}$ is nonzero and has local errors at most $\eta m / 2$ at every place; if $N = 0$, set $M_1 := 0$.
+For the monomial $c t^e X^b$, the contribution of $X^b$ is exact at every place; at finite places, $|v(c)|$ is uniformly bounded (computed by factoring $(c)$) and $v(m) \le [K:\Q] \log m / \log 2$, while at infinite places $|\log|c m^e|_v| \le |\log|c|_v| + |e|\log m$.
+Using $\log m \le \sqrt{m}$ yields a uniform computable threshold $M \ge M_1$ absorbing the monomial errors into $\eta m / 2$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:joint-valuation-vectors}]
+Compute the simultaneous factorization in $K[t^{\pm 1}, X^{\pm 1}]$ (\Cref{app:algebra}).
+Set $E_{\mathrm{tot}} := 1 + \sum_{i=1}^h \|\mathbf{e}_i\|_1$ and choose a rational $\eps := \eta / (4 E_{\mathrm{tot}}) > 0$.
+Apply \Cref{thm:exclusive-valuations} to $f_1,\dots,f_h$ with place set $S$ and tolerance $\eps$ to obtain $M_1 \ge 0$ such that for all $m > M_1$, every $f_i(P_m) \neq 0$ (hence every $F_\ell(P_m)$ is well-defined and nonzero) and $B_i(m) \ge m\sigma_i - \eps m$.
+
+At every place $v \in \mathcal{G}_m$ counted in $B_i(m)$, we have $v(m) = 0$, $v(c_\ell) = 0$, $v(\gamma_j) = 0$, $v(f_i(P_m)) = 1$, and $v(f_j(P_m)) = 0$ for all $j \neq i$, so the valuation vector $(v(F_\ell(P_m)))_{\ell=1}^r$ equals $\mathbf{e}_i$ precisely (including negative entries from denominators).
+Since the sets of places counted in $B_1(m), \dots, B_h(m)$ are pairwise disjoint, we have $N_{\mathbf{j}}(m) \ge \sum_{\mathbf{e}_i = \mathbf{j}} B_i(m)$ for every $\mathbf{j} \neq 0$, whence
+\begin{equation}\label{eq:joint-lower}
+  \sum_{\mathbf{j} \neq 0} \|\mathbf{j}\|_1 \bigl(m\theta_{\mathbf{j}} - N_{\mathbf{j}}(m)\bigr)_+
+  \le \eps m \sum_{i=1}^h \|\mathbf{e}_i\|_1.
+\end{equation}
+(When $h = 0$, the sum is empty and~\eqref{eq:joint-lower} holds trivially.)
+
+Next, write $a_{iv} := v(f_i(P_m))$ and $D_i := \deg_t f_i \ge 0$.
+Because each $f_i$ has minimum $t$-exponent~$0$ and all $\gamma_j$ and nonzero coefficients of $f_i$ are $v$-units for $v \notin S$, we have $a_{iv} \ge 0$ for \emph{all} $v \in M_K^\fin \setminus S$ (even when $v \mid m$).
+For each $i$, subtracting $d_v \log|f_i(P_m)|_v$ from the local terms of $h([m^d (\gamma^a)^m]_{(d,a) \in A_i})$ and using the product formula gives
+\[
+  \sum_{v \in M_K^\fin \setminus S} w_v a_{iv}
+  \le h\bigl([m^d (\gamma^a)^m]_{(d,a) \in A_i}\bigr) + C_i
+  \le m\sigma_i + D_i \log m + C_i,
+\]
+where $C_i \ge 0$ is a computable rational upper bound for the $S$-place negative parts (as in the proof of \Cref{thm:exclusive-valuations}), and the second inequality uses $0 \le d \le D_i$ (multiplying by $m^d$ does not increase $|m^d|_v \le 1$ at finite places and multiplies by at most $m^{D_i}$ at infinite places).
+
+Set $\mathbf{g} := (g_\ell)_{\ell=1}^r$.
+At every $v \in M_K^\fin \setminus S$, the valuation vector is $\mathbf{v}(m) := (v(F_\ell(P_m)))_{\ell=1}^r = v(m)\mathbf{g} + \sum_{i=1}^h a_{iv} \mathbf{e}_i$.
+By the triangle inequality, $\sum_{v \notin S} w_v v(m) \le \log m$, and the bound above,
+\[
+  \sum_{\mathbf{j} \neq 0} \|\mathbf{j}\|_1 N_{\mathbf{j}}(m)
+  = \sum_{v \notin S} w_v \|\mathbf{v}(m)\|_1
+  \le \|\mathbf{g}\|_1 \log m + \sum_{i=1}^h \|\mathbf{e}_i\|_1 (m\sigma_i + D_i \log m + C_i).
+\]
+Since $\sum_{\mathbf{j} \neq 0} \|\mathbf{j}\|_1 \theta_{\mathbf{j}} = \sum_{i=1}^h \|\mathbf{e}_i\|_1 \sigma_i$, subtracting $m \sum_{\mathbf{j} \neq 0} \|\mathbf{j}\|_1 \theta_{\mathbf{j}}$ and using $|x| = x + 2(-x)_+$ together with~\eqref{eq:joint-lower} yields
+\[
+  \sum_{\mathbf{j} \neq 0} \|\mathbf{j}\|_1 \absval{N_{\mathbf{j}}(m) - m\theta_{\mathbf{j}}}
+  \le 2\eps m \sum_{i=1}^h \|\mathbf{e}_i\|_1
+      + \left(\|\mathbf{g}\|_1 + \sum_{i=1}^h \|\mathbf{e}_i\|_1 D_i\right)\log m
+      + \sum_{i=1}^h \|\mathbf{e}_i\|_1 C_i.
+\]
+By our choice of $\eps$, the linear term is at most $\frac{1}{2}\eta m$; absorbing the logarithmic and constant terms via $\log m \le \sqrt{m}$ produces $M \ge M_1$ establishing~\eqref{eq:joint-val-bound}.
+
+Finally, if all $F_\ell(P_m)$ are rational where defined, let $S_1 \supseteq S_0$ consist of $S_0$, all rational primes ramified in $K/\Q$, and all rational primes lying beneath finite places where any $\gamma_j$, $c_\ell$, or nonzero coefficient of any $f_i$ fails to be a unit, and apply~\eqref{eq:joint-val-bound} with the place set $S'$ consisting of $M_K^\infty$ together with all places above $S_1$.
+For every rational prime $p \notin S_1$ and every $v \mid p$, we have $v(F_\ell(P_m)) = \ord_p(F_\ell(P_m))$ (as $p$ is unramified) and $\sum_{v \mid p} w_v = \log p$, giving~\eqref{eq:joint-val-bound} for $p \notin S_1$ with weights $\log p$.
+If the weight $\|\mathbf{j}\|_1$ is replaced by~$1$, restoring the finitely many primes $p \in S_1 \setminus S_0$ changes the unweighted sum by at most $\sum_{p \in S_1 \setminus S_0} \log p$ (each prime contributes $\log p$ to at most one vector $\mathbf{j}$), so running the $S_1$-estimate with $\eta/2$ and increasing $M$ to absorb this constant yields the $S_0$-estimate.
+\end{proof}
+
+\begin{remark}[Necessity of excluding bad primes under multiplicity weighting]\label{rem:weighted-bad-primes}
+When the multiplicity weight $\|\mathbf{j}\|_1$ is retained in \Cref{thm:joint-valuation-vectors}, one cannot restore arbitrary excluded primes $S_1 \setminus S_0$: for $r = 1$, $F_1 = X$, and $\gamma_1 = 2$ over $\Q$, we have $\theta_{\mathbf{j}} = 0$ for all $\mathbf{j}$, yet at $p = 2$ the valuation is $\ord_2(2^m) = m$, contributing $m \log 2$ to the weighted sum at $\mathbf{j} = (m)$.
+\end{remark}

@@ -1,0 +1,220 @@
+% ==============================================================================
+\section{Preliminaries, External Inputs, and Torsion-Free Grouping}\label{sec:prelim}
+
+In this section we fix notation for heights and places over number fields, state the two external inputs (\Cref{thm:vojta-A,thm:weak-principalization}), and prove two unconditional algebraic tools used throughout the paper: effective torsion-free grouping with certified free bases and Galois action (\Cref{prop:torsion-free}), and algebraic descent of power factorizations along arithmetic progressions (\Cref{lem:power-descent}).
+
+\subsection{Places, Valuations, and Heights}\label{subsec:prelim-heights}
+
+Let $K$ be a number field of degree $D = [K : \Q]$, with ring of integers $\OO_K$, discriminant $\Disc K$, and group of roots of unity $\mu(K)$.
+We write $M_K = M_K^\infty \sqcup M_K^\fin$ for the set of places of $K$, partitioned into archimedean places $M_K^\infty$ and non-archimedean (finite) places $M_K^\fin$.
+For each finite place $v \in M_K^\fin$ lying over a rational prime $p$, we denote by $\mathfrak{p}_v$ its prime ideal, by $\kappa(v) = \OO_K / \mathfrak{p}_v$ its residue field, by $v : K^\times \to \Z$ the discrete valuation normalized to have value group $\Z$ (with $v(0) = +\infty$), and by
+\[
+  w_v := \frac{\log \#\kappa(v)}{[K:\Q]}
+\]
+its normalized logarithmic residue weight.
+We normalize the absolute value $|\cdot|_v$ so that $|p|_v = p^{-1}$ for $v \mid p$, while for $v \in M_K^\infty$ we take $|\cdot|_v$ to be the standard real or complex absolute value (not squared at complex places).
+Setting $d_v := [K_v : \Q_p] / [K : \Q]$ for $v \mid p$ and $d_v := [K_v : \R] / [K : \Q]$ for $v \in M_K^\infty$, we have $\sum_{v \mid p} d_v = 1$ for every rational prime $p$, $\sum_{v \in M_K^\infty} d_v = 1$, and for every $x \in K^\times$ and $v \in M_K^\fin$ the identity
+\begin{equation}\label{eq:local-val-conv}
+  - d_v \log |x|_v = w_v v(x),
+\end{equation}
+because $e(v/p) f(v/p) = [K_v : \Q_p]$ and $|x|_v = p^{-v(x)/e(v/p)}$.
+In this normalization, the product formula states that $\sum_{v \in M_K} d_v \log |x|_v = 0$ for every $x \in K^\times$.
+
+For a projective point $P = [x_0 : \cdots : x_N] \in \PP^N(K)$ ($x_i \in K$, not all zero), its \emph{absolute logarithmic Weil height}~\cite{HS00,BG06} is
+\[
+  h(P) := \sum_{v \in M_K} d_v \log \max_{0 \le i \le N} |x_i|_v.
+\]
+For $x \in K$, we write $h(x) := h([1:x])$.
+The height $h$ is invariant under field extensions $L/K$, satisfies $h(x^m) = |m| h(x)$ for $m \in \Z$, $h(xy) \le h(x) + h(y)$, and $h(xy) \ge h(y) - h(x)$ for $x, y \in K^\times$.
+Recall also Kronecker's theorem in elementary form: if $\beta \in K^\times$ has $h(\beta) = 0$, then every positive power $\beta^m$ ($m \ge 1$) is an algebraic integer of degree at most $[K:\Q]$ whose conjugates all have modulus at most~$1$; hence the monic minimal polynomials of $\beta^m$ have bounded degree and bounded integer coefficients, so $\{\beta^m : m \ge 1\}$ is finite and $\beta$ is a root of unity.
+Whenever $h(\beta) > 0$, one can effectively compute a positive rational lower bound $0 < c < h(\beta)$ (and a rational upper bound) by factoring the principal fractional ideal $(\beta)$ at finite places and isolating conjugates with certified rational intervals at infinite places.
+
+For a finite set $S$ of places of $K$ (or of finite places, when clear from context), we write $\OO_{K,S} := \{x \in K : v(x) \ge 0 \text{ for all } v \in M_K^\fin \setminus S\}$ for the ring of $S$-integers and $\OO_{K,S}^\times$ for its unit group.
+Throughout the paper, all computations over number fields (prime ideal factorization, Gröbner bases, elimination, polynomial factorization over number fields, and interval arithmetic at archimedean places) are carried out by standard effective algorithms; for completeness, explicit self-contained constructions of the key algebraic subroutines are collected in \Cref{app:algebra}.
+
+\subsection{External Inputs}\label{subsec:prelim-inputs}
+
+Our single external arithmetic input is the $r = 1$ (fixed-number-field rational-point) specialization of the effective truncated Vojta inequality of OpenAI~\cite[Theorem~A and Section~1.1]{OAI26Vojta}.
+We state it with its exact height-presentation and contact-test conventions so that every application in \Cref{sec:zerosets,sec:toric-valuations,sec:perfect-powers} can be checked directly against the specification.
+
+\begin{theorem}[Effective Truncated Vojta Inequality for Rational Points; {\cite[Theorem~A]{OAI26Vojta}}]\label{thm:vojta-A}
+Let $K$ be a number field, let $Y/K$ be a smooth projective integral variety, let $D \subset Y$ be a reduced divisor with geometric normal crossings (understood \'etale locally, possibly empty), and let $A$ be a big line bundle on $Y$.
+Let $S$ be a finite set of places of $K$ containing $M_K^\infty$.
+Suppose we are given:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item a finite set $S_0 \supseteq S$, together with either: a proper model $\mathcal{Y}$ of $Y$ over $\OO_{K,S_0}$ and a closed subscheme $\mathcal{D} \subset \mathcal{Y}$ whose generic fiber has support $D$; or homogeneous equations in a fixed projective embedding of $Y$ whose zero locus on $Y$ has support $D$, specifying the contact test $y \bmod v \in \mathcal{D}$ at each finite place $v \notin S_0$ by reducing locally primitive point coordinates for $y$ and a locally primitive coefficient vector for each nonzero equation;
+  \item finite height presentations for $K_Y + D$ and $A$: each line bundle is presented as a difference $\mathcal{M}_+ \otimes \mathcal{M}_-^{-1}$ of globally generated line bundles equipped with explicit finite tuples of generating global sections, defining the height $h_{\mathcal{M}_+} - h_{\mathcal{M}_-}$ as the difference of the absolute logarithmic projective heights of the two induced morphisms;
+  \item a rational number $\eps > 0$.
+\end{enumerate}
+Then one can compute a proper closed $K$-subset $Z \subsetneq Y$ containing $D$ and a positive integer $C$ such that every $y \in (Y \setminus Z)(K)$ satisfies
+\begin{equation}\label{eq:vojta-A}
+  h_{K_Y + D}(y)
+  \le \frac{\log |\Disc K|}{[K:\Q]}
+      + \frac{1}{[K:\Q]} \sum_{\substack{v \in M_K^\fin \setminus S_0 \\ y \bmod v \in \mathcal{D}}} \log \#\kappa(v)
+      + \eps\, h_A(y) + C.
+\end{equation}
+Each finite place $v$ is counted at most once in the sum, even at crossings of $D$.
+The outputs $Z$ and $C$ may depend on all input data, and no running-time bound is claimed.
+\end{theorem}
+
+Note that \cite[Theorem~A]{OAI26Vojta} states the inequality for algebraic points of degree at most $r$ over $K$; setting $r = 1$ specializes $F = K(y) = K$, so the discriminant term is the fixed quantity $d(K) = (\log |\Disc K|)/[K:\Q]$.
+As in~\cite{OAI26Vojta}, we accept \Cref{thm:vojta-A} as a black-box theorem and do not reprove it; we verify all required geometric hypotheses (smoothness, integrality, geometric normal crossings, bigness, global generation of height presentations, and contact-test validity) in every invocation.
+
+Our sole external algebraic-geometric input is classical characteristic-zero weak principalization (existence of embedded resolution of singularities away from an open locus), for which we cite Temkin~\cite{Tem18} (building on Hironaka~\cite{Hir64}).
+
+\begin{theorem}[Characteristic-Zero Weak Principalization; {\cite[Theorem~1.1.11]{Tem18}}]\label{thm:weak-principalization}
+Let $X$ be a quasi-excellent Noetherian scheme of characteristic zero and let $Z \hookrightarrow X$ be a closed subscheme.
+Then there exists a finite sequence of blow-ups $X' \to X$ supported over $Z \cup X_{\mathrm{sing}}$ such that $X'$ is regular, the morphism $X' \to X$ is an isomorphism over $X \setminus (Z \cup X_{\mathrm{sing}})$ (hence birational whenever $Z \cup X_{\mathrm{sing}}$ is nowhere dense), and the reduced preimage $(Z \times_X X')_\red$ is a simple normal crossings divisor on $X'$.
+\end{theorem}
+
+We use \Cref{thm:weak-principalization} purely as an \emph{existence} theorem: in \Cref{sec:zerosets,sec:toric-valuations}, computability of the resolved projective models and local SNC equations is achieved by terminating algebraic searches certified by Gröbner-basis ideal checks, requiring no complexity or blow-up-length bound from \Cref{thm:weak-principalization}.
+
+\subsection{Torsion-Free Grouping, Certified Free Bases, and Algebraic Descent}\label{subsec:prelim-grouping}
+
+We now prove the two unconditional algebraic results that transform arbitrary linear recurrences into Galois-invariant Laurent polynomials on multiplicatively independent toric orbits and descend power factorizations back to the ground field.
+
+\begin{proposition}[Effective Torsion-Free Grouping and Galois Action on the Exponent Lattice]\label{prop:torsion-free}
+This proposition is unconditional.
+Given a number field $K$ and finitely many homogeneous constant-coefficient linear recurrence sequences over $K$ of positive orders, one can compute:
+\begin{itemize}
+  \item a finite Galois extension $L/K$ containing all characteristic roots of the given recurrences (alternatively, any prescribed such Galois extension $L/K$ may be used);
+  \item integers $N \ge 0$ and $w \ge 1$ (where $w$ may be required to be a multiple of any prescribed positive integer $w_0$, or fixed equal to any prescribed positive integer already known to make $\Gamma$ torsion-free);
+  \item a $\Z$-basis $\gamma_1,\dots,\gamma_s \in L^\times$ (allowing $s = 0$) of the torsion-free multiplicative subgroup $\Gamma := \langle \alpha^w : \alpha \text{ a nonzero characteristic root}\rangle \subset L^\times$;
+\end{itemize}
+such that for each input sequence $(u_n)_{n \ge 0}$ and each $b \in \{N, N+1, \dots, N+w-1\}$, there is a computable Laurent polynomial
+\[
+  F_b \in L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]
+\]
+satisfying
+\begin{equation}\label{eq:laurent-rep}
+  u_{b+wm} = F_b(m, \gamma^m) \qquad \text{for all } m \ge 0,
+\end{equation}
+where $\gamma^m := (\gamma_1^m, \dots, \gamma_s^m)$.
+Furthermore:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Every $X$-exponent vector $a \in \Z^s$ appearing in the support of $F_b$ corresponds to a base $\gamma^a := \prod_{i=1}^s \gamma_i^{a_i}$ equal to $\alpha^w$ for some nonzero characteristic root $\alpha$ of that sequence; if all nonzero characteristic roots of a sequence are simple, then $F_b$ is independent of $t$.
+  \item For every $\sigma \in \Gal(L/K)$, there is a unique computable matrix $U_\sigma \in \GL_s(\Z)$ such that $\sigma(\gamma^a) = \gamma^{U_\sigma a}$ for all $a \in \Z^s$.
+  Extending $\sigma$ to a ring automorphism of $L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$ acting on coefficients, fixing $t$, and sending $X^a \mapsto X^{U_\sigma a}$, every $F_b$ is $\Gal(L/K)$-invariant.
+  \item For $F_b \neq 0$, the monic greatest common divisor in $L[t]$ of its $X$-coefficients lies in $K[t]$.
+  If $F_b$ has only a single $X$-exponent vector $a$, then $\gamma^a \in K^\times$ and the coefficient of $X^a$ lies in $K[t]$; in particular, when the recurrence coefficients and initial values lie in $\Z$ (taking $K = \Q$), this single base is a nonzero rational integer.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{Step 1: Removing zero roots and computing the exponential-polynomial expansion.}\enspace
+Compute a finite Galois extension $L/K$ splitting all characteristic polynomials of the input recurrences (or use the prescribed $L/K$).
+For each sequence, compute the Jordan normal form of its companion matrix over $L$.
+Let $N \ge 0$ be the maximum size of a Jordan block with eigenvalue $0$ across all sequences ($N = 0$ if no zero eigenvalue occurs).
+For every $n \ge N$, the zero-eigenvalue blocks annihilate, and binomial expansion of the remaining Jordan blocks produces computable polynomials $Q_\alpha \in L[t]$ (of degree strictly less than the multiplicity of $\alpha$, possibly zero) such that
+\begin{equation}\label{eq:jordan-exp}
+  u_n = \sum_{\alpha \neq 0} Q_\alpha(n) \alpha^n \qquad \text{for all } n \ge N,
+\end{equation}
+where $\alpha$ ranges over the distinct nonzero characteristic roots of the sequence.
+
+We record the standard uniqueness of~\eqref{eq:jordan-exp}: distinct exponential-polynomial sequences $n^j \alpha^n$ ($j \ge 0$, $\alpha \in L^\times$) are $L$-linearly independent on every tail $n \ge N$.
+Indeed, let $E$ denote the left-shift operator $(Ew)_n = w_{n+1}$.
+For any polynomial $R \in L[t]$ of degree $d \ge 0$ and $\beta \in L^\times$, $(E - \beta)(R(n)\beta^n) = \beta(R(n+1) - R(n))\beta^n$ has strictly smaller polynomial degree, whereas for $\zeta \neq \beta$, $(E - \zeta)(R(n)\beta^n) = (\beta R(n+1) - \zeta R(n))\beta^n$ preserves the degree $d$ (its leading coefficient is multiplied by $\beta - \zeta \neq 0$).
+If a nontrivial combination vanished on $n \ge N$, applying $\prod_{\beta \neq \alpha} (E - \beta)^{1 + \deg Q_\beta}$ for a surviving base $\alpha$ would leave a nonzero polynomial times $\alpha^n$ vanishing for all $n \ge N$, impossible.
+Since $u_n \in K$ for all $n$, applying $\sigma \in \Gal(L/K)$ to~\eqref{eq:jordan-exp} and using uniqueness yields $Q_{\sigma(\alpha)} = \sigma(Q_\alpha)$ for all $\sigma \in \Gal(L/K)$.
+
+\proofstep{Step 2: Certified torsion-free modulus and free basis search.}
+Let $G \subset L^\times$ be the finitely generated multiplicative subgroup generated by all nonzero characteristic roots $\alpha$ of all input recurrences.
+By the structure theorem for finitely generated abelian groups, the torsion subgroup $G_{\mathrm{tors}} \subset \mu(L)$ is finite; hence for any positive multiple $w$ of $|G_{\mathrm{tors}}|$ (and of any prescribed positive integer $w_0$), the subgroup $\Gamma = G^w$ is free abelian of some finite rank $s \ge 0$.
+We give a terminating search that finds and certifies $(w, s, \gamma_1,\dots,\gamma_s)$ without knowing $|G_{\mathrm{tors}}|$ in advance (and when a torsion-free modulus $w$ is already known, we may simply fix $w$ and search only for $(s, \gamma_1,\dots,\gamma_s)$).
+
+Let $S \subset M_L^\fin$ be the finite set of finite places of $L$ at which at least one generator $\alpha$ of $G$ has nonzero valuation, computed by factoring the principal fractional ideals $(\alpha)$.
+Consider the group homomorphism into a finite-dimensional real vector space
+\[
+  \Lambda : G \longrightarrow \R^{|S| + [L:\Q]},
+  \qquad
+  \Lambda(x) := \bigl((v(x))_{v \in S},\; (\log |\tau(x)|)_{\tau : L \hookrightarrow \C}\bigr).
+\]
+We claim that the preimage in $G$ of every bounded box in $\R^{|S|+[L:\Q]}$ is finite.
+Indeed, every $x \in G$ is an $S$-unit; if $v(x)$ is bounded below uniformly on $S$, multiplying by a single fixed positive rational integer $C$ (composed of primes beneath $S$) makes $Cx \in \OO_L$ for all $x$ in the box.
+Since $|\tau(Cx)|$ is also uniformly bounded for all embeddings $\tau : L \hookrightarrow \C$, the monic minimal polynomials over $\Z$ of all $Cx$ have bounded degree and bounded integer coefficients, leaving only finitely many possibilities for $x$.
+
+It follows that elements $\gamma_1,\dots,\gamma_s \in G$ are multiplicatively independent if and only if the real vectors $\Lambda(\gamma_1),\dots,\Lambda(\gamma_s)$ are $\R$-linearly independent.
+The ``if'' direction is immediate from the homomorphism property.
+For the ``only if'' direction, suppose $\sum_{i=1}^s r_i \Lambda(\gamma_i) = 0$ for some $(r_1,\dots,r_s) \in \R^s \setminus \{0\}$.
+For each integer $k \ge 1$, set $m_{k,i} := \lfloor k r_i \rfloor \in \Z$; then $\Lambda(\prod_{i=1}^s \gamma_i^{m_{k,i}}) = -\sum_{i=1}^s (k r_i - m_{k,i}) \Lambda(\gamma_i)$ remains inside a fixed bounded box for all $k \ge 1$.
+Since $(r_1,\dots,r_s) \neq 0$, the tuples $(m_{k,1},\dots,m_{k,s})$ take infinitely many distinct values as $k \to \infty$; by preimage finiteness, two distinct tuples yield the same element of $G$, giving a nontrivial multiplicative relation among $\gamma_1,\dots,\gamma_s$.
+
+Now interleave the search over a single growing integer bound $H = 1, 2, \dots$: enumerate all positive multiples $w \le H$ of $w_0$, ranks $0 \le s \le \text{(number of nonzero roots)}$, candidate generators $\gamma_1,\dots,\gamma_s$ expressed as integer-exponent products of $\{\alpha^w\}$ with exponents in $[-H, H]$, and candidate reverse integer matrices expressing each $\alpha^w$ as a product of $\gamma_1,\dots,\gamma_s$ with exponents in $[-H, H]$.
+For each candidate:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item verify the exact multiplicative identities expressing each $\alpha^w$ in terms of $\gamma_1,\dots,\gamma_s$ via exact number-field arithmetic;
+  \item using certified rational interval arithmetic of precision $2^{-H}$ for the coordinates of $\Lambda(\gamma_1),\dots,\Lambda(\gamma_s)$, test whether some $s \times s$ minor of the matrix $[\Lambda(\gamma_1),\dots,\Lambda(\gamma_s)]$ has an interval enclosure strictly excluding~$0$ (with the empty $0 \times 0$ determinant equal to~$1$ when $s = 0$).
+\end{enumerate}
+Since a true free basis exists, some finite $H$ passes both tests; conversely, any candidate passing both tests generates $\Gamma = G^w$ and is $\R$-linearly independent under $\Lambda$, hence is a certified $\Z$-basis of the free abelian group $\Gamma$.
+
+\proofstep{Step 3: Grouping and Galois invariance.}
+Write each nonzero root's $w$-th power uniquely as $\alpha^w = \gamma^{a(\alpha)}$ with $a(\alpha) \in \Z^s$, and for $b \in \{N,\dots,N+w-1\}$ define
+\[
+  F_b(t, X) := \sum_{\alpha \neq 0} \alpha^b Q_\alpha(b + wt) X^{a(\alpha)} \in L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}].
+\]
+Combining like $X$-exponents and dropping zero coefficients yields~\eqref{eq:laurent-rep} and~(i).
+Because $\Gal(L/K)$ permutes the nonzero roots of each recurrence, it stabilizes $\Gamma$.
+For each $\sigma \in \Gal(L/K)$, the basis expressions of $\sigma(\gamma_1),\dots,\sigma(\gamma_s)$ in terms of $\gamma_1,\dots,\gamma_s$ yield a unique computable matrix $U_\sigma \in \GL_s(\Z)$ satisfying $\sigma(\gamma^a) = \gamma^{U_\sigma a}$ and $U_\sigma a(\alpha) = a(\sigma(\alpha))$.
+Since $Q_{\sigma(\alpha)} = \sigma(Q_\alpha)$, the extended action of $\sigma$ permutes the summands of $F_b(t, X)$ and therefore leaves $F_b$ invariant, proving~(ii).
+
+Finally, if $F_b \neq 0$, then every $\sigma \in \Gal(L/K)$ permutes the nonzero $X$-coefficients of $F_b$ while acting on their coefficients in $L[t]$, so the monic $\gcd$ of all $X$-coefficients in $L[t]$ is fixed by $\Gal(L/K)$ and hence belongs to $K[t]$.
+If $F_b$ has a single $X$-exponent vector $a$, then $a$ is fixed by every $U_\sigma$, so $\gamma^a \in L^{\Gal(L/K)} = K^\times$ and its coefficient polynomial lies in $K[t]$.
+When the original recurrence has integer coefficients and initial values ($K = \Q$), the root $\alpha$ is an algebraic integer (being a root of the monic integer characteristic polynomial), so $\gamma^a = \alpha^w \in \Q^\times \cap \overline{\Z} = \Z \setminus \{0\}$.
+\end{proof}
+
+Next we show that a $d$-th power factorization over a Galois splitting field $L/K$ can always be descended along residue classes modulo $d$ to an exact identity over the ground field $K$.
+
+\begin{lemma}[Algebraic Descent of Power Factorizations]\label{lem:power-descent}
+This lemma is unconditional.
+Let $L/K$ be a finite Galois extension of number fields, and let $\gamma_1,\dots,\gamma_s \in L^\times$ be multiplicatively independent ($s \ge 0$) generating a $\Gal(L/K)$-stable subgroup $\Gamma \subset L^\times$.
+Given an integer $d \ge 2$, elements $a_0 \in L^\times$, $b \in \Z^s$, and nonzero polynomials $P \in K[t]$ and $G \in L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$ such that
+\[
+  z_m := a_0 (\gamma^b)^m P(m) G(m, \gamma^m)^d \in K \qquad \text{for all } m \in \Z_{\ge 0},
+\]
+for every integer $h \ge 0$ one can compute $A_h \in K^\times$ and a homogeneous constant-coefficient LRS $(H_h(j))_{j \ge 0}$ over $K$ such that
+\begin{equation}\label{eq:descended-power}
+  z_{h + dj} = A_h P(h + dj) H_h(j)^d \qquad \text{for all } j \in \Z_{\ge 0}.
+\end{equation}
+If $G$ is independent of $t$, then $H_h$ can be chosen to be a simple LRS (simple nonzero characteristic roots and no zero root).
+At every $j \ge 0$ with $z_{h+dj} \neq 0$, we have $z_{h+dj} \in K^d$ if and only if $A_h P(h+dj) \in K^d$; when $K = \Q$ and $z_{h+dj} \in \Z$, this is also equivalent to $z_{h+dj} \in \{y^d : y \in \Z\}$.
+\end{lemma}
+
+\begin{proof}
+In the ring $R := L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$, define
+\[
+  J(t, X) := X^b G\bigl(h + dt,\; \gamma_1^h X_1^d, \dots, \gamma_s^h X_s^d\bigr) \in R,
+  \qquad
+  a_h := a_0 (\gamma^b)^h \in L^\times.
+\]
+The substitution $(t, X_i) \mapsto (h + dt, \gamma_i^h X_i^d)$ maps distinct $X$-exponents to distinct $X$-exponents and preserves non-vanishing of each polynomial coefficient, so $J \neq 0$.
+Evaluating at $(j, \gamma^j)$ gives $z_{h+dj} = a_h P(h+dj) J(j, \gamma^j)^d$ for all $j \ge 0$.
+
+Observe that evaluation $R \to L^{\Z_{\ge 0}}$, $D \mapsto (D(j, \gamma^j))_{j \ge 0}$, is injective: if $D = \sum_{c} Q_c(t) X^c \neq 0$ has distinct exponents $c$, then the bases $\beta_c = \gamma^c$ are pairwise distinct by multiplicative independence of $\gamma_1,\dots,\gamma_s$, so the sequence $(D(j, \gamma^j))_{j \ge 0}$ cannot vanish identically by the shift-operator independence argument in Step~1 of the proof of \Cref{prop:torsion-free}.
+
+Let $\Gal(L/K)$ act on $R$ via $\sigma(X^c) = X^{U_\sigma c}$ (where $\sigma(\gamma^c) = \gamma^{U_\sigma c}$), fixing $t$ and acting on coefficients.
+Then evaluation at $(j, \gamma^j)$ is $\Gal(L/K)$-equivariant.
+Because $z_{h+dj} \in K$ for all $j \ge 0$, injectivity of evaluation implies that $a_h P(h+dt) J^d \in R$ is fixed by every $\sigma \in \Gal(L/K)$.
+Canceling the nonzero $\Gal(L/K)$-invariant polynomial $P(h+dt) \in K[t]$ yields
+\[
+  \left(\frac{\sigma(J)}{J}\right)^d = \frac{a_h}{\sigma(a_h)} \in L^\times
+  \qquad \text{in } L(t, X_1, \dots, X_s).
+\]
+Writing the rational function $\sigma(J)/J$ as a ratio of coprime elements in the UFD $L[t, X_1, \dots, X_s]$, the fact that its $d$-th power is a nonzero constant forces both numerator and denominator to be constants; hence $\sigma(J)/J \in L^\times$ for every $\sigma \in \Gal(L/K)$.
+
+By injectivity of evaluation, searching $j = 0, 1, 2, \dots$ terminates at an integer $j_0 \ge 0$ with $b_0 := J(j_0, \gamma^{j_0}) \in L^\times$.
+Evaluating $\sigma(J) = c_\sigma J$ ($c_\sigma \in L^\times$) at $(j_0, \gamma^{j_0})$ gives $c_\sigma = \sigma(b_0)/b_0$.
+Set
+\[
+  A_h := a_h b_0^d,
+  \qquad
+  \widetilde{J} := b_0^{-1} J \in R,
+  \qquad
+  H_h(j) := \widetilde{J}(j, \gamma^j).
+\]
+For every $\sigma \in \Gal(L/K)$, we have $\sigma(\widetilde{J}) = \sigma(b_0)^{-1} \sigma(J) = b_0^{-1} J = \widetilde{J}$, so $H_h(j) \in K$ for all $j \ge 0$, and $\sigma(A_h) = \sigma(a_h)\sigma(b_0)^d = a_h b_0^d = A_h$, so $A_h \in K^\times$.
+Equation~\eqref{eq:descended-power} holds identically.
+Writing $\widetilde{J} = \sum_c B_c(t) X^c$ over its nonzero terms ($B_c \in L[t] \setminus \{0\}$), the monic polynomial obtained as the product over all $\Gal(L/K)$-conjugates of $\prod_c (T - \gamma^c)^{1 + \deg B_c}$ has coefficients in $K$ and annihilates $(H_h(j))_{j \ge 0}$; if $G$ is independent of $t$, then every $B_c$ is constant and taking the product over distinct $\Gal(L/K)$-conjugates of $\{\gamma^c\}$ once each gives a squarefree annihilating polynomial in $K[T]$ with nonzero constant term.
+
+Finally, whenever $z_{h+dj} \neq 0$, we have $H_h(j) \in K^\times$, so dividing~\eqref{eq:descended-power} by $H_h(j)^d$ shows $z_{h+dj} \in K^d \iff A_h P(h+dj) \in K^d$.
+When $K = \Q$ and $z_{h+dj} \in \Z$, a rational number $q$ with $q^d \in \Z$ has reduced denominator $1$, so $q \in \Z$ (preserving the sign restriction when $d$ is even).
+\end{proof}

@@ -1,0 +1,582 @@
+% ==============================================================================
+\section{Complete Decision Algorithms, Exponent Dichotomy, Density, and Eventual Periodicity}\label{sec:perfect-powers}
+
+In this section we prove \Cref{thm:perfect-powers,thm:density-periodicity}.
+Following a top-down organization, we first state the four modular building blocks (\Cref{prop:exponent-order-bound,prop:single-base-one-root,prop:fixed-prime-poly,prop:poly-sqrt-bound}) and immediately assemble the proofs of \Cref{thm:perfect-powers} (\Cref{subsec:proof-thm-pp}) and \Cref{thm:density-periodicity} (\Cref{subsec:proof-thm-density}).
+We then prove the four building blocks in \Cref{subsec:proof-order-bound,subsec:proof-rank-criterion,subsec:proof-fixed-prime,subsec:proof-sqrt-poly}.
+
+\thmperfectpowers*
+
+\thmdensity*
+
+\subsection{Modular Building Blocks}\label{subsec:pp-blocks}
+
+Our first building block shows that on every multi-base branch and every single-base multi-root branch coming from an order-$k$ recurrence, every nontrivial perfect-power exponent (composite exponents included) eventually drops strictly below the recurrence order $k$.
+
+\begin{proposition}[Order Bound on Exponents for Multi-Base and Multi-Root Branches]\label{prop:exponent-order-bound}
+Assume \Cref{thm:vojta-A}.
+Fix an integer $k \ge 2$.
+For each of the following two branch types (given by finite algebraic data), one can compute an integer $M \ge 0$ such that for every integer $m > M$, the value $U_m$ is nonzero and, whenever $U_m = y^d$ for integers $|y| > 1$ and $d \ge 2$ (allowing composite $d$), we have $d \le k - 1$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Multi-base branch.)} A number field $L$, multiplicatively independent elements $\gamma_1,\dots,\gamma_s \in L^\times$, and $U_m = F(m, \gamma^m)$ where $F \in L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$ has $l$ distinct $X$-exponent vectors with $2 \le l \le k$.
+  Factoring out the monic content $P(t) \in L[t]$ of the $X$-coefficients of $F$ gives a computable factorization in $L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$,
+  \begin{equation}\label{eq:multibase-fact}
+    F(t, X) = a X^b P(t) \prod_{i=1}^h f_i(t, X)^{e_i},
+    \qquad a \in L^\times,\; b \in \Z^s,\; e_i \in \Z_{\ge 1},
+  \end{equation}
+  where $h \ge 1$ and $f_1,\dots,f_h$ are pairwise non-associate irreducibles each having at least two distinct $X$-exponent vectors.
+  For every $m > M$, if $U_m \in \Z$ then $|U_m| > 1$, and any representation $U_m = y^d$ ($y \in \Z$, $d \ge 2$) satisfies $d \mid \gcd(e_1,\dots,e_h)$ and $e_i \le l - 1 \le k - 1$ for all $i$.
+  \item \textup{(Single-base multi-root branch.)} $U_m = \lambda^m P(m)$ with $\lambda \in \Z \setminus \{0\}$ and $0 \neq P \in \Q[t]$ of degree $D \le k - 1$ having at least two distinct roots in $\Qbar$.
+\end{enumerate}
+\end{proposition}
+
+Our second building block governs the complementary single-base branches whose polynomial factor has at most one geometric root; it is completely unconditional.
+
+\begin{proposition}[Uniform Rank Criterion for Single-Base At-Most-One-Root Branches]\label{prop:single-base-one-root}
+This proposition is unconditional.
+Given $m_0 \in \Z_{\ge 0}$, $\lambda \in \Z_{\ge 1}$, $a \in \Q^\times$, $d \in \Z_{\ge 0}$, and (when $d > 0$) coprime integers $A > 0$ and $B \in \Z$, suppose that
+\[
+  U_m := a \lambda^m (Am + B)^d \in \Z \qquad \text{for all integers } m \ge m_0
+\]
+(omitting the factor $(Am + B)^d$ when $d = 0$).
+Let $S$ be the finite set of rational primes $p$ where $v_p(a) \neq 0$ or $v_p(\lambda) \neq 0$, and set $T := S$ if $d = 0$ and $T := \{p : p \mid A\}$ if $d > 0$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item In the constant case $d = 0, \lambda = 1$, emptiness, finiteness, and hit exponents are directly decidable.
+  \item Otherwise ($d > 0$ or $\lambda > 1$), one can compute an integer $M \ge m_0$ (with $AM + B > 0$ when $d > 0$, and $|U_m| > 1$ for all $m \ge M$) and a finite set $E$ of rational primes such that:
+  \begin{itemize}
+    \item for every fixed prime $\ell$ (including $\ell \in E$), the tail hit set $\{m \ge M : \exists\, y \in \Z,\, |y| > 1,\, U_m = y^\ell\}$ is either empty or infinite, and it is decidable which holds;
+    \item for every prime $\ell \notin E$, this tail hit set is nonempty (hence infinite) if and only if the rational linear system
+    \begin{equation}\label{eq:rank-system}
+      v_p(\lambda)\, x = -v_p(a) \qquad (p \in T)
+    \end{equation}
+    has a common solution $x \in \Q$;
+    \item if~\eqref{eq:rank-system} has no solution in $\Q$, then one can compute an integer $B_0 \ge 2$ such that $U_m \neq y^e$ for all $m \ge M$, all integers $e > B_0$ (including composite $e$), and all $y \in \Z$ with $|y| > 1$.
+  \end{itemize}
+  In particular, one can decide emptiness and finiteness of $\{m \ge m_0 : \exists\, y, e \in \Z,\, |y| > 1,\, e \ge 2,\, U_m = y^e\}$ and list all hits when finite.
+\end{enumerate}
+\end{proposition}
+
+Our third and fourth building blocks handle rational $\ell$-th powers of univariate polynomials $A(j) \in \Q[t]$ for a fixed prime $\ell$, providing both exact decision/enumeration and a square-root counting bound.
+
+\begin{proposition}[Fixed Prime-Exponent Rational Polynomial Powers]\label{prop:fixed-prime-poly}
+Assume \Cref{thm:vojta-A}.
+There exists a uniform halting algorithm that, given any prime $\ell$, any polynomial $A \in \Q[t]$, and any finite set $E_0 \subseteq \Z_{\ge 0}$, decides whether
+\[
+  \bigl\{j \in \Z_{\ge 0} \setminus E_0 : A(j) \in \Q^\ell\bigr\}
+  \qquad (\Q^\ell := \{q^\ell : q \in \Q\})
+\]
+is empty or finite, and outputs the complete finite list whenever it is finite.
+(Here $0$ and $\pm 1$ are included according to the equation $A(j) = q^\ell$.)
+\end{proposition}
+
+\begin{proposition}[Square-Root Counting Bound for Non-Power Rational Polynomials]\label{prop:poly-sqrt-bound}
+Assume \Cref{thm:vojta-A}.
+Given a prime $\ell$ and a polynomial $F \in \Q[t]$, one can decide whether $F = G^\ell$ for some $G \in \Q[t]$.
+If so, $F(n) \in \Q^\ell$ for all $n \in \Z_{\ge 0}$; if not, one can compute an integer $C \ge 1$ such that for every integer $N \ge 1$,
+\[
+  \#\bigl\{0 \le n < N : F(n) \in \Q^\ell\bigr\} \le C \sqrt{N}.
+\]
+\end{proposition}
+
+\subsection{Top-Down Proof of \texorpdfstring{\Cref{thm:perfect-powers}}{Theorem 1.3}}\label{subsec:proof-thm-pp}
+
+\begin{proof}[Proof of \Cref{thm:perfect-powers} assuming \Cref{prop:exponent-order-bound,prop:single-base-one-root,prop:fixed-prime-poly}]
+First note that for any integer $z$ with $|z| > 1$, every representation $z = y^d$ ($|y| > 1, d \ge 2$) yields $z = (y^{d/\ell})^\ell$ with $|y^{d/\ell}| > 1$ for every prime $\ell \mid d$.
+Hence $\mathcal{P}(u) = \bigcup_{\ell \text{ prime}} H_\ell(u)$.
+For any single explicit integer $z$, we reject $|z| \le 1$; when $|z| > 1$, every integer $e \ge 2$ with $z = y^e$ ($|y| > 1$) obeys $2^e \le |z|$, so $e \le \lfloor \log_2 |z| \rfloor$.
+Testing each integer $e \in [2, \lfloor \log_2 |z| \rfloor]$ (requiring odd $e$ when $z < 0$) by exact integer binary search on $|z|^{1/e}$ decides all hitting exponents $e$ (and in particular all hitting primes $\ell$) for $z$.
+Throughout this proof, every discarded finite prefix is processed term by term in this manner, recording all hit indices and hit exponents (with an explicit upper bound on all prefix exponents).
+
+Apply \Cref{prop:torsion-free} over $K = \Q$ to $(u_n)_{n \ge 0}$.
+This splits $n \ge 0$ into a finite prefix $0 \le n < N_0$ and finitely many pairwise disjoint arithmetic progressions $n = b + wm$ ($m \ge 0$) on which $u_{b+wm} = F_b(m, \gamma^m)$ for $F_b \in L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$.
+Observe that the number of distinct $X$-exponents in $F_b$ is at most the recurrence order $k$ (each base is $\alpha^w$ for some nonzero characteristic root $\alpha$), and the $t$-degree of every coefficient of $F_b$ is at most $k - 1$ (from the Jordan block sizes).
+Combine like $X$-exponents in $F_b$ and discard zero terms.
+We handle each branch $b$ according to the number $l$ of distinct $X$-exponents remaining in $F_b$:
+
+\proofstep{Case 1: $l = 0$ ($F_b = 0$).}
+Every term is $0$, contributing no hits.
+
+\proofstep{Case 2: $l \ge 2$ (multi-base branch).}
+Here necessarily $k \ge l \ge 2$.
+Apply \Cref{prop:exponent-order-bound}(i) to compute the factorization $F_b = a X^v P(t) \prod_{i=1}^h f_i^{e_i}$ and the threshold $M \ge 0$.
+By \Cref{prop:torsion-free}(iii), the monic content $P(t)$ lies in $\Q[t]$.
+Inspect $0 \le m \le M$ term by term.
+For $m > M$, \Cref{prop:exponent-order-bound}(i) guarantees $|u_{b+wm}| > 1$, and any hitting integer exponent $e \ge 2$ (including composite $e$) must satisfy $e \mid \gcd(e_1,\dots,e_h)$ and $e \le k - 1$.
+In particular, all tail hitting exponents are bounded by $k - 1$, and the only possible tail prime exponents belong to the finite list $\mathcal{L}_b := \{\ell \text{ prime} : \ell \mid \gcd(e_1,\dots,e_h)\}$.
+For each $\ell \in \mathcal{L}_b$, set $G := \prod_{i=1}^h f_i^{e_i / \ell}$.
+For each $h_0 \in \{M + 1, \dots, M + \ell\}$, apply \Cref{lem:power-descent} over $L/\Q$ to the progression $m = h_0 + \ell j$ ($j \ge 0$) to compute $A_{h_0} \in \Q^\times$ such that, since $u_{b+w(h_0+\ell j)} \neq 0$ and is an integer with absolute value $> 1$,
+\[
+  u_{b + w(h_0 + \ell j)} \in \{y^\ell : y \in \Z,\, |y| > 1\}
+  \quad\Longleftrightarrow\quad
+  A_{h_0} P(h_0 + \ell j) \in \Q^\ell.
+\]
+Invoke \Cref{prop:fixed-prime-poly} with input $(\ell, A_{h_0} P(h_0 + \ell t), \varnothing)$ to decide whether this sub-progression produces zero, finitely many (explicitly listed), or infinitely many hits for the prime $\ell$.
+
+\proofstep{Case 3: $l = 1$ (single-base branch).}
+By \Cref{prop:torsion-free}(iii), $u_{b+wm} = \lambda^m P(m)$ with $\lambda \in \Z \setminus \{0\}$ and $0 \neq P \in \Q[t]$ of degree $D \le k - 1$.
+If $\lambda < 0$, split $m = 2j + r$ ($r \in \{0, 1\}$), replacing $\lambda$ by $\lambda^2 > 0$ and $P(t)$ by $\lambda^r P(2t + r)$ (which preserves both the degree $D \le k - 1$ and the number of distinct roots in $\Qbar$).
+Assume henceforth that $\lambda \in \Z_{\ge 1}$.
+Factor $P(t)$ over $\Q$ (\Cref{app:algebra}) and count its distinct roots in $\Qbar$:
+\begin{itemize}
+  \item \emph{Subcase 3a: $P$ is a constant and $\lambda = 1$ (constant branch).}
+  Test the single integer $P(0)$ for all hitting exponents $e \ge 2$.
+  Every hitting prime $\ell$ yields infinitely many hits (the whole progression); all exponents are bounded by $\max(2, \lfloor \log_2 |P(0)| \rfloor)$ (or $2$ if $|P(0)| \le 1$).
+
+  \item \emph{Subcase 3b: $P$ has at least two distinct roots in $\Qbar$.}
+  Here $D \ge 2$, so $k \ge 3$.
+  Apply \Cref{prop:exponent-order-bound}(ii) to compute $M \ge 0$ past which every hitting integer exponent $e \ge 2$ (including composite $e$) obeys $e \le k - 1$.
+  Enlarge $M$ using the leading-coefficient domination bound of $P$ so that $|P(m)| > 1$ (hence $|u_{b+wm}| = \lambda^m |P(m)| > 1$) for all $m > M$.
+  Inspect $0 \le m \le M$ term by term.
+  For every prime $\ell \le k - 1$ and each $h_0 \in \{M + 1, \dots, M + \ell\}$, on $m = h_0 + \ell j$ ($j \ge 0$) we have $u_{b+w(h_0+\ell j)} = (\lambda^j)^\ell \cdot \lambda^{h_0} P(h_0 + \ell j)$.
+  Since $|u_{b+w(h_0+\ell j)}| > 1$ is an integer and $\lambda^j \in \Z_{>0}$, this term is an integer $\ell$-th power if and only if $\lambda^{h_0} P(h_0 + \ell j) \in \Q^\ell$.
+  Invoke \Cref{prop:fixed-prime-poly} on $(\ell, \lambda^{h_0} P(h_0 + \ell t), \varnothing)$ to decide emptiness, finiteness, and list all hits when finite.
+
+  \item \emph{Subcase 3c: Nonconstant branch where $P$ has at most one root in $\Qbar$.}
+  If $P$ has a root in $\Qbar$, that root is invariant under $\Gal(\Qbar/\Q)$ and hence rational, so $P(t) = a(At + B)^d$ with $a \in \Q^\times$, $d \in \Z_{\ge 1}$, and coprime integers $A > 0, B \in \Z$; if $P$ is constant (with $\lambda \ge 2$), put $d = 0$ and $a = P(0)$.
+  Apply \Cref{prop:single-base-one-root}(ii) with $m_0 = 0$ to compute $M \ge 0$ and the finite exception set $E$ of primes.
+  Inspect $0 \le m < M$ term by term.
+  For every $\ell \in E$, \Cref{prop:single-base-one-root}(ii) decides whether the tail $m \ge M$ gives no hits or infinitely many hits.
+  For $\ell \notin E$, the tail gives infinitely many hits for \emph{every} $\ell \notin E$ if~\eqref{eq:rank-system} is solvable over $\Q$, and zero hits for every $\ell \notin E$ otherwise; in the unsolvable case, \Cref{prop:single-base-one-root}(ii) additionally provides an integer upper bound $B_0$ on all tail hitting exponents (including composite exponents).
+\end{itemize}
+
+\proofstep{Merging all branches.}
+There are finitely many branches, and every index restoration map $j \mapsto b + w(h_0 + \ell j)$ or $m \mapsto b + wm$ is strictly increasing and affine.
+Collect into a single finite candidate set $\mathcal{E}$ all primes appearing in: any prefix hit, any constant-branch hit, any finite list $\mathcal{L}_b$ from Case~2, all primes $\ell \le k - 1$ from Subcase~3b, and all exception sets $E$ from Subcase~3c.
+\begin{itemize}
+  \item For each prime $\ell \in \mathcal{E}$, aggregate across all branches and prefixes: if any branch reports infinitely many hits for $\ell$, place $\ell$ in both $L_+(u)$ and $L_\infty(u)$; otherwise, take the union of all restored finite hit lists for $\ell$. If this union is nonempty, place $\ell$ in $L_+(u) \setminus L_\infty(u)$ together with its exact finite list $H_\ell(u)$.
+  \item Outside $\mathcal{E}$, either at least one Subcase~3c branch has a solvable rational system~\eqref{eq:rank-system}---in which case every prime $\ell \notin \mathcal{E}$ lies in $L_\infty(u) \subseteq L_+(u)$, so both $L_+(u)$ and $L_\infty(u)$ are cofinite in the primes (output via their finite complements in $\mathcal{E}$) and alternative~(iii)(b) holds with $B := \max(\{2\} \cup \mathcal{E})$---or no such branch exists, in which case no prime $\ell \notin \mathcal{E}$ hits at all, so $L_+(u)$ and $L_\infty(u)$ are finite subsets of $\mathcal{E}$.
+  In the latter case, every branch and prefix supplies an explicit upper bound on all hitting integer exponents $e \ge 2$ (including composite $e$), so taking $B$ to be the maximum of $2$ and all these bounds establishes alternative~(iii)(a).
+\end{itemize}
+Finally, $\mathcal{P}(u) = \varnothing \iff L_+(u) = \varnothing$, and $\mathcal{P}(u)$ is finite $\iff L_\infty(u) = \varnothing$ (because $\mathcal{P}(u) = \bigcup_\ell H_\ell(u)$, and when $L_\infty(u) = \varnothing$, $L_+(u)$ is also finite).
+When $L_\infty(u) = \varnothing$, taking the union $\bigcup_{\ell \in L_+(u)} H_\ell(u)$ outputs the exact finite set $\mathcal{P}(u)$.
+Alternatives~(iii)(a) and~(iii)(b) are mutually exclusive because there are infinitely many primes.
+All steps terminate.
+\end{proof}
+
+\subsection{Top-Down Proof of \texorpdfstring{\Cref{thm:density-periodicity}}{Theorem 1.4}}\label{subsec:proof-thm-density}
+
+\begin{proof}[Proof of \Cref{thm:density-periodicity}]
+We assume \Cref{thm:perfect-powers} and \Cref{prop:exponent-order-bound,prop:poly-sqrt-bound}.
+We first construct a purely periodic set $T = \{n \ge 0 : n \bmod q \in D\}$ and a computable integer $C \ge 1$ satisfying~\eqref{eq:sqrt-symdiff}.
+As in the proof of \Cref{thm:perfect-powers}, apply \Cref{prop:torsion-free} to decompose $n \ge 0$ into a finite prefix $0 \le n < N_0$ and finitely many pairwise disjoint arithmetic progressions, further splitting any negative single-base branch by parity $m = 2j + r$ so that every single-base branch has $\lambda \in \Z_{\ge 1}$.
+Index the resulting pairwise disjoint post-split branches as $n = b_\nu + w_\nu m$ ($m \ge 0$), where each step $w_\nu$ equals either $w$ or $2w$.
+On each branch $\nu$ (with local index $m \ge 0$), we construct a purely periodic subset $T_\nu \subseteq \Z_{\ge 0}$ (of period $q_\nu \ge 1$) and a computable constant $C_\nu \ge 1$ such that $\#((\mathcal{P}_\nu \symdiff T_\nu) \cap [0, N)) \le C_\nu \sqrt{N}$ for all $N \ge 1$, where $\mathcal{P}_\nu := \{m \ge 0 : b_\nu + w_\nu m \in \mathcal{P}(u)\}$.
+Mapping $T_\nu$ to $\{b_\nu + w_\nu m : m \in T_\nu\}$ and completing each congruence class backward to $0$ adds at most finitely many computable indices (absorbed into the error constant); taking $q := \lcm_\nu(w_\nu q_\nu)$ across all branches, combining the disjoint residue classes modulo $q$ into $D \subseteq \{0,\dots,q-1\}$, and summing the error constants (since $b_\nu + w_\nu m < N \implies m < N$) yields~\eqref{eq:sqrt-symdiff}.
+
+We construct $(T_\nu, C_\nu)$ on each branch (writing $b, w, T_b, C_b, \mathcal{P}_b$ for brevity) as follows, retaining all discarded finite prefixes for the eventual-periodicity check below.
+
+\proofstep{Case 1: Constant branches ($F_b = 0$, or $u_{b+wm} = c \in \Z$).}
+Test whether $|c| > 1$ is a perfect power; set $T_b := \Z_{\ge 0}$ if so and $T_b := \varnothing$ otherwise, with zero error.
+
+\proofstep{Case 2: Multi-base branches and single-base multi-root branches.}
+Here $k \ge 2$.
+By \Cref{prop:exponent-order-bound} (extending $M$ on single-base multi-root branches so $|P(m)| > 1$ for $m > M$), past a computable $M \ge 0$, every $m > M$ has $|u_{b+wm}| > 1$ and only prime exponents $\ell \le k - 1$ (and $\ell \mid \gcd_i e_i$ in the multi-base case) can hit.
+For each such candidate prime $\ell$ and each $h_0 \in \{M+1, \dots, M+\ell\}$, using \Cref{lem:power-descent} (multi-base) or dividing by $(\lambda^j)^\ell$ (single-base), the hitting condition on $m = h_0 + \ell j$ ($j \ge 0$) is equivalent to $Q_{\ell, h_0}(j) \in \Q^\ell$ for an explicit $Q_{\ell, h_0} \in \Q[t]$.
+Apply \Cref{prop:poly-sqrt-bound} to $(\ell, Q_{\ell, h_0})$:
+if $Q_{\ell, h_0}$ is an $\ell$-th power in $\Q[t]$, include the entire residue class $m \equiv h_0 \pmod \ell$ in $T_b$ (every $m > M$ in this class genuinely hits);
+otherwise, \Cref{prop:poly-sqrt-bound} supplies a computable constant $C_{\ell, h_0}$ bounding the hits in this sub-progression below $N$ by $C_{\ell, h_0}\sqrt{N}$.
+Taking the finite union of the included residue classes forms $T_b$, and every $m > M$ with $m \in T_b$ belongs to $\mathcal{P}_b$, while $\#((\mathcal{P}_b \setminus T_b) \cap [0, N)) \le M + 1 + \sum C_{\ell, h_0}\sqrt{N}$.
+
+\proofstep{Case 3: Single-base branches with exactly one geometric root.}
+Here $U_m = a \lambda^m (Am + B)^d \in \Z$ with $\lambda, A, d \in \Z_{\ge 1}$, $\gcd(A,B) = 1$, $a \in \Q^\times$.
+Compute $M \ge 0$ so that $Am + B > 0$ and $|U_m| > 1$ for all $m \ge M$.
+Let $S$ be the finite set of rational primes at which $a$ or $\lambda$ has nonzero valuation.
+For every prime $\ell \mid d$, the linear factor $(Am + B)^d$ automatically has valuation divisible by $\ell$ at every prime, so for $m \ge M$ we have $U_m \in \{y^\ell : y \in \Z\}$ if and only if the sign is admissible ($\ell$ odd or $a > 0$) and
+\[
+  v_p(a) + m v_p(\lambda) \equiv 0 \pmod \ell \qquad \text{for all } p \in S.
+\]
+Let $T_b \subseteq \Z_{\ge 0}$ be the union over all primes $\ell \mid d$ of the arithmetic progressions modulo $\ell$ satisfying these congruences and sign admissibility.
+Every $m \ge M$ in $T_b$ genuinely hits $\mathcal{P}_b$.
+
+Now suppose $m \ge M$ hits for some prime $\ell \nmid d$, so $U_m = y^\ell$.
+At every prime $p \notin S$, we have $\ell \mid v_p(U_m) = d v_p(Am + B)$, hence $\ell \mid v_p(Am + B)$ because $\ell \nmid d$.
+Factoring the positive integer $Am + B$ into its $S$-smooth part $b_0$ and its $S$-coprime part therefore gives
+\[
+  Am + B = b_0 z^\ell,
+  \qquad z \in \Z_{\ge 1},
+  \qquad b_0 \in \Z_{\ge 1} \text{ with } p \mid b_0 \implies p \in S
+\]
+(allowing $z = 1$).
+We bound the total number of such $m \in [M, N)$ across \emph{all} primes $\ell \nmid d$ simultaneously.
+First, for any real $Y \ge 1$, the number of positive integers of the form $z^\ell \le Y$ with $z \in \Z_{\ge 1}$ and $\ell$ prime is at most $14\sqrt{Y}$: indeed, $z = 1$ together with squares ($\ell = 2, z \ge 2$) contribute at most $\sqrt{Y}$, while pairs with $z \ge 2$ and $\ell \ge 3$ satisfy $\ell \le \log_2 Y$ and $z \le Y^{1/3}$, contributing at most $(\log_2 Y) Y^{1/3} \le 2 (\log Y) Y^{1/3} \le 12 Y^{1/2}$ (since $\log 2 > 1/2$ and $\log Y = 6 \log(Y^{1/6}) \le 6 Y^{1/6}$ for $Y \ge 1$), giving at most $13\sqrt{Y} \le 14\sqrt{Y}$.
+Put $X := (A + |B|)N \ge Am + B$ for $0 \le m < N$.
+For each fixed $S$-smooth integer $b_0 \le X$, there are at most $14\sqrt{X/b_0}$ possible values of $z^\ell \le X/b_0$, and since $A > 0$, each value determines $m$ uniquely.
+Summing over all $S$-smooth integers $b_0 \ge 1$ gives
+\[
+  \#\bigl((\mathcal{P}_b \setminus T_b) \cap [M, N)\bigr)
+  \le 14\sqrt{X} \sum_{\substack{b_0 \ge 1 \\ p \mid b_0 \Rightarrow p \in S}} b_0^{-1/2}
+  = 14\sqrt{(A + |B|)N} \prod_{p \in S} (1 - p^{-1/2})^{-1},
+\]
+which is an explicit computable multiple of $\sqrt{N}$.
+
+\proofstep{Case 4: Pure geometric branches ($U_m = a \lambda^m$, $\lambda \ge 2$, $a \in \Z \setminus \{0\}$).}
+Here $a = U_0 \in \Z \setminus \{0\}$ because $U_m \in \Z$ for all $m \ge 0$.
+Let $S$ be the finite set of primes dividing $a\lambda$, and set $\alpha := (v_p(a))_{p \in S} \in \Z_{\ge 0}^S$ and $\beta := (v_p(\lambda))_{p \in S} \in \Z_{\ge 0}^S \setminus \{0\}$.
+\begin{itemize}
+  \item \emph{Subcase 4a: $\alpha$ and $\beta$ are not proportional over $\Q$.}
+  Then there exist $p, q \in S$ with $\Delta := \alpha_p \beta_q - \alpha_q \beta_p \neq 0$.
+  Any prime $\ell$ with $U_m = y^\ell$ satisfies $\alpha_r + m \beta_r \equiv 0 \pmod \ell$ for all $r \in S$, hence $\ell \mid \Delta$.
+  For each of the finitely many primes $\ell \mid \Delta$, sign admissibility ($\ell$ odd or $a > 0$) and the linear congruences $\alpha_r + m \beta_r \equiv 0 \pmod \ell$ ($r \in S$) cut out an exact purely periodic subset of $\Z_{\ge 0}$ agreeing with $\mathcal{P}_b$ on all $m$ with $|U_m| > 1$ (missing at most $m = 0$ if $|a| = 1$).
+  Taking the union over all $\ell \mid \Delta$ yields $T_b$ with bounded constant error.
+
+  \item \emph{Subcase 4b: $\alpha$ and $\beta$ are proportional over $\Q$.}
+  Let $e := \gcd(\beta) \ge 1$ and $v := \beta / e \in \Z_{\ge 0}^S$, which is a primitive non-negative integer vector.
+  Since $\gcd(v) = 1$, there is an integer linear combination of coordinates of $v$ equal to~$1$, so writing $\alpha = c v$ forces $c \in \Z_{\ge 0}$.
+  Thus $\alpha + m\beta = (c + em)v$, and setting $g := \prod_{p \in S} p^{v_p} \ge 2$ (which is not itself a perfect power because $\gcd(v) = 1$), we have
+  \[
+    U_m = \operatorname{sgn}(a) \cdot g^{c + em} \qquad (m \ge 0).
+  \]
+  We take $T_b := \Z_{\ge 0}$ (the entire branch).
+  If $a > 0$, then every $m$ with $c + em \ge 2$ belongs to $\mathcal{P}_b$, so $T_b \setminus \mathcal{P}_b \subseteq \{0, 1\}$ is finite (at most $m = 0, 1$ when $c + em \le 1$).
+  If $a < 0$, then $U_m = -g^{c+em}$ cannot be an even power; it is an odd $\ell$-th power ($\ell \ge 3$) if and only if $\ell \mid (c + em)\gcd(v) = c + em$.
+  Hence for $m \ge 0$, $U_m \in \mathcal{P}_b$ if and only if $c + em$ has an odd prime divisor, i.e., $c + em \notin \{0\} \cup \{2^j : j \ge 0\}$.
+  Therefore the missing set $T_b \setminus \mathcal{P}_b$ is
+  \begin{equation}\label{eq:neg-geom-missing}
+    T_b \setminus \mathcal{P}_b = \{m \ge 0 : c + em = 0\} \cup \{m \ge 0 : \exists\, j \ge 0,\; c + em = 2^j\}.
+  \end{equation}
+  For $0 \le m < N$, the number of such missing indices is at most $1 + (1 + \log_2(c + eN)) \le C_b \sqrt{N}$ for a computable integer $C_b$.
+  Moreover, finiteness of~\eqref{eq:neg-geom-missing} is decidable: iterate $2^j \bmod e$ for $j = 0, 1, \dots$ until a residue repeats.
+  If $c \bmod e$ appears in the periodic cycle, then $2^j \equiv c \pmod e$ holds for infinitely many $j$ with $2^j \ge c$, so $T_b \setminus \mathcal{P}_b$ is infinite; if $c \bmod e$ does not appear in the cycle, then only pre-periodic values of $j$ can satisfy $2^j \equiv c \pmod e$, and testing each for $2^j \ge c$ (plus $m = 0$ if $c = 0$) outputs the exact finite set $T_b \setminus \mathcal{P}_b$.
+\end{itemize}
+
+\proofstep{Density, uniqueness, eventual periodicity, and sharpness.}
+Combining all branches establishes~\eqref{eq:sqrt-symdiff}.
+Since $\#(T \cap [0, N)) = \frac{|D|}{q} N + O(1)$, dividing~\eqref{eq:sqrt-symdiff} by $N$ gives natural density $|D|/q$, proving~(i).
+If $T'$ is another purely periodic subset of $\Z_{\ge 0}$ satisfying~\eqref{eq:sqrt-symdiff}, then $T \symdiff T'$ is a purely periodic set of natural density~$0$, hence empty (any nonempty purely periodic set contains an entire arithmetic progression and has positive density), proving~(ii).
+
+For~(iii), note that $\mathcal{P}(u)$ is eventually periodic if and only if it agrees up to a finite set with some purely periodic set $T'$; by uniqueness~(ii), necessarily $T' = T$, so $\mathcal{P}(u)$ is eventually periodic if and only if both $T \setminus \mathcal{P}(u)$ and $\mathcal{P}(u) \setminus T$ are finite.
+\begin{itemize}
+  \item \emph{Deciding $T \setminus \mathcal{P}(u)$.} Past the maximum finite threshold $N_*$ of all branches, every $n \in T$ lies in a unique branch, and by construction every branch except Subcase~4b with $a < 0$ satisfies $n \in \mathcal{P}(u)$ for all $n \in T$ past $N_*$.
+  Thus $T \setminus \mathcal{P}(u)$ is finite if and only if every negative proportional pure-geometric branch (Subcase~4b, $a < 0$) has finite missing set~\eqref{eq:neg-geom-missing}, which is decided by the $2^j \bmod e$ cycle test above; when finite, combining the finite missing sets~\eqref{eq:neg-geom-missing} with direct inspection of $T \cap [0, N_*]$ lists $T \setminus \mathcal{P}(u)$ completely.
+  \item \emph{Deciding $\mathcal{P}(u) \setminus T$.} We have $\mathcal{P}(u) \setminus T = \bigcup_{r \in \{0,\dots,q-1\} \setminus D} (\mathcal{P}(u) \cap (r + q\Z_{\ge 0}))$.
+  For each $r \notin D$, the subsequence $v^{(r)}_j := u_{r + qj}$ ($j \ge 0$) is a computable integer LRS (its transition matrix is $M^q$ where $M$ is the companion matrix of $u$, with initial vector $M^r x_0$, giving an integer characteristic polynomial and initial values).
+  Apply \Cref{thm:perfect-powers}(ii) to each $v^{(r)}$ to decide finiteness of $\mathcal{P}(v^{(r)})$ and enumerate it when finite.
+\end{itemize}
+Thus eventual periodicity is decidable, and whenever it holds we output $q$ and the exact finite symmetric difference $(T \setminus \mathcal{P}(u)) \cup (\mathcal{P}(u) \setminus T)$.
+
+Finally, for $u_n = n$ ($u_0 = 0, u_1 = 1, u_{n+2} = 2u_{n+1} - u_n$), Case~3 gives $T = \varnothing$ while $\mathcal{P}(u) \cap [0, N)$ contains all squares $y^2 < N$ ($y \ge 2$), numbering $\lfloor \sqrt{N - 1} \rfloor - 1 = \sqrt{N} + O(1)$, so $O(\sqrt{N})$ cannot be strengthened to $o(\sqrt{N})$.
+For $u_n = -2^n$, Subcase~4b gives $T = \Z_{\ge 0}$ (density~$1$) while $T \setminus \mathcal{P}(u) = \{0\} \cup \{2^j : j \ge 0\}$ is infinite, so density~$1$ does not imply eventual periodicity.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:exponent-order-bound}}{Proposition 6.1}}\label{subsec:proof-order-bound}
+
+\begin{proof}[Proof of \Cref{prop:exponent-order-bound}]
+\textbf{Part~(i): Multi-base branch.}\enspace
+Compute the UFD factorization~\eqref{eq:multibase-fact} in $L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$ (see \Cref{app:algebra}).
+Factoring out the monic content $P(t)$ of the $X$-coefficients removes all irreducible factors with a single $X$-exponent; since $F$ has $l \ge 2$ distinct $X$-exponents, we have $h \ge 1$ and each $f_i$ has at least two distinct $X$-exponents.
+Moreover, localizing further at $t$ leaves $f_1,\dots,f_h$ pairwise non-associate irreducibles in $L[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$.
+
+We first prove $e_i \le l - 1$ for every $1 \le i \le h$.
+Choose an integer vector $u \in \Z^s$ separating all pairs of distinct $X$-exponent vectors in the supports of $F$ and of every $f_i$ (avoiding finitely many proper hyperplanes in $\R^s$).
+Substitute $X_j = z^{u_j}$ into~\eqref{eq:multibase-fact} to obtain an identity in $L(t)[z^{\pm 1}]$.
+Because $u$ separates the $X$-exponents of $F$, the specialization $F(t, z^u)$ has \emph{exactly} $l$ nonzero terms:
+\[
+  F(t, z^u) = \sum_{j=1}^l b_j(t) z^{n_j},
+  \qquad b_j(t) \in L(t)^\times,\quad n_1,\dots,n_l \in \Z \text{ pairwise distinct}.
+\]
+Because $u$ separates the $X$-exponents of $f_i$ and $f_i$ has at least two distinct $X$-exponents, $f_i(t, z^u)$ is a non-unit in $L(t)[z^{\pm 1}]$ and therefore has a root $\xi \in \overline{L(t)}^\times$.
+Then $\xi$ is a root of $F(t, z^u)$ of multiplicity at least $e_i$.
+Suppose for the sake of contradiction that $e_i \ge l$.
+Then the operator $D_z := z \frac{d}{dz}$ satisfies $(D_z^p F(t, z^u))(\xi) = 0$ for all $0 \le p \le l - 1$ (since $D_z^p g$ is a polynomial-in-$z$ linear combination of $g, g', \dots, g^{(p)}$).
+Explicitly,
+\[
+  \sum_{j=1}^l n_j^p \bigl(b_j(t) \xi^{n_j}\bigr) = 0 \qquad (0 \le p \le l - 1).
+\]
+Because $n_1,\dots,n_l$ are pairwise distinct and $\operatorname{char} L(t) = 0$, the $l \times l$ Vandermonde matrix $(n_j^p)$ is invertible, forcing $b_j(t) \xi^{n_j} = 0$ for all $j$, a contradiction.
+Hence $e_i \le l - 1 \le k - 1$ for every $1 \le i \le h$.
+
+Next, let $p_1,\dots,p_r \in L[t]$ be the distinct monic irreducible factors of $P(t)$ other than $t$, and consider the squarefree list $(g_1,\dots,g_q) := (f_1,\dots,f_h, p_1,\dots,p_r)$ in $L[t^{\pm 1}, X_1^{\pm 1}, \dots, X_s^{\pm 1}]$.
+Let $S \subset M_L$ contain $M_L^\infty$ and all finite places where $a$, any $\gamma_j$, or any nonzero coefficient of any $g_i$ fails to be a unit.
+By \Cref{thm:exclusive-valuations} (or directly by \Cref{cor:linear-exclusive} applied to $g_1,\dots,g_q$ with $S_0 = S \cap M_L^\fin$), we compute $M \ge 0$ such that for every $m > M$, all $g_i(m, \gamma^m)$ are nonzero and for every $1 \le i \le h$ there exists a finite place $v \in M_L^\fin \setminus S$ with $v(m) = 0$, $v(f_i(m, \gamma^m)) = 1$, and $v(g_{i'}(m, \gamma^m)) = 0$ for all $i' \neq i$.
+At such a place $v$, $a$, $(\gamma^b)^m$, $m$, and every factor $p_j(m)$ of $P(m)$ are $v$-units (since $v(g_{i'}(m, \gamma^m)) = 0$ for all $i' \neq i$, and $v(m) = 0$ handles any $t$-factor of $P$), so
+\[
+  v(U_m) = e_i \ge 1.
+\]
+Hence $U_m \neq 0$, and if $U_m \in \Z$, then $v(U_m) = e_i > 0$ implies $|U_m| > 1$.
+Furthermore, if $U_m = y^d$ ($y \in \Z, d \ge 2$), then $e_i = v(U_m) = d v(y)$ with $v(y) \in \Z$ (no unramifiedness hypothesis is needed because $v$ is normalized to value group $\Z$ on $L^\times$), so $d \mid e_i$ for every $1 \le i \le h$.
+Thus $d \mid \gcd(e_1,\dots,e_h)$ and $d \le e_1 \le l - 1 \le k - 1$.
+
+\proofstep{Part~(ii): Single-base multi-root branch.}
+Pick a positive integer $B$ such that $B P \in \Z[t]$, and let $R \in \Z[t]$ be a primitive squarefree integer polynomial with the same roots as $P$, so $j := \deg R \ge 2$ and $R \mid BP$ in $\Q[t]$.
+Let $S$ be the finite set of places of $\Q$ consisting of $\infty$, all prime divisors of $B\lambda$ and of the leading coefficient of $R$, and all prime divisors of the denominator of $BP/R \in \Q[t]$ (so $R \mid BP$ in $\Z[S_{\fin}^{-1}][t]$).
+
+On $\PP^1_\Q$ with homogeneous coordinates $[U : V]$ ($t = U/V$), let $D_{\PP^1} := V(R) + [\infty]$ be the reduced divisor of the $j$ distinct geometric roots of $R$ together with $\infty$.
+In characteristic zero, $D_{\PP^1}$ is reduced with geometric normal crossings.
+On the standard model of $\PP^1$ over $\Z[S_{\fin}^{-1}]$, the homogeneous polynomial $V \cdot V^j R(U/V)$ cuts out the exact support of $D_{\PP^1}$ and is locally primitive at every prime $p \notin S$ (its leading $U^j V$-coefficient is the leading coefficient of $R$, a $p$-unit).
+For any integer $m \ge 1$, the point $[m : 1]$ reduces into $D_{\PP^1}$ modulo $p \notin S$ if and only if $p \mid R(m)$.
+Since $\divop(dt) = -2[\infty]$ and $\divop(R(t)) = D_{\PP^1} - (j+1)[\infty]$, we have $K_{\PP^1} + D_{\PP^1} \sim (j - 1)[\infty] = \OO_{\PP^1}(j - 1)$.
+Take $A = \OO_{\PP^1}(1)$, presenting $\OO_{\PP^1}(j-1)$ and $\OO_{\PP^1}(1)$ by all monomials of degree $j - 1$ and $1$ respectively (minus the trivial bundle with section~$1$), so that for all integers $m \ge 2$,
+\[
+  h_{K_{\PP^1} + D_{\PP^1}}([m:1]) = (j - 1)\log m,
+  \qquad
+  h_A([m:1]) = \log m.
+\]
+Apply \Cref{thm:vojta-A} over $\Q$ ($\Disc \Q = 1$) with $S_0 = S$ and $\eps := \frac{1}{2k} > 0$.
+The returned proper closed subset $Z \subsetneq \PP^1_\Q$ is finite (defined by a nonzero homogeneous polynomial); dehomogenizing at $V = 1$ and taking a standard root bound gives a computable integer $M_0 \ge 2$ such that for all $m > M_0$, $P(m)R(m) \neq 0$ and
+\begin{equation}\label{eq:p1-order-lower}
+  \left(j - 1 - \frac{1}{2k}\right)\log m
+  \le \sum_{\substack{p \notin S \\ p \mid R(m)}} \log p + C.
+\end{equation}
+
+Now suppose $m > M_0$ and $U_m = \lambda^m P(m) = y^d$ with $|y| > 1$ and $d \ge k$.
+For every prime $p \notin S$ dividing $R(m)$, since $R \mid BP$ in $\Z[S_{\fin}^{-1}][t]$ and $p \nmid B\lambda$, we have
+\[
+  0 < v_p\bigl(R(m)\bigr) \le v_p\bigl(BP(m)\bigr) = v_p(U_m) = d\, v_p(y),
+\]
+so $v_p(BP(m)) \ge d$.
+Let $H_0 \ge 1$ be the sum of the absolute values of the integer coefficients of $BP \in \Z[t]$; then $0 < |BP(m)| \le H_0 m^D$, and therefore
+\[
+  \sum_{\substack{p \notin S \\ p \mid R(m)}} \log p
+  \le \frac{1}{d} \log |BP(m)|
+  \le \frac{D \log m + \log H_0}{d}.
+\]
+Because $j \ge 2$, $D \le k - 1$, and $d \ge k$, we have
+\[
+  j - 1 - \frac{1}{2k} - \frac{D}{d}
+  \ge 1 - \frac{1}{2k} - \frac{k - 1}{k}
+  = \frac{1}{2k} > 0.
+\]
+Combining with~\eqref{eq:p1-order-lower} yields $\frac{1}{2k}\log m \le C + \frac{\log H_0}{k}$, giving an explicit upper bound $M \ge M_0$ independent of $d \ge k$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:single-base-one-root}}{Proposition 6.2}}\label{subsec:proof-rank-criterion}
+
+\begin{proof}[Proof of \Cref{prop:single-base-one-root}]
+In the constant case $d = 0, \lambda = 1$, testing the single integer $a$ for $|a| > 1$ and prime exponents $\ell \le \lfloor \log_2 |a| \rfloor$ (odd if $a < 0$) settles part~(i).
+
+Assume now that $d > 0$ or $\lambda > 1$.
+Search upward from $m_0$ for an integer $M \ge m_0$ such that $AM + B > 0$ (when $d > 0$) and $|U_M| > 1$; this terminates because $|U_m|$ is strictly increasing and unbounded once $Am + B > 0$ (or when $d = 0, \lambda > 1$).
+For every $m \ge M$, we have $|U_m| > 1$ and $\operatorname{sgn}(U_m) = \operatorname{sgn}(a)$.
+Test $m_0 \le m < M$ term by term.
+
+For any prime $\ell$, write $\alpha_p := v_p(a)$ and $\beta_p := v_p(\lambda)$ for $p \in S$.
+If $a < 0$ and $\ell = 2$, no $m \ge M$ can satisfy $U_m = y^2$.
+Otherwise, partition $m \ge M$ by residue classes $m \equiv r \pmod \ell$ ($0 \le r < \ell$):
+\begin{itemize}
+  \item \emph{Case $\ell \mid d$ (including $d = 0$).} Since $\ell \mid v_p((Am+B)^d)$ for every prime $p$ and $v_p(U_m) = \alpha_p + m\beta_p + d v_p(Am+B)$, the tail condition $U_m = y^\ell$ holds for $m \ge M$ with $m \equiv r \pmod \ell$ if and only if
+  \begin{equation}\label{eq:cong-mod-ell}
+    \alpha_p + r \beta_p \equiv 0 \pmod \ell \qquad \text{for all } p \in S.
+  \end{equation}
+  Whenever~\eqref{eq:cong-mod-ell} holds for some $r$, the entire tail of the progression $m \equiv r \pmod \ell$ hits, giving infinitely many solutions.
+
+  \item \emph{Case $\ell \nmid d$ (hence $d > 0$).} For each $p \in S$, let $c_p \in \{0,\dots,\ell - 1\}$ be the unique representative of $-(\alpha_p + r\beta_p) d^{-1} \pmod \ell$, and put $C_r := \prod_{p \in S} p^{c_p} \in \Z_{\ge 1}$.
+  Because $Am + B$ is a positive integer, the condition $\ell \mid v_p(U_m)$ for all primes $p$ (which works even when $a$ has nontrivial denominator) is equivalent to $v_p(Am + B) \equiv c_p \pmod \ell$ for $p \in S$ and $\ell \mid v_p(Am + B)$ for $p \notin S$, i.e.,
+  \begin{equation}\label{eq:param-linear}
+    Am + B = C_r z^\ell, \qquad C_r z^\ell \equiv Ar + B \pmod{A\ell}, \qquad z \in \Z_{\ge 1},\quad C_r z^\ell \ge AM + B.
+  \end{equation}
+  Indeed, the congruence $C_r z^\ell \equiv Ar + B \pmod{A\ell}$ ensures both that $m = (C_r z^\ell - B)/A \in \Z$ and that $m \equiv r \pmod \ell$ (even when $\gcd(A, \ell) > 1$); conversely, any $z \ge 1$ satisfying~\eqref{eq:param-linear} makes $v_p(U_m)$ divisible by $\ell$ for all $p$, and since $U_m \in \Z$ with admissible sign, $U_m = y^\ell$ for $y \in \Z$, $|y| > 1$.
+  Checking~\eqref{eq:param-linear} by enumerating $z \bmod A\ell$ decides solubility; any valid residue class for $z$ yields infinitely many $z \ge 1$ and strictly increasing $m \ge M$.
+\end{itemize}
+Thus for every fixed prime $\ell$, the tail hit set is either empty or infinite, and decidably so.
+
+To handle all primes uniformly, construct the finite set $E$ of primes as follows:
+start with $E := \{2\} \cup S$ (and if $d > 0$, adjoin all prime divisors of $d A \varphi(A)$, where $\varphi(1) = 1$).
+For any prime $\ell \notin E$:
+\begin{itemize}
+  \item If $d > 0$, then $\ell \nmid d$ and $\gcd(\ell, A) = 1$, so~\eqref{eq:param-linear} splits by the Chinese Remainder Theorem into $C_r z^\ell \equiv B \pmod A$ and $C_r z^\ell \equiv Ar + B \pmod \ell$.
+  Modulo $\ell$, since $\ell \notin S$ we have $\ell \nmid C_r$, and $z^\ell \equiv z \pmod \ell$, so the second congruence is always solvable.
+  Modulo $A$, since $\gcd(A, B) = 1$, solubility of $C_r z^\ell \equiv B \pmod A$ requires $\gcd(C_r, A) = 1$; conversely, if $\gcd(C_r, A) = 1$, then $C_r^{-1} B \in (\Z/A\Z)^\times$ is an $\ell$-th power in $(\Z/A\Z)^\times$ because $\gcd(\ell, \varphi(A)) = 1$ (raising to the inverse of $\ell \bmod \varphi(A)$).
+  Finally, $\gcd(C_r, A) = 1$ holds if and only if $c_p = 0$ for every $p \mid A$ with $p \in S$, which is equivalent to $\alpha_p + r\beta_p \equiv 0 \pmod \ell$ for all $p \in T = \{p : p \mid A\}$ (for $p \mid A$ with $p \notin S$, $\alpha_p = \beta_p = 0$ holds automatically).
+  \item If $d = 0$, the condition~\eqref{eq:cong-mod-ell} is already $\alpha_p + r\beta_p \equiv 0 \pmod \ell$ for all $p \in T = S$.
+\end{itemize}
+Now form the integer matrix $M_1 := (\beta_p)_{p \in T}$ and augmented matrix $M_2 := (\beta_p, -\alpha_p)_{p \in T}$.
+For each of $M_1$ and $M_2$, pick a nonzero minor of size equal to its $\Q$-rank (taking $1$ if the rank is $0$), and adjoin all prime divisors of these two minors to $E$.
+For every $\ell \notin E$, neither matrix drops rank modulo $\ell$, while all larger minors already vanish in $\Z$, so $\rank_{\mathbb{F}_\ell}(M_i) = \rank_\Q(M_i)$ for $i = 1, 2$.
+By Rouch\'e--Capelli, the linear congruence $\alpha_p + r\beta_p \equiv 0 \pmod \ell$ ($p \in T$) has a solution $r \in \mathbb{F}_\ell$ if and only if $\rank_{\mathbb{F}_\ell}(M_1) = \rank_{\mathbb{F}_\ell}(M_2)$, which is equivalent to $\rank_\Q(M_1) = \rank_\Q(M_2)$, i.e., solubility of~\eqref{eq:rank-system} over $\Q$ (including when $T = \varnothing$).
+
+Finally, suppose~\eqref{eq:rank-system} has no solution in $\Q$, and suppose $m \ge M$ satisfies $U_m = y^e$ for some integer $e \ge 2$ (possibly composite) and $y \in \Z$, $|y| > 1$.
+For every $p \in T$, if $d > 0$ then $p \mid A$ and $\gcd(A, B) = 1$ imply $p \nmid (Am + B)$, while if $d = 0$ there is no linear factor; hence in both cases $v_p(U_m) = \alpha_p + m\beta_p$, so
+\[
+  e \mid (\alpha_p + m\beta_p) \qquad \text{for all } p \in T.
+\]
+If $\beta_p = 0$ for all $p \in T$, then since~\eqref{eq:rank-system} is unsolvable, some $p \in T$ has $\alpha_p \neq 0$, whence $e \mid \alpha_p$ and $e \le |\alpha_p|$.
+Otherwise, choose $p \in T$ with $\beta_p \neq 0$; since $x = -\alpha_p/\beta_p$ fails to solve~\eqref{eq:rank-system}, there exists $q \in T$ with $\Delta_{pq} := \beta_p \alpha_q - \beta_q \alpha_p \neq 0$.
+Then $e$ divides $\beta_p(\alpha_q + m\beta_q) - \beta_q(\alpha_p + m\beta_p) = \Delta_{pq}$, so $e \le |\Delta_{pq}|$.
+Setting $B_0 := \max(2, |\alpha_p|)$ (resp.\ $\max(2, |\Delta_{pq}|)$) gives the desired uniform bound on all composite exponents $e$.
+In particular, if~\eqref{eq:rank-system} is solvable over $\Q$ or any $\ell \in E$ has a nonempty tail hit set, then $\{m \ge m_0 : \exists\, y, e \in \Z,\, |y| > 1,\, e \ge 2,\, U_m = y^e\}$ is infinite; otherwise the tail $m \ge M$ has no hits and the tested hits in $[m_0, M)$ form the exact finite list.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:fixed-prime-poly}}{Proposition 6.3} via \texorpdfstring{$\PP^1$}{P1} Truncation and Pell Congruences}\label{subsec:proof-fixed-prime}
+
+We break the proof of \Cref{prop:fixed-prime-poly} into two clean lemmas: \Cref{lem:p1-truncation} handles all high-root-count cases via \Cref{thm:vojta-A} on $\PP^1_\Q$, and \Cref{lem:low-degree-pell} handles the complementary low-degree cases unconditionally (including the quadratic Pell-congruence case $k = \ell = 2$).
+
+\begin{lemma}[Uniform $\PP^1$ Truncation Cutoff for High Root Count]\label{lem:p1-truncation}
+Assume \Cref{thm:vojta-A}.
+Let
+\[
+  F(t) = a \prod_{i=1}^h Q_i(t)^{d_i} \in \Q[t],
+  \qquad a \in \Q^\times,\quad d_i \in \Z_{\ge 1},
+\]
+where $Q_1,\dots,Q_h \in \Q[t]$ are distinct monic nonconstant irreducible polynomials, and put $k := \sum_{i=1}^h \deg Q_i$.
+Let $S_*$ be a finite set of rational primes and $L \ge 2$ an integer satisfying
+\begin{equation}\label{eq:k-L-gap}
+  k - 1 > \frac{k}{L}.
+\end{equation}
+Then one can compute an integer $M \ge 2$ such that for every integer $m > M$, every prime $\ell \ge L$ with $\ell \nmid \prod_{i=1}^h d_i$, and every $w \in \Q^\times$ whose $p$-adic valuation is zero for all $p \notin S_*$ (allowing $w$ to vary with $m$ and $\ell$), we have $w F(m) \notin \Q^\ell$.
+\end{lemma}
+
+\begin{proof}
+Clear denominators of each $Q_i$ by multiplying by a positive integer to obtain $R_i \in \Z[t]$, absorbing the scale factors into $a' \in \Q^\times$ so $F = a' \prod_{i=1}^h R_i^{d_i}$, and set $R := \prod_{i=1}^h R_i \in \Z[t]$ (of degree $k$, squarefree).
+For every pair $1 \le i < j \le h$, use the extended Euclidean algorithm in $\Q[t]$ and clear denominators to compute a nonzero integer $b_{ij} \in (R_i, R_j) \subset \Z[t]$.
+Let $S$ consist of $\infty$, $S_*$, all primes with $v_p(a') \neq 0$, all prime divisors of the leading coefficient of $R$, and all prime divisors of $\prod_{i < j} b_{ij}$.
+Then any prime $p \notin S$ dividing $R(m) \neq 0$ divides $R_i(m)$ for a unique index $i$.
+
+Apply \Cref{thm:vojta-A} on $\PP^1_\Q$ with $D_{\PP^1} = V(R) + [\infty]$, $A = \OO_{\PP^1}(1)$, $S_0 = S$, and $\eps := \frac{1}{2}(k - 1 - k/L) > 0$, using the exact same standard model, locally primitive equation $V \cdot V^k R(U/V) = 0$, and monomial height presentations as in the proof of \Cref{prop:exponent-order-bound}(ii).
+This computes $M_0 \ge 2$ and $C \ge 1$ such that for all integers $m > M_0$, $R(m) \neq 0$ and
+\[
+  (k - 1 - \eps) \log m \le \sum_{\substack{p \notin S \\ p \mid R(m)}} \log p + C.
+\]
+Suppose $m > M_0$ and $w F(m) = q^\ell$ for some $q \in \Q$, some prime $\ell \ge L$ with $\ell \nmid \prod_i d_i$, and some $S_*$-unit $w \in \Q^\times$.
+Then $q \neq 0$, and for every prime $p \notin S$ dividing $R(m)$, $p$ divides a unique $R_i(m)$, while $w$ and $a'$ are $p$-units; hence $\ell \mid v_p(w F(m)) = d_i v_p(R_i(m))$, and since $\ell \nmid d_i$ is prime, $\ell \mid v_p(R_i(m)) = v_p(R(m))$.
+Letting $H \ge 1$ be the sum of the absolute values of the integer coefficients of $R$, we get
+\[
+  \sum_{\substack{p \notin S \\ p \mid R(m)}} \log p
+  \le \frac{1}{\ell} \log |R(m)|
+  \le \frac{k \log m + \log H}{L}.
+\]
+Combining with the lower bound yields $\eps \log m \le C + (\log H)/L$.
+Using $\log 2 > 1/2$ and $\log H \le H$, setting
+\[
+  M := \max\bigl(M_0,\; 2^{\lceil 2(C + H)/\eps \rceil}\bigr)
+\]
+ensures that no solutions exist for $m > M$.
+\end{proof}
+
+\begin{lemma}[Low-Degree Root Sets and Pell-Congruence Branches]\label{lem:low-degree-pell}
+This lemma is unconditional.
+Given a prime $\ell$, $a \in \Q^\times$, distinct monic nonconstant irreducible polynomials $Q_1,\dots,Q_h \in \Q[t]$, and integers $1 \le d_i < \ell$, set $F(t) := a \prod_{i=1}^h Q_i(t)^{d_i}$ and $k := \sum_{i=1}^h \deg Q_i$ (allowing $h = 0, k = 0$).
+If $k \le 1$, or if $k = 2$ and $\ell = 2$, there is a halting algorithm deciding whether $\{j \in \Z_{\ge 0} : F(j) \in \Q^\ell\}$ is empty or finite, and listing all hits when finite.
+\end{lemma}
+
+\begin{proof}
+Testing whether a single rational number $r \in \Q$ belongs to $\Q^\ell$ is exact (zero passes; for $r \neq 0$, check sign when $\ell = 2$ and test the reduced numerator and denominator for integer $\ell$-th powers by binary search).
+This immediately settles $k = 0$.
+
+\proofstep{Case $k = 1$.}
+Clearing the denominator of the unique linear factor $Q_1$ writes $F(j) = a' (Aj + B)^d$ with $a' \in \Q^\times$, $A \in \Z_{\ge 1}$, $B \in \Z$, and $1 \le d < \ell$.
+Test all finitely many $j \in \Z_{\ge 0}$ with $Aj + B \le 0$ directly.
+For $Aj + B > 0$, if $\ell = 2$ and $a' < 0$, no further hits exist.
+Otherwise, for each prime $p$ with $v_p(a') \neq 0$, let $c_p \in \{0,\dots,\ell-1\}$ be the unique representative of $-v_p(a') d^{-1} \pmod \ell$, and set $C := \prod_p p^{c_p} \in \Z_{\ge 1}$.
+Then $F(j) \in \Q^\ell$ with $Aj + B > 0$ is equivalent to $Aj + B = C z^\ell$ for some $z \in \Z_{\ge 1}$.
+Testing whether the congruence $C z^\ell \equiv B \pmod A$ has a solution $z \bmod A$ decides whether infinitely many positive $z$ (hence infinitely many distinct $j \ge 0$) arise; if not, return the finite prefix list.
+
+\proofstep{Case $k = 2, \ell = 2$.}
+Here every $d_i = 1$, so $F$ is a squarefree quadratic polynomial in $\Q[t]$.
+Multiplying $F$ by a positive integer square clears denominators without changing membership in $\Q^2$, yielding $Aj^2 + Bj + C$ with $A, B, C \in \Z$, $A \neq 0$, and discriminant $\Delta := B^2 - 4AC \neq 0$.
+Because an integer is in $\Q^2$ if and only if it is in $\Z^2$, completing the square shows that $j \in \Z_{\ge 0}$ is a hit if and only if there exist integers $X := 2Aj + B$ and $Y := 2\sqrt{Aj^2 + Bj + C}$ satisfying
+\begin{equation}\label{eq:pell-system}
+  X^2 - A Y^2 = \Delta,
+  \qquad X \equiv B \pmod{2|A|},
+  \qquad Y \equiv 0 \pmod 2,
+  \qquad \frac{X - B}{2A} \ge 0.
+\end{equation}
+If $A < 0$, then either $\Delta < 0$ (no solutions) or $X^2, |A|Y^2 \le \Delta$, solved by finite enumeration.
+If $A = s^2 > 0$ is a square, factor $(X - sY)(X + sY) = \Delta$ over all finitely many signed divisor pairs of $\Delta$ and filter by~\eqref{eq:pell-system}.
+
+Assume now that $A > 0$ is not a square.
+Test all finitely many $j \in \Z_{\ge 0}$ with $2Aj + B \le 0$ directly.
+It remains to decide whether~\eqref{eq:pell-system} has any solution with $X > 0$; we show that if one exists, then infinitely many distinct $j \ge 0$ exist, and this is decidable.
+
+First, we search over $(u, v) \in \Z_{\ge 1}^2$ by increasing $\max(u, v)$ for a Pell unit $\eta = u + v\sqrt{A} > 1$ with $u^2 - Av^2 = 1$.
+To verify termination, note that for every integer $H \ge 1$, pigeonholing the fractional parts of $0, \sqrt{A}, \dots, H\sqrt{A}$ into $H$ intervals of length $1/H$ gives integers $1 \le y \le H$ and $x$ with $|x - y\sqrt{A}| < 1/H$, hence $0 < |x^2 - Ay^2| < (2H\sqrt{A} + 1)/H \le 2\sqrt{A} + 1$.
+Since $\sqrt{A}$ is irrational, varying $H$ produces infinitely many distinct pairs $(x, y)$ sharing the same nonzero norm $N = x^2 - Ay^2$ and the same residues $(x \bmod |N|, y \bmod |N|)$.
+Taking two such elements with $x_2 + y_2\sqrt{A} > x_1 + y_1\sqrt{A} > 0$, the quotient $(x_2 + y_2\sqrt{A})/(x_1 + y_1\sqrt{A}) = \frac{1}{N}((x_2 x_1 - A y_2 y_1) + (y_2 x_1 - x_2 y_1)\sqrt{A})$ has integer coefficients (both numerators vanish modulo $|N|$), norm~$1$, and value $> 1$.
+Thus the search for $\eta = u + v\sqrt{A} > 1$ terminates.
+
+Now suppose $(X, Y)$ solves~\eqref{eq:pell-system} with $X > 0$.
+Replacing $Y$ by $-Y$ if needed preserves~\eqref{eq:pell-system} and ensures $W := X + Y\sqrt{A} > 0$.
+Multiplying $W$ by a unique integer power of $\eta$ (noting $\eta^{-1} = u - v\sqrt{A} \in \Z[\sqrt{A}]$) moves $W$ to a representative $W_0 = X_0 + Y_0\sqrt{A} \in \Z[\sqrt{A}]$ of norm $X_0^2 - A Y_0^2 = \Delta$ satisfying $1 \le W_0 < \eta$.
+Its conjugate $W_0' = X_0 - Y_0\sqrt{A} = \Delta / W_0$ satisfies $|W_0'| \le |\Delta|$, whence
+\[
+  |X_0| \le \frac{\eta + |\Delta|}{2},
+  \qquad
+  |Y_0| \le \frac{\eta + |\Delta|}{2\sqrt{A}}.
+\]
+Enumerate all integer pairs $(X_0, Y_0)$ within computable rational upper bounds of these intervals and retain those with $X_0^2 - A Y_0^2 = \Delta$ and $1 \le X_0 + Y_0\sqrt{A} < \eta$ (checking quadratic inequalities via signs and squaring).
+Multiplication by $\eta$ acts on $(X, Y)^{\mathsf{T}}$ by the unimodular integer matrix $M_\eta := \bigl(\begin{smallmatrix} u & Av \\ v & u \end{smallmatrix}\bigr)$ of determinant~$1$.
+Modulo $2A$, $M_\eta$ permutes the finite set $(\Z / 2A\Z)^2$, so iterating $M_\eta^h (X_0, Y_0)^{\mathsf{T}} \bmod 2A$ from $h = 0$ until returning to $(X_0, Y_0)^{\mathsf{T}} \bmod 2A$ visits every residue state achieved by $h \in \Z$.
+If any representative $(X_0, Y_0)$ reaches a state satisfying $X_h \equiv B \pmod{2A}$ and $Y_h \equiv 0 \pmod 2$, then taking arbitrarily large positive integers $h$ in that congruence class yields
+\[
+  X_h = \frac{1}{2}\left(W_0 \eta^h + \frac{\Delta}{W_0 \eta^h}\right) \longrightarrow +\infty,
+\]
+giving infinitely many distinct hits $j = (X_h - B)/(2A) \in \Z_{\ge 0}$.
+Conversely, if no representative reaches an admissible congruence state, then no solution of~\eqref{eq:pell-system} with $X > 0$ exists, and the finite prefix list is complete.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{prop:fixed-prime-poly}]
+If $A = 0$, then every $j \in \Z_{\ge 0} \setminus E_0$ satisfies $A(j) = 0 \in \Q^\ell$, so the set is infinite.
+Otherwise, factor $A$ in $\Q[t]$ into irreducibles (\Cref{app:algebra}) and divide each exponent by $\ell$ with remainder to obtain
+\[
+  A(t) = H(t)^\ell F(t),
+  \qquad F(t) = a \prod_{i=1}^h Q_i(t)^{d_i},
+\]
+where $0 \neq H \in \Q[t]$, $a \in \Q^\times$, $Q_1,\dots,Q_h \in \Q[t]$ are distinct monic nonconstant irreducibles, and $1 \le d_i < \ell$ (empty product~$1$).
+Every root $j \in \Z_{\ge 0}$ of $H$ satisfies $A(j) = 0 \in \Q^\ell$ (all finitely many integer roots of $H$ are read off from its linear factors).
+For all $j \in \Z_{\ge 0}$ with $H(j) \neq 0$, we have $A(j) \in \Q^\ell \iff F(j) \in \Q^\ell$.
+Hence the solution set for $A$ is $(\{j \in \Z_{\ge 0} : H(j) = 0\} \cup \{j \in \Z_{\ge 0} : F(j) \in \Q^\ell\}) \setminus E_0$.
+
+Set $k := \sum_{i=1}^h \deg Q_i$.
+If $k \le 1$ or $(k, \ell) = (2, 2)$, apply \Cref{lem:low-degree-pell} to $F$.
+Otherwise, either $k = 2$ and $\ell \ge 3$ or $k \ge 3$ and $\ell \ge 2$; in both cases $k - 1 > k/\ell$ and $\ell \nmid \prod_i d_i$.
+Applying \Cref{lem:p1-truncation} to $F$ with $L = \ell$, $S_* = \varnothing$, and $w = 1$ computes $M \ge 2$ such that $F(j) \notin \Q^\ell$ for all $j > M$.
+Testing $0 \le j \le M$ directly, uniting with the non-negative integer roots of $H$, removing $E_0$, and deduplicating completes the algorithm.
+\end{proof}
+
+We note a direct companion corollary summarizing arbitrary-exponent perfect powers on any single-base integer-valued branch (which also acts as an independent standalone solver when one already has a single-base branch $\lambda^m P(m)$).
+
+\begin{corollary}[Single-Base Branches with Arbitrary Exponents]\label{cor:single-base-general}
+Assume \Cref{thm:vojta-A}.
+Given $m_0 \in \Z_{\ge 0}$, $\lambda \in \Z \setminus \{0\}$, and $P \in \Q[t]$ such that $U_m = \lambda^m P(m) \in \Z$ for all $m \ge m_0$, there is a halting algorithm deciding emptiness and finiteness of $\{m \ge m_0 : \exists\, y, e \in \Z,\, |y| > 1,\, e \ge 2,\, U_m = y^e\}$ and listing all hits when finite.
+Moreover, if $P \neq 0$ has at least two distinct roots in $\Qbar$ with multiplicity factorization $P = a \prod_i Q_i^{d_i}$, one can compute a threshold $M \ge m_0$ such that every prime exponent $\ell$ hitting for some $m > M$ lies in $\{2\} \cup \{\ell \text{ prime} : \ell \mid \prod_i d_i\}$.
+\end{corollary}
+
+\begin{proof}
+If $P = 0$, return empty.
+If $\lambda < 0$, split $m = 2j + r$ ($r = 0, 1$) to replace $\lambda$ by $\lambda^2 > 0$ and $P(t)$ by $\lambda^r P(2t + r)$.
+Factor $P = a \prod_i Q_i^{d_i}$ over $\Q$, and let $k = \sum_i \deg Q_i$.
+If $k \le 1$, apply \Cref{prop:single-base-one-root}.
+If $k \ge 2$, then $k - 1 > k/3$, so \Cref{lem:p1-truncation} with $L = 3$, $S_* = \{p : p \mid \lambda\}$, and $w = \lambda^m$ computes $M \ge m_0$ (enlarged so $|P(m)| > 1$ for $m > M$) past which every hitting prime exponent lies in $\mathcal{L} := \{2\} \cup \{\ell \text{ prime} : \ell \mid \prod_i d_i\}$.
+Test $m_0 \le m \le M$ term by term, and for each $\ell \in \mathcal{L}$ and $0 \le r < \ell$ apply \Cref{prop:fixed-prime-poly} to $(\ell, \lambda^r P(\ell t + r), \{j \ge 0 : \ell j + r \le M\})$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:poly-sqrt-bound}}{Proposition 6.4}}\label{subsec:proof-sqrt-poly}
+
+\begin{proof}[Proof of \Cref{prop:poly-sqrt-bound}]
+If $F = 0$, then $F = 0^\ell$ is an $\ell$-th power in $\Q[t]$.
+Otherwise, factor $F = H^\ell a \prod_{i=1}^h Q_i^{d_i}$ over $\Q$ with $0 \neq H \in \Q[t]$, $a \in \Q^\times$, distinct monic nonconstant irreducibles $Q_i$, and $1 \le d_i < \ell$.
+By unique factorization in $\Q[t]$, $F$ is an $\ell$-th power in $\Q[t]$ if and only if $h = 0$ and $a \in \Q^\ell$, which is decidable.
+
+Suppose $F$ is not an $\ell$-th power in $\Q[t]$.
+The roots of $H$ contribute at most $\deg H$ hits; on all remaining $n \in \Z_{\ge 0}$, $F(n) \in \Q^\ell$ is equivalent to $F_1(n) := a \prod_{i=1}^h Q_i(n)^{d_i} \in \Q^\ell$.
+Set $j := \sum_{i=1}^h \deg Q_i$.
+\begin{itemize}
+  \item If $j = 0$, then $a \notin \Q^\ell$, contributing $0$ further hits.
+  \item If $j - 1 > j/\ell$, \Cref{lem:p1-truncation} (with $L = \ell, S_* = \varnothing, w = 1$) computes $M \ge 2$ such that $F_1(n) \notin \Q^\ell$ for all $n > M$, giving at most $M + 1$ hits.
+  \item If $j = 1$, write $F_1(n) = a'(An + B)^d$ ($A \in \Z_{\ge 1}, B \in \Z, a' \in \Q^\times, 1 \le d < \ell$).
+  Discard the finitely many $n \ge 0$ with $An + B \le 0$.
+  As in the proof of \Cref{lem:low-degree-pell}, every remaining hit satisfies $An + B = b z^\ell$ for a fixed positive integer $b$ and $z \in \Z_{\ge 1}$.
+  For $0 \le n < N$, $z^\ell \le An + B \le (A + |B|)N$, so $z \le ((A + |B|)N)^{1/\ell} \le \sqrt{(A + |B|)N}$, and each $z$ determines at most one $n$.
+  \item If $j = 2$ and $\ell = 2$, multiplying $F_1$ by an integer square yields $y^2 = An^2 + Bn + C_0$ with $A, B, C_0 \in \Z$, $A \neq 0$, $\Delta := B^2 - 4AC_0 \neq 0$, and $y \in \Z_{\ge 0}$.
+  If $A < 0$ or $A$ is a square, the proof of \Cref{lem:low-degree-pell} yields an explicit finite upper bound on the number of solutions.
+  Assume $A > 0$ is not a square.
+  Discard an explicit finite prefix $n < M_1$ so that $n \ge 1$ and $X_n := 2An + B \ge An$ for all $n \ge M_1$.
+  Since $X_n^2 - 4A y^2 = \Delta$, every remaining hit $(n, y)$ satisfies
+  \[
+    \bigl|2\sqrt{A}\, y - X_n\bigr| = \frac{|\Delta|}{2\sqrt{A}\, y + X_n} \le \frac{|\Delta|}{An}.
+  \]
+  For any two hits $M_1 \le n < n'$ with corresponding non-negative integers $y, y'$, set $t := n' - n \ge 1$ and $u := y' - y \in \Z$.
+  Since $X_{n'} - X_n = 2At$, subtracting the two inequalities gives
+  \[
+    \bigl|2\sqrt{A}\, u - 2At\bigr| \le \frac{|\Delta|}{An'} + \frac{|\Delta|}{An} \le \frac{2|\Delta|}{An},
+  \]
+  and dividing by $2\sqrt{A}$ yields $|u - \sqrt{A}\, t| \le \frac{|\Delta|}{A\sqrt{A}\, n} \le \frac{|\Delta|}{n}$.
+  Consequently, $|u + \sqrt{A}\, t| \le 2\sqrt{A}\, t + \frac{|\Delta|}{n} \le (2A + |\Delta|) t$ (using $n \ge 1, t \ge 1$, and $\sqrt{A} \le A$).
+  Because $A$ is not a square and $t \ge 1$, the nonzero integer $u^2 - A t^2$ satisfies
+  \[
+    1 \le |u^2 - A t^2| = |u - \sqrt{A}\, t|\cdot |u + \sqrt{A}\, t| \le \frac{|\Delta|(2A + |\Delta|)}{n}\, t.
+  \]
+  Put $D := |\Delta|(2A + |\Delta|) \ge 1$.
+  Among hits in $[M_1, N)$, at most $\sqrt{N} + 1$ lie below $\sqrt{N}$, while any two hits $n < n'$ in $[\sqrt{N}, N)$ are separated by $n' - n \ge n / D \ge \sqrt{N}/D$, allowing at most $D\sqrt{N} + 1$ such hits.
+\end{itemize}
+Absorbing $\deg H$ and all finite prefix bounds into a single computable integer $C \ge 1$ completes the proof.
+\end{proof}

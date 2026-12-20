@@ -1,0 +1,283 @@
+% ==============================================================================
+\section{Introduction}\label{sec:intro}
+
+A homogeneous constant-coefficient integer linear recurrence sequence (LRS) of order $k \ge 1$ is defined by integers $c_0,\dots,c_{k-1} \in \Z$ and initial values $u_0,\dots,u_{k-1} \in \Z$ via
+\begin{equation}\label{eq:lrs-def}
+  u_{n+k} = \sum_{j=0}^{k-1} c_j u_{n+j} \qquad (n \ge 0).
+\end{equation}
+The arithmetic and algorithmic properties of such sequences sit at a classical crossroads of Diophantine geometry, analytic number theory, and theoretical computer science~\cite{EvdPSW03,OW12}.
+On the algorithmic side, the Skolem--Mahler--Lech theorem~\cite{Sko34,Mah35,Lec53} asserts that the zero set $\{n \ge 0 : u_n = 0\}$ is a finite union of arithmetic progressions and isolated points, yet deciding emptiness of this set---the \emph{Skolem Problem}---has remained unconditionally open beyond order four~\cite{MST84,Ver85,BLNOPW22}.
+On the Diophantine side, understanding when terms of an LRS are perfect powers,
+\begin{equation}\label{eq:perfect-power-eq}
+  u_n = y^d, \qquad y, d \in \Z,\quad |y| > 1,\quad d \ge 2,
+\end{equation}
+has been a central theme for more than four decades.
+We denote the set of all hitting indices by
+\[
+  \mathcal{P}(u) := \{n \in \Z_{\ge 0} : \exists\, y, d \in \Z,\ |y| > 1,\ d \ge 2,\ u_n = y^d\},
+\]
+and for each integer $e \ge 2$ we write
+\[
+  H_e(u) := \{n \in \Z_{\ge 0} : \exists\, y \in \Z,\ |y| > 1,\ u_n = y^e\}.
+\]
+Notice that excluding $0$ and $\pm 1$ is essential to avoid trivial solutions $0 = 0^d$, $1 = 1^d$, and $-1 = (-1)^{2m+1}$; negative bases $y \le -2$ with odd exponents $d$, repeated values at distinct indices, and arbitrary composite exponents $d \ge 2$ are all permitted.
+
+\paragraph{The dominant-root barrier and open problems.}
+In the early 1980s, Peth\H{o}~\cite{Pet82} and Shorey and Stewart~\cite{SS83,SS87} applied Baker's theory of linear forms in logarithms~\cite{Bak66,ST86} to prove that non-degenerate binary recurrences (and certain higher-order sequences with a single dominant root) contain only finitely many perfect powers, with effective bounds on the exponent $d$; see also~\cite{NP84,NP86,BMS06,Bug18}.
+Moving to arbitrary order, Bugeaud and Kaneko~\cite[Theorem~1.1]{BK19} proved that if $(u_n)$ is a nonzero integer LRS of order at least two whose characteristic polynomial is irreducible over $\Q$ and possesses a \emph{strictly dominant root} (a root of strictly largest complex modulus), then $(u_n)$ contains only finitely many perfect powers (even when $0$ and $\pm 1$ are included), with an effective upper bound on their number (though not on their indices).
+At the end of page~222, they highlighted the central obstruction:
+
+\begin{problem}[{\cite[p.~222]{BK19}}]\label{prob:bk}
+Relax the strictly dominant-root assumption in the finiteness theorem for perfect powers in integer linear recurrence sequences with irreducible characteristic polynomial.
+\end{problem}
+
+The same analytic barrier governs two closely related problems on fixed-exponent powers and divisibility of recurrences: the \emph{sparse Pisot $d$-th root problem} (deciding when $a(n) \in K^d$ for a recurrence $a(n)$ over a number field $K$, generalizing Zannier's resolution of Pisot's $d$-th root conjecture~\cite{Zan00,RvdP87}) and the \emph{sparse Hadamard quotient problem} (characterizing indices where $F(n)/G(n)$ is $S$-integral, generalizing van der Poorten's Hadamard quotient theorem~\cite{vdP88,Rum88} and Corvaja and Zannier's qualitative Subspace Theorem results~\cite{CZ02}).
+Recently, Goel~\cite{Goe26} obtained effective, elementary cutoffs for both sparse problems under the hypothesis that the relevant recurrence has a strictly dominant root at some place $v_0$ of $K$, and posed the following open question:
+
+\begin{problem}[{\cite[Question~6.1(1)]{Goe26}}]\label{prob:goel}
+Can the sparse Pisot $d$-th root theorem and the sparse Hadamard quotient theorem be made effective without assuming a strictly dominant root at a single place?
+\end{problem}
+
+Why has the dominant-root hypothesis proven so stubborn across all three problems?
+In Baker-type methods~\cite{Pet82,SS83,BK19} as well as $v_0$-adic power-series arguments~\cite{Goe26}, a unique root $\alpha_1$ of strictly maximal modulus isolates a single leading term $c_1 \alpha_1^n$ so that $a(n) = c_1 \alpha_1^n (1 + o(1))$ can be expanded into a convergent $v_0$-adic binomial or geometric series $(1+u_n)^{1/d}$ or $(1+v_n)^{-1}$.
+When two or more roots share maximal modulus at every place---as occurs routinely for integer recurrences with conjugate complex roots, equimodular pairs $\pm \alpha$, or high-degree irreducible polynomials---cancellation among competing terms can occur at arbitrarily large indices, destroying both $v_0$-adic series expansion and elementary growth floors.
+Furthermore, as we prove unconditionally in \Cref{prop:barriers}(i), deciding whether $\mathcal{P}(u) \neq \varnothing$ for an arbitrary integer LRS is at least as hard as the general Skolem Problem (via a polynomial-time indexwise reduction increasing the order by at most one).
+Thus any complete decision algorithm for $\mathcal{P}(u)$ must simultaneously overcome the Skolem barrier, handle unbounded variable exponents $d \ge 2$ without a dominant root, and account for arbitrary finite-prefix hits that cannot be bounded by the order and recurrence coefficients alone (\Cref{prop:barriers}(ii)).
+
+\subsection{Main Results}\label{subsec:results}
+
+Every conditional theorem in this paper rests on a \emph{single} external arithmetic input: the fixed-number-field rational-point case ($r = 1$) of the effective truncated Vojta inequality recently established by OpenAI~\cite[Theorem~A]{OAI26Vojta}, stated verbatim with its exact height-presentation and contact-test conventions in \Cref{thm:vojta-A}, together with classical characteristic-zero weak principalization~\cite{Hir64,Tem18} (\Cref{thm:weak-principalization}).
+Notably, we do \emph{not} assume any separate effective Skolem--Mahler--Lech oracle or quantitative Schanuel input: we derive effective zero sets over arbitrary number fields directly from \Cref{thm:vojta-A} and \Cref{thm:weak-principalization} (\Cref{thm:zero-sets}).
+Throughout, ``computable'' and ``algorithm'' mean guaranteed halting on all valid inputs, without claiming practical running-time bounds or elementary growth rates for the resulting thresholds.
+
+\paragraph{Complete decision algorithm and exponent dichotomy for perfect powers.}
+Our first main theorem completely resolves the decision, finiteness, enumeration, and exponent-distribution problems for nontrivial perfect powers in arbitrary integer linear recurrences.
+
+\begin{restatable}[Perfect Powers and Exponent Dichotomy]{theorem}{thmperfectpowers}\label{thm:perfect-powers}
+Assume \Cref{thm:vojta-A}.
+There exists a uniform halting algorithm that, given any integer $k \ge 1$ and arbitrary integers $c_0,\dots,c_{k-1}, u_0,\dots,u_{k-1} \in \Z$ defining $(u_n)_{n \ge 0}$ via~\eqref{eq:lrs-def}, performs all of the following tasks:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Prime-exponent sets.)} It computes the exact sets of prime exponents
+  \[
+    L_+(u) := \{\ell \text{ prime} : H_\ell(u) \neq \varnothing\},
+    \qquad
+    L_\infty(u) := \{\ell \text{ prime} : |H_\ell(u)| = \infty\}.
+  \]
+  The two sets $L_+(u)$ and $L_\infty(u)$ are either both finite or both cofinite in the set of all primes, and are output accordingly as an explicit finite list or finite complement.
+  Moreover, the algorithm outputs the finite set $L_+(u) \setminus L_\infty(u)$ together with the complete finite list $H_\ell(u)$ for every $\ell \in L_+(u) \setminus L_\infty(u)$.
+  \item \textup{(Emptiness, finiteness, and full enumeration.)} It decides whether $\mathcal{P}(u)$ is empty ($\iff L_+(u) = \varnothing$), decides whether $\mathcal{P}(u)$ is finite ($\iff L_\infty(u) = \varnothing$), and whenever $\mathcal{P}(u)$ is finite, outputs the complete list of all indices $n \in \mathcal{P}(u)$.
+  \item \textup{(Full-exponent dichotomy, including composite exponents.)} It decides which of the following two mutually exclusive alternatives holds and computes an explicit integer $B \ge 2$ witnessing it:
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item \emph{Uniformly bounded exponents:} $H_e(u) = \varnothing$ for every integer $e > B$ (composite exponents included);
+    \item \emph{Cofinite infinite prime exponents:} $|H_\ell(u)| = \infty$ for every prime $\ell > B$.
+  \end{enumerate}
+\end{enumerate}
+No hypotheses of minimality, simplicity, non-vanishing roots, non-degeneracy, irreducibility, or dominant roots are imposed on $(u_n)$.
+\end{restatable}
+
+Part~(iii) eliminates the a priori possibility that prime hitting exponents remain bounded while arbitrarily large composite powers of fixed small primes (such as $2^j$) occur.
+In fact, our proof characterizes alternative~(b) algebraically: it occurs if and only if, after torsion-free grouping and parity splitting of negative single bases, at least one nonconstant single-base branch with at most one geometric polynomial root admits a rational solution to a single explicit linear system in $p$-adic valuations (\Cref{prop:single-base-one-root}).
+
+\paragraph{Rational natural density, square-root error, and eventual periodicity.}
+Beyond deciding whether $\mathcal{P}(u)$ is finite or infinite, our second main theorem determines the global distribution and periodicity of $\mathcal{P}(u)$.
+
+\begin{restatable}[Rational Density, Square-Root Error, and Eventual Periodicity]{theorem}{thmdensity}\label{thm:density-periodicity}
+Assume \Cref{thm:vojta-A}.
+There exists a uniform halting algorithm that, given any integer LRS $(u_n)_{n \ge 0}$ as in~\eqref{eq:lrs-def}, computes positive integers $q, C \ge 1$ and a subset $D \subseteq \{0,1,\dots,q-1\}$ such that the purely periodic set $T := \{n \in \Z_{\ge 0} : n \bmod q \in D\}$ satisfies
+\begin{equation}\label{eq:sqrt-symdiff}
+  \#\bigl((\mathcal{P}(u) \symdiff T) \cap [0, N)\bigr) \le C \sqrt{N}
+  \qquad \text{for every integer } N \ge 1.
+\end{equation}
+In particular:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The natural density $\lim_{N \to \infty} \frac{1}{N} \#(\mathcal{P}(u) \cap [0,N))$ exists and equals the computable rational number $|D|/q$.
+  \item The purely periodic set $T$ satisfying~\eqref{eq:sqrt-symdiff} is unique as a subset of $\Z_{\ge 0}$.
+  \item There is a halting algorithm deciding whether $\mathcal{P}(u)$ is eventually periodic, and when it is, outputting a period $q$ together with the complete finite symmetric difference $\mathcal{P}(u) \symdiff T$.
+\end{enumerate}
+Moreover, the $O(\sqrt{N})$ error bound in~\eqref{eq:sqrt-symdiff} cannot in general be improved to $o(\sqrt{N})$, and density~$1$ does not imply eventual periodicity.
+\end{restatable}
+
+Two elementary examples illustrate the sharpness of \Cref{thm:density-periodicity} and serve as illuminating boundary checks for the proof:
+\begin{itemize}
+  \item The order-$2$ recurrence $u_n = n$ ($u_0 = 0, u_1 = 1, u_{n+2} = 2u_{n+1} - u_n$) has $\mathcal{P}(u) = \{y^d : y \ge 2, d \ge 2\}$, so $T = \varnothing$ (density $0$), while $\#(\mathcal{P}(u) \cap [0,N)) = \sqrt{N} + O(N^{1/3}\log N)$, matching the $\sqrt{N}$ order of~\eqref{eq:sqrt-symdiff}.
+  \item The negative geometric recurrence $u_n = -2^n$ ($u_0 = -1, u_{n+1} = 2u_n$) cannot take even powers; an odd prime $\ell$ divides $n$ if and only if $n$ is not a power of~$2$. Hence $\mathcal{P}(u) = \Z_{\ge 1} \setminus \{2^j : j \ge 0\}$, which has $L_+(u) = L_\infty(u) = \{\text{odd primes}\}$, unique periodic approximation $T = \Z_{\ge 0}$ (density~$1$), logarithmic missing count $O(\log N)$, and yet is \emph{not} eventually periodic.
+\end{itemize}
+
+\paragraph{Effective zero sets from effective truncated Vojta alone.}
+A key conceptual feature of our work is that we recover the full effective Skolem--Mahler--Lech theorem over arbitrary number fields---together with an effective height-controlled projection theorem and $S$-unit coset covering on tori---directly from \Cref{thm:vojta-A} and \Cref{thm:weak-principalization}, without invoking any independent transcendence or $p$-adic Skolem input.
+
+\begin{restatable}[Effective Toric Orbit Intersections and Zero Sets]{theorem}{thmzerosets}\label{thm:zero-sets}
+Assume \Cref{thm:vojta-A}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Multiplicatively independent toric orbits.)} Given a number field $K$, an integer $s \ge 0$, multiplicatively independent elements $\gamma_1,\dots,\gamma_s \in K^\times$, and a proper Zariski-closed subset $Z \subsetneq \Gm^{s+1}$ defined by finitely many Laurent polynomials with algebraic coefficients, there is a halting algorithm that lists all integers $m \ge 1$ such that $P_m := (m, \gamma_1^m, \dots, \gamma_s^m) \in Z$; in particular, this set is finite.
+  \item \textup{(Effective Skolem--Mahler--Lech over number fields.)} Given a number field $K$ and any homogeneous constant-coefficient LRS $(u_n)_{n \ge 0}$ over $K$ of arbitrary order (allowing repeated and zero characteristic roots), there is a halting algorithm that computes $\{n \in \Z_{\ge 0} : u_n = 0\}$ explicitly as a disjoint union of a finite set and finitely many infinite arithmetic progressions.
+\end{enumerate}
+\end{restatable}
+
+In the course of proving \Cref{thm:zero-sets}, we establish a general toric height-control theorem (\Cref{thm:toric-projections}) that also computes, for any proper closed subset $X \subsetneq \Gm^r$ and any finite set of places $S$ of $K$, the exact $S$-unit intersection $X \cap (\OO_{K,S}^\times)^r$ as a finite union of intersections $H_\nu \cap (\OO_{K,S}^\times)^r$ with cosets $H_\nu \subseteq X$ of algebraic subtori given with explicit representatives in $(\OO_{K,S}^\times)^r$, making Laurent's theorem~\cite{Lau84} effective from \Cref{thm:vojta-A} alone.
+
+\paragraph{Effective sparse Pisot and Hadamard quotient theorems without dominant roots.}
+Our fourth main theorem resolves \Cref{prob:goel} (\cite[Question~6.1(1)]{Goe26}) in the computable sense, removing all dominant-root, non-degeneracy, and split-root assumptions, and further establishes uniform computable cutoffs over bounded-height families.
+
+\begin{restatable}[Effective Sparse Pisot, Sparse Hadamard Quotients, and Uniform Cutoffs]{theorem}{thmsparse}\label{thm:sparse-pisot-hadamard}
+Assume \Cref{thm:vojta-A}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Effective sparse Pisot $d$-th root without dominant roots.)} Given a number field $K$, an integer $d \ge 2$, and a homogeneous LRS $a(n)$ over $K$ whose nonzero characteristic roots are all simple (zero roots of arbitrary multiplicity are allowed), there is a halting algorithm that computes
+  \[
+    \{n \in \Z_{\ge 0} : a(n) \in K^d\} \qquad (K^d := \{z^d : z \in K\})
+  \]
+  as a disjoint union of an explicit finite set and finitely many infinite arithmetic progressions $b + wm$, together with a simple LRS $B(m)$ over $K$ on each progression such that $a(b + wm) = B(m)^d$ for all $m \ge 0$.
+  For split input $a(n) = \sum_i c_i \alpha_i^n$ ($c_i, \alpha_i \in K^\times$, distinct $\alpha_i$), one may prescribe any modulus $w$ divisible by $\lcm(d, |\mu(K)|)$; on each class $wm + r$ ($0 \le r < w$) either a root recurrence $B(m)$ with roots in $K^\times$ exists (for an explicitly specified $\lambda \in K^\times$, unique up to multiplication by $\mu_d(K)$ among simple recurrences with roots in $\lambda\langle \alpha_i^w\rangle$, whenever the class is not identically zero), or all finitely many hits are listed.
+  \item \textup{(Effective sparse Hadamard quotient without dominant roots.)} Given a number field $K$, a finite set $S$ of finite places of $K$, and two homogeneous LRS $F(n), G(n)$ over $K$ (with no dominant-root, non-degeneracy, or splitting assumptions), let
+  \[
+    \mathcal{I}(F,G;S) := \bigl\{n \in \Z_{\ge 0} : G(n) \neq 0 \text{ and } F(n)/G(n) \in \OO_{K,S}\bigr\}.
+  \]
+  There is a halting algorithm that processes a finite prefix and partitions the tail into finitely many arithmetic progressions $n = b + wm$ ($m \ge 0$) such that on each progression:
+  \begin{itemize}
+    \item if $G(b+wm) \equiv 0$, the class contributes no hits;
+    \item otherwise, the algorithm decides whether there exist a nonzero polynomial $P \in K[t]$ and a homogeneous LRS $H$ over $K$ without zero characteristic roots such that $P(m)F(b+wm) = G(b+wm)H(m)$ for all $m \ge 0$.
+    When no such identity exists, it lists all finitely many hits of $\mathcal{I}(F,G;S)$ in the class.
+    When such an identity exists, it computes the unique monic minimal multiplier $V \in K[t]$ dividing all valid multipliers, together with the unique corresponding recurrence $H$ (and computes $H$ for any valid $P$);
+    \item whenever $V = 1$ (in particular, on every non-identically-zero class when the nonzero roots of $G$ are all simple), the algorithm computes the exact intersection of $\mathcal{I}(F,G;S)$ with the class as a disjoint union of an explicit finite set and finitely many infinite arithmetic progressions.
+  \end{itemize}
+  For split input $F(n) = \sum_i P_i(n)\alpha_i^n$, $G(n) = \sum_j Q_j(n)\beta_j^n$ with $P_i, Q_j \in K[t]$ and nonzero bases $\alpha_i, \beta_j \in K^\times$, one may take $w = |\mu(K)|$, and on each class admitting a multiplier, any nonzero merged coefficient polynomial of $G$ on that class serves as a valid multiplier with exponent~$1$.
+  \item \textup{(Uniform computable cutoffs over bounded parameters.)} For all integers $D, B \ge 1$ and $J, Q \ge 0$, over all number fields $K$ with $[K:\Q] \le D$ and $|\Disc K| \le B$ and all split inputs with nonzero bases in $K^\times$ and (polynomial) coefficients in $K$ of absolute logarithmic Weil height at most $J$:
+  \begin{itemize}
+    \item for every $k \ge 1$ and $d \ge 2$, there is a computable integer $N_1(D,B,J,k,d)$ bounding all hits $a(n) \in K^d$ in every non-identity residue class modulo any positive multiple of $\lcm(d, |\mu(K)|)$ for all simple power sums $a(n)$ with at most $k$ terms;
+    \item for every $p, q \ge 1$ and $\Delta_F, \Delta_G \ge 0$, there is a computable integer
+    \[
+      N_2 = N_2(D,B,J,Q,p,q,\Delta_F,\Delta_G)
+    \]
+    bounding all hits in $\mathcal{I}(F,G;S)$ on every non-vanishing, multiplier-free residue class modulo $|\mu(K)|$ whenever $\sum_{v \in S} \log \#\kappa(v) \le Q$ and $F,G$ have at most $p, q$ terms of polynomial degrees at most $\Delta_F, \Delta_G$.
+    When $\Delta_G = 0$, the entire set $\mathcal{I}(F,G;S)$ admits a uniform computable eventual period and pre-period threshold depending only on $(D,B,J,Q,p,q,\Delta_F)$.
+  \end{itemize}
+\end{enumerate}
+\end{restatable}
+
+Let us clarify two nuances in \Cref{thm:sparse-pisot-hadamard}.
+First, Corvaja and Zannier~\cite[Theorem~2, Corollary~1, and Remark~(1)]{CZ02} already established qualitative finiteness for sparse Hadamard quotients without dominant roots, observed that the greatest common divisor of denominator coefficients serves as a multiplier on torsion-free progressions, and noted that Laurent divisibility is algebraically decidable; Noubissie~\cite[Theorem~14]{Nou26} recently bounded the \emph{number} of $S$-integral hits before an algebraic identity occurs.
+Our contribution in part~(ii) is to make the \emph{index cutoffs} and sporadic-hit enumerations effective without any dominant root, to decide the exact $S$-integrality set in the $V=1$ (and simple-denominator) regime, and to establish uniform computable cutoffs in part~(iii) (without claiming elementary growth bounds, in contrast to Goel's dominant-root bounds~\cite[Remark~5.1]{Goe26}).
+Second, when no strictly dominant root exists, Goel's uniform multiplier $(Q_1(w_K m + r)\beta_1^r)^{M_r}$ built from a single original coefficient $Q_1$ of $G$ fails in general: in \Cref{prop:no-fixed-coeff} we construct an explicit non-vanishing denominator $G$ with roots $\{\pm 1, \pm 2\}$ (no dominant root at any place) and numerator $F$ such that $F(n)/G(n) \in \Z$ for infinitely many even and infinitely many odd $n$, yet no single original coefficient $Q_j$ of $G$ is divisible by (or has a positive power divisible by) the minimal multiplier across both parity classes (even after arbitrary refinement of the residue classes).
+Leaving the exact $S$-integrality set open when $V$ is nonconstant is natural, as $F(n)/G(n) = (2^n - 2)/n$ hits integers precisely at $n=1$, primes, and all composite $n$ with $2^n \equiv 2 \pmod n$ (base-$2$ pseudoprimes, including even ones such as $161038$).
+
+\paragraph{Irreducible recurrences relaxing Bugeaud--Kaneko and structural barriers.}
+Our fifth theorem provides a complete effective answer to \Cref{prob:bk} (\cite[p.~222]{BK19}), accompanied by an exact asymptotic for the weighted sum of simple prime divisors (primes with $\ord_p u_n = 1$) along every non-vanishing residue class.
+
+\begin{restatable}[Irreducible Recurrences Beyond Dominant Roots]{theorem}{thmirreducible}\label{thm:irreducible}
+Assume \Cref{thm:vojta-A}.
+Let $(u_n)_{n \ge 0}$ be an integer LRS whose minimal characteristic polynomial $f(T) \in \Z[T]$ is irreducible over $\Q$ of degree $k \ge 2$, with distinct complex roots $\alpha_1,\dots,\alpha_k$.
+Set $H := h([\alpha_1 : \cdots : \alpha_k]) \ge 0$.
+Then the following effectively decidable dichotomy holds without any dominant-root assumption:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(At least one non-torsion root ratio.)} Suppose there exist $i \neq j$ such that $\alpha_i/\alpha_j$ is not a root of unity.
+  Then $H > 0$, and there exist a computable torsion-free modulus $w \ge 1$ and an explicitly computable set of identically zero residue classes modulo $w$ (empty if no ratio $\alpha_i/\alpha_j$ with $i \neq j$ is a root of unity) such that on every remaining residue class $b \bmod w$, for every finite set $S_0$ of rational primes and every rational $\eta > 0$, one can compute $N$ satisfying $u_n \neq 0$ and
+  \begin{equation}\label{eq:simple-prime-asymp}
+    \absval{\sum_{\substack{p \notin S_0 \\ \ord_p u_n = 1}} \log p - n H} \le \eta n
+    \qquad \text{for all } n > N,\ n \equiv b \pmod w.
+  \end{equation}
+  In particular, $\mathcal{P}(u)$ is finite and effectively computable; indeed, all indices $n \ge 0$ with $u_n \neq 0$ admitting no simple prime divisor outside $S_0$ are effectively computable.
+  If $0$ and $\pm 1$ are also counted as perfect powers, the additional hits form an explicit finite set together with the identically zero residue classes modulo $w$.
+  \item \textup{(All root ratios are roots of unity.)} Suppose $\alpha_i/\alpha_j$ is a root of unity for all $i,j$.
+  Then one can compute integers $w \ge 1$ and $\lambda \in \Z_{>0}$ such that $u_{n+w} = \lambda u_n$ for all $n \ge 0$.
+  On each residue class modulo $w$, the set of nontrivial perfect-power indices is either empty or contains an infinite arithmetic progression, and these cases are effectively decidable (the same dichotomy holds when $0,\pm 1$ are included).
+  In both conventions, the set of distinct perfect-power \emph{values} is infinite if and only if $\lambda > 1$ and at least one nontrivial hit exists.
+\end{enumerate}
+Moreover, simply dropping the dominant-root hypothesis from \cite[Theorem~1.1]{BK19} fails: the sequence $u_0 = u_1 = 1$, $u_{n+2} = 2u_n$ has irreducible minimal characteristic polynomial $T^2 - 2$ and satisfies $u_{4m} = 4^m$ for all $m \ge 1$.
+\end{restatable}
+
+In fact, the simple-prime-divisor asymptotic~\eqref{eq:simple-prime-asymp} holds more generally whenever the torsion-free $w$-th powers of the nonzero characteristic roots form a single transitive Galois orbit of size at least two, permitting repeated roots, zero roots, and non-minimal presentations (\Cref{thm:single-orbit-primes}).
+
+Finally, our sixth result establishes two unconditional structural lower bounds explaining why effective zero-set machinery and explicit finite-prefix inspection are both unavoidable in \Cref{thm:perfect-powers}.
+
+\begin{restatable}[Skolem Reduction and Minimal-Order Prefix Necessity]{proposition}{propbarriers}\label{prop:barriers}
+The following results hold unconditionally:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Polynomial-time reduction from Skolem's problem.)} Given any homogeneous integer LRS $(u_n)_{n \ge 0}$ of order $k \ge 1$, one can construct in time polynomial in the binary input length a homogeneous integer LRS $(W_n)_{n \ge 0}$ of order at most $k+1$ such that for every integer $n \ge 0$,
+  \[
+    u_n = 0 \quad\Longleftrightarrow\quad n \in \mathcal{P}(W).
+  \]
+  \item \textup{(Arbitrary unique hitting index in fixed order-$2$ recurrences.)} For every integer $N \ge 1$, one can effectively choose integer initial values for each of the two fixed order-$2$ recurrences
+  \[
+    u_{n+2} = 2u_{n+1} - u_n
+    \qquad\text{and}\qquad
+    u_{n+2} = 3u_{n+1} - 2u_n
+  \]
+  so that $\mathcal{P}(u) = \{N\}$, with $u_N = 4$ and $|u_n| > 1$ for all $n \ge 0$.
+  Moreover, order~$2$ is minimal for every $N \ge 1$: no order-$1$ integer LRS satisfies $\mathcal{P}(u) = \{N\}$.
+  Consequently, no upper bound on finite perfect-power indices can depend solely on the order and recurrence coefficients while ignoring initial values.
+\end{enumerate}
+\end{restatable}
+
+\subsection{Related Work and Comparison}\label{subsec:related}
+
+We organize prior literature along four thematic lines and summarize the comparison in \Cref{tab:comparison}.
+
+\paragraph{Perfect powers in linear recurrences.}
+Following early breakthroughs on superelliptic equations $y^m = P(x)$ by Schinzel and Tijdeman~\cite{ST76} and Brindza~\cite{Bri84}, Peth\H{o}~\cite{Pet82} and Shorey and Stewart~\cite{SS83,SS87} proved finiteness and effective exponent bounds for perfect powers in non-degenerate binary recurrences and higher-order recurrences with a dominant root using Baker's method~\cite{Bak66,ST86}.
+Nemes and Peth\H{o}~\cite{NP84,NP86} studied polynomial values in recurrences, and Bugeaud, Mignotte, and Siksek~\cite{BMS06} combined linear forms in logarithms with the modular method to determine all perfect powers in the Fibonacci and Lucas sequences ($0,1,8,144$ and $1,4$).
+Stewart~\cite{Ste82,Ste13} and Bugeaud and Shorey~\cite{BS01} investigated prime divisors and generalized Ramanujan--Nagell equations in binary recurrences.
+For higher-order recurrences, Bugeaud and Kaneko~\cite{BK19} obtained effective bounds on the \emph{number} of perfect powers under irreducibility and a strictly dominant root; \Cref{thm:perfect-powers,thm:density-periodicity,thm:irreducible} lift both assumptions completely (conditionally on \Cref{thm:vojta-A}) and give full decision, enumeration, density, and periodicity algorithms.
+
+\paragraph{Pisot $d$-th root and Hadamard quotient theorems.}
+Pisot conjectured that if a power sum takes $d$-th power values at all $n \ge 0$, then a $d$-th root sequence is again a linear recurrence; after partial dominant-root results by Rumely and van der Poorten~\cite{RvdP87}, Zannier~\cite{Zan00} proved Pisot's conjecture in full generality (and noted that hitting every arithmetic progression suffices).
+Similarly, van der Poorten~\cite{vdP88} (see also~\cite{Rum88}) proved Pisot's Hadamard quotient conjecture when $F(n)/G(n)$ is integral for all $n$.
+In landmark applications of Schmidt's Subspace Theorem~\cite{Sch72}, Corvaja and Zannier~\cite{CZ98,CZ00,CZ02,CZ03,CZ05} passed from dense to \emph{sparse} (merely infinite) hitting sets, establishing qualitative finiteness for sparse Hadamard quotients without dominant roots~\cite{CZ02}.
+Because the classical Subspace Theorem is ineffective, these results gave no bounds on exceptional indices.
+Recently, Noubissie~\cite{Nou26} proved explicit bounds on the \emph{number} of sparse $S$-integral hits in the torsion-free setting without dominant roots, and Goel~\cite{Goe26} proved elementary \emph{index} cutoffs for both sparse Pisot and sparse Hadamard quotients assuming a strictly dominant root at some place.
+\Cref{thm:sparse-pisot-hadamard} removes the dominant-root hypothesis completely and adds uniform computable cutoffs over bounded-height families.
+
+\paragraph{Skolem--Mahler--Lech and toric Diophantine geometry.}
+The Skolem--Mahler--Lech theorem~\cite{Sko34,Mah35,Lec53} is unconditionally effective up to order~$4$~\cite{MST84,Ver85}; conditional algorithms for simple recurrences assuming the $p$-adic Schanuel and Skolem conjectures were obtained by Bilu, Luca, Nieuwveld, Ouaknine, Purser, and Worrell~\cite{BLNOPW22}.
+On algebraic tori, Laurent~\cite{Lau84} and Evertse, Schlickewei, and Schmidt~\cite{ESS02} characterized and bounded solutions to $S$-unit equations, while Abramovich~\cite{Abr94} and Vojta~\cite{Voj96} used the logarithmic Gauss map to study integral points on subvarieties of semiabelian varieties.
+Our \Cref{sec:zerosets} effectivizes this logarithmic-Gauss dimension descent using only \Cref{thm:vojta-A} and \Cref{thm:weak-principalization}, yielding both effective $S$-unit coset decompositions and effective Skolem--Mahler--Lech over arbitrary number fields (\Cref{thm:zero-sets}).
+
+\paragraph{Vojta's truncated conjecture and arithmetic geometry.}
+Vojta~\cite{Voj87,Voj98} formulated a higher-dimensional generalization of the $abc$ conjecture with truncated counting functions.
+OpenAI~\cite{OAI26Vojta} proved an effective version of this truncated inequality for algebraic points of bounded degree (\cite[Theorem~A]{OAI26Vojta}).
+In \Cref{sec:toric-valuations}, we couple the $r=1$ case of this inequality with simultaneous monomial-graph desingularization (\Cref{prop:toric-desing}) to obtain exact difference-of-heights presentations and linear-growth lower bounds for exclusive simple valuations on multiplicatively independent orbits, as well as joint valuation-vector asymptotics for arbitrary families of recurrences and quotients (\Cref{thm:joint-valuation-vectors}).
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}%
+    >{\raggedright\arraybackslash}p{2.9cm}%
+    >{\raggedright\arraybackslash}p{2.2cm}%
+    >{\raggedright\arraybackslash}p{3.4cm}%
+    >{\raggedright\arraybackslash}p{3.2cm}%
+    >{\raggedright\arraybackslash}p{2.9cm}@{}}
+    \toprule
+    \textbf{Work} & \textbf{Dominant root?} & \textbf{Scope / Problem} & \textbf{Output strength} & \textbf{Main tool} \\
+    \midrule
+    Peth\H{o}~\cite{Pet82}, Shorey--Stewart~\cite{SS83,SS87} & No (order~$2$); Yes (order~$\ge 3$) & Variable-$d$ perfect powers & Eff.\ finiteness (ord.~$2$); eff.\ $d$-bound (ord.~$\ge 3$) & Linear forms in logs \\
+    Bugeaud--Kaneko~\cite{BK19} & Yes (irred.) & Variable-$d$ perfect powers & Effective count bound & Linear forms in logs + Quant.\ Subspace Thm. \\
+    Zannier~\cite{Zan00} & No & All-$n$ Pisot $d$-th root & Qualitative identity & Subspace Theorem \\
+    Corvaja--Zannier~\cite{CZ02} & No & Sparse Hadamard quotient & Qualitative finiteness & Subspace Theorem \\
+    Noubissie~\cite{Nou26} & No (torsion-free) & Sparse Hadamard quotient & Explicit hit-count bound & Quant.\ Subspace Thm. \\
+    Goel~\cite{Goe26} & Yes (at one $v_0$) & Sparse Pisot \& Hadamard & Elementary index cutoff & Eff.\ Subspace Thm. \\
+    \midrule
+    \textbf{This paper} & \textbf{None} (arbitrary LRS) & \textbf{All LRS:} var.~$d$, density, periodicity; \textbf{sparse} Pisot (simple) \& Hadamard ($V=1$ exact) & \textbf{Halting algorithms}, full lists, uniform cutoffs & \textbf{Eff.\ trunc.\ Vojta} (\cite[Thm.~A]{OAI26Vojta}, $r=1$) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Comparison of prior results and our theorems on perfect powers, sparse Pisot $d$-th roots, and sparse Hadamard quotients for linear recurrence sequences. Our algorithms establish guaranteed termination (computability) without claiming elementary cutoff growth rates.}
+  \label{tab:comparison}
+\end{table}
+
+\subsection{Scope Boundaries and Organization}\label{subsec:org}
+
+To keep mathematical dependencies completely transparent, we emphasize three boundaries of our results:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Single external arithmetic input.} We take the $r=1$ specialization of \cite[Theorem~A]{OAI26Vojta} (\Cref{thm:vojta-A}) as an external input without reproving it, together with classical characteristic-zero weak principalization (\Cref{thm:weak-principalization}). All purely algebraic unconditional propositions (\Cref{prop:barriers}, \Cref{prop:torsion-free}, \Cref{lem:power-descent}, \Cref{prop:log-gauss-split}, \Cref{prop:single-base-one-root}, \Cref{lem:low-degree-pell}, \Cref{prop:hadamard-multiplier}, \Cref{prop:no-fixed-coeff}, \Cref{lem:newton-squarefree}) and the purely geometric desingularization (\Cref{prop:toric-desing}, relying only on \Cref{thm:weak-principalization}) are explicitly flagged as such.
+  \item \emph{Computability versus complexity.} Except for the polynomial-time reduction in \Cref{prop:barriers}(i), our algorithms guarantee termination without claiming practical complexity or elementary upper bounds on thresholds (since \Cref{thm:vojta-A} provides no running-time or elementary constant bound).
+  \item \emph{Nonconstant Hadamard multipliers.} In \Cref{thm:sparse-pisot-hadamard}(ii), deciding the exact $S$-integrality set $\mathcal{I}(F,G;S)$ on residue classes where the minimal multiplier $V(t)$ is nonconstant remains open (see \Cref{prob:nonconstant-V}).
+\end{enumerate}
+
+The paper is organized as follows.
+\Cref{sec:overview} gives a self-contained four-step technical overview, a dependency architecture diagram (\Cref{fig:architecture}), and a top-down assembly of the main results.
+\Cref{sec:prelim} records height conventions, states \Cref{thm:vojta-A,thm:weak-principalization}, and proves the unconditional algebraic foundations (torsion-free grouping with certified free bases and algebraic power descent).
+\Cref{sec:zerosets} executes the logarithmic-Gauss dimension descent and proves \Cref{thm:zero-sets}.
+\Cref{sec:toric-valuations} establishes simultaneous toric desingularization, the double truncated Vojta inequality, exclusive simple-valuation asymptotics, uniform local valuation slopes, and joint valuation-vector asymptotics.
+\Cref{sec:perfect-powers} proves \Cref{thm:perfect-powers,thm:density-periodicity} top-down from four modular univariate and exponent-control propositions.
+\Cref{sec:sparse} proves \Cref{thm:sparse-pisot-hadamard} and the uniform-multiplier counterexample (\Cref{prop:no-fixed-coeff}).
+\Cref{sec:irreducible} proves \Cref{thm:irreducible} and \Cref{prop:barriers}.
+\Cref{sec:concluding} discusses limitations and open problems, and \Cref{app:algebra} collects self-contained effective algebraic subroutines used throughout the paper.

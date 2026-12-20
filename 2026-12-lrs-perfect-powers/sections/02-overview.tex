@@ -1,0 +1,159 @@
+% ==============================================================================
+\section{Technical Overview}\label{sec:overview}
+
+This section explains the main conceptual barriers and the four interconnected mechanisms that power \Cref{thm:perfect-powers,thm:density-periodicity,thm:zero-sets,thm:sparse-pisot-hadamard,thm:irreducible}.
+Readers wishing to verify the high-level logic of the paper before reading individual proofs can follow the architecture diagram in \Cref{fig:architecture} and the top-down assembly in \Cref{subsec:top-down-blueprint}.
+
+\subsection{Warm-Up and Why Classical Approaches Stall}\label{subsec:overview-barrier}
+
+Consider an integer LRS $(u_n)_{n \ge 0}$.
+After discarding a finite prefix corresponding to zero characteristic roots and passing to arithmetic progressions modulo a torsion-free modulus $w \ge 1$ (\Cref{prop:torsion-free}), each subsequence $z_m := u_{b+wm}$ takes the polynomial-exponential form
+\[
+  z_m = F(m, \gamma_1^m, \dots, \gamma_s^m),
+  \qquad F \in L[t, X_1^{\pm 1}, \dots, X_s^{\pm 1}],
+\]
+where $L/\Q$ is a finite Galois extension and $\gamma_1,\dots,\gamma_s \in L^\times$ are multiplicatively independent.
+Thus evaluating $z_m$ for $m \ge 1$ amounts to evaluating a Laurent polynomial $F$ along the one-parameter toric orbit $P_m = (m, \gamma_1^m, \dots, \gamma_s^m) \in \Gm^{s+1}(L)$.
+
+Suppose we wish to decide when $z_m = y^d$ with $|y| > 1$ and $d \ge 2$ arbitrary.
+Three obstacles immediately block naive approaches:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{No dominant root and no $v_0$-adic expansion.} When $F$ involves multiple distinct $X$-exponents (say $u_n = \alpha_1^n + \alpha_2^n + \alpha_3^n$ with $|\alpha_1| = |\alpha_2| = |\alpha_3|$), there is no single leading term to factor out. Neither Baker's bounds on linear forms in logarithms nor Goel's $v_0$-adic series expansion~\cite{Goe26} applies.
+  \item \emph{Unbounded exponents and non-split factorization.} Even if we factor $F = a X^b P(t) \prod_{i=1}^h f_i(t, X)^{e_i}$ in the unique factorization domain $L[t, X^{\pm 1}]$, how do we prove that $d$ must divide every $e_i$ for sufficiently large $m$?
+  To force $d \mid e_i$, we need a finite place $v$ of $L$ at which $a, \gamma_j, m$, and $P(m)$ are $v$-units, $v(f_i(P_m)) = 1$, and $v(f_j(P_m)) = 0$ for all $j \neq i$.
+  Moreover, even once $d \mid e_i$, the $d$-th root $\prod_i f_i^{e_i/d}$ lives over the splitting field $L$, not $\Q$, and the monomial unit $X^b$ need not be a $d$-th power in $L[X^{\pm 1}]$; one must descend the power condition back to $\Q$ without losing exactness.
+  \item \emph{Zero-set circularity and single-base regimes.} Any Vojta inequality on an algebraic variety excludes a proper closed exceptional locus $Z$. To turn a height bound off $Z$ into an \emph{effective} index cutoff $M$, we must compute all $m \ge 1$ for which $P_m \in Z$---which is itself a generalized Skolem problem.
+  Meanwhile, when $F$ has only a \emph{single} $X$-exponent, $z_m = \lambda^m P(m)$ has no multi-base cancellation at all, and infinitely many prime exponents $\ell$ can hit infinitely many indices (as in $u_n = -2^n$ or $u_n = n$), requiring completely different arithmetic criteria for exponents, densities, and periodicity.
+\end{enumerate}
+
+\subsection{Four Core Mechanisms}\label{subsec:overview-mechanisms}
+
+We resolve these obstacles through four self-contained engines, all powered solely by \Cref{thm:vojta-A} and classical characteristic-zero weak principalization (\Cref{thm:weak-principalization}).
+
+\paragraph{Mechanism 1: Logarithmic-Gauss dimension descent (\Cref{sec:zerosets}).}
+To break the zero-set circularity without assuming any external Skolem oracle, we analyze an arbitrary proper closed subvariety $X \subsetneq \Gm^r$ via its \emph{logarithmic Gauss map} $g : X_\sm \to \Gr(d, r)$ ($d = \dim X$), sending $x$ to the $d$-dimensional subspace of coordinate logarithmic differentials $\{(dx_i(v)/x_i)_{i=1}^r : v \in T_x X\}$.
+There is a sharp geometric dichotomy:
+\begin{itemize}
+  \item If $\dim \overline{g(X_\sm)} < d$ (\emph{deficient image}), taking the logarithmic residue along a prime divisor of the normalization of a positive-dimensional geometric generic fiber produces a nonzero primitive integer vector $a \in \Z^r$ lying in every tangent space of $X_\sm$.
+  The logarithmic derivation $\delta = \sum_i a_i x_i \partial_{x_i}$ preserves the defining ideal of $X$, and Lagrange interpolation on its distinct eigenvalues splits $X \cong X' \times \Gm$ after an explicit unimodular monomial change of coordinates (\Cref{prop:log-gauss-split}), dropping both the ambient rank and the dimension by~$1$.
+  \item If $\dim \overline{g(X_\sm)} = d$ (\emph{full-dimensional image}), the coordinate functions $x_i$ are algebraically dependent on the Pl\"ucker coordinates of $g(x)$, yielding a computable linear bound $H(x) \le a h(g(x)) + b$ outside a proper closed subset.
+  Passing to a smooth SNC compactification $\pi : Y \to \overline{X} \subset (\PP^1)^r$ with boundary $D = (\pi^{-1}((\PP^1)^r \setminus \Gm^r))_\red$, the logarithmic $d$-forms $\omega_I = \bigwedge_{i \in I} \dlog(\pi^* x_i)$ are global sections of $\omega_Y(D)$ whose values on $X_\sm$ are precisely the Pl\"ucker coordinates of $g(x)$.
+  Twisting $\omega_Y(D)$ by a high power $\mathcal{M}$ of an ample bundle and taking the difference height $h_{K_Y+D} = h_{\mathcal{M}\otimes\omega_Y(D)} - h_{\mathcal{M}}$ yields the exact inequality $h_{K_Y+D}(y) \ge h(g(x))$ without even extending $g$ as a morphism to $Y$.
+  Applying \Cref{thm:vojta-A} with tolerance $\eps = 1/(2a)$ and Segre boundary equations yields $H(x) \le C(1 + R_S(x))$ outside a proper closed subset $Z \subsetneq X$ (\Cref{prop:log-gauss-height}), where $R_S(x)$ counts primes outside $S$ at which some coordinate fails to be a unit.
+\end{itemize}
+Inducting on $\dim X$ produces a finite covering of $X \cap \Gm^r(K)$ by unimodular monomial projections $(q, Y)$ with $q^{-1}(Y) \subseteq X$ and $\sum_j h(q_j(x)) \le C(1 + R_S(x))$ (\Cref{thm:toric-projections}).
+Evaluating on the orbit $P_m = (m, \gamma_1^m, \dots, \gamma_s^m)$ gives $R_S(P_m) \le \log m$.
+If $q$ contains a row involving a nonzero $X$-exponent $a \in \Z^s \setminus \{0\}$, multiplicative independence forces $h(\gamma^a) > 0$, so linear height growth $m h(\gamma^a) - O(\log m) \le C(1 + \log m)$ bounds $m$ effectively.
+If every row of $q$ uses only the polynomial coordinate $m$, unimodularity forces $q(P_m) = m^{\pm 1} \in Y \subsetneq \Gm$, where the proper closed subset $Y$ is finite and directly solvable---a boundary case that height bounds alone could never close.
+This proves \Cref{thm:zero-sets}.
+
+\paragraph{Mechanism 2: Simultaneous toric resolution and exclusive simple valuations (\Cref{sec:toric-valuations}).}
+Given squarefree Laurent factors $f_1,\dots,f_h \in K[x_1^{\pm 1},\dots,x_n^{\pm 1}]$ with supports $A_i$ and product $F = \prod_i f_i$, we take the graph closure of $T = \Gm^n \hookrightarrow (\PP^1)^n \times \prod_i \PP^{|A_i|-1}$ and resolve outside $U = T \setminus V(F)$ (\Cref{prop:toric-desing}) to obtain a smooth projective model $\pi : Y \to (\PP^1)^n$ with morphisms $\psi_i : Y \to \PP^{|A_i|-1}$ and SNC boundary divisors $B \le Z$.
+Let $K_Y = \divop(\pi^*\omega)$ for $\omega = \bigwedge_{j=1}^n \dlog x_j$, $E = K_Y + B \ge 0$, and $L = \sum_i \psi_i^* H_i$ be the pullback of the linear hyperplanes corresponding to $f_i$.
+A clean valuation-and-residue analysis at every prime divisor $W \subset Y$ with $\nu_W(E) = 0$ shows that $\nu_W(L) \le \nu_W(Z - B)$: for $W \not\subset B$, $\nu_W(E) = 0$ forces $\pi(W)$ to be a prime divisor in $T$, so squarefreeness of $F$ gives $\nu_W(L) = \nu_W(F) \le 1$; for $W \subset B$, non-vanishing of the Poincaré residue of $\pi^*\omega$ implies algebraic independence of the residual torus coordinates, preventing cancellation among the minimal-valuation terms of $f_i$ and forcing $\nu_W(L_i) = 0$.
+Hence there exists a computable integer $b \ge 1$ such that
+\[
+  J := Z - B + bE - L \ge 0,
+\]
+giving the two divisor identities $K_Y + B = E$ and $K_Y + Z = L + J - (b-1)E$.
+Constructing \emph{exact} difference-of-heights presentations (so $h_J(y) \ge 0$ off $Z$ with zero additive error) and multihomogeneous Segre contact equations matching \Cref{thm:vojta-A}, we apply \Cref{thm:vojta-A} twice---to $(Y, B)$ and $(Y, Z)$---and combine the two inequalities to obtain (\Cref{thm:double-vojta}):
+\[
+  \sum_{i=1}^h h\bigl([P^a]_{a \in A_i}\bigr)
+  \le \sum_{\substack{v \in \mathcal{G}(P) \\ v(F(P)) > 0}} w_v + b\,q(P) + \delta \sum_{j=1}^n h(x_j) + C
+\]
+off a computable proper closed subset $W \subsetneq T$, where $w_v = (\log \#\kappa(v))/[K:\Q]$, $\mathcal{G}(P)$ is the set of finite places outside $S$ at which all coordinates of $P$ are units, and $q(P)$ sums $w_v$ over the non-unit places outside $S$.
+Specializing to $P_m = (m, \gamma^m)$ (whose exceptions in $W$ are listed by Mechanism~1) and subtracting the product-formula local expansion of $\sum_i h_i$, all higher-order valuations $(a_v - 1)_+ w_v$ and all bad-place discrepancies $(\lambda_{iv})_+$ appear on the left with \emph{non-negative signs} bounded above by $o(m)$.
+Consequently, every factor $f_i$ satisfies simultaneous effective asymptotics (\Cref{thm:exclusive-valuations,cor:linear-exclusive,cor:local-slopes}):
+\begin{itemize}
+  \item the weighted sum $B_i(m)$ of \emph{exclusive simple places} $v \notin S$ with $v(m)=0$, $v(f_i(P_m))=1$, and $v(f_j(P_m))=0$ ($j \neq i$) satisfies $B_i(m) = m \sigma_i + o(m)$, where $\sigma_i = h([\gamma^a]_{(e,a)\in A_i}) > 0$ whenever $f_i$ has at least two distinct $X$-exponents;
+  \item at \emph{every} finite and infinite place simultaneously, the valuation $v(f_i(P_m))$ (resp.\ $\log|f_i(P_m)|_v$) matches its tropical linear slope $m \min_a v(\gamma^a)$ (resp.\ $m \max_a \log|\gamma^a|_v$) up to effective $o(m)$ error.
+\end{itemize}
+This yields both the multi-base exponent constraint $d \mid e_i$ (for arbitrary composite $d$), the full-place local slopes needed for sparse Hadamard quotients, and the joint valuation-vector asymptotics of \Cref{thm:joint-valuation-vectors}.
+
+\paragraph{Mechanism 3: Galois torsion-free grouping, order-bounded exponents, and algebraic descent (\Cref{sec:prelim,sec:perfect-powers}).}
+In any multi-base branch $F = a X^b P(t) \prod_{i=1}^h f_i^{e_i}$ coming from an order-$k$ recurrence, $F$ has $l \le k$ distinct $X$-exponents.
+Specializing $X_j = z^{u_j}$ along a separating integer vector $u$ turns $F$ into an $l$-term univariate Laurent polynomial, whose roots in $\overline{L(t)}^\times$ have multiplicity at most $l - 1$ by an elementary Vandermonde argument on $(z\frac{d}{dz})^p$; thus every $e_i \le l - 1 \le k - 1$ (\Cref{prop:exponent-order-bound}).
+In a single-base multi-root branch $\lambda^m P(m)$ with $\deg P \le k - 1$ and $j \ge 2$ distinct geometric roots (with squarefree integer part $R$), applying \Cref{thm:vojta-A} on $\PP^1_\Q$ with marked divisor $D = V(R) + [\infty]$ bounds $\sum_{p \notin S, p \mid R(m)} \log p$ from below by $(j - 1 - \eps)\log m - C$ and from above by $\frac{\deg P \log m + O(1)}{d}$, again forcing $d \le k - 1$ for all sufficiently large $m$ (covering all composite $d$).
+On multi-base branches, whenever $\ell \mid \gcd_i e_i$, Galois invariance of $F$ lets us normalize and descend $z_{r+\ell j} = a(\gamma^b)^{r+\ell j} P(r+\ell j) G(r+\ell j, \gamma^{r+\ell j})^\ell$ to an exact identity $z_{r+\ell j} = A_r P(r+\ell j) H_r(j)^\ell$ over $\Q$ (\Cref{lem:power-descent}), reducing every remaining multi-base check to a finite list of rational polynomial $\ell$-th power tests $A_{\ell,r}(j) \in \Q^\ell$.
+
+\paragraph{Mechanism 4: Univariate superelliptic/Pell solvers, rank criteria, and periodic-density analysis (\Cref{sec:perfect-powers}).}
+What remains after Mechanism~3 are two concrete univariate families:
+\begin{itemize}
+  \item \emph{Fixed prime $\ell$ and $A(j) \in \Q^\ell$:} stripping $\ell$-th power factors writes $A = H^\ell F$ where $F$ has $k$ distinct geometric roots of multiplicities $< \ell$. When $k - 1 > k/\ell$, truncated Vojta on $\PP^1_\Q$ bounds all solutions effectively (\Cref{lem:p1-truncation}); when $k \le 1$, valuation congruences reduce to a single linear congruence; and in the boundary case $k = \ell = 2$, $F$ is a squarefree quadratic whose rational square hits are decided via a fundamental Pell unit $\eta = u + v\sqrt{A} > 1$, a finite box of norm-$\Delta$ representatives, and a finite congruence cycle modulo $2A$ (\Cref{lem:low-degree-pell}).
+  Moreover, whenever $A$ is not an $\ell$-th power in $\Q[t]$, the hits below $N$ number at most $C\sqrt{N}$, using Diophantine gap separation $|u^2 - At^2| \ge 1$ in the Pell case (\Cref{prop:poly-sqrt-bound}).
+  \item \emph{Single-base at-most-one-root branches $a\lambda^m(Am+B)^d$ with variable $\ell$:} for primes $\ell$ outside an explicit finite set $E$ (containing $2$, bad primes, prime factors of $dA\varphi(A)$, and prime factors of rank-witnessing minors), solubility in the tail reduces uniformly to a \emph{single} rational linear system $v_p(\lambda)x = -v_p(a)$ ($p \in T$) (\Cref{prop:single-base-one-root}).
+  When solvable, every $\ell \notin E$ yields infinitely many hits; when unsolvable, a fixed nonzero $2\times 2$ minor divides every composite hitting exponent $e$.
+  For density (\Cref{thm:density-periodicity}), the $\ell \mid d$ classes form the periodic approximation $T$, while all hits with $\ell \nmid d$ force $Am+B = b z^\ell$ with $S$-smooth $b$, whose total count up to $N$ across \emph{all} primes $\ell$ simultaneously is bounded by $14\sqrt{(A+|B|)N}\prod_{p\in S}(1-p^{-1/2})^{-1}$.
+  Finally, on negative proportional pure-geometric branches $U_m = -(\prod p^{v_p})^{c+em}$, the hits miss precisely the solutions of $c + em \in \{0\} \cup \{2^j : j \ge 0\}$, whose count is $O(\log N)$ and whose finiteness is decided by cycling $2^j \bmod e$.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=1.15cm and 0.95cm,
+    input/.style={draw=DarkRed!80, thick, rounded corners=3pt, fill=DarkRed!8, align=center, inner sep=5.5pt, font=\footnotesize\bfseries},
+    engine/.style={draw=DarkBlue!80, thick, rounded corners=3pt, fill=DarkBlue!6, align=center, inner sep=5.5pt, font=\footnotesize},
+    result/.style={draw=ForestGreen!80, thick, rounded corners=3pt, fill=ForestGreen!8, align=center, inner sep=5.5pt, font=\footnotesize\bfseries},
+    uncond/.style={draw=black!65, dashed, thick, rounded corners=3pt, fill=gray!7, align=center, inner sep=5.5pt, font=\footnotesize},
+    arr/.style={-{Latex[length=2.2mm]}, thick, draw=black!75, rounded corners=4pt},
+    garr/.style={-{Latex[length=2.2mm]}, thick, dashed, draw=black!55, rounded corners=4pt}
+  ]
+    % Layer 0: External inputs & unconditional algebra
+    \node[input] (vojta) {Effective Truncated Vojta\\(\Cref{thm:vojta-A}, $r=1$)};
+    \node[input, right=1.35cm of vojta] (res) {Weak Principalization\\(\Cref{thm:weak-principalization})};
+    \node[uncond, right=1.35cm of res] (group) {Torsion-Free Grouping\\\& Descent (\Cref{sec:prelim})};
+
+    % Layer 1: Core geometric/Diophantine engines
+    \node[engine, below=1.25cm of vojta, xshift=0.35cm] (zeros) {Log-Gauss Descent\\\& Effective Zero Sets\\(\Cref{sec:zerosets}, \Cref{thm:zero-sets})};
+    \node[engine, right=1.05cm of zeros] (toric) {Toric Desingularization\\\& Exclusive Valuations\\(\Cref{sec:toric-valuations})};
+    \node[engine, right=1.05cm of toric] (univ) {Order Bound $d \le k-1$,\\$\PP^1$/Pell \& Rank Criteria\\(\Cref{sec:perfect-powers})};
+
+    % Layer 2: Main results
+    \node[result, below=1.30cm of zeros, xshift=-0.25cm] (sparse) {Sparse Pisot, Hadamard\\\& Uniform Cutoffs\\(\Cref{thm:sparse-pisot-hadamard}, \Cref{sec:sparse})};
+    \node[result, right=0.95cm of sparse] (irred) {Irreducible Classification\\\& Simple Prime Asymptotics\\(\Cref{thm:irreducible}, \Cref{sec:irreducible})};
+    \node[result, right=0.95cm of irred] (pp) {Perfect Powers, Dichotomy,\\Density \& Periodicity\\(\Cref{thm:perfect-powers,thm:density-periodicity})};
+
+    % Helper coordinates in open corridors (zero box crossings)
+    \coordinate (yTop) at ($(res.south)!0.48!(toric.north)$);
+    \coordinate (yTopHi) at ($(res.south)!0.30!(toric.north)$);
+    \coordinate (yBot) at ($(toric.south)!0.52!(irred.north)$);
+    \coordinate (xGapR) at ($(toric.east)!0.50!(univ.west)$);
+
+    % Solid arrows: Layer 0 -> Layer 1
+    \draw[arr] (vojta.south) -- (zeros.north -| vojta.south);
+    \draw[arr] (vojta.south east) -- ($(vojta.south east)+(0,-0.32)$) -| ($(toric.north west)+(0.45,0)$);
+    \draw[arr] (vojta.south east) -- ($(vojta.south east)+(0,-0.16)$) -| ($(univ.north west)+(0.45,0)$);
+    \draw[arr] (res.south) -- (toric.north -| res.south);
+    \draw[arr] (res.south west) -- ($(res.south west)+(0,-0.32)$) -| ($(zeros.north east)+(-0.35,0)$);
+
+    % Horizontal arrows inside Layer 1
+    \draw[arr] (zeros.east) -- (toric.west);
+    \draw[arr] (toric.east) -- (univ.west);
+
+    % Solid arrows: Layer 1 -> Layer 2
+    \draw[arr] (zeros.south) -- (sparse.north -| zeros.south);
+    \draw[arr] (toric.south west) -- ($(toric.south west)+(0,-0.30)$) -| ($(sparse.north east)+(-0.45,0)$);
+    \draw[arr] (toric.south) -- (irred.north -| toric.south);
+    \draw[arr] (univ.south) -- (pp.north -| univ.south);
+
+    % Dashed arrows from unconditional grouping & descent (cleanly routed through corridors)
+    \draw[garr] (group.south west) |- ($(yTopHi)+(0,-0.04)$) -| ($(zeros.north east)+(-0.12,0)$);
+    \draw[garr] (group.south) |- ($(yTop)+(0,-0.18)$) -| (xGapR) |- (yBot) -| ($(sparse.north east)+(-0.15,0)$);
+    \draw[garr] (group.south) |- ($(yTop)+(0,-0.18)$) -| (xGapR) |- (yBot) -| ($(irred.north east)+(-0.35,0)$);
+    \draw[garr] (group.east) -| ($(pp.east)+(0.38,0)$) -- (pp.east);
+  \end{tikzpicture}%
+  }
+  \caption{Global dependency architecture of the paper. Red solid boxes denote the two external inputs (\Cref{thm:vojta-A} and classical characteristic-zero weak principalization); the dashed gray box represents unconditional algebraic grouping and descent (with dashed arrows indicating its direct inputs to downstream sections); blue boxes denote the three technical engines; green boxes denote our main theorems. Every conditional result traces solely to \Cref{thm:vojta-A} and \Cref{thm:weak-principalization}, with no separate effective Skolem or Schanuel assumption.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Top-Down Blueprint}\label{subsec:top-down-blueprint}
+
+Once the engines in \Cref{sec:prelim,sec:zerosets,sec:toric-valuations} are in place, our five main theorems assemble cleanly from top to bottom:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{\Cref{thm:zero-sets}} follows directly in \Cref{sec:zerosets} by applying \Cref{thm:toric-projections} (inductively built from \Cref{prop:log-gauss-split,prop:log-gauss-height}) to the orbit $P_m = (m, \gamma^m)$ and combining with \Cref{prop:torsion-free}.
+  \item \emph{\Cref{thm:perfect-powers,thm:density-periodicity}} are assembled at the start of \Cref{sec:perfect-powers} directly from \Cref{prop:torsion-free,lem:power-descent} together with the four modular univariate/exponent results (\Cref{prop:exponent-order-bound,prop:single-base-one-root,prop:fixed-prime-poly,prop:poly-sqrt-bound}), before proving each of those four propositions in subsequent subsections.
+  \item \emph{\Cref{thm:sparse-pisot-hadamard}} is proved in \Cref{sec:sparse} by combining \Cref{prop:torsion-free,lem:power-descent}, \Cref{thm:zero-sets}, the exclusive simple-valuation lower bound (\Cref{cor:linear-exclusive}), the full-place local slopes (\Cref{cor:local-slopes}), the minimal-multiplier classification (\Cref{prop:hadamard-multiplier}), and an effective Minkowski lattice enumeration of bounded-discriminant number fields and bounded-height inputs.
+  \item \emph{\Cref{thm:irreducible}} is proved in \Cref{sec:irreducible} by pairing a Newton-polytope edge squarefreeness criterion (\Cref{lem:newton-squarefree}) with \Cref{thm:exclusive-valuations} to obtain exact rational simple-prime-divisor asymptotics (\Cref{prop:simple-prime-asymptotic}) on every non-vanishing Galois-transitive branch, complemented by an elementary analysis of pure-torsion root ratios.
+\end{enumerate}
