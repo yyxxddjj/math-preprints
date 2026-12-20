@@ -1,0 +1,137 @@
+\section{From a dense open to the exact locus}\label{sec:exact}
+
+We work first over $k=\overline K$, recording finite extensions of $K$ over which the data are defined.
+Results about maps are required over every algebraically closed extension of $k$.
+Two subroutines suffice.
+Their separation in \Cref{fig:flow} will also let us identify precisely where we use \GM.
+
+\begin{proposition}[Adjoint test]\label{prop:adjoint}
+Assume \GM. Given a smooth integral projective $T$ with reduced \snc\ divisor $\Delta$, we can compute $\kappa(T,J(T,\Delta))$.
+\end{proposition}
+
+\begin{proposition}[Dense open]\label{prop:dense}
+Given such a pair with $J(T,\Delta)$ big, $\dim T>0$ and a very ample $A$, we can compute a proper closed subset $P\subsetneq T$ containing $\Delta$ and a rational $\gamma>0$.
+For every marked map $g:(W,S_W)\to(T,\Delta)$ generically finite onto a positive-dimensional image not contained in $P$, we have
+\[
+                        K_W+S_W-\gamma g^*A
+                        \quad\text{pseudoeffective}.
+\]
+This holds after every algebraically closed field extension.
+\end{proposition}
+
+The second proposition works on a promise of bigness.
+The first tells us when the promise holds.
+Neither proposition has to recognize whether a given point lies on some exceptional subvariety.
+
+\subsection{Numerical conventions and lifting}
+
+We use the following basic facts about divisors.
+A rational class on a smooth projective variety is big precisely when it lies in the interior of the pseudoeffective cone \cite[p.~380]{ELMNP}.
+In particular, $L$ is pseudoeffective exactly when $L+\epsilon A$ is big for every rational $\epsilon>0$ and one fixed ample $A$.
+The equivalent section growth criterion for bigness shows that both properties are invariant under extension of algebraically closed fields.
+Indeed cohomology commutes with field extension \cite[Tag~\stacks{02KH}]{Stacks}.
+For the same reason the dimension of each complete linear system's image, and hence the Iitaka dimension, is unchanged.
+One can see the first assertion about images directly by using the kernels of the multiplication maps on all symmetric powers of the section space to define the closure of the image.
+For the numerical facts one may descend the data to a finitely generated field and embed it into $\C$.
+More explicitly, the section criterion for bigness over any field is equivalent to the existence of a positive multiple linearly equivalent to an ample divisor plus an effective one.
+For a fixed very ample divisor, restriction to a general member costs only $O(l^{n-1})$ sections in degree $l$ on an $n$-fold, by bounding the restriction by powers of a sufficiently positive bundle.
+This proves the implication from section growth, and the reverse follows by multiplying by the effective section.
+The criterion for pseudoeffectivity follows also over any algebraically closed field by approximating with rational effective classes and using openness and numerical invariance of ampleness.
+A pullback of an ample bundle by a morphism generically finite onto its image is nef and big, by restriction to the image and pullback of sections.
+A pullback of a big divisor by a generically finite dominant morphism is big by the same argument.
+
+\begin{lemma}[Change of model]\label{lem:lift}
+The log plurigenera of a resolution with precisely the reduced inverse boundary are independent of the resolution.
+Suppose $e:T\to X$ is projective, $T$ is smooth integral, $\Delta=(e^{-1}D)_{\red}$ is \snc, and $f:(V,S)\to(X,D)$ has a rational lift to $T$.
+On a resolution $p:W\to V$ of the lift write $g:W\to T$ for the induced morphism.
+One can choose the resolution and a marking $S_W$ for $g$ so that for any $A$ with $A-e^*H$ globally generated and any rational $\gamma>0$,
+\[
+ K_W+S_W-\gamma g^*A\ \text{pseudoeffective}
+ \quad\Longrightarrow\quad
+ K_V+S-\gamma f^*H\ \text{pseudoeffective}.
+\]
+\end{lemma}
+
+\begin{proof}
+Resolve the graph and principalize the inverse image of $S$.
+We may take $S_W$ to be the reduced total inverse of $S$.
+It contains the support of $g^{-1}\Delta$ since $eg=fp$.
+Local equations for $S$ pull back to units times monomials in local equations for $S_W$.
+Taking determinants of logarithmic differentials thus gives
+\begin{equation}\label{eq:bir}
+                K_W+S_W\sim p^*(K_V+S)+R,\qquad R\ge 0,
+\end{equation}
+where $R$ is $p$-exceptional.
+Indeed the determinant is invertible over the isomorphism locus, which contains every codimension-one point downstairs since $V$ is normal.
+For every $l\ge 0$ we have $p_*\OO_W(lR)=\OO_V$.
+A rational function allowed poles only along $R$ over an open set is regular at all height-one points of that open set, hence regular there.
+The projection formula identifies the section spaces.
+On a common resolution of two models of a subvariety the reduced total inverse boundaries coincide, proving the first assertion.
+
+For the second, add $\gamma g^*(A-e^*H)$ to the class upstairs.
+By \eqref{eq:bir} this gives a pseudoeffective class $p^*L+R$ for $L=K_V+S-\gamma f^*H$.
+For ample $B$ on $V$, adding $\epsilon p^*B$ makes the class big.
+The same equality of section spaces in divisible degrees makes $L+\epsilon B$ big.
+Let $\epsilon$ decrease to zero.
+This is the transfer in \cite[\S14.1]{V}.
+\end{proof}
+
+\subsection{The algorithm and its stopping rule}
+
+\begin{proof}[Proof of \Cref{thm:main} from \Cref{prop:adjoint,prop:dense}]
+Use $H=\OO_X(1)$ if no polarization is requested.
+Maintain a list of subvarieties to be included in the answer, initially just $D$, and a list of positive rationals, initially empty.
+Starting with $Y=X_k$, process integral closed subsets of $X_k$ as follows.
+\begin{enumerate}[label=\arabic*.]
+\item Stop this branch if $Y\subseteq D_k$ or $\dim Y=0$. Otherwise compute a projective resolution $i:T\to Y\hookrightarrow X_k$ with reduced inverse boundary $\Delta$ a simple normal crossings divisor.
+Use \Cref{prop:adjoint} to compute $\kappa_D(Y)$.
+\item If $\kappa_D(Y)<\dim Y$, put $Y$ on the inclusion list and stop this branch.
+\item If $\kappa_D(Y)=\dim Y$, choose a very ample $A$ on $T$ with $A-i^*H_k$ globally generated.
+Apply \Cref{prop:dense} to obtain $P_T,\gamma_Y$ and retain $\gamma_Y$.
+Let $O_Y$ be a specified dense open in $Y$ over which $i$ is an isomorphism.
+Set
+\begin{equation}\label{eq:open}
+                  U_Y=O_Y\setminus\bigl(D_k\cup i(P_T)\bigr).
+\end{equation}
+Process all irreducible components of $Y\setminus U_Y$.
+\end{enumerate}
+The image $i(P_T)$ is closed by properness and has dimension less than $\dim Y$, so $U_Y$ is dense.
+Only the last step produces children, each of strictly smaller dimension.
+The finite operations and searches for resolutions and embeddings are detailed in \Cref{sec:cert}.
+For $\dim X=0$ return $E'=\varnothing$, log Kodaira dimension zero and $b=1$, and stop.
+Otherwise the root returns the requested dimension.
+Take the reduced union $E'$ of the inclusion list and, when the root is of log general type, the minimum $b$ of the retained coefficients.
+In that case the list of coefficients contains the root coefficient.
+For a positive-dimensional root of log general type all the added subvarieties lie in the root complement $X_k\setminus U_{X_k}$, which also contains $D_k$.
+
+\paragraph{Correctness over extensions.}
+Consider any algebraically closed extension $k'/k$.
+The boundary is included by definition.
+Each variety recorded at a non-big node remains integral and the test for failure of bigness is unchanged, so $E'_{k'}\subseteq E_{k'}(X,D)$.
+Consider an integral positive-dimensional $W\subseteq X_{k'}$ meeting the complement of $E'_{k'}$.
+There is a node $Y$ with
+\[
+                 W\subseteq Y_{k'},\qquad
+                 W\cap (U_Y)_{k'}\ne\varnothing .
+\]
+In fact, whenever $W$ misses such an open it is contained in some child by irreducibility.
+It cannot end at a point, in the boundary or in a recorded variety.
+The dimension decrease forces the assertion.
+
+Any marked map with image $W$ now lifts rationally to the corresponding $T_{k'}$.
+The lifted image on a resolution meets the complement of $(P_T)_{k'}$, and it has the same dimension as $W$ because it agrees with $W$ over the isomorphism open.
+\Cref{prop:dense,lem:lift} give \eqref{eq:positive} with $\gamma_Y$ and then with $b$, since $f^*H$ is nef.
+Apply this to a resolution of $W$ with exactly the reduced inverse boundary.
+The pullback of $bH$ is big, so adding it back proves that $W$ is of log general type.
+This proves the reverse containment as well as the estimate for all marked maps.
+The descent through the closed remainders follows \cite[\S14.7]{V}.
+
+\paragraph{Equations over the input field.}
+The finite output over $k$ is defined over some finite separable extension of $K$.
+Its saturated radical ideal is invariant under conjugation by the intrinsic description \eqref{eq:union}.
+For example, compute in a finite normal extension containing all coefficients, intersect the conjugate ideals and contract to $K$ by linear algebra or elimination.
+Equivalently, the unique reduced Gr\"obner basis in a fixed monomial order is fixed by every conjugation and hence has coefficients in $K$.
+The descended ideal extends to the ideal of $E'$.
+Reduced finite-type schemes over the perfect field $K$ are geometrically reduced.
+An arbitrary algebraically closed extension of $K$ contains a copy of $k$ over $K$, so the preceding argument gives the asserted equality there.
+\end{proof}

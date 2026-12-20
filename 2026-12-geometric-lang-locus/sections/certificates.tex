@@ -1,0 +1,239 @@
+\section{Finite data and the log Kodaira dimension test}\label{sec:cert}
+
+We specify how to check witnesses given by equations, including in families.
+The main search in this section will be over birational models.
+A single witness certifies the Iitaka dimension, although its definition ranges over infinitely many linear systems.
+
+\subsection{Finite presentations}\label{sec:finite}
+
+We use classical Turing computability.
+Input schemes are given by finite affine presentations and gluing maps, with embeddings for projective schemes.
+Morphisms, line bundles and sections can be specified on finite covers by affine opens, using fractions with denominators invertible on the indicated opens.
+For a line bundle we give transition functions satisfying the cocycle identities.
+The ampleness of an input line bundle is a promise.
+The algorithms have no asserted complexity bound.
+
+\paragraph{Coefficient fields.}
+As in \cite[\S7.1]{PTvL}, all computations have finite coefficient descriptions.
+Arithmetic and equality in a finite extension of a rational function field reduce to polynomial arithmetic and linear algebra.
+Finite extensions of the current field can be enumerated as finite simple extensions of the original rational function field together with an embedding of the current field.
+Irreducibility over the rational function field reduces by Gauss's lemma to factorization over $\Q$ in several variables.
+For instance one may clear contents and use a Kronecker substitution with radix larger than each individual degree.
+Every factor has the same individual degree bounds, so it suffices to decode the divisors of the univariate polynomial and check division.
+For the univariate factorization it suffices to use elementary coefficient bounds on the complex absolute values of roots and the integral leading coefficient to bound the coefficients of primitive factors.
+Thus the enumeration covers every finite set of algebraic coefficients in a common extension.
+When we pass to a function field of an integral parameter variety we can select a maximal algebraically independent subset of affine coordinates by elimination, and find a primitive element and the expressions for the other coordinates by finite field computations or enumeration of the identities.
+Over an algebraic closure every finite calculation takes place in such fields.
+
+\clearpage
+\begin{lemma}[Finite tests]\label{lem:finite}
+The following operations are effective over the fields just described.
+For fixed presentations with parameters, the indicated tests on geometric fibres give computable constructible conditions.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item We can compute projections of constructible sets, closures, dimensions, and tests of set equality, irreducibility of supports, geometric integrality, smoothness and normal crossings with specified components.
+We can decompose a closed set over an algebraic closure.
+\item We can verify finite presentations of morphisms, isomorphisms on specified opens, subbundle flags, generating sections, divisor relations, and embeddings with inverses onto given closed subschemes.
+We can compute intersection numbers of given line bundles on smooth projective fibres and check finite graded free resolutions used to bound cohomology.
+\item Given finitely many such tests over finite-type auxiliary spaces over an integral base, we can find a nonempty open of the base on which they hold at every geometric auxiliary parameter if they hold at all auxiliary parameters over the geometric generic point.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We give details because an algorithm for the generic fibre alone would not suffice for \Cref{thm:family}.
+
+\paragraph{Field operations and specialization.}
+For point sets use quantifier elimination for algebraically closed fields.
+One implementation projects one variable at a time after writing a Boolean combination as a disjunction of equations and inequations.
+For the eliminated variable use degrees and Euclidean division on the univariate equations, branching on zero leading coefficients.
+If there are equations not identically zero, their gcd must have a root outside the zero set of the product of the inequations.
+For a gcd of positive degree $d$, this is equivalent to its failure to divide the $d$-th power of that product.
+If all equations vanish identically, a nonzero product suffices by infinitude of the field.
+Negation handles universal quantifiers.
+This works on affine charts and hence on projective charts.
+
+For ideals and modules use Gr\"obner bases, elimination, saturation and syzygies, as in \cite[\S\S1--2]{EHV}.
+For the general theory of varying reduced bases see Wibmer \cite[Theorem~11]{Wib}.
+We only need a finite partition adapted to the calculations in hand.
+One computes closures of locally closed sets by saturation and dimensions from initial ideals.
+For a finite list of computations over an integral parameter base, do them in the function field.
+Keep the nonzero coefficients and denominators needed for the same leading terms, the reductions of critical pairs and the expressions of the old and new generators in each other.
+After removing their zeros the computations hold fibrewise, including in elimination orders.
+Kernels, images and exactness of given complexes of graded modules are covered by module elimination and membership tests.
+Iterate on the closed complement, which has smaller dimension.
+For reducible bases take a disjoint refinement by integral pieces.
+This also computes dimensions of locally closed sets by taking their fibrewise closures.
+The procedure requires only decomposition over the given field or over finite extensions.
+We explain a geometric version next.
+
+\paragraph{Components and reducedness.}
+If equations of degrees $d_i$ define a projective set, put $L=\prod_i\max(1,d_i)$.
+Successive intersection with one hypersurface at a time bounds the sum of the degrees of the distinct components by $L$.
+At each step keep a component contained in the new hypersurface and apply the hypersurface degree formula to every other component.
+The latter formula follows from the Hilbert polynomial difference for multiplication by the form on an integral component.
+The affine version follows by homogenization and restriction to the affine open.
+
+An integral projective set of dimension $s$ and degree $d$ can be separated from a point outside it by a form of degree at most $d$.
+For codimension one use its equation.
+Otherwise project to $\PP^{s+1}$ from a linear centre disjoint from the join of the point and the set, possible since the join has dimension at most $s+1$.
+The projection is finite on the set since it pulls the hyperplane bundle back to an ample bundle, and the point misses its image.
+The image is a hypersurface of degree at most $d$ by intersecting with general hyperplanes.
+Pull back its equation.
+For an affine component use its projective closure.
+Consequently a nonempty support is reducible exactly when a product of two polynomials of degrees at most $L$ vanishes on it while neither factor does.
+For the forward implication partition the components into two groups and separate each group from a point of the other by multiplying the individual separating equations.
+For the reverse implication use irreducibility.
+This is a bounded first-order test.
+One may compute components by finding such a pair over a finite extension, splitting, and repeating on the two proper closed subsets, deleting redundancies.
+Noetherianity and finite branching ensure termination.
+Components over the original perfect field can be obtained by grouping conjugates in a common finite normal extension.
+Radical ideals can be computed by \cite[\S2]{EHV}, followed in projective space by saturation at the irrelevant ideal.
+For all these operations the component search itself uses just the bounded test and enumeration, without a prior stratification by dimension.
+
+With several charts a nonempty support is irreducible precisely when the nonempty charts are irreducible and meet pairwise.
+For a scheme with irreducible support of known dimension, compute its smooth open by the Jacobian criterion.
+On a nonempty affine chart with ideal $I$ let $g_1,\ldots,g_l$ define principal opens covering this smooth locus within the chart.
+The chart is reduced exactly when the smooth open is nonempty and
+\[
+                         I=\bigcap_{j=1}^l (I:g_j^\infty).
+\]
+Indeed, the right side defines the scheme-theoretic closure of that open and is radical.
+Conversely a reduced irreducible scheme over a perfect field has dense smooth locus.
+Use this on the nonempty charts of a geometrically irreducible support.
+For smoothness of a general scheme, test the Jacobian rank on the part of each component away from the others, using the original scheme equations.
+At intersections of distinct components smoothness fails.
+In families the geometric components of a generic support can be spread on a finite cover as described below, keeping their dimensions, irreducibility, noncontainments and union by the preceding tests.
+Repeat on the closed remainder.
+For an \snc\ presentation verify that the listed smooth distinct prime divisors give the required support and that every intersection of $i$ of them is empty or smooth of codimension $i$ scheme-theoretically.
+Equivalently check independence of the differentials of the boundary equations through each point.
+We always allow finite extensions to separate components first.
+
+\paragraph{Maps and numerical data.}
+Check regular formulas and their inverses on affine charts by ideal membership after localization.
+Check covers and nonvanishing on supports, but identities on schemes in their coordinate rings.
+In particular we require explicit regular inverses over the specified isomorphism opens.
+A claimed very ample system is checked by an isomorphism onto a given closed image with the line bundle identification.
+A subbundle flag is certified by locally adapted frames and their invertible changes.
+Generation is a rank condition.
+Effective Cartier divisors are given by local nonzerodivisors and unit changes on overlaps.
+The nonzerodivisor condition is an ideal quotient test.
+Equalities and inequalities of such divisors are checked by units and divisibility, and linear equivalence by an isomorphism of line bundles.
+Thus multiplicities need not be inferred from point sets.
+On charts with a chosen invertible Jacobian minor we compute differential frames by implicit differentiation.
+Determinants of their transition matrices present the canonical bundle, and adjoining inverses of the local boundary equations gives the log canonical bundle.
+
+A given line bundle on a projective variety is a difference of two very ample ones, by twisting by a sufficiently high power of an embedding bundle.
+Enumerate powers and embeddings with witnesses until found.
+For intersection numbers expand multilinearly and intersect general members of the very ample systems successively.
+Choose sections avoiding the associated components at each step.
+On smooth varieties proper successive cuts are Cohen--Macaulay of the expected dimension.
+The final length is computed by the Hilbert polynomial.
+For use in families retain these specific cuts, dimension tests and length computations.
+In computing cohomology bounds below, sheafify a graded free resolution over the polynomial ring of an ambient projective space.
+Such resolutions can be computed by syzygies and minimal homogeneous generators, terminating by Hilbert's syzygy theorem.
+Checking their exactness before sheafification suffices.
+All choices in this paragraph are made once at the generic point when a uniform calculation is needed.
+The tests on the chosen data then have the specialization property above.
+
+\paragraph{All auxiliary parameters.}
+Take the constructible failure set of each test within its auxiliary parameter space and project to the base.
+The resulting constructible set has closure missing the generic point if the test holds for all geometric parameters there.
+Delete the union of these finitely many closures.
+This proves (c), including for auxiliary spaces which are not proper.
+\end{proof}
+
+\paragraph{Spreading and searches.}
+Whenever data are chosen over the geometric generic point of an integral base $B$, the finite list of coefficients belongs to a finite extension of its function field.
+Over a dense affine open write a primitive element with monic minimal polynomial after clearing denominators.
+Its spectrum gives an integral finite free surjective cover, \'etale after inverting the discriminant.
+Spread the presentations on the cover, shrinking by \Cref{lem:finite}.
+The finite image of any deleted proper closed subset of the integral cover is proper closed.
+Removing it downstairs keeps the cover surjective and all remaining lifts good.
+Every parameter over an algebraically closed field then has a lift over that very field.
+The same procedure applies to a tower by treating the covers in reverse order.
+This uses only explicit finite algebras and elimination.
+
+There is a minor point about constants in nested generic computations.
+For an integral auxiliary base $B'$ over $k=\overline K$ descend its finite presentation to a geometrically integral model $B'_0$ over a finite extension $K_0/K$ containing all constants used so far.
+The extension $k(B')/K_0(B'_0)$ is algebraic, so the two fields have a common algebraic closure.
+We can therefore compute over the finitely generated field $K_0(B'_0)$.
+The resulting cover may split upon extending the constants to $k$.
+Use geometric decomposition to choose a dominating integral component, restricting to an open if necessary.
+One may choose the component compatible with the coefficient embedding of the generic data, or transport all the data by conjugacy over $K_0(B'_0)$.
+The finite map on this component is still surjective, and a proper closed subset of it has proper image.
+In particular the shrinkings on this component remain valid downstairs.
+
+For constructive resolution and principalization see Bierstone and Milman \cite[Theorems~1.6 and~1.10]{BM}.
+For our search we use the existence theorem of Temkin \cite[Theorem~1.1.11]{Tem}.
+For an integral variety and a proper closed centre the resulting sequence of blowups is projective and preserves a dense open.
+The reduced support of the principalized inverse image is \snc.
+Enumerate embedded smooth projective sources, morphisms, the inverse maps over dense opens and the boundary components until the finite checks pass.
+This works also for graph resolutions used in \Cref{lem:lift}.
+For $A-i^*H$ in the main algorithm, a high power of any embedding bundle serves as $A$ by eventual generation after ample twisting \cite[Tag~\stacks{01Q3}]{Stacks}.
+This search works with any given $H$. Its ampleness is used in the final bigness argument of \Cref{sec:exact}.
+
+\subsection{Two certificates for the adjoint}\label{sec:adjoint}
+
+Let $T$ be smooth integral and projective of dimension $n>0$, with $\Delta$ reduced \snc, and put $J=J(T,\Delta)$.
+We use the following precise consequence of \GM\ over $\C$ when $J$ is pseudoeffective.
+On a smooth projective common resolution $p:W\to T$, $q:W\to Y$ of a good model there are an integer $m>0$, a generated line bundle $N$ on $Y$ and an effective integral $q$-exceptional divisor $R$ on $W$ such that
+\begin{equation}\label{eq:comparison}
+                           mp^*J\sim q^*N+R .
+\end{equation}
+Indeed, \cite[Theorem~11.1, Lemma~2.2 and the proof of Proposition~2.5]{G} give a $\Q$-factorial model and the equality before clearing denominators with effective $q$-exceptional difference.
+The transformed boundary is rational, including the coefficient one on extracted primes.
+For a rational adjoint the real semiample expression can be rationalized.
+Write it using pullbacks of finitely many ample Cartier divisors with positive real coefficients and a finite real combination of principal divisors.
+Equating coefficients of the finitely many primes involved gives a rational affine system.
+Its rational solutions are dense in the real solution space, so the strict positivities can be retained.
+A further multiple makes the pullbacks generated and clears the comparison denominators.
+We need no bound on that multiple.
+
+\begin{proof}[Proof of \Cref{prop:adjoint}]
+In dimension zero return zero.
+Otherwise alternate two enumerations, carrying out finite tests on each proposed witness.
+
+\paragraph{A negative intersection.}
+Seek a smooth projective integral modification $p:W\to T$ and $n-1$ very ample divisors $A_i$ such that
+\begin{equation}\label{eq:negative}
+                         p^*J\cdot A_1\cdots A_{n-1}<0 .
+\end{equation}
+For $n=1$ this is the degree test.
+Such a witness rules out every effective multiple of $J$, so return $-\infty$.
+If $J$ is not pseudoeffective over $\C$, movable curve duality of Boucksom, Demailly, P\u{a}un and Peternell \cite[Theorems~2.2 and~2.4]{BDPP} guarantees this witness.
+Indeed the test cone is generated up to closure by pushforwards of complete intersections on modifications.
+A strict negative inequality on the cone holds on at least one such generator, and ample divisors can be replaced by very ample multiples.
+
+\paragraph{A semiample comparison.}
+Seek \eqref{eq:comparison} with $p,q$ projective birational morphisms, $W$ smooth integral projective and $Y$ integral projective.
+Test $\dim q(\Supp R)\le n-2$, with the empty set of dimension $-\infty$.
+Require a generating list for $N$.
+Return the dimension of the image of $Y$ under this list.
+
+The test remains sound without checking normality of $Y$.
+Factor $q$ through the finite normalization $\nu:Y^\nu\to Y$, using normality of $W$ \cite[Tag~\stacks{035E}]{Stacks}.
+The support of $R$ still maps to codimension at least two.
+The height-one argument of \Cref{lem:lift} now gives, for every $l\ge1$,
+\[
+                 H^0(T,lmJ)\simeq H^0(Y^\nu,l\nu^*N),
+\]
+with the same ratios of nonzero sections in the common function field.
+Passing to a multiple does not change Iitaka dimension, since the products of the sections of any system give its Veronese map as a subsystem in the multiplied degree.
+To compute the dimension on $Y^\nu$, factor the morphism defined by the pulled-back list as
+$Y^\nu\to Z\xrightarrow{a}\PP^r$ by Stein factorization \cite[Tag~\stacks{03H0}]{Stacks}.
+The first map has direct image of its structure sheaf equal to $\OO_Z$ and $a$ is finite.
+Thus the section spaces on the right are those of the powers of the ample bundle $a^*\OO(1)$ on $Z$.
+Their Iitaka dimension is $\dim Z$, the image dimension of the original list.
+This proves the returned value even when the generating list is incomplete.
+Existence for pseudoeffective $J$ follows from \GM\ in the form just explained.
+
+\paragraph{Why enumeration suffices.}
+Embed the algebraic closure of the finitely generated coefficient field in $\C$.
+The alternatives above exhaust the possibilities there.
+A complex witness uses only finitely many coefficients.
+Over the algebraic closure of the input field take the integral finite-type parameter scheme generated by those coefficients and spread the witness.
+The finite conditions of \Cref{lem:finite}, including the actual intersection, the comparison isomorphism, the image dimension and the exceptionality condition, hold at its geometric generic point.
+They hold on some nonempty open, which has a point over the algebraic closure of the input field.
+That point supplies a witness defined over a finite extension encountered by the algorithm.
+Conversely each accepted witness remains sound after extension.
+Thus one search terminates and its output is correct.
+\end{proof}
