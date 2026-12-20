@@ -2,7 +2,7 @@
 
 Research manuscripts in combinatorics, probability, algorithms, and theoretical computer science by **Wenjie Jian**.
 
-> **Verification & methodology note:** Manuscripts in this repository were developed with an AI-assisted structured proving workflow and independently checked at the lemma/node level prior to manuscript drafting. Please check individual papers and report any issues or comments via GitHub Issues.
+> **Verification & methodology note:** Manuscripts in this repository were developed with an AI-assisted structured proving workflow. Earlier manuscripts received independent lemma-level checks before drafting. The papers on isolated points and Brauer groups received separate section and full-manuscript AI reviews. Please check individual papers and report any issues or comments via GitHub Issues.
 
 ## Quantitative Exponential Geometry
 
@@ -103,6 +103,8 @@ QEG III ([PDF, 436 pages](2026-12-semiabelian-exponential-geometry/semiabelian-e
 | 2026-12-16 | **An Explicit Power Lower Bound for Gaps Between Three Powerful Numbers** | Number Theory / Diophantine Approximation / Algorithms | [PDF](2026-12-erdos-powerful-gaps/erdos-powerful-gaps-en.pdf) · [TeX](2026-12-erdos-powerful-gaps/main.tex) |
 | 2026-12-18 | **Counterexamples to Lück's Torsion Approximation Conjectures on Closed Seven-Manifolds and Equivalence with Determinant Approximation** | $L^2$-Invariants / Geometric Topology / Spectral Geometry | [PDF](2026-12-luck-torsion-counterexample/luck-torsion-counterexample-en.pdf) · [TeX](2026-12-luck-torsion-counterexample/main.tex) |
 | 2026-12-19 | **Computing $S$-Integral Points on Subgroup Translates in Semiabelian Varieties** | Computational Number Theory / Arithmetic Geometry | [PDF](2026-12-goel-integral-translates/goel-integral-translates-en.pdf) · [TeX](2026-12-goel-integral-translates/main.tex) · [Overview](2026-12-goel-integral-translates/) |
+| 2026-12-20 | **Computing Isolated Points and Degree Sets on Curves over Number Fields** | Arithmetic Geometry / Algorithms | [PDF](2026-12-isolated-points-degree-sets/isolated-points-degree-sets-en.pdf) · [TeX](2026-12-isolated-points-degree-sets/main.tex) · [Overview](2026-12-isolated-points-degree-sets/) |
+| 2026-12-20 | **Comparing Brauer Group Orders over Finite Field Extensions** | Arithmetic Geometry / Linear Recurrences | [PDF](2026-12-brauer-orders/brauer-orders-en.pdf) · [TeX](2026-12-brauer-orders/main.tex) · [Overview](2026-12-brauer-orders/) |
 
 ---
 
@@ -264,3 +266,19 @@ QEG III ([PDF, 436 pages](2026-12-semiabelian-exponential-geometry/semiabelian-e
 - **Arithmetic input** — Given an explicit abelian quotient and Mordell–Weil generators, the algorithm needs no Tate–Shafarevich finiteness assumption. To obtain the generators it suffices that one primary part of its Tate–Shafarevich group be finite, as implied by [OpenAI's December 19 finiteness theorem](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/386.md). The extension to general closed subvarieties uses Goel's effective decomposition.
 - **AI assistance** — Codex assisted with the proof, writing, reference checks and review.
 - **Files** — [PDF, 15 pages](2026-12-goel-integral-translates/goel-integral-translates-en.pdf) · [Source and build instructions](2026-12-goel-integral-translates/)
+
+### Computing Isolated Points and Degree Sets on Curves over Number Fields
+- **Authors** — Kun He and Wenjie Jian
+- **First posted** — 2026-12-20
+- **Problem and result** — We give two algorithms for [Goel's Conjecture 7.2](https://hexagonmath.org/pdf/2612.00905v2#page=31). The first filters a finite covering list by computing maximal abelian subvarieties and testing their ranks. The second computes the degrees of closed points, the degrees occurring infinitely often, and the complete list in every finite case.
+- **Arithmetic inputs** — The first route uses a certified covering list, as in [Goel, Corollary 4.8](https://hexagonmath.org/pdf/2612.00905v2#page=19). The second uses [effective Mordell–Lang](https://hexagonmath.org/pdf/2612.01979v2#page=5). Both algorithms accept generators of a finite-index subgroup of the Jacobian over the ground field. Finiteness of one primary part of the Tate–Shafarevich group of that Jacobian also suffices. The geometric algorithm for maximal directions uses neither arithmetic input.
+- **AI assistance** — Codex assisted with the proofs, drafting, reference checks and review. This preprint has not undergone journal peer review or formal verification.
+- **Files** — [PDF, 20 pages](2026-12-isolated-points-degree-sets/isolated-points-degree-sets-en.pdf) · [Source and build instructions](2026-12-isolated-points-degree-sets/)
+
+### Comparing Brauer Group Orders over Finite Field Extensions
+- **Authors** — Kun He and Wenjie Jian
+- **First posted** — 2026-12-20
+- **Problem and result** — We compare Brauer group orders of smooth projective geometrically integral surfaces over finite extensions. If the ratio stays between two positive constants on a set of upper natural density one, the exponential growth rates coincide and so do the normalized Frobenius spectra after removing roots of unity. In that case the ratio is periodic.
+- **Arithmetic inputs** — The surface hypotheses are supplied in general by [OpenAI, Corollary 14.1](https://raw.githubusercontent.com/openai/math/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026/paper.pdf#page=74). After the geometric step, weak and strict pairwise comparisons use no effective Skolem theorem. Listing all zeros of a polynomial in the orders uses an additional decision input for simple recurrences, supplied for example by [QEG I, Corollary 1.12](2026-12-quantitative-schanuel/sections/consequences.tex#L78-L86) under its hypotheses.
+- **AI assistance** — Codex assisted with the proofs, drafting, reference checks and review. This preprint has not undergone journal peer review or formal verification.
+- **Files** — [PDF, 21 pages](2026-12-brauer-orders/brauer-orders-en.pdf) · [Source and build instructions](2026-12-brauer-orders/)

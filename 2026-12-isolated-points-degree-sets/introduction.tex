@@ -1,0 +1,180 @@
+\begin{abstract}
+A rational divisor on a curve may split into several closed points.
+We give two reductions for computing isolated closed points on curves of genus at least two over number fields.
+Given a finite covering list, we compute the maximal abelian directions through each candidate and test their ranks by descent, assuming one primary part of the Tate--Shafarevich group of the Jacobian is finite.
+The second reduction uses effective Mordell--Lang and points generating a finite-index subgroup of the Mordell--Weil group of the Jacobian.
+It also computes the degree and density degree sets, the index, the gonality, all sporadic points and all points in each degree of finite occurrence, without a rational base point.
+Either reduction gives a conditional answer to Goel's Conjecture~7.2 using the respective preprint inputs.
+For families of closed subsets of a fixed abelian variety, we also compute the maximal abelian directions unconditionally by doubling and interpolation on torsion points.
+\end{abstract}
+
+\section{Introduction}
+
+Let $C$ be a smooth projective geometrically integral curve over a number field $K$, of genus $g\ge2$.
+Which integers occur as degrees of closed points on $C$?
+In which degrees are there infinitely many points?
+Even in such a degree, some points can be isolated.
+
+Consider degree three on a genus-two curve with a rational point $p$ and trivial Mordell--Weil group, as in~\cite[Example~5.1.3]{VV}.
+There is an entire pencil of rational effective divisors of degree three, all containing $p$.
+There are no cubic points at all.
+Here a fixed component obstructs irreducibility. When a class has a unique effective representative, one must test for decompositions in lower degrees.
+A third issue arises before either test can be performed. A rational point of a Picard scheme need not be represented by a line bundle over $K$.
+
+\paragraph{Degrees and isolated points.}
+Put $J=\operatorname{Jac}(C)$ and let $W_e$ be the image of the Abel map $\Sym^e C\to\Pice{e}$.
+For a closed point $x$ of residue degree $e$, let $D_x$ be its effective orbit divisor.
+Following Bourdon, Ejder, Liu, Odumodu and Viray~\cite[Definition~4.1]{BELOV} and Viray--Vogt~\cite[\S4]{VV}, we say that $x$ is
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item $\PP^1$-\emph{parametrized} if $h^0(C,\OO_C(D_x))\ge2$, and
+\item \emph{AV-parametrized} if some abelian subvariety $B\subseteq J$ defined over $K$ has $\rank B(K)>0$ and $[D_x]+B\subseteq W_e$.
+\end{itemize}
+A point is \emph{isolated} over $K$ if neither condition holds.
+The inclusion is geometric, and the rank is taken over the given field. In particular, a positive-dimensional translate of rank zero by itself does not rule out isolation.
+A point is \emph{sporadic} if there are only finitely many closed points of degree at most its degree.
+
+Write $D(C/K)$ for the set of degrees that occur, and $\delta(C/K)$ for the degrees at which the closed points are Zariski dense, equivalently infinite in number.
+Write $\delta_{\pencil}$ and $\delta_{\av}$ for the degrees admitting a point of the indicated type~\cite[Definitions~1.2.1 and~5.0.2]{VV}.
+The two types may overlap.
+The index $\ind(C/K)$ is $\gcd D(C/K)$ and the gonality $\gon_K(C)$ is the least degree of a nonconstant $K$-morphism to $\PP^1$.
+
+Faltings's theorem on rational points of subvarieties of abelian varieties, in the form recalled in~\cite[Theorem~3.2.2]{VV}, gives a qualitative answer.
+There are only finitely many isolated points, and $\delta=\delta_{\pencil}\cup\delta_{\av}$~\cite[Theorem~4.2]{BELOV}.
+In particular all sporadic points are isolated.
+Computing the exceptional points requires more than knowing their finiteness.
+Goel~\cite[Corollary~4.8]{GoelIso} gives a finite covering list subject to the height inputs of that preprint, and formulates the following exact output requirement.
+
+\begin{quote}
+\textbf{Goel's Conjecture 7.2} \cite[pp.~11 and~31]{GoelIso}.
+From a number field $K$, defining equations of a smooth projective geometrically integral curve $C/K$ of genus $g\ge2$ and any integer $d\ge1$, compute the exact finite set of $K$-isolated closed points of degree at most $d$.
+Allow positive-dimensional $K$-abelian translates in any $W_e$.
+\end{quote}
+
+\subsection{Results and arithmetic inputs}\label{sec:results}
+
+We give two algorithms with different inputs.
+To specify what is needed from descent, let $\Sha(J/K)$ be the Tate--Shafarevich group and write
+\begin{equation}\label{eq:primary}
+ |\Sha(J/K)[\ell^\infty]|<\infty\quad\text{for some prime }\ell .
+\end{equation}
+There is no need to know $\ell$ or to have an upper bound on this order.
+
+\begin{theorem}[Exact selection from a finite list]\label{thm:list}
+Given $K,C,d$ as above and a finite list of algebraic points meeting every orbit of a $K$-isolated closed point of degree at most $d$, one can compute exactly those closed points under~\eqref{eq:primary}.
+Alternatively, in place of~\eqref{eq:primary} it suffices to be given points generating a finite-index subgroup of $J(K)$.
+The test for an individual closed point requires no covering list.
+\end{theorem}
+
+Once given the covering list, the selection algorithm makes no call to effective Mordell--Lang.
+Its geometric step is independent of~\eqref{eq:primary}.
+For any closed $Y$ through zero in an abelian variety, \Cref{prop:directions} computes the maximal positive-dimensional abelian subvarieties in $Y$.
+More generally, \Cref{thm:family} computes the directions of maximal positive-dimensional abelian translates and their loci, geometrically and over $K$ at rational parameters.
+\Cref{prop:level} bounds the required torsion level directly from equations for the family.
+
+\paragraph{Effective Mordell--Lang input.}
+For the second algorithm assume the following operation on $J/K$.
+Given a closed $K$-subvariety $X\subseteq J$ and $P_1,\ldots,P_s\in J(K)$, compute vectors $v_i\in\Z^s$ and bases of subgroups $L_i\le\Z^s$ such that
+\begin{equation}\label{eq:ml}
+ \left\{z\in\Z^s:\sum_{j=1}^s z_jP_j\in X\right\}
+       =\bigcup_{i=1}^h(v_i+L_i).
+\end{equation}
+The union may be empty and no disjointness is required.
+A single list of generators of $J(K)$ suffices for all calls on a given curve.
+
+\begin{theorem}[Degree sets and point lists]\label{thm:degrees}
+Given $K,C$ as above, assume~\eqref{eq:ml} for $J/K$.
+Suppose also that we are given points generating a finite-index subgroup of $J(K)$, or that~\eqref{eq:primary} holds.
+There is an algorithm computing
+\begin{enumerate}
+\item the four sets $D(C/K),\delta(C/K),\delta_{\pencil}(C/K),\delta_{\av}(C/K)$, by their elements below $2g$ and a divisibility rule or an empty tail from $2g$ onwards,
+\item the index, a divisor of that degree, the $K$-gonality and a map realizing it,
+\item all closed points of each degree with only finitely many such points, and
+\item all sporadic points and all $K$-isolated points, in every degree.
+\end{enumerate}
+No rational point of $C$, extension-field Mordell--Weil generators or height bound for isolated points is required.
+\end{theorem}
+
+\begin{corollary}[Two conditional answers to Goel's conjecture]\label{cor:goel}
+Assume~\eqref{eq:primary} for the Jacobians of the input curves over their ground fields.
+Either of the following additional inputs suffices for the full specification of Conjecture~7.2.
+\begin{enumerate}
+\item the finite covering assertion of Goel~\cite[Corollary~4.8]{GoelIso}, or
+\item the number-field abelian case of Goel~\cite[Theorem~1]{GoelML}.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+The first assertion supplies the list in \Cref{thm:list}.
+The second gives~\eqref{eq:ml} with initial translate zero, so we use \Cref{thm:degrees} and restrict its last output to degrees at most $d$.
+\end{proof}
+
+\paragraph{Status of the inputs.}
+We use the stated outputs of the cited preprints conditionally, including their upstream hypotheses.
+The first uses the effective Faltings coset input in~\cite[\S2.1, Input C, and Theorem~4.7]{GoelIso}.
+The statement archive referenced there~\cite{Archive} is used here only to identify that input.
+The number-field argument for the second invokes an effective truncated Vojta inequality~\cite[Theorem~A]{Vojta} in~\cite[Proposition~3.1 and \S4.1]{GoelML}.
+Finiteness of the entire Tate--Shafarevich group as stated in~\cite[Theorem~1.1]{ShaPaper} implies~\eqref{eq:primary} and the stronger finiteness hypotheses in \Cref{app:torsors}.
+We do not verify those preprint proofs.
+The reductions separate the use of each input and establish termination without a running-time bound.
+
+\subsection{Proof overview and relation to earlier work}
+
+\paragraph{The arithmetic of a direction.}
+For a candidate $x$ of degree $e$, put $Y=W_e-[D_x]$.
+If $Y$ contains many abelian subvarieties, enumerating their equations gives no stopping rule.
+Instead we ask which points stay in $Y$ under every iterate of doubling.
+The answer is computed by a descending chain of closed sets.
+The chain can stabilize even when doubling fails to be surjective on the result.
+Following a component of largest dimension containing a desired direction leads to a periodic component.
+A degree argument shows that a periodic component through zero is itself an abelian subvariety.
+Taking intersections of conjugates and then identity components recovers the directions over $K$.
+One must allow a $K$-direction to be smaller than any of the geometric maximal ones.
+
+For a rank test, finding enough distinct classes modulo two certifies positive rank.
+Equal Selmer orders at consecutive powers of one prime certify rank zero.
+Under~\eqref{eq:primary} these complementary searches suffice for all directions.
+This gives the first algorithm in \Cref{sec:directions} after the common geometric constructions of \Cref{sec:models}.
+
+\paragraph{The arithmetic of a class.}
+The second algorithm starts at the level of divisor classes.
+Viray--Vogt~\cite[\S7.3.2]{VV} discuss the challenge of computing rational points on $W_e$ when the Jacobian has positive rank.
+Even if~\eqref{eq:ml} is available, $W_e$ lives in a torsor, and we must account for the Brauer obstruction to realizing rational classes.
+Choose an effective $K$-divisor $H$ of degree $m>0$.
+The map $w\mapsto mw-e[H]$ from degree-$e$ classes to $J$ turns a search on this torsor into a finite lifting problem modulo $mJ(K)$.
+The same integer $m$ kills every obstruction to line bundle descent.
+In \Cref{sec:picard} this gives a finite calculation of the index and compatible coordinates in all relevant degrees.
+
+\paragraph{Testing irreducibility.}
+The two kinds of Abel fibers lead to different tests, summarized in \Cref{tab:tests}.
+On a positive-dimensional complete linear system, base point freeness and Hilbert irreducibility give the criterion of~\cite[Lemma~4.1.4]{VV}.
+For a unique effective representative, the criterion of Galarraga~\cite[Lemma~2.2.3]{Galarraga} detects splitting by sums of lower-degree classes.
+In both cases the tests can be performed for all classes at once by Boolean operations on subgroup cosets.
+For each required closed locus, a finite coset description may have repetitions and use subgroups of large index.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Effective class $w$ & Test on its linear system or class & Closed points in $w$\\
+\midrule
+$h^0(w)\ge2$ & Has a geometric base point & None\\
+             & Base point free & Infinitely many\\
+\addlinespace
+$h^0(w)=1$ & Sum of two effective classes of positive degree & None\\
+           & No such sum & Exactly one\\
+\bottomrule
+\end{tabular}
+\caption{The tests in \Cref{sec:cosets} apply in degree $e\ge1$ to classes represented by effective $K$-divisors. The sums use effective $K$-classes. In the last row the point is isolated precisely when its class avoids the infinite terms in any exact finite coset cover of $W_e(K)$.}
+\label{tab:tests}
+\end{table}
+
+\paragraph{The exceptional classes.}
+If $w\in W_e(K)$ lies on a translate in $W_e$ of a positive-rank $K$-abelian subvariety, a full two-sided arithmetic progression through $w$ lies in $W_e(K)$.
+A finite coset cover of this progression must have an infinite term through $w$ itself.
+Conversely, the identity component of the Zariski closure of the subgroup of any infinite term gives a positive-rank direction.
+This intrinsic interpretation of the infinite terms gives the second isolation algorithm in \Cref{sec:degrees}.
+It also produces, through every AV-parametrized point with a unique effective representative, a progression all of whose classes have the same uniqueness and irreducibility properties.
+Finally the large-degree theorem of Viray--Vogt~\cite[Proposition~5.1.1]{VV} leaves only the degrees below $2g$ to be processed individually.
+
+\Cref{app:generators} explains how to obtain full Mordell--Weil generators.
+\Cref{app:torsors} records consequences for zero-cycles on curves and for the point and line problems on intersections of two quadrics.
