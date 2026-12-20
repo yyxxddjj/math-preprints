@@ -1,0 +1,86 @@
+\section{Introduction}\label{sec:intro}
+
+Consider a smooth quintic surface in $\PP^3$ with a marked point.
+One can test by elimination whether a line on the surface passes through the point.
+Allowing all rational curves already changes the problem. A search by degree has no built-in stopping rule, and a limiting curve can split. If we also allow curves of geometric genus one, the question acquires an analytic interpretation. Subject to a precise surface hypothesis, it asks whether a nonconstant entire curve passes through the marked point. We study the equations of this incidence locus as both the surface and the point vary.
+
+Let $T$ be a projective scheme over an algebraically closed field of characteristic zero. On geometric points put
+\begin{equation}\label{eq:E}
+ E(T)=\bigcup_{\substack{Y\subseteq T_{\red}\ \mathrm{integral,\ closed}\\
+                   \dim Y>0,\ \kappa(Y)<\dim Y}}Y .
+\end{equation}
+Here $\kappa$ is the Kodaira dimension of a smooth projective model.
+We allow $Y$ to be a component of $T_{\red}$. We take the union literally, without closing it. For an extension of algebraically closed fields we use all subvarieties over the larger field in the new union. The empty scheme and zero-dimensional schemes have empty exceptional locus.
+
+There are two distinct uniformity questions. For a projective morphism $\pi\colon\XX\to B$, one can ask for the set $B^{\gt}$ of parameters where the union on the geometric fiber is empty, or for all pairs $(b,x)$ where $x$ belongs to the union. The second question determines the first by proper projection. The reverse passage would have to recover the position of every exceptional subvariety within its fiber.
+
+\subsection{Results}
+
+We work with schemes of finite type over a characteristic-zero field, unless we explicitly make a base change. No flatness, smoothness, or equidimensionality of $\pi$ is required. The geometric assertion we use in arbitrary dimension is the following weak form of geometric Lang.
+
+\begin{quote}
+\textbf{\GLang.} For every smooth integral complex projective variety $M$ of general type, $E(M)$ is Zariski nondense in $M$.
+\end{quote}
+
+\begin{restatable}[Relative closedness]{theorem}{relativeclosed}\label{thm:closed}
+Assertion \GLang\ is equivalent to the following statement. For every projective morphism $\pi\colon\XX\to B$ as above there exists a unique reduced closed subscheme $\EE\subseteq\XX$ such that for every algebraically closed field $\Omega$ and every $\bar b\colon\Spec\Omega\to B$,
+\begin{equation}\label{eq:relative}
+   \EE_{\bar b}(\Omega)=E(\XX_{\bar b})(\Omega).
+\end{equation}
+The locus after arbitrary base change $B'\to B$ is $(\EE\times_B B')_{\red}$.
+In particular
+\[
+   B^{\gt}=B\setminus\pi(\EE)
+\]
+is Zariski open and consists exactly of the parameters for which every positive-dimensional integral subvariety of the geometric fiber is of general type.
+\end{restatable}
+
+Equality in \eqref{eq:relative} specifies the reduced support of each geometric fiber. Even a reduced total space can have nonreduced fibers. The quantifier over $\Omega$ includes transcendental extensions of residue fields. In the reverse implication we will use just such a point.
+
+Our algorithmic statement is a reduction. We give the full specification of its input \Alg\ in \Cref{sec:effective}. In brief, it decides general type on a single smooth projective variety and, in the affirmative case, computes a proper closed set containing the exceptions with a positive canonical class bound on its complement. The set supplied to us can be larger than the intrinsic union. The geometric algorithm of our companion work is an explicit input to this reduction. Its family version gives a second implementation.
+
+\begin{theorem}[Effective relative locus, assuming \Alg]\label{thm:algorithm}
+Given projective equations over an explicitly presented finitely generated field of characteristic zero and a fixed relative very ample polarization $H$, one can compute equations for $\EE$, for $B\setminus B^{\gt}$ and, given a section $\sigma$, for $\sigma^{-1}\EE$, all with reduced structures. One can also compute a rational $b_0>0$ such that for every geometric fiber $T$ and every nonconstant morphism $u\colon C\to T$ from a smooth projective integral curve with $u(C)\not\subset E(T)$,
+\begin{equation}\label{eq:curve}
+      b_0\deg_C u^*H\ \le\ 2g(C)-2 .
+\end{equation}
+The algorithm terminates in arbitrary dimension.
+\end{theorem}
+
+The coefficient is common to all fibers and all the indicated maps. Replacing $H$ by $H^{\otimes m}$ divides a valid coefficient by $m$. We also obtain a divisor inequality for higher-dimensional sources. We make no complexity claim.
+
+For complex fibers write $\operatorname{Ent}(T)$ for the union of the images of all nonconstant holomorphic maps $\C\to T_{\red}^{\mathrm{an}}$. We use the following analytic hypothesis only where indicated.
+\begin{quote}
+\textbf{\Surf.} No smooth connected complex projective surface of general type admits a Zariski dense entire curve.
+\end{quote}
+This is a consequence of the assertion of Guo, Hou and Xie~\cite[Theorem~1.1]{GHX}. We treat it as a hypothesis throughout. Their version of 15 December 2026 is preliminary, and Xie's author notice~\cite{Xnote} states that the arguments await verification.
+
+\begin{theorem}[Projective surfaces]\label{thm:surf}
+Let $T$ be a complex projective scheme of dimension at most two.
+\begin{enumerate}
+\item Under \Surf\ one has $\operatorname{Ent}(T)=E(T)(\C)$. In particular, Brody hyperbolicity, Kobayashi hyperbolicity and $E(T)=\varnothing$ are equivalent.
+\item Under the numerical input \Num\ of \Cref{sec:effective}, algebraic hyperbolicity is equivalent to $E(T)=\varnothing$, independently of \Surf.
+\item Under \Alg, the algebraic condition is decidable from exact equations, and under \Alg\ and \Surf\ so are the two analytic conditions. If every two-dimensional component is of general type, \Alg\ also gives the finite list of all integral curves of geometric genus zero or one.
+\end{enumerate}
+\end{theorem}
+
+The algorithms require a model over the exact fields described in \Cref{sec:effective}, including coordinates of any specified parameter. They do not infer algebraic relations from approximations to complex numbers. In a family with fibers of dimension at most two the geometric criteria apply to every fiber. In particular, under \GLang\ and \Surf, the whole hyperbolic locus is $B^{\gt}(\C)$. We obtain the following application, including the quintic case.
+
+\begin{corollary}\label{cor:surfaces}
+For every $d\ge5$, assuming \GLang, the smooth surfaces of degree $d$ in $\PP^3$ containing no integral curve of geometric genus at most one form a nonempty Zariski open set defined over $\Q$. Under \Surf\ this is precisely the Kobayashi hyperbolic locus. Under \Alg\ one can compute its algebraic complement and find an equation over $\Q$ in the open set. For these computations the weaker surface cutoff \Cut\ of \Cref{sec:cut} also suffices.
+\end{corollary}
+
+\subsection{Proof overview and related work}
+
+\paragraph{A prescribed limit.}
+Van Bommel, Javanpeykar and Kamenova~\cite[Introduction and Theorem~1.7]{VJK} discuss Lang's question about Zariski openness and prove that the all-subvarieties condition on the base is a countable intersection of Zariski open conditions. In the total space we show, without \GLang, that the closure of \emph{any} constructible set of exceptional points still consists of exceptional points. Take a curve in the total space and choose a witness $Y$ for its generic point. The witness may require a finite extension of the function field. After this extension the closure of $Y$ contains the entire marked section. Takayama's inequality controls every component of the special fiber, including the one through the marked point. This also gives a countable union of closed sets in the total space.
+
+\paragraph{From containment to equality.}
+Abramovich and Voloch~\cite[Theorem~1.6 and \S3.1]{AV} obtained a proper closed set containing the fiberwise exceptional sets in a family of varieties of general type, conditional on geometric Lang. We use their double cover with sufficiently positive branch class. A direct calculation makes the resolved total space of the cover of general type. An absolute exceptional set on that space gives a closed set $P$ on the original family after accounting for the exceptional locus of the resolution. On a smaller base open, $P$ has smaller fiber dimension. Every exceptional subvariety of a fiber lies in $P$, and the definition of general type is intrinsic. Thus
+\[
+                        E(T)=E(P\cap T).
+\]
+Iteration turns containment into a finite constructible description. The prescribed-limit argument then turns that description into equations on the total space.
+
+\paragraph{The external inputs.}
+The December 2026 manuscript of OpenAI~\cite[Theorem~14.1]{V} asserts a stronger absolute statement than \GLang, with a numerical inequality. We use its stated conclusions as separate inputs, without certifying the manuscript. Its Proposition~14.2 gives a qualitative degree cutoff. Effectivity of a cutoff requires additional work. We separate those issues in \Cref{sec:effective}. The pointwise theorem in \Cref{sec:surfaces} uses surface classification also on the non-general-type side, where even an abelian surface containing no elliptic curves must be treated. In \Cref{sec:applications} we compare with very general results and give algebraic applications to complete intersections. The projective argument uses empty boundary throughout. It does not treat the separate problem of complements of plane curves.
