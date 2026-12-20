@@ -1,0 +1,139 @@
+\section{A chain that reads the frequency digits}\label{sec:readout}
+
+We build the array to which \cref{prop:trace} will be applied. Mixed
+differences isolate a register, and a trigonometric polynomial tests
+one bit of its Fourier label. All errors of small rank are corrected
+before rounding. This last step allows the coefficients to be algebraic
+without losing the rank estimates under conjugation.
+
+\begin{proposition}\label{prop:readout}
+Take a field $K$ as in \cref{prop:trace} containing $\mu_N$ and
+$\sqrt{-1}$, a fixed $H_*\in\lat$, and a matrix $M$ with polynomially
+bounded norm and inverse. Suppose $(S,(\tau M^{-1})^{\otimes k}H_*)$
+is conditioned. For every integral row $r$ with $\|r\|_\infty\le m$ let $L_r$ be a
+single-jet matrix over $K$ of size $mR^{O(1)}$ or less, differing from
+the exact shift at $\sigma_0$ in the original basis by a matrix of norm
+at most $2^{-mR^{100}}$ plus one of normalized rank $O(R^{-30})$.
+Put
+\[
+ n_1=\lfloor\log(N/R^{20})\rfloor,\qquad
+ \nu=ba n_1,\qquad d_0=H_0\lfloor N/2^{n_1}\rfloor^{ba}.
+\]
+There is a chain $T$ over $K$ on the state \eqref{eq:state} such that
+\begin{align*}
+ &\nu+\log d_0\le U/2,\qquad
+ 0\le\log\st-\nu-\log d_0=O(baR^{-20}),\\
+ &\size(T)\le mR^{O(1)},\qquad
+ \|\sigma_0T-\target\|_F\le2^{-U^{400}} .
+\end{align*}
+Each site matrix is a linear combination of at most $3R$ words in the
+$\Theta_\pm(H_*)$ and single-jet $L_r$ of length at most
+$k2^k(2k+1)$, plus a correction of normalized rank at most $R^{-1/4}$.
+The empty word is allowed. The end maps, word coefficients and corrections
+have Gaussian dyadic entries of joint size and individual finite-place log
+bounds $mR^{O(1)}$. At places where the shifts have this local bound it
+holds for the words, sites and array too.
+\end{proposition}
+
+\begin{proof}
+We first describe the desired operators over the complex numbers.
+
+\paragraph{Producing a translation.}
+First use exact shifts and ideal couplings. Fix a full selection and
+steps $v_1,\ldots,v_k$ in its jets. For each subset $I$ of those jets,
+shift the jets in $I$, apply the coupling with sign $(-1)^{k-|I|}$,
+and undo the shifts. Multiply the $2^k$ operations. Except on a fraction
+$O_k(m/N)$ of columns, by \cref{lem:couple}, the effect is to replace
+$r_i$ by $r_i+v_i$ inside the coupling for $i\in I$, returning each
+frequency to its initial value. The alternating sum cancels every
+selection missing any of the chosen jets. The one surviving term is
+$v_1\otimes\cdots\otimes v_k$, both in the finite phase and in the
+commuting truncated exponential. Thus up to that rank fraction we multiply
+the chosen register by $[v_1\otimes\cdots\otimes v_k]_h$ alone, with
+$h=(\tau M^{-1})^{\otimes k}H_*$.
+
+For a standard basis covector $\omega$ of $\lat$ and $|u|<N$ use the
+$k$ base-$m$ digits of $|u|$. For digit $j$ starting at zero take one
+signed digit, $j$ copies of $m$ and $k-1-j$ copies of $1$ as multiples
+of the factors of $\omega$. The resulting word realizes multiplication
+by $[u\omega]_h$ within the asserted length and rank cost, since ranks of
+product differences add as upper bounds. In the basis \eqref{eq:condition}
+this is translation by $u\omega$ on the cube wherever the sum stays
+inside it. At a further rank cost of $|u|/N$ we obtain cyclic translation.
+
+\paragraph{Testing bits.}
+Take the unitary Fourier transform of each full register in the
+$[f]_h$ coordinates, with sign giving translation eigenvalue
+$\exp(\tau u\theta_i)$ at grid positions
+$\theta_i\in N^{-1}\Z\cap[0,1)$. There are $ba$ coordinates.
+In each half-open interval of length $2^{-n_1}$ retain
+$\lfloor N/2^{n_1}\rfloor$ grid points. Their first $n_1$ bits label
+the interval, their ordinals within intervals and the factor $H_0$
+give the data. The ideal end maps insert and extract these basis vectors.
+Since $R^{20}\le N/2^{n_1}<2R^{20}$ we get the stated dimension bounds.
+The full change on these registers costs $O(am\log m)=o(mR^2)$ bits
+in both directions by conditioning.
+
+On the circle convolve the indicators of $[0,1/2)$ and $[1/2,1)$
+with $\cos^{2B}(\pi x)$ normalized to integral one, $B=\lfloor R/2\rfloor$.
+Evaluate at $2^{j-1}\theta_i$ for bit $1\le j\le n_1$. The two functions
+are nonnegative and sum to one. Each has at most $2B+1<3R$ terms,
+coefficients of modulus at most one and frequencies
+$|u|\le B2^{n_1-1}\le N/R^{19}$.
+The unnormalized integral is $\gg R^{-1/2}$ by integrating near zero.
+At distance at least $R^{-1/3}$ from an integer, the kernel before
+normalization is at most $\exp(-cR^{1/3})$ by quadratic decay of cosine.
+Thus the error beyond distance $R^{-1/3}$ from the jumps is at most
+$\delta=2^{-c'R^{1/3}}$ for some $c'>0$. At closer points change the
+tests to exact values. This diagonal change costs a rank fraction
+$O(R^{-1/3}+2^{n_1}/N)$ by counting the preimages of the two intervals
+on the grid, allowing one rounding error per component.
+
+Use the corrected diagonal tests as ideal sites. For each retained input
+the output label is unchanged and the word probabilities sum to one,
+with the correct word of mass at least $1-\nu\delta$.
+Thus the ideal array has sum-norm error
+$2^\nu d_0\,2\nu\delta=o(2^{-U^{400}})$, including at dyadic endpoints.
+
+\paragraph{Algebraic realization.}
+In the original basis implement the Fourier terms by the words using
+$L_r,\Theta_\pm(H_*)$, initially keeping the exact coefficients.
+For comparison first remove the low-rank shift errors and replace the
+couplings by ideal ones, at the corresponding rank cost. Tensoring
+by identities preserves normalized rank. The remaining norm error is at
+most
+\[
+ 2^{-mR^{100}+O_k(mR^{45}+\log R)}
+\]
+per site by telescoping the short words with \cref{lem:couple}. No bound
+on the removed terms enters this estimate. The total normalized rank
+error, including the jump changes and both kinds of boundary, is
+\[
+ O_k\big(R(R^{-30}+R^{-18}+m/N+R^{-19})+R^{-1/3}+R^{-20}\big)
+ \le R^{-1/4}.
+\]
+Subtract that low-rank difference. Its log norm is $mR^{O(1)}$ by
+subtracting the ideal site and small error from the complete uncorrected
+site.
+
+Factor each correction through its rank as in \cref{prop:trace}. Round
+both factors, the Fourier coefficients and the end maps in real and
+imaginary parts to $\lceil mR^{C_2}\rceil$ fractional bits. Operator
+norm conversion costs $O(U)$ bits. Taking a sufficiently large fixed
+$C_2$ absorbs the log norms of the factors, words and summation costs,
+so rounding changes each end or site by at most $2^{-mR^{100}}$.
+The product of the rounded factors has the rank bound over $K$ and
+at every embedding, with a common denominator $2^{2\lceil mR^{C_2}\rceil}$
+for all rounded data. The actual sites and ends at $\sigma_0$ are now
+within $2^{-mR^{100}/2}$ of the ideal ones. The ideal sites are contractions
+in diagonal coordinates. Telescoping the chain in the original basis
+and passing to Frobenius norm costs $O(UmR^2+U)$ bits, proving the claim.
+
+Across all words and sites there are $O_k(UR)$ operator occurrences.
+At finite places we may bound each path and then take the maximum by
+ultrametricity, adding local log bounds over the occurrences. This
+also controls the weighted sum. At complex embeddings entry-to-operator
+conversion costs $O(U)$ bits per occurrence and summation costs
+$O(\log R)$ per site. The common denominator bound and
+\cref{lem:couple} give all the requested sizes.
+\end{proof}

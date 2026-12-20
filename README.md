@@ -105,6 +105,7 @@ QEG III ([PDF, 436 pages](2026-12-semiabelian-exponential-geometry/semiabelian-e
 | 2026-12-19 | **Computing $S$-Integral Points on Subgroup Translates in Semiabelian Varieties** | Computational Number Theory / Arithmetic Geometry | [PDF](2026-12-goel-integral-translates/goel-integral-translates-en.pdf) · [TeX](2026-12-goel-integral-translates/main.tex) · [Overview](2026-12-goel-integral-translates/) |
 | 2026-12-20 | **Computing Isolated Points and Degree Sets on Curves over Number Fields** | Arithmetic Geometry / Algorithms | [PDF](2026-12-isolated-points-degree-sets/isolated-points-degree-sets-en.pdf) · [TeX](2026-12-isolated-points-degree-sets/main.tex) · [Overview](2026-12-isolated-points-degree-sets/) |
 | 2026-12-20 | **Comparing Brauer Group Orders over Finite Field Extensions** | Arithmetic Geometry / Linear Recurrences | [PDF](2026-12-brauer-orders/brauer-orders-en.pdf) · [TeX](2026-12-brauer-orders/main.tex) · [Overview](2026-12-brauer-orders/) |
+| 2026-12-20 | **Waldschmidt’s Rank Conjecture and Algebraic Independence of $p$-adic Abelian Logarithms** | Arithmetic Geometry / Transcendence Theory | [PDF](2026-12-waldschmidt-abelian-padic-rank/waldschmidt-abelian-padic-rank-en.pdf) · [TeX](2026-12-waldschmidt-abelian-padic-rank/waldschmidt-abelian-padic-rank.tex) · [Overview](2026-12-waldschmidt-abelian-padic-rank/) |
 
 ---
 
@@ -282,3 +283,11 @@ QEG III ([PDF, 436 pages](2026-12-semiabelian-exponential-geometry/semiabelian-e
 - **Arithmetic inputs** — The surface hypotheses are supplied in general by [OpenAI, Corollary 14.1](https://raw.githubusercontent.com/openai/math/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Tate-conjecture-for-divisors-in-positive-characteristic-December-19-2026/paper.pdf#page=74). After the geometric step, weak and strict pairwise comparisons use no effective Skolem theorem. Listing all zeros of a polynomial in the orders uses an additional decision input for simple recurrences, supplied for example by [QEG I, Corollary 1.12](2026-12-quantitative-schanuel/sections/consequences.tex#L78-L86) under its hypotheses.
 - **AI assistance** — Codex assisted with the proofs, drafting, reference checks and review. This preprint has not undergone journal peer review or formal verification.
 - **Files** — [PDF, 21 pages](2026-12-brauer-orders/brauer-orders-en.pdf) · [Source and build instructions](2026-12-brauer-orders/)
+
+### Waldschmidt’s Rank Conjecture and Algebraic Independence of $p$-adic Abelian Logarithms
+- **Authors** — Kun He and Wenjie Jian
+- **First posted** — 2026-12-20
+- **Problem and result** — For an abelian variety simple over $\mathbb Q$, the dimension of the $p$-adic closure of any subgroup of its rational points is the minimum of its rank and the dimension of the variety, as predicted by [Waldschmidt, Conjecture 1](https://arxiv.org/pdf/1012.4823v1#page=1). The proof establishes algebraic independence for the logarithm of any algebraic lift of a dense cyclic generator to the universal vector extension, at every prime including $2$ and primes of bad reduction.
+- **Arithmetic inputs** — The argument adapts the [Fan–Wan division grids](https://hexagonmath.org/pdf/2612.01654v1) and uses OpenAI’s [connected Mumford–Tate theorem](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/The-Mumford-Tate-conjecture-for-abelian-varieties-December-11-2026/build/main.tex#L87-L116) and [arithmetic tensor obstruction](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Transcendence/Tensor/Robust/Spec.lean) at the cited revision.
+- **AI assistance** — Codex assisted with the proofs, drafting, reference checks and review. This preprint has not undergone human peer review or formal verification.
+- **Files** — [PDF, 47 pages](2026-12-waldschmidt-abelian-padic-rank/waldschmidt-abelian-padic-rank-en.pdf) · [Source and build instructions](2026-12-waldschmidt-abelian-padic-rank/)

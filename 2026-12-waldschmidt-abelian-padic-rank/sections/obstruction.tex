@@ -1,0 +1,272 @@
+\section{The cost of a binary test}\label{sec:obs}
+
+We derive a finite-scale consequence of the arithmetic tensor obstruction,
+following \cite[\S\S4--5]{LGK} and \cite[\S3 and Appendix A]{FW}.
+It is important here that the theorem about each fixed tensor gives a
+conclusion for a varying family of matrix products.
+
+\subsection{Parameters and compressed chains}\label{sec:scales}
+
+All logarithms of positive real sizes, including those in the prime counts, are binary. The integers $d,k\ge2$ are fixed.
+Throughout, $m$ tends to infinity through positive integers. We distinguish the
+precision $\precis$ from the point $P$ and the scale $D$ from $D_k$.
+\begin{equation}\label{eq:scales}
+\begin{gathered}
+ b=d^k,\quad N=m^k,\quad X=\log m,\quad L=\lceil X^3\rceil,\quad
+ U=\lceil X^{10k}\rceil,\quad R=2^{(\log X)^2},\quad \alpha=(100bk)^{-1},\\
+ D>1,\quad \log R=o(\log D),\qquad \log D=o(\log m),\\
+ \precis=mD^{2\alpha},\qquad q=\lceil mD^{\alpha/2}\rceil,\qquad t=U^{100}.
+\end{gathered}
+\end{equation}
+Thus $U^{O(1)}=o(R)$, $R^{O(1)}=o(D^\epsilon)$ for every fixed $\epsilon>0$,
+and
+\[
+ mR^{O(1)}=o(q),\qquad q=o(D^{-\alpha}\precis),\qquad
+ \precis R^{O(1)}=m^{1+o(1)} .
+\]
+A ratio is \emph{negligible} if it is $o(U^{-A})$ for every fixed $A>0$.
+All asymptotic conditions are uniform within each level over the indicated
+objects. We use Euclidean operator norms for complex matrices,
+$\log^+x=\log\max(1,x)$, and normalized rank equal to rank divided by
+state dimension. Array norms $\|\cdot\|_F,\|\cdot\|_1$ are the Euclidean
+and sum norms of the full coordinate vector.
+
+A chain has $\nu\ge1$ sites, $d_0\ge2$, $\nu+\log d_0\le U/2$, and slices
+\begin{equation}\label{eq:chain}
+ T(z)=B_{\rm out}B_{\nu,z_\nu}\cdots B_{1,z_1}B_{\rm in},
+ \qquad z\in\{0,1\}^\nu .
+\end{equation}
+Each internal matrix acts on one state space. The two external indices
+are $(y,i),(y',i')$ with $y,y'\in\{0,1\}^\nu$, $1\le i,i'\le d_0$.
+Recall $\target(z)_{(y',i'),(y,i)}={\bf1}_{y'=z=y}{\bf1}_{i'=i}$.
+
+\begin{definition}\label{def:comp}
+A compressed model is a complex chain with state
+$\C^{A_0}\otimes\C^{I_0}\otimes\C^{H_0}$, positive integral dimensions
+satisfying
+\begin{equation}\label{eq:discount}
+ \log(A_0 I_0 H_0)\le \nu+\log d_0+U^{-\omega(1)},\qquad
+ \frac{\nu-\log A_0-2\log H_0}{\log U}\longrightarrow\infty .
+\end{equation}
+Each internal matrix acts by
+$e_a\otimes e_i\otimes v\mapsto e_a\otimes e_i\otimes B_{j,z_j}(a)v$
+plus a correction of negligible normalized rank. End maps are arbitrary.
+The model is \emph{bounded} if the log norms of end maps, main parts and
+corrections are $m^{O(1)}$.
+\end{definition}
+
+The saving comes from the label $i$, which the main parts copy unchanged
+without reading it. We must still pay for the choice $a$ and the moving
+vector $v$.
+
+\subsection{The external arithmetic obstruction}
+
+Place the indices of a complex tensor at points of the Euclidean plane.
+At each point, group just the indices located there. A restriction applies a linear map at
+each point, allowing local contractions, permutations and scalar multiples.
+A wire of size $s$ is $\sum_{i=1}^s e_i\otimes e_i$ and costs the distance
+between its endpoints times $\log s$. Products of wires may use auxiliary
+points and have additive cost. Write $\operatorname{TP}(T,a)$ if for
+every $\epsilon>0$ and all sufficiently large integers $j$, the power
+$T^{\otimes j}$ is a sum of at most $2^{\epsilon j}$ tensors, each an
+exact restriction of a product of wires of cost at most $(a+\epsilon)j$.
+The wires may differ between terms.
+
+A target $Y$ is a finite product of wires and triples
+$\sum_{i=1}^s e_i\otimes e_i\otimes e_i$, with local indices reordered
+as desired. For a triple use the triangle's semiperimeter times $\log s$
+as nominal cost. Add the nominal costs to obtain $w$.
+The following statement is
+\texttt{RobustPrice.obstruction} with \texttt{RobustPrice.assembled}
+in \cite{Rob}. See \texttt{Tensor/Layout.lean}, \texttt{Tensor/Price.lean}
+and \texttt{Tensor/Robust/Spec.lean} there. In these product layouts
+the kernel of local linear maps is the product of their matrix entries,
+as required by \texttt{Layout.Pure} and \texttt{Layout.Res}.
+
+\Needspace{7\baselineskip}
+\begin{theorem}[OpenAI {\cite{Rob}}]\label{th:rob}
+Fix $Y,w$ as above, integers $u,v\ge0$ and real numbers $g>0$, $h\ge0$
+with $uh<vg$. For all sufficiently large integers $r$ there are no
+arrays $Z,A$ of the format of $Y^{\otimes r}$ such that
+\begin{align*}
+ &\operatorname{TP}(Z,(w-g)r),\qquad \operatorname{TP}(A,(w+h)r),\\
+ &Z\in2^{-ur}\Z,\qquad A\in2^{vr}\Z\quad\text{entrywise},\qquad
+ \|Y^{\otimes r}-Z-A\|_1\le2^{-r}.
+\end{align*}
+\end{theorem}
+
+Let $\mathfrak p(T)$ be the infimum of admissible nonnegative $a$.
+Any tensor with $M$ coordinates has price at most $\lambda\log M$ if
+a tree of length $\lambda$ connects its output sites. Send one common
+coordinate label along each edge, impose equality at branch points,
+output the indicated local coordinates and insert its coefficient at
+one site. The infimum is attained in the predicate by its $\epsilon$
+slack. Local restriction cannot increase price, product prices are
+subadditive, and $\mathfrak p(T^{\otimes s})=s\mathfrak p(T)$ for
+positive integers $s$. For the reverse inequality group large powers into
+blocks of $s$ and use the tree for the bounded remainder.
+
+For tensors of one format and a connecting tree of length $\lambda>0$,
+\begin{equation}\label{eq:price}
+ \mathfrak p\Big(\sum_{i=1}^a T_i\Big)
+ \le\lambda\log\Big(\sum_i2^{\mathfrak p(T_i)/\lambda}\Big)
+ \le\max_i\mathfrak p(T_i)+\lambda\log a .
+\end{equation}
+Indeed group the $r$-fold expansion by multiplicities $r_i$. Supply one
+order of each product at cost $\sum_i r_i\mathfrak p(T_i)+\epsilon r+
+O_\epsilon(1)$ in at most $2^{\epsilon r}$ terms, treating small powers
+exactly. A common tree label for one of $r!/\prod_i r_i!$ permutations
+allows all output sites to permute slots and sum over the orders.
+The multinomial theorem bounds the product of this number and
+$\prod_i 2^{r_i\mathfrak p(T_i)/\lambda}$ by
+$(\sum_i2^{\mathfrak p(T_i)/\lambda})^r$. There are at most $(r+1)^a$
+multiplicity vectors for this fixed family. Letting the slack tend to
+zero gives \eqref{eq:price}.
+\subsection{Two paths for the state}
+
+Put $\eta=U^{-20}$ and $\gamma=(\sqrt{1+4\eta^2}-1)/2\asymp U^{-40}$.
+Use endpoints $x_0=(0,0)$, $x_{\nu+1}=(1,0)$ and bit sites
+\[
+ x_j=(a_j,2\eta a_j),\qquad a_j=\tfrac12-(\nu-j)U^{-3}/\nu
+ \quad(1\le j\le\nu).
+\]
+Let $x'_j$ be their horizontal projections. Successive distances $\ell_j$
+on the upper path and $b'_j$ on the lower satisfy
+$\ell_j\ge U^{-4}$, $\sum b'_j=1$, $\sum\ell_j=1+2\gamma$.
+The data index is a wire and each bit a triple on the two endpoints
+and its site. The nominal cost of $\target$ is
+\begin{equation}\label{eq:w}
+ w_0=\log d_0+(1+\gamma)\nu+O(\gamma U^{-2}).
+\end{equation}
+Indeed the derivative of
+$a\sqrt{1+4\eta^2}+\sqrt{(1-a)^2+4\eta^2 a^2}$
+is $O(\eta^2)$ on the indicated interval of width $U^{-3}$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex]
+\coordinate (l) at (0,0);
+\coordinate (r) at (10,0);
+\draw[thick,ink] (l)--(5,1.65)--(r);
+\draw[very thick,pine] (l)--(r);
+\foreach \x/\lab in {2.2/{1},3.6/{j},5/{\nu}}{
+ \draw[gray,densely dashed] (\x,0)--(\x,{\x*1.65/5});
+ \fill[ink] (\x,{\x*1.65/5}) circle (2pt) node[above=3pt] {$x_{\lab}$};
+ \fill[pine] (\x,0) circle (2pt) node[below=3pt] {$x'_{\lab}$};}
+\fill (l) circle(2pt) node[left] {$x_0$};
+\fill (r) circle(2pt) node[right] {$x_{\nu+1}$};
+\node[ink] at (8.6,1.33) {size $f$};
+\node[pine] at (8.6,-.32) {size $c$};
+\end{tikzpicture}
+\caption{The shared index of size $c$ travels horizontally. Only the
+size-$f$ index visits the bit sites. A correction can bring the shared
+index to the upper path along the dashed segments. The last projected site $x'_\nu$ is the midpoint.
+Vertical distances and the spread of bit sites are exaggerated.}\label{fig:path}
+\end{figure}
+
+\begin{lemma}\label{lem:price}
+Every compressed model $T$ at a sufficiently large level satisfies
+$\mathfrak p(T)\le w_0-\gamma/2$.
+\end{lemma}
+\begin{proof}
+We begin with identical main blocks, then reduce to that case by polynomial interpolation.
+
+\paragraph{A common block.}
+First suppose the main parts are $I_c\otimes M_{j,z_j}$ with moving
+dimension $f$, and
+\[
+ \log(cf)\le\nu+\log d_0+U^{-100},\qquad \nu-2\log f\ge1,\qquad
+ \rk(\text{correction})\le cfU^{-500}.
+\]
+For step $j$ take the shared indices at $x'_{j-1},x'_j$ and the moving
+indices at $x_{j-1},x_j$, with the bit output at $x_j$. Use an identity
+step without a bit at $\nu+1$. The main part costs at most
+$\beta_j=b'_j\log c+\ell_j\log f$ by \cref{fig:path}.
+Stacking the two corrections at the output gives rank at most
+$2cfU^{-500}$. For nonzero rank, factor through that dimension and
+send the factored index along the upper segment, with two vertical
+wires of size $c$. The price is at most
+\[
+ \ell_j\log(2cfU^{-500})+2\eta\log c
+ \le\beta_j-350\ell_j\log U .
+\]
+Here $\ell_j-b'_j\le2\eta$, $\log c\le U$ and $4\eta U=o(\ell_j)$.
+The upper and vertical segments connect these sites with length
+$\lambda\le2\ell_j$. By \eqref{eq:price} the additional cost over
+$\beta_j$ is at most $\lambda\log(1+U^{-175})\le\ell_j U^{-100}$.
+Contract consecutive steps locally and apply the two end maps.
+By \eqref{eq:w} the total is at most $\log(cf)+2\gamma\log f+O(U^{-100})\le w_0-\gamma/2$.
+
+\paragraph{A block depending on a label.}
+Set $s=\max(1,\lfloor\sqrt{A_0}/U^{300}\rfloor)$,
+$b'=\lceil A_0/s\rceil$, $J_*=b'+\nu(s-1)$.
+Encode each of the $A_0$ labels by a distinct pair
+$0\le a<s$, $0\le b''<b'$. At time $j$ store $(a,y=b''+ja)$ with
+$0\le y<J_*$. Pad maps and corrections by zero in these coordinates.
+Now $c=sI_0$, $f=J_*H_0$. If $s=1$ then $sJ_*=A_0$.
+Otherwise $1\le sJ_*/A_0\le1+(\nu+1)s^2/A_0=1+O(U^{-599})$.
+In both cases $J_*=O(U^{300}\sqrt{A_0})$. Thus \eqref{eq:discount}
+gives the stated dimension bounds, and padding preserves the rank bound.
+
+Keep the padded end maps and corrections. In the main part preserve $a$
+and the $I_0$ index. In block $y\to y'$ at step $j$ put the matrix
+for the pair $(\delta,y-(j-1)\delta)$, $\delta=y'-y$ (zero for an
+unassigned pair), multiplied by $X_0^{(\delta-a)^2}$.
+At $X_0=0$ this is the original padded product. For $X_0\ne0$ the identity
+\[
+ (\delta-a)^2=\delta^2+(-2ay'+ja^2)-(-2ay+(j-1)a^2)
+\]
+gives diagonal basis changes at consecutive times removing all dependence
+on $a$ from the main block. They change the end maps and preserve the
+correction ranks. Hence the polynomial chain $T(X_0)$ has the required
+price at every nonzero argument. If its degree is at most $B$, interpolate
+$T(0)^{\otimes r}$ from $1+rB$ nonzero arguments. By \eqref{eq:price}
+on a path of length less than two and the power rule, the price of
+$T(0)$ is at most $w_0-\gamma/2+2\log(1+rB)/r$. Send $r$ to infinity
+for this fixed chain.
+\end{proof}
+
+\subsection{Amplification after fixing the level}
+
+\begin{proposition}\label{prop:finite}
+Along a sequence as in \eqref{eq:scales} there can be no decompositions
+\[
+ Y=\target^{\otimes t}=A+Z+E_0,\quad A\in2^q\Z,\quad
+ Z\in2^{-m}\Z\quad\text{entrywise},\qquad \|E_0\|_1\le 2^{-U^{350}},
+\]
+where $Z$ is a complex linear combination of at most $2^{O(U)}$ powers
+$M^{\otimes t}$ of compressed models. No norm bounds on the models are
+needed.
+\end{proposition}
+\begin{proof}
+Write $w=tw_0$ and $G_0=t\gamma/10\asymp U^{60}$. By \cref{lem:price}
+and \eqref{eq:price}, $\mathfrak p(Z)\le w-t\gamma/2+O(U)\le w-3G_0$.
+The coordinate tree bound for any tensor in this format is
+$B_0=2t(3\nu+2\log d_0)=O(U^{101})$, and $rB_0$ for any tensor in
+the $r$-fold format. Set $\rho=U^{-200}$.
+
+\emph{Fix one sufficiently large level.} For arbitrarily large $r$ expand
+$Y^{\otimes r}$ using $Y=E_0+(Y-E_0)$ and discard the terms with at
+least $\rho r$ copies of $E_0$. Since $\|Y-E_0\|_1\le2^{O(U^{101})}$,
+their total norm is at most
+\[
+ 2^r 2^{O(rU^{101})-\rho rU^{350}}\le2^{-r}.
+\]
+Only now expand $Y-E_0=Z+A$ in the remaining terms. Sum those with at
+least $\rho r$ copies of $A$ into $A_r$ and the others into $Z_r$.
+Since $E_0$ also has entries in $2^{-m}\Z$, we have entrywise
+\[
+ A_r\in 2^{vr}\Z,\qquad Z_r\in 2^{-ur}\Z,\qquad
+ u=m,\quad v=\lfloor q\rho-m\rfloor .
+\]
+We have $\mathfrak p(A_r)\le rB_0$. In each term of $Z_r$ fewer than
+$2\rho r$ factors are $A$ or $E_0$. There are at most $3^r$ terms, so
+\[
+ \mathfrak p(Z_r)\le r(w-3G_0+2\rho B_0+2\log 3)\le r(w-G_0).
+\]
+The ratio $q/m$ dominates every fixed power of $U$. Thus the level can
+indeed be chosen with $v>0$ and $mB_0<vG_0$. Apply \cref{th:rob} to
+the fixed product target $Y$ with $g=G_0$, $h=B_0$. This contradicts
+the decompositions for arbitrarily large $r$. No uniformity of the
+threshold in that theorem has been used.
+\end{proof}
