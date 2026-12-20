@@ -1,0 +1,115 @@
+\section{Recovering a local condition}\label{sec:local}
+
+The local calculation works for any finite point list. In particular it never needs to decide whether that list generates all integral points.
+We recall the statement.
+
+\localtheorem*
+
+\subsection{Deciding the local tests}\label{sec:logic}
+
+There is a small issue concerning constants. A number field may have several places over the same prime, and the truth of a formula can depend on the place. We give the reduction to $\Q_p$ explicitly, including an action needed later for descent.
+
+\begin{lemma}\label{lem:logic}
+Given a number field $E$ and a finite place $w\mid p$, one can decide first-order sentences over $E_w$ with constants from $E$ and a predicate for $\OO_{E_w}$.
+One may include the actions of specified automorphisms of $E$ preserving $w$.
+\end{lemma}
+\begin{proof}
+The theory of $\Q_p$ as a valued field has a complete recursively enumerable axiomatization uniform in $p$~\cite[\S 2.5]{HT}.
+The axioms specify the residue field, the least positive value of $p$, Hensel's scheme and the theory of the ordered value group $\Z$.
+Enumerate proofs of the translated sentence and its negation in parallel.
+
+To translate, use a rational multiplication table for $E$ to interpret
+\[
+     D=E\otimes_{\Q}\Q_p=\prod_{w'\mid p}E_{w'}
+\]
+as a finite-dimensional algebra over $\Q_p$.
+Its primitive idempotents are first-order definable as the nonzero idempotents that admit no decomposition into two nonzero orthogonal idempotents.
+For such an idempotent $b$, set
+\[
+        d_b(x)=\det_{\Q_p}\bigl(\text{multiplication on }D
+                                   \text{ by }bx+1-b\bigr).
+\]
+This is the field norm on the component selected by $b$.
+By the Chinese remainder theorem find a nonzero $c\in\OO_E$ in the prime ideal for $w$ and congruent to $1$ at all the other primes above $p$.
+Then $d_b(c)\in p\Z_p$ singles out the desired idempotent, since the valuation of a nonzero norm is the residue degree times the normalized valuation on that component.
+Interpret $E_w$ by $bD$, its identity by $b$, a constant $a$ by $ba$, and integrality of $x\in bD$ by $d_b(x)\in\Z_p$.
+The rational matrix of any given automorphism fixing $w$ preserves this factor.
+These interpretations are finite formulas with rational coefficients, as required.
+\end{proof}
+
+First-order tests on a variety use a finite disjunction over its charts.
+All the group operations in these tests are on the generic fiber.
+At archimedean places one instead uses real closed field decision, expressing complex coordinates and conjugation in real coordinates with the specified algebraic embeddings.
+
+\subsection{Separating the compact directions}
+
+\begin{proof}[Proof of \Cref{thm:local}]
+Test emptiness of $C$ by \Cref{lem:logic} and return the empty union if appropriate.
+For nonempty $C$ use the subgroup
+\begin{equation}\label{eq:stabilizer}
+     U=\Stab(C)=
+       \{u\in G(F):\ \forall x\in G(F),\ x\in C\ \Longleftrightarrow\ x+u\in C\}.
+\end{equation}
+The formula itself suffices for every computation with $U$.
+
+\paragraph{The stabilizer is compact open.}
+For $c\in C$, continuity gives open neighborhoods $V_c,W_c$ of zero with $W_c$ symmetric and $c+V_c+W_c\subseteq C$.
+Finitely many of the sets $c+V_c$ cover $C$.
+For $u$ in the intersection of the corresponding $W_c$ we have $C+u\subseteq C$ and $C-u\subseteq C$, hence $u\in U$.
+This proves openness. An open subgroup is closed since its other cosets are open.
+For any fixed $c\in C$, the inclusion $U\subseteq C-c$ now gives compactness.
+
+\paragraph{A common multiple.}
+Choose $\varpi\in L$ of valuation one at $w$, for instance in $\mathfrak p_w\setminus\mathfrak p_w^2$.
+For $\alpha\in\Z^t$ write $\varpi^\alpha=(\varpi^{\alpha_1},\ldots,\varpi^{\alpha_t})$.
+We claim that we can find $d\ge 1$ and $b_1,\ldots,b_r\in\Z^t$ with
+\begin{equation}\label{eq:multiples}
+             dP_i-\iota(\varpi^{b_i})\in U
+             \qquad(1\le i\le r).
+\end{equation}
+
+Indeed, $\pi$ is smooth because it is a torsor under the smooth torus over $F$~\cite[Proposition~2.6.5(2)]{Brion}. Since this torus splits, surjectivity on $F$-points follows from Hilbert's Theorem~90~\cite[Proposition~1.3.15(ii)]{Poonen}.
+Smoothness makes the map on $F$-points open~\cite[\S 2.8 and Proposition~2.9(a)]{Ces}.
+Thus $\pi(U)$ is an open subgroup of the compact group $A(F)$ and has finite index.
+There is a common positive integer $e$ with $e\pi(P_i)\in\pi(U)$ for all $i$.
+Subtracting elements of $U$ from $eP_i$ leaves torus points, each represented by a vector of powers of $\varpi$ times a vector of units.
+The open subgroup $\iota^{-1}(U)\cap(\OO_F^\times)^t$ has finite index in $(\OO_F^\times)^t$ by compactness.
+Raising all unit vectors to a common power $f\ge 1$ therefore kills their images modulo $U$.
+This gives~\eqref{eq:multiples} with $d=ef$.
+
+We need compute neither index.
+Enumerate the tuples $(d,b_1,\ldots,b_r)$ in order of increasing maximum absolute coordinate and test~\eqref{eq:multiples} by \Cref{lem:logic}.
+The existence argument proves termination without a search for local lifts.
+
+\paragraph{Exact valuation equations.}
+Let $V\colon\Z^r\to\Z^t$ have columns $b_i$.
+For each $\rho\in\{0,\ldots,d-1\}^r$ write $n=\rho+dm$.
+Since $C+U=C$, equation~\eqref{eq:multiples} gives
+\begin{equation}\label{eq:rho}
+ \phi(n)\in C
+ \quad\Longleftrightarrow\quad
+ \varpi^{Vm}\in C_\rho,\qquad
+ C_\rho=\iota^{-1}\bigl(C-\phi(\rho)\bigr).
+\end{equation}
+The torus is a closed subgroup and $\iota$ is a homeomorphism onto its image on local points.
+Consequently $C_\rho$ is compact in $(F^\times)^t$.
+Its image under coordinatewise valuation is a compact subset of the discrete group $\Z^t$, hence finite.
+
+For this $\rho$ test $h=0,1,\ldots$ until the sentence
+\[
+       \forall z\in C_\rho,\qquad
+       \varpi^h z_j,\ \varpi^h z_j^{-1}\in\OO_F
+       \quad(1\le j\le t)
+\]
+holds. The finite valuation image guarantees success.
+For each integer vector $\alpha$ with $\|\alpha\|_\infty\le h$, test the actual point $\varpi^\alpha$ for membership in $C_\rho$.
+A valuation occurring somewhere in $C_\rho$ would by itself be insufficient.
+For each successful vector solve $Vm=\alpha$.
+A particular solution $m_0$, when one exists, contributes precisely
+\[
+                 \rho+dm_0+d\ker V .
+\]
+The homogeneous lattice $d\ker V$ is independent of both choices $\rho,\alpha$.
+Equation~\eqref{eq:rho} proves completeness.
+For $t=0$ there is just the empty vector to test, and for $r=0$ there is just one possible parameter.
+\end{proof}

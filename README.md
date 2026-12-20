@@ -102,6 +102,7 @@ QEG III ([PDF, 436 pages](2026-12-semiabelian-exponential-geometry/semiabelian-e
 | 2026-12-15 (rev. 12-16) | **Algebraic Independence of Semiabelian Logarithms of Dense Cyclic Generators and a Five-Dimensional Counterexample** | Transcendence Theory / Arithmetic Geometry | [PDF](2026-12-semiabelian-logarithm-independence/semiabelian-logarithm-independence-en.pdf) · [TeX](2026-12-semiabelian-logarithm-independence/Algebraic-Independence-of-Semiabelian-Logarithms.tex) |
 | 2026-12-16 | **An Explicit Power Lower Bound for Gaps Between Three Powerful Numbers** | Number Theory / Diophantine Approximation / Algorithms | [PDF](2026-12-erdos-powerful-gaps/erdos-powerful-gaps-en.pdf) · [TeX](2026-12-erdos-powerful-gaps/main.tex) |
 | 2026-12-18 | **Counterexamples to Lück's Torsion Approximation Conjectures on Closed Seven-Manifolds and Equivalence with Determinant Approximation** | $L^2$-Invariants / Geometric Topology / Spectral Geometry | [PDF](2026-12-luck-torsion-counterexample/luck-torsion-counterexample-en.pdf) · [TeX](2026-12-luck-torsion-counterexample/main.tex) |
+| 2026-12-19 | **Computing $S$-Integral Points on Subgroup Translates in Semiabelian Varieties** | Computational Number Theory / Arithmetic Geometry | [PDF](2026-12-goel-integral-translates/goel-integral-translates-en.pdf) · [TeX](2026-12-goel-integral-translates/main.tex) · [Overview](2026-12-goel-integral-translates/) |
 
 ---
 
@@ -255,3 +256,11 @@ QEG III ([PDF, 436 pages](2026-12-semiabelian-exponential-geometry/semiabelian-e
 - **AI disclosure** — Automated mathematical reasoning agents (large language models) and symbolic/numerical verification scripts were used during proof exploration, modular lemma checking, exact finite-quotient verification of Theorem 1.6, and manuscript drafting and cross-review under full human mathematical supervision and responsibility.
 - **Keywords** — $L^2$-torsion, analytic torsion, Reidemeister torsion, integral homology torsion, Lück approximation conjectures, Fuglede–Kadison determinant, discrete Heisenberg group, Farber sequences, de Rham regulator, smooth thickenings.
 - **Files** — [PDF, 44 pages](2026-12-luck-torsion-counterexample/luck-torsion-counterexample-en.pdf) · [LaTeX source](2026-12-luck-torsion-counterexample/)
+
+### Computing $S$-Integral Points on Subgroup Translates in Semiabelian Varieties
+- **Authors** — Kun He and Wenjie Jian
+- **First posted** — 2026-12-19
+- **Problem and result** — For an explicitly given semiabelian variety, a subgroup translate and a prescribed integral model, compute all $S$-integral points as a finite disjoint union of cosets of one finitely generated subgroup. This gives an emptiness test for [Goel's Question 9.3](https://hexagonmath.org/pdf/2612.01979v2#page=30).
+- **Arithmetic input** — Given an explicit abelian quotient and Mordell–Weil generators, the algorithm needs no Tate–Shafarevich finiteness assumption. To obtain the generators it suffices that one primary part of its Tate–Shafarevich group be finite, as implied by [OpenAI's December 19 finiteness theorem](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/docs/386.md). The extension to general closed subvarieties uses Goel's effective decomposition.
+- **AI assistance** — Codex assisted with the proof, writing, reference checks and review.
+- **Files** — [PDF, 15 pages](2026-12-goel-integral-translates/goel-integral-translates-en.pdf) · [Source and build instructions](2026-12-goel-integral-translates/)

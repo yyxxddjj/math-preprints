@@ -1,0 +1,159 @@
+\begin{abstract}
+Goel asked whether one can decide if a translate of an abelian subvariety contains an $S$-integral point over a given number field.
+We give a conditional algorithm for translates of connected algebraic subgroups of semiabelian varieties, even when the translate is defined only over a finite extension.
+The algorithm returns all solutions as a finite disjoint union of cosets of one finitely generated group.
+Given generators of the Mordell--Weil group of the ambient abelian quotient over the ground field, the algorithm is unconditional.
+To compute those generators, it suffices that one primary component of the corresponding Tate--Shafarevich group be finite, with the prime unknown.
+The main local step recovers the integrality conditions of the input model, which need not carry a group law.
+We compute the inverse image of a compact open set in integer parameters by separating congruences from exact equations on torus valuations.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A geometric description of a set of integral points can leave its emptiness undecided.
+Consider a translate $Y=a+H$ of an algebraic subgroup of a semiabelian variety $G$.
+The point $a$ may be defined only over an extension field, and $Y$ may have no point over the ground field.
+Even a rational point can fail an integrality condition at a single prime.
+
+This distinction occurs in the study of integral points on closed subvarieties of $G$.
+Vojta's qualitative description uses subschemes whose generic fibers are translated subgroups~\cite[Theorem~2.2]{Vojta}.
+Goel's effective decomposition~\cite[Theorem~4(a), p.~7]{Goel} returns a finite list of individual integral points and a finite list of geometric translates.
+For each translate one must still take its intersection with the integral points of the given model.
+Goel asks whether one can decide nonemptiness of these intersections for positive-dimensional abelian translates~\cite[Open Question~9.3, p.~30]{Goel}.
+We study the intersection itself, taking the translate as input.
+
+\subsection{Result and arithmetic hypothesis}
+
+Let $K$ be a number field, let $S$ be a finite set of places containing the archimedean ones, and put $R=\OO_{K,S}$.
+A semiabelian variety $G/K$ fits into an exact sequence
+\begin{equation}\label{eq:sequence}
+  0\longrightarrow T\longrightarrow G\xrightarrow{\pi} A\longrightarrow 0
+\end{equation}
+with $T$ a torus and $A$ an abelian variety.
+Neither the torus nor the extension has to split over $K$.
+We allow either end term to be trivial.
+We use additive notation except for torus coordinates.
+
+As in~\cite[pp.~5, 7]{Goel}, take a proper $R$-model of a smooth projective compactification of $G$, and let $\GG$ be the open subscheme left after removing a specified closed boundary, with generic fiber identified with $G$.
+Separatedness identifies $\GG(R)$ with a subset of $G(K)$.
+We require no group operations on $\GG$.
+For a translate $Y\subseteq G_{\Kbar}$ put
+\[
+                 \sol(Y)=Y(\Kbar)\cap\GG(R).
+\]
+The input consists of exact field and place data, finite affine charts with gluing maps, the group operations on $G$ including the identity, the model and its generic-fiber identification, and equations for $Y$ over an explicit finite extension of $K$.
+Neither a presentation~\eqref{eq:sequence} nor a point of $Y$ is required.
+Algorithms are uniform on inputs satisfying the stated promises.
+
+For an abelian variety $A$ over a number field $k$, write
+\[
+  \Sha(A/k)=\ker\!\left(H^1(k,A)\longrightarrow\prod_v H^1(k_v,A)\right),
+\]
+where $v$ runs through all places of $k$.
+The arithmetic hypothesis for the input is
+\begin{equation*}\tag{F}\label{eq:finite}
+  \Sha(A/K)[\ell^\infty]\ \text{is finite for some prime }\ell .
+\end{equation*}
+The prime may depend on the abelian quotient and the field. No prime or bound on the order is part of the input.
+
+\begin{theorem}\label{thm:main}
+Let $Y=a+H\subseteq G_{\Kbar}$, where $H$ is a connected algebraic subgroup.
+Under~\eqref{eq:finite}, an algorithm computes points $Q_1,\ldots,Q_m,D_1,\ldots,D_s$ of $G(K)$ such that
+\begin{equation}\label{eq:result}
+      \sol(Y)=\bigsqcup_{j=1}^m(Q_j+\Delta),
+      \qquad \Delta=\sum_{i=1}^s\Z D_i .
+\end{equation}
+It decides emptiness and finiteness, exhibits a point if one exists, and lists all points if the set is finite.
+Given an explicit quotient~\eqref{eq:sequence}, the same conclusions hold unconditionally if we are supplied with generators of $A(K)$ or of $A(L)$ for an explicit finite extension $L/K$ splitting $T$.
+\end{theorem}
+
+An empty union denotes the empty set, and an empty generating list denotes the zero group.
+All points are output in exact coordinates. The base points $Q_j$ are integral. The differences $D_i$ need not be.
+When $G$ is a torus the algorithm needs no arithmetic hypothesis.
+
+\paragraph{Consequences for Goel's question.}
+Taking $H$ to be a positive-dimensional abelian subvariety gives an affirmative answer to Open Question~9.3 under~\eqref{eq:finite}.
+Theorem~1.1 of the December 19, 2026 preprint by OpenAI~\cite{OpenAI} asserts finiteness of the full Tate--Shafarevich group of every abelian variety over a number field.
+Accepting that external theorem supplies~\eqref{eq:finite} for all inputs, with $\ell=2$ throughout.
+We keep the hypothesis visible to specify exactly where this preprint enters.
+
+\begin{corollary}\label{cor:goel}
+Assume in addition the effective decomposition of Goel~\cite[Theorem~4(a)]{Goel}.
+For any closed $K$-subvariety $X\subseteq G$, under~\eqref{eq:finite} or with generators as in \Cref{thm:main}, one can compute $X(K)\cap\GG(R)$ as a finite union of cosets of explicitly generated subgroups of $G(K)$, decide emptiness and finiteness, and enumerate the set when finite.
+\end{corollary}
+\begin{proof}
+Keep the individual points in the decomposition and apply \Cref{thm:main} to each translate.
+The ambient quotient is the same for all translates.
+A finite union is infinite exactly when some member is infinite.
+In the finite case we remove duplicates by exact equality tests.
+\end{proof}
+
+\subsection{Why the model matters}\label{sec:example}
+
+Consider $G=\Gm^2$ over $\Q$, with $R=\Z[1/2]$ and $Y$ given by $xy=2$.
+Use coordinates $u,y$ on the affine chart of $(\mathbb P^1_R)^2$ and take
+\[
+    \GG=\Spec R[u,(3u-1)^{-1},y,y^{-1}],\qquad x=3u-1.
+\]
+On the generic fiber the change of coordinates identifies this open with $G$.
+An integral point must have $x,y\in R^\times$ and $x+1\in 3R$.
+In particular, the identity of $G$ fails the last condition.
+
+Invert $3$ temporarily. The change of coordinates now gives the standard torus model, so all candidates on $Y$ have
+\[
+   x=\epsilon\,2^n3^k,\qquad y=2/x,\qquad
+   \epsilon\in\{1,-1\},\quad n,k\in\Z.
+\]
+Restoring the place $3$ imposes the two tests in \Cref{tab:example}.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Condition at $3$ & Test on parameters & Surviving values of $x$\\
+\midrule
+$x,y\in\Z_3^\times$ & $k=0$ & $\epsilon\,2^n$\\
+$(x+1)/3\in\Z_3$ as well & $\epsilon(-1)^n=-1$ & $-(-2)^n$\\
+\bottomrule
+\end{tabular}
+\caption{Restoring integrality for $xy=2$. The valuation fixes one exponent exactly. The residue of the unit then relates the sign to the parity of the other exponent.}
+\label{tab:example}
+\end{table}
+
+\noindent
+No finite list of congruences on $k$ alone can isolate $k=0$.
+In multiplicative notation the result is the single coset
+\[
+     \sol(Y)=\{(-1,-2)\cdot(-2,-1/2)^n:n\in\Z\}.
+\]
+The generator $(-2,-1/2)$ has first coordinate $1$ modulo $3$, so it does not belong to $\GG(R)$.
+
+\subsection{Approach and related work}
+
+The difficulty in extending this computation is that even after splitting $T$, there may be no homomorphism from $G$ back to $T$ that recovers the torus coordinate.
+We obtain the necessary coordinates only after passing to a local quotient.
+
+\paragraph{Integer parameters.}
+Over a finite Galois extension splitting $T$, we lift generators of $A(K)$ one at a time.
+After allowing denominators at a finite set of extra places, the lifts and torus units generate a group containing every candidate.
+Descent to $K$ and membership in $Y$ become equations in the integer coefficients of these generators.
+Goel~\cite[Lemmas~2.1, 2.2 and 4.1]{Goel} gives geometric presentations over extension fields and computes relation lattices.
+We give the needed constructions independently, using divisibility modulo varying primes to find exact relations without a height bound.
+
+\paragraph{One omitted place.}
+The allowable local points form a compact open set $C$.
+If $C$ is nonempty, its translation stabilizer $U$ is compact open as well.
+Modulo $U$, a common multiple of the finitely many generators can be represented by pure powers of a uniformizer in the torus.
+This yields a finite congruence calculation followed by an integer linear map to valuation vectors.
+Compactness bounds the vectors that can occur, and local field decidability makes the bound effective.
+Every surviving fiber has the same homogeneous lattice.
+
+\paragraph{The arithmetic input.}
+Poonen discusses the role of a single finite primary component in rank computation~\cite[p.~2]{PoonenSel} and notes that for elliptic curves over $\Q$, representatives modulo $2$ suffice to compute generators~\cite[p.~197]{PoonenEC}.
+Under full finiteness, Poonen discusses both rational solubility of abelian torsors and computation of generators~\cite[proof of Theorem~5.2, facts (ii)--(iii)]{PoonenBM}.
+Our use of descent is confined to the ambient abelian quotient.
+We give a stopping test that uses the orders of finite Selmer groups and divisibility tests on rational points.
+It works without knowing which prime satisfies~\eqref{eq:finite}.
+
+We assemble the algorithm in \Cref{sec:reduction}, prove the local assertion in \Cref{sec:local}, and construct the global parameters in \Cref{sec:global}.
+\Cref{sec:descent} supplies the generators, with the finite-level computation detailed in \Cref{app:selmer}.
