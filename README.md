@@ -110,6 +110,7 @@ QEG III ([PDF, 436 pages](2026-12-semiabelian-exponential-geometry/semiabelian-e
 | 2026-12-20 | **Computing the Geometric Lang Exceptional Locus** | Algebraic Geometry / Computability | [PDF](2026-12-geometric-lang-locus/geometric-lang-locus-en.pdf) · [TeX](2026-12-geometric-lang-locus/main.tex) · [Overview](2026-12-geometric-lang-locus/) |
 | 2026-12-20 | **Relative Lang Exceptional Loci and Hyperbolicity of Projective Surfaces** | Algebraic Geometry / Complex Geometry / Computability | [PDF](2026-12-relative-lang-locus/relative-lang-locus-en.pdf) · [TeX](2026-12-relative-lang-locus/main.tex) · [Overview](2026-12-relative-lang-locus/) |
 | 2026-12-20 | **Effective Dynamical Mordell–Lang for Translated Endomorphisms of Algebraic Groups** | Arithmetic Dynamics / Algebraic Groups / Algorithms | [PDF](2026-12-effective-dynamical-mordell-lang/effective-dynamical-mordell-lang-en.pdf) · [TeX](2026-12-effective-dynamical-mordell-lang/main.tex) · [Overview](2026-12-effective-dynamical-mordell-lang/) |
+| 2026-12-20 | **Computing the Hyperbolicity Locus of Plane Curve Complements** | Complex Geometry / Algebraic Geometry / Algorithms | [PDF](2026-12-plane-complement-hyperbolicity/plane-complement-hyperbolicity-en.pdf) · [TeX](2026-12-plane-complement-hyperbolicity/main.tex) · [Overview](2026-12-plane-complement-hyperbolicity/) |
 
 ---
 
@@ -326,3 +327,11 @@ QEG III ([PDF, 436 pages](2026-12-semiabelian-exponential-geometry/semiabelian-e
 - **Arithmetic input** — The main results assume the rational-point case of [OpenAI's effective truncated Vojta inequality, Theorem A](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L223-L285). No separate Skolem algorithm is assumed.
 - **AI assistance** — AI assisted with proof development, source checks, drafting, section reviews and a full-manuscript review. The reviews did not independently establish the arithmetic input. This preprint has not undergone journal peer review or formal verification.
 - **Files** — [PDF, 30 pages](2026-12-effective-dynamical-mordell-lang/effective-dynamical-mordell-lang-en.pdf) · [Source and build instructions](2026-12-effective-dynamical-mordell-lang/)
+
+### Computing the Hyperbolicity Locus of Plane Curve Complements
+- **Authors** — Kun He and Wenjie Jian
+- **First posted** — 2026-12-20
+- **Problem and result** — For smooth plane curves meeting transversely with no triple points, we give a conditional algorithm for the full locus of Kobayashi hyperbolicity and hyperbolic embedding. It is nonempty exactly from total degree five on. For compact degree-$m$ cyclic covers with smooth branch of degree $mk$, the threshold is $k(m-1)>4$ or $(m,k)=(5,1)$.
+- **Inputs** — The general algebraic computation assumes the logarithmic Witt jet estimates of [OpenAI, Sections 14.2–14.4](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L6858-L7236). The analytic identification uses the surface degeneracy assertion in the preliminary manuscript of [Guo, Hou and Xie, Theorem 1.1](https://arxiv.org/pdf/2612.24584v1#page=1). The answers to [Caporaso and Turchet, Questions 1 and 2](https://arxiv.org/pdf/2603.25477v1#page=12) and the counterexamples for fixed triples use neither input.
+- **AI assistance** — Codex assisted with proofs, writing, source checks, separate section reviews and a full-manuscript review. This preprint has not undergone journal peer review or formal verification.
+- **Files** — [PDF, 28 pages](2026-12-plane-complement-hyperbolicity/plane-complement-hyperbolicity-en.pdf) · [Source and build instructions](2026-12-plane-complement-hyperbolicity/)
