@@ -1,0 +1,95 @@
+\section{Birational maps and second-order recurrences}\label{sec:bir}
+
+A birational map can change the second coordinate by multiplying the first by a polynomial of the second. To simulate a permutation, we use the two consecutive terms as registers and update them alternately. The restriction here is that the multiplier sees only the other register.
+
+\begin{theorem}\label{thm:bir}
+In the sparse cyclotomic presentation, the five queries are $\ps$-hard for each of the following second-order recurrences and tests.
+\begin{align*}
+ u_{n+2}&=u_n P(u_{n+1})                  &&\text{with test }u_n=1,\\
+ u_{n+2}&=u_n P(u_{n+1})+Q(u_{n+1})        &&\text{with test }u_n=0.
+\end{align*}
+For each fixed $L\in\ps$ the polynomials, $u_0$ and $H\ge3^m$ can be generated from $1^m$ in polynomial time. For $m\ge1$ only $u_1$ depends on the $m$-bit input $z$, and it is computable from $z$ in polynomial time. The hit set is $\{H\}$ for $z\in L$ and empty otherwise. In the first case all terms are nonzero. Both maps on consecutive pairs are regular on $\A^2$, birational with $\lambda_1>1$, and have infinite designated orbits with every infinite subset Zariski dense.
+\end{theorem}
+
+\subsection{One permutation in six updates}
+
+Take the first permutation program of \Cref{lem:local}(i). Use labels modulo $q=17$, with the prime clocks avoiding $q$. Each letter has two possible permutations $\sigma_i$ of $\{0,\ldots,6\}$ selected by a bit $i\in\{0,1\}$, possibly constant. Starting from an even term and the next odd term with labels $(s,0)$, apply six updates. Each adds a function of the later label to the earlier one, advancing that register by two indices. Write $(a,b)$ for the current even and odd labels, in that order.
+\begin{center}
+\begin{tabular}{@{}ccll@{}}
+\toprule
+Step & Register & Increment & Resulting $(a,b)$\\
+\midrule
+1 & $a$ & $0$ & $(s,0)$\\
+2 & $b$ & $a$ & $(s,s)$\\
+3 & $a$ & $\sigma_i(b)-b+8i$ & $(\sigma_i(s)+8i,s)$\\
+4 & $b$ & $-\sigma_i^{-1}(a-8i)$ & $(\sigma_i(s)+8i,0)$\\
+5 & $a$ & $-8i$ & $(\sigma_i(s),0)$\\
+6 & $b$ & $0$ & $(\sigma_i(s),0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Step four recovers $i$ from $a$ alone, since $[0,6]$ and $[8,14]$ are disjoint modulo $17$. Complete unused entries arbitrarily. Only steps three and five need the external bit. Both read the odd term, which is where we store the input.
+
+Replace every letter by these six steps, pad with zero increments and reserve the last four steps of each block. Choose a new common power of two $M$ for this full length and recompute the residue tables by \eqref{eq:phase}. Put $H=MN$. The padding before the final four steps has even length. For the multiplicative recurrence the final four increments are zero. In the very last phase of each block, if the even label being read is $0$ or $6$, multiply the output by an extra positive integer $C$ specified below. This event first occurs in the update indexed by $n=H-1$, which writes $u_{H+1}$.
+
+\subsection{A single sparse multiplier}
+
+Take $R=\prod_j s_j$ with the input primes as in \Cref{subsec:roots}, put $K=HqR$, and let $\lambda,\omega,\eta$ be the powers $K/H,K/q,K/R$ of a common primitive $K$-th root, respectively. Their orders are $H,q,R$. Choose $0\le b_z<R$ with $b_z\equiv z_j\bmod s_j$. Use
+\[
+ u_0=\omega,\qquad u_1=\lambda\eta^{b_z},\qquad
+ u_n=\lambda^n\omega^{a_n}\eta^{(n\bmod 2)b_z}\quad(0\le n\le H),
+\]
+where the last equality is the desired simulation with labels $a_n$. The second initial term uses exponent $K/H+b_zK/R$ of the common root, computable by Chinese remaindering. To add $c$ to the label of $u_n$, writing the result in $u_{n+2}$, the multiplier must be $\lambda^2\omega^c$. At the exceptional last phase it is $C\lambda^2$.
+
+For $V=u_{n+1}$ the following tests suffice,
+\begin{align*}
+ \one{n\equiv j\bmod l}&=\Delta_l\big((V\lambda^{-(j+1)})^{K/l}\big)
+                          &&(l=M\text{ or }p_i),\\
+ \one{a_{n+1}=a}&=\Delta_q\big((V\omega^{-a})^{K/q}\big),\\
+ 1-z_j&=\Delta_{s_j}(V^{K/s_j}) &&(n+1\text{ odd}).
+\end{align*}
+Each exponent kills the unwanted components of the root and retains a primitive root of the tested order. For example $K/l=(H/l)qR$ and $\gcd(qR,l)=1$. At the third and fifth steps of a group of six we may therefore read the external bit from the odd term or from a clock. The other steps just read phase and label.
+
+Sum the desired multipliers against these products of at most three tests, using complements as needed. Reduce exponents of $V$ and of the common root modulo $K$ to obtain $P_0(V)$ of degree $<K$. The argument following \eqref{eq:tests} applies also to the coefficient lists. Bounding each coefficient by the sum of absolute rational weights, compute an integer $A\ge1$ of polynomial bit length so the sum of the bounds is at most $A(1+C)$, treating $C$ symbolically. Take
+\begin{equation}\label{eq:mult}
+ C=32(A+1),\qquad P(V)=P_0(V)+V^{3K}-V^{2K}.
+\end{equation}
+The two new powers agree on $\mu_K$. Induction gives the desired simulation through $H$. No $0<n<H$ gives one, since the component of order dividing $H$ is $\lambda^n$ and the other orders are coprime to $H$. Also $u_0\ne1$. At the even index $H$ we obtain $1$ or $\omega^6$ according to acceptance or rejection, and $|u_{H+1}|=C$ in both cases.
+
+\subsection{A single zero without shifting a sparse polynomial}
+
+Translating the variable in $P$ could expand one power into exponentially many terms. Also a zero of a purely multiplicative recurrence propagates to every later term of the same parity. We modify the last four phases and use a lower-degree additive term instead.
+
+At phase $M-4$ do nothing to the even label. At $M-3$ add $\one{a=0}$ to the odd label, reading the even label $a$. Leave the next two label increments zero, retaining the extra multiplier for labels $0,6$ at $M-1$. Form $P_0$ with these rules. Let $\delta(V)$ be the product of the tests for phase $M-2$ and odd label one in the term being read. Use representatives $1,\ldots,K$ for the exponents of $V$ in both $P_0$ and $\delta$, so they vanish at zero without changing their values on $\mu_K$. Increase $A$ if needed so their respective bounds are $A(1+C)$ and $A$, then set $C=32(A+1)$ and
+\begin{align}
+ P(V)&=P_0(V)+V^{3K}-V^{2K}+C(1-V^K),\nonumber\\
+ Q(V)&=V^{2K}-V^K-\delta(V).\label{eq:add}
+\end{align}
+In nonterminal blocks the even label at the test is in $\{1,\ldots,5\}$, so the odd label remains zero. Only an accepting terminal block triggers $\delta$. At $n=H-2$ it subtracts one from the value that would have been $u_H=1$. Thus acceptance gives $u_H=0$. Now $P(0)=C$, $Q(0)=0$, and $|u_{H-1}|=1$, giving $|u_{H+1}|=C$ even though the last input is off the root grid. Rejection still gives $u_H=\omega^6$ followed by a term of modulus $C$.
+
+\subsection{Escape and degree growth}
+
+\begin{proof}[Completion of the proof of \Cref{thm:bir}]
+Write $d=3K$. For $v=|V|\ge C$, the triangle inequality in \eqref{eq:add} gives
+\[
+ |P(V)-V^d|\le v^{2K}+[A(1+C)+C]v^K+C,\qquad
+ |Q(V)-V^{2K}|\le(A+1)v^K.
+\]
+Hence $|Q(V)|\ge v^{2K}/2$. For $|X|\ge1$ the relative error in replacing $XP(V)+Q(V)$ by $XV^d$ is at most
+\[
+ 2/v^K+[A(2+C)+C+1]/v^{2K}+C/v^{3K}<1/2,
+\]
+using $K\ge2$ and $v\ge C=32(A+1)$. The same relative bound holds in \eqref{eq:mult} with $Q=0$ by omitting the extra terms in the estimate. In the branch with $u_H=0$, first use $u_{H+2}=Q(u_{H+1})$ to obtain modulus at least $C^{2K}/2$. Now in every case the moduli grow strictly from $H+1$ onward, ruling out further hits.
+
+For $h_n=\log_2|u_n|$ after the possible zero,
+\[
+ h_{n+2}=d h_{n+1}+h_n+e_n,\qquad |e_n|\le1 .
+\]
+The positive root $\rho$ of $t^2-dt-1$ is irrational since $d^2<d^2+4<(d+1)^2$. The identity
+\[
+ h_{n+2}-\rho h_{n+1}=-\rho^{-1}(h_{n+1}-\rho h_n)+e_n
+\]
+bounds $h_{n+1}-\rho h_n$ uniformly along the tail. As $h_n\to\infty$, the distinct weights $i+\rho j$ of the pair monomials give eventual dominance as in \Cref{lem:escape}, now in absolute value.
+
+Finally the inverse rational map at $(U,V)$ is $((V-Q(U))/P(U),U)$. For formal initial variables the degrees of the iterates satisfy $d_0=d_1=1$ and $d_{n+2}=d_n+d\,d_{n+1}$, since the leading term of the product cannot cancel against the lower-degree additive term. Thus $\lambda_2=1$ and $\lambda_1=\rho$. The maps are regular on the affine plane, with only a rational inverse asserted. The bit bounds and uniformity follow from the table construction, and the two tests are precisely the fixed lines $X=1$ and $X=0$ on consecutive pairs.
+\end{proof}

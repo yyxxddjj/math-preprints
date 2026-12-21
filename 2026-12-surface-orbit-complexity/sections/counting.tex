@@ -1,0 +1,130 @@
+\section{Counting and representing isolated hits}\label{sec:count}
+
+The hard examples so far have very short binary descriptions of the answer. We now construct finite hit sets with many solutions, each still of polynomial bit length. A local table will test up to three residues at a time. The key is to arrange for the binary expansion of a hit to reveal the corresponding solution twice.
+
+\begin{definition}\label{def:local}
+An input consists of unary periods $p_i\ge2$ and a list of tables of signed binary integers. Each table is indexed by a specified set of at most three rows and lists a value for every tuple of residues in those rows. Let $g(n)$ be the sum of the entries selected by $n\bmod p_i$. Define $S_g=\{n\in\N:n=g(n)\}$.
+\end{definition}
+
+\begin{theorem}\label{thm:table}
+For \Cref{def:local}, every hit is isolated. Nonemptiness is $\np$-complete, emptiness is $\mathsf{coNP}$-complete, and counting hits is $\shp$-complete under parsimonious reductions. Computing the first hit, the last hit or the minimum unary DFA size is $\fpnp$-complete under polynomial-time metric reductions, with a distinguished empty marker for the first two functions.
+\end{theorem}
+
+\subsection{An order-preserving reduction}\label{subsec:order}
+
+Given a formula in conjunctive normal form on $m\ge1$ variables with $c$ clauses of width at most three, choose distinct odd primes $p_0,\ldots,p_{m-1}$ larger than $m+c+1$. Equation~\eqref{eq:lcm} bounds the work by a polynomial. Use
+\[
+ L=\prod_i p_i,\qquad T=2^m L,\qquad K=2^b>mT,
+\]
+where $K$ is the smallest such power of two. Choose $0\le r_i<T$ by Chinese remaindering and put $A_i=K2^i+r_i$, with
+\begin{equation}\label{eq:crt}
+ r_i\equiv 2^i\pmod{2^m},\qquad
+ r_i\equiv\one{i=j}-K2^i\pmod{p_j}\qquad(0\le j<m).
+\end{equation}
+Thus $A_i$ is a unit vector in the odd residues, with a prescribed low bit and a large leading part. All these integers have polynomial bit length.
+
+Write $s_i$ for the full least nonnegative residue of $n$ modulo $p_i$. Let $\nu(s)$ count the non-Boolean residues plus the unsatisfied clauses, treating non-Boolean residues as zero when testing clauses. Set
+\[
+ g(n)=\sum_i A_i s_i+\nu(s).
+\]
+Each summand in the first sum uses a one-row table. Each penalty uses at most three rows, so even with all invalid entries included the tables are polynomial in size. Using the full residue in the first sum is essential. Reducing $n=g(n)$ modulo every $p_i$ forces $\nu(s)\equiv0\bmod L$. Since $0\le\nu(s)\le m+c<L$, the residues give a satisfying assignment. Conversely each satisfying assignment $s$ gives exactly the hit
+\[
+ n(s)=\sum_i A_i s_i=K a(s)+\sum_i r_i s_i,\qquad a(s)=\sum_i2^i s_i,
+\]
+as reduction modulo $p_i$ recovers $s_i$. The remainder sum is less than $mT<K$. Since $2^m\mid K$, \eqref{eq:crt} also gives
+\begin{equation}\label{eq:copy}
+ \left\lfloor n(s)/K\right\rfloor=a(s)=n(s)\bmod 2^m .
+\end{equation}
+Putting the first variable in the most significant position makes the increasing order of the hits agree with lexicographic order. At width $b+m$ the assignment occupies each end of the word.
+
+\subsection{Counting and optimization}
+
+\begin{proof}[Proof of \Cref{thm:table}]
+For each table take its maximum absolute entry and let $U$ be their sum. Then $S_g\subseteq[0,U]$, so all hits are isolated. The bit length of $U$ is polynomial. Guess an integer of exactly $\max(1,\lceil\log_2(U+1)\rceil)$ bits, reject guesses above $U$, and test the equality by table lookup. Each hit has exactly one witness. This proves the decision and counting upper bounds. Scanning the interval also lists all hits in polynomial work space and singly exponential time. Use the rejecting tail after $U$ in \Cref{lem:bits} for the DFAs.
+
+Every $\shp$ function counts fixed-length witnesses for a polynomial-time predicate. Encode that predicate by a polynomial-size fan-in-two circuit and then clauses forcing the value of each gate in both directions and requiring the output to be one. Every accepted witness extends uniquely to the gate variables. Keep all witness bits, including unused ones, and if necessary add a dummy variable forced by a unit clause. The bijection of \Cref{subsec:order} proves parsimonious hardness, and the corresponding existence problem gives $\np$-hardness.
+
+The optimization step uses the lexicographically maximum satisfying assignment problem studied by Krentel~\cite[pp.~495--497]{kre}. An $\np$ query for a hit in an interval suffices for binary search for either extremum, with an initial check for emptiness. By \Cref{sec:out} the last hit and the minimum unary size determine each other. For the reverse direction, a metric reduction allows polynomial-time preprocessing, one evaluation of the output function and polynomial-time postprocessing using also the original input. Consider any deterministic polynomial-time machine with an $\np$ oracle. Use a polynomial time and query bound on all answer strings, adding a cutoff if needed. Guess its answer bits in chronological order, requiring zeros in unused slots. A polynomial-time predicate simulates the machine on these answers and checks a witness for every claimed yes. No certificate is requested for a no.
+
+Place the answer bits before the witnesses and gate variables in the clause encoding. The lexicographically largest feasible answer prefix is the true transcript. After any correct prefix a false yes has no witness, and a true yes can always be followed by all zeros. Unused slots are forced. There is at least one feasible transcript. By \eqref{eq:copy} the last hit reveals the entire transcript, so the machine can be rerun to give its output. Encoding the complemented answer bits first and decoding them inside the predicate gives the first-hit reduction by lexicographic minimization.
+\end{proof}
+
+\paragraph{An additional consequence for synthesis.}
+The polynomial bound on the number of bits per hit also permits construction of a minimum binary DFA without first listing every hit. Angluin's learning algorithm~\cite[Theorem~6]{ang} uses membership and equivalence queries. Here the length bound lets us compare the full sets of accepting suffixes of two given prefixes by a single oracle query.
+
+\begin{proposition}\label{prop:synth}
+With an $\np$ oracle, one can list $S_g$ in order with polynomial delay, including termination, and construct a minimum complete DFA for $L_2(S_g)$ in time polynomial in the sum of the table input size and the number of states output.
+\end{proposition}
+\begin{proof}
+For listing, use interval queries and binary search for the next hit, starting at zero and stopping at $U$. For synthesis let $w=\max(1,\lceil\log_2(U+1)\rceil)$. No accepted word has length exceeding $w$. For two prefixes of length at most $w+2$, inequality of their sets of accepting suffixes is an $\np$ predicate. Guess a suffix of length at most $w$ and test both concatenations by canonical syntax, the bound $U$, and the polynomial-time table test. This suffices because one concatenation must be accepted.
+
+Starting with the empty prefix, keep one representative per discovered suffix language. For each representative append each of the two bits and compare the new prefix with all representatives by the oracle. Reuse a matching state or insert a new one. Mark a state final exactly when its representative is accepted. All prefixes longer than $w$ have empty suffix language, so no representative exceeds $w+1$ bits. The decision queries thus have size polynomial in the input alone. Equality of suffix languages is preserved under appending the same bit, so the transitions are well defined. Every state is reachable, and any two are distinguished by some suffix. This proves minimality. For $s$ states the algorithm makes $O(s^2)$ queries with polynomial work per comparison.
+\end{proof}
+
+\paragraph{A linear recurrence.}
+If $E$ denotes the forward shift, each table sequence is killed by $E^p-1$ for the least common multiple $p$ of its at most three periods (one for a constant table). These local periods have polynomial sum. Hence $u_n=n-g(n)$ is an integer linear recurrence sequence of polynomially bounded order, with a polynomial-size annihilator given by multiplying the local factors and $(E-1)^2$. All coefficients and initial entries can be listed in polynomial time. Using a common period $L'$ for $g$, we also have $(E^{L'}-1)u=L'$. Thus the minimal polynomial divides $(E-1)(E^{L'}-1)$ and has a double root at one, since $u$ is unbounded and a sequence with only simple roots of unity is periodic. The counting argument uses a drift term and leaves the simple-root case separate.
+
+\subsection{The cost of representing every hit}\label{subsec:lower}
+
+\begin{theorem}\label{thm:lower}
+There is a family of tables of size polynomial in $m$ with $2^m$ hits, all below $2^{b+m}$ for $b=O(m\log(m+2))$, such that every one-way NFA for $L_2(S_g)$, even with empty moves, has at least $(b-m+1)2^{m-1}$ states. Every exact union of finite arithmetic progressions representing $S_g$ uses at least $2^{m-1}$ progressions.
+\end{theorem}
+\begin{proof}
+Take no clauses in the preceding reduction. The prime bound gives the stated estimate on $b$. Focus on the $2^{m-1}$ assignments with top bit one. Each has a canonical word of length $b+m$. Choose one accepting run per word, and on each run mark one state after exactly $j$ consumed symbols for each $m\le j\le b$.
+
+As illustrated in \Cref{fig:copy}, at a common cut $j$ sharing a state between distinct words would accept the prefix of one followed by the suffix of the other. The leading bit remains one, but the first and last $m$ bits differ, contradicting \eqref{eq:copy}. At two different cuts, joining the longer prefix to the longer suffix accepts a word longer than $b+m$, again impossible. The opposite splice is also impossible. It retains the last $m$ bits of a number with $a(s)\ge 2^{m-1}$, so by \eqref{eq:copy} any such hit would have length exactly $b+m$. The argument uses only concatenation at the marked state and allows empty moves. All marks are distinct, giving the bound. This is a fooling-set argument in the sense of Glaister and Shallit~\cite[Theorem~1]{gs}.
+
+For three hits in arithmetic progression the residues in every row obey $s_i+s_i''\equiv2s_i'\bmod p_i$. Both sides are in $[0,2]$ and $p_i>2$, so equality holds over the integers. The three Boolean values must coincide in every row, giving the same hit. Each finite arithmetic progression in an exact union can therefore include at most two distinct hits.
+\end{proof}
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \y/\a/\midtxt in {1.1/{1011}/{middle bits for $1011$},0/{1100}/{middle bits for $1100$}} {
+ \filldraw[fill=ink!8,draw=ink] (0,\y) rectangle (2,\y+0.67);
+ \filldraw[fill=black!3,draw=black!45] (2,\y) rectangle (8.6,\y+0.67);
+ \filldraw[fill=pine!9,draw=pine] (8.6,\y) rectangle (10.6,\y+0.67);
+ \node[text=ink] at (1,\y+0.335) {\ttfamily\a};
+ \node at (5.3,\y+0.335) {\midtxt};
+ \node[text=pine] at (9.6,\y+0.335) {\ttfamily\a};
+}
+\draw[wine,dashed,thick] (2.9,-0.12) -- (2.9,1.89) node[above] {cut $j$};
+\draw[ink,thick,-{Latex[length=2mm]}] (0.35,0.98) -- (2.9,0.98) -- (2.9,0.79) -- (10.25,0.79);
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (0,-0.1)--(2,-0.1) node[midway,below=5pt] {$m$ bits};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (2.05,-0.1)--(8.55,-0.1) node[midway,below=5pt] {$b-m$ bits};
+\draw[decorate,decoration={brace,mirror,amplitude=4pt}] (8.6,-0.1)--(10.6,-0.1) node[midway,below=5pt] {$m$ bits};
+\end{tikzpicture}
+\caption{Two accepted words, with assignments written most significant bit first. If the runs share a state at the cut, the indicated splice accepts a word starting with $1011$ and ending with $1100$. At different cuts, the longer splice exceeds the maximum length.}\label{fig:copy}
+\end{figure}
+
+\begin{example}[Four periods]\label{ex:four}
+Take $(p_3,p_2,p_1,p_0)=(7,11,13,17)$ and no clauses. We have $L=17017$, $b=21$, and the weights from highest to lowest bit are
+\[
+ 16\,822\,520,\quad 8\,657\,012,\quad 4\,411\,330,\quad 2\,203\,201.
+\]
+Their remainders modulo $2^{21}$ are $45\,304$, $268\,404$, $217\,026$ and $106\,049$, respectively, all below $T=272\,272$. Direct reduction gives \eqref{eq:crt}. Thus there are sixteen hits including zero. Their maximum is $32\,094\,063$, so the smallest unary DFA has $32\,094\,065$ states. The eight words of length $25$ give $18\cdot8=144$ distinct marks in the proof of \Cref{thm:lower}. This is a lower bound for NFAs.
+\end{example}
+
+\subsection{Affine and fixed-surface realizations}\label{subsec:other}
+
+We first realize $S_g$ in three elementary ways. A dummy row of period two may be added if needed. In each case the orbit is nonrepeating, as a coordinate before any conjugation records $n$.
+
+\paragraph{An affine surface over $\Q$.}
+Start the rows of \Cref{lem:curve} in standard order at $x^0$. Replace each table entry by its value times the product of its row indicators at the first positions, summing over all tables and entries. The resulting regular function $G$ on $C$ satisfies $G(\sigma^n x^0)=g(n)$. On $C\times\A^1$ use
+\[
+ (x,Y)\mapsto(\sigma x,Y+1),\qquad P=(x^0,0),\qquad Z=\{Y=G(x)\}.
+\]
+The graph is isomorphic to $C$. With products of at most three indicators adjoined as coordinates the map is an ambient affine linear automorphism, the target is a hyperplane section and the surface equations have degree at most two.
+
+\paragraph{Two fixed surfaces.}
+Let $L'$ be the product of the periods and $\zeta$ a primitive $L'$-th root. In the sparse cyclotomic presentation use \eqref{eq:fourier} with $H=L'$ for the row indicators. Their products have at most three factors, giving a polynomial-size sparse $G(X)$ of degree less than $3L'$ with $G(\zeta^n)=g(n)$. On $\PP^1\times\PP^1$ take $(X,Y)\mapsto(\zeta X,Y+1)$ from $(1,0)$, using the projective extensions of both factors. For the target use the graph of the morphism given by
+\[
+ G(X)+X^{3L'}(X^{L'}-1).
+\]
+This polynomial agrees with $G$ on the orbit and has known degree $4L'$ with leading coefficient one. Homogenization to this degree gives a graph without any extra fiber at infinity, even if the original leading coefficients canceled. The graph is a smooth rational curve.
+
+On $\A^2$ change coordinates to $V=Y-G(X)$. This gives the polynomial automorphism
+\[
+ (X,V)\mapsto(\zeta X,V+1+G(X)-G(\zeta X)),\qquad P=(1,-g(0)).
+\]
+The target is now the fixed line $V=0$. Scaling the argument preserves sparsity, and the inverse first recovers $X$ and then subtracts the increment. Each construction keeps precisely the hit set $S_g$, with every table entry charged as in \Cref{sec:cost}.

@@ -1,0 +1,90 @@
+\section{A reversible update over the rationals}\label{sec:auto}
+
+We now prove the main theorem. The one-round product of \Cref{lem:local}(ii) must be observable by a single equation. Two complications are that the computation repeats, and that a proper prefix could give the desired product. A separate generator handles repetition. A congruence in the fiber excludes all proper prefixes.
+
+\mainresult*
+
+\subsection{A free action at a rational point}\label{subsec:action}
+
+Choose an integer $a\ge3$ larger than the number of monitored rows. With the right action convention put
+\[
+ U(y)=y+a,\qquad V(y)=\frac{y}{ay+1},\qquad
+ G_i=V^i U V^{-i}\quad(0\le i<6).
+\]
+These transformations of $\PP^1$ have determinant-one integral lifts congruent to the identity modulo $a$. For example, acting on row coordinates $[y:1]$ we take
+\[
+ U=\begin{pmatrix}1&0\\a&1\end{pmatrix},\qquad
+ V=\begin{pmatrix}1&a\\0&1\end{pmatrix}.
+\]
+In this section symbols for transformations also denote the specified lifts.
+
+\begin{lemma}\label{lem:free}
+The $G_i$ generate a free group on these symbols. Its orbit map $B\mapsto 1\cdot B$ is injective. Every point of this orbit is finite and has numerator and denominator congruent to one modulo $a$ in some integral representation.
+\end{lemma}
+\begin{proof}
+For every nonzero integer $k$, $U^k$ sends $|y|\le1$ into $|y|>1$ and $V^k$ sends $|y|\ge1$ into $|y|<1$, including infinity by continuity. For the second inclusion use $1/(V^k(y))=ka+1/y$. Starting at $1$, alternating nonzero powers enter strict regions and never return to $1$. Combine consecutive equal indices in any nonempty reduced $G_i$-word into powers. When expanded, successive nonzero powers of $U$ are separated by $V^{j-i}$ with $i\ne j$. Hence the word cannot fix $1$. Apply this to the quotient of two words for injectivity. Finally $(1,1)$ multiplied by the integral lifts still has both entries equal to one modulo $a$, so the denominator is nonzero and invertible modulo $a$.
+\end{proof}
+
+\subsection{Reading only completed rounds}\label{subsec:readround}
+
+Let $x_z$ be the rational point of \Cref{lem:curve} in standard order on the monitored rows and shifted by $z_j$ on each bit row. Inactive positions retain their standard values. For each phase $r$ and symbol $u$ in the row $i(r)$ read at that phase form
+\[
+ T_{ru}(x)=E_{0,r}(x_{00}) E_{i(r),u}(x_{i(r),0}).
+\]
+Here the phase is row zero. A step that requires no additional row may read the phase again. At $x=\sigma^n x_z$ exactly one table entry is selected. For each generator let $c_j(x)$ be the sum of selectors for $G_j$ minus the sum for $G_j^{-1}$. Along the clock orbit at most one $c_j$ is nonzero, with value $1$ or $-1$.
+
+To obtain an automorphism we need an invertible matrix even where the selectors take arbitrary values. A linear combination of letter matrices could be singular. Use the regular matrix
+\[
+ L(x)=\prod_{j=0}^5 V^j
+       \begin{pmatrix}1&0\\a c_j(x)&1\end{pmatrix} V^{-j}.
+\]
+It has determinant one identically and acts by the prescribed letter on the clock orbit. Thus $f_0(x,y)=(\sigma x,y\cdot L(x))$ is a global automorphism with inverse applying $L(\sigma^{-1}x)^{-1}$ to the fiber and $\sigma^{-1}$ to the base.
+
+Write $\mathcal R$ for the monitored rows. With the explicit word $D$ of \Cref{lem:local}(ii) set
+\[
+ y_* = 1\cdot D,\qquad h(x)=\sum_{i\in\mathcal R}(1-E_{i,0}(x_{i0})).
+\]
+At the chosen points $0\le h<a$ and $h=0$ precisely at multiples of $H$. Starting at $(x_z,1)$, test $y=y_*+h(x)$. Reducing the equality modulo $a$ is legitimate by \Cref{lem:free} and forces $h=0$. At time $kH$ the test becomes
+\begin{equation}\label{eq:W}
+ 1\cdot (JD)^k=1\cdot D
+ \quad\Longleftrightarrow\quad (JD)^k=D
+ \quad\Longleftrightarrow\quad k=1\ \text{and}\ J=1.
+\end{equation}
+For the last equivalence, kill the first three generators by a homomorphism. This gives $D^k=D$. A nontrivial element of a free group has infinite order, since after stripping inverse end letters its nonempty cyclically reduced core can be repeated without cancellation. Thus $k=1$ and right cancellation gives $J=1$. The same projection shows $JD$ has infinite order. The points at multiples of $H$ are pairwise distinct, so there can be no repetition anywhere on the orbit.
+
+\begin{proof}[Proof of \Cref{thm:main}]
+Apply the two lemmas on clocks and words with the chosen language. Conjugate $f_0$ by the regular fiber translation $T(x)\colon y\mapsto y-y_*-h(x)$, which also fixes infinity. The new update matrix is
+\[
+ A(x)=T(x)^{-1} L(x) T(\sigma x)\in\SL_2(\Q[C]).
+\]
+The initial point is $(x_z,1-y_*)$ and the target is the zero section. Equation~\eqref{eq:W} proves the required hit set.
+
+Take $a=\max(3,|\mathcal R|+1)$. The word for $D$ has polynomial length, and multiplying its matrices increases bit lengths by $O(1+\log a)$ per letter. Thus $y_*$ has polynomial bit length. In the indicator coordinates the six matrix factors have degree at most two each and each translation adds at most one. Apply \Cref{lem:curve}(iii) with $k=14$. All entries of $A$ become affine linear, and so do those of $A(\sigma^{-1}x)^{-1}$ by the adjugate formula. On multiplying by the fiber coordinates both updates have total degree at most two. Expanding a constant number of factors, listing all graph equations and writing every coefficient densely take polynomial bit time. The construction depends only on $m$ until we order the bit rows of the point. The function $W$ on $Z=1$ is nonconstant, since every complex parameter admits orderings in \eqref{eq:ordered}. This also exhibits a nonconstant regular function on the surface.
+\end{proof}
+
+\subsection{A polynomial-space algorithm for arbitrary letter tables}\label{subsec:mod}
+
+We allow an even phase period and arbitrary additional unary periods, all at least two. The monitored rows include the phase and start in standard order. Their least common multiple is $H$. Other rows may start in any permutation of their active symbols, and their periods must divide $H$. Each phase selects a row and a table of letters from $G_j^{\pm1},I$ indexed by that row's displayed symbol. The integer $a\ge3$ exceeds the monitored row count, and a word $D$ on the six generators is supplied explicitly and required to reduce to a nonempty word. All conditions are polynomial-time tests. Use the construction just given for $h,y_*,T,L$, the starting point and the target.
+
+\begin{proposition}\label{prop:autoupper}
+For these tables the five queries of \Cref{sec:cost} are $\ps$-complete. Every instance has at most one hit. The isolated list and a minimum binary DFA can be computed in polynomial work space and singly exponential time.
+\end{proposition}
+\begin{proof}
+Write $W'$ for the product of the $H$ letters in one round. The congruence test and injectivity still give the equation $(W')^k=D$ at time $kH$, now without any restriction on $W'$. If $W'=1$ there is no hit. Otherwise write the reduced word as $PUP^{-1}$ with $U$ cyclically reduced and nonempty. For $k\ge1$ the reduced length of $(W')^k$ is $2|P|+k|U|\ge k$. At most one $k$ can work, and it suffices to test $1\le k\le |D|$ using the supplied length.
+
+We adapt the modular matrix test of Lipton and Zalcstein~\cite[proof of Theorem~1]{lz} to a word generated by the clocks. To test a power, replay the word $(W')^kD^{-1}$ of padded length $\ell=kH+|D|$. With $C_0\ge1$ bounding the absolute entries of the letter matrices and their inverses, each entry of the product minus the identity has absolute value at most $(2C_0)^\ell+1$. Compute the product separately modulo each integer from $2$ through
+\[
+ v=8(\ell+1)(2+\lceil\log_2 C_0\rceil).
+\]
+If all tests give the identity, each difference is a multiple of $\lcm(1,\ldots,v)$, which by \eqref{eq:lcm} exceeds this bound since $v-\log_2(v+1)>v/2$. The product is therefore exactly the identity. This is equivalent to free reduction to the empty word by \Cref{lem:free} and the specified inverse lifts. Neither the full word nor its integer matrix has to be stored.
+
+All counters, moduli and residues have polynomial bit length, and the clock positions can be reset for each run. The successful time, if any, is polynomial in bit length. The singleton construction of \Cref{sec:out} finishes the output claims. Hardness follows from \Cref{thm:main} with the generating tables supplied.
+\end{proof}
+
+\subsection{Fixing the surface with cyclotomic coefficients}\label{subsec:fixed}
+
+One can use the same tables on $\A^1\times\PP^1$ if coefficients are allowed in the compact cyclotomic presentation of \Cref{sec:cost}. Let $\zeta$ have order $H$, start the first coordinate at $1$ and update by $X\mapsto\zeta X$. For each $p\mid H$ use
+\begin{equation}\label{eq:fourier}
+ R_{p,u}(X)=\frac1p\sum_{j=0}^{p-1}\zeta^{-ujH/p}X^{jH/p}.
+\end{equation}
+At $X=\zeta^n$ this is the indicator of $n\equiv u\bmod p$, by the geometric sum. Incorporate initial permutations by relabeling the table. Using these polynomials in $L,h,T$ preserves determinant one everywhere on $\A^1$. The inverse is regular there as well. Each polynomial has at most $p$ listed terms, and the number of factors in any product is bounded. The expanded sparse lists, including the root powers in the coefficients, have polynomial bit size. The initial point $(1,1-y_*)$ is rational and the target remains the zero section. Here the input bits can enter the coefficients of the automorphism. This gives the same lower bounds on a fixed surface, with the upper bounds of \Cref{prop:autoupper} for the table presentation.

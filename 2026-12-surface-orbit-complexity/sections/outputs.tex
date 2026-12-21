@@ -1,0 +1,60 @@
+\section{From emptiness to automata and isolated hits}\label{sec:out}
+
+Write $\N=\{0,1,\ldots\}$. All automata read from left to right and all DFAs are complete. For $S\subseteq\N$ put
+\[
+ L_1(S)=\{a^n:n\in S\},\qquad L_2(S)=\{\bin(n):n\in S\},
+\]
+where $\bin(0)=0$ and positive numbers are written most significant bit first without leading zeros. Thus a binary recognizer must reject noncanonical words. The unary word for zero is empty. Call $n\in S$ \emph{isolated} if $n+b\N\not\subseteq S$ for every $b>0$. This is equivalent to lying on no infinite arithmetic progression contained in $S$, since one may discard the terms before $n$.
+
+\subsection{Effective equivalence}
+
+The next proposition explains why an emptiness algorithm is a natural starting point even if the desired output is a description of every hit. A test for a tail consisting entirely of hits would appear to require a second oracle, since the complement of a closed target can be open. A descending chain removes that requirement.
+
+\begin{proposition}\label{prop:noether}
+Consider an effectively presented class of total continuous self-maps $f$ of Noetherian spaces, with specified points and closed targets. Assume one can compute point images, membership, inverse images of closed sets, finite intersections and equality of closed sets. Suppose the class effectively permits replacing $f$ by $f^p$ for $p>0$ and the initial point by any forward iterate. If every hit set in the class is ultimately periodic, the following tasks are Turing equivalent.
+\begin{enumerate}[label=(\roman*)]
+\item Decide whether the hit set is empty.
+\item Construct a DFA for $L_1(S)$.
+\item Construct a DFA for $L_2(S)$.
+\end{enumerate}
+Each task also suffices to compute the ordered list of isolated hits.
+\end{proposition}
+\begin{proof}
+Reachability of a final state decides nonemptiness from either DFA. Conversely, enumerate pairs $(a,p)$ with $a\ge0$ and $p\ge1$ in order of increasing sum. For fixed $p$ compute
+\[
+ W_0=Z,\qquad W_{j+1}=W_j\cap(f^p)^{-1}(W_j).
+\]
+Inductively $W_j$ tests membership in $Z$ at steps $0,p,\ldots,jp$. These closed sets descend, and equality of consecutive sets certifies stabilization. The stable set tests membership at every multiple of $p$.
+
+For each $0\le r<p$, start at $f^{a+r}(P)$. Membership in the stable set certifies that the entire progression hits. Otherwise ask the emptiness oracle for this point, map $f^p$ and target $Z$. A negative answer disqualifies the pair. If the pair survives all tests, we have the tail bits indexed by the absolute residues modulo $p$. Ultimate periodicity guarantees success eventually. Direct simulation supplies the bits before $a$.
+
+A unary machine traverses the prefix and then a cycle of length $p$. A binary machine stores the exact value of the prefix read so far while it is below $a$ and its residue modulo $p$ thereafter. Appending a bit $e$ sends the value $v$ to $2v+e$, so this transition is well defined even when $a=0$. Intersect with the fixed syntax $0\mid 1(0\mid1)^*$.
+
+A hit is isolated exactly when its tail residue has bit zero. Indeed, for a residue of bit one take $b$ a sufficiently large multiple of $p$. For a residue of bit zero, every progression starting at the hit returns to that residue arbitrarily far out, by taking step counts divisible by $p$. Thus it suffices to filter the prefix.
+\end{proof}
+
+For example, in $\{2,3\}\cup(8+3\N)$, the hit at $2$ is covered by $2+6\N$, while $3$ is isolated. A list of early hits need not itself be an isolated list. The enumeration in \Cref{prop:noether} gives no polynomial bound on the number or sizes of oracle calls. Nor does the proposition assert a converse reduction from the isolated list alone.
+
+\subsection{Bit costs and explicit output}\label{sec:cost}
+
+We use deterministic polynomial-time many-one reductions for decision problems. All integers, including query times, are binary unless specified otherwise. Rationals are pairs of binary integers with a positive denominator. A dense polynomial includes every coefficient through its stated total degree. A sparse polynomial lists its monomials with binary exponents. Where specified, coefficients in $\Q(\xi)$ are sums of rational multiples of powers of a common primitive $D$-th root, listing $D$ and all exponents in binary. We count every summand, allowing repeated powers. Such a presentation can be exponentially shorter than a field basis. Replacing the primitive root throughout by a conjugate preserves the equalities tested here.
+
+In a \emph{table presentation} the periods are unary and every table entry is explicit. We specify a deterministic polynomial-time construction of the geometric data from the tables, with any ordering and tie breaking fixed once and for all. Equivalently the input can include these data, checked by regenerating them and comparing the encodings. Invalid inputs are rejected. Lower bounds for the geometric problems use only the resulting data, without tables. No recognition up to isomorphism is involved.
+
+We use five queries about $S$. They ask for nonemptiness, emptiness, existence of an isolated hit, membership of a supplied $n$, and nonemptiness of $S\cap[0,n]$. On instances satisfying $S\subseteq\{H\}$ the last two queries with $n=H$ and the first and third queries coincide. Closure of $\ps$ under complement transfers hardness to emptiness.
+
+\begin{lemma}\label{lem:bits}
+Suppose a prefix length $a$, a period $p>0$ and the individual bits through $a+p-1$ can be computed on demand in polynomial space, with $a,p$ of polynomial bit length. All five queries are in $\ps$. One can list the isolated hits in increasing order and output both DFAs in polynomial work space and time $2^{\poly(s)}$ for input length $s$, using a write-only output tape.
+\end{lemma}
+\begin{proof}
+Scan the indicated range, replaying the bit algorithm for each requested entry. A time outside the range reduces to $a+((n-a)\bmod p)$, and any hit has a first occurrence in the range. The filter and transitions in \Cref{prop:noether} require only indices, residues and access to bits. Number the states consecutively and stream their transitions and final bits. There are $O(a+p)$ states. A halting deterministic polynomial-space computation of one bit takes at most singly exponential time by the configuration bound, and the scans make at most singly exponentially many calls.
+\end{proof}
+
+If $S$ is finite and nonempty with maximum $h$, the minimum unary DFA has $h+2$ states. For $0\le i<j\le h+1$ the suffix $a^{h-i}$ distinguishes the prefixes of lengths $i$ and $j$. Counting to $h$ and then entering a rejecting sink attains the bound. The same prefix argument for one word $w$ gives $|w|+2$ states over a binary alphabet, since the remaining suffix after each prefix is distinct and one further bit after $w$ reaches a rejecting sink with no accepting continuation. The empty language needs one state.
+
+Consequently, on the single-candidate families below, a polynomial-time procedure for any one of the following tasks would imply $\mathsf P=\ps$.
+\begin{itemize}
+\item Produce any explicit binary DFA for the hitting times.
+\item Return the first hit with an empty marker, the isolated list, the number of hits, or the minimum unary state count in binary.
+\end{itemize}
+All these tasks admit polynomial-length answers when $H$ is supplied. In contrast, just printing the unary DFA can take exponential time in the source length. To get accepting inputs of every positive length in a hardness reduction, one can prefix the source language by a zero and accept all words beginning with a one.

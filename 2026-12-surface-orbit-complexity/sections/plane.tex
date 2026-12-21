@@ -1,0 +1,147 @@
+\section{A fixed line in the projective plane}\label{sec:plane}
+
+We next keep both the surface and the target fixed. The input consists of sparse polynomials over $\Q$ and a binary order $D$ for the initial point $(\xi,\xi)$, with $\xi$ any primitive $D$-th root. The target in homogeneous coordinates $[X:Y:T]$ is $Y=0$. We give both a finite-orbit implementation and one with a dense orbit.
+
+\begin{theorem}\label{thm:plane}
+For any $L\in\ps$ and each $m\ge1$, a polarized endomorphism $F_m$ of $\PP^2$ over $\Q$ and a binary time $H\ge3^m$ can be constructed from $1^m$ in polynomial time. The map restricts to a polynomial map in the affine chart $T=1$. From an $m$-bit string $z$ one can compute a binary $D_z\ge2$ in polynomial time so that
+\[
+ \Hit(F_m,(\xi,\xi),\{Y=0\})=
+ \begin{cases}\{H\}&z\in L,\\ \varnothing&z\notin L,\end{cases}
+ \qquad \operatorname{ord}(\xi)=D_z .
+\]
+One may require either that the orbit remain in $(\mu_{D_z}\cup\{0\})^2$, or that the orbit be infinite with every infinite subset Zariski dense, where $\mu_D$ denotes the $D$-th roots of unity. In the latter case all inputs of length $m$ reach a common positive real point by time $H+1$.
+\end{theorem}
+
+\subsection{Two coordinates for clocks, state and input}\label{subsec:roots}
+
+Take the first permutation program in \Cref{lem:local}(i) with one reserved final step per block. At that step, if the state is $0$ or $6$, report acceptance or rejection, respectively. This first happens in the terminal block. In all other cases use the scheduled permutation, including idle steps. Start in state $1$. Let $q=17$, excluded from the prime clocks, and choose $m$ further distinct odd primes $s_j$ disjoint from $q$ and the clocks by \eqref{eq:lcm}. Define
+\[
+ R=\prod_{j=1}^m s_j,\quad D_*=qH^2 R,\quad
+ D_z=qH^2\prod_{j:z_j=1}s_j,\quad k=1+qHR .
+\]
+Choose $1\le e<q$ with $eH^2R\equiv1\bmod q$. All choices except $D_z$ depend only on $m$ and the fixed language construction. For $\xi$ as in the theorem set
+\[
+ \omega=\xi^{H^2R},\qquad a=\xi^{q^2HR^2}.
+\]
+Their orders are $q$ and $H$ respectively, since $q,H,R$ are pairwise coprime. If $c_n$ is the state before step $n$, we represent it for $0\le n<H$ by
+\begin{equation}\label{eq:grid}
+ X_n=\xi^{1+qHRn},\qquad Y_n=\xi\,\omega^{e(c_n-1)}.
+\end{equation}
+The start is $(\xi,\xi)$. Raising $X$ to the power $k$ advances the clock because $(qHR)^2$ is divisible by $D_*$.
+
+To read these coordinates let $\Delta_l(u)=l^{-1}\sum_{i=0}^{l-1}u^i$. On $\mu_l$ this tests equality to one. The following monomials on \eqref{eq:grid} separate the state and the time,
+\[
+ W=X^{H^2R}=\omega,\quad U=Y^{H^2R}=\omega^{c_n},\quad
+ A=Y^{q^2HR^2}=a,\quad V=(X/Y)^{qR}=a^n.
+\]
+In particular $U=\omega^{c_n}$ uses the choice of $e$. We get the three tests
+\begin{align}
+ \one{c_n=c}&=\Delta_q(UW^{-c}),\nonumber\\
+ \one{n\equiv j\bmod l}&=\Delta_l\big((VA^{-j})^{H/l}\big)
+                     &&(l=M\ \text{or}\ l=p_i),\label{eq:tests}\\
+ 1-z_j&=\Delta_{s_j}(X^{D_*/s_j}).\nonumber
+\end{align}
+For the last identity, $D_z$ divides $D_*/s_j$ when $z_j=0$. Otherwise $X$ retains the full factor $s_j$ of the order, since $1+qHRn\equiv1\bmod s_j$, and $X^{D_*/s_j}$ is primitive of that order. This is the only way the input string is read.
+
+Multiply a phase test, a state test and at most one further test (or its complement) to select each table entry. At ordinary steps write $(X^k,YW^{e(c'-c)})$ for the next state $c'$. At a report use the outputs specified below. Sum the outputs weighted by the selectors. We use negative powers only in deriving the formula. Expand and reduce each exponent modulo $D_*$ into $[0,D_*-1]$, valid on the nonzero simulation coordinates. Call the resulting polynomials $Q_1,Q_2$. They have total degrees at most $2D_*-2$. The number of table entries is polynomial, and each uses at most three sums of polynomially bounded lengths. Exponents, including before reduction, have polynomial bit length. Rational denominators in a term are products of small integers, and even their product over all listed terms has polynomial bit length. Thus these are explicit sparse polynomials over $\Q$, also if the report values involve a single symbolic scalar linearly.
+
+In both versions set
+\[
+ d=4D_*+k,\qquad Z_0(Y)=\tfrac12(Y^{D_*}-Y^{D_*/2}).
+\]
+On the simulation $Y^{D_*/2}=-1$, since $D_*/D_z$ is odd and $q$ divides $D_*/2$. Hence $Z_0=1$ there, while $Z_0(0)=Z_0(1)=0$.
+
+\subsection{Two exits from the simulation}
+
+\paragraph{Finite orbit.}
+At a report set the second output to zero for acceptance and one for rejection. Use the map
+\begin{equation}\label{eq:finite}
+ F(X,Y)=\bigl(X^d,\ 1+Z_0(Y)(Q_2(X,Y)-1)+Y^d-Y^k\bigr).
+\end{equation}
+On $\mu_{D_*}\cup\{0\}$ the powers $d$ and $k$ agree. Thus \eqref{eq:grid} holds until the report, $Y_H$ is the report value, and all later second coordinates equal one. The orbit stays in $(\mu_{D_z}\cup\{0\})^2$. The degree-$d$ forms at infinity are $X^d,Y^d$.
+
+\paragraph{Dense orbit.}
+At a report set the outputs to $(X^k,0)$ for acceptance and $(B,B)$ for rejection, with $B$ an integer chosen below. Use
+\begin{align}
+ F_1 &= B+Z_0(Y)(Q_1-B)+X^d-X^k,\nonumber\\
+ F_2 &= B+Z_0(Y)(Q_2-B)+
+    \tfrac1{32}\bigl(Y^d-Y^k+(X^{d-2}-X^{k-2})Y^2\bigr).\label{eq:dense}
+\end{align}
+The added differences vanish on the simulation. At the accepting point $(X_H,0)$ we have $X_H^{D_*}=1$, so the next point is $(B,B)$. Rejection arrives there one step earlier. At infinity the leading forms are $X^d$ and $Y^2(X^{d-2}+Y^{d-2})/32$. In either version homogenize to degree $d$ and append $T^d$. The forms have no common projective zero. The morphism pulls back $\mathcal O(1)$ to $\mathcal O(d)$, giving the required polarization.
+
+\begin{lemma}[A region without returns]\label{lem:escape}
+Let $B\ge16$, $d\ge3$, and suppose
+\[
+ F_1=X^d+E_1,\qquad F_2=Y^2(X^{d-2}+Y^{d-2})/32+E_2,
+ \qquad \deg E_i\le d-3,\quad 64\|E_i\|_1\le B^3
+\]
+over the reals, where $\|\cdot\|_1$ sums absolute coefficients. The region $X\ge Y\ge B$ is invariant. The orbit of $(B,B)$ is infinite and each of its infinite subsets is Zariski dense over $\C$.
+\end{lemma}
+\begin{proof}
+In this region $|E_i|\le B^3 X^{d-3}/64\le X^{d-2}Y^2/64$. Thus for the next point,
+\begin{equation}\label{eq:bounds}
+ \tfrac12X^d\le X'\le2X^d,\qquad
+ \tfrac1{64}X^{d-2}Y^2\le Y'\le\tfrac5{64}X^{d-2}Y^2 .
+\end{equation}
+These inequalities imply invariance and strict growth of $X$. Starting anew at $(B,B)$ put $h_n=\log_2 X_n$ and $g_n=\log_2(X_n/Y_n)$. Then
+\[
+ |h_{n+1}-dh_n|\le1,\qquad
+ \log_2(32/5)\le g_{n+1}-2g_n\le7 .
+\]
+Summing the geometric errors yields $h_n=\Theta(d^n)$ and $g_n=\Theta(2^n)$, using $h_0\ge4$ and $g_0=0$. In a nonzero complex polynomial choose a term $X^iY^j$ of largest total degree and then smallest $j$. Its monomial has logarithm $(i+j)h_n-jg_n$. Since $g_n\to\infty$ and $g_n/h_n\to0$, the ratio of every other monomial to this one tends to zero. The polynomial is eventually nonzero. This proves the assertion in the affine chart and hence in its projective closure.
+\end{proof}
+
+\begin{proof}[Completion of the proof of \Cref{thm:plane}]
+In \eqref{eq:dense}, $k\le D_*$ gives $\deg E_i\le3D_*\le d-3$. Write $E_i=E_{i0}+B E_{i1}$ and compute an integer $C_0\ge1$ bounding the sum of the four coefficient norms. Its bit length is polynomial by the sparse construction. Take $B=256(C_0+1)$, so $64C_0(1+B)\le B^3$. The lemma excludes every subsequent hit and gives density after either report. The finite version was verified in \eqref{eq:finite}.
+\end{proof}
+
+\subsection{Two input classes with matching space bounds}\label{subsec:gridupper}
+
+Here we can dispense with the generating tables. Let $F$ be a sparse rational polynomial pair, $D\ge2$ binary, $\Gamma_D=(\mu_D\cup\{0\})^2$, and start at $(\xi,\xi)$ with $\xi$ primitive of order $D$. We use two validity tests.
+\begin{enumerate}[label=(\roman*)]
+\item The entire orbit stays in $\Gamma_D$.
+\item Integers $B,d$ are supplied, the hypotheses of \Cref{lem:escape} hold, and the orbit reaches $(B,B)$ with all preceding points in $\Gamma_D$.
+\end{enumerate}
+For (i) one can additionally require $F_1=X^d$ and $F_2$ to have leading form $Y^d$ for $d\ge2$.
+
+\begin{proposition}\label{prop:grid}
+On each class, rejecting invalid encodings, the five queries are $\ps$-complete. The same holds if validity also requires $S\subseteq\{H\}$ for a supplied $H$. In the latter case a minimum binary DFA and the isolated list can be produced in polynomial work space and singly exponential time.
+\end{proposition}
+\begin{proof}
+The lower bounds follow from \Cref{thm:plane}. To verify a step, represent a nonzero coordinate by its exponent modulo $D$ and zero by a special symbol. Enumerate the $D+1$ candidates for each output coordinate. For class (ii) test the pair $(B,B)$ first. After subtracting a candidate and clearing denominators we must decide
+\[
+ \sum_j a_j \xi^{e_j}=0,\qquad a_j\in\Z,\quad 0\le e_j<D .
+\]
+In evaluating a monomial, a zero coordinate with exponent zero contributes one. By irreducibility of the cyclotomic polynomial over $\Q$, the equality holds for one primitive root precisely when it holds for all. Summing the squared complex absolute values over those roots gives the integer test
+\[
+ \sum_{i,j} a_i a_j C_D(e_i-e_j)=0,\qquad
+ C_s(k)=s\one{s\mid k}-\sum_{\substack{t\mid s\\t<s}} C_t(k).
+\]
+Indeed $C_s(k)$ sums the $k$-th powers of the primitive $s$-th roots, by partitioning all roots by order. Depth-first recursion enumerating divisors takes polynomial space, since a proper divisor is at most half the argument, $|C_s(k)|\le s$, and even intermediate sums have $O(\log(s+2))$ bits. The cleared coefficients also have polynomial bit length.
+
+Check at most $(D+1)^2$ transitions. An unrecognized point invalidates the input. Unless the designated exit has occurred, a grid point has then repeated, certifying (i) and ruling out (ii). A successful exit in (ii) gives a rejecting tail. Find a repeated pair by replay in (i). Apply \Cref{lem:bits}, checking the extra singleton condition when required by excluding any accepting cycle and inspecting all earlier hits. In both classes the one-state test for the minimum unary DFA is also $\ps$-complete, since it asks whether the bit sequence is constant, which on the hard instances is equivalent to emptiness.
+\end{proof}
+
+\subsection{An affine variant of small topological degree}\label{subsec:small}
+
+For a dominant plane map, write $\lambda_2$ for the generic degree and $\lambda_1$ for the exponential growth rate $\lim_n(\deg F^n)^{1/n}$, using the projective rational extension. In the following computations the limit follows directly from a degree recurrence. The algebraic degree of the projective extension of a polynomial pair is the larger coordinate degree, by homogenizing with a pure power of the chart coordinate.
+
+\begin{corollary}\label{cor:small}
+The dense-orbit hardness in \Cref{thm:plane} holds for regular self-maps of $\A^2$ over $\Q$ with $\lambda_2<\lambda_1$, still using sparse polynomials and the order of the initial root.
+\end{corollary}
+\begin{proof}
+For \eqref{eq:dense} choose $\ell=2dD_*$ and precompose $F$ with
+\[
+ M_\ell(X,Y)=(X^{1+\ell^2}Y^\ell,X^\ell Y).
+\]
+This preserves sparsity and polynomial exponent bit lengths. The exponent matrix has determinant one, giving an inverse on the torus. Thus $G=F\circ M_\ell$ has generic degree $d^2$, the intersection number of two pulled-back general lines for the degree-$d$ polarized morphism $F$. The morphism is finite since no curve can be contracted by a map with ample hyperplane pullback, and it is surjective by dimension. On the nonzero simulation grid $M_\ell$ is the identity. After acceptance $G(X_H,0)=F(0,0)=(B,B)$, and after rejection the tail already begins there.
+
+The region in \Cref{lem:escape} is preserved by $M_\ell$. By \eqref{eq:bounds} the column of logarithms of the two coordinates is updated by $J$ up to a bounded additive error, where
+\[
+ J=\begin{pmatrix}d&0\\d-2&2\end{pmatrix}
+   \begin{pmatrix}1+\ell^2&\ell\\ \ell&1\end{pmatrix}.
+\]
+For $T=\tr J=d(1+\ell^2)+(d-2)\ell+2$, the discriminant $T^2-8d$ lies strictly between $(T-1)^2$ and $T^2$. The larger eigenvalue $\rho>T/2>d^2$ is irrational and the other is $2d/\rho<1$. Put $\alpha=(\rho-J_{11})/J_{12}$. The row $(-\alpha,1)$ annihilates the leading eigenvector and is a left eigenvector for the smaller eigenvalue. Thus $\log Y-\alpha\log X$ stays bounded as $\log X\to\infty$. The weights $i+\alpha j$ are distinct, and the largest monomial dominates as in \Cref{lem:escape}.
+
+The same matrix updates the coordinate degrees exactly. Starting with degrees $(1,1)$, after the monomial substitution the degrees $u,v$ satisfy $u>v>0$ whenever the original first degree is at least the second. Then $(d-2)u+2v$ exceeds both $dv$ and $(d-3)u$, so the mixed term in $F_2$ is uniquely leading. The first degree becomes $du$, still larger. Iteration gives $J^n(1,1)^{\mathsf T}$, whose growth rate is $\rho$ (the other eigenvalue is less than one and the degrees grow). This proves $\lambda_1=\rho$.
+\end{proof}

@@ -1,0 +1,32 @@
+\section{A finite flat map of degree eight}\label{sec:finite}
+
+The projective fiber in \Cref{thm:main} allowed a reversible update. On an affine line we can instead use the second permutation program of \Cref{lem:local} and interpolate a monic polynomial. In this case there is a simple space bound even when the integer orbit is unbounded.
+
+\begin{theorem}\label{thm:flat}
+For each $L\in\ps$ the single-candidate conclusion of \Cref{thm:main} holds on a smooth geometrically integral affine surface $C_m\times\A^1$ over $\Q$ with rational point, target $Y=0$ and a finite flat surjection of rank eight. The base equations have degree at most two and the ambient update has degree at most eight, with polynomial-size dense encodings. The hard orbits here are finite. On the integer tables specified below all five queries are $\ps$-complete.
+\end{theorem}
+
+\begin{proof}
+Use the program ending at $6$ for acceptance and $1$ otherwise, reserving one last idle step in every block. Replace that step by the rule $6\mapsto0$, fixing $1,\ldots,5$. Extend every step to take $0$ to $7$ and fix $7$. No transition on $1,\ldots,6$ before the last phase produces zero. Although the terminal test can visit state $6$ temporarily, it leaves the program in $1,\ldots,5$ before the reserved step of every nonterminal block. Starting at $1$, acceptance therefore gives a single zero at $H$, followed by permanent state $7$. Rejection resets the state to $1$ at $H$ with all clocks reset, so no round has a zero.
+
+More generally allow arbitrary unary row lengths at least two, arbitrary initial permutations on active positions, any initial integer $Y_0$, and integer table entries $t_{ru}(c)$ for each phase $r$, symbol $u$ of one row chosen by that phase, and $0\le c\le7$. On the clock curve of \Cref{lem:curve} define
+\begin{align*}
+ L_c(Y)&=\prod_{\substack{0\le j\le7\\j\ne c}}\frac{Y-j}{c-j}
+       =\binom Yc\binom{7-Y}{7-c},\\
+ P(x,Y)&=\prod_{c=0}^7(Y-c)+\sum_{r,u,c} T_{ru}(x)t_{ru}(c)L_c(Y),\\
+ f(x,Y)&=(\sigma x,P(x,Y)).
+\end{align*}
+The selectors $T_{ru}$ were defined in \Cref{subsec:readround}. On the base orbit the active polynomial $B_{ru}$ is the product term plus $\sum_c t_{ru}(c)L_c(Y)$. It agrees with the table at the eight states and is integer-valued on $\Z$ by the binomial formula, including at negative arguments by $\binom{-j}{k}=(-1)^k\binom{j+k-1}{k}$ for $j>0$.
+
+For $A=\Q[C_m]$ the map fixing the base corresponds to the extension
+\[
+ A[V]\longrightarrow A[V,Y]/(P(x,Y)-V)\simeq A[Y].
+\]
+Monicity gives a free basis $1,Y,\ldots,Y^7$. Composing with the base automorphism preserves finite flatness and rank, and every geometric fiber has length eight. The zero section is isomorphic to $C_m$. With the products of two indicators adjoined, every $T_{ru}$ is a coordinate, so the displayed formula has total degree at most eight. Even listing all monomials through degree eight in a polynomial number of variables costs only polynomial space and time. This proves the geometric claims.
+
+For the space bound, let $C_0\ge1$ be a common integer upper bound on the sum of absolute values of the coefficients below degree eight of each $B_{ru}$. One can compute such a bound of polynomial bit length directly. For $|Y|>C_0+2$ we have
+\[
+ |B_{ru}(Y)|\ge |Y|^7(|Y|-C_0)>2|Y|.
+\]
+After escape all subsequent bits are zero. Until then the integer and the cyclic offsets together have at most $(2C_0+5)\prod_i p_i$ possibilities, writing $p_i$ for the periods including the phase. The first update outside the bound also has polynomial bit length. Simulate until escape or a repetition is guaranteed. Replaying from the start for pairs of indices finds a repetition in polynomial space and hence a prefix and a period. On escape use a constant rejecting tail. Apply \Cref{lem:bits}. The eight-state tables already give the five lower bounds.
+\end{proof}

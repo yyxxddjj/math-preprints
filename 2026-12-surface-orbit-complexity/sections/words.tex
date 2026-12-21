@@ -1,0 +1,111 @@
+\section{Long group words from short periods}\label{sec:words}
+
+Here we construct the common computational part of the reductions. A clock of period $p$ displays $n\bmod p$ at step $n$. A program uses a phase clock of period $M$, further clocks of distinct odd prime periods $p_i$, and read-only input bits $z_1,\ldots,z_m$. Write
+\[
+ N=\prod_i p_i,\qquad H=MN,\qquad n=Mt+r,\quad 0\le r<M.
+\]
+In phase $r$ the program reads at most one further clock or input bit and emits a letter by an explicit table. A \emph{block} of $M$ steps implements one command at index $t$. The program repeats after $N$ blocks, or one \emph{round}. Words act on the right, in chronological order. We write $I$ for an idle step and use $[B,C]=BCB^{-1}C^{-1}$, reversing a word and inverting each letter to take its inverse.
+
+\begin{lemma}[Local access to a space-bounded computation]\label{lem:local}
+Fix a language $L\in\ps$. For each $m\ge1$, from $1^m$ one can construct in polynomial time either of the following programs, independently of $z\in\{0,1\}^m$. In both, $M\ge 2$ is a polynomially bounded power of two, the primes are polynomially bounded and can avoid any fixed finite set, and $N\ge 3^m$.
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Permutations.} Starting at $1$, letters permute $\{0,\ldots,6\}$. After each of the first $N-1$ blocks the state lies in $\{1,\ldots,5\}$. The final block ends at $0$ for $z\in L$ and $6$ otherwise. Alternatively one may use only $\{1,\ldots,6\}$ and end at $6$ for acceptance and $1$ for rejection. Any fixed number of final idle steps per block can be reserved.
+\item \emph{Free group.} Letters are generators $G_0,\ldots,G_5$ of a free group or their inverses, with idle steps allowed. The round spells $JD$, where $D$ is an explicitly given nonidentity word of polynomial length on the last three generators, independent of $z$. The element $J$ uses only the first three generators and equals the identity precisely for $z\in L$.
+\end{enumerate}
+\end{lemma}
+
+The proof uses two applications of the same word construction. The first produces a long word with a shallow circuit for indexing it. The second converts that indexing circuit into the short list of phases. The distinction matters because one step of the final program cannot inspect the entire clock vector.
+
+\subsection{A Boolean tree with accessible leaves}\label{subsec:tree}
+
+Fix a deterministic polynomial-space decider and encode a configuration on inputs of length $m$ by $s=\poly(m)$ bits, including the tape contents. A Boolean circuit of polynomial size tests validity and one-step succession by inspecting the head, local transition and unchanged cells. Let $R_0(u,v)$ test that both configurations are valid and either equal or successive. Recursively use
+\[
+ R_{j+1}(u,v)=
+ \exists w\ \forall c\ \exists u',v'\quad
+ \bigl[((u',v')=\operatorname{sel}_c((u,w),(w,v)))\land R_j(u',v')\bigr],
+\]
+where the bit $c$ selects the first pair for zero and the second for one. This describes reachability in at most $2^{j+1}$ steps by choosing a common midpoint before the universal bit. There is one copy of $R_j$. Use $R_s$, since a halting run visits at most $2^s$ configurations, and require the start configuration for $z$ and an existentially chosen accepting end configuration. Rename bound variables, move them to the front, and existentially quantify the gate values of the remaining circuit last. Two-way gate constraints for fan-in two and a unit output clause give a matrix in conjunctive normal form with clauses of width at most three. The construction takes polynomial time and leaves $z$ free. We can likewise start with the complementary decider.
+
+Expand each quantified bit to a binary AND or OR gate with children corresponding to the two assignments. Balance the matrix conjunction and the disjunctions within clauses, padding by repetitions or constants so all paths have the same length. Replace AND and OR by
+\[
+ (u\uparrow v)\uparrow(u\uparrow v),\qquad
+ (u\uparrow u)\uparrow(v\uparrow v),
+\]
+respectively, with $\uparrow$ denoting NAND. This defines a complete NAND tree of height $h=\poly(m)$ without writing it out. For a root-to-leaf path, the assignment chosen at an AND is its second path bit in the pair, and at an OR it is the first. The path inside the matrix chooses among polynomially many literal occurrences. Compare this path in parallel with each possible address, select the corresponding assignment bit, input bit or constant, and apply the sign of the literal. Balanced fan-in-two gates give depth $O(\log(m+2))$ and polynomial size. All these circuits are constructible in polynomial time.
+
+\subsection{Two word constructions}\label{subsec:wordlaws}
+
+We spell out the constructions to specify the order of inverses and the common length $8^j$ at height $j$.
+
+\paragraph{Five-cycles.}
+We use the commutator argument of Barrington~\cite[proof of Theorem~1]{bar}. On symbols $0,\ldots,4$ take
+\[
+ \alpha=(0\,1\,2\,3\,4),\quad
+ \beta=(0\,1\,3\,4\,2),\quad
+ \gamma=(0\,2\,1\,4\,3).
+\]
+In our order the images of $0,1,2,3,4$ under $[\beta,\gamma]$ are $4,0,1,2,3$, so $[\beta,\gamma]=\alpha^{-1}$. Relabeling gives a pair $\beta_\sigma,\gamma_\sigma$ for any target five-cycle $\sigma$ on any five symbols. A leaf emits $\sigma$ if true and $I$ otherwise. For a NAND with children of height $j$, use the following eight blocks of length $8^j$,
+\[
+   \langle\sigma\rangle,\ B,\ C,\ B^{-1},\ C^{-1},\ \langle I\rangle,\ \langle I\rangle,\ \langle I\rangle ,
+\]
+where brackets pad a single letter on the right by idle steps. The child words $B,C$ have targets $\beta_\sigma,\gamma_\sigma$. If both children are true the first block cancels the commutator. Otherwise the commutator is trivial. Thus the word always realizes $\sigma$ for true and the identity for false. Use root target $(1\,2\,3\,4\,5)$ for the decider of $L$.
+
+\paragraph{Free generators.}
+Nested commutators also work in free groups~\cite[Corollary~16 and the discussion following it]{bflw}. Here we need one substitution that can be applied to every letter of an outer word. On a triple $x_0,x_1,x_2$ with indices modulo three let
+\[
+ \tau(x_i)=[x_i,x_{i+1}].
+\]
+This endomorphism is injective. A generator or its inverse maps to a block $x_i x_j x_i^{-1}x_j^{-1}$ for distinct $i,j$. Two cancellations at a boundary would require the next block to be the inverse block. In a reduced source word this cannot happen. Indeed, up to a first disappearance of any block, cancellations occur only at the original boundaries and at most once at each. This leaves at least two letters of every block, ruling out a first disappearance.
+
+Define constant words $W_j(i)$ representing $\tau^j(x_i)$ by
+\[
+ W_0(i)=x_i,\qquad
+ W_{j+1}(i)=[W_j(i),W_j(i+1)]\, I^{4\cdot8^j}.
+\]
+For a leaf let $B_0(\psi,i)$ be $x_i$ or $I$ according to its truth. With children $L',R'$ set
+\begin{equation}\label{eq:free}
+ B_{j+1}(\psi,i)=[W_j(i),W_j(i+1)]\,
+             [B_j(L',i),B_j(R',i+1)]^{-1}.
+\end{equation}
+Both kinds of words have length $8^{j+1}$ at height $j+1$. If both children are true the two commutators cancel, and otherwise the second is trivial. Thus $B_j$ represents $\tau^j(x_i)$ for true and the identity for false. For the outer computation take the tree for the complement of $L$, $i=0$ and $x_i=G_i$.
+
+\subsection{Indexing the long word}\label{subsec:index}
+
+For either construction, deciding which letter occurs at position $t<8^h$ takes polynomial size and depth $O(\log(m+2))$ at fan-in two. To see this, read $h$ octal digits of $t$ from the most significant end, padding on the left by zeros. There are only constantly many types of subwords. A type records a target cycle or a triple index, a direction (forward or inverse), and whether this is a computation, a constant word or idle padding. For an inverse word replace the digit $d$ by $7-d$ and invert the selected subblock. A padded single letter survives only when every remaining digit is zero, or seven in inverse direction. This test needs only a flag. In \eqref{eq:free} the last four forward blocks follow the right, left, inverse right and inverse left subtrees, in that order.
+
+At any digit the new type and a path bit for a computation child are functions of the previous type and that digit. Compute each prefix composition of these constant-size transition tables by its own balanced circuit. This uses $O(h^2)$ constant-size operations and depth $O(\log(h+2))$. If the selected letter still depends on a Boolean leaf, the path bits found this way are exactly its address in \Cref{subsec:tree}. Pad any unused path bits arbitrarily in the constant cases. Combining the circuits gives the claimed depth, including the inversion of the final letter.
+
+We need extra indices for padding and one terminal command. Take $3h+3+m$ distinct odd primes $p_i$ outside the excluded set. Their product $N$ exceeds $8^h+1$. Enough primes can be found by trial division up to a polynomial bound. Indeed, for even $v$ the valuation of $\binom v{v/2}$ at a prime $p$ is at most $\lfloor\log_p v\rfloor$, by the factorial valuation formula with each level contributing at most one. Hence
+\begin{equation}\label{eq:lcm}
+ 2^v/(v+1)\le \binom v{v/2}\le \lcm(1,\ldots,v)\le v^{\pi(v)},
+\end{equation}
+where $\pi(v)$ counts primes. A sufficiently large quadratic bound in the number of required and excluded primes suffices.
+
+The index $0\le t<N$ can itself be recovered from its residues at the same circuit depth. Precompute $0\le e_i<N$ equal to one modulo $p_i$ and zero modulo the other primes. Form
+\[
+ U=\sum_i e_i(t\bmod p_i)<N\sum_i p_i.
+\]
+Each summand is a sum of shifted constants selected by individual input bits. In parallel, replace triples of addends by two using bitwise full adders, with the carry word shifted left one place. In logarithmically many constant-depth layers only two words remain. For the last addition each carry is the OR over earlier positions of a generated carry followed by propagation at every intervening bit. Balanced ANDs and ORs give logarithmic depth. All widths are polynomial, allowing extra leading zeros for the full sum. In parallel compare $U$ with the polynomially many boundaries $jN$, subtract $jN$ and select the unique result in $[0,N)$. Comparisons and subtraction have the same depth by binary addition. This yields the desired index without assuming a unit-cost operation on large integers.
+
+\subsection{Implementing the index circuit one bit at a time}\label{subsec:inner}
+
+\begin{proof}[Completion of the proof of \Cref{lem:local}]
+Use the indexed letter at $t<8^h$, the identity up to $t=N-2$ thereafter, and a special command at $t=N-1$. There is a logarithmic-depth indicator circuit for each possible nonidle command, using the low $3h$ bits for the word lookup and a separate range test. Convert to NAND with constant-factor depth overhead. Unfold each circuit from its output to depth at most $b=O(\log(m+2))$. Even full unfolding has at most $2^{b+1}$ nodes. Compile each indicator a second time, with length $8^b$, and concatenate the resulting words in a fixed order. At most one indicator is true.
+
+For permutations, give each indicator the five-cycle it is to implement. A leaf reached with $j$ layers to spare selects a padded cycle or idle word of length $8^j$. Use $(2\,0\,1\,6\,3)$ as the terminal command. It sends $2$ to $0$ and $1$ to $6$. For the second version use $(2\,6\,3\,4\,5)$, which fixes $1$. Extend permutations by fixing unused symbols. Intermediate states of the terminal test may leave the first five symbols even in a nonterminal block. Its product then restores the state, which is why the assertion concerns block ends.
+
+For the free group let the terminal command be $G_3$. Use $\tau$ separately on the triples $(G_0,G_1,G_2)$ and $(G_3,G_4,G_5)$. A positive letter $G_i$ gets the corresponding indicator word of \eqref{eq:free}, and for a negative letter take the inverse of the entire indicator word for its underlying generator, using the indicator of that negative letter. At a leaf with $j$ layers to spare, choose the whole $W_j$ or equally many idle steps. Thus the same homomorphism $\tau^b$ applies to \emph{every} outer letter, regardless of the depth of its indicator. Different exponents on different letters could destroy the outer cancellations. The product of the round is $JD$ with
+\[
+ D=\tau^b(G_3),\qquad
+ J=\begin{cases}1&z\in L,\\ \tau^{b+h}(G_0)&z\notin L.\end{cases}
+\]
+Injectivity on each triple proves the required nontriviality. The padded word for $D$ has polynomial length and we can discard its idle letters.
+
+Each step in the concatenation is constant or depends on just one input bit of an indicator circuit. Pad the entire block on the right to a power of two $M$, allowing the reserved steps. At $n=Mt+r$ a needed bit of $t\bmod p_i$ is tabulated from $n\bmod p_i$ using
+\begin{equation}\label{eq:phase}
+ t\equiv M^{-1}(n-r)\pmod{p_i}.
+\end{equation}
+Since $p_i$ is odd the inverse exists. All tables have polynomial size. The same argument applies if each step is first expanded to a fixed number of phases and then $M$ and the tables are recomputed.
+\end{proof}
+
+For rational realizations replace each bit $z_j$ by a row of period two displaying $(n+z_j)\bmod 2$. The phase gives $n\bmod 2$ because $M$ is even. Thus even an input-dependent step reads just the phase and one row. The monitored rows, consisting of the phase and the prime periods, return simultaneously for the first time at $H$. The bit rows return then as well.

@@ -1,0 +1,116 @@
+\section{Introduction}\label{sec:intro}
+
+Suppose an algorithm for an orbit problem has already excluded all times except one. The remaining task is to evaluate an equality at a known iterate. Both possible answers have short descriptions. If the candidate time $H$ has $b$ binary digits, a complete deterministic finite automaton (DFA) for the binary hitting times needs at most $b+2$ states. How hard can it be to choose between this singleton and the empty language?
+
+For a self-map $f$ of a variety $X$, a point $P$ and a closed set $Z$, write
+\[
+ \Hit(f,P,Z)=\{n\in\N:f^n(P)\in Z\},\qquad \N=\{0,1,\ldots\}.
+\]
+The dynamical Mordell--Lang problem asks when this set is a finite union of arithmetic progressions and a finite set. This description implies ultimate periodicity, hence recognition by a unary finite automaton. It puts no bound on the cost of finding the exceptional times. Even with just one possible exception and a tail known to be empty, we show that a hit can encode an entire polynomial-space computation.
+
+\subsection{Main results}
+
+All maps below are everywhere defined on the stated variety. All surfaces we construct are smooth and geometrically integral. We count the bit length of the equations, maps, points and targets, including the ambient coordinates. The intrinsic dimension of the variety, the dimension of the ambient space and the degree of the field of definition play different roles.
+
+\begin{restatable}[One candidate time]{theorem}{mainresult}\label{thm:main}
+Fix any $L\in\ps$. From $1^m$ one can construct in polynomial time an affine curve $C_m$ over $\Q$, a surface $X_m=C_m\times\PP^1$, an automorphism $f_m$ of $X_m$ and a binary integer $H_m\ge3^m$. In polynomial time from $z\in\{0,1\}^m$, $m\ge1$, one can construct a rational point $P_z$ with nonrepeating orbit such that
+\[
+ \Hit(f_m,P_z,C_m\times\{0\})=
+ \begin{cases}\{H_m\}&z\in L,\\ \varnothing&z\notin L.\end{cases}
+\]
+Both $C_m$ and $X_m$ are smooth and geometrically integral. The base update is a permutation of affine coordinates and the fiber update is given by a determinant-one matrix over $\Q[C_m]$. The base equations and the coordinate formulas for the map and its inverse have total degree at most two, using homogeneous coordinates on the fiber. They admit dense rational encodings of polynomial length. Only the base point varies with $z$ at a fixed length.
+\end{restatable}
+
+In particular, the target always has the equation $y=0$ in the affine fiber chart. The automorphism need not preserve this section. The base point has finite orbit, so the surface orbit, though infinite, lies on finitely many fibers. A different construction lets us impose Zariski density on the projective plane.
+
+\begin{table}[!hb]
+\centering
+\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabularx}{\linewidth}{@{}p{0.182\linewidth}>{\RaggedRight\arraybackslash}p{0.313\linewidth}>{\RaggedRight\arraybackslash}X@{}}
+\toprule
+Surface & Update and target & Input cost and orbit\\
+\midrule
+$C_m\times\PP^1$ \newline \Cref{thm:main} & Automorphism,\newline zero section & Dense quadratic data over $\Q$, growing ambient space, infinite orbit on finitely many fibers\\
+$C_m\times\A^1$ \newline \Cref{thm:flat} & Finite flat map of rank eight, zero section & Dense data over $\Q$ of degree at most eight, growing ambient space, finite orbit\\
+$\PP^2$ \newline \Cref{thm:plane} & Polarized endomorphism,\newline line $Y=0$ & Sparse over $\Q$, binary order for the point, finite or dense orbit\\
+$\A^2$ \newline \Cref{thm:bir} & Birational polynomial map,\newline line $X=1$ or $X=0$ & Sparse cyclotomic data, dense orbit, second-order recurrence\\
+$\A^1\times\PP^1$ \newline \Cref{subsec:fixed} & Automorphism,\newline zero section & Sparse cyclotomic coefficients, rational point, infinite orbit on finitely many fibers\\
+\bottomrule
+\end{tabularx}
+\caption{Separate realizations of the single-candidate $\ps$ lower bound. Here $C_m$ is a varying affine curve. Sparse exponents and root orders are binary. In each row a candidate time of polynomial bit length is supplied.}\label{tab:models}
+\end{table}
+
+\paragraph{Fixed plane and dense orbit.}
+On $\PP^2$ the target is a fixed line and the update is given by sparse homogeneous polynomials over $\Q$. Only the order of the primitive root $\xi$ specifying the input point $(\xi,\xi)$ in an affine chart depends on $z$ at each length. The orbit is infinite and every infinite subset is Zariski dense. We also obtain the single-candidate lower bound for a second-order polynomial recurrence, linear in the older argument, over a compactly presented cyclotomic field. \Cref{tab:models} separates the restrictions in the different constructions. In particular, the plane results charge binary exponents and orders, which can be much shorter than dense polynomials and full number-field data.
+
+\paragraph{Algorithms and synthesis.}
+Each row of \Cref{tab:models} gives $\ps$-hardness for deciding whether there is a hit, whether there is none, whether a specified time hits, and whether any hit is isolated, meaning that it lies on no infinite arithmetic progression of hits. We give matching $\ps$ upper bounds for two directly testable classes of sparse plane inputs and for explicit tables describing the rational updates. In these classes one can also list the isolated hits and construct complete automata in polynomial work space and singly exponential time. The upper bounds use the indicated presentations. For arbitrary geometric data our constructions give lower bounds. Even on the single-candidate instances, producing any explicit binary DFA in polynomial time would give $\mathsf P=\ps$, by a search of its transition graph.
+
+\paragraph{Many isolated hits.}
+For a different family we obtain a linear automorphism of a smooth projective surface over $\Q$ with a rational starting point and a smooth geometrically integral hyperplane section. The ambient matrix is unimodular with zero-one entries. The hit set is finite and can encode the satisfying assignments of a Boolean formula in lexicographic order. In the table presentation of \Cref{def:local} and directly in the matrix form of \Cref{cor:block}, nonemptiness is $\np$-complete, counting is $\shp$-complete, and finding either extremal time is $\fpnp$-complete. The geometric instances alone inherit the lower bounds. There are instances of size polynomial in $m$ for which every one-way nondeterministic finite automaton (NFA) recognizing the canonical binary hitting times needs at least $2^{m-1}$ states. Every representation by a union of finite arithmetic progressions needs at least $2^{m-1}$ progressions. These lower bounds are exponential in the source parameter $m$ and superpolynomial in the encoded size. Each individual time still has polynomially many bits. Conversely, given an $\np$ oracle, we can construct a minimum binary DFA in time polynomial in the combined table size and number of output states (\Cref{prop:synth}).
+
+\subsection{Proof overview}
+
+\paragraph{A long computation with local reads.}
+Consider three rows rotating through $5,7,11$ positions. Their joint state repeats every $385$ steps. With more prime periods the joint period soon becomes too large to tabulate. Encoding time is only half of the problem. A rule reading all rows together could require a table as large as the period.
+
+To see what a local rule can do, imagine a long sequence of commands in a fixed group. The $t$-th command is easy to compute if we know $t$ in binary, but $t$ is available only through its residues. We first build a logarithmic-depth circuit to determine the command from all these residues. We then use a group program for this very circuit. Its polynomially many letters each query one bit, so a short phase clock tells us which row to read. The group itself accumulates the result. This construction is useful because a polynomial-space computation admits an exponentially long word with just such a shallow indexing circuit. We obtain it by a first application of the group construction to a regular Boolean tree of polynomial depth. \Cref{fig:clock} shows where the two lengths enter.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[anchor=east] at (0,1.9) {Commands};
+\draw[fill=ink!5,draw=ink] (0.15,1.58) rectangle (10.35,2.22);
+\foreach \x in {1.45,4.1,5.6,8.1} \draw[ink] (\x,1.58)--(\x,2.22);
+\filldraw[fill=pine!14,draw=pine] (4.1,1.58) rectangle (5.6,2.22);
+\foreach \x/\lab in {0.8/{0},2.75/{\cdots},4.85/t,6.85/{\cdots},9.2/{N-1}} \node at (\x,1.9) {$\lab$};
+\draw[pine,densely dashed] (4.1,1.58)--(0.15,0.74) (5.6,1.58)--(10.35,0.74);
+\node[anchor=east] at (0,0.4) {Phases};
+\draw[fill=pine!5,draw=pine] (0.15,0.06) rectangle (10.35,0.74);
+\foreach \x in {1.55,3.9,5.8,8.05} \draw[pine] (\x,0.06)--(\x,0.74);
+\foreach \x/\lab in {0.85/{0},2.7/{\cdots},4.85/r,6.95/{\cdots},9.2/{M-1}} \node at (\x,0.4) {$\lab$};
+\draw[-{Latex},thick,wine] (4.85,-0.67) -- (4.85,0.05);
+\node[below,text=wine] at (4.85,-0.65) {One selected row at time $Mt+r$};
+\end{tikzpicture}
+\caption{One round implements $N$ commands in $MN$ updates. The same $M$ phases are reused in every block. At a phase assigned to a prime $p_i$, the displayed residue of $Mt+r$ determines $t\bmod p_i$ since $M$ is a power of two and $p_i$ is odd.}\label{fig:clock}
+\end{figure}
+
+\paragraph{A reversible test for one round.}
+A finite controller implementing the commands could enter an absorbing state on acceptance. This loses information. In a bijective system with periodic base and finite fiber the entire orbit would instead be periodic, making a singleton hit impossible. For \Cref{thm:main} we let the fiber be $\PP^1$ and act on it by a free group of integral matrices. The word $J$ for the computation represents the identity precisely on acceptance. We append a nontrivial word $D$ on disjoint generators. At the end of $k$ rounds the observed group equation will be
+\[
+ (JD)^k=D.
+\]
+Erasing the computation generators forces $k=1$, after which equality tests just $J=1$. To exclude hits inside rounds, the fiber orbit stays in a single congruence class while the target is displaced by the number of monitored clock rows out of position. We finally translate this moving target to the zero section.
+
+\paragraph{A geometric implementation.}
+Choose a polynomial $g$ with distinct rational roots, simple critical points and pairwise distinct critical values. Make a row of coordinates list all roots of $g(U)=b_i w$ in some order, with the same parameter $w$ for all rows. The clocks operate on the fiber $w=0$. Choosing the scalars $b_i$ to separate finite branch values lets continuation of the roots permute the rows' entries independently. This ensures that the curve carrying all possible clock positions is geometrically integral. Interpolation between clock positions implements the selected matrix along the clock orbit. We need an automorphism over the entire base. We interpolate the parameters of determinant-one shears, so invertibility is a polynomial identity.
+
+Together, \Cref{lem:local,lem:curve,lem:free} give the computation, the rational clock orbit and a faithful observation of group elements at a single point. Their combination in \Cref{sec:auto} proves \Cref{thm:main}. The same clock curve also accommodates a monic degree-eight polynomial acting on eight integer states (\Cref{sec:finite}).
+
+\paragraph{Using only two affine coordinates.}
+The plane construction encodes input bits by divisibility of the order of a root of unity. Orthogonality of roots of small orders lets us read the selected rows with short polynomials. High powers that agree throughout the simulation can then be subtracted to control the dynamics afterwards. In \Cref{sec:plane} this forces both possible outcomes into the same real orbit, where a comparison of monomials proves density. In \Cref{sec:bir} we implement a permutation in six alternating updates of two registers. There the growth rates give an irrational weight that distinguishes all monomials.
+
+\paragraph{Encoding solutions twice.}
+For counting we can dispense with the group. A translating coordinate records $n$, and a sum $g(n)$ of local periodic functions supplies the target value. A hit is an integer solution of $n=g(n)$. We use congruences to select satisfying assignments and arrange the high and low bits of a solution to be two copies of the same assignment. The high bits give the ordering needed for optimization. Both copies together force an NFA to remember an entire assignment across many different cuts. \Cref{sec:count} proves these statements. \Cref{sec:proj} turns the equation into a smooth hyperplane section by compactifying the clock curve and using only monomials supported on at most four coordinates.
+
+\subsection{Related work}\label{sec:related}
+
+\paragraph{Orbit structure and effectiveness.}
+For an \'etale endomorphism of a complex quasi-projective variety, Bell, Ghioca and Tucker~\cite[Theorem~1.3]{bgt} give the intersection with a closed subvariety as a finite union of suborbits, including singletons. For an infinite orbit the iterates are distinct, so this gives the time-set description directly. A repeated point already gives an ultimately periodic sequence. For endomorphisms of the complex affine plane the time-set conclusion is due to Xie~\cite[Theorem~3.2]{xie}. For general morphisms in dimension at most two, the revised surface preprint of He and Jian~\cite[Theorem~1.1 and Section~27]{hj} treats arbitrary quasi-projective schemes of finite type in characteristic zero. Its first version~\cite[Theorem~1.1]{hj1} has extra hypotheses in the nonaffine, nonprojective case. The revised result is qualitative. Bell and Sun~\cite[Questions~2 and~3]{bs} formulate the structure and decision questions for dynamical sequences more broadly. \Cref{prop:noether} relates synthesis to decision under effective closure hypotheses. All hit sets in our reductions are determined directly, independently of the general structure theorems.
+
+\paragraph{Polynomial systems.}
+Clemente, Donten-Bury, Mazowiecki and Pilipczuk~\cite[Appendix~A, Corollary~25]{cle} proved $\ps$-hardness for the Skolem problem for polynomial recursive sequences by encoding quantified formulas in systems of mutually recursive sequences. Their construction uses a growing collection of Boolean registers. We impose dimension two on a smooth integral variety and control the map, the target and all possible hit times simultaneously. The growing ambient dimension in \Cref{thm:main} is explicit. For the plane we instead pay for a varying degree and an algebraic starting point in a succinct encoding.
+
+Several nearby reachability problems change one of the quantifiers or observations. Niskanen~\cite{nisk} allows a choice of integer polynomials at each step. Bell~\cite[Theorem~1.2]{bell} gives undecidability for intersection with iterates of a fixed starting subvariety under a fixed birational endomorphism in dimension $17$. Moosbrugger~\cite[Theorem~1]{moo} encodes halting by a strict comparison between coordinates. Here there is one specified point and a single deterministic map, and the test is algebraic equality. Cotler and Rezchikov~\cite[Sections~1 and~3]{cr} study simulation by smooth systems with explicit encoding and decoding requirements. Our reductions concern exact arithmetic on designated orbits and give no robustness to perturbations.
+
+\paragraph{Group programs.}
+The two word constructions use Barrington's five-cycle method~\cite[Theorem~1]{bar} and iterated free-group commutators. For the latter, see Robinson~\cite[Theorem~6.3]{rob} and Bartholdi, Figelius, Lohrey and Wei{\ss}~\cite[Corollary~16]{bflw}. Lohrey~\cite[Corollary~6]{loh} showed that testing a fixed regular language on the positionwise pairing of two straight-line-program compressed words can be $\ps$-complete. Our representation supplies the letter by a phase and one further short periodic row, a restriction chosen so that interpolation has polynomial size. For the reversible version, all inner words must implement a common injective substitution on the outer alphabet.
+
+\paragraph{Linear targets and zero sets.}
+A linear orbit hitting a hyperplane gives a linear recurrence zero problem by Cayley--Hamilton, and a companion matrix gives the converse encoding. For low-dimensional target subspaces see Chonev, Ouaknine and Worrell~\cite[Theorem~2.2]{cow} and Bacik and Varonka~\cite[Theorem~2]{bv}. In our linear construction the \emph{intersection} of the hyperplane with the invariant surface is a curve. The dimension of the target linear subspace in the ambient vector space grows.
+
+Blondel and Portier~\cite[Corollary~2.1]{bp} proved $\np$-hardness for integer linear recurrences. Akshay, Balaji and Vyas~\cite[Theorems~6 and~8]{abv} proved $\np$-completeness when all characteristic roots are roots of unity. For fixed order, Bacik, Ouaknine and Worrell~\cite[Theorem~3.6]{bow} compute the zeros in a binary-bounded interval in polynomial time with an arithmetic circuit equality oracle. For effective descriptions without a prescribed horizon, see the preprints of Jian and He~\cite[Theorem~1.1]{jh} and Kravatskiy~\cite[Theorem~1]{kr}. The linear recurrence in \Cref{sec:count} has variable order, a double root at one and only simple roots of unity elsewhere. A manuscript of Jindal and Ouaknine~\cite[version~1, Theorem~1.4]{jo} addressed counting zeros up to a binary bound. The authors withdrew it in version~2, noting prior knowledge of the results. We make no priority claim for counting hardness in general. Our parsimonious construction controls all the solutions on the unbounded time axis, their order, their binary representations and the geometry realizing them.
+
+\paragraph{Automata and representations.}
+For a given unary NFA, To~\cite[Theorems~1 and~2]{to} revisits the conversion to Chrobak normal form and Sawa~\cite[Theorem~2.1]{sawa} computes a union of arithmetic progressions of polynomial size. Geffert, Hlav\'a\v{c} and Kr\'alovi\v{c}~\cite[Theorems~2 and~10]{ghk} discuss unary-to-binary conversion for one- and two-way automata, allowing leading zeros. Our input is a dynamical system, and our NFA bound counts states for canonical binary numerals. In positive characteristic, the automaticity and effectiveness results of Derksen~\cite[Theorems~4.14 and~1.10]{der} and Adamczewski and Bell~\cite[Theorems~1.4 and~1.5]{ab} concern base-$p$ zero sets of recurrences and algebraic series. In our characteristic-zero examples regularity already follows from the explicit time sets. The computational questions are how to find a recognizer and how large it must be.
