@@ -1,0 +1,225 @@
+\section{Introduction}\label{sec:intro}
+
+A central theme at the interface of model theory, Diophantine geometry, and theoretical computer science is bounding and organizing the rational and algebraic points of bounded height lying on sets definable in o-minimal expansions of the real ordered field.
+The foundational Pila--Wilkie counting theorem~\cite{PW06} (building on Wilkie's model completeness~\cite{Wilkie96} and Diophantine counting~\cite{Wilkie04} in o-minimal structures) establishes that for any set $S \subseteq \R^n$ definable in an o-minimal structure, the \emph{transcendental part} $S^{\tr} := S \setminus S^{\alg}$---obtained by removing the union $S^{\alg}$ of all connected positive-dimensional semialgebraic subsets of $S$---contains at most $c(S,\eps)\,H^\eps$ rational points of height at most $H$ for every $\eps > 0$.
+In the wake of Pila's unconditional proof of the Andr\'e--Oort conjecture for products of modular curves~\cite{Pila11} and the broader Pila--Zannier program~\cite{Scanlon12}, a long-standing benchmark has been \emph{Wilkie's conjecture}~\cite{PW06}: replacing the subpolynomial upper bound $O_\eps(H^\eps)$ by a polylogarithmic bound $C_S (\log H)^{C_S}$---and, for algebraic points of coordinatewise degree at most $d$ and multiplicative Weil height at most $H$, by $C_S (d(1+\log H))^{C_S}$.
+
+For Pfaffian structures, and in particular for the real exponential field $\Rexp = (\R, <, +, -, \cdot, \exp)$, Wilkie's conjecture was resolved in full generality by Binyamini, Novikov, and Zak~\cite{BNZ24} using sharp o-minimality and complex analytic cellular parametrizations.
+Beyond the Pfaffian realm, however, period functions of algebraic families with varying moduli present a fundamentally different challenge.
+For a \emph{fixed} complex lattice $\Lambda \subset \C$, Jones and Schmidt~\cite{JS21} constructed Pfaffian definitions of the Weierstrass functions $\wp_\Lambda$ and $\zeta_\Lambda$ on a fundamental parallelogram, placing individual fixed-lattice elliptic functions within the scope of~\cite{BNZ24}.
+When the lattice $\Lambda_\tau = \Z + \tau\Z$ varies over a fundamental domain of $\SL_2(\Z)$ up to the cusp $\im\tau \to \infty$, or when one adjoins modular functions, higher-genus Riemann theta functions $\Theta(z,\tau)$ on Siegel fundamental sets~\cite{PS13}, or parametric Kontsevich--Zagier period integrals~\cite{KZ01}, no Pfaffian representation is known, and the full sharpness program for general Log-Noetherian functions~\cite{Binyamini24-LN} remains open.
+This motivated the following problem of Bianconi~\cite[Problem~7, p.~314]{Bianconi16}:
+
+\begin{problem}[{\cite[Problem~7]{Bianconi16}}]\label{prob:bianconi}
+Does Wilkie's conjecture hold for expansions of the real ordered field by elliptic and modular functions?
+\end{problem}
+
+Beyond counting isolated transcendental points, an even stronger geometric question asks what happens to \emph{all} bounded-height algebraic points of a definable set $S_a \subseteq \R^n$, including points lying on positive-dimensional algebraic pieces $S_a^{\alg}$.
+In sharp o-minimal structures, Binyamini, Novikov, and Zak~\cite{BNZ24} construct polylogarithmically many \emph{basic blocks} inside $S_a$ covering bounded-height points, where each basic block is definable in the ambient structure and sits inside a smooth semialgebraic carrier of the same dimension.
+Can one instead sandwich $S_a$ directly between two \emph{semialgebraic} sets $D^- \subseteq S_a \subseteq D^+$ of polynomial complexity in $d(1+\log H)$ that coincide with $S_a$ on every algebraic point of budget $(d,H)$---thereby covering all bounded-height algebraic points of $S_a$ by polynomially many smooth Nash cells lying \emph{entirely inside $S_a$}?
+And from the computational viewpoint, given a fixed formula in a period-integral language and an algebraic parameter $a$, can one decide truth and list all bounded-height transcendental points in deterministic polynomial bit time, or even separate $S_a^{\tr}$ from $S_a^{\alg}$ algorithmically?
+
+In this paper, we answer all of these questions for the period-integral and regularized period-chart expansions of the real exponential field, unified with mixed Shimura uniformizations and arbitrary fixed-genus unnormalized Riemann theta functions.
+Our arithmetic inputs are OpenAI's finite-precision comparison theorem for mixed Shimura varieties~\cite[Theorem~7.6]{OAI26} and Goel's effective translation of parametric semialgebraic integrals into regularized period charts~\cite[Theorem~6.4]{Goel26-Int}.
+Building on these inputs, we introduce five modular mechanisms: boundary-compatible matrix realification, short rational Hodge tensor tables, relative $\F_2$-homology stability certificates, polynomial mixed-Hodge degree and marked-trivialization bounds, and a double-path-integral recovery of unnormalized Riemann theta functions.
+
+\subsection{Main Results}\label{subsec:results}
+
+We briefly fix the notation needed to state our main theorems; precise definitions of the structures $\Rint$, $\Rchart$, and $\Rper$ appear in \Cref{sec:prelim}.
+For an integer $N \ge 2$, let $\cA_N \subset \R$ denote the finite set of real roots of all nonzero integer polynomials $P \in \Z[T]$ of degree at most $N$ and maximum coefficient absolute value at most $2^N$, and put $F_N := \cA_N^n \subset \R^n$.
+For $\alpha \in \Qbar$, write $\HW(\alpha)$ for the absolute multiplicative Weil height of $\alpha$.
+Every real algebraic number $\alpha$ with $[\Q(\alpha):\Q] \le d$ and $\HW(\alpha) \le H$ ($H \ge 2$) belongs to $\cA_N$ for $N = \lceil 2 + d(1+\log_2 H)\rceil$.
+For any set $S \subseteq \R^n$, we denote by $S^{\alg}$ the union of all connected positive-dimensional semialgebraic subsets of $S$, and by $S^{\tr} := S \setminus S^{\alg}$ its transcendental part.
+
+Our structures expand the real ordered field $(\R,<,+,-,\cdot)$ by the global real exponential function $\exp$ together with:
+\begin{itemize}
+  \item in $\Rint$, all parametric semialgebraic integral relations $I_\Phi(a,y)$ in the sense of Goel~\cite[Definition~1.1]{Goel26-Int} (allowing arbitrary fixed nesting of integrals and $\exp$, unbounded integration domains, and full first-order quantification);
+  \item in $\Rper$, all effective path-geometric regularized period-comparison charts (in the sense of~\cite{OAI26,Goel26-Int}) together with all finite orders of their restricted partial derivatives on compact rational boxes, restricted real Kummer logarithms, and restricted arctangent charts (so every fixed formula in $\Rper$ invokes only a finite subcollection of charts and finitely many derivative orders).
+\end{itemize}
+By Goel's translation theorem~\cite[Theorem~6.4]{Goel26-Int}, every fixed formula in $\Rint$ translates into a fixed formula in the smooth-affine trivial-coefficient sublanguage $\Rchart \subseteq \Rper$.
+Every fixed formula uses only finitely many symbols, and numerical parameters in definable families may range over all of $\R$.
+
+Our centerpiece theorem establishes polynomial-size semialgebraic inner and outer approximation on \emph{all} bounded-height algebraic points, including those lying on positive-dimensional algebraic pieces.
+
+\begin{restatable}[Semialgebraic Inner and Outer Approximation]{theorem}{thmApprox}\label{thm:approx}
+Let $S \subseteq \R^\ell \times \R^n$ be a fixed definable family in $\Rint$ or $\Rper$, with fibers $S_a := \{x \in \R^n : (a,x) \in S\}$.
+There exists a constant $C = C(S) \ge 1$ such that for every real parameter $a \in \R^\ell$ and every integer budget $N \ge 2$, there exist semialgebraic sets $D^-, D^+ \subseteq \R^n$ satisfying
+\begin{equation}\label{eq:sandwich-intro}
+  D^- \subseteq S_a \subseteq D^+, \qquad
+  D^- \cap F_N = S_a \cap F_N = D^+ \cap F_N,
+\end{equation}
+where both $D^-$ and $D^+$ admit quantifier-free real-coefficient semialgebraic descriptions whose total number of atomic polynomial inequalities, maximum polynomial degree, and total number of dense real-coefficient slots are each at most $N^C$.
+
+In particular, for every $a \in \R^\ell$, $d \ge 1$, and $H \ge 2$, the set of all real algebraic points $x = (x_1,\dots,x_n) \in S_a \cap \Qbar^n$ with $[\Q(x_i):\Q] \le d$ and $\HW(x_i) \le H$ for all $i$ is covered by at most $\bigl(d(1+\log H)\bigr)^{O_S(1)}$ pairwise disjoint connected smooth Nash cells, each contained entirely in $S_a$ and admitting a real-coefficient quantifier-free description of the same polynomial complexity.
+\end{restatable}
+
+In \Cref{thm:approx}, each real coefficient of a polynomial defining $D^\pm$ occupies a single real-coefficient slot; we do not assert that these real coefficients can be replaced by rational numbers of polynomial bit-length, nor do we claim an effective bound on the exponent $C(S)$ as a function of the defining formula.
+On the other hand, \Cref{thm:approx} requires no sharp cell decomposition axiom for the ambient structure, holds uniformly for arbitrary real parameters $a \in \R^\ell$, and immediately implies Wilkie's conjecture for $S_a^{\tr}$ because every positive-dimensional Nash cell in the covering lies entirely inside $S_a^{\alg}$.
+
+Our second main theorem states the uniform Wilkie counting bound directly for $\Rint$, $\Rper$, and arbitrary finite expansions by restricted uniformizations of connected mixed Shimura varieties.
+
+\begin{restatable}[Wilkie's Conjecture for Period-Integral Structures and Mixed Shimura Uniformizations]{theorem}{thmWilkie}\label{thm:wilkie}
+Let $\cR$ be either $\Rint$, $\Rper$, or an expansion of $\Rper$ by finitely many restricted uniformization maps $\pi_j|_{F_j} : F_j \to S_j(\C)$, where each $\pi_j : \cX_j^+ \to S_j(\C)$ is the uniformization of a connected component of a mixed Shimura variety (with $\cX_j^+$ realized in its canonical semialgebraic Hodge-flag orbit as in~\cite[Propositions~2.6 and~6.8]{OAI26}, and $S_j(\C)$ viewed via a fixed quasi-projective $\Qbar$-embedding of its canonical model) and $F_j \subseteq \cX_j^+$ is a semialgebraic (or, more generally, $\Rper$-definable) subset on which $\pi_j|_{F_j}$ is definable in $\Ranexp$.
+Then for every fixed definable family $S \subseteq \R^\ell \times \R^n$ in $\cR$, there exists a constant $C = C(S) \ge 1$ such that for every real parameter $p \in \R^\ell$, every integer $d \ge 1$, and every real $H \ge 2$,
+\begin{equation}\label{eq:wilkie-intro}
+  \#\bigl(S_p^{\tr} \cap \Qbar^n(d, H)\bigr)
+  \le C\,\bigl(d(1+\log H)\bigr)^C,
+\end{equation}
+where $\Qbar^n(d,H) := \{x \in \Qbar^n : [\Q(x_i):\Q] \le d \text{ and } \HW(x_i) \le H \text{ for all } 1 \le i \le n\}$.
+Moreover, every such restricted uniformization $\pi_j|_{F_j}$ is definable in $\Rper$, so every fixed definable family $S_p$ in $\cR$ also satisfies the semialgebraic inner and outer approximation conclusion of \Cref{thm:approx}.
+\end{restatable}
+
+Note that \eqref{eq:wilkie-intro} covers both coordinatewise bounds and the standard joint field-degree / vector Weil height convention ($[\Q(x_1,\dots,x_n):\Q] \le d$ and $\HW([1:x_1:\cdots:x_n]) \le H$), and setting $d=1$ yields a polylogarithmic bound $C(\log H)^C$ for rational points.
+Specializing \Cref{thm:wilkie} to elliptic, modular, and classical special functions yields a positive resolution of \Cref{prob:bianconi} on standard fundamental domains.
+
+\begin{restatable}[Bianconi's Problem~7 on Standard Fundamental Domains and Classical Special Functions]{corollary}{corBianconi}\label{cor:bianconi}
+Fix real numbers $B > 0$ and $\eps > 0$, and put
+\[
+  D_{B,\eps} := \{\tau \in \HH : |\re\tau| \le B,\ \im\tau \ge \eps\}, \qquad
+  \Lambda_\tau := \Z + \tau\Z,
+\]
+with elliptic variable $z = u + v\tau$ ranging over $|u|,|v| \le B$, $(u,v) \notin \Z^2$.
+Consider the expansion of $\Rexp$ (identifying $\C \cong \R^2$ via real and imaginary parts) by any fixed finite collection of the following graphs:
+\begin{enumerate}
+  \item the varying-lattice elliptic and modular functions
+  \[
+    \wp_{\Lambda_\tau}(z),\ \wp'_{\Lambda_\tau}(z),\ \zeta_{\Lambda_\tau}(z),\ g_2(\Lambda_\tau),\ g_3(\Lambda_\tau),\ j(\tau),\ \lambda(\tau),\ E_2(\tau),\ E_4(\tau),\ E_6(\tau),\ \Delta(\tau)
+  \]
+  on $D_{B,\eps}$ (which contains the standard $\SL_2(\Z)$ fundamental domain for $B \ge 1/2$, $\eps < \sqrt{3}/2$, with no upper bound on $\im\tau$) and likewise on Bianconi's $\lambda$-fundamental domain
+  \[
+    \cF_\lambda := \{\tau \in \HH : |\re\tau| \le 1,\ |2\tau - 1| \ge 1,\ |2\tau + 1| \ge 1\};
+  \]
+  \item elliptic functions for finitely many fixed complex lattices restricted to fixed finite unions of fundamental parallelograms, and modular functions (meromorphic at all cusps) for finitely many finite-index subgroups of $\SL_2(\Z)$ restricted to finitely many $\SL_2(\Z)$-translates of the standard fundamental domain;
+  \item complete and incomplete elliptic integrals, non-confluent hypergeometric functions with rational parameters, classical polylogarithms, and the multiple polylogarithms on the cut domains and branches specified in~\cite[Propositions~7.1--7.4]{Goel26-Int}.
+\end{enumerate}
+Then every fixed definable family $S_p$ in this expansion satisfies both the uniform Wilkie bound~\eqref{eq:wilkie-intro} and the semialgebraic inner/outer approximation~\eqref{eq:sandwich-intro}.
+\end{restatable}
+
+As noted in \Cref{cor:bianconi}, restricting to a standard fundamental domain (or finitely many translates) is essential: adjoining unbounded full-plane lattice periodicity or full-$\HH$ modular periodicity defines $\Z$ and violates o-minimality and Wilkie-type bounds altogether.
+
+While \Cref{thm:wilkie} already covers the universal abelian variety $\cA \to S$ in projective coordinates (since Siegel fundamental sets are semialgebraic and their uniformizations are $\Ranexp$-definable~\cite{PS13,Gao20}), projective embeddings determine theta functions only up to a common nowhere-vanishing scalar factor.
+Our third main theorem recovers the \emph{unnormalized} Riemann theta function $\Theta(z,\tau)$ itself inside the period-integral structure $\Rper$ for arbitrary fixed genus $g \ge 1$.
+
+\begin{restatable}[Arbitrary Fixed-Genus Unnormalized Riemann Theta Functions]{theorem}{thmTheta}\label{thm:theta}
+Fix an integer $g \ge 1$ and a real constant $K > 0$.
+Let $\fF_g \subset \fH_g$ denote the closed semialgebraic Siegel fundamental set in the Siegel upper half-space $\fH_g$ (defined via Minkowski reduction as in~\cite[Definitions~3.7 and~3.10]{PS13}), and set
+\[
+  D_K := \bigl\{(z,\tau) \in \C^g \times \fH_g : \tau \in \fF_g,\ z = u + \tau v,\ u,v \in \R^g,\ \|u\|_\infty, \|v\|_\infty \le K\bigr\}.
+\]
+Then the real and imaginary parts of the unnormalized Riemann theta function
+\[
+  \Theta(z,\tau) := \sum_{k \in \Z^g} \exp\bigl(\pi i k^t \tau k + 2\pi i k^t z\bigr)
+\]
+restricted to $D_K$ are definable in $\Rper$ (with real parameters).
+The same holds for the theta function with \emph{variable} bounded real characteristics $a,b \in [-K,K]^g$,
+\[
+  \Theta\begin{bmatrix}a\\ b\end{bmatrix}(z,\tau) := \sum_{k \in \Z^g} \exp\bigl(\pi i (k+a)^t \tau (k+a) + 2\pi i (k+a)^t (z+b)\bigr),
+\]
+together with all partial derivatives of $\Theta\begin{bmatrix}a\\ b\end{bmatrix}$ in $(z,\tau)$ up to any pre-fixed finite order.
+Consequently, expanding $\Rint$ or $\Rper$ by any fixed finite collection of such theta functions (possibly across finitely many fixed genera) and mixed Shimura uniformizations as in \Cref{thm:wilkie} preserves both the uniform Wilkie bound~\eqref{eq:wilkie-intro} and the semialgebraic inner/outer approximation~\eqref{eq:sandwich-intro}.
+\end{restatable}
+
+We emphasize two strict boundaries of \Cref{thm:theta}: the counting and approximation exponents depend on the fixed genus $g$ and defining formula (we do not claim a genus-uniform exponent), and the real Betti coordinates $(u,v)$ are confined to $[-K,K]^{2g}$ (no unbounded translations in $z$).
+
+Next, we turn to computational complexity.
+In the effective sublanguage $\Rint$ (and the smooth-affine trivial-coefficient chart language $\Rchart$), Goel~\cite{Goel26-Int} established decidability of the full first-order theory (complementing the decision procedure for algebraic relations among fixed periods in~\cite{Goel26-Per}).
+We strengthen this for each fixed parameter-free formula to deterministic polynomial bit complexity, simultaneous rational semialgebraic interpolation on $\cA_N^m$, and constructive polynomial-time listing of all bounded-height transcendental points.
+For integers $d \ge 1$ and $H \ge 1$, let $\cB(d,H) \subset \R$ denote the set of real algebraic numbers whose primitive minimal polynomial in $\Z[T]$ has degree at most $d$ and maximum coefficient absolute value at most $H$; for a densely encoded real algebraic tuple $a$, write $\mathrm{size}(a)$ for the total bit-length of its dense minimal polynomials and rational isolating intervals.
+
+\begin{restatable}[Polynomial Bit-Time Decision, Constructive Listing, and Variable-Length Formulas]{theorem}{thmAlgo}\label{thm:algo}
+Let $\cL_{\mathrm{eff}}$ denote either $\Rint$ or the smooth-affine trivial-coefficient chart language $\Rchart$ (\Cref{subsec:languages}).
+\begin{enumerate}
+  \item \textbf{Fixed-formula polynomial bit-time decision and rational interpolation.}
+  For every fixed parameter-free first-order formula $\varphi(x_1,\dots,x_m)$ in $\cL_{\mathrm{eff}}$, there is a deterministic Turing machine that, given real algebraic inputs $a = (a_1,\dots,a_m)$ encoded by dense integer minimal polynomials and rational isolating intervals, decides $\cL_{\mathrm{eff}} \models \varphi(a)$ in deterministic bit time $\poly_\varphi(\mathrm{size}(a))$.
+  Moreover, on input $N \ge 2$ (charged in unary, i.e., as the numerical value $N$), it constructs in deterministic bit time $\poly_\varphi(N)$ a quantifier-free rational-coefficient semialgebraic formula $\psi_N(x_1,\dots,x_m)$ agreeing with $\varphi(a)$ for all $a \in \cA_N^m$.
+  \item \textbf{Constructive bounded-height point listing.}
+  For every fixed parameter-free formula $\varphi(a,x)$ in $\cL_{\mathrm{eff}}$ defining fibers $S_a \subseteq \R^n$, there is a deterministic algorithm that, given a real algebraic parameter $a$ (encoded densely as above) and integer bounds $d \ge 1$, $H \ge 1$ (charged in $d$ and $\log(2H)$), runs in deterministic bit time $\poly_\varphi(\mathrm{size}(a), d, \log(2H))$ and outputs a finite list $L$ of exact real algebraic points (each coordinate given by its minimal polynomial and a rational isolating interval) satisfying
+  \begin{equation}\label{eq:listing-intro}
+    S_a^{\tr} \cap \cB(d,H)^n \subseteq L \subseteq S_a \cap \cB(d,H)^n.
+  \end{equation}
+  In particular, whenever $S_a^{\alg} = \emptyset$, the algorithm outputs the exact set $S_a \cap \cB(d,H)^n$ without needing to verify $S_a^{\alg} = \emptyset$ in advance.
+  \item \textbf{Variable-length Boolean combinations and bounded quantifier prefixes.}
+  Fix ambient dimension $n$, a bound $q_{\max}$ on quantifier prefix length, and finitely many atomic definable families in $\Rper$ (resp.\ $\cL_{\mathrm{eff}}$).
+  For any Boolean formula or Boolean circuit $\Phi$ combining $m$ instances with arbitrary real parameters, preceded by a real quantifier prefix of length at most $q_{\max}$, the resulting set $S \subseteq \R^n$ satisfies $\#(S^{\tr} \cap \Qbar^n(d,H)) \le \poly(m, d, 1+\log H)$ (where $H$ is either Weil or naive height).
+  Over $\cL_{\mathrm{eff}}$ with densely encoded real algebraic parameters, an exact finite upper-cover list $L$ as in~\eqref{eq:listing-intro} is computable in deterministic bit time polynomial in $m$, $d$, $\log(2H)$, the parameter bit-lengths, and $|\Phi|$.
+\end{enumerate}
+\end{restatable}
+
+Notice the exact structural distinction between \Cref{thm:approx} and \Cref{thm:algo}:
+\Cref{thm:algo}(i) produces a \emph{computable rational-coefficient} formula $\psi_N$ that agrees with $\varphi$ on $\cA_N^m$ without asserting global inclusions $D^- \subseteq S_a \subseteq D^+$ on all of $\R^n$, whereas \Cref{thm:approx} gives global real inclusions $D^- \subseteq S_a \subseteq D^+$ at the cost of allowing real coefficients.
+Similarly, \Cref{thm:algo}(ii) computes a finite exact upper cover $L$ sandwiched between $S_a^{\tr} \cap \cB(d,H)^n$ and $S_a \cap \cB(d,H)^n$, without purging points of $L$ that happen to lie on $S_a^{\alg}$.
+
+Our final main theorem demonstrates that this inability to purge $S_a^{\alg}$ from $L$ is not a weakness of our algorithm, but an inherent recursion-theoretic obstruction---one that holds \emph{completely unconditionally}, independent of all external preprints, already for a single compact contractible set defined existentially using only the restricted exponential function.
+Here the rational height $H(p)$ of $p \in \Q^m$ is $\max_i \max(|u_i|, v_i)$ where $p_i = u_i/v_i$ in lowest terms ($v_i \ge 1$).
+
+\begin{restatable}[Unconditional Undecidability of Exact Transcendental Counting]{theorem}{thmUndec}\label{thm:undec}
+There exists a fixed compact contractible set $X \subset \R^m$, which is the image of $[0,1]^k$ under a real-analytic map on an open neighborhood of $[0,1]^k$ and is existentially definable without parameters in $(\R,<,+,-,\cdot,\exp|_{(-1,1)})$, together with a computable sequence of rational points $p_0, p_1, \ldots \in X(\Q)$, such that:
+\begin{enumerate}
+  \item $X(\Q) = \{p_n : n \in \N\}$ and $H(p_n) = (n+2)^{n+1}$ for every $n \in \N$; in particular, the full rational set $\{p \in X(\Q) : H(p) \le H\}$ is computable in deterministic bit time $\poly(\log(2H))$;
+  \item the set $\{n \in \N : p_n \in X^{\alg}\}$ is computably enumerable complete (and hence $\{n \in \N : p_n \in X^{\tr}\}$ is co-c.e.-complete);
+  \item the exact counting function $H \longmapsto \#\{p \in X^{\tr}(\Q) : H(p) \le H\}$ is Turing-uncomputable, even when restricted to the explicit sequence $H_n = (n+2)^{n+1}$.
+\end{enumerate}
+Moreover, there exists a uniform one-parameter family $(X_n)_{n \in \N}$ of compact contractible sets of the same fixed existential format such that $X_n(\Q) = \{0\}$ for every $n$, yet deciding whether $0 \in X_n^{\tr}$---equivalently, whether $X_n^{\alg} = \emptyset$---is undecidable.
+\end{restatable}
+
+\subsection{Comparison with Prior Work and Scope Boundaries}\label{subsec:related}
+
+We carefully situate our results relative to the literature and record exact attribution and dependency boundaries (see \Cref{tab:comparison}).
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of counting, approximation, and computability results across o-minimal structures.}
+\label{tab:comparison}
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}
+  >{\raggedright\arraybackslash}p{3.0cm}
+  >{\raggedright\arraybackslash}p{2.9cm}
+  >{\raggedright\arraybackslash}p{3.2cm}
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Work} & \textbf{Structure / Scope} & \textbf{Main Guarantee} & \textbf{Key Boundaries / Relation} \\
+\midrule
+Pila--Wilkie~\cite{PW06} & Arbitrary o-minimal & $O_{S,\eps}(H^\eps)$ on $S^{\tr}(\Q,H)$ & Subpolynomial; general o-minimal \\
+Jones--Schmidt~\cite{JS21} & Fixed-lattice $\wp_\Lambda, \zeta_\Lambda$ & Pfaffian definition on a fundamental parallelogram & Single fixed lattice; no varying $\tau$ \\
+Binyamini--Novikov--Zak~\cite{BNZ24} & Restricted sub-Pfaffian, $\Rexp$ & Effective Wilkie bound; sharp basic blocks & Unconditional; credits $\Rexp$ and fixed-lattice $\wp_\Lambda$ completely to~\cite{BNZ24,JS21} \\
+Binyamini~\cite{Binyamini24-LN}, BCN~\cite{BCN26} & Log-Noetherian; $\Ranexp$ codim $>0$ & Effective o-minimality; polylog hypersurface interpolation & Interpolation hypersurfaces can carry many points; full sharp o-minimality of $\R_{\mathrm{LN}}$ open \\
+Peterzil--Starchenko~\cite{PS13} & $\Theta(z,\tau)$ on $D_K$ & Definability in $\Ranexp$ & Yields $O_\eps(H^\eps)$ via~\cite{PW06}, not polylog \\
+Goel~\cite{Goel26-Int} & $\Rint$ and restricted periods & Decidability of full theory & No polynomial bit complexity or Wilkie bound \\
+\textbf{This paper} & $\Rint$, $\Rper$, mixed Shimura, fixed-$g$ $\Theta(z,\tau)$ & Real-coeff.\ $D^- \subseteq S_a \subseteq D^+$ (\Cref{thm:approx}), Wilkie (\Cref{thm:wilkie,thm:theta}), poly-bit listing (\Cref{thm:algo}), undecidability (\Cref{thm:undec}) & Uses~\cite{OAI26,Goel26-Int} (except unconditional \Cref{thm:undec}); non-effective exponents; no genus/$g$-uniformity; fundamental domains only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Explicit credit to prior breakthroughs.}
+We make no claim of priority for Wilkie's conjecture in $\Rexp$ or Pfaffian structures, which was proved unconditionally by Binyamini, Novikov, and Zak~\cite{BNZ24}, nor for fixed-lattice Weierstrass elliptic functions, which follow from Jones--Schmidt~\cite{JS21} combined with~\cite{BNZ24}.
+Likewise, $\Ranexp$-definability of restricted Riemann theta functions is due to Peterzil and Starchenko~\cite{PS13}, algebraicity of pure and mixed Hodge loci is due to Cattani--Deligne--Kaplan~\cite{CDK95} and Brosnan--Pearlstein--Schnell~\cite{BPS10}, polynomial degree and coordinate bounds for \emph{pure} Hodge loci are due to Urbanik~\cite{Urbanik24,Urbanik25} (building on Bakker--Klingler--Tsimerman~\cite{BKT20}), and decidability of the full first-order theory of $\Rint$ is due to Goel~\cite{Goel26-Int}.
+In a related direction, Binyamini, Carmon, and Novikov~\cite{BCN26} obtain polylogarithmic counting for restricted trigonometric functions with $\exp$ and polylogarithmic-degree hypersurface interpolation for positive-codimension sets in $\Ranexp$, while noting that interpolating hypersurfaces alone do not yield Wilkie-type counting for arbitrary definable families.
+
+\paragraph{Arithmetic inputs and innovation.}
+All arithmetic theorems in \Cref{sec:lifting,sec:hodge-homology,sec:mixed-hodge-approx,sec:shimura-theta,sec:algorithms} rest on two December 2026 preprints cited directly as external theorems without independent re-proof: OpenAI's finite-precision comparison theorem for mixed Shimura varieties~\cite[Theorem~7.6, Proposition~2.6, Proposition~6.8, Theorem~10.4]{OAI26} and Goel's translation of parametric semialgebraic integrals~\cite[Proposition~5.1, Theorem~6.4, Propositions~7.1--7.4]{Goel26-Int}.
+Conceptually, our lifting framework adapts the simultaneous congruence-lifting, realification, and short-relation methodology of Quantitative Exponential Geometry (QEG)~\cite{HJ26-QEG1,HJ26-QEG3} from tori and semiabelian varieties to general period-comparison matrices with normal-crossing boundaries; all matrix-lifting arguments are presented self-containedly here rather than deduced as corollaries of QEG.
+By contrast, \Cref{thm:undec} (\Cref{sec:undecidability}) is \emph{completely unconditional}, using only elementary real analysis and the Davis--Putnam--Robinson--Matiyasevich (DPRM) theorem~\cite{Davis73,LWF22}.
+
+\paragraph{Strict scope boundaries.}
+To avoid any overstatement, we summarize five hard boundaries respected throughout this paper:
+\begin{enumerate}
+  \item \textbf{Non-uniform exponents:} Every counting, approximation, and running-time exponent depends on the fixed definable family (and, in \Cref{thm:theta}, on the fixed genus $g$); we do not obtain uniformity over formula syntax or genus, nor do we resolve Goel's Problem~8.1 on primitive-recursive decision bounds.
+  \item \textbf{Fundamental-domain restrictions:} Elliptic, modular, mixed Shimura, and theta functions are restricted to standard fundamental sets (or fixed finite translates) and bounded real Betti coordinates; unbounded periodicity is excluded.
+  \item \textbf{Real coefficients in $D^\pm$:} The inner/outer semialgebraic sandwiches $D^\pm$ in \Cref{thm:approx} allow real coefficients counted by slot count, not rational polynomials of bounded bit-length.
+  \item \textbf{Non-constructive per-formula preprocessing:} In \Cref{thm:algo}, each fixed formula admits a deterministic polynomial-time Turing machine (with fixed finite preprocessing tables and integer exponents obtained via ultraproduct contradiction and definable choice); we do not construct a uniform compiler generating those tables from arbitrary input formulas.
+  \item \textbf{Impossibility of exact $S^{\tr}$ filtering:} By \Cref{thm:undec}, the upper-cover guarantee $S_a^{\tr} \cap \cB(d,H)^n \subseteq L \subseteq S_a \cap \cB(d,H)^n$ in \Cref{thm:algo}(ii) is qualitatively optimal.
+\end{enumerate}
+
+\subsection{Organization of the Paper}\label{subsec:org}
+
+\Cref{sec:overview} presents a self-contained technical overview detailing the obstacles to previous approaches, our five named core mechanisms, and a dependency diagram assembling all main theorems.
+\Cref{sec:prelim} establishes unified notation, the precise definitions of $\Rint$, $\Rchart$, and $\Rper$, our nonstandard framework, and the exact statements of all external inputs.
+\Cref{sec:lifting} proves the boundary-compatible simultaneous real lifting lemma and the residue-field reduction for restricted period structures.
+\Cref{sec:hodge-homology} introduces short rational Hodge tables, the relative $\F_2$-homology stability criterion, and arbitrary-real-parameter sample transfer, completing the counting part of \Cref{thm:wilkie} and \Cref{cor:bianconi}.
+\Cref{sec:mixed-hodge-approx} establishes linear coordinate and polynomial degree bounds for integral mixed Hodge graphs, proves polynomial-complexity marked semialgebraic trivialization, and proves \Cref{thm:approx}.
+\Cref{sec:shimura-theta} proves the mixed Shimura uniformization criterion completing \Cref{thm:wilkie}, followed by the double-path-integral proof of \Cref{thm:theta} for arbitrary fixed-genus Riemann theta functions.
+\Cref{sec:algorithms} develops the polynomial bit-time decision algorithm, constructive point listing, and variable-length Boolean combinations (\Cref{thm:algo}).
+\Cref{sec:undecidability} proves the unconditional undecidability theorem (\Cref{thm:undec}).
+\Cref{sec:conclusion} concludes with open problems and acknowledgments.
+\Cref{app:theta-def} supplies a self-contained proof of $\Ranexp$-definability of $\Theta|_{D_K}$ on the Siegel fundamental set, including a direct connectedness proof that the closure of the Minkowski reduction cone is rational polyhedral.

@@ -1,0 +1,171 @@
+\section{Polynomial Bit-Time Decision, Constructive Listing, and Circuits}\label{sec:algorithms}
+
+This section proves \Cref{thm:algo}.
+In \Cref{subsec:poly-decision}, we combine the lifting engine of \Cref{sec:lifting} with fixed-center ordinary period approximation and off-boundary Taylor truncation to prove \Cref{thm:algo}(i) directly for both $\Rint$ and $\Rchart$.
+In \Cref{subsec:constructive-listing}, we make the finite homology-exception sets $E_{\beta,a,v,r}$ parameter-free definable in $\Rchart$, extract their algebraic coordinates via binary search and Kannan--Lenstra--Lov\'asz reconstruction, and prove \Cref{thm:algo}(ii).
+In \Cref{subsec:variable-length}, we establish the single-cell CAD construction for variable-length lists and prove \Cref{thm:algo}(iii).
+
+\subsection{Fixed-Formula Polynomial Bit-Time Decision and Rational Interpolation}\label{subsec:poly-decision}
+
+We prove \Cref{thm:algo}(i) directly for the effective smooth-affine chart language $\Rchart$; the statement for $\Rint$ follows immediately by Goel's effective translation (\Cref{ext:goel}(ii)), which replaces each fixed integral template by a fixed parameter-free formula in $\Rchart$ keeping all numerical inputs as free variables.
+Fix a parameter-free first-order formula $\varphi(x_1,\dots,x_m)$ in $\Rchart$.
+Any fixed real algebraic constants appearing in the integral templates or \'etale charts are encoded as fixed existential variables (via their integer minimal polynomials and rational isolating intervals), so all polynomial atoms below have exact integer coefficients.
+
+\paragraph{Step 1: Three uniform polynomial scale bounds.}
+By \Cref{lem:log-qe}, $\varphi(x)$ is equivalent to a fixed quantifier-free formula in $L_0^* \cup \{\log\}$, where each $L_0^*$-function graph is a fixed existential $\cR_0$-formula invoking only finitely many chart functions and partial derivative orders.
+Let $N \in \Z_{\ge 2}$ be a budget parameter covering the degrees and coefficient bit-lengths of a real algebraic input $x = (x_1,\dots,x_m) \in \cA_N^m$.
+
+\begin{claim}[Uniform polynomial logarithm bound]\label{clm:log-bound}
+There exists a fixed integer $c = c(\varphi) \ge 1$ such that for every $N \ge 2$ and every $x \in \cA_N^m$, every logarithm node in the fixed term tree of $\varphi(x)$ takes a real value of absolute value at most $N^c$.
+\end{claim}
+
+\begin{proof}
+Suppose not: for every $j \ge 1$, pick $N_j \ge 2$ and $x^{(j)} \in \cA_{N_j}^m$ for which some logarithm node exceeds $N_j^j$ in absolute value.
+In the ultrapower $\R^*$ with infinite scale $u := [N_j^j]$, we have $N = [N_j] \in \sD$ (as $N_j \ge 2$).
+The algebraic input $x \in (\cA_N^m)^*$ is fixable by \Cref{rem:fix-constants}(i).
+Evaluating the fixed term tree bottom-up by \Cref{lem:fixing}(ii)--(iii), every positive logarithm node output lies in $\sD$, hence has absolute value strictly less than $u = [N_j^j]$, a contradiction.
+\end{proof}
+
+Fix $c \ge 1$ from \Cref{clm:log-bound} and set $M := 2 N^c \in \Z_{\ge 1}$.
+Replace every $L_0^*$-function graph in the term tree by its fixed existential $\cR_0$-formula (splitting closed-box and outside-box branches), and replace every $\log$ node $y = \log w$ by the two branches: (a) $w \le 0 \land y = 0$, and (b) $w > 0 \land v \in [1/4,4] \land t \in (-1,1) \land \log v = t \land v^M = w \land y = Mt$ (with all non-strict inequalities split into $=$ and $>$).
+Putting both $\varphi(x)$ and $\neg\varphi(x)$ into disjunctive normal form produces two fixed finite lists of conjunctive branches (called \emph{$\varphi$-branches} and \emph{$\neg\varphi$-branches}, respectively), each consisting of a fixed number of real variables $v$, closed-box constraints $z \in B_g$, chart evaluations $\eta = g(z)$, polynomial equalities $E_k(x,v,\eta) = 0$, and strict inequalities $S_\ell(x,v,\eta) > 0$, all with integer coefficients of degree and bit-length $\poly_\varphi(N)$ (with $N$-dependent degree $M = 2N^c$).
+For every $x \in \cA_N^m$, whichever of $\varphi(x), \neg\varphi(x)$ holds has at least one exact witness on its branch list, and the opposite branch list has none.
+
+\begin{claim}[Feasibility margin and non-feasibility gap]\label{clm:margin-gap}
+There exist fixed integers $b \ge 1$ and $d > b + 2$ depending only on $\varphi$ such that for every $N \ge 2$ and every $x \in \cA_N^m$:
+\begin{enumerate}
+  \item \emph{Feasibility margin:} Some branch of whichever of $\varphi(x), \neg\varphi(x)$ is true admits an exact witness $(v, \eta)$ with $|v_j| \le 2^{N^b}$ for all auxiliary variables and $S_\ell(x, v, \eta) > 2^{-N^b}$ for every strict inequality in that branch.
+  \item \emph{Non-feasibility gap:} Putting $\theta := 2^{-N^b - 3}$, no branch of the opposite (false) conclusion admits an approximate witness $(v, \eta)$ with $|v_j| \le 2^{N^b + 1}$, $z \in B_g$ exact, $\eta = g(z)$ evaluated at the true chart functions, $|E_k(x,v,\eta)| \le 2^{-N^d}$ for all equalities, and $S_\ell(x,v,\eta) \ge \theta$ for all strict inequalities.
+\end{enumerate}
+\end{claim}
+
+\begin{proof}
+For (i), suppose for contradiction that for every $j \ge 1$ there exist $N_j \ge 2$ and $x^{(j)} \in \cA_{N_j}^m$ violating $b = j$.
+Set $u := [N_j^j]$, so $N = [N_j] \in \sD$ and $M = [2 N_j^c] \in \sD$.
+By \Cref{lem:fixing}(ii)--(iii), evaluating the fixed term tree bottom-up from $x$ yields lifted existential $F$-witnesses for all $L_0^*$-nodes (all auxiliary variables in $\cO$, all strict inequalities in $\cO^\times$), and at each positive $\log$-node \Cref{clm:log-bound} guarantees $|\log w| \le N^c = M/2$, so $t = (\log w)/M \in [-1/2, 1/2]$ satisfies $1 - |t| \ge 1/2 \in \cO^\times$ and $v = e^t \in [e^{-1/2}, e^{1/2}] \subset (1/4,4)$ with fixed standard margins from all endpoints, while $w \in \cO^\times$.
+By \Cref{lem:fixing}(i)--(ii), all nonzero terminal comparisons lie in $\cO^\times$.
+Thus in $\R^*$ one of the finitely many realized branches holds with $|v_j| < 2^u$ and $S_\ell > 2^{-u}$, contradicting \L o\'s's theorem.
+
+For (ii), suppose for contradiction that for every $j \ge 1$ there exist $d_j \ge j$, $N_j \ge 2$, and $x^{(j)} \in \cA_{N_j}^m$ admitting an approximate false-conclusion witness at $(N_j, d_j)$.
+Pass to $\R^*$ with infinite scale $u := [N_j^{d_j}]$.
+Even if some $N_j$ stay bounded, $N_j \ge 2$ implies $u \ge [2^{d_j}]$ is infinite and $N = [N_j] \in \sD$ (as $N_j \le N_j^{d_j\eps}$ for $d_j \ge 1/\eps$), hence $N^b + 3, M = N^c \in \sD$.
+On the branch realized $\cU$-a.e., the approximate witness satisfies $|v_j| \le 2^{N^b+1} \implies v_j \in \cO$, $|E_k| \le 2^{-u} \in \fm$, and $S_\ell \ge 2^{-N^b-3} \implies S_\ell \in \cO^\times$ (non-negligible).
+Adjoining the squarefree low integer defining polynomials of $x$ and lifting by \Cref{lem:real-lifting} produces an \emph{exact} real witness $(x', v', \eta')$ for that false-conclusion branch with $x' = x$ (\Cref{rem:fix-constants}(i)), exact closed-box membership $z' \in B_g$, exact equalities $E_k = 0$, and preserved strict inequalities $S_\ell > 0$ (the auxiliary cutoff $|v_j| \le 2^{N^b+1}$ need not be preserved because it is not part of $\varphi$).
+This contradicts soundness of the false-conclusion branches.
+\end{proof}
+
+\paragraph{Step 2: Deterministic $\poly(p)$-bit uniform polynomial approximation of chart functions.}
+We next approximate each fixed chart function $g$ (from $\Rchart$) and any pre-fixed finite order of its partial derivatives on its compact real rational box $B_g$ to uniform error $2^{-p}$ by rational polynomials (allowing a fixed finite subdivision into rational sub-boxes) in deterministic $\poly(p)$ bit time.
+
+\emph{Fixed ordinary period values.}
+Every fixed real Kontsevich--Zagier period is computable to absolute error $2^{-p}$ in deterministic $\poly(p)$ bit time: zero is output directly; any nonzero real period equals $\pm \vol_n(K)$ for a fixed compact $(\Qbar \cap \R)$-semialgebraic set $K \subset \R^n$ by Viu-Sos~\cite[Theorem~1.1]{ViuSos15} (\Cref{ext:standard}(iii)).
+Replacing each fixed real algebraic coefficient $\alpha_j$ by an existential variable with its integer minimal polynomial and rational isolating interval and applying Tarski--Seidenberg over $\Q$ yields a quantifier-free $\Q[x]$-formula $\Psi(x)$ defining the exact same set $K \subset \R^n$ in the same dimension $n$.
+Enclosing $K$ in a fixed rational box $B = [-R,R]^n$ and partitioning by strict sign vectors $\sigma \in \{-1,+1\}^s$ of the non-identically-zero polynomials $f_1,\dots,f_s \in \Q[x]$ appearing in $\Psi$ writes $K$ (up to a subset of $\bigcup_i \{f_i = 0\}$ of Lebesgue measure $0$) as a disjoint union of open pieces $U_\sigma = \{x \in B : \sigma_i f_i(x) > 0\}$.
+For each $\sigma$ on which $\Psi$ holds, the compact basic closed rational semialgebraic set $C_\sigma := \{x \in B : \sigma_i f_i(x) \ge 0\}$ satisfies $C_\sigma \setminus U_\sigma \subseteq \bigcup_i \{f_i = 0\}$ (measure $0$, even if $U_\sigma = \emptyset$), so $\vol_n(K) = \sum_\sigma \vol_n(C_\sigma)$.
+By Lairez--Mezzarobba--Safey El Din~\cite[Theorem~1]{LMS19} (\Cref{ext:standard}(iii)), each fixed $\vol_n(C_\sigma)$ is unconditionally computable to error $2^{-p}$ in deterministic $\poly(p)$ bit time.
+Fixed quotients of periods with fixed nonzero denominators follow by adding $O(1)$ guard bits.
+
+\emph{Off-boundary rational center $a$ and total-degree Taylor truncation.}
+For each regularized comparison chart $C_{\reg}(\zeta)$ of Goel~\cite[\S5]{Goel26-Int} (holomorphic on $|\zeta_i| < R_i$ with target box $|\zeta_i| \le r'_i < R_i$), choose a fixed rational complex point $a \in \Q(i)^\ell$ avoiding both the boundary divisor $\zeta_1\cdots\zeta_s = 0$ and any denominator or ramification locus of the chart's algebraic de Rham frame, and sufficiently close to $0$ so that $r'_i + |a_i| < R_i - |a_i|$ (i.e., $|a_i| < (R_i - r'_i)/2$).
+Then the polydisc $\Delta(a, \rho)$ of radii $\rho_i := R_i - |a_i|$ lies inside $\Delta(0, R)$ and strictly contains the target box $\{|\zeta_i| \le r'_i\} \subseteq \overline{\Delta(a, \rho')}$ ($\rho'_i := r'_i + |a_i| < \rho_i$) with fixed geometric margin $\rho'_i/\rho_i < 1$.
+Because $a$ maps via the \'etale inverse branch to a fixed algebraic point on the smooth affine base and the chart arises from cohomology of a smooth affine family with trivial coefficients (together with Kummer and Tate blocks), all entries of the unregularized comparison $C(a)$, $C(a)^{-1}$, $\log a_j$, $2\pi i$, and their inverses lie in the fraction field of fixed ordinary periods, hence are computable to $2^{-p'}$ in deterministic $\poly(p')$ bit time.
+
+Near the nonsingular point $a$, collect into a fixed finite table $Y = (Y_1,\dots,Y_m)$ the base coordinates (including $\zeta_k$), chart denominator inverses, $\zeta_j^{-1}$ ($1 \le j \le s$), implicit \'etale Jacobian inverse, $C$, $C^{-1}$, Tate period and inverse, $\log\zeta_j$, and a primitive generator of the fixed number field $K_0$ (with zero derivative).
+By implicit differentiation, matrix-inverse differentiation, $\partial_{\zeta_j}\log\zeta_j = \zeta_j^{-1}$, and the algebraic Gauss--Manin connection, every partial derivative $\partial_{\zeta_k} Y_r$ is a fixed polynomial $P_{k,r}(Y) \in \Q[Y]$, and $C_{\reg} = C\exp(-\sum \frac{\log\zeta_j}{2\pi i} N_j)$ is likewise a fixed polynomial in $Y$.
+Iterating these polynomial derivations up to total degree $|\alpha| \le K = O(p+1)$ expresses each Taylor coefficient $\frac{1}{\alpha!}\partial_\zeta^\alpha C_{\reg}(a)$ as a polynomial $Q_\alpha(Y(a))$ of degree $O(K)$ in fixed dimension $m$ (hence $\poly(K)$ monomials), whose unnormalized numerator $1$-norm grows by at most $C_1 \deg Q$ per step, giving $\|Q_\alpha\|_1 \le A_0(C_2 K)^K = 2^{O(K\log K)}$ and common denominator at most $\alpha!\,d_0^K = 2^{O(K\log K)}$---all of bit-length $O(K\log K) = \poly(p)$.
+Evaluating $Q_\alpha$ on $2^{-p'}$-approximations of $Y(a)$ with $p' = O(p\log p) = \poly(p)$ keeps every coefficient error below $2^{-p-1}/((K+1)^\ell B^K)$ (where $B \ge 1$ bounds $|\zeta_i - a_i|$ on the box), so the total truncation error over $|\alpha| \le K$ (using Cauchy's bound on $\Delta(a, \rho)$ for the tail $|\alpha| > K$) is at most $2^{-p}$.
+Taking real and imaginary parts and substituting the real-slice affine map $\zeta(x)$ (approximating fixed real algebraic coefficients to $O(p)$ bits if needed) yields the desired rational polynomial approximation of degree, bit-length, and construction time $\poly(p)$.
+The same argument handles fixed-order partial derivatives on a slightly smaller margin polydisc, as well as restricted Kummer $\log$ and $\arctan$ on finitely many sub-boxes.
+
+\paragraph{Step 3: Decision and construction of $\psi_N$.}
+Set $\eps := 2^{-N^d - 4}$; since $N \ge 2$ and $d > b + 2$, we have $N^d \ge 8 N^b$ and hence $\eps < 2^{-N^b - 3} = \theta$.
+On the domain $|x_i| \le 2^{N+2}$ (which contains $\cA_N$ by Cauchy's root bound $|\alpha| \le 1 + 2^N$) and $|v_j| \le 2^{N^b+1}$, all branch polynomials have degree and coefficient bit-length $\poly(N)$ (and flattening chart evaluations as $\eta = g(z)$ ensures $g(z)$ enters linearly with derivative $1$), so choosing chart precision $p = \poly(N)$ in Step~2 yields rational polynomials $\tilde g$ satisfying $|E_k(x,v,\tilde g(z)) - E_k(x,v,g(z))| \le \eps$ and $|S_\ell(x,v,\tilde g(z)) - S_\ell(x,v,g(z))| \le \eps$ uniformly on the domain.
+
+Form the rational-coefficient first-order RCF formula $\widetilde\Psi_N(x)$ asking whether some $\varphi$-branch admits $v$ with $|v_j| \le 2^{N^b+1}$, exact closed-box constraints $z \in B_g$, $|E_k(x,v,\tilde g(z))| \le 2\eps$, and $S_\ell(x,v,\tilde g(z)) \ge 2\theta$.
+If $x \in \cA_N^m$ satisfies $\varphi(x)$, then the exact witness from \Cref{clm:margin-gap}(i) satisfies $|E_k(\tilde g)| \le \eps < 2\eps$ and $S_\ell(\tilde g) > 2^{-N^b} - \eps > 2\theta$, so $\widetilde\Psi_N(x)$ holds.
+Conversely, if $x \in \cA_N^m$ satisfies $\neg\varphi(x)$ yet $\widetilde\Psi_N(x)$ held at some $v$, replacing $\tilde g(z)$ by the true values $g(z)$ (valid because $z \in B_g$ is exact) would give $|E_k(g)| \le 3\eps = \frac{3}{16}2^{-N^d} < 2^{-N^d}$ and $S_\ell(g) \ge 2\theta - \eps > \theta$, contradicting \Cref{clm:margin-gap}(ii).
+Finally, $\widetilde\Psi_N(x)$ has fixed total dimension, a single existential block $\exists v$, and polynomial degree and bit-length in $N$; applying Basu~\cite[Theorem~2.27]{Basu14} (\Cref{ext:standard}(ii)) eliminates $\exists v$ in deterministic $\poly_\varphi(N)$ bit time to produce the rational quantifier-free formula $\psi_N(x)$.
+To decide $\varphi(a)$ for a given real algebraic input $a$, set $N$ to cover the dense description of $a$ and evaluate $\psi_N(a)$ via fixed-dimension RCF decision on the dense encodings of $a$.
+This proves \Cref{thm:algo}(i).
+
+\subsection{Constructive Bounded-Height Point Listing}\label{subsec:constructive-listing}
+
+We now prove \Cref{thm:algo}(ii) by combining \Cref{thm:algo}(i) with the finite homology-exception sets $E_{\beta,a,v,r}$ from \Cref{sec:hodge-homology}.
+
+\begin{proof}[Proof of \Cref{thm:algo}(ii)]
+Fix a parameter-free formula $\varphi(a,x)$ in $\cL_{\mathrm{eff}}$ ($\Rint$ or $\Rchart$, translating $\Rint$ to $\Rchart$ by \Cref{ext:goel}(ii)).
+Given densely encoded real algebraic input $a$ and integer bounds $d \ge 1, H \ge 1$ (if $H < 1$, output $L = \emptyset$), choose $N \in \Z_{\ge 2}$ exceeding the dense description size of $a$, $d$, and $\lceil\log_2(2H)\rceil + 2$, so that $a \in \cA_N^\ell$, $\cB(d,H) \subseteq \cA_N$, and every $\alpha \in \cB(d,H)$ satisfies $|\alpha| \le 1 + H$.
+
+Put $\varphi(a,x)$ into the fixed finite-branch normal form~\eqref{eq:normal-form}, where all punctured sectors around surviving boundary coordinates $\zeta_j$ and around the full-axis Kummer $4$-cover $s^4 = w, s > 0$ are chosen of angular width $< \pi/2$ (so after fixed rotations $\arg$ uses only restricted $\arctan$ on $[-1,1]$ together with $\pi = 4\arctan 1$, while $\log|\cdot|$ uses global $\log$).
+Consider the family $W_{\beta,a,v}$ in~\eqref{eq:Wav-def} with $v$ treated as real variables.
+We verify two claims:
+
+\begin{enumerate}
+  \item \emph{$W_{\beta,a,v}$ is parameter-free definable in $\Rchart$.}
+  In~\eqref{eq:Tv-def}, $W_0$ is a fixed rational subspace, $F^0_j(b)$ is algebraic over $\Qbar$, the tensor/dual/Tate actions are fixed algebraic maps, and the unregularized comparison $c_J(\zeta') = C_{\reg}|_{\zeta_J=0}\,\exp\bigl(+\sum_{j\notin J}\frac{\log\zeta_j}{2\pi i} N_j\bigr)$ is expressed directly using the smooth-affine regularized chart $C_{\reg}$ on its compact polydisc (with its paired conjugate system), global $\log$, and restricted $\arctan$---all belonging to $\Rchart$ with no arbitrary real parameters.
+  \item \emph{The exceptional set $E_{\beta,a,v,r}$ from \Cref{lem:homology-criterion} is parameter-free definable in $\Rchart$.}
+  Over the parameter domain $P_0 := \{\mu = (a,v,u,x) : K_{\beta,\mu} \text{ compact}\}$, Hardt's trivialization (\cite[Theorem~5.22]{Coste00}) refined by CAD (\cite[Theorem~2.10]{Coste00}) in $\Rchart$ yields a finite partition of $P_0$ into cells $C_1(c_0),\dots,C_s(c_0)$ with reference points $\mu_j^0 \in C_j(c_0)$ and fiberwise pair-homeomorphisms $h_j : (K, K^\partial)|_{C_j(c_0)} \xrightarrow{\sim} C_j(c_0) \times (K_{\mu_j^0}, K^\partial_{\mu_j^0})$, defined with some auxiliary real parameter tuple $c_0$.
+  Inductive cell validity (totality, single-valuedness, relative continuity, and strict ordering of cell-bounding functions, which guarantees path-connectedness of each $C_j(c_0)$), partitioning of $P_0$, and bijectivity and continuity of $h_j$ and $h_j^{-1}$ are all first-order properties of $(c_0, \mu_1^0,\dots,\mu_s^0)$ in $\Rchart$.
+  Applying parameter-free definable choice in the o-minimal structure $\Rchart$ selects a unique parameter-free definable tuple $(c_0^*, \mu^{0*})$.
+  Recording the fixed finite subset $J_{\mathrm{true}} \subseteq \{1,\dots,s\}$ of cells on which $(\Lambda/\rho)_* \neq 0$ yields a completely parameter-free $\Rchart$-formula defining $B_{\beta,a,v,u}$, and hence parameter-free $\Rchart$-formulas defining $D_{\beta,a,v}$ and $E_{\beta,a,v,r}$.
+\end{enumerate}
+
+Now enumerate all branches $\beta$, all ranks $0 \le r \le m_\beta$, and all rational tensor lists $v \in \mathcal{V}_N$ with $|p_i| \le \lfloor N^{C_0}\rfloor$ and $1 \le q_i \le \lfloor N^{C_0}\rfloor$ (total count $\poly_\varphi(N)$).
+By \Cref{lem:homology-criterion}, $\#E_{\beta,a,v,r} \le C_{\beta,r}$ for a fixed constant $C_{\beta,r}$.
+For each $1 \le i \le C_{\beta,r}$, the formula $\eta_{\beta,r,i}(a,v,y)$ stating ``$y$ is the $i$-th element of $E_{\beta,a,v,r}$ in lexicographic order'' is a fixed parameter-free formula in $\Rchart$.
+Using \Cref{thm:algo}(i) (for $\Rchart$), test whether $\exists y\,\eta_{\beta,r,i}(a,v,y)$ holds; if so, test for each coordinate $1 \le k \le n$ whether $|y_k| \le 1+H$ (passing $1+H$ as a rational free-variable input to a fixed parameter-free $\Rchart$-formula, and discarding the point if any coordinate exceeds $1+H$).
+
+For each surviving coordinate $y_k$:
+\begin{itemize}
+  \item First test $y_k = 0$ via \Cref{thm:algo}(i).
+  \item Next, for $d = 1$: run binary search over $[-(1+H), 1+H]$ using dyadic midpoint comparisons (passing each dyadic midpoint $m$ as a rational free-variable input to \Cref{thm:algo}(i)) to locate $y_k$ within an interval of length $< 1/(4H^2)$ (taking $O(\log(2H))$ calls). Let $m \in \Q$ be the interval midpoint; any reduced rational $p/q$ with $\max(|p|, q) \le H$ inside the interval satisfies $|m - p/q| < 1/(8H^2) < 1/(2q^2)$, hence by Legendre's theorem appears among the $O(\log(2H))$ continued-fraction convergents of $m$.
+  \item For general $d \ge 2$: test $|y_k| \le 1$ via \Cref{thm:algo}(i); let $\tilde y_k := y_k$ if $|y_k| \le 1$ and $\tilde y_k := y_k^{-1} \in (-1,1)$ if $|y_k| > 1$ (noting that $y_k \in \cB(d,H) \iff y_k^{-1} \in \cB(d,H)$ via the reciprocal minimal polynomial, and performing binary search on $y_k^{-1}$ via the division-free tests $y_k \cdot m \lessgtr 1$). Binary search gives a rational approximation to $\tilde y_k$ of bit precision $b = \poly(d, \log(2H))$ required by Kannan--Lenstra--Lov\'asz~\cite[Theorem~1.19]{KLL88} (\Cref{ext:standard}(iii)). Run KLL with its polynomial time bound; if it outputs a candidate polynomial $Q \in \Z[T]$, factor $Q$ over $\Q[T]$ (via LLL), isolate all real roots of irreducible factors of degree $\le d$ and naive height $\le H$, and reciprocate if $|y_k| > 1$.
+  \item \emph{Exact equality certification:} For each candidate real algebraic number $\alpha \in \cB(d,H)$ (whose dense encoding has bit-length $\poly(d,\log(2H))$), test whether $y_k = \alpha$ using \Cref{thm:algo}(i) on the \emph{fixed-variable} formula $\chi_{\beta,r,i,k}(a,v,z) \equiv \exists y\,(\eta_{\beta,r,i}(a,v,y) \land y_k = z)$ at input $(a, v, \alpha)$ (valid because \Cref{thm:algo}(i) accepts arbitrary-degree algebraic inputs in $\cA_N$). This strictly prevents a transcendental coordinate lying close to a low-height algebraic number from passing.
+\end{itemize}
+Whenever all $n$ coordinates are certified as elements of $\cB(d,H)$, test membership $y \in S_a$ via \Cref{thm:algo}(i), collect $y$ into $L$, and deduplicate.
+By \Cref{lem:short-table,lem:homology-criterion}, every point of $S_a^{\tr} \cap \cB(d,H)^n$ appears in some $E_{\beta,a,v,r}$ with $v \in \mathcal{V}_N$ and is therefore certified and output in $L$, while every element of $L$ is verified to lie in $S_a \cap \cB(d,H)^n$.
+Total running time is $\poly_\varphi(\mathrm{size}(a), d, \log(2H))$.
+\end{proof}
+
+\subsection{Variable-Length Boolean Combinations and Bounded Quantifier Prefixes}\label{subsec:variable-length}
+
+We prove \Cref{thm:algo}(iii) via a polynomial-size single-cell cylindrical decomposition for variable-length lists of instances from fixed atomic families.
+
+\begin{lemma}[Single-Cell CAD for Variable-Length Lists]\label{lem:var-cad}
+Fix an ambient dimension $D_0 \ge 1$ and a finite collection $\mathcal{A} = (A_j(p; z))_{j \in J}$ of parameter-free definable families in an o-minimal expansion $\cR$ of $(\R,<,+,-,\cdot)$ ($z \in \R^{D_0}$).
+Given any $m \ge 1$ instances $S_i = \{z \in \R^{D_0} : A_{j_i}(p_i; z)\}$ ($1 \le i \le m$), there exists a cylindrical cell decomposition of $\R^{D_0}$ compatible with $S_1,\dots,S_m$ having at most $(m+1)^{O_{D_0,\mathcal{A}}(1)}$ cells, such that every cell $C$ and a chosen representative point $z_C \in C$ are described by one of finitely many fixed parameter-free $\cR$-formulas instantiated with at most $2(2^{D_0} - 1)$ original parameter tuples from $\{p_1,\dots,p_m\}$.
+Moreover, if $\cR = \cL_{\mathrm{eff}}$ and $p_1,\dots,p_m$ are densely encoded real algebraic tuples, the full cell tree, representative formulas, and truth vector $(S_1(C),\dots,S_m(C)) \in \{0,1\}^m$ on every cell are computable in deterministic bit time $\poly_{D_0,\mathcal{A}}(m, \max_i \mathrm{size}(p_i))$.
+\end{lemma}
+
+\begin{proof}
+We induct on $D_0 \ge 0$.
+For $D_0 = 0$, $\R^0$ is a single cell whose truth vector is decided in $m$ calls to \Cref{thm:algo}(i) in the effective case.
+For $D_0 \ge 1$, write $z = (z', t) \in \R^{D_0 - 1} \times \R$.
+For each fixed family $A_j(p; z', t)$, precompute (once, independent of $m$) via o-minimal CAD (\cite[Theorem~2.10]{Coste00}) and parameter-free definable choice a finite partition of $(p, z')$-space into parameter-free definable domains $D_{j,\alpha}(p, z')$ equipped with relatively continuous ordered section functions $f_{j,\alpha,1}(p,z') < \cdots < f_{j,\alpha,b_{j,\alpha}}(p,z')$ on whose sections and open bands the truth value of $A_j$ is constant.
+Form the $O((m+1)^2)$ level-$(D_0 - 1)$ predicates on $z' \in \R^{D_0 - 1}$ consisting of all domain conditions $D_{j_i,\alpha}(p_i, z')$ and all total pairwise section-comparison predicates
+\[
+  D_{j_i,\alpha}(p_i, z') \;\land\; D_{j_{i'},\alpha'}(p_{i'}, z') \;\land\; f_{j_i,\alpha,r}(p_i, z') \mathrel{\square} f_{j_{i'},\alpha',r'}(p_{i'}, z') \qquad (\square \in \{<, =\}),
+\]
+each drawn from a fixed finite list of parameter-free families using at most $2$ original parameter tuples.
+
+Apply the induction hypothesis in dimension $D_0 - 1$.
+On each resulting base cell $B \subseteq \R^{D_0 - 1}$, every instance $S_i$ lies in a single active domain $D_{j_i,\alpha(i)}(p_i, \cdot)$ (so its active sections restrict to continuous functions on $B$), and all pairwise orderings and equalities among active sections are constant on $B$.
+Deduplicating equal sections and sorting them strictly on $B$ (tested at the fixed-format representative point $z_B \in B$ via \Cref{thm:algo}(i) in the effective case) stacks at most $O(m+1)$ genuine cells (sections and open bands) above $B$.
+Each lifted cell is defined by $B$ together with at most two bounding sections, and its representative point extends $z_B$ by the section value, midpoint, endpoint $\pm 1$, or $0$; since level $r$ ($1 \le r \le D_0$) has $M_r = O\bigl((m+1)^{2^{D_0 - r}}\bigr)$ predicates, by induction the number of original parameter tuples referenced in any level-$k$ cell or representative is at most $\sum_{r=1}^k 2 \cdot 2^{D_0 - r} \le 2(2^{D_0}-1)$, and the total number of cells at level $k$ is $\prod_{r=1}^k O(M_r + 1) = O\bigl((m+1)^{\sum_{r=1}^k 2^{D_0 - r}}\bigr) = O\bigl((m+1)^{2^{D_0} - 2^{D_0 - k}}\bigr) = (m+1)^{O_{D_0,\mathcal{A}}(1)}$.
+In the effective case, every fixed-format test at a representative point runs in polynomial bit time by \Cref{thm:algo}(i).
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:algo}(iii)]
+Order the $D_0 := n + q$ variables ($q \le q_{\max}$) with the $n$ free variables $x = (x_1,\dots,x_n)$ first and the $q$ quantified variables $y = (y_1,\dots,y_q)$ last, and apply \Cref{lem:var-cad} to the $m$ atomic instances $S_1,\dots,S_m \subseteq \R^{n+q}$.
+On each leaf cell $C \subseteq \R^{n+q}$, the truth vector $(S_1(C),\dots,S_m(C)) \in \{0,1\}^m$ is constant, so evaluating the Boolean formula or circuit $\Phi$ on $C$ takes time $O(|\Phi|)$ (no DNF expansion).
+Propagating truth values back from level $n+q$ to level $n$---taking $\bigvee$ over child cells for $\exists y_k$ and $\bigwedge$ over child cells for $\forall y_k$---is exact because every child cell projects surjectively onto its parent cell.
+This yields a set $\cC_{\mathrm{sel}}$ of at most $(m+1)^{O_{n,q_{\max},\mathcal{A}}(1)}$ pairwise disjoint level-$n$ cells whose union equals $S \subseteq \R^n$, each belonging to a fixed finite list of parameter-free families instantiated with at most $2^{q+1}(2^n - 1) = O_{n,q_{\max}}(1)$ original parameter tuples.
+
+Because $C \subseteq S$ implies $C^{\alg} \subseteq S^{\alg}$ for every $C \in \cC_{\mathrm{sel}}$, we have $S^{\tr} \subseteq \bigcup_{C \in \cC_{\mathrm{sel}}} C^{\tr}$.
+In $\Rper$ with arbitrary real parameters, summing \Cref{thm:wilkie} over all $C \in \cC_{\mathrm{sel}}$ (noting that $\log \HW$ and $\log H_{\mathrm{naive}}$ are polynomially equivalent up to a factor of $d$ via~\eqref{eq:height-to-AN}) yields $\#(S^{\tr} \cap \Qbar^n(d,H)) \le \poly(m, d, 1+\log H)$.
+Over $\cL_{\mathrm{eff}}$ with densely encoded real algebraic parameters, \Cref{lem:var-cad} constructs $\cC_{\mathrm{sel}}$ and evaluates $\Phi$ in polynomial bit time, and taking the union (deduplicated) of the outputs of \Cref{thm:algo}(ii) on each $C \in \cC_{\mathrm{sel}}$ computes $L$ with $S^{\tr} \cap \cB(d,H)^n \subseteq L \subseteq S \cap \cB(d,H)^n$ in deterministic bit time polynomial in $m$, $d$, $\log(2H)$, the parameter bit-lengths, and $|\Phi|$.
+\end{proof}
+
+\begin{remark}[Semialgebraic approximation for variable-length Boolean combinations]\label{rem:var-approx}
+The exact same cell decomposition $\cC_{\mathrm{sel}}$ shows that any variable-length Boolean combination/circuit of $m$ instances from fixed atomic families in $\Rper$ (with arbitrary real parameters and bounded quantifier prefix) also inherits the semialgebraic inner/outer approximation of \Cref{thm:approx}, with total atom count, degree, and real-coefficient slot count polynomial in $m$ and $N$ (taking inner approximation on each selected cell $C \in \cC_{\mathrm{sel}}$ and uniting, and applying the same to the complement for $D^+$).
+\end{remark}

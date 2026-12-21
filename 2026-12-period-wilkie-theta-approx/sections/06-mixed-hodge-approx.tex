@@ -1,0 +1,345 @@
+\section{Mixed Hodge Degree Bounds and Semialgebraic Approximation}\label{sec:mixed-hodge-approx}
+
+In this section we prove our centerpiece theorem, \Cref{thm:approx}.
+To upgrade the qualitative semialgebraicity of \Cref{lem:hodge-semialg} and the qualitative homology criterion of \Cref{lem:homology-criterion} into polynomial-complexity semialgebraic inner and outer sets $D^- \subseteq S_a \subseteq D^+$ agreeing with $S_a$ on \emph{all} points of $F_N = \cA_N^n$, we first establish two quantitative pillars:
+\begin{enumerate}
+  \item a linear coordinate bound $\|v\|_\infty \le C q(v)$ and polynomial total degree bound $O_{\mathbb{V}}((1+H)^r)$ for the marked de Rham graph of integral mixed Hodge classes (\Cref{thm:mixed-hodge-deg,cor:Tv-poly}), giving $L^{O(1)}$-complexity semialgebraic descriptions of $\cT_v$ and $W_{\beta,a,v}$;
+  \item a polynomial-complexity marked semialgebraic trivialization in fixed dimension (\Cref{lem:poly-triv,cor:poly-homology}), giving a $D^{O(1)}$-complexity quantifier-free semialgebraic description of the relative $\F_2$-homology predicate~\eqref{eq:hom-test}.
+\end{enumerate}
+We then construct the finite inner-approximation test $D_L(a)$ using piecewise semialgebraic approximations $P_L$ on $U_L$, verify global soundness via continuous straight-line homotopy, prove completeness at $L = N^c$ via an ultraproduct uniform-moderate-radius argument, and apply parameter transfer and Thom-encoded CAD to finish the proof of \Cref{thm:approx}.
+
+\subsection{Linear Coordinate Bounds and Polynomial Total Degree for Mixed Hodge Graphs}\label{subsec:mixed-hodge-deg}
+
+Let $B$ be a smooth complex quasi-projective variety, and let $\mathbb{V}$ be an admissible, graded-polarized integral variation of mixed Hodge structure on $B$ with torsion-free lattice $\mathbb{V}_\Z$ and saturated weight filtration $W_i\mathbb{V}_\Z = W_i\mathbb{V}_\Q \cap \mathbb{V}_\Z$.
+Let $\cV$ denote the de Rham realization (regular-singular algebraic flat vector bundle over $B$), let $r := \rank W_0\mathbb{V}$, and let $Q$ be an integral polarization on $\Gr_0^W\mathbb{V}$ (clearing denominators by a fixed positive integer).
+For any integral Hodge class $v \in W_0\mathbb{V}_{\Z,b} \cap F^0\mathbb{V}_{\C,b}$, put
+\[
+  q(v) := Q([v]_0, [v]_0),
+\]
+where $[v]_0 \in \Gr_0^W\mathbb{V}_{\Z,b}$ is the weight-$0$ graded projection.
+Because $v$ is real ($\bar v = v$) and lies in $F^0 \cap \overline{F^0}$, if $[v]_0 = 0$ then for the largest weight $k \le -1$ with $[v]_k \neq 0$ we would have $[v]_k \in F^0\Gr_k^W \cap \overline{F^0\Gr_k^W} = 0$ (since $p \ge 0$ and $q \ge 0$ force $p+q \ge 0 > k$).
+Thus $q(v) \ge 0$, with $q(v) = 0 \iff v = 0$.
+For any real $H \ge 1$, define the marked de Rham graph of bounded-norm integral Hodge classes:
+\[
+  Z_H := \bigl\{(b, c(b)v) \in \cV : v \in W_0\mathbb{V}_{\Z,b} \cap F^0\mathbb{V}_{\C,b},\ q(v) \le H\bigr\},
+\]
+where $c(b)$ maps the flat lattice to the algebraic de Rham bundle (independent of marking).
+
+\begin{theorem}[Linear Coordinate Bound and Polynomial Total Degree for Mixed Hodge Graphs]\label{thm:mixed-hodge-deg}
+Let $\mathbb{V}$ and $\cV$ be as above over $B$.
+\begin{enumerate}
+  \item On any fixed finite collection of semialgebraic open patches $O_\alpha \subset B(\C)$ equipped with flat Betti markings, every integral Hodge class $v \in W_0\mathbb{V}_{\Z,b} \cap F^0\mathbb{V}_{\C,b}$ ($b \in O_\alpha$) satisfies
+  \begin{equation}\label{eq:linear-hodge-coord}
+    \|v\|_\infty \le C\,q(v)
+  \end{equation}
+  for a constant $C$ depending only on $\mathbb{V}$ and the marked patches.
+  \item For every $H \ge 1$, the set $Z_H$ is a closed algebraic subvariety of $\cV$ finite over $B$.
+  In any fixed quasi-projective embedding of $\cV$, the sum of the degrees of the projective closures of the distinct irreducible components of $Z_H$ (without multiplicities) is $O_{\mathbb{V}}\bigl((1+H)^r\bigr)$.
+  The same total-degree bound holds for the projection of $Z_H$ to $B$ (and likewise when restricting to $0 < q(v) \le H$ or fixed $q(v) = h \le H$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We establish (i) first for pure weight $0$, then for mixed variations, and finally deduce (ii).
+
+\paragraph{Step 1: Covering $B$ by bounded-argument punctured sectors.}
+Choose a smooth projective compactification $\bar B \supset B$ with normal-crossing boundary $\bar B \setminus B$, covered by finitely many local algebraic \'etale coordinate polydiscs (using Nash inverse branches on compact sub-polydiscs) after taking fixed finite power-root covers $w_j^{m_j} = z_j$ along boundary coordinates so that all local boundary monodromies are unipotent.
+In each coordinate direction: along a punctured boundary coordinate $w_j$, shrink the open inner disc to radius strictly $< e^{-2\pi}$ and cover by finitely many rotated open cut sectors of angular width $< 2\pi/m_j$ (so that $w_j \mapsto z_j = w_j^{m_j}$ is injective and $w_j = e^{2\pi i(x_j + i y_j)}$ satisfies $0 < x_j < 1$ and $y_j > 1$); along an ordinary (non-boundary) coordinate $z_j$ on a small open disc $D(0,\eps) \subset \overline{D}(0,\eps) \subset \Delta(0,1)$ with $\eps = \frac{1}{10}e^{-2\pi}$, shift the origin to $a = 2\eps \notin \overline{D}(0,\eps)$ and set $\tilde w_j := (z_j - a)/(1 - |a|)$, which has trivial (unipotent) monodromy around $a$, $|\tilde w_j| < \frac{3\eps}{1-2\eps} < e^{-2\pi}$ ($y_j > 1$), and $\arg\tilde w_j \in (5\pi/6, 7\pi/6)$ ($0 < x_j < 1$).
+Covering compact $\bar B$ by finitely many such vertical-strip sectors $\cS_\gamma$ produces a finite open semialgebraic cover of $B(\C)$.
+
+\paragraph{Step 2: Pure weight-$0$ linear coordinate bound.}
+Consider first the pure polarized weight-$0$ variation $\Gr_0^W\mathbb{V}$ on one sector $\cS_\gamma$.
+By Bakker--Klingler--Tsimerman~\cite[Definition~4.11 and \S4.5]{BKT20} (operating directly in the positive-definite symmetric form space, which lies inside the domain of the erratum~\cite{BKT20}), there is a finite list of fixed rational flat bases such that at every $b \in \cS_\gamma$, in at least one basis from this list the real symmetric matrix $h = (h_{ij})$ of the Hodge metric satisfies
+\[
+  |h_{ij}| \le C_1 h_{ii} \quad (\forall i,j), \qquad \prod_i h_{ii} \le C_1 \det h
+\]
+(changing back from any basis in this finite list to the fixed marking on $\cS_\gamma$ multiplies $\|w\|_\infty$ by at most a uniform constant).
+Setting $D_h := \diag(h_{11},\dots,h_{ss})$, the matrix $D_h^{-1} h$ has entries bounded by $C_1$ and determinant $\det(D_h^{-1}h) = (\det h)/\prod_i h_{ii} \ge C_1^{-1}$, so $(D_h^{-1}h)^{-1}$ has uniformly bounded entries by Cramer's rule.
+
+Let $w \neq 0$ be an integral Hodge class in $\Gr_0^W\mathbb{V}_{\Z,b}$, and put $q := Q(w,w) > 0$.
+Because the Weil operator acts as $+1$ on $H^{0,0}$ and $Q$ is symmetric of weight $0$, we have $h(e_i, w) = Q(C e_i, w) = Q(e_i, C w) = Q(e_i, w)$, i.e., $hw = Qw$ in matrix notation.
+Because the integral lattice, $Q$, and the finite list of rational bases are fixed, there is a fixed $\delta > 0$ such that every nonzero coordinate of $Qw$ satisfies $|(Qw)_i| \ge \delta$.
+By Cauchy--Schwarz for the positive-definite form $h$,
+\[
+  |(hw)_i| = |h(e_i, w)| \le \sqrt{h_{ii}\,h(w,w)} = \sqrt{h_{ii}\,q}.
+\]
+If $h_{ii} < \delta^2/q$, then $|(Qw)_i| = |(hw)_i| < \delta$, which forces $(hw)_i = 0$.
+Otherwise $h_{ii} \ge \delta^2/q$, giving $|(hw)_i|/h_{ii} \le \sqrt{q/h_{ii}} \le q/\delta$.
+Thus $\|D_h^{-1} h w\|_\infty \le q/\delta$, and consequently
+\[
+  \|w\|_\infty = \bigl\|(D_h^{-1}h)^{-1} D_h^{-1} h w\bigr\|_\infty \ll q.
+\]
+
+\paragraph{Step 3: Mixed linear coordinate bound via $\mathfrak{sl}_2$-splitting.}
+Now consider an integral Hodge class $v \in W_0\mathbb{V}_{\Z,b} \cap F^0\mathbb{V}_{\C,b}$ on $\cS_\gamma$.
+By Bakker--Brunebarbe--Klingler--Tsimerman~\cite[Theorems~3.11 and~5.4]{BBKT24} (\Cref{ext:standard}(iv)), the canonical $\mathfrak{sl}_2$-splitting of real mixed Hodge structures is functorial for morphisms of $\R$-MHS and maps $\cS_\gamma$ into a bounded subset of the real splitting variety $\cS(W)(\R)$; equivalently, the associated real grading operator $T_b \in \End(V_\R)$ (with $W_m = \bigoplus_{k \le m} \ker(T_b - kI)$) is uniformly bounded in operator norm on $\cS_\gamma$.
+Because $v$ defines a morphism of $\R$-MHS $\R(0) \to \mathbb{V}_b$ and $\R(0)$ is pure of weight $0$, functoriality yields $T_b v = 0$.
+Fix a constant linear splitting $s : \Gr_0^W V_\R \to W_0 V_\R$ of the projection $W_0 \to \Gr_0^W$.
+Then $s([v]_0) - v \in W_{-1} = \bigoplus_{k < 0} \ker(T_b - kI)$, so applying the weight-$0$ spectral projection kills $W_{-1}$ and fixes $v$:
+\[
+  v = \Biggl(\prod_{\substack{k < 0 \\ \Gr_k^W\mathbb{V} \neq 0}} \frac{T_b - kI}{-k}\Biggr) s([v]_0).
+\]
+Since $T_b$ is uniformly bounded on $\cS_\gamma$, Step~2 gives $\|v\|_\infty \ll \|[v]_0\|_\infty \ll q(v)$ on $\cS_\gamma$.
+Restricting back to any fixed marked semialgebraic open patch $O_\alpha \subset B(\C)$, each intersection $O_\alpha \cap \cS_\gamma$ has finitely many connected components, on each of which the two flat markings differ by a constant rational matrix; hence~\eqref{eq:linear-hodge-coord} holds on every $O_\alpha$.
+
+\paragraph{Step 4: Closed algebraicity, finiteness, and total degree bound.}
+Fix $H \ge 1$.
+On each of the finitely many sectors $\cS_\gamma$, the bound~\eqref{eq:linear-hodge-coord} leaves at most $O((1+H)^r)$ possible integral vectors $v \in W_0\mathbb{V}_\Z$ (as $\rank W_0\mathbb{V} = r$).
+For each fixed $v$, the sheet $\Gamma_{\gamma,v} := \{(b, c(b)v) : b \in \cS_\gamma,\ c(b)v \in F^0(b)\}$ is closed and complex-analytic over $\cS_\gamma$; hence $Z_H$ is locally a finite union of closed analytic sheets, so $Z_H$ is closed and complex-analytic in $\cV$ (and its image in $B$ is closed and complex-analytic in $B$).
+
+By Bakker--Grimm--Schnell--Tsimerman~\cite[Proposition~4.1 and Corollary~4.2]{BGST23} (applicable because monodromies at infinity are quasi-unipotent, hence have norm-$1$ eigenvalues), the transition between flat and algebraic frames on $\cS_\gamma$ is $\Ranexp$-definable.
+Moreover, allowing $v$ to vary over $\R^r$ defines a single $\Ranexp$-definable family of sheets $\Gamma_{\gamma,v}$ parameterized by $v \in \R^r$.
+Therefore $Z_H$ and its projection to $B$ are $\Ranexp$-definable closed complex-analytic subsets of quasi-projective varieties, hence closed algebraic subvarieties by Definable Chow (\Cref{ext:standard}(iv), \cite[Theorem~2.2]{MPT19}).
+Viewing $\cV \subset \PP(\cV \oplus \cO_B)$ inside its projective bundle compactification, $Z_H$ has no limit points at infinity (any limit point in the Zariski closure would be an analytic limit of $Z_H$, impossible because over every small neighborhood in $B$ there are only finitely many continuous graphs $\Gamma_{\gamma,v}$).
+Thus $Z_H \to B$ is proper and quasi-finite, hence a finite morphism.
+
+Finally, fix a quasi-projective embedding $\cV \hookrightarrow \PP^M$.
+For each dimension $0 \le d \le \dim \cV$, let $W_1,\dots,W_s$ be the distinct $d$-dimensional irreducible components of $Z_H$.
+For each $i$, the bad locus $B_i \subset W_i$ consisting of singular points of $W_i$ and intersections of $W_i$ with all other irreducible components $W' \neq W_i$ of $Z_H$ (including higher-dimensional components, since $W_i$ is an irreducible component) is a proper closed subvariety of $W_i$ of dimension $\le d-1$.
+A general codimension-$d$ linear subspace $L \subset \PP^M$ meets every $W_i$ transversely in $\deg(\overline{W_i})$ points avoiding $B_i$ and $\overline{W_i} \setminus W_i$.
+Every such intersection point is an isolated point of $Z_H \cap L$, and therefore an isolated point of $\Gamma_{\gamma,v} \cap L$ for any sector $\cS_\gamma$ and marking $v$ containing it.
+Because $(\Gamma_{\gamma,v} \cap L)$ forms a fixed $\Ranexp$-definable family parameterized by $(v, L)$, o-minimal uniform finiteness (\cite[Theorem~3.12]{Coste00}) bounds the number of isolated points in each $\Gamma_{\gamma,v} \cap L$ by a uniform constant independent of $v$ and $L$.
+Summing over the finitely many sectors $\cS_\gamma$, the $O((1+H)^r)$ markings $v$, and the finitely many dimensions $d$ proves $\sum_i \deg(\overline{W_i}) = O_{\mathbb{V}}((1+H)^r)$.
+The same linear slicing argument applies to the projection in $B$ and to subsets selected by $q(v) = h$ or $0 < q(v) \le H$.
+\end{proof}
+
+\begin{corollary}[Polynomial Semialgebraic Complexity of Short Rational Hodge Tables]\label{cor:Tv-poly}
+In the setting of \Cref{subsec:hodge-tables} (including the fixed full-axis Kummer $4$-cover block on $\G_m = \PP^1 \setminus \{0,\infty\}$, which is an admissible graded-polarized integral VMHS with unipotent monodromies at $0,\infty$), suppose a rational tensor list $v$ of fixed slot count has every coordinate numerator absolute value and positive denominator at most $L \ge 1$.
+Then $\cT_v$ (and hence $W_{\beta,a,v}$ in~\eqref{eq:Wav-def}) admits a real-coefficient quantifier-free semialgebraic description whose total atom count, formula length, polynomial degree, and dense real-coefficient slot count are all bounded by $(L+1)^{O(1)}$.
+\end{corollary}
+
+\begin{proof}
+Clear the fixed number of denominators in each vector $v_j$ separately; if any $v_j \notin W_0$ or any nonzero $\tilde v_j$ satisfies $q(\tilde v_j) \le 0$ then $\cT_v = \emptyset$ immediately, while $v_j = 0$ imposes no constraint.
+For each remaining nonzero $\tilde v_j \in W_0$, since the tensor constructions and polarizations are fixed, $0 < q(\tilde v_j) \le (1+L)^C$ for a fixed $C$.
+Applying \Cref{thm:mixed-hodge-deg}(ii) with $H = (1+L)^C$ gives a closed algebraic subvariety $Z_H \subset \cV_j$ of total projective-closure degree $D_0 \le (1+L)^{O(1)}$ in a fixed embedding $\cV_j \hookrightarrow \PP^M$.
+
+We recall that any reduced closed projective set $X = \bigcup_i X_i \subset \PP^M$ of total degree $D_0 = \sum_i \deg X_i$ is cut out set-theoretically by homogeneous polynomials of degree at most $D_0$: for any $p \in \PP^M \setminus X$ and each component $X_i$ of dimension $d_i$, choose a linear subspace $\Pi_0 \subset \PP^M$ of dimension $M - d_i - 2$ disjoint from the cone $C(p, X_i)$ (if $d_i = M-1$, $X_i$ is already a hypersurface of degree $\deg X_i$); projection from $\Pi_0$ maps $X_i$ finitely onto a hypersurface $Y_i \subset \PP^{d_i+1}$ of degree $\le \deg X_i$ not containing $\pi_{\Pi_0}(p)$, so pulling back the defining equation of $Y_i$ separates $p$ from $X_i$.
+Multiplying these separating forms across all $i$ and padding by a linear form nonvanishing at $p$ gives a degree-$D_0$ homogeneous polynomial vanishing on $X$ and nonvanishing at $p$.
+Taking a basis of the vector space $I_{D_0}(X)$ of degree-$D_0$ homogeneous polynomials vanishing on $X$ gives at most $\binom{D_0 + M}{M} = (1+L)^{O(1)}$ equations defining $X$ set-theoretically.
+
+Restricting $Z_H$ to the fixed semialgebraic open patch $O$ via the fixed affine coordinate charts gives a semialgebraic set $Z_H|_O$ of complexity $(1+L)^{O(1)}$.
+Because the flat Betti marking $c(b)^{-1}w \in W_0\mathbb{V}_\Z$ is locally constant on $Z_H|_O$, the graph $G_j$ of $b \mapsto c_j(b)\tilde v_j$ on $\{b \in O : c_j(b)\tilde v_j \in F^0_j(b)\}$ is a union of connected components of $Z_H|_O$.
+Applying fixed-dimension CAD with Thom derivative-closure before each projection step (\cite[Theorems~2.4, 2.17, and~2.27]{Basu14}, detailed in \Cref{subsec:poly-triv} below) decomposes $Z_H|_O$ into $(1+L)^{O(1)}$ connected semialgebraic cells, each cut out by a quantifier-free formula of complexity $(1+L)^{O(1)}$.
+Taking the union over the cells belonging to $G_j$, substituting $w_j := \sigma_j \tilde v_j$ directly into the quantifier-free description of $G_j$ (avoiding any extra projection), and intersecting over the fixed number of tensor slots $j$ and with $C_\beta$ yields the required $(1+L)^{O(1)}$ quantifier-free description of $\cT_v$ and $W_{\beta,a,v}$.
+\end{proof}
+
+\subsection{Polynomial-Complexity Marked Trivialization and Homology Test}\label{subsec:poly-triv}
+
+We next prove that the relative $\F_2$-homology predicate~\eqref{eq:hom-test} has polynomial semialgebraic complexity for any fixed-dimension semialgebraic family of description budget $D \ge 2$ (simultaneously bounding the number of marked sets, total atom count, formula length, and maximum polynomial degree; fixed quantifier blocks are eliminated first via~\cite[Theorem~2.27]{Basu14}).
+Here $D^{O(1)}$ hides exponents depending only on the fixed parameter and fiber dimensions.
+
+\paragraph{Thom-encoded single-cell CAD of polynomial size.}
+We first record the quantifier-free single-cell CAD bound used both here and in \Cref{subsec:proof-approx}.
+Given a family $\cP \subset \R[x_1,\dots,x_k]$ of $s$ polynomials of degree at most $d$ in fixed dimension $k$ ($s,d \le D$), augment $\cP$ with all partial derivatives $\partial_{x_k}^j f$ ($f \in \cP$, $1 \le j \le \deg_{x_k} f$) to obtain a $\partial_{x_k}$-closed family $\cP^*$ of size $O(sd)$.
+By~\cite[Theorem~2.17]{Basu14}, at most $(sd)^{O_k(1)}$ complete sign vectors $\sigma \in \{-1,0,+1\}^{\cP^*}$ are realized in $\R^k$.
+For any realized sign vector $\sigma$ and base point $x' \in \R^{k-1}$, put $R(\sigma, x') := \{x_k \in \R : \sgn(g(x', x_k)) = \sigma(g)\ \forall g \in \cP^*\}$.
+By Thom's Lemma, $R(\sigma, x')$ is always empty, a singleton, or an open interval, and crucially which of the latter two occurs depends \emph{only on $\sigma$}:
+\begin{itemize}
+  \item \emph{Case~A (Section):} Some $g \in \cP^*$ has $\sigma(g) = 0$ and $\sigma(\partial_{x_k}^j g) \neq 0$ for some $j \ge 1$. Taking the \emph{minimal} $j_0 \ge 1$ with $\sigma(\partial_{x_k}^{j_0} g) \neq 0$ and setting $m := j_0 - 1 \ge 0$ yields $h := \partial_{x_k}^m g \in \cP^*$ with $\sigma(h) = 0$ and $\sigma(\partial_{x_k} h) = \sigma(\partial_{x_k}^{j_0} g) \neq 0$, so $R(\sigma, x')$ is always a singleton (when nonempty) and a \emph{simple root} of $h(x',\cdot)$.
+  \item \emph{Case~B (Open band):} Every $g \in \cP^*$ with $\sigma(g) = 0$ has $\sigma(\partial_{x_k}^j g) = 0$ for all $j \ge 1$. Then every such $g(x', \cdot) \equiv 0$ identically whenever $R(\sigma, x') \neq \emptyset$, while all remaining polynomials in $\cP^*$ satisfy strict inequalities, so $R(\sigma, x')$ is always a nonempty open interval (when nonempty).
+\end{itemize}
+Eliminating the fixed-variable formulas $\exists x_k\,(x_k \in R(\sigma, x'))$ and $\exists x_k, y_k\,(x_k \in R(\sigma_1, x') \land y_k \in R(\sigma_2, x') \land x_k < y_k)$ via~\cite[Theorem~2.27]{Basu14} produces a base polynomial family $\cP_{\mathrm{base}} \subset \R[x_1,\dots,x_{k-1}]$ of size and degree $D^{O(1)}$.
+Recursing down to dimension $0$ decomposes $\R^k$ into $D^{O(1)}$ connected smooth semialgebraic cells (in fact, Nash cells): over any base cell $B$, for each Case~A section $\xi_\sigma : B \to \R$ defined by $h = \partial_{x_k}^m g$, constancy of all $\sigma(\partial_{x_k}^j h)$ fixes the exact $x_k$-degree $e \ge 1$ of $h(x',\cdot)$ with nonvanishing leading coefficient (giving local boundedness of roots), and by the closed form of Thom's Lemma applied to $\{h, \partial_{x_k} h, \dots, \partial_{x_k}^e h\}$, any cluster point of $\xi_\sigma(x'_n)$ as $x'_n \to x'_0 \in B$ lies in the same connected weak-sign set as $\xi_\sigma(x'_0)$ and hence equals $\xi_\sigma(x'_0)$ (as $h(x'_0,\cdot) \not\equiv 0$); thus $\xi_\sigma$ is continuous on $B$, and since $\partial_{x_k} h \neq 0$, real-analytic on $B$ by the analytic implicit function theorem, while every Case~B band is bounded by continuous Case~A sections or $\pm\infty$.
+Each cell is described without quantifiers by its base-cell sign vector together with $\sigma$, in size and degree $D^{O(1)}$.
+
+\begin{lemma}[Polynomial-Complexity Marked Semialgebraic Trivialization]\label{lem:poly-triv}
+Let $P_{\mathrm{par}} \subseteq \R^k$ be a semialgebraic parameter domain, and let $X_1(a), \dots, X_s(a) \subseteq [-1,1]^m$ be semialgebraic marked subsets (not required to be closed) whose joint description budget is at most $D \ge 2$.
+Then $P_{\mathrm{par}}$ can be partitioned into $D^{O(1)}$ path-connected semialgebraic pieces, each admitting a quantifier-free real-coefficient description of size and degree $D^{O(1)}$, such that over each piece $P$, the cube $[-1,1]^m$ together with all marked sets $X_1(a),\dots,X_s(a)$ is simultaneously topologically trivialized by a fiberwise homeomorphism compatible with every $X_i(a)$, with a reference simplicial complex of $D^{O(1)}$ simplices.
+\end{lemma}
+
+\begin{proof}
+We prove by induction on $m \ge 0$ the stronger statement that each piece $P$ admits a finite simplicial complex $L$ of size $D^{O(1)}$ and a joint homeomorphism $\Psi : P \times |L| \xrightarrow{\sim} P \times [-1,1]^m$ over $P$ (writing $\Psi(a,x) = (a, \psi_a(x))$) such that for each open simplex $\sigma^\circ$ of $L$ and each $i$, either $\psi_a(\sigma^\circ) \subseteq X_i(a)$ for all $a \in P$ or $\psi_a(\sigma^\circ) \cap X_i(a) = \emptyset$ for all $a \in P$.
+The base case $m = 0$ is Thom-encoded CAD of $P_{\mathrm{par}}$ adapted to the atomic polynomials defining $P_{\mathrm{par}}$ and the fiber conditions $0 \in X_1(a), \dots, X_s(a)$.
+
+Assume $m \ge 1$, and write fiber coordinates as $(z,t) \in \R^{m-1} \times \R$.
+First partition $P_{\mathrm{par}}$ into $D^{O(1)}$ CAD cells $P_0$ according to which atomic polynomials $f(a,z,t)$ vanish identically on the fiber $\R^m$ (using a CAD of the coefficient space in $a$); on each piece $P_0$, delete identically vanishing polynomials and record their truth values, keeping the original cube $[-1,1]^m$ as an additional marked set.
+Increase $D$ if necessary so all retained polynomials have total degree $\le D$ in $(z,t)$.
+
+\paragraph{Step 1: Coordinate shearing.}
+Apply the polynomial shear
+\[
+  z_i = y_i + t^{(D+1)^i} \qquad (1 \le i \le m-1).
+\]
+For every monomial $z^\alpha t^j$ of total degree $\le D$ ($0 \le \alpha_i, j \le D$), its highest $t$-exponent $j + \sum_{i=1}^{m-1} \alpha_i (D+1)^i$ is uniquely determined by base-$(D+1)$ expansion.
+Hence for every retained polynomial $f$ that is non-identically-zero in $(z,t)$ at $a \in P_0$, the sheared polynomial $\tilde f(a,y,t)$ has a $y$-independent nonzero leading $t$-coefficient at every $a \in P_0$.
+Similarly, the sheared cube-boundary polynomials $y_i + t^{(D+1)^i} \pm 1$ and $t \pm 1$ have leading $t$-coefficient $1 \neq 0$.
+Thus every polynomial in the sheared family $\cF$ is non-identically-zero in $t$ for \emph{all} $(a,y) \in P_0 \times \R^{m-1}$.
+The image of $[-1,1]^m$ lies inside $[-2,2]^{m-1} \times [-1,1]$, and the sheared degrees remain $D^{O(1)}$ in fixed dimension $m$.
+
+\paragraph{Step 2: Vertical stacking and inductive base triangulation.}
+Compute a Thom-encoded CAD of $P_0 \times [-2,2]^{m-1} \times [-1,1]$ adapted to $\cF$ (with variable order $a$, then $y$, then $t$).
+Over each base CAD cell $C$ in $(a,y)$-space, the real roots in $[-1,1]$ of all polynomials in $\cF$ form a finite strictly ordered list of continuous sections (including $t = \pm 1$), on which every polynomial in $\cF$ has constant sign, and between consecutive sections every polynomial in $\cF$ is nonzero of constant sign (ignoring any non-root projection sections).
+Rescale $[-2,2]^{m-1}$ to $[-1,1]^{m-1}$, mark the fibers of all base CAD cells $C$, and apply the induction hypothesis in dimension $m-1$.
+After refining the parameter pieces by one further CAD (retaining $D^{O(1)}$ complexity), each piece $P$ is a CAD cell (hence path-connected and locally connected) equipped with a finite simplicial complex $L$ of size $D^{O(1)}$ and a joint homeomorphism $\psi : P \times |L| \xrightarrow{\sim} P \times [-2,2]^{m-1}$ over $P$ such that each $P \times \sigma^\circ$ maps into a single base CAD cell $C_\sigma$.
+
+\paragraph{Step 3: Unique continuous extension to closed simplices.}
+Pull back the strictly ordered real-root sections over $C_\sigma$ to $P \times \sigma^\circ$.
+We claim each pulled-back section $g(a,b)$ extends uniquely and continuously to $P \times \overline{\sigma}$.
+Given $(a_0, b_0) \in P \times \partial\sigma$, take nested connected neighborhoods $U_j \times (B(b_0, 1/j) \cap \sigma^\circ)$ shrinking to $(a_0, b_0)$ (using local connectedness of the CAD cell $P$).
+The closures of the $g$-images of these connected sets form a nested sequence of nonempty compact connected intervals in $[-1,1]$, so their intersection is a compact connected set $I_0 \subseteq [-1,1]$.
+By continuity of coefficients and of $\psi$, every point of $I_0$ is a root of $F(a_0, \psi_{a_0}(b_0), \cdot) = 0$ where $F = \prod_{f \in \cF} f$; because every $f \in \cF$ is non-identically-zero in $t$ everywhere on $P_0 \times \R^{m-1}$, this root set is finite, forcing $I_0$ to be a singleton.
+Compactness gives continuity of the extension on $P \times \overline{\sigma}$.
+Over any proper open face $\tau^\circ \subset \partial\sigma$, the extended section must coincide at each point with one of the strictly ordered sections over $C_\tau$; by continuity and connectedness of $P \times \tau^\circ$, its index among the sections over $C_\tau$ is independent of $a \in P$.
+
+\paragraph{Step 4: Closed-piece cone models and compatible gluing.}
+For each open simplex $\sigma^\circ$ of $L$, define the \emph{pieces} $C_\alpha(a)$ to be the pulled-back root graphs and the open bands between consecutive root graphs over $\sigma^\circ$.
+By Step~3, the boundary $\overline{C_\alpha(a)} \setminus C_\alpha(a)$ is a union of strictly lower-dimensional pieces $C_\beta(a)$ (including any extra sections and sub-bands appearing between the boundary limits of a band on a proper face $\tau^\circ$), with an incidence partial order $\beta < \alpha$ independent of $a \in P$.
+Let $K$ be the order complex of this poset (chains have length at most $m+1$, so $\#K = D^{O(1)}$ without enumerating over all posets).
+
+For each piece $\alpha$ over $\sigma^\circ$, define its reference model $P_\alpha$ and fiberwise homeomorphism $\theta_{\alpha,a} : P_\alpha \xrightarrow{\sim} \overline{C_\alpha(a)}$:
+\begin{itemize}
+  \item If $\alpha$ is a graph piece, take $P_\alpha := \overline{\sigma}$ with center $c_\alpha := b_\sigma$ (barycenter of $\sigma$) and $\theta_{\alpha,a}(b) := (b, g(a,b))$.
+  \item If $\alpha$ is a band piece bounded by extended sections $l_a \le u_a$ on $\overline{\sigma}$ (with $l_a < u_a$ on $\sigma^\circ$), define a piecewise-linear function $r_\alpha : \overline{\sigma} \to [0,1]$ on the barycentric subdivision $\operatorname{sd}(\overline{\sigma})$ by assigning $r_\alpha(b_\tau) = 0$ if $l_a = u_a$ on $\tau^\circ$ and $r_\alpha(b_\tau) = 1$ if $l_a < u_a$ on $\tau^\circ$ (independent of $a \in P$).
+  Because $Z := \{b \in \overline{\sigma} : l_a(b) = u_a(b)\}$ is closed and a union of open faces, for any point $b$ in the open simplex $\operatorname{int}(\operatorname{conv}(b_{\tau_0},\dots,b_{\tau_p}))$ ($\tau_0 \subsetneq \cdots \subsetneq \tau_p$) we have $b \in \tau_p^\circ$, and $\tau_p^\circ \subseteq Z \implies \tau_j^\circ \subseteq \overline{\tau_p} \subseteq Z$ for all $j \le p$; hence $r_\alpha(b) = 0 \iff l_a(b) = u_a(b)$.
+  Define the pinched model and center $c_\alpha := (b_\sigma, 0)$ by
+  \[
+    P_\alpha := \bigl\{(b, w) : b \in \overline{\sigma},\ |w| \le r_\alpha(b)\bigr\}, \qquad
+    \theta_{\alpha,a}(b,w) := \biggl(b,\ \frac{l_a(b)+u_a(b)}{2} + \frac{u_a(b)-l_a(b)}{2}\frac{w}{r_\alpha(b)}\biggr)
+  \]
+  (taking the value $(b, l_a(b))$ when $r_\alpha(b) = 0$).
+  Squeezing gives joint continuity of $(a, b, w) \mapsto (a, \theta_{\alpha,a}(b,w))$; since $P_\alpha$ is compact and each $\theta_{\alpha,a}$ is bijective, its inverse is also jointly continuous.
+\end{itemize}
+Every positive-dimensional model $P_\alpha$ is star-shaped from $c_\alpha$: on each radial segment $[b_\sigma, b_1]$ ($b_1 \in \partial\sigma$), $r_\alpha$ decreases affinely from $1$ to $r_\alpha(b_1) \ge 0$ (as $\operatorname{sd}(\overline{\sigma})$ is a cone from $b_\sigma$), while $|w|$ increases linearly from $0$ along any ray from $c_\alpha$, so every ray from $c_\alpha$ in the affine hull of $P_\alpha$ hits the relative boundary $\partial P_\alpha$ in a unique point.
+
+We construct a joint homeomorphism $\Phi : P \times |K| \xrightarrow{\sim} P \times (|L| \times [-1,1])$ inductively on $\dim\alpha$.
+For $\dim\alpha = 0$, the correspondence is immediate.
+Assuming $\Phi$ is constructed on $P \times |K_{<\alpha}| \xrightarrow{\sim} \{(a,y) : y \in \overline{C_\alpha(a)} \setminus C_\alpha(a)\}$, write each point of $|K_{\le\alpha}|$ as $(1-\lambda)[\alpha] + \lambda z$ ($z \in |K_{<\alpha}|$, $0 \le \lambda \le 1$) and define
+\[
+  \Phi_{\alpha,a}\bigl((1-\lambda)[\alpha] + \lambda z\bigr) := \theta_{\alpha,a}\Bigl((1-\lambda)c_\alpha + \lambda\,\theta_{\alpha,a}^{-1}\bigl(\Phi_a(z)\bigr)\Bigr).
+\]
+Joint continuity at $\lambda = 0$ follows from compactness of $|K_{<\alpha}|$ (making $\mathrm{id}_P \times q$ a quotient map), and the star-shaped cone property makes $\Phi_{\alpha,a}$ a homeomorphism sending $|K_{\le\alpha}| \setminus |K_{<\alpha}|$ onto $C_\alpha(a)$ and matching $\Phi_a$ on $|K_{<\alpha}|$.
+Gluing across all $\alpha$, composing with $\psi_a$ and the inverse shear, and restricting to the closed subcomplex corresponding to the sheared image of $[-1,1]^m$ completes the induction.
+\end{proof}
+
+\begin{corollary}[Polynomial Semialgebraic Description of the Homology Test]\label{cor:poly-homology}
+Let $W \subseteq \R^n \times \R^m$ be a fixed-dimension semialgebraic set with description budget $D \ge 2$, and fix $0 \le r \le m$.
+Allowing $x \in \R^n$ and test data $u = (c,\eta,\Lambda,\rho) \in \cU$ to vary, the set of $(x,u)$ for which $K_{u,x}$ in~\eqref{eq:K-Kpartial} is compact and the relative $\F_2$-homology map $(\Lambda/\rho)_*$ in~\eqref{eq:hom-test} is nonzero admits a real-coefficient quantifier-free semialgebraic description of total atom count, formula length, degree, and coefficient slot count $D^{O(1)}$.
+\end{corollary}
+
+\begin{proof}
+Rescale $w := (v - c)/\eta$ so that $\widetilde K_{u,x}$ and $\widetilde K^\partial_{u,x}$ lie inside $[-1,1]^m$ with joint description budget $O(D)$.
+Compactness of $\widetilde K_{u,x}$ is equivalent to closedness (a first-order condition in three fixed quantifier blocks); eliminating it via~\cite[Theorem~2.27]{Basu14} produces a quantifier-free semialgebraic parameter domain $P_{\mathrm{cpt}}$ of complexity $D^{O(1)}$.
+Applying \Cref{lem:poly-triv} to $P_{\mathrm{cpt}}$ with the marked subsets $\widetilde K_{u,x}$ and $\widetilde K^\partial_{u,x}$ partitions $P_{\mathrm{cpt}}$ into $D^{O(1)}$ path-connected pieces of complexity $D^{O(1)}$.
+Along any path in a piece, pulling back $\Lambda/\rho$ via the joint trivialization yields a continuous pair homotopy, so the truth value of $(\Lambda/\rho)_* \neq 0$ (or $\widetilde K_{u,x} \neq \emptyset$ for $r=0$) is constant on each piece.
+Taking the union of those pieces where the test holds yields the desired $D^{O(1)}$-complexity quantifier-free formula.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:approx}}{Theorem 1.2}}\label{subsec:proof-approx}
+
+We now assemble \Cref{cor:Tv-poly,cor:poly-homology} with a piecewise semialgebraic approximation $P_L$ and an ultraproduct uniform-moderate-radius argument to prove \Cref{thm:approx}.
+
+\thmApprox*
+
+\begin{proof}
+By Goel's translation (\Cref{ext:goel}(ii)), every fixed formula in $\Rint$ reduces to $\Rchart \subseteq \Rper$.
+Absorbing any fixed real constants into the parameter $a$ and applying \Cref{prop:param-transfer}(ii), it suffices to prove the inner approximation $D^- \subseteq S_a$ with $D^- \cap F_N = S_a \cap F_N$ for a fixed parameter-free formula $\varphi(a,x)$ in $\Rper$ and algebraic parameters $a \in \cA_N^\ell$.
+Write $\varphi(a,x)$ in the fixed finite-branch normal form~\eqref{eq:normal-form} with branch carriers $W_{\beta,a,v}$ in~\eqref{eq:Wav-def} and comparison residual $\Delta_\beta(y) := \Psi_\beta(y) - I = c_\beta(b)^{-1}\sigma - I$.
+
+\paragraph{Step 1: Piecewise semialgebraic approximation $P_L$ on bounded charts $U_L$.}
+Fix an integer $L \ge 2$ and set $\eps := 2^{-L}$.
+Inside the extended open chart domain $O_{\beta,\mathrm{ext}}$ of each branch $\beta$ (which retains analytic extension margin past any closed box faces in $C_\beta$), define the semialgebraic domain $U_{\beta,L}$ by requiring all coordinates, inverses of nonzero normal coordinates $\zeta_j$, inverses of chart algebraic denominators, inverses of local \'etale Jacobian minors, and inverse frame coordinates to have modulus at most $2^L$, and requiring every positive real $4$-cover Kummer coordinate $s$ to satisfy $2^{-L} \le s \le 2^L$.
+
+We construct a piecewise semialgebraic matrix function $P_{\beta,L}$ on $U_{\beta,L}$ satisfying
+\begin{equation}\label{eq:PL-approx}
+  \bigl\|P_{\beta,L}(y) - \Delta_\beta(y)\bigr\| \le \eps \qquad \text{for all } y \in U_{\beta,L},
+\end{equation}
+whose graph $\Gamma_{\beta,L}(y, M)$ has atom count, degree, and real-coefficient slot count $L^{O(1)}$.
+On each branch, $c_\beta^{-1}$ is a fixed algebraic expression in regularized inverse matrices, algebraic transitions, and surviving complex or real Kummer logarithms, while the nilpotent matrix exponential is a polynomial of fixed degree.
+For each regularized inverse matrix, Cauchy's estimate on a finite cover by sub-boxes inside the extension margin gives a Taylor polynomial of degree $O(c_1 L)$ achieving accuracy $2^{-c_1 L}$ for any pre-chosen constant $c_1 > 0$.
+For each complex logarithm $\log \zeta_j$ (and similarly for $\log s$), partition $|\zeta_j| \in [2^{-L}, 2^L]$ into $2L$ disjoint half-open dyadic shells $[2^k, 2^{k+1})$ ($-L \le k \le L-2$) and $[2^{L-1}, 2^L]$; rescaling by $2^{-k}$ maps each shell into a fixed compact annular sector inside the analyticity margin, which is covered by finitely many boxes admitting degree-$O(c_1 L)$ Taylor approximations, and rescaling back adds only $k\log 2$ plus a fixed branch constant.
+Since all denominators and inverses are bounded by $2^L$ and the number of algebraic operations is fixed, error amplification is at most $2^{O(L)}$; taking $c_1$ sufficiently large yields~\eqref{eq:PL-approx}.
+Taking the Cartesian product over the fixed number of logarithm slots preserves $L^{O(1)}$ complexity, and algebraic chart transitions enter through a fixed-dimension semialgebraic graph relation.
+No continuity of $P_{\beta,L}$ across dyadic shell boundaries is required.
+
+\paragraph{Step 2: A finite soundness test $D_L(a)$ of complexity $L^{O(1)}$.}
+Enumerate all branches $\beta$ of~\eqref{eq:normal-form}, all rational tensor lists $v$ of fixed slot count whose coordinate numerator absolute values and positive denominators are at most $L$, and all coordinate projections $R : \R^M \to \R^r$ selecting $r \in \{0,\dots,m_\beta\}$ realified scalar rows of $\Delta_\beta$ (total count $L^{O(1)}$).
+Using the Euclidean norm in realified coordinates (extended Hermitianly to complexified coordinates, while $R$ extends $\C$-linearly to $R_\C$), we have $\|R\| = \|R_\C\| \le 1$.
+
+Define $D_L(a) \subseteq \R^n$ to be the set of all $x \in \R^n$ for which there exist $(\beta, v, R)$, an affine map $\Lambda : \R^{m_\beta} \to \R^r$, a center $z \in \R^{m_\beta}$, and radii $\eta > 0$, $\rho > 8\eps$, $\delta > 8\eps$ satisfying:
+\begin{enumerate}[label=\textup{(S\arabic*)}]
+  \item For every $m \in M_{\beta,v}(\C)$, if $\|m - I\| \le \delta$ and $R_\C(m - I) = 0$, then $m = I$.
+  \item Putting
+  \[
+    K := \bigl\{y \in W_{\beta,a,v}(x) \cap U_{\beta,L} : \|y - z\| \le \eta,\ \|\Lambda(y)\| \le \rho\bigr\}, \qquad
+    K^\partial := K \cap \{\|\Lambda(y)\| = \rho\},
+  \]
+  the set $K$ is compact and the relative $\F_2$-homology map $(\Lambda/\rho)_* : H_r(K, K^\partial; \F_2) \to H_r(\overline{\BB}^r, \Sph^{r-1}; \F_2)$ is nonzero (for $r = 0$, $K$ is nonempty and compact, with $\Lambda \equiv 0$, $\rho = 1$).
+  \item Every $y \in K$ satisfies
+  \begin{equation}\label{eq:PL-cert}
+    \|P_{\beta,L}(y)\| \le \frac{\delta}{2}, \qquad \|R P_{\beta,L}(y) - \Lambda(y)\| \le \frac{\rho}{2}.
+  \end{equation}
+\end{enumerate}
+Let us check the semialgebraic complexity of $D_L(a)$: by \Cref{cor:Tv-poly}, $W_{\beta,a,v} \cap U_{\beta,L}$ has description budget $L^{O(1)}$, so by \Cref{cor:poly-homology}, condition \textup{(S2)} admits a quantifier-free real-coefficient description of complexity $L^{O(1)}$.
+Conditions \textup{(S1)} (written over $\R$ via real/imaginary parts of $m \in M_{\beta,v}(\C)$ and an inverse matrix variable $\tilde m$ with $m\tilde m = I$) and \textup{(S3)} (written using the graph $\Gamma_{\beta,L}(y, M)$ and $\forall y, M$) are fixed-dimension first-order real algebraic formulas of complexity $L^{O(1)}$.
+Eliminating the universal blocks of \textup{(S1)} and \textup{(S3)} together with the existential block $(z,\eta,\Lambda,\rho,\delta)$ (a two-block $\exists\forall$ elimination) separately for each $(\beta, v, R)$ via~\cite[Theorem~2.27]{Basu14} and taking the union over the $L^{O(1)}$ choices shows that $D_L(a)$ has a quantifier-free real-coefficient description of complexity $L^{O(1)}$.
+
+\paragraph{Step 3: Global soundness ($D_L(a) \subseteq S_a$ for every real $x$).}
+Suppose $x \in D_L(a)$ is certified by $(\beta, v, R, z, \eta, \Lambda, \rho, \delta)$.
+For every $y \in K$, \eqref{eq:PL-approx}, \eqref{eq:PL-cert}, and $\delta, \rho > 8\eps$ give
+\[
+  \|\Delta_\beta(y)\| \le \frac{\delta}{2} + \eps < \frac{5}{8}\delta < \delta, \qquad
+  \|R\Delta_\beta(y) - \Lambda(y)\| \le \frac{\rho}{2} + \eps < \frac{5}{8}\rho < \rho.
+\]
+Crucially, both $\Lambda/\rho$ and $R\Delta_\beta/\rho$ are \emph{continuous} on the compact set $K$ (discontinuity of $P_{\beta,L}$ does not affect them).
+When $r = 0$, picking any $y \in K \neq \emptyset$ gives $\Psi_\beta(y) \in M_{\beta,v}(\C)$ by~\eqref{eq:psi-in-Mv} and $\|\Psi_\beta(y) - I\| < \delta$, so \textup{(S1)} yields $\Psi_\beta(y) = I$ and hence $x \in S_a$.
+When $r \ge 1$, on $K^\partial$ we have $\|\Lambda(y)/\rho\| = 1$ and $\|R\Delta_\beta(y)/\rho - \Lambda(y)/\rho\| < 5/8$, so the straight-line homotopy between $\Lambda/\rho$ and $R\Delta_\beta/\rho$ stays at norm $\ge 3/8 > 0$ on $K^\partial$.
+By \textup{(S2)} and the homology argument of \Cref{lem:homology-criterion} Step~2, $R\Delta_\beta$ must vanish at some $y \in K$.
+At that point, $\Psi_\beta(y) \in M_{\beta,v}(\C)$, $\|\Psi_\beta(y) - I\| < \delta$, and $R(\Psi_\beta(y) - I) = 0$; hence \textup{(S1)} forces $\Psi_\beta(y) = I$, giving $x \in S_a$ by~\eqref{eq:normal-form}.
+Thus $D_L(a) \subseteq S_a$ holds for all $a \in \R^\ell$ and all $L \ge 2$.
+
+\paragraph{Step 4: Completeness ($S_a \cap F_N \subseteq D_{N^c}(a)$) via uniform moderate radii.}
+We prove that there exists a constant $c = c(\varphi) \ge 1$ such that $S_a \cap F_N \subseteq D_{N^c}(a)$ for all $N \ge 2$ and $a \in \cA_N^\ell$.
+Suppose not: for every $j \ge 1$, choose $N_j \ge 2$, $a_j \in \cA_{N_j}^\ell$, and $x_j \in S_{a_j} \cap F_{N_j}$ such that $x_j \notin D_{N_j^j}(a_j)$.
+Pass to the ultrapower $\R^*$ with infinite scale $u := L := [N_j^j]$; then $N = [N_j] \in \sD$, $\eps = 2^{-L} \in \fm$, and every moderate positive quantity $M \in \cO$ satisfies $M \ll 2^L$ and $M^{-1} \gg 2^{-L} = \eps$.
+
+Run the exact construction in the proof of \Cref{lem:short-table} at scale $u$ to obtain a branch $\beta$, a real on-graph gap point $q = (a, x, y_0)$, its conjugation-invariant smooth low locus $Y$, a rational tensor list $v$ with numerators and denominators in $\sD$ (hence $\le L$, so $v$ is included in the enumeration of Step~2), the stabilizer $M_v = M_X$, and a rank-$r$ coordinate projection $R$ ($r = \dim_\C M_v$) such that $F := R\Delta_\beta$ satisfies
+\[
+  F(y_0) = 0, \qquad dF_{y_0}(T_{y_0} Y_\R) = \R^r, \qquad R_\C : \Lie(M_v)_\C \xrightarrow{\sim} \C^r.
+\]
+We now verify that every geometric radius needed to pass \textup{(S1)--(S3)} has a moderate inverse:
+\begin{enumerate}
+  \item \emph{Moderate isolation radius $\delta$ for \textup{(S1)}:}
+  Because $R_\C$ is an isomorphism on $\Lie(M_v)_\C$, \textup{(S1)} holds for some internal $\delta_0 > 0$.
+  Adjoining an inverse matrix variable $\tilde m$ ($m\tilde m = I$), the group $M_v(\C)$ is cut out by polynomial equations of fixed degree whose coefficients are polynomials in the denominator-cleared integer entries $\vec c$ of $v$.
+  Consider the single standard parametric RCF formula $\Theta(\delta; \vec c)$ expressing \textup{(S1)} over $\R$.
+  By standard Tarski--Seidenberg quantifier elimination, $\Theta(\delta; \vec c)$ is equivalent to a fixed Boolean combination of sign conditions on finitely many standard integer polynomials $Q_i(\delta; \vec c) \in \Z[\delta, \vec c]$.
+  Substituting the low integer parameters $\vec c \in \sD$ yields univariate integer polynomials $Q_i(\delta) \in \Z^*[\delta]$ of standard degree and coefficients in $\sD$.
+  By Cauchy's root lower bound, every nonzero real root of every non-identically-zero $Q_i$ has inverse in $\sD \subset \cO$.
+  Since $\Theta(\delta; \vec c)$ holds on $(0, \delta_0)$, it holds up to the smallest positive root $\alpha$ of all non-identically-zero $Q_i$ (or on all of $(0,\infty)$ if none exists); setting $\delta := \min(1, \alpha/2)$ (or $\delta := 1$) gives $\delta^{-1} \in \cO$ satisfying \textup{(S1)} without touching any real coefficients of $W_{\beta,a,v}$.
+
+  \item \emph{Moderate transverse disk $h(t)$ inside $W_{\beta,a,v}(x)$:}
+  Extend $\Delta_\beta$ and $F = R\Delta_\beta$ holomorphically in local real algebraic implicit coordinates $\xi = \pi_\xi(y)$ around $y_0$ to an ambient ball of moderate inverse radius with uniformly moderate first and second derivatives (\Cref{lem:real-lifting} Step~3); call this ambient extension $\widetilde\Delta_\beta$, and define the ambient affine map $\Lambda(y) := dF_{\xi(y_0)}(\pi_\xi(y) - \xi(y_0))$ on $\R^{m_\beta}$ (so $\|\pi_\xi(y) - \xi(y_0)\| \le \|y - y_0\|$).
+  Because $a, x$ are low algebraic numbers ($[\Q(a,x):\Q] \le N^{\ell+n} \in \sD$), substituting $(a,x)$ into the real low defining equations of $Y$ produces low real pivot equations $P_0(y) = 0$ cutting out $Y \cap \{(a,x) \text{ fixed}\}$ smoothly at $y_0$.
+  Moreover, $dF_{y_0} = R\Omega(q)$ is a low rational expression evaluated at the gap point $q$, so adjoining the $r$ rows of $\Lambda$ and complementary coordinate rows to $dP_0(y_0)$ yields a nonsingular square matrix whose inverse is moderate.
+  By the frozen-derivative quantitative implicit function theorem (exactly as in \Cref{lem:real-lifting} Step~3), we obtain a real-analytic (complex-analytic) section $h(t)$ on a ball around $0 \in \R^r$ of moderate inverse radius, with $h(0) = y_0$, $\Lambda(h(t)) = t$, and moderate Lipschitz constant.
+  By the identity theorem on this connected ball, $h(t)$ lies in $Y$ (so all equalities of $C_\beta$ hold along $h$), and both the Hodge condition $c_j(b)v_j \in F^0_j(b)$ (expressed globally on the chart by vanishing of all $(d_0+1)\times(d_0+1)$ minors of $[M_j(b) \mid c_j(b)v_j]$ in the fixed algebraic de Rham frame) and $\sigma_j v_j = c_j(b)v_j$ extend analytically from the real germ $(Y_\R, y_0)$ to the whole disk.
+  All strict inequalities of $C_\beta$ and $b \in O_\beta$ hold at $y_0$ with non-negligible margin (by the gap at $q$), hence persist on a smaller moderate-inverse ball; thus the entire disk lies inside $W_{\beta,a,v}(x)$.
+
+  \item \emph{Relative closedness inside $U_{\beta,L}$:}
+  Every bounded quantity defining $U_{\beta,L}$ is moderate at $y_0$, so on a moderate-inverse closed ball $\overline{B}(y_0, r_1)$ around $y_0$ all such quantities remain moderate (hence $\ll 2^L$, placing $\overline{B}(y_0, r_1) \subset U_{\beta,L}$), all strict inequalities of $C_\beta$ and $O_\beta$ hold everywhere on $\overline{B}(y_0, r_1)$, and $\widetilde\Delta_\beta(y) = \Delta_\beta(y)$ for every $y \in W_{\beta,a,v}(x) \cap \overline{B}(y_0, r_1)$ (by uniqueness of the local algebraic implicit branch inside $\overline{B}(y_0, r_1)$).
+  Because all remaining constraints defining $W_{\beta,a,v}(x)$ on $\overline{B}(y_0, r_1)$ are closed equations, $W_{\beta,a,v}(x) \cap \overline{B}(y_0, r_1)$ is compact.
+\end{enumerate}
+
+Choose a single moderate number $B \ge 2$ dominating all inverse radii above (including $r_1^{-1}$), $\delta^{-1}$, the Lipschitz constant of $h$, and the first- and second-derivative bounds of $\widetilde\Delta_\beta$ and $R\widetilde\Delta_\beta$ on $\overline{B}(y_0, r_1)$ (absorbing fixed dimensional constants).
+Set
+\[
+  z := y_0, \qquad \rho := \frac{1}{100 B^5}, \qquad \eta := 2B\rho = \frac{1}{50 B^4}
+\]
+(keeping $\rho = 1$ with $\eta = \frac{1}{50 B^4}$ when $r = 0$, as stipulated in \textup{(S2)}).
+Then $\rho < B^{-1}$, $\eta < B^{-1} \le r_1$, and for all $t \in \overline{\BB}^r$, $\|h(\rho t) - y_0\| \le B\rho < \eta$ and $\Lambda(h(\rho t)) = \rho t$, so $s(t) := h(\rho t)$ maps $(\overline{\BB}^r, \Sph^{r-1})$ continuously into $(K, K^\partial)$ as a right inverse of $\Lambda/\rho$.
+For every $y \in K \subseteq \overline{B}(y_0, \eta)$, Taylor's theorem for $\widetilde\Delta_\beta$ on the convex ball $\overline{B}(y_0, \eta)$ gives
+\[
+  \|\Delta_\beta(y)\| \le B\eta = \frac{1}{50 B^3} \le \frac{1}{200 B} < \frac{\delta}{4}, \qquad
+  \|R\Delta_\beta(y) - \Lambda(y)\| \le B\eta^2 = \frac{1}{25 B^2}\rho \le \frac{\rho}{100} < \frac{\rho}{4}.
+\]
+Since $\delta^{-1}, \rho^{-1} \in \cO$ and $\eps = 2^{-L} \in \fm$, we have $\delta > 8\eps$, $\rho > 8\eps$, and combining with~\eqref{eq:PL-approx} gives $\|P_{\beta,L}(y)\| \le \frac{\delta}{4} + \eps < \frac{\delta}{2}$ and $\|RP_{\beta,L}(y) - \Lambda(y)\| \le \frac{\rho}{4} + \eps < \frac{\rho}{2}$, verifying \textup{(S3)}.
+All of these conditions---compactness of $K$, existence of the continuous right inverse $s : (\overline{\BB}^r, \Sph^{r-1}) \to (K, K^\partial)$ of $\Lambda/\rho$ (or $y_0 \in K$ when $r = 0$), \textup{(S1)}, and \textup{(S3)}---are internal first-order statements in the superstructure ultrapower.
+Transferring via \L o\'s's theorem yields for $\cU$-almost every $j$ an ordinary witness for $x_j$ satisfying \textup{(S1)}, \textup{(S3)}, compactness of $K_j$, and a continuous right inverse $s_j$ of $\Lambda_j/\rho_j$; applying $H_r(-;\F_2)$ in ordinary $\R$ gives $(\Lambda_j/\rho_j)_* \circ (s_j)_* = \mathrm{id}_{\F_2}$, hence \textup{(S2)}.
+Thus $x_j \in D_{N_j^j}(a_j)$, contradicting our counterexample choice.
+This completes the proof of~\eqref{eq:sandwich-intro}.
+
+\paragraph{Step 5: Smooth Nash-cell covering.}
+Apply the Thom-encoded CAD of \Cref{subsec:poly-triv} to the polynomials defining $D^-$.
+As proved in \Cref{subsec:poly-triv}, this partitions $D^-$ into $N^{O_S(1)}$ pairwise disjoint connected smooth Nash cells, each contained entirely in $D^- \subseteq S_a$ and admitting a real-coefficient quantifier-free description of complexity $N^{O_S(1)}$.
+Setting $N := \lceil 2 + d(1+\log_2 H)\rceil$ via~\eqref{eq:height-to-AN} yields the stated covering of all real algebraic points of $S_a$ of coordinatewise degree $\le d$ and Weil height $\le H$.
+\end{proof}

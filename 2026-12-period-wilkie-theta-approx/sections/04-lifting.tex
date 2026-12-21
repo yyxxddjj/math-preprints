@@ -1,0 +1,219 @@
+\section{Simultaneous Real Lifting and Residue-Field Reduction}\label{sec:lifting}
+
+This section establishes the two foundational model-theoretic and analytic engines used throughout the paper.
+First, we prove the boundary-compatible simultaneous real lifting lemma on regularized period-comparison charts (\Cref{lem:real-lifting}), extending simultaneous congruence lifting and realification to general period matrices via the exact off-graph identity $d\Delta = (I+\Delta)\Omega$.
+Second, we recall log-only quantifier elimination for $\cR_0 \cup \{\log\}$ (\Cref{lem:log-qe}) and establish a residue-field reduction via a maximal elementary substructure $F \preceq \cR_0^*$ inside $\cO$ (\Cref{prop:residue-section,lem:fixing}), which allows us to lift arbitrary first-order witnesses in $\Rper$ without assuming continuity at box boundaries.
+
+\subsection{Boundary-Compatible Real Lifting on Period Comparison Charts}\label{subsec:real-lifting}
+
+We work in the nonstandard ultrapower $\R^* = \R^\N/\cU$ with infinite scale $u$, low scale $\sD$, moderate valuation ring $\cO$, and negligible maximal ideal $\fm$ fixed in \Cref{subsec:nonstd}.
+Consider a fixed finite collection of regularized period-comparison charts as in \Cref{def:languages}(ii) (compact real rational boxes inside algebraic \'etale coordinates $\zeta = (\zeta_1,\dots,\zeta_\ell)$ with normal-crossing boundary $\zeta_1\cdots\zeta_s = 0$, holomorphically regularized comparison matrix $C_{\reg}(\zeta)$ and its inverse on a strictly larger complex polydisc, together with any pre-fixed finite order of restricted real partial derivatives, restricted real Kummer logarithms on $[1/4,4]$, and restricted arctangent on $[-1,1]$).
+
+\begin{lemma}[Simultaneous Real Lifting on Period Charts with Boundary]\label{lem:real-lifting}
+Consider a fixed finite tuple of actual real inputs and function values on the above charts, together with finitely many additional moderate real coordinates.
+Then there exists a congruent true real chart point (in the same $\fm$-congruence class) that is a gap point for all low polynomials, on which every low polynomial that took a negligible value at the original point vanishes identically, and every real low polynomial that took a non-negligible value preserves its sign.
+Moreover, charts may share variables or be coupled by low polynomial equalities, and any evaluation originally lying inside a chart's closed box remains inside that closed box.
+\end{lemma}
+
+Here each chart is treated as its closed-box analytic graph; zero-extensions outside a closed box are handled by branching into the closed-box case and the strict outside-box case (where any strict outside-box inequality with non-negligible margin is preserved by the lemma).
+The lemma never asserts that a negligible strictly positive quantity remains strictly positive after lifting.
+
+\begin{proof}
+We proceed in three steps: boundary stratification, complexified comparison lifting, and matrix realification.
+
+\paragraph{Step 1: Boundary stratification and chart locality.}
+In each chart's local complex coordinates $\zeta = (\zeta_1,\dots,\zeta_\ell)$ with normal-crossing boundary $\zeta_1\cdots\zeta_s = 0$ (after restoring any box translation), let $J \subseteq \{1,\dots,s\}$ be the set of indices for which $|\zeta_j| \in \fm$.
+In each chart's independent coordinate slot, replace both $\re\zeta_j$ and $\im\zeta_j$ by $0$ for every $j \in J$.
+Because $C_{\reg}$, $C_{\reg}^{-1}$, and their pre-fixed finite-order partial derivatives extend holomorphically to a strictly larger polydisc with standard derivative bounds, this perturbation alters the chart inputs and outputs only by elements of $\fm$, keeping the point real in paired coordinates; any original coupling equations or box-face identities become negligible and will be restored exactly in Steps~2--3.
+
+For every surviving boundary index $j \notin J$ ($j \le s$), we have $|\zeta_j|^{-1} \in \cO$.
+By Goel's boundary regularization identity~\eqref{eq:goel-reg} (\Cref{ext:goel}(i)), on the stratum $Z_J^\circ = \{\zeta_j = 0 \text{ for } j \in J,\ \zeta_j \neq 0 \text{ for } j \notin J\}$ we have
+\[
+  C_{\reg}(\zeta)\big|_{\zeta_J = 0} = c_J(\zeta') \exp\biggl(-\sum_{j \notin J,\, j \le s} \frac{\log \zeta_j}{2\pi i} N_j\biggr),
+\]
+where the commuting nilpotent matrices $N_j$ make the matrix exponential a polynomial of fixed degree, and $c_J$ is the tangential limit comparison.
+By \Cref{ext:oai}(i), $c_J$ carries an effective path-geometric presentation covering all of $Z_J^\circ$ by finitely many Zariski opens and finite \'etale covers.
+For each surviving punctured coordinate $\zeta_j$ ($j \notin J$), we pick one of finitely many bounded-argument sectors with extra angular margin around the current argument; shifting branches of $\log\zeta_j$ changes it by an integer multiple of $2\pi i$ and shifts the Betti marking of $c_J$ compatibly by $\exp(k_j N_j)$.
+To guard against $|\zeta_j - 1| \in \fm$ (or arguments near $1$ in the explicit real Kummer logarithm and $\arctan x = \frac{1}{2i}\log\frac{1+ix}{1-ix}$ charts), every Kummer block uses the two-chart endpoint-coincidence cover of $\G_m$ avoiding $1$ (\Cref{ext:oai}(i)).
+In a conjugation-compatible Betti basis, $\overline{2\pi i} = -2\pi i$ and $N_j^{\mathrm{conj}} = -N_j$ (orientation reversal of loops under conjugation), so the signs in $-\frac{\log\zeta_j}{2\pi i} N_j$ and branch shifts match cleanly under complex conjugation.
+
+For derivatives, tangential partial derivatives of $C_{\reg}$ follow from the algebraic connection equation, while normal partial derivatives follow from the Euler--Sylvester recursion $\zeta_j \partial_{\zeta_j} C_{\reg} + C_{\reg}\frac{N_j}{2\pi i} = A_j(\zeta) C_{\reg}$ (\Cref{ext:goel}(i)).
+Along $\zeta_j = 0$, invertibility of $C_{\reg}$ forces $A_j|_{\zeta_j = 0} = C_{\reg}\frac{N_j}{2\pi i}C_{\reg}^{-1}$ to be nilpotent; differentiating $m \ge 1$ times yields a Sylvester operator $U \mapsto mU + U\frac{N_j}{2\pi i} - A_j|_{\zeta_j=0} U$, which is $mI + \text{nilpotent}$ and hence invertible via a fixed finite Neumann sum.
+Similarly, applying a mixed partial derivative $\partial^\alpha$ ($\alpha_j \ge 1$) to the Euler--Sylvester equation for $\zeta_j$ yields the same invertible operator $U \mapsto \alpha_j U + U\frac{N_j}{2\pi i} - A_j|_{\zeta_J=0} U$ for $\partial^\alpha C_{\reg}|_{\zeta_J=0}$ in terms of strictly lower total normal-order derivatives.
+By induction on total derivative order, $C_{\reg}$, $C_{\reg}^{-1}$, and all pre-fixed partial derivatives on $Z_J^\circ$ are fixed low rational functions of the stratum frame, its inverse, the Tate period, surviving Kummer logarithms, and algebraic coordinates, with denominator inverses in $\cO$.
+
+To verify uniform moderateness of the local presentation as surviving $|\zeta_j|$ approach $0$, choose a moderate $R \in \cO$ bounding all $|\zeta_j|^{-1}$ ($j \notin J$).
+For any standard $R \ge 1$, the set $K_R \subset Z_J^\circ(\C)$ cut out by the chart's compact sub-box (via the Nash inverse branch of the algebraic \'etale map) together with $|\zeta_j| \ge 1/R$ ($j \notin J$) is compact and semialgebraic.
+Because the finite open algebraic atlas and finite \'etale covers of $Z_J^\circ$ cover $K_R$, for every standard $R$ there exists $M \ge 1$ such that every point of $K_R$ lies in some chart whose local coordinates, regular denominator inverses, de Rham transition inverses, and nonzero \'etale Jacobian minor inverses are all bounded by $M$.
+The relation ``$M$ suffices on $K_R$'' is first-order semialgebraic in $(R,M)$; by real closed field quantifier elimination (Puiseux growth of semialgebraic functions), one may take $M \le C R^k$ for fixed $C,k$.
+Transferring to $\R^*$ gives $M \in \cO$, with constant Betti transition matrices on each of the finitely many connected semialgebraic pieces of the sector overlap.
+Choosing a local ball of moderate inverse radius $\rho_0^{-1} \in \cO$ small relative to all three of (i) a fixed fraction of $\min_{j \notin J} |\zeta_j|$, (ii) the polydisc extension margins $R_i - r'_i$, and (iii) a moderate inverse bound in $M$ (matching the fixed polynomial Lipschitz bounds of the chart denominators), all chart denominators, de Rham transitions, the unregularized comparison $c_J$, its inverse $c_J^{-1}$, and (via the algebraic connection) its first and second derivatives remain uniformly moderate throughout the ball.
+
+\paragraph{Step 2: Complexified pairing and joint gap representative.}
+Form the finite direct sum of all active stratum systems, Kummer systems, Tate components, and their complex conjugate systems over the product base (pairing any finite \'etale lift $\tilde p'$ on $\tilde W_\alpha$ with its conjugate lift $\overline{\tilde p'}$ on $\overline{\tilde W_\alpha}$).
+Retain the algebraic base coordinates, chart denominator inverses, frames, and inverse frames, and adjoin the extra moderate real parameters, function outputs, and input variables as free coordinates coupled by the low rational graph equations from Step~1 (cleared of denominators).
+Apply the constant invertible linear change of variables
+\begin{equation}\label{eq:realification-basis}
+  (a,b) \longmapsto \Bigl(\frac{a+b}{2},\, \frac{a-b}{2i}\Bigr)
+\end{equation}
+to every conjugate pair of coordinates and matrix entries.
+On block-diagonal matrices $\diag(M, M')$, \eqref{eq:realification-basis} is conjugation $U^{-1}\diag(M,M')U$ by the constant invertible matrix $U = \frac{1}{\sqrt{2}}\begin{psmallmatrix}I & iI\\ I & -iI\end{psmallmatrix}$, hence preserves matrix multiplication, inversion, the identity, and differentiation, while converting the anti-holomorphic swap $\tau(a,b) = (\bar b, \bar a)$ into coordinatewise complex conjugation.
+In these realified coordinates, the initial point $p$ is real, all entries and inverses are moderate, and $p$ lies on the complexified comparison graph.
+
+By \Cref{ext:oai}(iii)(a), there exists a complex on-graph gap point $q \equiv p$.
+Since low polynomials have moderate Lipschitz constants on moderate boxes (\Cref{subsec:nonstd}), every low polynomial that took a negligible value at $p$ (including the cleared-denominator output equations and any box-face equalities that held up to $\fm$) takes a negligible value at $q$, and therefore vanishes identically at $q$ by the gap property.
+
+\paragraph{Step 3: Matrix realification via $d\Delta = (I+\Delta)\Omega$.}
+Let $Y$ be the exact low locus of $q$ in the complexified ambient smooth algebraic space (base, frames, and free coordinates).
+Because $p$ is real and $q \equiv p$, we have $\bar q \equiv \bar p = p \equiv q$.
+For any low polynomial $f$ vanishing at $q$, its coefficient-conjugate $f^\sigma$ is again a low polynomial satisfying $f^\sigma(q) \equiv f^\sigma(\bar q) = \overline{f(q)} = 0$, hence $f^\sigma(q) = 0$ by the gap property.
+Thus $Y$ is invariant under coordinatewise complex conjugation.
+By \Cref{ext:oai}(ii), $Y$ is smooth at $q$, and taking real and imaginary linear combinations $(f + f^\sigma)/2$ and $(f - f^\sigma)/(2i)$ of low generators yields $c_Y := \codim Y$ \emph{real} low polynomials $P = (P_1,\dots,P_{c_Y})$ vanishing on $Y$ whose Jacobian $dP(q)$ has full rank $c_Y$, with a nonzero $c_Y \times c_Y$ minor whose inverse lies in $\cO$.
+
+On the smooth algebraic ambient space, fix local real algebraic implicit coordinates $\xi$ near $p$ (solving dependent ambient variety equations via a real nonzero Jacobian minor with moderate inverse, keeping the independent variables $\xi$ and using Schwarz reflection on a conjugation-symmetric ball $B(\xi(p), \rho_0/2)$ of moderate inverse radius around the real point $\xi(p)$).
+Write $c(x)$ for the paired realified comparison matrix, $\sigma$ for the paired realified frame, and define the comparison residual and algebraic connection form
+\[
+  \Delta := c(x)^{-1}\sigma - I, \qquad
+  \Omega := \sigma^{-1}\bigl(d\sigma - A(x)\sigma\bigr), \qquad \text{where } dc = A(x)c.
+\]
+Differentiating $c^{-1}c = I$ yields $d(c^{-1}) = -c^{-1}A(x)$, whence the exact off-graph identity
+\begin{equation}\label{eq:dDelta-identity}
+  d\Delta = d(c^{-1}\sigma) = c^{-1}(d\sigma - A\sigma) = (c^{-1}\sigma)\,\sigma^{-1}(d\sigma - A\sigma) = (I+\Delta)\Omega.
+\end{equation}
+Because $I+\Delta = c^{-1}\sigma$ is invertible everywhere on the ambient neighborhood (not merely on the comparison graph), we have $\rank(d\Delta|_{TY}) = \rank(\Omega|_{TY})$ throughout the neighborhood, with $d\Delta(q) = \Omega(q)$ at $q$ (where $\Delta(q) = 0$).
+Furthermore, $\Delta$ extends holomorphically in the implicit coordinates $\xi$ to the conjugation-symmetric ball $B(\xi(p), \rho_0/2)$ with $\Delta(\bar \xi) = \overline{\Delta(\xi)}$ and uniformly moderate first and second derivatives, and the differential of the extension at $q$ is a low rational expression in the ambient coordinates.
+
+Put $r := \rank(\Omega|_{T_q Y})$.
+Using the chosen $c_Y \times c_Y$ pivot minor of $dP$ to parametrize $TY$, every $(r+1)\times(r+1)$ minor of $\Omega|_{TY}$ clears denominators to a low polynomial vanishing at $q$, hence vanishing identically on $Y$, while a chosen $r \times r$ minor is nonzero at $q$ with moderate inverse and hence stays nonzero on a congruence neighborhood of $q$ in $Y$.
+Thus $\rank(d\Delta|_{TY}) = r$ is constant near $q$ on $Y$.
+Select $r$ scalar rows $\Delta_I$ of the realified matrix $\Delta$ whose differentials are linearly independent on $T_q Y$, and form the combined real-analytic map $\mathcal{J} := (P, \Delta_I)$ of $c_Y + r$ equations.
+By construction, $d\mathcal{J}(q)$ has full rank $c_Y + r$ with a nonsingular $(c_Y + r)\times(c_Y + r)$ column minor whose inverse is moderate.
+Partition the independent ambient coordinates $\xi = (z, w)$ into $c_Y + r$ pivot coordinates $z$ and the remaining free coordinates $w$, with $\xi(q) = (z_0, w_0)$ and $\xi(p) = (z_p, w_p)$ real.
+
+Pick a moderate $B \ge 2$ bounding $\rho_0^{-1}$, $\|(\mathcal{J}_z(z_0,w_0))^{-1}\|$, and the first and second derivatives of $\mathcal{J}$ on $B(\xi(p), \rho_0/2)$ (absorbing fixed dimensional constants).
+Set $b := (16B^3)^{-1}$ and $\delta_{\mathrm{free}} := b/(16B^2)$.
+For any $w \in \overline{B}(w_0, \delta_{\mathrm{free}})$, the frozen-derivative Newton operator
+\[
+  T_w(z) := z - \mathcal{J}_z(z_0, w_0)^{-1} \mathcal{J}(z, w)
+\]
+satisfies $\|dT_w(z)\| \le B \cdot B(b + \delta_{\mathrm{free}}) \le \frac{1}{8B} < \frac{1}{2}$ on $\overline{B}(z_0, b)$ and $\|T_w(z_0) - z_0\| \le B^2\delta_{\mathrm{free}} = \frac{b}{16} < \frac{b}{8}$, so $T_w$ contracts $\overline{B}(z_0, b)$ into itself and yields a unique holomorphic implicit graph $z = \psi(w)$ on $B(w_0, \delta_{\mathrm{free}})$ with $\psi(w_0) = z_0$ and $\|\psi(w) - z_0\| \le 2B^2\|w - w_0\|$.
+
+On a sufficiently small neighborhood of $w_0$, the graph $\xi = (\psi(w), w)$ lies inside $Y$ (since $P = 0$ cuts out $Y$ smoothly near $q$).
+On $Y$ near $q$, $\rank(d\Delta|_{TY}) = r = \rank(d\Delta_I|_{TY})$, so every row of $d\Delta|_{TY}$ is a linear combination of the rows of $d\Delta_I|_{TY}$; since $\Delta_I \equiv 0$ along the graph, $d\Delta \equiv 0$ along the graph near $w_0$, forcing $\Delta \equiv 0$ near $w_0$ (as $\Delta(q) = 0$).
+By the internal holomorphic identity theorem on the connected ball $B(w_0, \delta_{\mathrm{free}})$, both $\Delta \equiv 0$ and every polynomial vanishing on $Y$ vanish identically on the entire implicit graph $\{(\psi(w), w) : w \in B(w_0, \delta_{\mathrm{free}})\}$.
+
+Now set $w := w_p$ (real, with $\|w_p - w_0\| \in \fm < \delta_{\mathrm{free}}$) and let $q_\R$ be the corresponding point $\xi(q_\R) = (\psi(w_p), w_p)$ (if there are no free coordinates, $q_\R = q$).
+Then $\xi(q_\R) \equiv \xi(q) \equiv \xi(p)$, so $\xi(q_\R)$ and $\overline{\xi(q_\R)}$ both lie in the real-centered ball $B(\xi(p), \rho_0/2)$, with $\|\overline{\psi(w_p)} - z_0\| \le \|\psi(w_p) - z_0\| + \|\overline{z_0} - z_0\| \in \fm < b$.
+Because $\mathcal{J}$ satisfies Schwarz reflection $\mathcal{J}(\bar \xi) = \overline{\mathcal{J}(\xi)}$ on $B(\xi(p), \rho_0/2)$ and $w_p$ is real, $\mathcal{J}(\overline{\psi(w_p)}, w_p) = \overline{\mathcal{J}(\psi(w_p), w_p)} = 0$.
+Uniqueness in $\overline{B}(z_0, b)$ forces $\overline{\psi(w_p)} = \psi(w_p)$, hence $q_\R$ is real (its dependent ambient coordinates are likewise real by uniqueness of the real implicit algebraic branch near $p$).
+
+Finally, $q_\R$ retains the full gap property: if a low polynomial $f$ satisfies $f(q_\R) \in \fm$, then $f(q) \equiv f(q_\R) \in \fm$, so $f(q) = 0$ by the gap at $q$, hence $f$ vanishes on $Y$ and therefore $f(q_\R) = 0$; conversely, if $f(q_\R) \neq 0$, then $f(q_\R) \in \cO \setminus \fm = \cO^\times$, and every non-negligible real test preserves its sign by congruence.
+Evaluating the low rational output expressions from Step~1 on the locked stratum $Z_J^\circ$ recovers true real chart values and derivatives; surviving boundary coordinates stay nonzero, zeroed ones remain zero, and closed-box inequalities are preserved (snapping to the face if the distance to a face was negligible, and staying on the same side otherwise).
+\end{proof}
+
+\begin{remark}[Fixing algebraic constants and bounded-power logarithms]\label{rem:fix-constants}
+Two immediate consequences of \Cref{lem:real-lifting} will be used repeatedly:
+\begin{enumerate}
+  \item \textbf{Fixing low algebraic numbers:} If a finite tuple of real algebraic numbers has defining nonzero integer polynomials of degree and coefficient bit-length in $\sD$ (so Cauchy's root bound places them in $\cO$), replacing each polynomial by its squarefree part keeps degree and coefficient bit-length in $\sD$ (by Mignotte's bound) and ensures distinct roots are separated by at least $\exp(-a)$ for some $a \in \sD$ (by the discriminant bound). Hence any congruent lifted point satisfying the same defining equations must fix those algebraic coordinates \emph{identically}.
+  \item \textbf{Fixing $b = (\exp t)^M$ with $M \in \Z^*_{\ge 1} \cap \sD$:} If $t \in [-1,1]$ satisfies $(\exp t)^M = b$ where $b > 0$ is already fixed by constraints preserved under lifting, then introducing a single real Kummer variable $v \in [1/4,4]$ (noting $[e^{-1},e] \subset (1/4,4)$) with the chart relation $\log v = t$ and the low polynomial equation $v^M = b$ uniquely fixes both $v$ and $t$ by strict monotonicity of $v \mapsto v^M$ on $(0,\infty)$, using only one Kummer chart slot independent of $M$.
+\end{enumerate}
+\end{remark}
+
+\subsection{Log-Only Elimination and Residue-Field Reduction}\label{subsec:residue}
+
+Let $\cR_0$ be the restricted chart structure from \Cref{def:languages}(iii) (real ordered field expanded by the fixed finite list of regularized period charts, restricted real Kummer $\log$ on $[1/4,4]$, restricted $\arctan$ on $[-1,1]$, and all orders of their restricted partial derivatives, extended by $0$ outside their compact boxes).
+Note that restricted exponentiation $e_0$ on $(-1,1)$ (and $e_c$ on $[-1,1]$) is $\emptyset$-definable in $\cR_0$ as the inverse of restricted Kummer $\log$ on $[1/4,4]$ (since $\log 4 > 1$).
+Let $L_0^*$ be the definitional expansion of $\cR_0$ obtained by adjoining a function symbol for every parameter-free $\cR_0$-definable total function (with global $\log(x)$ set to $0$ for $x \le 0$).
+
+\begin{lemma}[Log-Only Quantifier Elimination; cf.\ {\cite[(3.9), (4.9)--(4.10)]{DMM94}}]\label{lem:log-qe}
+Every first-order formula in the expansion $\cR_0 \cup \{\exp\}$ is equivalent to a quantifier-free formula in $L_0^* \cup \{\log\}$, and the graph of each function symbol of $L_0^*$ appearing in that formula is equivalent in $\mathrm{Th}(\cR_0)$ to a single existential formula in $\cR_0$ (hence invoking only finitely many partial derivative orders).
+\end{lemma}
+
+\begin{proof}
+Since $\cR_0$ is a reduct of $\Ran$ closed under all partial derivatives on compact boxes, $\cR_0$ is o-minimal~\cite[Corollary~5.13]{DMM94} and model complete~\cite[Theorem~16.2]{Miller10} (\Cref{ext:standard}(i)), so every parameter-free $\cR_0$-definable function graph is equivalent to a single existential $\cR_0$-formula.
+To verify that global $\exp$ can be eliminated in favor of $\log$ over the reduct $\cR_0$ (rather than full $\Ran$), let $M, N \models \mathrm{Th}(\cR_0 \cup \{\exp\})$, let $F \subseteq M$ and $F' \subseteq N$ be $\log$-closed $L_0^*$-substructures, and let $\sigma : F \xrightarrow{\sim} F'$ be an $L_0^*$-isomorphism preserving $\log$.
+Because $\cR_0$ is an o-minimal expansion of $(\R,<,+,-,\cdot)$, it admits parameter-free definable choice (selecting $0$ if present, otherwise picking a sign, taking an infimum, and selecting a midpoint or $\inf + 1$), so by Tarski--Vaught, $F \preceq M|_{\cR_0}$, $F' \preceq N|_{\cR_0}$, and $\sigma$ is $\cR_0$-partial elementary.
+
+Take $x \in F$ with $y = \exp(x) \notin F$ and put $y' = \exp(\sigma x)$.
+For every $c \in F_{>0}$, $y < c \iff x < \log c \iff \sigma x < \log(\sigma c) \iff y' < \sigma c$, so $y$ and $y'$ realize matching cuts over $F$ and $F'$, hence $y' \notin F'$ and $\sigma$ extends to an $L_0^*$-isomorphism $E := \dcl_{\cR_0}(F,y) \xrightarrow{\sim} \dcl_{\cR_0}(F',y') =: E'$ sending $y \mapsto y'$.
+Let $v_{\mathrm{nat}}$ be the natural archimedean valuation ($v_{\mathrm{nat}}(a) = v_{\mathrm{nat}}(b)$ iff $a/b$ is bounded above and below by standard positive integers).
+If $v_{\mathrm{nat}}(y) = v_{\mathrm{nat}}(c)$ for some $c \in F_{>0}$, then $|x - \log c| < k$ for a standard integer $k \ge 1$, whence $y = c\,e_0((x-\log c)/k)^k \in F$, contradiction.
+Thus $v_{\mathrm{nat}}(y) \notin v_{\mathrm{nat}}(F^\times)$; since $v_{\mathrm{nat}}(F^\times)$ is divisible, $v_{\mathrm{nat}}(F(y)^\times) = v_{\mathrm{nat}}(F^\times) \oplus \Z v_{\mathrm{nat}}(y)$.
+Because $\cR_0 \subset \Ran$ is polynomially bounded with field of exponents $\Q$ and the natural valuation ring $V_{\mathrm{nat}}$ is $\cR_0$-convex, the o-minimal valuation rank inequality (Wilkie's inequality~\cite[\S5]{vdDL95}, cf.~\cite[(3.9)]{DMM94}) applied to the rank-$1$ extension $E/F = \dcl_{\cR_0}(F,y)/F$ gives $\dim_\Q\bigl(v_{\mathrm{nat}}(E^\times)/v_{\mathrm{nat}}(F^\times)\bigr) \le 1$, and therefore $v_{\mathrm{nat}}(E^\times) = v_{\mathrm{nat}}(F^\times) \oplus \Q v_{\mathrm{nat}}(y)$.
+Hence every $w \in E_{>0}$ writes as $w = c\,y^q\,u$ with $c \in F_{>0}$, $q \in \Q$, and $1/k < u < k$ for some standard integer $k > 1$.
+Here $\log u$ is the unique $t$ with $|t| < k$ and $e_0(t/k)^k = u$, which is $\cR_0$-definable and preserved by $\sigma$, so $\log w = \log c + q x + \log u \in E$ and $\sigma(\log w) = \log(\sigma w)$.
+Iterating this adjunction over all elements in $\omega$ rounds produces $(\exp,\log)$-closed elementary substructures with an isomorphism extending $\sigma$.
+
+Finally, the quantifier-elimination proof for $(\exp,\log)$-closed substructures in~\cite[(4.5)--(4.10)]{DMM94} carries over verbatim to $L_0^* \cup \{\exp,\log\}$ (as noted in~\cite[(4.10)]{DMM94}): given an $(\exp,\log)$-closed isomorphism $\sigma : F \xrightarrow{\sim} F'$ into a $|M|^+$-saturated $N$ and $a \in M \setminus F$, if $v_{\mathrm{nat}}(\dcl_{\cR_0}(F,a)^\times) = v_{\mathrm{nat}}(F^\times)$ then $\dcl_{\cR_0}(F,a)$ is already $\log$-closed (using $e_0(t/k)^k = u$); otherwise one replaces $a$ by a positive $b_0 \in \dcl_{\cR_0}(F,a)$ with $v_{\mathrm{nat}}(b_0) \notin v_{\mathrm{nat}}(F^\times)$ (so $\dcl_{\cR_0}(F,b_0) = \dcl_{\cR_0}(F,a)$ by exchange) and iterates $b_{n+1} \in \dcl_{\cR_0}(F, |\log b_n|)$, either reaching a $\log$-closed rank-$1$ extension after finitely many steps (and climbing back via $\exp$) or forming a $\log$-closed union $\bigcup_{n \ge 0}\dcl_{\cR_0}(F,b_0,\dots,b_n)$ with $\Q$-independent valuations via~\cite[\S5]{vdDL95}, followed by $\omega$-round $\exp$-closure.
+Hence $\sigma$ already preserves all $\cR_0 \cup \{\exp\}$-formulas, and compactness yields the desired finite quantifier-free equivalence.
+\end{proof}
+
+We now construct an elementary substructure $F \preceq \cR_0^*$ inside $\cO$ that maps isomorphically onto the residue field $\cO/\fm$, giving a completely self-contained proof that handles arbitrary immediate extensions of the reduct $\cR_0$.
+
+\begin{proposition}[Residue-Field Section inside $\cO$]\label{prop:residue-section}
+Inside the ultrapower $\cR_0^*$, there exists a maximal elementary substructure $F \preceq \cR_0^*$ contained in $\cO$ and containing $\R$.
+The restriction of the residue projection $\cO \to \cO/\fm$ to $F$ is an ordered field isomorphism $F \xrightarrow{\sim} \cO/\fm$.
+In particular, every $x \in \cO$ admits a unique congruent representative $x^\circ \in F$.
+\end{proposition}
+
+\begin{proof}
+Because $\R \preceq \cR_0^*$ and $\R \subseteq \cO$, Zorn's lemma together with Tarski's elementary chain theorem yields a maximal elementary substructure $F \preceq \cR_0^*$ with $\R \subseteq F \subseteq \cO$.
+Since $F$ is a field contained in $\cO$, we have $F \cap \fm = \{0\}$, so $F \to \cO/\fm$ is an injective ordered field homomorphism.
+
+To prove surjectivity, suppose for contradiction that there exists $y \in \cO$ whose residue class does not lie in the image of $F$, so that $y - b \in \cO^\times$ for every $b \in F$.
+We claim that $E := \dcl_{\cR_0}(F, y)$ is contained in $\cO$.
+(This also follows from~\cite[Proposition~2.15]{vdDL95} since $\cO$ is $T_0$-convex; we give a direct self-contained proof.)
+Take any $z \in E$, and write $z = g(y)$ for an $F$-definable unary function $g$ in $\cR_0^*$.
+By o-minimality of $F \preceq \cR_0^*$, there exist finitely many points $c_1 < \cdots < c_k$ in $F$ partitioning $F$ into points and open intervals $(c_i, c_{i+1})$ ($c_0 := -\infty$, $c_{k+1} := +\infty$) on each of which $g$ is continuous and either constant, strictly increasing, or strictly decreasing.
+Since $y \notin F$, $y$ lies in one such open interval $(a_1, a_2)$ with $a_1, a_2 \in F \cup \{\pm\infty\}$.
+If $g$ is constant on $(a_1, a_2)$, picking any $c \in F \cap (a_1, a_2)$ gives $g(y) = g(c) \in F \subseteq \cO$.
+
+Assume now that $g$ is strictly increasing on $(a_1, a_2)$ (if strictly decreasing, replace $g$ by $-g$).
+We first bound $g(y)$ from above by an element of $\cO$:
+\begin{itemize}
+  \item If $a_2 = +\infty$: because $\cR_0$ is a reduct of $\Ran$, it is polynomially bounded~\cite{Miller94}, hence uniformly polynomially bounded in definable families. Thus there exists a standard integer $n \ge 1$ such that $\cR_0^* \models \exists M > 0\,\forall t > M\,(|g(t)| \le t^n)$. Since $g$ is $F$-definable and $F \preceq \cR_0^*$, there exists $M \in F_{>0}$ with this property. If $y \le M$, then $a_1 < y \le M$ places $M \in (a_1, +\infty) \cap F$, so $g(y) \le g(M) \in F \subseteq \cO$; if $y > M$, then $g(y) \le y^n \in \cO$ (as $y \in \cO$ and $n$ is standard).
+  \item If $a_2 \in F$: apply uniform polynomial boundedness in $F \preceq \cR_0^*$ to the $F$-definable function $h(s) := g(a_2 - 1/s)$ for $s > 0$ with $a_2 - 1/s > a_1$. There exist a standard integer $n \ge 1$ and $M \in F_{>0}$ (with $a_2 - 1/M > a_1$) such that $|h(s)| \le s^n$ for all $s > M$. Put $s_0 := (a_2 - y)^{-1} > 0$. Since $a_2 - y \in \cO^\times$, we have $s_0 \in \cO$. If $s_0 \le M$, then $y \le a_2 - 1/M \in (a_1, a_2) \cap F$, so $g(y) \le g(a_2 - 1/M) \in F \subseteq \cO$; if $s_0 > M$, then $g(y) = h(s_0) \le s_0^n \in \cO$.
+\end{itemize}
+Applying the exact same upper-bound argument to the strictly increasing $F$-definable function $\tilde g(t) := -g(-t)$ on $(-a_2, -a_1)$ at $-y \in \cO$ (which likewise satisfies $-y - b \in \cO^\times$ for all $b \in F$) bounds $g(y)$ from below by an element of $\cO$.
+By convexity of $\cO$, we conclude $g(y) \in \cO$, proving $E \subseteq \cO$.
+Because $\cR_0$ has definable choice, $E \preceq \cR_0^*$ strictly extends $F$ inside $\cO$, contradicting maximality.
+\end{proof}
+
+We now formalize which moderate tuples can be pinned down during simultaneous real lifting.
+A \emph{low constraint system} consists of a fixed number of chart evaluations (with closed-box constraints stated explicitly), additional moderate real variables, low real polynomial equalities, and strict low real polynomial inequalities whose values are non-negligible.
+A moderate tuple $a \in \cO^m$ is called \emph{fixable} if there exists a true real chart witness satisfying a low constraint system such that every congruent true real chart witness satisfying the same low constraint system (including its closed-box constraints) has the exact same coordinates $a$ (auxiliary variables need not be unique).
+By \Cref{rem:fix-constants}(i), every tuple of low real algebraic numbers (with defining degrees and coefficient bit-lengths in $\sD$) is fixable.
+
+\begin{lemma}[Residue Transfer and Fixing of Definable Outputs]\label{lem:fixing}
+Let $a \in \cO^m$ be a fixable tuple, and let $a^\circ \in F^m$ be its unique congruent representative in $F$ from \Cref{prop:residue-section}.
+\begin{enumerate}
+  \item For every fixed parameter-free first-order formula $\theta(x)$ in $\cR_0$, we have $\cR_0^* \models \theta(a)$ if and only if $F \models \theta(a^\circ)$.
+  \item For every fixed parameter-free $\cR_0$-definable total function $f : \R^m \to \R$, the value $b := f(a)$ lies in $\cO$, satisfies $b^\circ = f(a^\circ)$, and the extended tuple $(a, b)$ is again fixable; moreover, if $b \neq 0$, then $b \in \cO^\times$.
+  \item If $a_1 \in \cO$ is a coordinate of a fixable tuple $a$, then $\log(a_1) \in \cO$ (with $\log(a_1) = 0$ for $a_1 \le 0$), and $(a, \log(a_1))$ is again fixable; moreover, if $a_1 > 0$, then $|\log(a_1)| \in \sD$, and if $\log(a_1) \neq 0$, then $\log(a_1) \in \cO^\times$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), suppose $F \models \theta(a^\circ)$.
+By model completeness of $\cR_0$ (\Cref{ext:standard}(i)), $\theta(x)$ is equivalent in $\mathrm{Th}(\cR_0)$ to an existential formula $\exists w\,\psi(x, w)$ invoking only finitely many chart functions and partial derivative orders.
+Choose a witness $w_0 \in F^k$ with $F \models \psi(a^\circ, w_0)$.
+Flatten all function calls in $\psi$, splitting each chart evaluation into either its closed-box branch (explicitly imposing the closed-box inequalities and the true analytic graph relation) or its outside-box branch (explicitly imposing a strict outside-box inequality and setting the output to $0$), and select the single conjunctive branch realized by $(a^\circ, w_0)$ in $F$.
+Because $F \preceq \cR_0^*$ is a field contained in $\cO$, every chart evaluation and polynomial atomic value at $(a^\circ, w_0)$ belongs to $F$, hence is either $0$ or a unit in $\cO^\times$.
+In particular, every strict inequality---including every strict outside-box comparison---has non-negligible margin.
+
+Combine this $F$-witness $(a^\circ, w_0)$ with the existing low-constraint witness fixing $a$, adjoining the equality $x_{\mathrm{new}} = x_{\mathrm{old}}$ (whose residual $a^\circ - a$ lies in $\fm$).
+Applying \Cref{lem:real-lifting} produces a congruent true real chart witness on which $x_{\mathrm{new}} = x_{\mathrm{old}}$ holds identically, all equalities and closed-box conditions hold identically, and all strict inequalities (including outside-box strict comparisons) preserve their signs.
+By the fixing property of the old witness, $x_{\mathrm{old}} = a$, so $x_{\mathrm{new}} = a$, establishing $\cR_0^* \models \theta(a)$.
+Applying the same argument to $\neg\theta$ gives the converse.
+
+For (ii), let $b' := f(a^\circ) \in F \subseteq \cO$.
+Applying the exact same lifting construction to an existential $\cR_0$-formula defining $\operatorname{graph}(f)$ at $(a^\circ, b') \in F^{m+1}$ yields a congruent real chart witness $(a, b_{\mathrm{lift}}, w_{\mathrm{lift}})$ for $\operatorname{graph}(f)$ with $b_{\mathrm{lift}} \equiv b'$.
+Functionality of $f$ forces $b_{\mathrm{lift}} = f(a) = b$, so $b \equiv b' \in F$, giving $b \in \cO$ and $b^\circ = b' = f(a^\circ)$.
+Merging the lifted existential witness for $\operatorname{graph}(f)$ with the old fixing constraints for $a$ fixes $(a, b)$ (any congruent witness fixes $a$ by the old constraints, hence fixes $b = f(a)$ by functionality).
+Finally, if $b \neq 0$, then $\cR_0^* \models (f(a) \neq 0)$ gives $F \models (f(a^\circ) \neq 0)$ by (i), so $b^\circ = f(a^\circ) \in F^\times \subseteq \cO^\times$, whence $b \in \cO^\times$.
+
+For (iii), if $a_1 \le 0$ then $\log(a_1) = 0$ is trivially fixed by $y = 0$.
+If $a_1 > 0$, applying (ii) to the coordinate projection $a \mapsto a_1$ shows $a_1 \in \cO^\times$, so $|\log(a_1)| \in \sD$.
+Pick an internal positive integer $M \in \Z^*_{\ge 1} \cap \sD$ with $M \ge \max(1, |\log(a_1)|)$ (in fact any pre-specified $M \in \Z^*_{\ge 1} \cap \sD$ with $M \ge |\log(a_1)|$ works), set $t := \log(a_1)/M \in [-1,1]$ and $v := \exp(t) \in [e^{-1}, e] \subset (1/4,4)$, and apply \Cref{rem:fix-constants}(ii) ($\log v = t$, $v^M = a_1$, and $y = Mt$) to fix $(a, \log(a_1))$.
+Applying (ii) to the coordinate projection $(a, \log(a_1)) \mapsto \log(a_1)$ shows that if $\log(a_1) \neq 0$, then $\log(a_1) \in \cO^\times$.
+\end{proof}

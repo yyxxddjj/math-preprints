@@ -1,0 +1,142 @@
+\section{Technical Overview}\label{sec:overview}
+
+This section explains the main obstructions that separate period-integral and theta structures from Pfaffian structures, introduces the five core mechanisms of our proofs, and outlines how they assemble top-down into \Cref{thm:approx,thm:wilkie,cor:bianconi,thm:theta,thm:algo,thm:undec}.
+
+\subsection{Why Earlier Approaches Stall}\label{subsec:barriers}
+
+\paragraph{Barrier 1: Breakdown of Pfaffianity and sharp cellular parametrizations.}
+The proof of Wilkie's conjecture for $\Rexp$ and restricted Pfaffian structures in~\cite{BNZ24} rests on bounding the complexity of derivatives and zero counts uniformly via Pfaffian chains (sharp o-minimality).
+When an elliptic lattice $\Lambda_\tau = \Z + \tau\Z$ varies toward the cusp $\im\tau \to \infty$, or when a period matrix satisfies a Gauss--Manin connection with regular singular normal-crossing boundaries, its entries are Log-Noetherian rather than Pfaffian.
+Even when a definable set admits polylogarithmic-degree hypersurface interpolation~\cite{BCN26}, an interpolating hypersurface can contain arbitrarily many points of the transcendental part unless one controls the \emph{full} intersection structure down to zero-dimensional isolated witnesses.
+
+\paragraph{Barrier 2: Numerical height bounds versus bit-length bounds on Hodge relations.}
+In arithmetic geometry, finite-precision comparison theorems~\cite{OAI26} detect atypical period relations via rational Hodge tensors in the generic Mumford--Tate group $M_X$.
+For Wilkie counting, however, bounding the \emph{logarithmic height} (bit-length) of a rational Hodge tensor $v$ by $N^C$ would still allow $2^{N^C}$ distinct tensors---far too many for a polynomial bound $N^{O(1)}$.
+One genuinely needs \emph{numerical} bounds $|p_i|, q_i \le N^{C_0}$ on the numerators and denominators of a short rational basis of generic Hodge tensors, paired with a mechanism showing that each fixed rational table $v$ contributes only $O(1)$ isolated points outside $S_a^{\alg}$.
+
+\paragraph{Barrier 3: Tangencies defeat naive Taylor approximation for inner inclusion $D^- \subseteq S_a$.}
+Suppose we wish to build a semialgebraic inner approximation $D^- \subseteq S_a$ agreeing with $S_a$ on $F_N = \cA_N^n$.
+Replacing the period comparison map $\Psi(y) = c(b)^{-1}\sigma$ by a piecewise Taylor approximation $P_L(y)$ on a bounded domain $U_L$ is enough to \emph{decide} truth on $F_N$ (as in \Cref{thm:algo}(i)), because the non-feasibility gap prevents false algebraic inputs from coming within $2^{-N^d}$ of a solution.
+On arbitrary \emph{real} points $x \in \R^n$, however, a small approximate solution $\|P_L(y)\| \le \eps$ does not guarantee a true solution $\Psi(y) = I$ whenever the comparison graph is tangent to the constraint locus: an $\eps$-perturbation can create spurious near-zeros with no nearby true zero.
+To guarantee $D^- \subseteq S_a$ globally over $\R^n$, one must certify \emph{topologically stable} (transverse) zeros inside a semialgebraic carrier $W_{a,v}$ of polynomial complexity.
+
+\paragraph{Barrier 4: Projective embeddings erase the unnormalized factor of $\Theta(z,\tau)$.}
+For a principally polarized abelian variety $\cA_s = \C^g/(\Z^g+\tau\Z^g)$, theta functions of higher level provide a projective embedding $\cA_s \hookrightarrow \PP^M$, so the uniformization $(z,\tau) \mapsto (s(\tau), u_\tau(z))$ can be defined in $\Rper$ via mixed Shimura period charts (\Cref{thm:wilkie}).
+Projective coordinates, however, only determine \emph{ratios} of theta functions; recovering the unnormalized scalar value $\Theta(z,\tau)$ on the Siegel fundamental set $D_K$---including up to the cusp $\im\tau \to \infty$ and across the theta-null divisor $\Theta(0,\tau) = 0$---cannot be read off directly from the uniformization map.
+
+\subsection{Five Core Mechanisms}\label{subsec:mechanisms}
+
+We overcome these four barriers by combining five modular mechanisms, whose logical dependencies are depicted in \Cref{fig:architecture}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=0.75cm and 0.6cm,
+  box/.style={draw, rounded corners=3pt, fill=gray!8, align=center, inner sep=4.5pt, font=\footnotesize, text width=4.3cm},
+  ext/.style={draw, dashed, rounded corners=3pt, fill=DarkBlue!7, align=center, inner sep=4.5pt, font=\footnotesize, text width=4.3cm},
+  thm/.style={draw, thick, rounded corners=3pt, fill=DarkRed!8, align=center, inner sep=4.5pt, font=\footnotesize, text width=4.3cm},
+  uncond/.style={draw, thick, rounded corners=3pt, fill=ForestGreen!9, align=center, inner sep=4.5pt, font=\footnotesize, text width=4.3cm},
+  arr/.style={-{Latex[length=2.2mm]}, thick}
+]
+  % Column 2 (center): Arithmetic & Lifting backbone
+  \node[ext] (oai) {External Arithmetic Inputs (\Cref{sec:prelim})\\OpenAI~\cite{OAI26} Props~2.6, 6.8, Thm~7.6, 10.4;\\Goel~\cite{Goel26-Int} Prop~5.1, Thm~6.4, Props~7.1--7.4};
+  \node[box, below=of oai] (lift) {M1: Real Lifting \& Residue\\Reduction (\Cref{sec:lifting})\\$d\Delta=(I+\Delta)\Omega$, $\cO=F+\fm$};
+  \node[box, below=of lift] (hodge) {M2+M3: Short Hodge Tables,\\$\F_2$-Homology \& Transfer\\(\Cref{sec:hodge-homology})};
+  \node[thm, below=of hodge] (wilkie) {\textbf{\Cref{thm:wilkie} \& \Cref{cor:bianconi}}\\Wilkie Counting, Bianconi~7,\\Mixed Shimura (\Cref{sec:hodge-homology,sec:shimura-theta})};
+
+  % Column 3 (right): Mixed Hodge, Approximation & Theta
+  \node[ext, right=of oai] (mh) {Mixed Hodge \& Real Inputs\\BKT~\cite{BKT20}, BBKT~\cite{BBKT24},\\BGST~\cite{BGST23}, Basu~\cite{Basu14}};
+  \node[box, below=of mh] (deg) {M4: Mixed Hodge Degree \&\\Marked Trivialization\\(\Cref{sec:mixed-hodge-approx})};
+  \node[thm, below=of deg] (approx) {\textbf{\Cref{thm:approx}} (\Cref{sec:mixed-hodge-approx})\\Semialgebraic $D^-\subseteq S_a\subseteq D^+$\\\& Nash-Cell Cover};
+  \node[thm, below=of approx] (theta) {\textbf{\Cref{thm:theta}} (\Cref{sec:shimura-theta})\\Unnormalized Fixed-$g$ $\Theta(z,\tau)$\\via M5 Double Path Integral};
+
+  % Column 1 (left): Algorithms & Unconditional Undecidability
+  \node[thm, left=of hodge] (algo) {\textbf{\Cref{thm:algo}} (\Cref{sec:algorithms})\\Poly-Bit Decision,\\Listing $L$, Circuits};
+  \node[uncond, left=of wilkie] (undec) {\textbf{\Cref{thm:undec}} (\Cref{sec:undecidability})\\Unconditional Undecidability\\of Exact $\#X^{\tr}(\Q,H)$};
+
+  % Planar zero-crossing arrows
+  \draw[arr] (oai) -- (lift);
+  \draw[arr] (lift) -- (hodge);
+  \draw[arr] (hodge) -- (wilkie);
+  \draw[arr] (mh) -- (deg);
+  \draw[arr] (deg) -- (approx);
+  \draw[arr] (hodge) -- (approx);
+  \draw[arr] (approx.south west) -- (wilkie.north east);
+  \draw[arr] (approx) -- (theta);
+  \draw[arr] (wilkie) -- (theta);
+  \draw[arr] (lift.west) -| (algo.north);
+  \draw[arr] (hodge) -- (algo);
+\end{tikzpicture}
+\caption{Planar dependency architecture of the paper. Dashed blue boxes indicate external inputs (\Cref{sec:prelim}); shaded gray boxes are the core technical engines (M1--M5); red-bordered boxes are our main arithmetic, geometric, and algorithmic theorems; the green-bordered box (\Cref{thm:undec}) is completely unconditional and logically independent of all external preprints, delimiting the exact-filtering boundary of \Cref{thm:algo}.}
+\label{fig:architecture}
+\end{figure}
+
+\paragraph{Mechanism 1: Boundary-Compatible Matrix Realification and Residue-Field Reduction (\Cref{sec:lifting}).}
+Working inside a nonstandard ultrapower with infinite scale $u$, low scale $\sD = u^{o(1)}$, moderate valuation ring $\cO = \{a : \log^+|a| \in \sD\}$, and negligible ideal $\fm$, we lift near-solutions on regularized period comparison charts (with normal-crossing boundary $\zeta_1\cdots\zeta_s = 0$) to exact \emph{real} gap points.
+First, any boundary coordinates with $|\zeta_j| \in \fm$ are snapped to zero; on the resulting stratum, Goel's regularization identity~\cite[(5.3)--(5.4)]{Goel26-Int} and Euler--Sylvester recursion express $C_{\reg}$ and all fixed-order partial derivatives as low rational functions of the stratum comparison $c_J$, surviving Kummer logarithms, and Tate periods.
+Second, pairing every system with its complex conjugate and applying the linear realification change of variables $(a,b) \mapsto (\frac{a+b}{2}, \frac{a-b}{2i})$, OpenAI's~\cite[Theorem~7.6(ii)]{OAI26} produces a complex gap representative $q$ on the paired comparison graph whose exact low locus $Y$ is conjugation-invariant.
+Crucially, for the comparison residual $\Delta := c(x)^{-1}\sigma - I$ and the algebraic connection form $\Omega := \sigma^{-1}(d\sigma - A(x)\sigma)$ (where $dc = A(x)c$), the exact off-graph identity
+\[
+  d\Delta = (I + \Delta)\Omega
+\]
+ensures that $\rank(d\Delta|_{TY}) = \rank(\Omega|_{TY}) =: r$ is constant in a congruence neighborhood of $q$.
+Solving $r$ independent realified scalar rows of $\Delta = 0$ together with $c = \codim Y$ real low defining equations of $Y$ by a frozen-derivative Newton contraction (with free coordinates frozen at the original real values) produces a unique solution $q_\R$ in a ball of moderate inverse radius; by Schwarz reflection, $\overline{q_\R}$ lies in the same uniqueness ball, forcing $q_\R$ to be real while preserving $\Delta(q_\R) = 0$ and the full gap property.
+To lift arbitrary first-order formulas with global $\exp$ and strict inequalities, we combine log-only quantifier elimination in $\cR_0 \cup \{\log\}$~\cite{DMM94} with a maximal elementary substructure $F \preceq \cR_0^*$ inside $\cO$: using o-minimality and uniform polynomial boundedness of the reduct $\cR_0 \subset \Ran$, we give a direct self-contained proof that $F \xrightarrow{\sim} \cO/\fm$, so every existential witness in $F$ has all nonzero atoms in $\cO^\times$ and lifts simultaneously without assuming continuity across box boundaries.
+
+\paragraph{Mechanism 2: Short Rational Hodge Tables and Transverse Witnesses (\Cref{sec:hodge-homology}).}
+To avoid carrying height-dependent polynomials $v^M = w$ into definable families, we place a fixed full-axis positive real Kummer $4$-cover $s^4 = w, s > 0$ directly into the finite branch normal form
+\[
+  x \in S_a \iff \exists y\ \bigl(C(a,x,y) \;\land\; \Psi(y) = I\bigr), \qquad \Psi(y) := c(b)^{-1}\sigma.
+\]
+For any list $v = (v_j)$ of rational Betti vectors in the fixed detection tensor table of~\cite[Lemma~6.1]{OAI26}, define the marked Hodge-equality carrier
+\[
+  W_{a,v} := \bigl\{(x,y) : C(a,x,y),\ (b,\sigma) \in \cT_v\bigr\},
+\]
+where $\cT_v$ enforces $v_j \in W_0$, $c_j(b)v_j \in F^0_j(b)$, and $\sigma_j v_j = c_j(b)v_j$.
+On $\cT_v$, the comparison cocycle automatically falls into the pointwise stabilizer: $\Psi(y) \in M_v(\C)$.
+By Brosnan--Pearlstein--Schnell~\cite{BPS10}, Deligne's regular-singular Riemann--Hilbert correspondence~\cite{Deligne70}, and o-minimal component finiteness, each $W_{a,v}$ is semialgebraic when $v$ is rational, while varying $v \in \R^k$ forms a single fixed $\Ranexp$-definable family.
+At any budget-bounded algebraic point $(a,x) \in \cA_N^{\ell+n}$ with $x \in S_a$, applying Mechanism~1 and~\cite[Theorem~7.6(i)--(ii)]{OAI26} in the ultraproduct produces a rational table $v$ with numerical numerators and denominators $\le N^{C_0}$ such that $d\Psi_q(T_q Y_\R) \otimes_\R \C = \Lie(M_v)_\C$.
+Choosing $r = \dim_\C M_v$ realified scalar rows $R$ yields a local map $F = R(\Psi - I)$ such that $F = 0 \iff \Psi = I$ near $I$ in $M_v(\C)$ and $F(x,\cdot)$ is a submersion onto $\R^r$ along the smooth real germ $Y_\R \subset W_{a,v}(x)$.
+
+\paragraph{Mechanism 3: Relative $\F_2$-Homology Stability and Sample Transfer (\Cref{sec:hodge-homology}).}
+Given a semialgebraic carrier $W_\lambda$ inside a fixed o-minimal family and a transverse witness $(x,y) \in W_\lambda$ for a local $C^1$ map $F : \R^n \times \R^m \to \R^r$ certifying $x \in S$, how do we separate points on $S^{\alg}$ from isolated points in $S^{\tr}$?
+For test data $u = (c,\eta,\Lambda,\rho)$ (center, ball radius, affine map $\Lambda:\R^m \to \R^r$, target radius), form the fiber pair $(K_{\lambda,u,x}, K_{\lambda,u,x}^\partial)$ where $K_{\lambda,u,x} = \{v \in W_\lambda(x) : \|v-c\| \le \eta,\ \|\Lambda(v)\| \le \rho\}$ and $K_{\lambda,u,x}^\partial = K_{\lambda,u,x} \cap \{\|\Lambda(v)\| = \rho\}$, and define $B_{\lambda,u}$ to be the set of $x$ for which $K_{\lambda,u,x}$ is compact and
+\[
+  (\Lambda/\rho)_* : H_r(K_{\lambda,u,x}, K_{\lambda,u,x}^\partial; \F_2) \longrightarrow H_r(\overline{\BB}^r, \Sph^{r-1}; \F_2)
+\]
+is nonzero.
+Around a transverse witness, a Banach contraction argument shows that $x \in B_{\lambda,u}$ for an entire \emph{open} neighborhood $\cU_0$ of affine test parameters $u$, while straight-line homotopy in $(\R^r, \R^r \setminus \{0\})$ guarantees $B_{\lambda,u} \cap U \subseteq S$.
+Hence any point $x \notin S^{\alg}$ must be isolated in the semialgebraic set $B_{\lambda,u}$ throughout the full-dimensional open set $\cU_0$.
+By o-minimal fiber-dimension counting, the set $E_\lambda$ of points isolated on a parameter set with nonempty interior has dimension $\le 0$ and uniformly bounded cardinality $\#E_\lambda \le C$ across \emph{all} $\lambda$---without knowing the semialgebraic complexity of $W_\lambda$.
+Summing $C$ over the $N^{O(1)}$ short rational tables $v$ proves Wilkie's bound for algebraic parameters $a \in \cA_N^\ell$; an o-minimal single-cell sample lemma then transfers arbitrary real parameters $a \in \R^\ell$ to budget-bounded algebraic samples via $B = \bigcap_{q \in C_j} A_q \subseteq A_p$, preserving $A_p^{\tr} \cap F_N \subseteq B^{\tr} \cap F_N$.
+
+\paragraph{Mechanism 4: Mixed Hodge Degree Bounds, Polynomial Marked Trivialization, and Uniform Moderate Radii (\Cref{sec:mixed-hodge-approx}).}
+To upgrade counting to \emph{semialgebraic inner/outer approximation} $D^- \subseteq S_a \subseteq D^+$ (\Cref{thm:approx}), we must make the homology test $x \in B_{\lambda,u}$ explicitly polynomial-size in $L$ for every short rational table $v$ (with numerators and denominators $\le L$), and replace $F$ by a piecewise semialgebraic approximation $P_L$ on a bounded chart $U_L$ without losing soundness on arbitrary real $x$.
+Three new ingredients accomplish this:
+\begin{enumerate}
+  \item \emph{Linear coordinate bound and polynomial total degree for mixed Hodge graphs:} Combining Siegel reduction of the pure Hodge metric~\cite{BKT20} with boundedness of the $\mathfrak{sl}_2$-splitting on vertical strips~\cite{BBKT24} yields $\|v\|_\infty \le C q(v)$ for every integral mixed Hodge class $v \in W_0 \cap F^0$ on a fixed marked sector. Using definable equivalence of flat and algebraic frames~\cite{BGST23}, Definable Chow~\cite{MPT19}, and o-minimal general linear slicing, we bound the total degree of the marked de Rham graph $Z_H = \{(b,c(b)v) : q(v) \le H\}$ by $O_{\mathbb{V}}((1+H)^r)$, yielding an $L^{O(1)}$-size quantifier-free semialgebraic description of $\cT_v$ and $W_{a,v}$.
+  \item \emph{Polynomial-complexity marked trivialization and homology test:} Adapting Thom's Lemma CAD (with derivative closure before projection), base-$(D+1)$ coordinate shearing $z_i = y_i + t^{(D+1)^i}$, and piecewise-linear cone models for pinched bands, we partition the parameter space of any $D$-complexity semialgebraic family in $[-1,1]^m$ into $D^{O(1)}$ path-connected pieces of complexity $D^{O(1)}$ over each of which the marked pair $(K, K^\partial)$ is topologically trivial. Since $(\Lambda/\rho)_* \neq 0$ is constant on each path-connected piece, the homology predicate admits a $D^{O(1)}$-size quantifier-free real-coefficient semialgebraic description.
+  \item \emph{Soundness without continuity of $P_L$, and completeness via uniform moderate radii:} On $U_L$, dyadic shell splitting and Cauchy Taylor truncation construct a piecewise semialgebraic $P_L$ within $\eps = 2^{-L}$ of $\Delta = \Psi - I$. Requiring $\|P_L\| \le \delta/2$, $\|RP_L - \Lambda\| \le \rho/2$, $(\Lambda/\rho)_* \neq 0$ on $(K, K^\partial)$, and isolation of $I$ in $M_v(\C) \cap \{R(m-I)=0\}$ within radius $\delta$ certifies $x \in S_a$ for \emph{every real $x$} by straight-line homotopy between continuous $\Lambda/\rho$ and $R\Delta/\rho$ (discontinuity of $P_L$ never enters the homotopy). Conversely, in the ultraproduct with $u = L = [N_j^j]$, parametric Tarski--Seidenberg QE on $M_v(\C)$ yields a moderate inverse $\delta^{-1} \in \cO$, and the frozen-derivative quantitative IFT on $Y$ constructs a continuous right inverse $t \mapsto h(\rho t)$ on a moderate ball of radius $\rho = (100 B^5)^{-1}, \eta = 2B\rho$, which transfers by \L o\'s's theorem to prove $S_a \cap F_N \subseteq D_L(a)$.
+\end{enumerate}
+
+\paragraph{Mechanism 5: Double-Path-Integral Recovery of Unnormalized Theta Functions (\Cref{sec:shimura-theta}).}
+To define the unnormalized Riemann theta function $\Theta(z,\tau)$ on $D_K$ inside $\Rper$, we pass to the fine level-$8$ universal principally polarized abelian variety $\cA \to S$ (definable in $\Rper$ on $D_K$ and finitely many $\Sp_{2g}(\Z)$-translates by our mixed Shimura uniformization criterion, \Cref{thm:wilkie}).
+Using the $\Gamma(8)$ theta transformation law~\cite{DLMF,Benoist22} and $\Ranexp$-definability of $\Theta|_{D_K}$ (proved self-containedly in \Cref{app:theta-def}) together with Definable Chow~\cite{MPT19}, we algebraize three objects over $S$: the theta divisor $\cD \subset \cA$, the normalized eighth power $q(\tau)^8 / \det B(\tau)^4$ of the theta constant $q(\tau) = \Theta(0,\tau)$, and the normalized Hessian difference
+\[
+  J(P) := B(\tau)^{-t}\bigl(H(z,\tau) - H(0,\tau)\bigr)B(\tau)^{-1}, \qquad H(z,\tau) := \nabla_z^2 \log\Theta(z,\tau),
+\]
+where $u_\tau^*\omega = B(\tau)\,dz$.
+The heat equation recovers $H(0,\tau)$ in $\Rper$ from $\partial_{\tau_{ij}} q / q$ (with $4\pi i$ on the diagonal and $2\pi i$ off-diagonal), making both $\alpha = B(\tau)^{-1}\omega$ and $\cH(P) = H(0,\tau) + B(\tau)^t J(P) B(\tau)$ \emph{semialgebraic} in $P \in \cA_s \setminus \cD_s$ with coefficients definable in $\Rper$.
+Choosing a piecewise-semialgebraic path $\lambda$ in $\cA_s \setminus \cD_s$ from $0_s$ to $P$ (via Hardt trivialization), the parametric semialgebraic integrals
+\[
+  W = \int_0^1 \alpha_{\lambda(t)}(\lambda'(t))\,dt, \qquad
+  I = \int_{0 < s' < t < 1} \alpha_{\lambda(t)}(\lambda'(t))^t\,\cH(\lambda(s'))\,\alpha_{\lambda(s')}(\lambda'(s'))\,ds'\,dt
+\]
+are directly definable in $\Rper$ and yield $\Theta(z,\tau)/q(\tau) = \exp(E)$ with $E = I + \pi i n^t \tau n + 2\pi i n^t z$, where $(m,n) \in \Z^{2g}$ is recovered linearly from $W - z = m + \tau n$.
+Crucially, o-minimality of $\Ranexp$ forces $\im E - \Arg(\Theta/q) \in 2\pi\Z$ to have finite image, giving a uniform bound $|\im E| \le M$ on all of $D_K$ so that $\exp(E)$ can be evaluated back inside $\Rper$ using global real $\exp$ and bounded $\cos,\sin$ (from $\arctan$).
+Finally, the theta-null divisor $q(\tau) = 0$ is handled by the vertical shift $\tau_r = \tau + i r I_g$ ($r \downarrow 0$), which preserves both Minkowski reduction and $|\det(C\tau_r + D)| \ge 1$ via the Hermitian matrix identity $\im R = -RY\overline{R} \le 0$ for $R := (C\tau+D)^{-1}C$.
+
+\paragraph{Algorithmic and undecidability components (\Cref{sec:algorithms,sec:undecidability}).}
+For \Cref{thm:algo}(i), three ultraproduct contradictions via Mechanism~1 produce uniform polynomial scales for log outputs ($M = N^c$), feasibility margin ($2^{-N^b}$), and non-feasibility gap ($2^{-N^d}$); fixed-center ordinary period values are computed to $2^{-p}$ in deterministic $\poly(p)$ bit time via Viu-Sos~\cite{ViuSos15} and the unconditional fixed-input case of Lairez--Mezzarobba--Safey El Din~\cite{LMS19}, yielding polynomial-time Taylor approximations at an off-boundary rational center $a$, followed by fixed-dimension RCF quantifier elimination~\cite{Basu14}.
+For \Cref{thm:algo}(ii), we make the finite exceptional set $E_{a,v,r}$ parameter-free definable in $\Rchart$ via definable choice on Hardt trivializations, extract its lexicographic points by binary search, reconstruct algebraic coordinates via continued fractions ($d=1$) or Kannan--Lenstra--Lov\'asz~\cite{KLL88}, and certify exact equality via \Cref{thm:algo}(i).
+For \Cref{thm:undec}, we encode a c.e.-complete Diophantine predicate $P(n,a_1,\dots,a_k)=0$ into a compact contractible analytic image $X$ using the restricted-exponential function $F(u) = (1+u)^{1/u}$ (whose rational points occur precisely at $u = 1/a$, $a \in \Z_{\ge 1}$, and whose graph contains no infinite semialgebraic subset) together with power coordinates $(1+t)^{\sqrt{2}\,G(w,u)} - 1$, forcing a positive-dimensional semialgebraic arc through $p_n$ if and only if $n \in K$.

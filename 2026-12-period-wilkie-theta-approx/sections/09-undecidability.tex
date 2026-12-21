@@ -1,0 +1,127 @@
+\section{Unconditional Undecidability of Exact Transcendental Counting}\label{sec:undecidability}
+
+In contrast to \Cref{sec:lifting,sec:hodge-homology,sec:mixed-hodge-approx,sec:shimura-theta,sec:algorithms}, the results of this section are \emph{completely unconditional}: they do not invoke~\cite{OAI26}, \cite{Goel26-Int}, or any o-minimal counting theorem.
+We prove \Cref{thm:undec}, showing that the finite upper-cover output $S_a^{\tr} \cap \cB(d,H)^n \subseteq L \subseteq S_a \cap \cB(d,H)^n$ of \Cref{thm:algo}(ii) cannot in general be filtered down to $S_a^{\tr}$ algorithmically---even for a single fixed compact contractible restricted-exponential set whose full rational point set $X(\Q)$ is explicitly listable in polynomial time.
+
+\subsection{Detecting Reciprocals of Positive Integers via Restricted Exponentiation}\label{subsec:F-props}
+
+Let $e_0 : \R \to \R$ denote the restricted exponential function equal to $\exp(x)$ on $(-1,1)$ and $0$ outside $(-1,1)$.
+Define $F : [0,1] \to \R$ by
+\[
+  F(u) := (1+u)^{1/u} \quad (0 < u \le 1), \qquad F(0) := e.
+\]
+Because $\frac{\log(1+u)}{u} = \sum_{j=0}^\infty \frac{(-1)^j}{j+1} u^j$ is real-analytic on $(-1, \infty)$ with values in $[\log 2, 1]$ on $[0,1]$, the function $F$ is real-analytic on an open neighborhood of $[0,1]$.
+Its graph on $[0,1]$ is existentially definable without parameters in $(\R, <, +, -, \cdot, e_0)$: for $u \in [0,1]$, introducing $v \in [0,1]$ subject to $e_0(uv/2)^2 = 1 + u$ (with $v = 1$ when $u = 0$) uniquely determines $v = \frac{\log(1+u)}{u}$, and $F(u) = e_0(v/2)^2$, with every argument of $e_0$ lying strictly inside $[0, 1/2] \subset (-1,1)$ away from the discontinuity endpoints $\pm 1$.
+
+\begin{lemma}[Arithmetic and Geometric Properties of $F$]\label{lem:F-props}
+The function $F$ satisfies the following properties:
+\begin{enumerate}
+  \item For $u \in [0,1]$, both $u$ and $F(u)$ are rational if and only if $u = 1/a$ for some positive integer $a \in \Z_{\ge 1}$, in which case $F(1/a) = (a+1)^a / a^a$ in lowest terms.
+  \item The graph of $F|_{[0,1]}$ contains no infinite semialgebraic subset.
+  \item For any real $\gamma \in \R$, if the graph of $t \mapsto (1+t)^\gamma$ on some nonempty open subinterval of $(0, \infty)$ is semialgebraic, then $\gamma \in \Q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), $u = 0$ is excluded because $F(0) = e \notin \Q$.
+If $u = 1/a$ ($a \in \Z_{\ge 1}$), then $F(1/a) = ((a+1)/a)^a = (a+1)^a/a^a \in \Q$, which is reduced because $\gcd(a+1, a) = 1$.
+Conversely, write $u = b/a$ in lowest terms with $1 \le b \le a$ and suppose $F(b/a) = ((a+b)/a)^{a/b} = r/s \in \Q$ in lowest terms ($r,s \ge 1$).
+Raising to the $b$-th power yields $r^b a^a = s^b (a+b)^a$.
+Since $\gcd(a,b) = 1$ implies $\gcd(a+b, a) = 1$, for every prime $p$ we have $b \mid a\,v_p(a)$ and $b \mid a\,v_p(a+b)$, hence $b \mid v_p(a)$ and $b \mid v_p(a+b)$.
+Thus $a = x^b$ and $a + b = y^b$ for integers $y > x \ge 1$.
+If $b \ge 2$, then $b = y^b - x^b \ge (x+1)^b - x^b \ge 2^b - 1 > b$, a contradiction; hence $b = 1$ and $u = 1/a$.
+
+For (ii), suppose $Z \subseteq \operatorname{graph}(F|_{[0,1]})$ is an infinite semialgebraic subset.
+Since $\operatorname{graph}(F|_{[0,1]})$ has empty interior in $\R^2$, putting a quantifier-free description of $Z$ into disjunctive normal form forces every nonempty disjunct to contain a nonzero polynomial equation; multiplying them yields a nonzero polynomial $P \in \R[U, V]$ vanishing on $Z$.
+Because $Z$ is infinite and semialgebraic, its projection onto the $u$-axis contains a nonempty open subinterval of $(0,1)$, so $P(u, F(u)) = 0$ on that subinterval and hence on all of $(0, \infty)$ by real-analytic continuation.
+As $u \to +\infty$, $w(u) := F(u) - 1 = \exp(\frac{\log(1+u)}{u}) - 1 \sim \frac{\log u}{u}$.
+Expand $P(u, 1 + w) = \sum c_{ij} u^i w^j$ over distinct pairs $(i,j)$ with $c_{ij} \neq 0$.
+The map $(i,j) \mapsto (i-j, j)$ is injective, and $u^i w(u)^j \sim u^{i-j} (\log u)^j$ as $u \to +\infty$, so the unique term maximizing $(i-j, j)$ lexicographically strictly dominates all remaining terms as $u \to +\infty$, contradicting $P(u, F(u)) \equiv 0$.
+
+For (iii), if $\operatorname{graph}((1+t)^\gamma)$ on a positive open interval $I$ is semialgebraic, then as in (ii) there exists a nonzero polynomial $\sum c_{ij} (1+t)^i ((1+t)^\gamma)^j = 0$ on $I$.
+If $\gamma \notin \Q$, the exponents $i + j\gamma$ are pairwise distinct real numbers; substituting $s = \log(1+t)$ gives a nontrivial linear relation $\sum c_{ij} e^{(i+j\gamma)s} = 0$ on an open interval, contradicting the nonvanishing Vandermonde determinant of its derivatives.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:undec}}{Theorem 1.7}}\label{subsec:proof-undec}
+
+\thmUndec*
+
+\begin{proof}
+Fix a computably enumerable complete set $K \subseteq \N$ (such as the diagonal halting set).
+By the Davis--Putnam--Robinson--Matiyasevich (DPRM) theorem~\cite{Davis73} (see also~\cite[Theorem~8.3]{LWF22}), there exists a fixed integer polynomial $P \in \Z[X, Y_1,\dots,Y_{k_0}]$ such that for every $n \in \N$,
+\[
+  n \in K \iff \exists a_1,\dots,a_{k_0} \in \N\quad P(n, a_1,\dots,a_{k_0}) = 0.
+\]
+Clear denominators in $P(w^{-1} - 1, u_1^{-1} - 1, \dots, u_{k_0}^{-1} - 1)$ by multiplying by $w^{d_0}\prod_{i=1}^{k_0} u_i^{d_i}$ to obtain a fixed integer polynomial $G(w, u_1, \dots, u_{k_0}) \in \Z[w, u]$ such that whenever $w, u_1, \dots, u_{k_0} > 0$, we have $G(w, u) = 0 \iff P(w^{-1} - 1, u_1^{-1} - 1, \dots, u_{k_0}^{-1} - 1) = 0$.
+
+Put $k := k_0 + 2$ and $m := 4k_0 + 5$.
+For $(w, s, u_1, \dots, u_{k_0}) \in [0,1]^k$, set
+\[
+  t := \frac{s}{4}\, w \prod_{i=1}^{k_0} u_i \in [0, 1/4], \qquad
+  A_c(t) := (1+t)^c - 1, \qquad
+  \kappa := \sqrt{2},
+\]
+and define the map $\Phi : [0,1]^k \to \R^m$ by
+\begin{equation}\label{eq:undec-map}
+  \Phi(w, s, u) := \Bigl(w,\ F(w),\ t,\ \kappa t,\ \bigl(t u_i,\ t F(u_i),\ A_{u_i}(t),\ A_{F(u_i)}(t)\bigr)_{i=1}^{k_0},\ A_{\kappa G(w,u)}(t)\Bigr).
+\end{equation}
+Set $X := \Phi([0,1]^k) \subset \R^m$.
+On a small open neighborhood of $[0,1]^k$, $|t| < 1/2$, so $\Phi$ is real-analytic there and $X$ is compact.
+Moreover, $X$ is existentially definable without parameters in $(\R, <, +, -, \cdot, e_0)$: $\kappa = \sqrt{2}$ is cut out by $\kappa > 0 \land \kappa^2 = 2$; $\lambda := \log(1+t) \in [0, \log(5/4)] \subset [0, 1/4]$ is uniquely cut out by $e_0(\lambda/2)^2 = 1 + t$; and because $|u_i|, |F(u_i)|, |\kappa G(w,u)|$ are bounded on $[0,1]^k$ by a fixed integer $K_0 \ge 3$ (e.g., $K_0 > \max(3, 2\|G\|_1)$), every power $(1+t)^c = \exp(c\lambda)$ is written as $e_0(c\lambda / K_0)^{K_0}$ with $|c\lambda/K_0| < 1/4 < 1$, strictly avoiding the endpoints $\pm 1$ of $e_0$.
+
+\paragraph{Contractibility of $X$.}
+Write $b(w) := (w, F(w), 0, \dots, 0) \in \R^m$.
+Whenever $t = 0$, all coordinates of $\Phi(w,s,u)$ after the first two vanish, so $X \cap \{t = 0\} = b([0,1])$.
+Whenever $t > 0$, we necessarily have $w, s, u_1, \dots, u_{k_0} > 0$, and the coordinates of $\Phi(w,s,u)$ uniquely recover $w$, every $u_i = (tu_i)/t$, and $s = 4t/(w\prod_i u_i)$, so $\Phi$ is injective on $\{t > 0\}$.
+Consider the linear homotopy $\widetilde H((w,s,u), \tau) := (w, (1-\tau)s, u)$ on $[0,1]^k \times [0,1]$.
+For every $\tau \in [0,1]$, $\Phi \circ \widetilde H(\cdot, \tau)$ is constant on each fiber of $\Phi$ (fibers with $t > 0$ are singletons; fibers with $t = 0$ have fixed $w$ and stay in $\{t = 0\}$ under scaling $s$ by $1-\tau$).
+Because $\Phi \times \mathrm{id}_{[0,1]} : [0,1]^k \times [0,1] \to X \times [0,1]$ is a continuous surjection from a compact space to a Hausdorff space, it is a quotient map; hence $\widetilde H$ descends to a continuous strong deformation retraction of $X$ onto the arc $b([0,1]) \cong [0,1]$, proving $X$ is contractible.
+
+\paragraph{Proof of (i): Exact rational points and heights.}
+If $t > 0$, then $t$ and $\kappa t = \sqrt{2}\,t$ cannot both be rational.
+Hence every rational point of $X$ has $t = 0$ and lies on $b([0,1])$.
+By \Cref{lem:F-props}(i), $b(w) \in \Q^m$ if and only if $w = 1/(n+1)$ for some $n \in \N$, so $X(\Q) = \{p_n : n \in \N\}$ where
+\[
+  p_n := b\Bigl(\frac{1}{n+1}\Bigr) = \biggl(\frac{1}{n+1},\ \frac{(n+2)^{n+1}}{(n+1)^{n+1}},\ 0,\ \dots,\ 0\biggr).
+\]
+Because $\gcd(n+2, n+1) = 1$ and $(n+2)^{n+1} > n+1 \ge 1$ for all $n \ge 0$, the rational height is $H(p_n) = (n+2)^{n+1} \ge 2^{n+1}$, strictly increasing in $n$.
+Thus all $p_n$ with $H(p_n) \le H$ have $n \le \log_2 H$ and can be enumerated explicitly in deterministic bit time $\poly(\log(2H))$.
+
+\paragraph{Proof of (ii) and (iii): Bidirectional characterization $p_n \in X^{\alg} \iff n \in K$.}
+Suppose first that $n \in K$, and choose $a_1,\dots,a_{k_0} \in \N$ with $P(n, a_1,\dots,a_{k_0}) = 0$.
+Set $w := 1/(n+1)$ and $u_i := 1/(a_i+1)$ ($1 \le i \le k_0$).
+Then $G(w,u) = 0$, while $u_i$ and $F(u_i)$ are all positive rational numbers by \Cref{lem:F-props}(i).
+As $s$ varies over $[0,1]$, $t$ sweeps out the non-degenerate interval $[0, t_{\max}]$ ($t_{\max} > 0$).
+Along this curve, $A_{\kappa G(w,u)}(t) \equiv 0$, every $A_{u_i}(t)$ and $A_{F(u_i)}(t)$ is a rational power of $1+t$ (hence semialgebraic over $\Q$), $\kappa t$ is defined by $v \ge 0 \land v^2 = 2t^2$, and all remaining coordinates are constant or linear in $t$.
+Thus $\Phi(w, [0,1], u)$ is a connected positive-dimensional semialgebraic arc (even $\Q$-semialgebraic) inside $X$ passing through $p_n$, showing $p_n \in X^{\alg}$.
+
+Conversely, suppose $Y \subseteq X$ is a connected positive-dimensional semialgebraic subset containing $p_n$.
+Projecting $Y$ to the first two coordinates $(w, F(w))$ yields a connected semialgebraic subset of $\operatorname{graph}(F|_{[0,1]})$ containing $(1/(n+1), F(1/(n+1)))$; by \Cref{lem:F-props}(ii), this projection must be a single point, so $w = 1/(n+1)$ is constant on $Y$.
+Inside the fiber $w = 1/(n+1)$, the slice $\{t = 0\}$ consists of the single point $p_n$; since $Y$ is infinite, $Y_+ := Y \cap \{t > 0\}$ is an infinite semialgebraic set.
+For each $1 \le i \le k_0$, the semialgebraic map $(x_1,\dots,x_m) \mapsto (tu_i/t, tF(u_i)/t) = (u_i, F(u_i))$ sends $Y_+$ into $\operatorname{graph}(F|_{[0,1]})$, so by \Cref{lem:F-props}(ii) its image is finite.
+Partitioning $Y_+$ by the finitely many tuples $(u_1,\dots,u_{k_0})$ occurring on $Y_+$ yields an infinite semialgebraic piece $Y' \subseteq Y_+$ on which all $u_1,\dots,u_{k_0}$ are constant; since $t = \frac{s}{4} w \prod_i u_i > 0$ on $Y'$, we have $u_i > 0$ for all $i$.
+With $(w, u_1,\dots,u_{k_0})$ fixed, $t$ determines every coordinate of $\Phi(w,s,u)$, so the projection of $Y'$ onto the third coordinate $t$ is injective and hence an infinite one-dimensional semialgebraic subset of $(0, 1/4]$, which therefore contains a nonempty open interval $I \subset (0, 1/4)$.
+Projecting $Y' \cap \{t \in I\}$ onto $(t, 1 + A_c(t))$ yields the exact graph of $(1+t)^c$ on $I$ for every exponent $c \in \{u_1,\dots,u_{k_0}, F(u_1),\dots,F(u_{k_0}), \kappa G(w,u)\}$.
+By \Cref{lem:F-props}(iii), we obtain
+\[
+  u_i,\ F(u_i),\ \kappa G(w,u) \in \Q \qquad (1 \le i \le k_0).
+\]
+By \Cref{lem:F-props}(i), $u_i = 1/(a_i+1)$ for integers $a_i \in \N$.
+Hence $w, u_1,\dots,u_{k_0} \in \Q$ imply $G(w,u) \in \Q$; since $\kappa = \sqrt{2} \notin \Q$ and $\kappa G(w,u) \in \Q$, we must have $G(w,u) = 0$.
+Because $w, u_1,\dots,u_{k_0} > 0$, this implies $P(n, a_1,\dots,a_{k_0}) = 0$, i.e., $n \in K$.
+
+Thus $p_n \in X^{\alg} \iff n \in K$, proving (ii).
+For $H_n := (n+2)^{n+1}$, we have $\#\{p \in X^{\tr}(\Q) : H(p) \le H_n\} = \#\{0 \le j \le n : j \notin K\}$; taking first differences recovers the indicator function of $\N \setminus K$, proving (iii).
+
+\paragraph{Single-rational-point family $X_n$.}
+For each $n \in \N$, define $X_n \subset \R^{4k_0+3}$ by fixing $w := 1/(n+1)$ in~\eqref{eq:undec-map} and omitting the first two constant coordinates $(w, F(w))$ (so $X_n$ is defined directly using the rational parameter $1/(n+1)$ without computing $F(1/(n+1))$).
+Each $X_n$ is compact and contractible with $X_n \cap \{t = 0\} = \{0\}$, and $t > 0$ excludes rational points via $(t, \kappa t)$, so $X_n(\Q) = \{0\}$.
+The reverse argument above uses only that $X_n \cap \{t = 0\}$ is a singleton (never that $0 \in Y$), so every connected positive-dimensional semialgebraic subset $Y \subseteq X_n$ forces $n \in K$; conversely, $n \in K$ produces a semialgebraic arc in $X_n$ through $0$.
+Hence $n \in K \iff 0 \in X_n^{\alg} \iff X_n^{\alg} \neq \emptyset$, so deciding either $0 \in X_n^{\tr}$ or $X_n^{\alg} = \emptyset$ is undecidable.
+\end{proof}
+
+\begin{remark}[Semi-decidability of membership in $X^{\alg}$]\label{rem:semidecidable}
+In contrast to the co-c.e.-completeness of $p \in X^{\tr}$, for any fixed parameter-free formula defining $X$ in a decidable o-minimal structure (such as $\Rexp$ under Schanuel's conjecture~\cite{BG26}, or $\Rint$ via~\cite{Goel26-Int}), membership of a given rational point $p$ in $X^{\alg}$ is \emph{semi-decidable}: by semialgebraic path-connectedness (\cite[Theorem~3.9, Corollary~3.10]{Coste00}), $p \in X^{\alg}$ if and only if there exists a continuous real-coefficient semialgebraic path $\gamma : [0,1] \to X$ with $\gamma(0) = p \neq \gamma(1)$.
+Enumerating semialgebraic path templates of increasing degree and testing existence of real coefficients via the theory's decision procedure halts whenever $p \in X^{\alg}$.
+This semi-decidability remark is logically separate from the completely unconditional \Cref{thm:undec}.
+\end{remark}

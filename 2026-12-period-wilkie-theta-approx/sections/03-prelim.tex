@@ -1,0 +1,153 @@
+\section{Preliminaries, Languages, and External Inputs}\label{sec:prelim}
+
+This section fixes our standing notation (\Cref{tab:notation}), defines the period-integral and period-chart languages, records our nonstandard ultrapower conventions, and states the exact external theorems invoked in the proofs.
+
+\subsection{Global Notation and Arithmetic Budgets}\label{subsec:notation}
+
+Throughout, $\N = \{0,1,2,\dots\}$, $\log$ denotes the natural logarithm, $\log_2$ the binary logarithm, $\HH = \{\tau \in \C : \im\tau > 0\}$ the upper half-plane, and $\fH_g$ the Siegel upper half-space of symmetric $g \times g$ complex matrices with positive-definite imaginary part.
+Unless otherwise specified, $\|\cdot\|$ denotes the Euclidean norm on $\R^m$ or $\C^m$ (and operator norm on matrices), while $\|\cdot\|_\infty$ denotes the supremum norm on vectors or polynomials (maximum absolute value of coefficients).
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of global notation used across sections.}
+\label{tab:notation}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}
+  >{\raggedright\arraybackslash}p{3.0cm}
+  >{\raggedright\arraybackslash}p{5.5cm}
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Primary role / section} \\
+\midrule
+$\cA_N$, $F_N$ & Real roots of nonzero $P\in\Z[T]$, $\deg P \le N$, $\|P\|_\infty \le 2^N$; $F_N = \cA_N^n$ & Algebraic budget grid (\Cref{sec:intro,sec:hodge-homology,sec:mixed-hodge-approx,sec:algorithms}) \\
+$\cB(d,H)$, $\HW(\alpha)$, $\Qbar^n(d,H)$ & Degree $\le d$, naive height $\le H$; absolute multiplicative Weil height; bounded-height algebraic grid & Point counting and constructive listing (\Cref{sec:hodge-homology,sec:algorithms}) \\
+$S^{\alg}$, $S^{\tr}$ & Union of connected positive-dim semialgebraic subsets of $S$; $S \setminus S^{\alg}$ & Wilkie counting and undecidability (\Cref{sec:hodge-homology,sec:undecidability}) \\
+$\Rint$, $\Rchart$, $\Rper$, $\cR_0$ & Integral+$\exp$, effective affine-chart+$\exp$, general period-chart+$\exp$, $\exp$-free restricted charts & Languages (\Cref{subsec:languages}) \\
+$u, \sD, \cO, \fm$ & Infinite scale, low scale $u^{o(1)}$, moderate ring, negligible ideal & Nonstandard lifting (\Cref{subsec:nonstd,sec:lifting,sec:mixed-hodge-approx,sec:algorithms}) \\
+$\Psi(y), \Delta(y), \Omega$ & Comparison cocycle $c(b)^{-1}\sigma$, residual $\Psi - I$, connection $\sigma^{-1}(d\sigma - A\sigma)$ & Realification and Hodge stability (\Cref{sec:lifting,sec:hodge-homology,sec:mixed-hodge-approx}) \\
+$\cT_v$, $W_{a,v}$, $M_v$ & Marked Hodge-equality locus, branch carrier, pointwise stabilizer of $v$ & Short rational Hodge tables (\Cref{sec:hodge-homology,sec:mixed-hodge-approx}) \\
+$K_{\lambda,u,x}, K_{\lambda,u,x}^\partial, \Lambda$ & Compact fiber pair (test tuple $u$) and affine test map $\Lambda:\R^m \to \R^r$ & Relative $\F_2$-homology criterion (\Cref{sec:hodge-homology,sec:mixed-hodge-approx}) \\
+$L \in \Z_{\ge 2}$, $\eps = 2^{-L}$ & Approximation precision integer and error tolerance & Semialgebraic inner/outer test (\Cref{sec:mixed-hodge-approx}) \\
+$D \ge 2$ & Complexity budget (atom count, formula length, degree) & Semialgebraic trivialization (\Cref{sec:mixed-hodge-approx}) \\
+$\fF_g, D_K, \Theta(z,\tau)$ & Siegel fundamental set, bounded Betti cone, unnormalized theta function & Fixed-genus theta recovery (\Cref{sec:shimura-theta}, \Cref{app:theta-def}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Heights and budget conversions.}
+For $\alpha \in \Qbar$ of degree $d = [\Q(\alpha):\Q]$ over $\Q$, its absolute multiplicative Weil height is
+\[
+  \HW(\alpha) := \exp\biggl(\frac{1}{[\Q(\alpha):\Q]}\sum_{v \in M_{\Q(\alpha)}} [\Q(\alpha)_v:\Q_v] \log\max(1, |\alpha|_v)\biggr),
+\]
+where each absolute value $|\cdot|_v$ extends the standard absolute value on $\Q_v$.
+Write $\Qbar^n(d,H) := \{x \in \Qbar^n : [\Q(x_i):\Q] \le d \text{ and } \HW(x_i) \le H \text{ for all } 1 \le i \le n\}$.
+If $P(T) = \sum_{k=0}^d a_k T^k \in \Z[T]$ ($a_d > 0$) is the primitive minimal polynomial of $\alpha$, then Gauss's lemma identifies the Mahler measure $M(P) = a_d \prod_{\sigma} \max(1, |\sigma(\alpha)|)$ with $\HW(\alpha)^d$.
+By Vieta's formulas,
+\begin{equation}\label{eq:height-to-AN}
+  \|P\|_\infty = \max_{0 \le k \le d} |a_k| \le \binom{d}{\lfloor d/2 \rfloor} M(P) \le 2^d \HW(\alpha)^d = \bigl(2\HW(\alpha)\bigr)^d.
+\end{equation}
+Consequently, whenever $[\Q(\alpha):\Q] \le d$ and $\HW(\alpha) \le H$ ($H \ge 2$), setting $N := \lceil 2 + d(1 + \log_2 H)\rceil \ge 4$ ensures $d < N$ and $\|P\|_\infty \le 2^{d(1+\log_2 H)} < 2^N$, so $\alpha \in \cA_N$.
+Conversely, every $\alpha \in \cB(d,H)$ satisfies $\HW(\alpha) \le (d+1)^{1/2} H$ and belongs to $\cA_N$ for $N := \max(d, \lceil \log_2(2H) \rceil) + 2$, with Cauchy's root bound $|\alpha| \le 1 + \|P\|_\infty \le 1 + H$.
+When encoding a real algebraic tuple $a = (a_1,\dots,a_m)$ as input to a Turing machine, we specify for each $a_i$ its dense primitive minimal polynomial in $\Z[T]$ together with an isolating interval $(p_i,q_i)$ ($p_i,q_i \in \Q$, $p_i < q_i$) containing $a_i$ as its unique real root, and denote the total bit-length of this encoding by $\mathrm{size}(a)$.
+
+\subsection{Period-Integral and Period-Chart Languages}\label{subsec:languages}
+
+We work with three closely related o-minimal expansions of the real ordered field $(\R, <, +, -, \cdot, 0, 1)$, each a reduct of $\Ranexp$ and hence o-minimal~\cite{DMM94}:
+
+\begin{definition}[Period-integral and period-chart structures]\label{def:languages}
+\begin{enumerate}
+  \item \textbf{Parametric semialgebraic integral language $\Rint$.}
+  Following Goel~\cite[Definition~1.1]{Goel26-Int}, $\Rint$ expands $(\R, <, +, -, \cdot, \exp)$ by all parametric semialgebraic integral relations $I_\Phi(a,y)$.
+  Each template $\Phi$ specifies a domain predicate $D_\Phi(a,t)$ and a graph predicate $G_\Phi(a,t,z)$, both defined by fixed semialgebraic formulas with fixed real algebraic coefficients.
+  The relation $I_\Phi(a,y)$ holds if and only if for every $t$ satisfying $D_\Phi(a,t)$ there is a unique $z = f_a(t) \in \R$ satisfying $G_\Phi(a,t,z)$, the Lebesgue integral $\int_{D_\Phi(a,\cdot)} f_a(t)\,dt$ converges absolutely, and its value equals $y$ (otherwise no $y$ satisfies $I_\Phi(a,y)$).
+  Arbitrary finite nesting (passing integral values as parameters to further integrals or to $\exp$) and arbitrary finite first-order quantification over $\R$ are permitted.
+  \item \textbf{General regularized period-chart language $\Rper$.}
+  We define $\Rper$ as the expansion of $(\R,<,+,-,\cdot,\exp)$ by all effective path-geometric regularized period-comparison charts in the sense of~\cite[Definitions~6.4--6.7]{OAI26} and~\cite[\S5]{Goel26-Int}, together with all finite orders of their restricted real partial derivatives, the restricted real Kummer logarithm on $[1/4,4]$, and the restricted arctangent on $[-1,1]$ (all extended by $0$ outside their compact rational boxes).
+  Specifically, each chart is given on a compact real rational box $B_g$ lying inside a complex polydisc $\{|\zeta_i| \le r'_i\} \subset \Delta(0,R)$ ($r'_i < R_i$) in a local analytic branch of algebraic \'etale coordinates $\zeta = (\zeta_1,\dots,\zeta_\ell)$ on a smooth quasi-projective $\Qbar$-variety $B$ with normal-crossing boundary $\zeta_1\cdots\zeta_s = 0$, such that the unipotently regularized comparison matrix $C_{\reg}(\zeta)$ and its inverse extend holomorphically to $\Delta(0,R)$; we adjoin the real and imaginary parts of the entries of $C_{\reg}$ and $C_{\reg}^{-1}$ on $B_g$ together with all finite-order restricted real partial derivatives on $B_g$.
+  Since every chart function is restricted real-analytic, $\Rper$ is a reduct of $\Ranexp$ and hence o-minimal; moreover, every fixed first-order formula in $\Rper$ mentions only finitely many charts and derivative orders, and therefore lives in a finite-chart reduct $\cR_1 \subseteq \Rper$.
+  \item \textbf{Effective smooth-affine chart sublanguage $\Rchart \subseteq \Rper$.}
+  We denote by $\Rchart$ the sublanguage of $\Rper$ restricted to period-comparison charts arising from the cohomology of smooth affine families over $\Qbar$ with trivial coefficients (together with Kummer, Tate, and their conjugate paired systems), as produced by Goel's translation~\cite[Theorem~6.4]{Goel26-Int}.
+\end{enumerate}
+\end{definition}
+
+For any fixed finite subcollection of charts in $\Rper$ (or $\Rchart$), we write $\cR_0$ for the corresponding $\exp$-free reduct of $(\R,<,+,-,\cdot)$ expanded by those finitely many restricted chart functions, restricted Kummer $\log$ on $[1/4,4]$, restricted $\arctan$ on $[-1,1]$, and all orders of their restricted partial derivatives on their compact boxes.
+When passing from a fixed formula in $\Rint$ to $\Rchart$ via Goel~\cite[Theorem~6.4]{Goel26-Int}, all numerical parameters remain free variables, and existence, uniqueness, and absolute convergence are preserved without imposing artificial margins away from branch loci.
+
+\subsection{Nonstandard Ultrapower Framework}\label{subsec:nonstd}
+
+Fix a nonprincipal ultrafilter $\cU$ on $\N$ and form the superstructure ultrapower $\R^* = \R^\N/\cU$ (with complexification $\C^* = \R^*[i]$), in which standard real numbers, finite tuples, sets, polynomials, and fixed analytic charts are interpreted diagonally.
+Fix an infinite internal positive scale $u \in \R^*$ ($u > n$ for every standard $n \in \N$).
+Following~\cite[\S\S7.5--7.6]{OAI26} (at base scale $g=0$), define:
+\begin{itemize}
+  \item the \emph{low scale} $\sD := \{a \in \R^*_{\ge 0} : a \le u^\eps \text{ for every standard } \eps \in \Q_{>0}\}$, closed under standard finite additions, multiplications, and positive rational powers;
+  \item the \emph{moderate valuation ring} $\cO := \{a \in \R^* : \log^+|a| \in \sD\}$ (and likewise for $a \in \C^*$ via $|a|$), which is a convex valuation ring of $\R^*$ containing $\R$, with unit group $\cO^\times = \{a \in \cO : a \neq 0,\ a^{-1} \in \cO\}$;
+  \item the \emph{negligible maximal ideal}
+  \[
+    \fm := \{a \in \cO : a = 0 \text{ or } a^{-1} \notin \cO\}
+    = \{a \in \R^* : |a| \le \exp(-u^\eps) \text{ for some standard } \eps > 0\}.
+  \]
+\end{itemize}
+Two tuples $a, b$ are \emph{congruent}, written $a \equiv b$, if $\|a - b\|_\infty \in \fm$.
+A polynomial $P \in (\Qbar^*)[T_1,\dots,T_k]$ in standard fixed dimension $k$ is \emph{low} if its total degree, the absolute logarithmic Weil height of every coefficient, and the absolute degree of the number field generated by its coefficients all lie in $\sD$ (different low polynomials need not share a common coefficient field).
+A moderate tuple $q$ is a \emph{gap point} (or \emph{gapped}) if for every low polynomial $P$, either $P(q) = 0$ or $P(q) \in \cO^\times$ (equivalently, $P(q) \in \fm \implies P(q) = 0$).
+
+Note that on any moderate box ($\|z\|_\infty \le M$ with $\log^+ M \in \sD$), every low polynomial $P$ in fixed dimension $k$ has moderate Lipschitz constant: if $\deg P = d$, coefficient height $\le h$, and field degree $\le D$ ($d,h,D \in \sD$), then each coefficient satisfies $|\alpha| \le \exp(Dh)$ and the monomial count is at most $(d+1)^k$, so the logarithm of the $\ell_\infty$-Lipschitz constant is bounded by $\log k + (k+1)\log(d+1) + Dh + d\log^+ M \in \sD$.
+Hence congruent moderate points yield congruent values under every low polynomial.
+
+\subsection{External Theorems Invoked}\label{subsec:externals}
+
+We collect the external results used as black boxes, recording exact citations and hypotheses.
+
+\begin{theorem}[Finite-Precision Mixed Shimura Comparison~\cite{OAI26}]\label{ext:oai}
+In the nonstandard framework of \Cref{subsec:nonstd} (scale $g = 0$):
+\begin{enumerate}
+  \item \textbf{Boundary strata and endpoint covers (\cite[\S10.1, Theorem~10.4]{OAI26}).}
+  Every tangential boundary limit $c_J$ of an effective path-geometric system along a normal-crossing stratum $Z_J^\circ$ again carries an effective path-geometric presentation covering all of $Z_J^\circ$ by finitely many Zariski opens and finite \'etale covers.
+  The Kummer logarithm on $\G_m$ admits a two-chart endpoint-coincidence cover avoiding the coincidence point $w = 1$.
+  \item \textbf{Low-locus smoothness and tangent generation (\cite[Lemmas~7.2--7.4]{OAI26}, cf.~\cite[Proposition~9.2(i)]{HJ26-QEG3}).}
+  At every gap point $q$, the exact low locus $Y$ (cut out by all low polynomials vanishing at $q$) is smooth at $q$, and its tangent space $T_q Y$ is cut out by $c = \codim Y$ low polynomials vanishing at $q$ whose Jacobian matrix has full rank $c$ at $q$.
+  \item \textbf{Finite-precision period comparison (\cite[Theorem~7.6(i)--(ii) and Lemma~6.1]{OAI26}).}
+  Let $S$ be a smooth quasi-projective $\Qbar$-variety equipped with an effective path-geometric system (finite direct sum including Tate components) with Betti-to-de Rham comparison $c(b)$ in marked frames on a semialgebraic sector, invertible algebraic frame $\sigma$, comparison cocycle $\Psi = c(b)^{-1}\sigma$, and augmented by finitely many moderate free coordinates.
+  There is a fixed finite list of rational tensor constructions (direct sums, tensor products, duals, and Tate twists; \cite[Lemma~6.1]{OAI26}) such that for any moderate on-graph point $p$ with residual low locus $Y$ and base projection low closure $X \subseteq S$, with generic Mumford--Tate group $M_X$:
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item there exists an on-graph gap representative $q \equiv p$;
+    \item in each tensor construction of the fixed list, the space of generic Hodge vectors on $X$ admits a $\Q$-rational basis whose numerators and denominators have \emph{numerical} absolute values in $\sD$, and whose joint pointwise stabilizer equals $M_X$;
+    \item at \emph{every} on-graph gap representative $q \equiv p$ in the congruence class, $\Psi$ maps the germ $(Y,q)$ into $(M_X,I)$ and is a submersion at $q$, yielding $d\Psi_q(T_q Y) = \Lie(M_X)_\C$.
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Boundary Regularization and Integral Translation~\cite{Goel26-Int}]\label{ext:goel}
+\begin{enumerate}
+  \item \textbf{Boundary regularization and Euler--Sylvester recursion (\cite[(5.3)--(5.4), Proposition~5.1]{Goel26-Int}).}
+  On a normal-crossing chart with boundary $\zeta_1\cdots\zeta_s = 0$ and unipotent monodromy logarithms $N_1,\dots,N_s$, on the stratum $\zeta_j = 0$ ($j \in J$) the regularized comparison satisfies
+  \begin{equation}\label{eq:goel-reg}
+    C_{\reg}(\zeta)\big|_{\zeta_J = 0} = c_J(\zeta') \exp\biggl(-\sum_{j \notin J,\, j \le s} \frac{\log\zeta_j}{2\pi i} N_j\biggr),
+  \end{equation}
+  and normal partial derivatives of $C_{\reg}$ satisfy the Euler--Sylvester recursion $\zeta_j \partial_{\zeta_j} C_{\reg} + C_{\reg}\frac{N_j}{2\pi i} = A_j(\zeta) C_{\reg}$.
+  \item \textbf{First-order translation (\cite[Theorem~6.4]{Goel26-Int}).}
+  Every fixed parametric semialgebraic integral relation $I_\Phi(a,y)$ is effectively equivalent to a fixed first-order formula in $\Rchart$, using finitely many regularized comparison charts from smooth affine families over $\Qbar$ with trivial coefficients, restricted real Kummer logarithms, and restricted arctangent.
+  \item \textbf{Classical functions (\cite[Propositions~7.1--7.4]{Goel26-Int}).}
+  The varying-lattice elliptic and modular functions in \Cref{cor:bianconi}(i) on $D_{B,\eps}$ (for rational $B,\eps > 0$), together with elliptic integrals, rational non-confluent hypergeometric functions, classical polylogarithms, and the listed multiple polylogarithms on their cut domains, are definable in $\Rint$.
+\end{enumerate}
+\end{theorem}
+
+\begin{fact}[O-Minimality, Model Completeness, Real Elimination, and Hodge Tools]\label{ext:standard}
+We also rely on the following standard published or arXiv results:
+\begin{enumerate}
+  \item \textbf{O-minimal geometry (\cite{DMM94,Miller94,vdDL95,Coste00,Miller10}).}
+  The structure $\Ranexp$ is o-minimal~\cite[Corollary~5.13]{DMM94}; any reduct $\cR_0 \subset \Ran$ closed under all partial derivatives on compact boxes is model complete~\cite[Theorem~16.2]{Miller10} and uniformly polynomially bounded~\cite{Miller94,vdDL95}.
+  In any o-minimal expansion of $(\R,<,+,-,\cdot)$, definable sets admit cell decomposition~\cite[Theorem~2.10]{Coste00}, definable path-connectedness of connected sets~\cite[Theorem~3.9, Corollary~3.10]{Coste00}, uniform finiteness and fiber-dimension bounds~\cite[Theorems~3.12 and~3.18]{Coste00}, and Hardt trivialization with marked subsets~\cite[Theorem~5.22]{Coste00}.
+  \item \textbf{Fixed-dimension real algebraic geometry (\cite{Basu14}).}
+  For fixed ambient dimension $k$, a family of $s$ polynomials of degree at most $d$ admits a CAD of complexity $(sd)^{2^{O(k)}}$~\cite[Theorem~2.4]{Basu14}, has at most $O(1)^k s^k d^k$ realizable sign conditions~\cite[Theorem~2.17]{Basu14}, and any first-order formula with fixed quantifier blocks admits quantifier elimination of polynomial degree and (for rational inputs) deterministic polynomial bit complexity~\cite[Theorem~2.27]{Basu14}.
+  \item \textbf{Fixed-period numerical approximation and algebraic reconstruction (\cite{ViuSos15,LMS19,KLL88}).}
+  Every nonzero real Kontsevich--Zagier period equals $\pm\vol_n(K)$ for a compact $(\Qbar \cap \R)$-semialgebraic set $K \subset \R^n$~\cite[Theorem~1.1]{ViuSos15}.
+  For any \emph{fixed} compact basic closed rational semialgebraic set $S = \{f_1 \ge 0,\dots,f_r \ge 0\} \subset \R^n$, its volume is computable to absolute error $2^{-p}$ unconditionally in deterministic $\poly(p)$ bit time~\cite[Theorem~1]{LMS19} (Dimca's conjecture enters~\cite{LMS19} only for variable-$(n,d)$ algebraic preprocessing, whereas termination and fixed-input precision complexity $\tilde{O}(p)$ are unconditional).
+  For $\alpha \in \cB(d,H)$ with $|\alpha| \le 1$, its minimal polynomial is recoverable in deterministic $\poly(d, \log(2H))$ bit time from a $\poly(d,\log(2H))$-bit rational approximation~\cite[Theorem~1.19]{KLL88}.
+  \item \textbf{Mixed Hodge theory and definable Chow (\cite{Deligne70,BPS10,MPT19,BKT20,BGST23,BBKT24}).}
+  Regularity of connections is preserved under pullback along morphisms of smooth varieties~\cite[II, Proposition~4.6(iii)]{Deligne70}, and the regular-singular Riemann--Hilbert functor is fully faithful~\cite[II, Theorem~5.9]{Deligne70}.
+  For an admissible graded-polarized integral VMHS $\mathbb{V}$ over a smooth quasi-projective base $B$: components of fixed self-intersection Hodge loci extend to finite proper analytic spaces over a smooth projective compactification and are quasi-projective~\cite[Theorem~1, Corollary~2]{BPS10}; on vertical strips, pure Hodge metrics admit Siegel reduction in finitely many rational flat bases~\cite[Definition~4.11 and \S4.5]{BKT20}, the $\mathfrak{sl}_2$-splitting is functorial and bounded~\cite[Theorems~3.11 and~5.4]{BBKT24}, and flat and algebraic definable structures on $\cV$ coincide~\cite[Proposition~4.1, Corollary~4.2]{BGST23}.
+  Every closed complex-analytic $\Ranexp$-definable subset of a quasi-projective variety is algebraic (Definable Chow~\cite[Theorem~2.2]{MPT19}).
+\end{enumerate}
+\end{fact}
