@@ -1,0 +1,170 @@
+% Build with: latexmk -pdf main.tex  (or pdflatex + bibtex + pdflatex x 2)
+\documentclass[11pt,letterpaper]{article}
+
+% --- Layout and Typography ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+
+% --- Core Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks[2]
+
+% --- Lists, Tables, Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.8em}
+\setlist[enumerate]{label=(\roman*),leftmargin=2em}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+
+% --- Colors, Hyperref, Cleveref ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.55,0.10,0.10}
+\definecolor{DarkBlue}{rgb}{0.10,0.18,0.52}
+\definecolor{ForestGreen}{rgb}{0.10,0.44,0.22}
+\definecolor{SoftBlue}{rgb}{0.93,0.96,0.99}
+\definecolor{SoftGreen}{rgb}{0.92,0.97,0.93}
+\definecolor{SoftAmber}{rgb}{0.99,0.96,0.90}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksnumbered=true,
+  pdftitle={Adelically Open Sets of Generic Orbits},
+  pdfauthor={Kun He and Wenjie Jian},
+  pdfsubject={Algebraic and arithmetic dynamics},
+  pdfkeywords={Adelic topology, Zariski dense orbit conjecture, generic orbits, dynamical degrees, arithmetic degrees, Galois transitivity}
+]{hyperref}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\crefname{claim}{Claim}{Claims}
+\crefname{observation}{Observation}{Observations}
+\crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- Theorem Environments ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% --- Line-breaking polish ---
+\setlength{\emergencystretch}{1.4em}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+
+% --- Shared Macros ---
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\G}{\mathbb{G}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Qp}{\mathbb{Q}_p}
+\newcommand{\Zp}{\mathbb{Z}_p}
+\newcommand{\Cp}{\mathbb{C}_p}
+\newcommand{\OCp}{\mathcal{O}_{\mathbb{C}_p}}
+\newcommand{\mCp}{\mathfrak{m}_{\mathbb{C}_p}}
+\newcommand{\Fpbar}{\overline{\mathbb{F}}_p}
+\newcommand{\Qb}{\overline{\mathbb{Q}}}
+\newcommand{\Kb}{\overline{K}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ra}{\dashrightarrow}
+\newcommand{\etale}{\'etale}
+
+\DeclareMathOperator{\Dom}{Dom}
+\DeclareMathOperator{\Fix}{Fix}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\Supp}{Supp}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\Proj}{Proj}
+\DeclareMathOperator{\Div}{div}
+\DeclareMathOperator{\red}{red}
+\DeclareMathOperator{\im}{Im}
+\DeclareMathOperator{\id}{id}
+\DeclareMathOperator{\codim}{codim}
+\DeclareMathOperator{\trdeg}{tr.deg}
+\DeclareMathOperator{\degtop}{deg_{\mathrm{top}}}
+\DeclareMathOperator{\pr}{pr}
+\DeclareMathOperator{\sm}{sm}
+\DeclareMathOperator{\sing}{sing}
+
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+% --- Title and Author Block ---
+\title{Adelically Open Sets of Generic Orbits}
+
+\author{
+  Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and
+  Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}
+}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For a dominant rational self-map $f$ of an $n$-dimensional projective variety $X$ ($n \ge 2$) over the algebraic closure $k = \overline{K}$ of a finitely generated field $K$ of characteristic zero, the Adelic Zariski Dense Orbit Conjecture predicts a nonempty adelically open set of points with Zariski dense forward orbits whenever $f$ preserves no nonconstant rational function.
+Recently, Dave Goel resolved Zhang's dense orbit conjecture in every dimension for maps whose topological degree $D = \lambda_n(f)$ strictly exceeds all lower dynamical degrees $\lambda_0(f), \dots, \lambda_{n-1}(f)$, establishing adelic density of generic orbits via Hilbert specialization while leaving open whether they contain a nonempty adelic open set (Open Question~9.2) and whether finite-fiber Galois transitivity persists at $D = \lambda_{n-1}(f)$ (Open Question~9.1).
+We answer Open Question~9.2 affirmatively, producing a nonempty adelic open set of points whose forward orbits remain in any prescribed dense open set and are generic, and under $k(X)^f = k$ we weaken the degree threshold to $D > \max_{1 \le i \le n-2} \lambda_i(f)$; in dimension two this condition is vacuous, unconditionally resolving the Adelic Zariski Dense Orbit Conjecture of Xie and Jia--Shibata--Xie--Zhang for all dominant rational self-maps of algebraic surfaces.
+Our proof replaces single-fiber Galois transitivity with an ordered finite-fiber descent lemma on the diagonal complement of the $d$-fold fiber product of a degree-$d$ finite \'etale cover, paired with an explicit $p$-adic residue shift for open avoidance, a target-slice projective B\'ezout bound isolating each $\lambda_r(f)$, and the Bell--Moosa--Topaz finiteness theorem for totally invariant hypersurfaces.
+When $k(X)^f = k$ and $D > \max_{0 \le j \le n-2} \lambda_j(f)$, we also recover Galois transitivity on complete backward fibers over a shifted integer lattice after a finite base extension along any generically finite projection, addressing Open Question~9.1 throughout $D = \lambda_{n-1}(f) > \max_{0 \le j \le n-2}\lambda_j(f)$.
+Finally, combining our surface theorem with companion results on the two-dimensional Kawaguchi--Silverman conjecture (and unconditionally via fibration reduction when an invariant rational function exists), we obtain a common nonempty adelic open set on which any finite family of dominant rational self-maps of a quasi-projective surface simultaneously attains its first dynamical degrees as arithmetic degrees.
+\end{abstract}
+
+\input{sections/01-intro}
+\input{sections/02-prelim}
+\input{sections/03-fibers}
+\input{sections/04-degree}
+\input{sections/05-hypersurfaces}
+\input{sections/06-arithmetic}
+\input{sections/07-galois}
+\input{sections/08-concluding}
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\end{document}
