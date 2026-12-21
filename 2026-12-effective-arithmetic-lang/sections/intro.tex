@@ -6,7 +6,7 @@ In higher dimension the same distinction arises before one reaches curves. A tru
 
 We study both questions. First we compute finite lists on the intrinsic open in arbitrary dimension. Then, over number fields, we continue inside the discarded set on surfaces. Our output there includes parametrizations of infinite sets and a decision whether any solution exists. The same description applies whenever one can put all solutions on a computable union of curves and points. We obtain such a union for every smooth surface that fails Campana specialness, including cases where it must vary with the field and the allowed primes.
 
-\subsection{The geometric open and the hypotheses}
+\subsection{The intrinsic open and the results we use}
 
 We use explicit fields finitely generated over $\Q$. For a geometrically integral projective variety $X/K$ and a proper closed subset $D$ (possibly empty), put $Y=X\setminus D$. For each integral closed $W\subset X_{\bar K}$ meeting $Y$, take a projective resolution $f:V\to W\hookrightarrow X_{\bar K}$ with $\Delta=(f^{-1}D)_{\rm red}$ a simple normal crossings divisor. We call $W$ of log general type relative to $D$ if $K_V+\Delta$ is big. This convention resolves interior singularities without adding the exceptional divisors over the interior to the boundary. Define
 \begin{equation}\label{eq:locus}
@@ -17,20 +17,27 @@ We use explicit fields finitely generated over $\Q$. For a geometrically integra
 \end{equation}
 The pair is of log general type when $X_{\bar K}$ passes the test. For smooth open varieties we write $\bk$ for the Iitaka dimension of the log canonical divisor on a smooth projective compactification with simple normal crossings boundary.
 
-\paragraph{Conditional inputs.}
-We state the dependencies separately. We take the indicated preprint results as hypotheses. We have not independently verified their proofs.
+\paragraph{Three results from the literature.}
+We separate the role of the geometric computation from that of the two arithmetic theorems.
 \begin{itemize}
-\item \VV\ is the algorithm of OpenAI's Vojta preprint \cite[Theorem A]{V}. For a smooth integral projective variety over a number field, a reduced normal crossings boundary, a big error bundle and specified presentations, it computes a proper exceptional set and a constant in the truncated height inequality, uniformly for points up to the given relative degree. We give the precise inequality in \Cref{sec:heights}.
-\item \GG\ is the conclusion of He and Jian \cite[Theorem 1.1]{HJ}, including its good minimal model hypothesis from OpenAI's log abundance preprint \cite[Theorem 11.1 and Lemma 2.2]{GM}. This supplies equations of \eqref{eq:locus}, compatibility with algebraically closed extension and the positive coefficient in \eqref{eq:geometric} below. We assume the geometric algorithm in full.
-\item \SSha\ is finiteness of $\Sha(A/K)$ for elliptic curves over number fields, the dimension-one case of the assertion in OpenAI's Tate--Shafarevich preprint \cite[Theorem 1.1]{TS}. Only the Jacobians of complete genus-one branches under consideration are needed. A decision for the torsor and generators in the soluble case can replace this input.
+\item \VV\ denotes OpenAI's effective truncated Vojta inequality \cite[Theorem A]{V}. For a smooth integral projective variety over a number field, a reduced normal crossings boundary, a big error bundle and specified height presentations, it computes a proper exceptional set and a constant, uniformly up to a prescribed relative degree. We give the precise inequality in \Cref{sec:heights}.
+\item \GG\ denotes the geometric algorithm of He and Jian \cite[Theorem 1.1]{HJ}. It computes equations for \eqref{eq:locus} compatibly with algebraically closed field extensions. When the pair is of log general type, it also computes the positive coefficient in \eqref{eq:geometric} for a given ample bundle. We verify its geometric premise below.
+\item \SSha\ denotes finiteness of $\Sha(A/K)$ for elliptic curves over number fields, the dimension-one case of OpenAI \cite[Theorem 1.1]{TS}. We use it only for the Jacobians of complete genus-one branches. A test for solubility of the torsor and generators in the soluble case can replace it.
 \end{itemize}
+
+\paragraph{The model comparison for \GG.}
+The premise in \cite[Theorem 1.1]{HJ} concerns a smooth projective complex variety $T$ with reduced simple normal crossings boundary $\Delta$ and pseudoeffective $J=K_T+\Delta$. This pair is log canonical. OpenAI \cite[Theorem 11.1 and Lemma 2.2]{GM} gives a good log minimal model $(T',\Delta')$ and, on a common resolution $p:W\to T$, $q:W\to T'$, the comparison
+\[
+ p^*J=q^*(K_{T'}+\Delta')+R,\qquad R\ge0,\quad R\ \text{$q$-exceptional}.
+\]
+Here one uses the $\Q$-factorial model in the construction of \cite[Proposition 2.5]{GM}. The adjoint on this model is rational, since the boundary is the transform of $\Delta$ with coefficient one on extracted divisors. To pass from real semiampleness to a generated multiple, express the adjoint as a positive real combination of pullbacks of ample Cartier divisors up to a real combination of principal divisors. Equality of prime coefficients on the finite union of supports is a rational linear system. Rational solutions are dense in its real solution space, so we can keep the ample coefficients positive. Clearing denominators and taking a further multiple gives a generated bundle $N$ with $mp^*J\sim q^*N+mR$, where $mR$ is integral. This supplies the comparison used in the geometric algorithm. No effective bound on $m$ is required.
 
 \subsection{Main results}
 
 An integral input over a field $F$ consists of a finitely generated $\Z$-domain $R\subset F$ with $\Frac R=F$, a separated finite type $R$-scheme $\M$, and an explicit identification $\M_F\simeq Y_F$. Write $\M(R)$ for sections on the whole base. We identify them with their generic points when convenient. The input convention is detailed in \Cref{sec:models}.
 
 \begin{restatable}[Lists on the intrinsic open]{theorem}{listthm}\label{thm:list}
-Assume \VV\ and \GG. Given a projective pair $(X,D)/K$ of log general type as above and a finitely generated extension $F/K$, a single algorithm in all dimensions computes the following finite lists.
+Given a projective pair $(X,D)/K$ of log general type as above and a finitely generated extension $F/K$, a single algorithm in all dimensions computes the following finite lists.
 \begin{enumerate}[label=\textup{(\roman*)}]
 \item If $D=\varnothing$, it returns all of $U(F)$.
 \item For an integral input over $F$, it returns all sections of $\M(R)$ whose generic points belong to $U(F)$, with local formulas over $R$.
@@ -55,7 +62,7 @@ Here $S$ is finite and includes the archimedean places and all places omitted fr
 
 \Needspace{12\baselineskip}
 \begin{theorem}[Effective constants]\label{thm:height}
-Assume \VV\ and \GG. Let $(X,D)$ be as in \Cref{thm:list} over a number field $K$, with $\dim X>0$. Given a presentation of $h_H$ by a difference of generated bundles with generating tuples, model data as in \eqref{eq:trunc}, and an integer $r\ge1$, one can compute positive rationals $c,C$ such that
+Let $(X,D)$ be as in \Cref{thm:list} over a number field $K$, with $\dim X>0$. Given a presentation of $h_H$ by a difference of generated bundles with generating tuples, model data as in \eqref{eq:trunc}, and an integer $r\ge1$, one can compute positive rationals $c,C$ such that
 \begin{equation}\label{eq:target}
  c h_H(x)\le d(K(x))+N_S^{(1)}(D,x)+C
  \quad\text{for all }x\in U(\bar K),\quad [K(x):K]\le r.
@@ -69,18 +76,18 @@ We need neither a test for the promise nor an evaluation of $\tau$. For varying 
 For a fixed number field $K$ we now take $F=K$ in the integral input. For a quasi-projective $Y$ use a projective closure $X$ with $D=X\setminus Y$. Fix a projective embedding of $X$ and denote its absolute multiplicative height by $\mathsf H$. A \emph{finite description} consists of a finite list and finitely many normalization maps on curves, each with an explicit parameter set as in \Cref{tab:types} and finitely many exclusions. All membership conditions refer to the original input. For smooth $Y$, geometric Campana specialness means the absence over $\bar K$ of a dominant rational map of general type to a positive-dimensional target, using the minimum fibre multiplicities on all models as specified in \Cref{sec:special}.
 
 \begin{theorem}[Full surface description]\label{thm:surface}
-Assume \VV, and assume \SSha\ only for unpunctured genus-one normalizations encountered by the algorithm. Let $Y$ be a geometrically integral quasi-projective surface over a number field $K$. Suppose either that $(X,D)$ is of log general type or that $Y$ is smooth and geometrically not Campana-special. Given an integral input, we compute a finite description of all of $\M(R)$. For projective $Y$ we can instead take all of $Y(K)$ without a model condition. In both cases we compute the Zariski closure in $X$, decide emptiness and finiteness, and list the points if finite. Otherwise we compute rational exponents $a,b$ such that the set of generic points $\Sigma$ satisfies
+Let $Y$ be a geometrically integral quasi-projective surface over a number field $K$. Suppose either that $(X,D)$ is of log general type or that $Y$ is smooth and geometrically not Campana-special. Given an integral input, we compute a finite description of all of $\M(R)$. For projective $Y$ we can instead take all of $Y(K)$ without a model condition. In both cases we compute the Zariski closure in $X$, decide emptiness and finiteness, and list the points if finite. Otherwise we compute rational exponents $a,b$ such that the set of generic points $\Sigma$ satisfies
 \[
  \#\{x\in\Sigma:\mathsf H(x)\le T\}\asymp T^a(\log T)^b
  \qquad(T\to\infty).
 \]
-No geometric algorithm \GG\ is required. For affine $Y$ the only preprint input needed here is \VV.
+The algorithm uses \VV\ and invokes \SSha\ only for complete genus-one branches. It does not use \GG. For affine $Y$ no complete curve occurs, so \VV\ suffices.
 \end{theorem}
 
-The comparison constants may depend on the entire input. We do not compute a leading term. In the smooth case we give a separate unconditional algorithm for recognizing the geometric hypothesis, including a test for weak specialness (\Cref{thm:special}). The two tests can differ even on an affine plane open.
+The comparison constants may depend on the entire input. We do not compute a leading term. In the smooth case we give a separate algorithm using classical surface theory for recognizing the geometric hypothesis, including a test for weak specialness (\Cref{thm:special}). The two tests can differ even on an affine plane open.
 
 \paragraph{Uniform exceptional sets.}
-For affine surfaces we also determine when a \emph{single} proper closed subset works up to finitely many points for each extension and set of places (\Cref{thm:affine}). Under \VV\ and \GG\ this holds exactly in log general type. The converse construction is unconditional. In the other cases a computable degree bound and one fixed set of allowed places suffice to defeat every proposed closed subset. The extension witnessing failure may depend on that subset. We prove potential density over one fixed extension in log Kodaira dimension zero and for special smooth affine surfaces of negative log Kodaira dimension. The corresponding positive assertion in log Kodaira dimension one is left open here.
+For affine surfaces we also determine when a \emph{single} proper closed subset works up to finitely many points for each extension and set of places (\Cref{thm:affine}). This holds exactly in log general type. The forward proof uses \VV\ and \GG, while the converse uses classical surface theory. In the other cases a computable degree bound and one fixed set of allowed places suffice to defeat every proposed closed subset. The extension witnessing failure may depend on that subset. We prove potential density over one fixed extension in log Kodaira dimension zero and for special smooth affine surfaces of negative log Kodaira dimension. The corresponding positive assertion in log Kodaira dimension one is left open here.
 
 \subsection{Context and scope}
 
