@@ -1,0 +1,80 @@
+\section{Technical overview}\label{sec:overview}
+
+We explain how the two enumeration problems fit together. For the first one, we must follow every discarded subvariety meeting a prescribed open. For the second one, reaching a union of curves changes the form of the output. We can keep a whole curve and compute which of its parameters survive the original conditions.
+
+\subsection{Recovering a function from one value}
+
+Consider a rational function of an indeterminate $u$ over $\Q$, with numerator and denominator of degrees at most $l$. Given a possible value $\gamma$ at an algebraic number $\theta$, solve
+\[
+ \sum_{j=0}^l p_j\theta^j-\gamma\sum_{j=0}^l q_j\theta^j=0
+ \quad\text{in }\Q(\theta)
+\]
+as a linear system over $\Q$. When $[\Q(\theta):\Q]>2l$, every nonzero solution gives the same quotient. Its denominator cannot vanish at $\theta$, and the difference of cross products has degree at most $2l$. This threshold is strict for $l>0$. At a root of the Eisenstein polynomial $u^{2l}-2$, both $u^l$ and $2/u^l$ have the same value.
+
+There are two further difficulties on replacing $\Q(u)$ by $k(C)$ for a smooth projective curve $C$. The poles of the unknown function can move, and the variety to which a point belongs varies along $C$. We treat the first by choosing one divisor of degree $l\ge M+g(C)$ for a pole budget $M$. Riemann--Roch moves every denominator into the same vector space. For the second we close the variety over $C$ and add a fixed collection of fibres to its boundary. The resulting total space is of log general type. Its geometric coefficient bounds the degrees of sections except for those lying entirely in its exceptional locus.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,box/.style={draw=ink,rounded corners=2pt,align=center,inner sep=5pt,fill=ink!4},
+edge/.style={->,thick,draw=ink}]
+\node[box] (start) {Input over $F=k(C)$\\$(e,n)=(\trdeg_{\Q}F,\dim X)$};
+\node[box,below=6mm of start] (tot) {Marked total space $(Z,B)$\\$P=E(Z,B)|_X$};
+\node[box,below left=11mm and 1mm of tot] (spec) {Value on one closed fibre\\$(e-1,n)$};
+\node[box,below right=11mm and 1mm of tot] (comp) {Components over finite extensions\\$(e,\dim W)$ with $\dim W<n$};
+\node[box,below=6mm of spec] (rec) {Riemann--Roch recovery};
+\node[box,below=6mm of comp] (desc) {Test descent to $F$};
+\node[box,below=43mm of tot,fill=sea!7,draw=sea] (test) {Check equations, intrinsic open and original base};
+\draw[edge] (start)--(tot);
+\draw[edge] (tot.west)-| node[pos=.28,above] {$x\notin P$} (spec.north);
+\draw[edge] (tot.east)-| node[pos=.28,above] {$x\in P$} (comp.north);
+\draw[edge] (spec)--(rec);
+\draw[edge] (comp)--(desc);
+\draw[edge] (rec.south) |- (test.west);
+\draw[edge] (desc.south) |- (test.east);
+\end{tikzpicture}
+\caption{Recursion for one input of positive transcendence degree. The ordered pair decreases lexicographically at each recursive call. The two branches use the exceptional set of the total space. Both finish with the intrinsic open of the input.}\label{fig:recur}
+\end{figure}
+
+The key point of \Cref{fig:recur} is the right branch. If we stop with the fibre calculation we have no control over points in $P\cap U$. A proof by contradiction using the closure of the unknown points can bypass this difficulty for finiteness. Computing the entire possible obstruction $P$ lets us recurse without knowing that closure.
+
+\subsection{Following a discarded subvariety}
+
+Over a number field the induction has a different form. Let $W$ be one of the discarded integral subvarieties defined over the input field. If it meets $U$, so does each of its geometric components. On a marked resolution, for some rational $a>c$ there is a section of a multiple of
+\[
+ K_V+\Delta-a f^*H.
+\]
+Away from its zeros, expressing products of sections by homogeneous polynomials gives a computable lower bound for the log canonical height. Choosing the tolerance $a-c$ in \VV\ leaves the desired $c$. A proper closed subset remains, and we start again on its image. Working over the input field even when $W$ splits geometrically keeps the discriminant and the degree bound unchanged. This proves \Cref{thm:height} in \Cref{sec:heights}.
+
+\begin{proof}[Proof of \Cref{thm:list} from the reductions]
+Use the original-base test of \Cref{lem:extend} whenever a generic candidate is available. A zero-dimensional input is immediate by finite algebra. In transcendence degree zero apply \Cref{prop:nflist}. Otherwise \Cref{lem:total} constructs the pair $(Z,B)$ and the common open of $C$. By \Cref{prop:fibre} all requested points outside $P$ have values in one recursively computable list over a field of smaller transcendence degree. By \Cref{lem:recover} each value yields at most one candidate. For the remaining points \Cref{prop:inside} gives finitely many calls in smaller dimension at the same transcendence degree. These are the only recursive calls. Induction on the pair in \Cref{fig:recur} proves termination and completeness. Exact checks at each return prove soundness.
+\end{proof}
+
+\subsection{Solving a curve after bounding the base}
+
+The surface algorithm can afford to discard more. One application of \VV\ on a resolution of a log general type surface puts all solutions of unbounded height on a computable union of curves. For a nonspecial surface with smaller log Kodaira dimension we instead find a map to a curve with positive orbifold degree. At a good prime, a positive intersection multiplicity with a marked base point is at least the minimum $m$ of the multiplicities in its fibre. Truncated counting therefore costs at most $1/m$ of the full count. The remaining fraction $1-1/m$ is exactly the coefficient in the orbifold canonical divisor. This leaves a positive amount of ample height, hence a finite list of possible fibres.
+
+Now normalize each curve and mark the preimages of the boundary. A positive log canonical degree puts us back in the finite-list problem. Otherwise the possibilities are those of \Cref{tab:types}. For example, two geometric punctures need not split. With a rational point the correct group in the nonsplit case is a norm-one torus. Restriction to that group changes the rank in the counting formula.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Open normalization & Parameters before finite deletions & Order if infinite\\
+\midrule
+$\PP^1$ & Projective parameters in finitely many simultaneous local residue classes & $T^{2d/e}$\\[3pt]
+$\A^1$ & Translates of fractional ideals of $\OO_{K,S}$ & $T^{d/e}(\log T)^{s-1}$\\[3pt]
+One-dimensional torus & Cosets of finitely generated groups of units, with norm one if nonsplit & $(\log T)^r$\\[3pt]
+Complete genus one & Cosets of subgroups of the Mordell--Weil group after choosing an origin & $(\log T)^{r/2}$\\
+\bottomrule
+\end{tabularx}
+\caption{Infinite branches in \Cref{thm:surface}. We use $d=[K:\Q]$, image degree $e$, parameter rank $r$, and $s=\#S$ for the normalization $\OO_{K,S}$ of the input ring, including archimedean places. Auxiliary bad primes do not enter $s$. The projective point problem uses the first and fourth rows. Affine targets use the middle two.}\label{tab:types}
+\end{table}
+
+The local conditions must be imposed before deleting ordinary points to make the parametrizations disjoint. Deleting even a single intersection point prematurely can turn a complete curve into a punctured one, changing the integral problem. Instead we use a finite morphism from the whole open normalization, pull back compact open sets at bad places and only then remove the duplicate parameters.
+
+\begin{proof}[Proof of \Cref{thm:surface} from the reductions]
+For a pair of log general type apply \Cref{prop:residual}. In the other case \Cref{thm:special,prop:orb} put all solutions on an explicit closed subset of dimension at most one. Apply \Cref{prop:curves} to that subset, adjoining any isolated solutions already found. Each infinite branch is dense on its curve, and the finite branches are listed. Thus we can compute the closure and decide emptiness and finiteness. By \Cref{prop:count} the lexicographically largest pair of exponents among the infinite branches gives the asserted order. A complete positive-dimensional curve has only constant maps to affine space, excluding the complete branches in the affine case.
+\end{proof}
+
+\paragraph{Reading guide.}
+\Cref{sec:models,sec:heights,sec:recovery} contain the general algorithm. Readers interested only in fixed-field surfaces can pass from \Cref{sec:heights} to \Cref{sec:curves,sec:count}. The geometric recognition and the finite fibre reduction are in \Cref{sec:special,sec:orb}. We return to variation of fields and primes in \Cref{sec:affine,sec:density}. The appendices supply descent, counting and geometric details.

@@ -1,0 +1,45 @@
+\section{The elliptic input and finite descent}\label{app:descent}
+
+Here we detail the conditional stopping rule for \Cref{sec:curves}. We use ordinary elliptic curve theory over number fields, including the Mordell--Weil theorem, Kummer theory and the N\'eron--Tate quadratic height. We never need to know the order of a Tate--Shafarevich group.
+
+\begin{lemma}\label{lem:descent}
+For an elliptic curve $A/K$ assume $\Sha(A/K)$ is finite. One can decide whether a given torsor $T$ for $A$ has a rational point and compute generators and relations of $A(K)$.
+\end{lemma}
+\begin{proof}
+We expand the descent argument in \cite[p.~3, items (ii)--(iii)]{Poo}. Recall that $\Sha(A/K)$ is the kernel of restriction from $H^1(K,A)$ to the product of the local groups $H^1(K_v,A)$.
+
+\paragraph{Finite levels.}
+For each $n\ge1$ we use the computable $n$-Selmer group $\Sel_n(A/K)$ in $H^1(K,A[n])$ consisting of classes mapping to zero in every $H^1(K_v,A)$. See \cite[Theorem 8.4.6 and Remark 8.4.7]{Book}. Outside bad reduction, infinity and primes dividing $n$, the local condition is unramified. Indeed the Kummer image is unramified by finite \'etale multiplication on the good model. Its size is that of the $n$-torsion of the residue group by reduction and invertibility on the formal group. This equals the size of the unramified group, the cokernel of Frobenius minus one on $A[n]$.
+
+A cocycle representing a Selmer class gives an affine action on the finite set $A[n]$. Its kernel fixes $A[n]$ pointwise and kills the cocycle. The corresponding Galois field has degree at most $(n^2)!$ and is unramified outside the indicated places. Effective Hermite--Minkowski enumeration suffices. Indeed a local extension of ramification index $e$ has different exponent at most $e-1+v_{\rm top}(e)$, with integral valuation, by differentiating an Eisenstein polynomial over the maximal unramified subextension. The valuations of distinct nonzero terms in the derivative at a uniformizer are distinct modulo $e$, and the leading term supplies the bound. This bounds the discriminant in bounded degree. Retain only Galois extensions unramified outside the indicated places. Over the compositum of the retained fields and $K(A[n])$, compute finite-group cocycles and impose the finitely many remaining local conditions. A local cobounding point is fixed by the subgroup on which the cocycle vanishes. Thus we can test over the corresponding completion of the compositum using the local decision procedure of \Cref{subsec:local} and real closed field decision at infinity. The equations express the action of each decomposition group element on coordinates.
+
+\paragraph{Rank and representatives.}
+For integers $j\ge1$ write $\rho=\operatorname{rank}A(K)$ and $b_j=\max\{b\in\Z:2^{jb}\le\#\Sel_{2^j}(A/K)\}$. The Selmer exact sequence gives
+\[
+ \#\Sel_{2^j}(A/K)
+   =2^{j\rho}\#A(K)[2^j]\,\#\Sha(A/K)[2^j].
+\]
+Thus $b_j\ge\rho$ and equality holds eventually. Enumerate levels and rational points in parallel until some level has $2^{b_j}\# A(K)[2]$ representatives distinct modulo $2A(K)$. Distinctness is decidable by solving finite doubling fibres. There are exactly $2^\rho\#A(K)[2]$ classes. On stopping we know $\rho$ and a complete system $R_i$ of representatives.
+
+\paragraph{Generators and relations.}
+Use the nonnegative height $h$ of a smooth plane Weierstrass cubic with the origin a flex. Doubling pulls the hyperplane bundle back to its fourth power. Apply \Cref{lem:compare} in both directions to the doubling and fourth Veronese tuples on this bundle, with a nowhere-zero comparison section. To ensure both maps embed, tensor both tuples first with the original embedding tuple, adding the same height to both sides. This gives $|h(2P)-4h(P)|\le C$ with computable $C$. Consequently
+\[
+ \left|\widehat h(P)-4^{-j}h(2^jP)\right|\le C/(3\cdot4^j),
+ \qquad \widehat h(P)=\lim_{j\to\infty}4^{-j}h(2^jP).
+\]
+If $P=R_i+2Q$, the canonical seminorm gives
+\[
+ \sqrt{\widehat h(Q)}\le
+ \tfrac12\left(\sqrt{\widehat h(P)}+\max_i\sqrt{\widehat h(R_i)}\right).
+\]
+For $h(P)$ above a rational bound exceeding $\max_i h(R_i)+2C/3$ this strictly decreases canonical height. Northcott finiteness terminates the descent. The representatives and the finite enumeration containing all points up to this bound therefore generate.
+
+If a generating list is supplied separately, recover $\rho$ by enumerating its sums with coefficients zero or one and counting the distinct classes modulo $2A(K)$ by the same doubling test. Their number is $2^\rho\#A(K)[2]$. This route needs no Selmer calculation.
+
+From a generating list of length $q$ enumerate integer relations until obtaining $q-\rho$ independent ones. Saturate their span in $\Z^q$. The saturation maps onto the torsion subgroup, so enumerate its finite image by repeated additions of basis images, identifying points by equality. The transition differences, as in \Cref{sec:curves}, give the exact relation lattice inside the saturation and hence inside $\Z^q$.
+
+\paragraph{The torsor.}
+Use a geometric point of $T$ to represent its class $\xi$ by a cocycle over a finite Galois extension of degree $d$. Then $d\xi=0$. Construct one lift $\beta$ in $H^1(K,A[d])$. In fact, summing the cocycle over the finite group with a minus sign gives a point whose coboundary is $d$ times the cocycle. Divide that point by $d$ over a finite extension and subtract the coboundary of the result from the original cocycle. All lifts are obtained by adding the Kummer images of $A(K)/dA(K)$, now computable. For $m=j!$ in succession test whether multiplication by $m$ takes any class of $\Sel_{md}(A/K)$ to one of these lifts in $H^1(K,A[d])$. Each comparison takes place over a common finite Galois extension, since coboundaries with values in $A[d]$ can be tested there.
+
+Failure proves $\xi\ne0$. Success implies $\xi\in m\Sha(A/K)$ by the Selmer exact sequence. Run these tests in parallel with a rational point search on $T$. If $\xi\ne0$, a factorial killing the finite group forces failure. If $\xi=0$, the point search succeeds.
+\end{proof}

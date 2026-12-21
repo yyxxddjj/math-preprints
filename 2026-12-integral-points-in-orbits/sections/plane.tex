@@ -1,0 +1,76 @@
+\section{The plane and sparse binary input}\label{sec:plane}
+
+We now specialize to $\PP^2$. A single iterate suffices for an exact mathematical criterion, but its expansion can be too large for sparse input. We first prove the geometric and arithmetic statements, then implement the test by growing only reduced supports.
+
+\planeThm*
+\begin{proof}[Proof apart from the bit bound]
+By Favre and Jonsson~\cite[Proposition 1.1(i) and Theorem 4.1]{FJ}, equivalently the classification used in \cite[Lemma 46]{LY} for degree greater than one, a totally invariant plane curve is a union of at most three lines in general position. For the nonconcurrence assertion one can also take an iterate fixing the three lines individually. Concurrent lines could be written $X,Y,X+Y$ in linear coordinates, but the sum of two nonzero multiples of $X^q,Y^q$ cannot be a multiple of $(X+Y)^q$ for $q>1$.
+
+By \Cref{thm:surface} the desired containment is equivalent to $\inv(D)$. A permutation of at most three lines has order dividing six, proving the support equality. Conversely the equality makes $f^6$ permute the components of $D$, so some further power fixes each by full inverse image.
+
+Assume failure. By \Cref{prop:depth} below a layer within the stated bound has either four components or one component with log general type complement. In the first case \Cref{prop:several} for the singleton offset $\{j\}$ gives finitely many proper level sets for the predecessors. In the second apply \LV\ to the component complement using \Cref{lem:spread}. Taking the images and conjugates gives \eqref{eq:tail}. Under \Vin\ the depth can also be retained for computing the closed set, since the four-component case gives $\certL$ by \Cref{lem:many}. Searching the finitely many layers for either certificate in parallel suffices.
+
+Suppose also that some totally invariant curve exists. The dense orbit avoids it, and $f^6$ preserves the complement of each of its lines. This complement is an affine plane on which the restriction is a polynomial endomorphism over $\overline\Q$. Each residue class modulo six is dense by \Cref{lem:residue}. By Xie's theorem~\cite[Theorem 0.1]{XA} the visits of each such class to a curve in this affine plane are a finite union of arithmetic progressions, allowing singletons. Apply this to the components of $Z$ in the affine chart. No infinite progression is possible by \Cref{lem:residue}, and a point cannot repeat on a dense orbit. This proves finiteness.
+\end{proof}
+
+\paragraph{Relation to the plane classification.}
+Under \LV\ for surfaces, density of integral hits forces every layer to be supported on the same invariant union. Thus all components at a maximal layer satisfy alternative (ii)(a) of \cite[Theorem 42]{LY}. This excludes their surviving alternative (ii)(b) under the density assumption, and gives the one-dimensional invariant set requested in their final question. The smallest invariant union containing $|D|$ is defined over $K$, since it is the union of the backward components of a $K$-divisor.
+
+\subsection{A radical of small degree}
+
+The input consists of three nonzero forms $F_0,F_1,F_2$ of common degree $d\ge2$ and a nonzero homogeneous boundary form $G$ of positive degree. Each term lists a triple of nonnegative binary exponents and a coefficient. Signed binary integers and rational numbers with signed numerator and positive denominator are allowed. More generally the coefficient field is given by a dense irreducible polynomial over $\Q$ and elements by rational power-basis coordinates. Terms with equal exponents are combined and zeros deleted. The algorithm checks degree and homogeneity after this preprocessing. It is promised that the field description is valid and that the $F_i$ have no common geometric projective zero. Verifying base-point freeness on unrestricted sparse input is outside the claim. The relative scalings of $F_0,F_1,F_2$ must be retained.
+
+For a nonzero homogeneous $P$, write $\Rad P$ for the product of its distinct geometric irreducible factors up to scalar. Upon normalizing a leading coefficient to one it is defined over the input field by Galois invariance. For every $A$ we have
+\begin{equation}\label{eq:rad}
+ \Rad P\mid A\quad\Longleftrightarrow\quad
+ P\mid A\,\partial_i P\quad\text{for all }0\le i\le2 .
+\end{equation}
+Indeed if $B^m$ divides $P$ exactly, all derivatives have order at least $m-1$ along $B$. Some derivative of $B$ is nonzero and has degree smaller than $\deg B$. In that direction the product rule gives order exactly $m-1$, since $m$ is nonzero in characteristic zero. Comparing each prime factor proves the equivalence, including when some partial derivatives vanish identically.
+
+For a positive degree input, try $r=1,2,3$ in order. Solve the homogeneous linear equations
+\begin{equation}\label{eq:linsys}
+    A\,\partial_iP=Q_iP,\qquad
+    A\in K[X,Y,Z]_r,\qquad Q_i\in K[X,Y,Z]_{r-1}\quad(0\le i\le2).
+\end{equation}
+Here the spaces include zero. Any nonzero solution has $A\ne0$ since $P\ne0$. By \eqref{eq:rad}, at the first success $A$ equals $\Rad P$ up to scalar. Failure at all three sizes means the reduced degree exceeds three. A nonzero constant, if supplied to this subroutine, has radical one. Call the subroutine $\operatorname{Small}(P)$, with overflow symbol $\bot$.
+
+\subsection{Three rounds of support growth}
+
+\begin{center}
+\begin{minipage}{.92\linewidth}
+\hrule\smallskip
+\textbf{Decision algorithm for an invariant plane boundary}\\[3pt]
+Set $P\gets\operatorname{Small}(G)$. If $P=\bot$, reject.\\
+Repeat at most three times.
+\begin{enumerate}[label=\arabic*.]
+\item Compute $Q\gets\operatorname{Small}\bigl(P\cdot P(F_0,F_1,F_2)\bigr)$.
+\item If $Q=\bot$, reject. If the normalized forms $Q,P$ coincide, accept and return $P$.
+\item Set $P\gets Q$.
+\end{enumerate}
+\smallskip\hrule
+\end{minipage}
+\end{center}
+
+\begin{proof}[Correctness and bit bound in \Cref{thm:plane}]
+Dominance ensures that no substituted nonzero form vanishes identically. The current support is the cumulative union of backward components. At equality it contains its full inverse image, so component counting gives total invariance. Conversely an invariant union containing the boundary must contain every cumulative support, and by \eqref{eq:ram} its degree is at most three. Thus overflow certifies failure. Each strict nonoverflow step raises the degree by at least one, and the initial degree is at least one. This proves termination within three rounds.
+
+There are at most $\binom52+3\binom42=28$ unknown field elements in \eqref{eq:linsys}. Construct rows only for exponents actually produced. Differentiation multiplies by a binary exponent and shifts one coordinate. Multiplication by unknown monomials shifts it by a bounded vector. Sorting and collecting the resulting rows takes polynomial bit time. If $s$ is the number of input map terms, the current $P$ has at most ten terms, each of degree at most three. Thus the expression in step 1 has $O((1+s)^3)$ terms even before collection. Exponent lengths increase by only a constant per substitution.
+
+For clarity about coefficient growth, dense input of field degree $m$ has length at least $m$. Reduction of products of two power-basis vectors uses powers through degree $2m-2$. After clearing denominators the companion matrix has entries of polynomial bit length, and its first $2m$ powers still have polynomial bit length by the product bound for integer matrices. Each coefficient of a collected polynomial is a sum of polynomially many products of a bounded number of field elements. Common denominators may be taken as products, whose bit lengths add. Replacing each field multiplier by its rational multiplication matrix gives a rational linear system with at most $28m$ columns and polynomially many rows. Clear row denominators and use fraction-free elimination, or bound a kernel vector by minors via Hadamard's inequality. Normalization by one nonzero field element is another rational linear solve of size $m$. Each stage therefore has polynomial bit cost and output size. The number of stages is bounded by an absolute constant. All operations are exact.
+\end{proof}
+
+For fixed $N$ the same geometric test uses cutoff $N+1$ by \eqref{eq:ram}. The number of unknowns depends only on $N$ and substitution uses at most $N+1$ factors per monomial. This tests containment in a totally invariant hypersurface. We do not infer that such containment is necessary for dense hits in higher dimension. Nor does the plane bit bound cover the construction of $Z$ or a dense point.
+
+\begin{example}[Large exponents and repeated factors]\label{ex:bits}
+For a positive integer $k$ let $d=2^k$ and consider the three-term map and one-term boundary
+\[
+             f=[Y^d:Z^d:X^d],\qquad G=-7X^{2^{2k}}.
+\]
+The initial radical is $X$. The three rounds return, in order, $XY$, $XYZ$ and $XYZ$ up to scalar. The last form is a certificate, even though $|D|$ is only one side of the triangle. In contrast, if $G=X+Y$, the first union has equation
+\[
+                     (X+Y)(Y^d+Z^d).
+\]
+The second factor has $d$ distinct geometric linear factors, none equal to the first. For $k\ge2$ this exceeds the cutoff immediately. For $k=1$ it has reduced union degree three, but the next union also contains the four new factors of $Z^4+X^4$. In each case the derivative systems detect overflow without constructing the factors.
+
+The test also respects the relative signs of the coordinates. For example, the map $[X^2+2XY:Y^2:Z^2]$ pulls the line $X+Y=0$ back to twice itself. Negating the first coordinate alone changes that pullback to the zero divisor of $-X^2-2XY+Y^2$, which does not even contain the line. Independently normalizing the signs of the three input forms could therefore change the sequence of supports.
+\end{example}

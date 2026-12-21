@@ -1,0 +1,105 @@
+\section{Introduction}\label{sec:intro}
+A point moves in each of several projective lines. We can stop each coordinate at a different time and test a polynomial relation among the stopped values. For two coordinates and the diagonal, the question is when two orbits meet. Already for three coordinates, the surface
+\[
+                         z=xy+y^2
+\]
+exhibits a difficulty. Its projections to pairs of lines are dominant. Thus no list of pairwise orbit intersections detects the constraint. Even if a pair is constrained, knowing that it returns periodically leaves open the location of the first return and the fate of all the other equations.
+
+Ghioca, Tucker and Zieve asked for a description of return sets under finitely generated commutative semigroups of endomorphisms \cite[Question~1.6]{GTZ}. Write $\N=\{0,1,\ldots\}$. For generators $\Phi_1,\ldots,\Phi_s$ acting on $X$, a point $P$ and a closed subvariety $Z$, put
+\begin{equation}\label{eq:gtz}
+  \hit(P,Z)=\{n\in\N^s:\Phi_1^{n_1}\cdots\Phi_s^{n_s}(P)\in Z\}.
+\end{equation}
+Part (b) asks whether, for every choice of generators, this set is a finite union of sets
+\begin{equation}\label{eq:translate}
+                    a+(H\cap\N^s),\qquad a\in\N^s,\quad H\le\Z^s .
+\end{equation}
+Part (a) asks for the corresponding orbit intersection as the image of a finite union of translates of subsemigroups. The image under the word map gives (a) from (b). We include the identity. The general question has counterexamples, including on tori \cite[pp.~646--647 and \S6]{JT}. The issue is to identify actions for which one can recover the structure, and to determine the translates and lattices from the input.
+
+\paragraph{A distinction at time zero.}
+The earlier formulation \cite[Question~1.5(b)]{GTZold} asks for a finite union of $(a+H)\cap\N^s$. This change matters even for $x\mapsto x^2$ starting at $-1$ with target $\{1\}$. The answer is $1+\N$. In any representation of the earlier kind, take a sufficiently large multiple of all nonzero periods, avoiding the singleton terms. The coset covering that multiple contains zero. We use \eqref{eq:translate}, also the convention in \cite[Questions~1.2 and~1.4]{JT}.
+
+\subsection{Results and hypotheses}
+A field $F$ is given as a finite extension of $\Q(t_1,\ldots,t_w)$ by an irreducible polynomial, with exact field elements. This includes number fields. All varieties, points, morphisms and equations are given over $F$ in finite algebraic presentations as in \Cref{sec:inputs}. We work with the support of a closed target, possibly reducible or empty. All points used as initial data are rational over the input field. Finite extensions used by an algorithm preserve equality in every target test.
+
+Our arithmetic results are conditional. We use \Vinput, the rational-point case on smooth projective varieties of the effective truncated Vojta inequality stated in the December 11 preprint of OpenAI \cite[Theorem~A]{V}. It supplies both a computable exceptional set and a height constant. Only the last theorem also uses \Ginput, the number-field case on $\Ga$ times a semiabelian variety of the translated-endomorphism algorithm stated conditionally on \Vinput\ by He and Jian \cite[Theorem~1.1]{HJ}. We specify both inputs in \Cref{sec:inputs}. We have not independently verified the proofs of those two preprints. We give proofs of the geometric statements we need from Goel's work \cite{Goel}. No additional arithmetic conjecture about lifting exponential solutions is assumed.
+
+A \emph{block} in $\N^r$ is a set of the form
+\begin{equation}\label{eq:block}
+ B(a;v_1,\ldots,v_l)=a+\sum_{j=1}^l\N v_j,\qquad
+ a,v_j\in\N^r,\quad v_j\ne0,\quad
+ \supp v_i\cap\supp v_j=\varnothing\quad(i\ne j).
+\end{equation}
+Here $\supp v=\{i:v_i\ne0\}$. Each moving coordinate belongs to exactly one direction. The block has form \eqref{eq:translate} with $H=\sum_j\Z v_j$, since the sign of each coefficient is visible in a coordinate. We allow $l=0$, the empty union, and overlaps between pieces. All lattices are returned by integer bases, all translates by their actual offsets.
+
+\begin{restatable}[Independent times]{theorem}{indepthm}\label{thm:indep}
+Assume \Vinput. Given rational functions $f_i:\PP^1\to\PP^1$ of degrees $d_i\ge2$, points $P_i$ for $1\le i\le r$ and a closed $Z\subseteq(\PP^1)^r$ over $F$, a uniform halting algorithm computes
+\[
+     \{n\in\N^r:(f_i^{n_i}(P_i))_{i=1}^r\in Z\}
+\]
+as a finite union of blocks \eqref{eq:block}. The same holds with one time per part of any given partition of the coordinates, using blocks in the space of part indices.
+\end{restatable}
+For instance, with a wandering point $P$, the maps $f,f^2,f^3$, common start $P$, and the small diagonal, the answer is $\N(6,3,2)$. In general the degrees need have no relation and the dimension of $Z$ is unrestricted. A single part gives a complete list of one-sided arithmetic progressions and isolated times.
+
+Call $f$ of degree at least two \emph{special} if over an algebraic closure it is conjugate to a power $z^{\pm d}$, a signed Chebyshev map $\pm T_d$, or a Latt\`es map. Here $T_d((z+z^{-1})/2)=(z^d+z^{-d})/2$, and Latt\`es maps come from affine isogenies on elliptic curves via quotients by finite groups of automorphisms \cite[Theorem~3.1]{Mil}. We give an algebraic test and the lifts in \Cref{sec:escape}. A semiabelian variety is an extension of an abelian variety by a torus. We use additive notation for its group law, even when a torus is present.
+
+\begin{restatable}[Mixed targets]{theorem}{mixedthm}\label{thm:mixed}
+Assume \Vinput. Let $G/F$ be any semiabelian variety, $Q_0,\ldots,Q_h\in G(F)$, and let the $f_i,P_i$ be as in \Cref{thm:indep}, with all $f_i$ nonspecial. For every closed $Z\subseteq G\times(\PP^1)^r$ one can compute
+\begin{equation}\label{eq:mixed}
+ \left\{(n,m)\in\N^r\times\Z^h:
+ \left(Q_0+\sum_{j=1}^h m_j Q_j,\ (f_i^{n_i}(P_i))_{i=1}^r\right)\in Z\right\}
+\end{equation}
+as a finite union of $B\times(c+\Lambda)$, with $B$ a block, $c\in\Z^h$ and $\Lambda\le\Z^h$. The algorithm halts also for $r=0$ or $h=0$, for nonsplit extensions and for synchronized parts as above.
+\end{restatable}
+The separation in each piece holds even when the target couples the two kinds of data. It fails with a power map, by the translation example of \cite[\S12.1]{GTZ} and \cite[pp.~646--647]{JT}. In $\Gm\times\PP^1$, take $Q_0=1,Q_1=2$ in multiplicative notation, $P=2$, $f(z)=z^2$ and the diagonal. The equation is $m=2^n$. Every nonempty Cartesian product in this graph is a singleton. The passage from \Cref{thm:mixed} to \Cref{thm:indep} uses the particular dependence of the group coefficients on the special times.
+
+A surjective endomorphism $\Psi$ of a projective variety is \emph{int-amplified} if $\Psi^*L-L$ is ample for some ample line bundle $L$. A polarized map has $\Psi^*L\simeq L^{\otimes q}$ for some such $L$ and integer $q>1$. On $X=(\PP^1)^r\times A$ with $A$ abelian, every surjective endomorphism acts on $A$ by an affine isogeny $x\mapsto\alpha x+t$ independently of the lines (\Cref{lem:split}).
+
+\begin{restatable}[Commuting surjections]{theorem}{actionthm}\label{thm:action}
+Assume \Vinput. Let $\Phi_1,\ldots,\Phi_s$ be commuting surjective endomorphisms of $(\PP^1)^r\times A$ over $F$. Suppose their semigroup contains an int-amplified element and each linear part on $A$ has diagonalizable differential over $\bar F$. For every point and closed target one can compute \eqref{eq:gtz} as a finite union of \eqref{eq:translate}. In particular this holds for commuting polarized endomorphisms, with possibly different polarizations.
+\end{restatable}
+No expanding word is required in the input. Permutations are allowed. For $A=0$ the differential hypothesis disappears. The proof also allows fixed or finite-order factors and more general split actions on a product with a semiabelian variety under the explicit conditions of \Cref{prop:relax}. In \Cref{sec:limits} we give an example on an abelian threefold with two commuting int-amplified isogenies and a quadratic return graph.
+
+\begin{restatable}[One time on products of curves]{theorem}{curvethm}\label{thm:curves}
+Assume \Vinput\ and \Ginput. Let $X=A\times\prod_{i=1}^s C_i$ over $F$, with $A$ abelian and $C_i$ smooth projective geometrically integral curves. Given any morphism $\Phi:X\to X$, a point $P$ and a closed $Z\subseteq X$, one can compute $N\ge0$, $d\ge1$, $I\subseteq[0,N)\cap\Z$ and $R\subseteq[0,d)\cap\Z$ such that
+\[
+              \{n\in\N:\Phi^n(P)\in Z\}
+                =I\ \sqcup\ \bigsqcup_{j\in R}(N+j+d\N).
+\]
+\end{restatable}
+Here neither surjectivity nor a semisimplicity hypothesis is imposed. A degree-one coordinate may translate by a nontorsion point. There is a single common time for every coordinate. We make no assertion for orbits of partially defined rational self-maps.
+
+The results give the corresponding conditional structural statements over any characteristic-zero field by descending the finite data to a finitely generated subfield. Exact algorithms require the field presentation above. We give no bound on running time.
+
+\subsection{Prior work and the scope of the reductions}
+\paragraph{Several times.}
+Ghioca, Tucker and Zieve proved the common-iterate assertion for polynomial orbits of equal nonlinear degrees \cite[Theorem~1.1]{GTZ1} and then for arbitrary nonlinear degrees \cite[Theorem~1.1]{GTZ}. Their line result \cite[Corollary~1.5]{GTZ} motivates Question~1.6. Pakovich treated tame rational functions and the case of a special map \cite[Theorems~1.2 and~1.6]{Pako}. Invariant curves for two rational functions admit more precise descriptions under additional hypotheses, including the exclusion of generalized Latt\`es maps in \cite[Theorem~1.1]{Pk}. Our test asks for positive iterates preserving a given curve.
+
+For semiabelian group endomorphisms the diagonalizable case of the qualitative question is \cite[Theorem~1.3(a)]{JT}. For coincidences of several wandering semiabelian orbits, Ghioca and Nguyen obtain rays under a condition excluding roots of unity in the differentials \cite[Theorem~1.4]{GNT}. Bell and Ghioca study the times at which an orbit enters a finitely generated subgroup \cite[Theorem~1.1]{Orbit}. In \eqref{eq:mixed} the integer coefficients are themselves among the requested outputs. General commuting endomorphisms of tori can realize all exponential-polynomial sets over the ring of algebraic integers \cite[Theorem~2.4]{SY}.
+
+\paragraph{One time.}
+The polynomial avoidance conjecture of \cite[Conjecture~1.3]{GTZ1} and the general cyclic formulation of Ghioca and Tucker \cite[Conjecture~1.7]{GT} concern one common time. The single-time literature includes local linearization \cite[Theorems~1.3 and~1.5]{GT}, curves under diagonal rational dynamics \cite[Theorem~1.3]{BGKT}, and the \'etale theorem of Bell, Ghioca and Tucker \cite[Theorem~1.3]{Et}. A general Noetherian-space result leaves a set of Banach density zero \cite[Theorem~1.4]{Sur}. Even very sparse exceptional times must be found for an exact algorithm. Bounds for periods of subvarieties at good reduction \cite[Theorem~1.1]{BGT} give a different kind of information. Xie's \cite[Theorem~0.3]{Xie} concerns curves for split polynomial dynamics over $\overline{\Q}$, and Xie, Yang and Zheng \cite[Theorem~1.1]{XYZ} treat a split affine curve times a projective curve over $\overline{\Q}$.
+
+\begin{table}[tb]
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.255\linewidth}*{2}{>{\raggedright\arraybackslash}X}@{}}
+\toprule
+Source & Scope of the stated result & Output relevant here\\
+\midrule
+Goel \cite[Thm.~A]{Goel} & Independent rational times, degrees at least two, target dimension at most one & Finite translates as in \eqref{eq:translate}\\
+Goel \cite[Thms.~1--3]{GoelE} & Number fields, including abelian maps, specified group actions and split polynomial curves & Algorithms using recent arithmetic inputs in the effective cases compared here\\
+Zhang \cite[Thm.~1.1, Cor.~1.2]{Zha} & Split curve products, with a number-field refinement for rational functions & One-time structure and bounds in the infinite-intersection case\\
+Mishra \cite[Thms.~1.1 and~1.3]{Mis} & Curve products and relatively \'etale systems over them & One-time structure\\
+\Cref{thm:indep,thm:mixed} & Arbitrary closed targets, exact fields, with \Vinput & All blocks and, in the mixed case, separated lattice cosets\\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of statements. The first four rows report preprints. An effective answer here includes a decision for empty intersections and a list covering every isolated hit.}\label{tab:prior}
+\end{table}
+
+\paragraph{Recent manuscripts.}
+We distinguish the statements in \Cref{tab:prior} from inputs to the proofs. Goel's \cite[Theorems~B and~D]{Goel} connect low-genus inverse components, inertia in an inverse tree and periodicity. We follow this strategy and his ordered-pair count. We prove the needed genus-one threshold, using open projections in the inverse limit and bounding the fields of definition of \emph{all} low-genus components over a number field. The argument below does not require the full bounded-genus or higher-dimensional versions of those theorems.
+
+Goel's other manuscript \cite[Theorems~1(a), 2(b), 3(b)--(c)]{GoelE} gives, among other claims, exact algorithms for abelian orbits, for commuting actions with an augmented diagonalizability condition and specified group presentations, for curves under split polynomials and for two nonlinear polynomial orbits. In his Theorem~2(b)(ii) diagonalizability is tested on the orbit subgroup modulo torsion, and the translations must have zero projection to the simultaneous $1$-eigenspace. Our hypothesis in \Cref{thm:action} is on the differentials of the linear parts. Those algorithms invoke recent results attributed there to Alp\"oge. Its Theorem~2(c) also states undecidability for nine commuting unipotent automorphisms. We use none of these algorithmic claims. Zhang's Corollary~1.2 states bounds on starts and differences when the critical points are rational over the number field $K$, the initial point is in $K^n$ and the intersection contains infinitely many distinct orbit points. In fact, accepting Mishra's Theorem~1.1, the elementary reduction of \Cref{lem:chains} gives the entire qualitative assertion of \Cref{thm:curves}, including for nonsurjective maps. The algorithm here decides emptiness, finds the isolated hits and computes the start and residues of the periodic tail. Other directions include very general polynomial maps \cite[Theorem~A]{Zar} and radially ramified skew products with critical absorption \cite[Theorem~1.3]{Skew}. No genericity condition on an individual rational function occurs here.
+
+\paragraph{Organization.}
+\Cref{sec:overview} gives the recursion before its technical ingredients. The two arithmetic estimates are developed in \Cref{sec:inputs,sec:groups,sec:forms}. The geometry of one and two rational functions occupies \Cref{sec:escape,sec:binary} and Appendix~\ref{app:tree}. We assemble the number-field algorithm in \Cref{sec:descent} and prove the specialization step in \Cref{sec:transfer} and Appendix~\ref{app:local}. The last three reductions are in \Cref{sec:independent,sec:actions,sec:curves}.

@@ -1,0 +1,92 @@
+\section{Technical overview}\label{sec:overview}
+The central result for the proof is \Cref{thm:mixed}. The group coordinates in it have no dynamics prescribed. This freedom lets us change the translation quotient whenever the target changes. It also postpones all exponential equations in the group coefficients until the geometric descent has ended.
+
+\subsection{The recursion in three tests}
+We explain the proof on a geometrically integral target $Z$ over a number field. A coordinate with a finite orbit can be fixed in finitely many ways, each with an explicit set of times. A constant projection can be tested against an orbit by an elementary height cutoff. Call a line coordinate \emph{free} if forgetting it drops the dimension by one. In that case $Z$ is a product with the entire line, and that time is unrestricted. After these operations all remaining orbits are infinite and all line projections are nonconstant.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,
+ box/.style={draw=ink,rounded corners=3pt,align=center,inner sep=5pt,text width=38mm},
+ main/.style={box,fill=ink!6},arrow/.style={->,draw=ink,semithick}]
+\node[main,text width=72mm] (a) at (0,0) {Integral target after elementary reductions};
+\node[box] (b) at (-5,-1.55) {Only the group remains};
+\node[box] (c) at (0,-1.55) {A pair projects\\ to a curve};
+\node[box] (d) at (5,-1.55) {No such pair and\\ a line remains};
+\node[main] (e) at (-5,-3.2) {Translation quotient\\ and point relations};
+\node[main] (f) at (0,-3.2) {First returns and\\ normalization};
+\node[main] (g) at (5,-3.2) {Differentials and\\ degree growth};
+\node[box] (h) at (-5,-4.85) {Return lattice cosets};
+\node[box,text width=78mm] (i) at (2.5,-4.85) {Recurse on fewer line times or\\ a proper closed subset of the original target};
+\foreach \src/\dest in {a/b,a/c,a/d,b/e,c/f,d/g,e/h,f/i,g/i}
+  \draw[arrow] (\src)--(\dest);
+\end{tikzpicture}
+\caption{The three tests for mixed targets over a number field. Group parameters remain free integers until the left branch. In the middle branch a ray replaces two independent times by one. The right branch keeps the times and lowers dimension.}\label{fig:descent}
+\end{figure}
+
+The following are the precise guarantees needed in \Cref{fig:descent}.
+\begin{enumerate}[label=(\roman*)]
+\item For a target in a semiabelian variety, compute all integer parameter cosets (\Cref{prop:group}). This uses only the given generators. It avoids computing the group of all rational points.
+\item For a curve relating two nonspecial lines, compute the times on it as isolated pairs or rays with both entries increasing. Along each ray the two coordinates are the image of a single nonspecial rational orbit (\Cref{prop:pair}).
+\item For a nonempty family of nonspecial lines with no free coordinate and no pair projecting to a curve, find a proper closed subset of $Z$ containing all hits with group component in the given finitely generated group (\Cref{prop:cut}). In this test one may also carry a parameter of sufficiently small height.
+\end{enumerate}
+The two last tests are complementary. Localization on a proper subset can create a curve relation, and after combining two coordinates a new equation can involve three others.
+
+\begin{proof}[Proof of \Cref{thm:mixed} given the three guarantees and \Cref{prop:transfer}]
+First take independent times over a number field. Induct lexicographically on the number of line times and the dimension of the target. The initial reductions are detailed in \Cref{sec:descent}. In (i) return the cosets. In (ii) substitute each isolated pair. For a ray replace the two factors by its one source line and pull back every equation of $Z$. Each branch has fewer times. Replacing the new time by the two positive-slope expressions on return preserves disjoint supports. In (iii) decompose the smaller closed set and apply induction. Only points of $Z$ are retained and every hit is covered. Group variables have undergone no change involving a line time. This proves the product assertion. Synchronization is an elementary intersection of blocks (\Cref{lem:sync}). The specialization reduction of \Cref{prop:transfer} applies to this grouped version and proves the assertion over $F$.
+\end{proof}
+
+Here are two sources of difficulty in this argument. In (ii), a positive pair $(s,t)$ preserving the curve certifies all \emph{successors} of any hit. We need its first hits. A pair with both indices large has a predecessor either on the same curve or on a different inverse component. Every different component is nonperiodic because positive period pairs have commensurate slopes. We compute its finite list by going back to a high-genus layer. The existence of that layer comes from counting ramification on pairs of leaves of the inverse tree. For a binary target the issue is thus reduced to a finite certificate and a rational-point computation.
+
+In (iii), taking a large inverse image lowers the heights of all coordinates. The equations for the inverse image grow in degree, so directly evaluating their derivatives need not save any height. The rest of this overview explains a way to differentiate with a cost fixed \emph{before} choosing the inverse image.
+
+\subsection{From a surface to a projective connection}
+Let $x$ be a line coordinate of maximum logarithmic height $\HH$ at a hit. Assume for now that the only relation is $z=F(x,y)$, and write $F_x,F_y$ for its two nonzero derivatives. Under $x=g(u)$, $y=h(v)$, $z=k(w)$, the ratio of the new partial derivatives of $w$ is $(g'/h')F_x/F_y$. The factor $k'$ cancels. Hence
+\[
+    S=\partial_x\log(F_x/F_y),\qquad
+    \widetilde S=g'S+g''/g'.
+\]
+Here and below a logarithmic derivative just means a quotient of rational functions. If $S$ depends on $x$ alone, differentiating once more gives
+\begin{equation}\label{eq:warm}
+ T=\partial_x S-S^2/2,\qquad
+ \widetilde T=(g')^2T+\Sch(g),\qquad
+ \Sch(g)=\frac{g'''}{g'}-\frac32\left(\frac{g''}{g'}\right)^2.
+\end{equation}
+The new $T$ is simultaneously an expression of fixed differential order in the new coordinates and a pullback of an algebraic projective connection. The latter description forces high degree if $g$ is a deep iterate of a nonspecial map. The first gives an upper height bound.
+
+\paragraph{An extra parameter.}
+For $F=xy+y^2$ we have $S=-1/(x+2y)$. Put $R=(\partial_y S)/(F_xF_y)$. The quantity
+\[
+ b=\frac{(\partial_x\log R/2+\partial_x\log F_y)^2}{R F_x^2}
+   =\frac{x+2y}{8y}
+\]
+is unchanged by the separate substitutions. Indeed $R$ acquires a factor $(k')^2$ which cancels against the transformation of $F_y^2$ inside the logarithmic derivative and of $F_x^2$ in the denominator, with the chain-rule factor $g'$ accounted for. Such invariants have height at most $\delta\HH+O_\delta(1)$ for every $\delta>0$ outside computable proper subsets. We may now keep $b$ fixed and use $y=x/(8b-2)$. Comparing $y_x$ with $y_b$ yields $S=\partial_x\log(y_x/y_b)=-1/x$ and $T=1/(2x^2)$. A relation between two coordinates over a moving parameter is therefore useful even though a fixed curve relation would have gone to test (ii).
+
+\paragraph{Closed forms.}
+An invariant differential on an abelian variety need not be the differential of a rational function. We work with a minimal linear dependence among closed forms modulo differentials of already retained parameters. The coefficients play the roles of $F_x,F_y$. The dual derivations commute. With more variables, the analogues of $b$ can all be algebraic over the parameters without forcing $S$ to depend on $x$ alone. Commutation gives a quadratic correction to \eqref{eq:warm} in this case. In the formula based on $q_1$ in \eqref{eq:correct}, dropping this term already fails on a rational graph (\Cref{ex:signs}). Each restart enlarges an algebraically independent list, so there are only finitely many restarts.
+
+\subsection{The two height comparisons}
+First divide out the translations preserving $Z$. In the quotient the general group fibers have finite stabilizer and are of log general type. A relative canonical section and \Vinput\ give
+\[
+                   h_{\rm group}\ll 1+\sum_i h(x_i)
+\]
+off a computable proper closed subset. Without the quotient a whole group direction could move at arbitrary height. The assertion only estimates points on the current target. It imposes no invariance of the stabilizer under a dynamical map.
+
+Next take a depth at which the line degree for $x$ is $D$ and the other line degrees are at least $D$. Divide group generators by a power of two at least $D$. On this fixed level all lifted points are rational over one number field, apart from finitely many short prefixes. If $b$ denotes the retained parameters, the total coordinate height upstairs satisfies
+\[
+              h_{\rm up}\le C_0\HH/D+\sum_j h(b_j)+O_D(1).
+\]
+An inverse matrix of differentials can have poles where its determinant vanishes. Its determinant is a rational canonical form. Accounting for the poles of the basis and applying \Vinput\ with empty boundary gives
+\[
+               h(\widetilde T)\le C_T h_{\rm up}+O_D(1)
+\]
+with $C_T$ independent of the depth. For invariants this proves the small-height assertion by increasing the depth. For a connection take $M>C_TC_0$. The escape theorem makes the degree of $\widetilde T$ larger than $M$ times that of $u$ over the parameter field. A single section on the family then gives
+\[
+               h(\widetilde T)\ge M\HH/D-c_D\sum_jh(b_j)-O_D(1).
+\]
+Only now do we request small enough slopes for the $b_j$. The resulting height bound on $x$ provides finitely many fibers. This order of choices is essential because $c_D$ and the field of the lifts may grow with the depth.
+
+\subsection{Transfer and applications}
+A specialization to algebraic numbers preserves every hit and can add others. The danger for recursion is a spurious block of full rank. Such a block contains an independent progression in every variable. A local interpolation argument produces one finite partition into residue grids in a parameter neighborhood. A specialized full-rank block meeting a grid forces the whole grid to hit. By preserving just one failure per grid which fails generically, we arrange that all full-rank blocks are genuine. The algorithm can test them over $F$ by descending chains of closed sets. Every other block lowers the number of parameters. We need neither an effective choice of the neighborhood nor an arithmetic height over a function field.
+
+For \Cref{thm:indep} we lift special lines to one-dimensional groups. Their iterate coefficients are exponential sums with all bases of modulus greater than one. Apply \Cref{thm:mixed} and solve lattice membership by a second application on a torus. Equal characters on a lattice link times in positive rational ratios. Removing the unnecessary links gives the disjoint supports. For \Cref{thm:action} a common iterate on each nonspecial line and simultaneous group lifts on the others leave multivariate characters. Their lattice conditions give \eqref{eq:translate}. Finally, in \Cref{thm:curves}, coordinate dependencies reduce to a group, independent line factors run synchronously, and a single parameter $b=n$. Its height is logarithmic in $n$, so the same descent works up to the group endpoint \Ginput.

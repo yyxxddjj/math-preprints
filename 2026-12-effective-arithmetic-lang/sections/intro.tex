@@ -1,0 +1,96 @@
+\section{Introduction}\label{sec:intro}
+
+Suppose a surface comes with a bound for the heights of its rational points outside a finite list of curves. How much more information would one need to compute the set of rational points? The answer depends on what one wants to do with the curves. A curve of genus at least two calls for a second height bound. A rational curve might account for almost all the points of bounded height. A curve with no rational points might become essential after a finite extension. Even a singular point with no rational branch above it can be a solution.
+
+In higher dimension the same distinction arises before one reaches curves. A truncated height inequality can discard an arbitrary proper closed subset, including subvarieties that themselves carry useful height inequalities. The strong form of Bombieri--Lang singles out a much more specific open set by testing \emph{all} geometric subvarieties. Once that open is known, one still has to compute the constants or find a different way of recognizing when a list is complete. Over a function field even a finite list of possible values of a point under specialization gives no immediate stopping rule for the search for its lifts.
+
+We study both questions. First we compute finite lists on the intrinsic open in arbitrary dimension. Then, over number fields, we continue inside the discarded set on surfaces. Our output there includes parametrizations of infinite sets and a decision whether any solution exists. The same description applies whenever one can put all solutions on a computable union of curves and points. We obtain such a union for every smooth surface that fails Campana specialness, including cases where it must vary with the field and the allowed primes.
+
+\subsection{The geometric open and the hypotheses}
+
+We use explicit fields finitely generated over $\Q$. For a geometrically integral projective variety $X/K$ and a proper closed subset $D$ (possibly empty), put $Y=X\setminus D$. For each integral closed $W\subset X_{\bar K}$ meeting $Y$, take a projective resolution $f:V\to W\hookrightarrow X_{\bar K}$ with $\Delta=(f^{-1}D)_{\rm red}$ a simple normal crossings divisor. We call $W$ of log general type relative to $D$ if $K_V+\Delta$ is big. This convention resolves interior singularities without adding the exceptional divisors over the interior to the boundary. Define
+\begin{equation}\label{eq:locus}
+ E(X,D)=D\ \cup\!
+ \bigcup_{\substack{W\cap Y\ne\varnothing,\ \dim W>0\\
+                     W\text{ fails the test above}}} W,\qquad
+ U=X\setminus E(X,D).
+\end{equation}
+The pair is of log general type when $X_{\bar K}$ passes the test. For smooth open varieties we write $\bk$ for the Iitaka dimension of the log canonical divisor on a smooth projective compactification with simple normal crossings boundary.
+
+\paragraph{Conditional inputs.}
+We state the dependencies separately. We take the indicated preprint results as hypotheses. We have not independently verified their proofs.
+\begin{itemize}
+\item \VV\ is the algorithm of OpenAI's Vojta preprint \cite[Theorem A]{V}. For a smooth integral projective variety over a number field, a reduced normal crossings boundary, a big error bundle and specified presentations, it computes a proper exceptional set and a constant in the truncated height inequality, uniformly for points up to the given relative degree. We give the precise inequality in \Cref{sec:heights}.
+\item \GG\ is the conclusion of He and Jian \cite[Theorem 1.1]{HJ}, including its good minimal model hypothesis from OpenAI's log abundance preprint \cite[Theorem 11.1 and Lemma 2.2]{GM}. This supplies equations of \eqref{eq:locus}, compatibility with algebraically closed extension and the positive coefficient in \eqref{eq:geometric} below. We assume the geometric algorithm in full.
+\item \SSha\ is finiteness of $\Sha(A/K)$ for elliptic curves over number fields, the dimension-one case of the assertion in OpenAI's Tate--Shafarevich preprint \cite[Theorem 1.1]{TS}. Only the Jacobians of complete genus-one branches under consideration are needed. A decision for the torsor and generators in the soluble case can replace this input.
+\end{itemize}
+
+\subsection{Main results}
+
+An integral input over a field $F$ consists of a finitely generated $\Z$-domain $R\subset F$ with $\Frac R=F$, a separated finite type $R$-scheme $\M$, and an explicit identification $\M_F\simeq Y_F$. Write $\M(R)$ for sections on the whole base. We identify them with their generic points when convenient. The input convention is detailed in \Cref{sec:models}.
+
+\begin{restatable}[Lists on the intrinsic open]{theorem}{listthm}\label{thm:list}
+Assume \VV\ and \GG. Given a projective pair $(X,D)/K$ of log general type as above and a finitely generated extension $F/K$, a single algorithm in all dimensions computes the following finite lists.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If $D=\varnothing$, it returns all of $U(F)$.
+\item For an integral input over $F$, it returns all sections of $\M(R)$ whose generic points belong to $U(F)$, with local formulas over $R$.
+\end{enumerate}
+The algorithm also gives the equations of the open by specifying its closed complement.
+\end{restatable}
+
+Each run concerns one specified extension and, in (ii), one specified model. In particular, when $D$ is empty a rational point need not extend to a section of an arbitrary model. Conversely, for nonempty boundary the unrestricted rational points of $U$ can be infinite already on a marked projective line.
+
+There is a quantitative statement over number fields. For an ample line bundle $H$ on $X$ define, as in \cite[(1.2)]{V},
+\begin{equation}\label{eq:tau}
+ \tau=\inf_{W,f}\ \sup\{t\ge0: K_V+\Delta-t f^*H
+                           \text{ is pseudoeffective}\},
+\end{equation}
+using all positive-dimensional geometric $W$ meeting $U$ and all resolutions as above. Pseudoeffectivity is membership in the closed cone of effective numerical divisor classes. Write $d(L)=\log|\Disc L|/[L:\Q]$ for a number field $L$. We use absolute logarithmic heights. Fix a proper model over the ring of $S$-integers with a specified closed boundary of generic support $D$. For $x\in Y(\bar K)$ put
+\begin{equation}\label{eq:trunc}
+ N_S^{(1)}(D,x)=\frac{1}{[L:\Q]}
+ \sum_{\substack{w\nmid S\\ x\bmod w\ \text{on the boundary}}}
+          \log\#\kappa(w),\qquad L=K(x).
+\end{equation}
+Here $S$ is finite and includes the archimedean places and all places omitted from the model. Every contact contributes once.
+
+\Needspace{12\baselineskip}
+\begin{theorem}[Effective constants]\label{thm:height}
+Assume \VV\ and \GG. Let $(X,D)$ be as in \Cref{thm:list} over a number field $K$, with $\dim X>0$. Given a presentation of $h_H$ by a difference of generated bundles with generating tuples, model data as in \eqref{eq:trunc}, and an integer $r\ge1$, one can compute positive rationals $c,C$ such that
+\begin{equation}\label{eq:target}
+ c h_H(x)\le d(K(x))+N_S^{(1)}(D,x)+C
+ \quad\text{for all }x\in U(\bar K),\quad [K(x):K]\le r.
+\end{equation}
+One may take half the geometric coefficient returned by \GG. Alternatively, for any given rational $c$ promised to satisfy $0<c<\tau$, one can compute $C$ for this $c$.
+\end{theorem}
+
+We need neither a test for the promise nor an evaluation of $\tau$. For varying degree-bounded fields the discriminant in \eqref{eq:target} need not stay bounded. The degree quantifier in this theorem gives no single finite list over those fields.
+
+\paragraph{All points on a surface.}
+For a fixed number field $K$ we now take $F=K$ in the integral input. For a quasi-projective $Y$ use a projective closure $X$ with $D=X\setminus Y$. Fix a projective embedding of $X$ and denote its absolute multiplicative height by $\mathsf H$. A \emph{finite description} consists of a finite list and finitely many normalization maps on curves, each with an explicit parameter set as in \Cref{tab:types} and finitely many exclusions. All membership conditions refer to the original input. For smooth $Y$, geometric Campana specialness means the absence over $\bar K$ of a dominant rational map of general type to a positive-dimensional target, using the minimum fibre multiplicities on all models as specified in \Cref{sec:special}.
+
+\begin{theorem}[Full surface description]\label{thm:surface}
+Assume \VV, and assume \SSha\ only for unpunctured genus-one normalizations encountered by the algorithm. Let $Y$ be a geometrically integral quasi-projective surface over a number field $K$. Suppose either that $(X,D)$ is of log general type or that $Y$ is smooth and geometrically not Campana-special. Given an integral input, we compute a finite description of all of $\M(R)$. For projective $Y$ we can instead take all of $Y(K)$ without a model condition. In both cases we compute the Zariski closure in $X$, decide emptiness and finiteness, and list the points if finite. Otherwise we compute rational exponents $a,b$ such that the set of generic points $\Sigma$ satisfies
+\[
+ \#\{x\in\Sigma:\mathsf H(x)\le T\}\asymp T^a(\log T)^b
+ \qquad(T\to\infty).
+\]
+No geometric algorithm \GG\ is required. For affine $Y$ the only preprint input needed here is \VV.
+\end{theorem}
+
+The comparison constants may depend on the entire input. We do not compute a leading term. In the smooth case we give a separate unconditional algorithm for recognizing the geometric hypothesis, including a test for weak specialness (\Cref{thm:special}). The two tests can differ even on an affine plane open.
+
+\paragraph{Uniform exceptional sets.}
+For affine surfaces we also determine when a \emph{single} proper closed subset works up to finitely many points for each extension and set of places (\Cref{thm:affine}). Under \VV\ and \GG\ this holds exactly in log general type. The converse construction is unconditional. In the other cases a computable degree bound and one fixed set of allowed places suffice to defeat every proposed closed subset. The extension witnessing failure may depend on that subset. We prove potential density over one fixed extension in log Kodaira dimension zero and for special smooth affine surfaces of negative log Kodaira dimension. The corresponding positive assertion in log Kodaira dimension one is left open here.
+
+\subsection{Context and scope}
+
+\paragraph{Effective finiteness.}
+Theorems B and C of \cite{V} give the qualitative height and finiteness statements corresponding to \Cref{thm:height,thm:list}. Their proofs introduce the descent on discarded subvarieties and the single closed point of large degree. The discussion following Theorem C explicitly separates these results from effective finiteness on the geometric open. Our work starts with the additional data of \cite{HJ} and gives terminating recovery procedures. Related persistence results use boundedness of maps with marked values \cite[Definition 4.1 and Lemma 4.3]{Jav} or a quasi-finite period map \cite[Theorem 1.1]{JL}. A different reduction of finite enumeration to a general decision problem over number fields is given by Poonen \cite[Theorem 1.1]{Pa}.
+
+The statement archive of Alp\"oge and collaborators \cite{AL} includes height alternatives with bounded descriptions of exceptional subvarieties and uniform covering and counting statements. In particular \texttt{SpecialWith} in the projective height namespace allows a point of large height to lie on a bounded non-general-type witness. We use none of these statements. Our outputs include inversion of specialization over fields of positive transcendence degree and extension over a specified, possibly nonnormal, base. We make no priority claim for height bounds or point counts.
+
+\paragraph{Curves on surfaces.}
+Bauer and Stoll \cite{BS} study explicit rational points on primary Burniat surfaces. Poonen \cite[Remarks 1.2--1.4]{PP} explains how a closure algorithm on varieties of general type in dimensions one and two would enter the construction of polynomial injections. We record the resulting test for a given squarefree binary form in \Cref{cor:binary}. In the integral case our uniform statement allows enlargement of the set of places. This qualification matters when comparing with Turchet's formulation \cite[Conjecture 3.1]{Tur}, which fixes the initial set.
+
+\paragraph{Orbifold bases.}
+We use Campana's perspective \cite[\S1.3]{Cam} with the quasi-projective conventions of Bartsch and Javanpeykar \cite[Definitions 1.1--1.5]{BJ}. Their Theorems A and B give a separating example and a fibration theorem under a no-divisible-fibre condition. Levin and Yasufuku \cite[Theorems 2--4]{LY} treat plane complements, including the two weights of a pencil and an implication from $abc$ for high minimum weight. The deduction of nondensity for Campana points from a truncated Vojta inequality occurs in Abramovich and V\'arilly-Alvarado \cite[Corollary 3.3]{AVA}. We compute the relevant fibration, derive a finite list of base values with explicit error control and then solve the individual curve problems on the original model. All the algorithms concern termination. No feasible time bound is asserted.
