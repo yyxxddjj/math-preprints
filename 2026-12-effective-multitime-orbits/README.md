@@ -6,9 +6,9 @@
 
 [English preprint (PDF, 50 pages)](effective-multitime-orbits-en.pdf) · [LaTeX source](main.tex) · [Sections](sections/) · [Bibliography](refs.bib)
 
-## Arithmetic assumptions
+## Arithmetic results used
 
-**The algorithms are conditional.** Theorems 1.1–1.4 assume **(V)**, the rational-point case on smooth projective varieties of [OpenAI's effective truncated Vojta inequality, Theorem A, revision 25d68c0](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L223-L285). This includes a computable exceptional set and a height constant. Theorem 1.4 also uses **(G)**, the number-field case on the additive group times a semiabelian variety of [He and Jian's translated-endomorphism algorithm, Theorem 1.1, revision c0f7428](https://github.com/yyxxddjj/math-preprints/blob/c0f74282bab597f70b80b94dedcd06d6c263f617/2026-12-effective-dynamical-mordell-lang/sections/01-introduction.tex#L23-L25), itself stated assuming (V). [Section 3](sections/inputs.tex) gives the exact statements used. Neither preprint's proof has been independently verified here.
+Theorems 1.1–1.4 use **(V)**, the rational-point case on smooth projective varieties of [OpenAI's effective truncated Vojta inequality, Theorem A, revision 25d68c0](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L223-L285). This includes a computable exceptional set and a height constant. Theorem 1.4 also uses **(G)**, the number-field case on the additive group times a semiabelian variety of [He and Jian's translated-endomorphism algorithm, Theorem 1.1, revision c0f7428](https://github.com/yyxxddjj/math-preprints/blob/c0f74282bab597f70b80b94dedcd06d6c263f617/2026-12-effective-dynamical-mordell-lang/sections/01-introduction.tex#L23-L25). Corollary 3.1 supplies the arithmetic premise of that theorem, and Corollary 3.2 gives the special case we use. [Section 3](sections/inputs.tex) gives the exact statements used. Neither preprint's proof has been independently verified here.
 
 ## Results
 

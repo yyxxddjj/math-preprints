@@ -1,5 +1,5 @@
 \section{Effective data and height inequalities}\label{sec:inputs}
-We record which existence arguments below give algorithms. Two arithmetic statements are treated as inputs. All changes of model and height outside those statements will be implemented with finite certificates. We also record the elementary orbit cutoff that accounts for short prefixes.
+We record which existence arguments below give algorithms. We derive two arithmetic tools from the results cited below. All changes of model and height outside those statements will be implemented with finite certificates. We also record the elementary orbit cutoff that accounts for short prefixes.
 
 \subsection{Algebraic data}
 We use affine and projective charts with equations, maps on finite open covers, and transition functions. A group is presented with its identity, multiplication and inverse. Abelian varieties have projective presentations. A semiabelian presentation can include the exact sequence with torus kernel. If absent, search after finite extension for a split torus, a projective connected smooth group and the two maps giving the sequence. Check a closed embedding, the group identities, surjectivity and equality of the kernel by elimination. Throughout, hypotheses on inputs are promises. An isomorphism used in a search includes its inverse. Closed conditions in an open variety are relative to that variety.
@@ -13,27 +13,35 @@ Here are further details about the finite searches.
 \item When we spread finite data out, we invert finitely many denominators in equations, maps, transition identities and certificates of coverage and containment. Radical containments use polynomial identities for powers. Over number fields this gives an effective enlargement of the set of excluded places. Over a finite-type base we work on an explicit nonempty open. Conditions such as geometric smoothness, irreducibility of a specified smooth proper family after shrinking, and exactness of a displayed group sequence can also be imposed by fiber tests and shrinking. For group extensions one can spread a finite system of torus bundle charts on the abelian base. In particular we spread the group laws on their whole domains. Their iterates then need no further localization.
 \end{itemize}
 
-\subsection{Arithmetic inputs}
+\subsection{Two consequences of the effective Vojta inequality}
 For a number field $K$ we use absolute logarithmic heights. For $z\in\PP^N(K)$ they are
 \[
  h(z)=\sum_{v}\frac{[K_v:\Q_{v_0}]}{[K:\Q]}\log\max_i|z_i|_v,
 \]
 with the absolute values extending the usual ones at $v_0$. We use additive notation for line bundles. A height presentation on $L=U-V$ consists of generating tuples on $U,V$ and uses the difference of the two projective heights. Products of tuples give sums exactly. We specify compatible presentations or include the effective cost of changing them. For a function $z$ we use $H_z$ for the pullback of $\OO_{\PP^1}(1)$ when it is a morphism, and $h(z)$ for its value height wherever defined.
 
-\begin{assumption}[\Vinput, effective truncated height inequality]\label{hyp:V}
-Let $Y$ be a smooth projective geometrically integral variety over a number field $K$, $\Delta$ a reduced simple normal crossings divisor, possibly empty, and $L$ a big line bundle. Give height presentations for $K_Y+\Delta,L$, a finite set $S$ including the infinite places, a proper model with boundary outside $S$, and a rational $\eps>0$. One can compute a proper closed subset $E\supseteq\Delta$ and a constant $C$ such that on $Y(K)\setminus E$,
+\begin{corollary}[\Vinput, effective truncated height inequality]\label{cor:V}
+Let $Y$ be a smooth projective geometrically integral variety over a number field $K$, $\Delta$ a reduced divisor with geometric simple normal crossings, possibly empty, and $L$ a big line bundle. Give height presentations for $K_Y+\Delta,L$, a finite set $S$ including the infinite places, a proper model with boundary outside $S$, and a rational $\eps>0$. One can compute a proper closed $K$-subset $E\supseteq\Delta$ and a constant $C$ such that on $Y(K)\setminus E$,
 \begin{equation}\label{eq:V}
  h_{K_Y+\Delta}(P)\le
  \frac{1}{[K:\Q]}\sum_{\substack{v\notin S\\P\bmod v\in\Delta\bmod v}}\log\#\kappa(v)
        +\eps h_L(P)+C .
 \end{equation}
-\end{assumption}
-This is the degree-one restriction of \cite[Theorem~A]{V}, with the fixed normalized log discriminant absorbed in $C$. Each finite place counts once. Compare the conjectural inequality in \cite[Conjecture~2.3]{Vojta}. In our applications the sum is zero. In particular, we require no uniform estimate as $K$ varies. We do need the coefficient of $h_L$ to be prescribed.
+\end{corollary}
+\begin{proof}
+Apply OpenAI \cite[Theorem~A]{V} with relative degree bound one. The point field is then $K$, and the normalized logarithmic discriminant is the fixed, computable number $\log|\operatorname{Disc} K|/[K:\Q]$. Add a rational upper bound for it to the constant supplied by the theorem. The truncated contact sum counts each finite place at most once and gives exactly the displayed sum.
+\end{proof}
 
-\begin{assumption}[\Ginput, one group orbit]\label{hyp:G}
+Compare Vojta's original formulation \cite[Conjecture~2.3]{Vojta}. Our applications have zero contact sum. We choose the tolerance before invoking the algorithm and need no uniform estimate as $K$ varies.
+
+\begin{corollary}[\Ginput, one group orbit]\label{cor:G}
 Over a number field, on $\Ga\times G$ with $G$ semiabelian, given a group endomorphism $\alpha$, points $T,Q$ and a closed target, the hitting times of $Q$ under $z\mapsto\alpha z+T$ can be computed as a finite prefix and periodic tail.
-\end{assumption}
-We invoke exactly this restriction of \cite[Theorem~1.1]{HJ}, which is stated there assuming \Vinput. Only \Cref{sec:curves} invokes it, with additive action $b\mapsto b+1$ and a split product of a torus and an abelian variety for $G$. Thus the extra dependency can also be read as a reduction to that special case of the public preprint.
+\end{corollary}
+\begin{proof}
+The arithmetic premise of He and Jian \cite[Theorem~1.1]{HJ} is their Input V, the inequality for rational points just obtained in \Cref{cor:V} with its effective outputs. The direct product $\Ga\times G$ is a finite-type algebraic group. Applying that theorem with translation $T$, endomorphism $\alpha$ and initial point $Q$ gives the stated representation.
+\end{proof}
+
+Only \Cref{sec:curves} uses \Ginput, with additive action $b\mapsto b+1$ and a split product of a torus and an abelian variety for $G$.
 
 \subsection{Computable comparisons}
 In arithmetic estimates $O(1)$ denotes an effectively majorizable constant. A subscript denotes further allowed dependence. Inequalities between computable real constants can always be used with strict rational slack. To list points over a fixed field of bounded projective height one can enumerate coordinate ratios, each of at most that height. An algebraic number of degree at most $a$ and height at most $B$ has primitive minimal polynomial with coefficients bounded by $2^a\exp(aB)$, by the product formula and elementary symmetric functions. Enlarge to a rational integer bound and test the field and equations exactly. Extra candidates cause no problem.
@@ -56,7 +64,7 @@ We often use a relative version. Let $p:Y\to B$ be dominant and projective, $Y$ 
 has a nonzero section. On the generic fiber use bigness with the fixed subtraction $U$ and sufficiently divisible $l$ (multiply a section after subtracting an ample bundle by sections of its high powers minus $U$). On a smooth zero-dimensional fiber the assertion holds directly. In our uses the geometric generic fiber is smooth, so its components are disjoint. Formation of global sections commutes with extension of the base field, which gives a nonzero section over the generic point. Its vertical poles on $Y$ are cleared by pulling back equations through their proper images in $B$ with sufficient multiplicity. Normality extends the section. One may search for $l,c$ and a nonzero section simultaneously. With $U=0$ the same argument needs only a section of a positive power generically.
 
 \begin{corollary}\label{cor:points}
-Assuming \Vinput, all rational points on a given smooth projective curve of genus at least two over a number field can be computed.
+All rational points on a given smooth projective curve of genus at least two over a number field can be computed.
 \end{corollary}
 \begin{proof}
 Take a very ample $L$, choose $m$ with $mK_Y-L$ of positive degree and enlarge $m$ to obtain a section by Riemann--Roch. Use \eqref{eq:V} with empty boundary and $\eps=1/(2m)$. Off a finite set, $h_L\le m h_{K_Y}+O(1)\le h_L/2+O(1)$. Enumerate the bounded points and solve the zero-dimensional exceptional set separately. On a reducible or singular curve with such normalizations, work on each normalization over a common splitting field and add the finite nonisomorphism and intersection loci before filtering. A singular rational point need have no rational lift.
