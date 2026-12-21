@@ -1,0 +1,171 @@
+\section{Preliminaries, Encoding Model, and External Inputs}\label{sec:prelim}
+
+In this section we fix our computational encoding conventions, collect the deterministic polynomial-bit-time algebraic and semialgebraic subroutines used throughout the paper, and recall the precise definitions and theorems from~\cite{OAI26-EZP} concerning mixed Shimura varieties and path-geometric variations.
+
+\subsection{Dense Number-Field Encoding and Bit-Complexity Subroutines}\label{subsec:encoding}
+
+All algorithms in this paper are deterministic Turing machines whose running times are measured in binary bit operations.
+When we say that a fixed ambient variety or period system has running time $\poly(L)$ or $\poly(T)$, the implied constants and polynomial exponents depend solely on the fixed ambient presentation and never on the input.
+
+\paragraph{Embedded number fields and dense polynomials.}
+An \emph{embedded number field} $K = \Q(\theta) \subset \C$ of degree $b = [K:\Q]$ is specified by:
+\begin{itemize}
+  \item a primitive irreducible integral polynomial $m_\theta(X) = \sum_{j=0}^b a_j X^j \in \Z[X]$ with $a_b > 0$, whose coefficients are written in binary; and
+  \item a rational isolating rectangle $I_{\mathrm{Re}} \times I_{\mathrm{Im}} \subset \Q^2$ containing $\theta$ and containing no other complex root of $m_\theta$.
+\end{itemize}
+An element $\alpha \in K$ is encoded in the power basis as $\alpha = \sum_{j=0}^{b-1} c_j \theta^j$ with $c_j \in \Q$ written as pairs of binary integers.
+A multivariate polynomial $P \in K[x_1, \dots, x_r]$ of total degree at most $d$ is encoded in \emph{dense format} by listing all $\binom{d+r}{r}$ coefficients in $K$ (including zeros); in particular, the encoding length is at least $d$, so binary-encoded exponents are not permitted as compressed input.
+A finite Boolean combination $\Phi$ of polynomial equations $h_1(x) = 0, \dots, h_m(x) = 0$ over $K$ is encoded by its syntax tree together with the dense encodings of $h_1, \dots, h_m$ and of $K$; we denote its total binary bit-length by $L \ge 2$.
+
+\paragraph{Arithmetic budget $T$.}
+For algebraic numbers and polynomials in fixed ambient dimension, it is convenient to work with a single unified integer budget parameter $T \in \Z_{\ge 2}$.
+We say that an algebraic number $\alpha \in \C$ has \emph{algebraic budget} $(D, h)$ if its degree over $\Q$ is at most $D$ and the coefficients of its primitive integral minimal polynomial have binary bit-length at most $h$.
+By standard Mahler-measure inequalities, having degree at most $D$ and absolute logarithmic Weil height at most $H$ implies algebraic budget $(D, O(D(H+1)))$, and conversely algebraic budget $(D, h)$ implies degree at most $D$ and logarithmic height $O(h + \log D)$.
+Unless stated otherwise, for a complex coordinate $\alpha$ we apply the budget separately to $\RePart(\alpha)$ and $\ImPart(\alpha)$ (passing between $\alpha$ and $(\RePart \alpha, \ImPart \alpha)$ increases degree at most quadratically and bit-length polynomially).
+
+For an input Boolean combination $X$ of dense bit-length $L \ge 2$ over $K = \Q(\theta)$:
+\begin{itemize}
+  \item the formula size, number of atomic polynomials $m$, maximum polynomial degree $d$, field degree $b = [K:\Q]$, and binary bit-lengths of all rational coefficients $c_j$ and minimal-polynomial coefficients $a_j$ are all at most $L$;
+  \item hence $h(\theta) = O(L)$ and every polynomial coefficient in $K$ has absolute logarithmic height $O(b L) = O(L^2)$.
+\end{itemize}
+Throughout the paper, we let $T \ge 2$ denote an upper bound controlling the dense bit-length $L$, all polynomial degrees, formula length, number-field degrees, and coefficient bit-lengths (and absolute logarithmic heights); for an input of dense bit-length $L$, one may set $T = O(L^2)$, so $\poly(T)$ and $\poly(L)$ are equivalent.
+
+\paragraph{Deterministic polynomial-bit-time subroutines.}
+We will repeatedly invoke the following standard exact routines in fixed ambient dimension.
+
+\begin{lemma}[Basic Exact Arithmetic and Semialgebraic Subroutines]\label{lem:subroutines}
+Fix an ambient dimension $k \ge 1$.
+The following tasks can be performed in deterministic polynomial bit time in the total input bit-length (with polynomial degree and bit-length bounds on all outputs):
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Univariate factorization and composita of fixed many embedded number fields.}
+  Factoring any univariate polynomial $f \in \Q[X]$ into irreducibles over $\Q$~\cite{LLL82}.
+  Given a fixed constant number of embedded number fields $K_1, \dots, K_r \subset \C$ of degrees at most $D$ and bit-lengths at most $h$, constructing an embedded primitive element $\gamma$ for their compositum $K = K_1 \cdots K_r \subset \C$, together with exact power-basis expressions for the generators of $K_1, \dots, K_r$ in $K$.
+  \item \textbf{Power-basis $\ell$-factor multiplication bound and division-free determinants.}
+  Let $K = \Q(\theta)$ have degree $b$, and let $q_{\mathrm{den}} \in \Z_{\ge 1}$ and $H \ge 1$ be such that $q_{\mathrm{den}} \le 2^H$, the power-basis multiplication table $e_i e_j = q_{\mathrm{den}}^{-1}\sum_{r=0}^{b-1} M_{ijr} e_r$ satisfies $|M_{ijr}| \le 2^H$, and a finite collection of elements $x^{(s)} = q_{\mathrm{den}}^{-1}\sum_{i=0}^{b-1} c^{(s)}_i e_i$ satisfies $|c^{(s)}_i| \le 2^H$.
+  Then every $\ell$-fold product $x^{(s_1)}\cdots x^{(s_\ell)}$ admits a representation with common denominator $q_{\mathrm{den}}^{2\ell-1}$ and integer numerators of bit-length at most $(2\ell-1)(H + \log_2(2b)) + 2$.
+  Moreover, for any $r \times r$ matrix $A$ whose entries (respectively, polynomial coefficients of entries) over $K$ (respectively, over $K[w]/(w)^{m+1}$ in fixed dimension) belong to this $(q_{\mathrm{den}}, H)$-bounded collection, $\det(A)$ can be computed without division via Berkowitz's algorithm~\cite{Berkowitz84} in $O(r^4)$ ring operations, with all intermediate bit-lengths bounded by $O(r(H + \log(2b) + \log(2r)))$ over $K$ and by $O(r(H + \log(2b) + \log(2r) + \log(m+2)))$ over $K[w]/(w)^{m+1}$.
+  \item \textbf{Fixed-dimension real quantifier elimination, sign counting, and roadmap sampling.}
+  Let $\calP \subset \Z[X_1, \dots, X_k]$ consist of $s$ polynomials of degree at most $d$ and coefficient bit-size at most $\tau$, and let $Q \in \Z[X_1,\dots,X_k]$ also have degree at most $d$ and coefficient bit-size at most $\tau$, defining a real variety $V = \mathrm{Zer}(Q, \R^k)$ of dimension $k' \le k$.
+  \begin{itemize}
+    \item \emph{Sign-condition bound}~\cite[Theorem~2.17]{Basu14} (see also~\cite{BPR06}): the number of realizable sign conditions $\sigma \in \{0,1,-1\}^{\calP}$ on $V$ (and the sum of their zeroth Betti numbers) is at most $O(1)^{k} s^{k'} d^{k}$.
+    \item \emph{Quantifier elimination}~\cite[Theorem~2.27]{Basu14}: for any fixed partition of variables into a fixed number of quantifier blocks and any formula $\Phi$ of length $|\Phi|$, an equivalent quantifier-free formula over $\Z$ (and truth value for a sentence) is computed in $\poly(s, d, \tau, |\Phi|)$ bit time.
+    \item \emph{Connected-component sampling}~\cite[Theorem~3.6]{Basu14}: for any $\calP$-semialgebraic set $S \subseteq V$, a finite set of real algebraic sample points meeting every semialgebraically connected component of $S$ (represented as univariate rational parametrizations with Thom encodings) is computed in $\poly(s, d, \tau)$ bit time, with output count, degrees, and bit-sizes bounded by $\poly(s, d, \tau)$.
+  \end{itemize}
+  \item \textbf{Algebraic-number recovery from binary approximations.}
+  Given integers $D \ge 1$, $h \ge 1$ and a dyadic rational $\tilde\alpha \in \Q$ approximating an unknown real algebraic number $\alpha$ of algebraic budget $(D, h)$ to within error $\delta = 2^{-P(D, h)}$ (for an explicit polynomial $P(D, h) = O(D^2 + D h)$), the algorithm of Kannan, Lenstra, and Lov\'asz~\cite[Theorem~1.19]{KLL88} together with LLL factorization~\cite{LLL82} computes the exact minimal polynomial of $\alpha$ in deterministic $\poly(D, h)$ bit time.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Items (iii) and (iv) are direct restatements of the cited theorems in fixed dimension $k$ (for sampling in $\R^k$ without a variety constraint, apply~\cite[Theorem~3.6]{Basu14} with $Q = 0$, or add a dummy variable $X_{k+1}$ with $Q = X_{k+1}$).
+For (i), it suffices by induction to merge two embedded number fields $\Q(\alpha)$ and $\Q(\beta)$ with squarefree irreducible $f, g \in \Z[X]$ of degrees $d_1, d_2$.
+For $t = 0, 1, \dots, \binom{d_1 d_2}{2}$, form $R_t(Z) = \Res_Y(f(Z - tY), g(Y)) \in \Z[Z]$, which is a nonzero integer scalar multiple of the characteristic polynomial of multiplication by $\alpha \otimes 1 + t(1 \otimes \beta)$ on $\Q[X]/(f) \otimes \Q[Y]/(g)$.
+Each pair of distinct conjugate pairs $(\alpha_i, \beta_j) \ne (\alpha_{i'}, \beta_{j'})$ forbids at most one $t$, so some $t \le \binom{d_1 d_2}{2}$ makes $R_t$ squarefree (detected by $\gcd(R_t, R_t') = 1$).
+Factor $R_t$ into irreducibles over $\Q$ via~\cite{LLL82}.
+Identifying the unique factor $h$ satisfied by $\gamma = \alpha + t\beta$ reduces to a four-real-variable decision problem (encoding $\RePart\alpha, \ImPart\alpha, \RePart\beta, \ImPart\beta$ by $f(\alpha)=0$, $g(\beta)=0$, and their isolating boxes), decided in polynomial bit time by~(iii).
+By Mahler's root-separation bound, the minimum distance $\mathrm{sep}(h)$ between distinct complex roots of $h$ satisfies $\log(1/\mathrm{sep}(h)) = \poly(D, h)$.
+Refining the isolating rectangles $I_\alpha$ and $I_\beta$ by bisecting real and imaginary intervals and testing root feasibility on each closed sub-rectangle via the two-real-variable existential decision test of~(iii) until their side lengths are strictly below $\frac{\mathrm{sep}(h)}{4(1 + |t|)}$ takes $\poly(D, h)$ steps and ensures that the Minkowski-sum box $I_\alpha + t I_\beta$ has diameter strictly less than $\mathrm{sep}(h)$, giving a certified isolating rectangle for $\gamma$.
+Finally, since $R_t$ is squarefree, $\gcd(f(\gamma - tY), g(Y))$ in $\Q(\gamma)[Y]$ has degree $1$ and recovers $\beta$, hence $\alpha = \gamma - t\beta$, via rational linear algebra in the power basis.
+
+For~(ii), expanding $x^{(s_1)}\cdots x^{(s_\ell)}$ uses $\ell$ factor denominators $q_{\mathrm{den}}$ and $\ell - 1$ basis-product reductions each introducing $q_{\mathrm{den}}$, yielding common denominator $q_{\mathrm{den}}^{2\ell - 1} \le 2^{(2\ell-1)H}$.
+Each output coordinate sums at most $b^\ell \cdot b^{\ell - 1} = b^{2\ell - 1}$ products of $\ell$ coefficients and $\ell - 1$ structure constants, each of absolute value at most $2^H$, giving integer numerators bounded by $b^{2\ell - 1} 2^{(2\ell - 1)H}$ of binary bit-length at most $(2\ell - 1)(H + \log_2(2b)) + 2$.
+Berkowitz's algorithm~\cite{Berkowitz84} computes $\det(A)$ in $O(r^4)$ additions and multiplications over any commutative ring with unity, with every degree-$j$ ($1 \le j \le r$) intermediate entry in the Toeplitz matrices and their partial products homogeneous of degree $j$ in the entries of $A$ (hence sharing the exact common denominator $q_{\mathrm{den}}^{2j-1}$ without any division) and summing at most $r^{O(r)}$ products over $K$; over $K[w]/(w)^{m+1}$ in fixed dimension $d_w$, each degree-$j$ product accumulates at most $\binom{m+d_w}{d_w}^{j} = (m+2)^{O(r)}$ monomial convolution summands per output monomial.
+Applying the $\ell$-factor bound with $\ell \le r$ yields the stated intermediate bit-length bounds.
+\end{proof}
+
+\begin{remark}[Eliminating number-field coefficients into fixed real dimension]\label{rem:field-vars}
+Whenever we invoke \Cref{lem:subroutines}(iii) on a polynomial system with coefficients in an embedded number field $K = \Q(\theta)$ of varying degree $b \le T$, we introduce two real variables $(\theta_1, \theta_2)$ constrained by $\RePart m_\theta(\theta_1 + i\theta_2) = 0$, $\ImPart m_\theta(\theta_1 + i\theta_2) = 0$, and $(\theta_1, \theta_2) \in I_{\mathrm{Re}} \times I_{\mathrm{Im}}$.
+Each coefficient $\sum_{j=0}^{b-1} c_j (\theta_1 + i\theta_2)^j$ becomes a real/imaginary pair of rational polynomials of degree less than $b \le T$ in $(\theta_1, \theta_2)$.
+Clearing rational denominators turns the entire system into integer-coefficient polynomials in $k + 2$ real variables (still fixed dimension) of degree $\poly(T)$ and coefficient bit-size $\poly(T)$.
+Similarly, solving a homogeneous linear system $A c = 0$ over $K$ reduces via power-basis expansion $c_j = \sum_{r=0}^{b-1} c_{j,r} \theta^r$ to an exact rational linear system of size $b$-times larger, solvable in deterministic polynomial bit time via fraction-free Gaussian elimination.
+\end{remark}
+
+\subsection{Mixed Shimura Varieties, Defects, and Canonical Variations}\label{subsec:shimura-prelim}
+
+We follow the conventions of Pink~\cite{Pink90,Pink05} and OpenAI~\cite[\S2]{OAI26-EZP}.
+Let $S$ be a connected component of a mixed Shimura variety at congruence level attached to a mixed Shimura datum $(P, \calD^+)$, endowed with its canonical model over $\Qbar$ and a fixed locally closed projective embedding $S \hookrightarrow \PP^N$ over $\Qbar$.
+We summarize the structural properties from~\cite[\S2]{OAI26-EZP} that enter our proofs.
+
+\begin{proposition}[Mixed Shimura Geometry and Canonical Variation~{\cite[Lemmas~2.1, 2.3, 2.5 and Proposition~2.6]{OAI26-EZP}}]\label{prop:oai-shimura}
+Let $S$ be a connected mixed Shimura variety at congruence level on its canonical model over $\Qbar$.
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Special subvarieties over $\Qbar$}~\cite[Lemma~2.3]{OAI26-EZP}.
+  Every special subvariety of $S$ (the image of a connected special subdomain) is an irreducible closed algebraic subvariety defined over $\Qbar$, and every nonempty special subvariety contains a special point~\cite[Lemmas~11.6--11.7]{Pink90}.
+  \item \textbf{Change of level}~\cite[Lemma~2.5]{OAI26-EZP}.
+  Let $\lambda\colon \widetilde{S} \to S$ be a finite surjective change-of-level morphism between connected components.
+  For every irreducible constructible subset $A \subseteq \widetilde{S}$,
+  \[
+    \lambda(\widetilde{S}_A) = S_{\lambda(A)}, \qquad a(A) = a(\lambda(A)), \qquad \partial(A) = \partial(\lambda(A)).
+  \]
+  Moreover, for every locally closed algebraic subset $X \subseteq S$,
+  \[
+    \Opt(X) = \bigl\{\lambda(A) : A \in \Opt(\lambda^{-1}X)\bigr\}.
+  \]
+  \item \textbf{Canonical variation on a smooth neat cover}~\cite[Proposition~2.6 and its proof]{OAI26-EZP}.
+  There exist a connected smooth finite level cover $\lambda\colon \widetilde{S} \to S$ over $\Qbar$ (chosen neat and trivial modulo $4$ on the underlying lattice) and an admissible integral graded-polarizable variation of mixed Hodge structure $\VV$ on $\widetilde{S}$ (with an adjoined Tate summand $\Q(1)$) such that:
+  \begin{enumerate}[label=(\alph*)]
+    \item for every irreducible locally closed $A \subseteq \widetilde{S}$, the complex dimension $d(A) = \dim_\C(G_{A,\C}\cdot F)$ of the orbit of the Hodge flag under the complexified generic Mumford--Tate group $G_{A,\C}$ equals $a(\lambda(A)) = a(A)$, so $e(A) = \partial(A)$;
+    \item passing to the central quotient~\cite[Lemma~2.1]{OAI26-EZP} gives an isomorphism on connected uniformizing domains, and in flat coordinates on a simply connected open patch of $\widetilde{S}$, the local flag map $x \mapsto c(x)^{-1} F_{\dR}(x)$ is a local biholomorphism onto an open subset of the ambient complex flag orbit $G_{\widetilde{S},\C}\cdot F$;
+    \item every connected special subdomain maps onto an open subset of its complex flag orbit, which is defined over $\Qbar$.
+  \end{enumerate}
+\end{enumerate}
+\end{proposition}
+
+\subsection{Path-Geometric Variations and Finite-Precision Comparison}\label{subsec:pg-prelim}
+
+We now recall the class of \emph{path-geometric} (PG) variations and the finite-precision comparison theorem from~\cite[\S\S6--7, \S10]{OAI26-EZP}.
+
+Let $B/\Qbar$ be a smooth connected quasi-projective variety.
+A \emph{triple} on $B$~\cite[Definition~6.4]{OAI26-EZP} consists of:
+(1) an admissible rational variation of mixed Hodge structure on $B(\C)$ with polarizable weight gradeds, quasi-unipotent local monodromy at infinity, and a full invariant lattice;
+(2) a regular singular integrable algebraic connection over $\Qbar$ with algebraic Hodge filtration $F^\bullet_{\dR}$ and analytic comparison isomorphism $c$ from the complexified Betti local system to the horizontal sections of the connection matching Hodge filtrations; and
+(3) a lisse $\Q_2$-local system over a number field identified geometrically with the Betti system tensored with $\Q_2$.
+An \emph{anchor}~\cite[Definition~6.5]{OAI26-EZP} is a pure weight-zero triple $L$ on a smooth connected affine base whose complex local system is multiplicity-free semisimple, equipped with a morphism $\Q(0) \to L_o$ at an algebraic base point $o$ whose monodromy orbit spans the fiber, a Betti polarization, and punctual purity of weight zero away from finitely many primes.
+A triple $\HH$ on $B$ is \emph{path-geometric (PG)}~\cite[Definition~6.7]{OAI26-EZP} if, on a dense open after finite \'etale cover, it is a subquotient (compatibly in all three realizations) of a finite direct sum of \emph{generators} $H^r(A, L)(i)$, where $A$ is a smooth affine family of relative dimension $r$ with a relative simple normal crossings projective compactification and $L$ is pulled back from an anchor.
+
+By~\cite[Proposition~6.8]{OAI26-EZP}, the smooth neat cover $\widetilde{S} \to S$ and canonical variation $\VV$ of \Cref{prop:oai-shimura}(iii) can be chosen so that $\VV$ underlies a PG triple and admits a \emph{finite record}~\cite[\S6.3]{OAI26-EZP}: algebraic presentations of all varieties, embeddings, covers, compactifications, filtered connections with logarithmic extensions and frames, subquotient diagrams, finite semialgebraic Betti trivializations and dual homology cycles over $\Qbar \cap \R$, and a finite cover of a smooth compactification $\overline{B}$ with simple normal crossings boundary $D = \overline{B} \setminus B$ by algebraic \'etale polydisk charts $\{|z_j| < R_j\}$ partitioned into open angular sectors (semialgebraic over $\Qbar \cap \R$) with slightly larger continuation sectors.
+
+Passing to a finite \'etale cover trivializing the Betti lattice modulo $4$ (called \emph{taking level}), local boundary monodromies are unipotent, and by~\cite[Lemma~6.3]{OAI26-EZP}, on the smooth locus $Z^{\sm}$ of every irreducible subvariety $Z \subseteq B$, monodromy \emph{fixes every generic Hodge vector} in all tensor constructions.
+On each boundary polydisk chart with boundary $z_1\cdots z_s = 0$ and unipotent monodromy logarithms $N_j$ (so positive continuation around $z_j = 0$ sends $c$ to $c\exp N_j$), the \emph{regularized comparison matrix}
+\begin{equation}\label{eq:reg-matrix}
+  C_\reg(z) := c(z)\exp\!\left(-\sum_{j=1}^s \frac{\log z_j}{2\pi i} N_j\right)
+\end{equation}
+and its inverse extend holomorphically across the boundary and are bounded on smaller closed polydisks by constants depending only on the fixed PG presentation~\cite[Lemma~10.3]{OAI26-EZP}.
+
+We always adjoin a separate Tate summand $\Q(1)$ to $\HH$ (which leaves $d(Z)$ unchanged).
+By~\cite[Lemma~6.1]{OAI26-EZP} (bounded tensor detection), there is a fixed finite computable list $\mathcal{R}$ of tensor constructions $\rho(\HH) = \bigl(\bigotimes_i \HH_i^{\otimes n_i}\bigr)(m)$ ($n_i \ge 0$, $m \in \Z$) such that for every fiber and every irreducible subvariety $Z \subseteq B$, the Mumford--Tate group $G_Z$ (in the block general linear group of the summands including $\Q(1)$) is the pointwise stabilizer of the generic Hodge vectors in $\bigoplus_{\rho \in \mathcal{R}} \rho(\HH)$.
+By~\cite[Lemma~6.2]{OAI26-EZP}, along any connected marked branch of $Z^{\sm}$, all Hodge flags lie in a single $G_Z(\C)$-orbit of dimension $d(Z)$, generic groups are invariant under dominant pullback and can only shrink under restriction, and for fixed group and bounded Hodge indices the flags induced by cocharacters form finitely many orbits.
+
+Finally, we recall the ultrapower scale formalism and the finite-precision comparison theorem~\cite[\S7.4--\S7.6, Theorem~7.6]{OAI26-EZP}.
+In a non-principal ultrapower $\mathcal{U}$ of the standard universe, fix a positive infinite real $u$ and a standard real $g \ge 0$.
+An internal list of algebraic data in fixed ambient dimension is \emph{low} if its length, polynomial degrees, common number-field degree, and absolute logarithmic heights are all at most $u^{o(1)}$ (i.e., $\le u^\eps$ for every standard $\eps > 0$).
+Set $\Delta := \{t \in \R : |t| \le u^{g + o(1)}\}$.
+A complex number $z$ is \emph{moderate} if $\log^+|z| \in \Delta$, and \emph{negligible} if $z = 0$ or $z^{-1}$ is not moderate.
+Two tuples are \emph{congruent} ($p \equiv q$) if their coordinatewise difference is negligible; the equivalence class is called the \emph{residue}.
+A moderate tuple has \emph{gap} if every low polynomial taking a negligible value on it vanishes identically at the tuple.
+By~\cite[Lemmas~7.3 and~7.5]{OAI26-EZP}, every moderate tuple $p$ admits a gap representative $q \equiv p$, and all gap representatives share the same smallest relatively closed low subvariety containing them, the \emph{residue low locus}.
+
+Over a closed affine chart containing a marked sector (including inverse matrices and boundary coordinate inverses in the affine coordinates), write a frame-space point with fixed finitely many auxiliary coordinates as $p = (x, \sigma, w)$, where $\sigma$ is a tuple of invertible comparison frames (including the Tate slot).
+The comparison graph is given by $\sigma = c(x)$, and its discrepancy and algebraic logarithmic differential are
+\[
+  \Phi := c(x)^{-1}\sigma, \qquad \Omega := \Phi^{-1} d\Phi = \sigma^{-1} \nabla \sigma.
+\]
+
+\begin{theorem}[Finite-Precision Comparison~{\cite[Theorem~7.6]{OAI26-EZP}}]\label{thm:oai-period}
+Fix a PG system $\HH$ on level modulo $4$ with a Tate summand $\Q(1)$, a non-principal ultrapower $\mathcal{U}$, a positive infinite real $u$, and a standard $g \ge 0$.
+All exponents in $O(1)$ are standard.
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Small comparison.}
+  Let $X \subseteq B$ be low and irreducible, marked at a smooth point in a sector.
+  In each fixed construction $\rho$ by direct sums, tensor products, and Tate twists of either sign, the generic Hodge vectors on $X$ have a $\Q$-basis whose rational coordinates have numerators and denominators bounded in absolute value by $u^{o(1)}$.
+  For any generic Hodge vector with numerators and denominators bounded by $u^{O(1)}$, its image under comparison, continued along $X^{\sm}$, is a low rational section on a low dense open of $X$.
+  \item \textbf{Lifting and submersion.}
+  Let $p = (x, c(x), w)$ be a moderate tuple on the comparison graph, with residue low locus $Y$ and base residue low locus $X$.
+  At every representative $q$ of the residue of $p$ with gap, $\Phi|_Y$ maps a germ into $G_X$ and is a submersion onto $G_X$; in particular,
+  \[
+    \Omega_q(T_q Y) = \Lie(G_X)_\C,
+  \]
+  using the marking continued to the base of $q$ in a slightly larger sector.
+  Moreover, there exists a representative $q$ with gap lying on the comparison graph itself.
+\end{enumerate}
+\end{theorem}

@@ -1,0 +1,243 @@
+\section{Period Bit-Algorithms and Isolated Algebraic Zeros}\label{sec:isolated-zeros}
+
+In this section we develop the two analytic-arithmetic computational primitives on a fixed PG variation $(B,\HH)$ on level modulo $4$ with adjoined Tate summand $\Q(1)$.
+In \Cref{subsec:zero-test}, we prove \Cref{prop:zero-test}: a deterministic $\poly(T)$-bit zero-test for dense polynomial equations $P(x, c(x)) = 0$ at algebraic points $x$, a piecewise polynomial period approximation algorithm with certified uniform error $2^{-p}$ in $\poly(L+p)$ bit time, and exact algebraic recovery of de Rham images $c_\rho(x)v$ of bounded integral Hodge vectors together with their horizontal Taylor expansions.
+In \Cref{subsec:isolated-zeros}, we prove \Cref{thm:isolated-zeros}: a deterministic $\poly(T)$-bit algorithm that lists all algebraic isolated zeros of a system of period equations on a fixed complex slice, allowing arbitrary multiplicity and the simultaneous presence of positive-dimensional components.
+
+\subsection{Zero-Testing, Period Approximation, and Exact Hodge-Image Recovery}\label{subsec:zero-test}
+
+Fix a PG variation $(B, \HH)$ on level modulo $4$ with a Tate summand $\Q(1)$ and its finite record (\Cref{subsec:pg-prelim}), including fixed finite covers by algebraic \'etale charts, fixed algebraic de Rham frames, inverse matrices, boundary coordinate inverses, and fixed overlapping open angular sectors (semialgebraic over $\Qbar \cap \R$) with slightly larger continuation sectors.
+
+\begin{proposition}[Period Zero-Testing, Approximation, and Exact Hodge Recovery]\label{prop:zero-test}
+Fix $(B, \HH)$ as above.
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Separation gap and zero test.}
+  There exists a constant $C = C(B,\HH) > 0$ such that for every algebraic point $x$ in a designated sector $O$ and every dense polynomial $P$ (in base coordinates, fixed algebraic chart coordinates, and entries of $c(x), c(x)^{-1}$) of joint budget $T \ge 2$, either $P(x, c(x)) = 0$ or
+  \begin{equation}\label{eq:period-gap}
+    |P(x, c(x))| \ge 2^{-T^C}.
+  \end{equation}
+  Moreover, the condition $P(x, c(x)) = 0$ can be decided in deterministic $\poly(T)$ bit time.
+  \item \textbf{Piecewise polynomial approximation.}
+  On any designated sector $O$ intersected with the truncated domain where all chart coordinates, specified algebraic denominator inverses, and boundary coordinate inverses have modulus at most $2^L$ ($L \ge 1$), for any precision $p \ge 1$, one can construct in deterministic $\poly(L + p)$ bit time a cover by $\poly(L)$ overlapping semialgebraic (dyadic-annular) pieces together with rational-coefficient polynomials (in the real and imaginary parts of the local coordinates) of degree and bit-length $\poly(L + p)$ approximating $c(x)$ and $c(x)^{-1}$ uniformly to error at most $2^{-p}$ on each piece.
+  \item \textbf{Exact algebraic recovery of Hodge images and horizontal Taylor series.}
+  Let $\rho$ be a fixed tensor construction of $\HH$ (via direct sums, nonnegative tensor powers, and Tate twists of either sign), let $x$ be an algebraic point of budget $T$ in a designated sector $O$, and let $v$ be an integral vector in $\rho$ with $\|v\|_\infty \le T^{C_0}$ (for a fixed exponent $C_0$).
+  Then one can decide in deterministic $\poly(T)$ bit time whether $v$ is a Hodge vector at $x$.
+  When it is, every coordinate of $c_\rho(x)v$ (in the algebraic de Rham frame at $x$) is an algebraic number of degree and bit-length $T^{O(1)}$, can be recovered exactly (in a common embedded number field with $x$) in deterministic $\poly(T)$ bit time, and the exact Taylor expansion of the horizontal section $c_\rho(\cdot)v$ at $x$ up to any prescribed polynomial order $m \le T^{O(1)}$ can be computed in deterministic $\poly(T)$ bit time.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We establish the comparison gap and algebraic bounds first, then build the deterministic polynomial-bit-time approximation algorithm, and finally assemble the zero-test and exact recovery procedures.
+
+\paragraph{Step 1: Separation gap~\eqref{eq:period-gap} and algebraicity of $c_\rho(x)v$.}
+Suppose~\eqref{eq:period-gap} fails for every constant $C$.
+Then for each $j \ge 1$ there exist $T_j \ge 2$, an algebraic point $x_j$ in a fixed sector $O$ (passing to a subsequence so the sector is constant), and a polynomial $P_j$ of budget $T_j$ with $0 < |P_j(x_j, c(x_j))| < 2^{-T_j^j}$.
+In a non-principal ultrapower $\mathcal{U}$, set $u := [T_j^j]$ and precision exponent $g := 0$.
+Since $T_j \ge 2$, $u$ is infinite and $T = [T_j] = u^{o(1)}$, so $x$ and $P$ are low.
+Because $x$ is a low algebraic point lying off the boundary, the product formula bounds all nonzero coordinates of $x$, chart denominators, and boundary coordinates $z_i(x)$ and their inverses by $\exp(u^{o(1)})$.
+By~\eqref{eq:reg-matrix} and~\cite[Lemma~10.3]{OAI26-EZP}, $C_\reg(x)$ and $C_\reg(x)^{-1}$ have standard bounds and the nilpotent exponentials $\exp(\sum \frac{\log z_i}{2\pi i} N_i)$ are fixed-degree polynomials in $\log z_i(x)$ (which have bounded imaginary part on $O$ and real part $O(u^{o(1)})$).
+Hence the graph point $(x, c(x))$ is moderate at precision $g = 0$.
+
+By \Cref{thm:oai-period}(ii) at $g = 0$, there exists a representative $q = (y, c(y))$ with gap on the comparison graph (in the continued marking on the enlarged sector) such that $y \equiv x$ and $c(y) \equiv c(x)$.
+For every coordinate, the low polynomial $Y_i - x_i$ takes a negligible value at $y$, so gap forces $y = x$; since the marking continues uniquely across the enlarged sector, $c(y) = c(x)$.
+Thus $(x, c(x))$ itself has gap.
+However, $|P(x, c(x))| < 2^{-u} = \exp(-(\log 2) u)$ is negligible at $g = 0$, so gap forces $P(x, c(x)) = 0$, contradicting $P(x, c(x)) \ne 0$.
+This proves~\eqref{eq:period-gap}.
+
+For the algebraicity and complexity of $c_\rho(x)v$, apply \Cref{thm:oai-period}(i) to the zero-dimensional smooth irreducible low locus $X = \{x\}$.
+Every Hodge vector $v$ at $x$ is a generic Hodge vector on $\{x\}$, and $\|v\|_\infty \le T^{C_0} = u^{O(1)}$.
+By \Cref{thm:oai-period}(i), its comparison image $c_\rho(x)v$ is a low rational section on $\{x\}$---that is, an algebraic vector whose coordinates lie in a number field of degree $u^{o(1)}$ and have logarithmic height $u^{o(1)}$.
+If either a non-algebraic example existed (taking a constant sequence with $u = [2^j]$) or the degree or logarithmic height exceeded $T_j^j$ along a sequence $(x_j, v_j)$ (taking $u = [T_j^j]$), we obtain a contradiction to lowness.
+Since $\rank \rho$ is fixed, all coordinates of $c_\rho(x)v$ have algebraic budget $T^{O(1)}$ and lie in a common number field of degree $T^{O(1)}$ with $x$.
+
+\paragraph{Step 2: Deterministic polynomial-bit-time approximation of $c(x)$ and $C_\reg(x)$.}
+OpenAI~\cite[Lemma~10.3 and \S17.2]{OAI26-EZP} establishes computability of $c(x)$ using Riemann sums along fixed chains of paths and dual Nash simplices.
+We upgrade each stage to deterministic $\poly(p)$ bit time for precision $2^{-p}$ by exploiting exact algebraic transfer series on fixed charts.
+
+\emph{(a) Non-singular compact charts and linear transfer factorization.}
+On a fixed non-singular algebraic \'etale chart centered at a fixed algebraic point $x_0$ (over a fixed number field $K_0$), assemble the fixed vector $\psi_{\alg}(x_0 + w)$ comprising the implicit chart coordinates, inverse implicit Jacobian entries, required algebraic denominator inverses, and entries of the connection matrix $\calA(x_0 + w)$.
+By implicit differentiation and $d(A^{-1}) = -A^{-1}(dA)A^{-1}$, every first partial derivative $\partial_{w_a}\psi_{\alg,i}$ is a fixed polynomial of degree at most $D_0$ over $K_0$ in $\psi_{\alg}$.
+Consider the linear parallel-transport equation $dY = \calA(x_0 + w)Y$ with initial condition $Y(x_0) = Y_0$.
+Factor the solution as
+\[
+  Y(x_0 + w) = U(w)\, Y_0, \qquad dU = \calA(x_0 + w)U,\qquad U(0) = I.
+\]
+Crucially, $(\psi_{\alg}, U, U^{-1})$ forms a fixed polynomial differential system whose initial value at $w = 0$ is \emph{exact} in the fixed number field $K_0$.
+By induction on derivative order $|\alpha| \le m$, each partial derivative $\partial^\alpha U(0)$ equals $Q_\alpha(\psi_{\alg}(0), I)$ for a fixed-variable polynomial $Q_\alpha$ of degree at most $1 + |\alpha| D_0$ and $\ell_1$-norm at most $(C_1 |\alpha|)^{|\alpha|}$ (each differentiation multiplies the $\ell_1$-norm by at most the current degree times a fixed constant).
+Thus the exact Taylor coefficients of $U(w)$ and $U(w)^{-1}$ up to order $m = O(p)$ lie in the fixed field $K_0$, have binary bit-length $O(m \log m)$, and are computed in $\poly(m)$ bit time (for instance via degree-by-degree truncated series recursion using Euler's radial formula $k\, U_k(w) = \sum_a w_a (\calA_a U)_{k-1}(w)$).
+On a fixed compact subpolydisk strictly inside the radius of analyticity of $\psi_{\alg}$ and $U$, Cauchy's estimate guarantees truncation error at most $2^{-p-2}$ for $m = O(p)$.
+Multiplying the exact polynomial $U_{\le m}(w)$ by a $q$-bit approximation $\widetilde{Y}_0$ of $Y_0$ amplifies error by at most the fixed constant $\|U_{\le m}(w)\| \le C_2$, requiring only $O(1)$ guard bits per step.
+Chaining a fixed finite number of such coordinate balls therefore computes parallel transport (and its inverse, using $U^{-1}$) to precision $2^{-p}$ in $\poly(p)$ bit time with only $O(1)$ total guard bits.
+
+\emph{(b) Anchors and generator period integrals.}
+For each anchor $L$ in the fixed PG presentation, the distinguished vector at the algebraic base point $o$ is an exact algebraic de Rham vector, and its translates around a fixed finite list of loops span the Betti fiber~\cite[Definition~6.5 and \S17.2]{OAI26-EZP}.
+Representing each loop by a fixed finite chain of straight segments in algebraic \'etale charts with algebraic endpoints, part~(a) computes the transported translates (starting from an exact algebraic initial value) to precision $2^{-p}$ in $\poly(p)$ bit time; a fixed rational basis change and inversion of a fixed invertible matrix (with fixed determinant lower bound) yield the anchor comparison $c_L$ and its inverse at $o$ and at all fixed integration centers to precision $2^{-p}$ in $\poly(p)$ bit time.
+
+Next, for each smooth affine generator $H^r(A, L)(i)$ at its fixed algebraic base fiber $F$, the de Rham basis is given by fixed regular algebraic $r$-forms, and by~\cite[Lemma~10.3]{OAI26-EZP} the dual Betti homology cycles are represented by finite chains of simplices parametrized via the nearest-point projection $\gamma\colon \Delta_r \to F$ from fixed piecewise-linear maps $\ell(u)$ onto $F$ inside a small tubular neighborhood.
+Working in real coordinates $F(\C) \subset \R^{2N_F}$ using real and imaginary parts of fixed local complete-intersection equations cutting out the smooth affine fiber $F$, the nearest-point projection $(y(u), \lambda(u))$ satisfies the fixed real-algebraic normal-bundle equations $g(y) = 0$, $y - \ell(u) = \sum_j \lambda_j \nabla g_j(y)$ with invertible real Jacobian everywhere on $\Delta_r$, making $\gamma$ real-analytic and hence extendable to a complexified polydisk around every point of $\Delta_r$.
+Subdividing $\Delta_r$ into a fixed finite number of rational subsimplices $\Delta'$ so that each closed $\Delta'$ lies strictly inside the complexified polydisk of analyticity around its rational barycenter $u_0 \in \Delta'$ (reparametrized affinely onto the standard simplex $\Delta_r$), the pulled-back algebraic $r$-form $\gamma^*\omega$ and the exact inverse fundamental transfer matrix $U(u)^{-1}$ of the pulled-back anchor connection (with $U(u_0) = I$) have exact Taylor coefficients over a fixed number field of bit-length $O(m \log m)$ up to order $m = O(p)$, computable in $\poly(p)$ bit time by part~(a).
+Integrating each monomial over the standard simplex via the exact rational formula
+\[
+  \int_{\Delta_r} t_1^{\alpha_1}\cdots t_r^{\alpha_r}\, dt_1\cdots dt_r = \frac{\prod_{j=1}^r \alpha_j!}{(r + |\alpha|)!}
+\]
+(after binomial expansion of $(t - t_0)^\alpha$, which has at most $(m+1)^r = \poly(m)$ terms of bit-length $O(m \log m)$) and multiplying on the left by the $p$-bit approximate inverse anchor comparison matrix $c_L(\gamma(u_0))^{-1}$ evaluates every period pairing of the inverse comparison matrix on $H^r(A, L)$ to precision $2^{-p}$ in $\poly(p)$ bit time; inverting this fixed invertible period matrix yields $c$ on $H^r(A, L)$.
+Combining the fixed generators via the fixed subquotient diagrams, computing $2\pi i$ to $p$ bits via Machin's rapidly convergent arctangent series for Tate twists, and transporting along fixed finite paths to any fixed interior algebraic point computes $c(x_0)$ and $c(x_0)^{-1}$ at every fixed interior center $x_0$ to precision $2^{-p}$ in $\poly(p)$ bit time.
+
+\emph{(c) Boundary regularized charts and overlapping dyadic annuli.}
+Consider a fixed boundary compactification polydisk $\{|z_j| < R_j\}$ ($1 \le j \le d$, boundary $z_1\cdots z_{s_{\mathrm{bd}}} = 0$) and a smaller closed subpolydisk $\{|z_j| \le r_j\}$ with $0 < r_j < R_j$.
+Both $C_\reg(z)$ and $C_\reg(z)^{-1}$ are holomorphic on $\{|z_j| < R_j\}$.
+Choose a fixed algebraic interior center $a = (a_1, \dots, a_d)$ lying inside the designated sector $O$ (so the sector branch of $\log z_j$ satisfies $\log(a_j + w_j) = \log a_j + \log(1 + w_j/a_j)$ near $w = 0$) with $a_j \ne 0$ for all $j$ and $|a_j| < (R_j - r_j)/3$.
+Then the polydisk $\{|z_j - a_j| < R_j - |a_j|\}$ contains $\{|z_j| \le r_j\}$ with a strictly positive margin $R_j - r_j - 2|a_j| > (R_j - r_j)/3 > 0$.
+Near $z = a$, using $c(a+w) = U(w) c(a)$ (with exact fundamental solution $U(w)$ of $dU = \calA(a+w)U$, $U(0) = I$) and~\eqref{eq:reg-matrix}, we have the formal power series identity
+\begin{equation}\label{eq:reg-cancel}
+  C_\reg(a + w) = U(w)\cdot C_\reg(a)\cdot \exp\!\left(-\sum_{j=1}^{s_{\mathrm{bd}}} \frac{\log(1 + w_j/a_j)}{2\pi i} N_j\right)
+\end{equation}
+(and analogously $C_\reg(a+w)^{-1} = \exp\bigl(\sum_{j=1}^{s_{\mathrm{bd}}} \frac{\log(1+w_j/a_j)}{2\pi i} N_j\bigr)\cdot C_\reg(a)^{-1}\cdot U(w)^{-1}$).
+Although $U(w)$ and $\log(1 + w_j/a_j)$ converge only for $|w_j| < |a_j|$, the equality of formal power series~\eqref{eq:reg-cancel} uniquely determines every Taylor coefficient of $C_\reg(a+w)$ at $w = 0$ up to order $m$ from the truncated product modulo $(w)^{m+1}$.
+Since the matrices $N_j$ commute and are nilpotent of fixed index $\nu$, the rightmost factor is a fixed-degree polynomial in $\frac{1}{2\pi i} \sum_{k=1}^m \frac{(-1)^{k-1}}{k}(w_j/a_j)^k$.
+The exact algebraic coefficients of $U_{\le m}(w)$ and of $(w_j/a_j)^k/k$ grow in modulus at most like $(C_3 / \min_j |a_j|)^{C_4 m}$ (binary bit-length $O(m \log m)$).
+On the truncated domain $2^{-L} \le |z_j| \le r_j$, the factor $\exp(\pm \sum_{j=1}^{s_{\mathrm{bd}}} \frac{\log z_j}{2\pi i} N_j)$ has norm $O(L^\nu)$; accordingly, choosing $m = O(p + \log(2L))$ and approximating the fixed constants $C_\reg(a)$, $C_\reg(a)^{-1}$, and $(2\pi i)^{-1}$ via parts~(a)--(b) to precision $q = p + O(\log(2L)) + C_5 m = O(p + \log(2L))$ bits yields every Taylor coefficient of $C_\reg(a+w)$ and $C_\reg(a+w)^{-1}$ up to order $m$ to accuracy sufficient to approximate $C_\reg(z)$ and $C_\reg(z)^{-1}$ uniformly on $\{|z_j| \le r_j\}$ to error at most $2^{-p - C'\log(2L)}$ (for a sufficiently large fixed constant $C' > \nu$) in $\poly(p + \log(2L))$ bit time.
+
+Finally, on the truncated sector domain where $2^{-L} \le |z_j| \le r_j$ ($1 \le j \le s_{\mathrm{bd}}$) and $\arg z_j$ lies in a fixed angular sector (partitioned into finitely many fixed overlapping narrow sectors of angular width at most $\pi/6$, each with midpoint reference angle $\theta_0$ so $|\arg z_j - \theta_0| \le \pi/12$), pick $k_0 \in \Z$ with $\frac{5}{4} 2^{-k_0} \ge r_j$ and cover the radial range $[2^{-L}, r_j]$ by $O(L)$ \emph{overlapping} dyadic annuli
+\[
+  \tfrac{1}{2} 2^{-k} \le |z_j| \le \tfrac{3}{2} 2^{-k} \qquad (k = k_0, \dots, L+1).
+\]
+On the $k$-th annulus with center $2^{-k} e^{i\theta_0}$, writing $z_j = 2^{-k} e^{i\theta_0}(1 + \zeta_j)$ gives $|\zeta_j| \le \sqrt{\frac{13}{4} - 3\cos(\pi/12)} < 0.6 < \tfrac{3}{4}$ (since the angular half-width is at most $\pi/12$ and the relative radius lies in $[\frac{1}{2}, \frac{3}{2}]$), so
+\[
+  \log z_j = -k \log 2 + i \theta_0 + \sum_{r=1}^{m'} \frac{(-1)^{r-1}}{r} \zeta_j^r + O\bigl((3/4)^{m'}\bigr).
+\]
+Taking $m' = O(p + L)$ and approximating $\log 2$, $\theta_0$, $e^{-i\theta_0}$, and $2\pi i$ to $O(p + L)$ bits produces a rational-coefficient polynomial in $(\RePart z_j, \ImPart z_j)$ of degree $O(p + L)$ and bit-length $\poly(p + L)$ approximating $\log z_j$ uniformly to error $2^{-p - C'\log(2L)}$ on each dyadic piece.
+Taking the Cartesian product over $1 \le j \le s_{\mathrm{bd}}$ yields $O(L^{s_{\mathrm{bd}}}) = \poly(L)$ overlapping semialgebraic pieces, and substituting into~\eqref{eq:reg-matrix} (with $C'$ chosen large enough to absorb the $O(L^\nu)$ factor) yields rational-coefficient polynomials approximating $c(z)$ and $c(z)^{-1}$ uniformly to error at most $2^{-p}$ in deterministic $\poly(L + p)$ bit time.
+This proves~(ii).
+
+\paragraph{Step 3: Zero-testing and exact recovery of $c_\rho(x)v$.}
+For the zero test in~(i), at an algebraic point $x$ of budget $T$, all coordinates of $x$ and all required inverses have modulus at most $2^{T^{O(1)}}$, so $L = T^{O(1)}$ covers $x$.
+Because $P$ has degree at most $T$ and coefficient $\ell_1$-norm at most $2^{T^{O(1)}}$, approximating $c(x)$ and $c(x)^{-1}$ via~(ii) to precision $p = T^C + T^{O(1)}$ (sufficient to evaluate $P(x, c(x))$ to absolute error $< \frac{1}{4} 2^{-T^C}$) takes deterministic $\poly(T)$ bit time.
+By~\eqref{eq:period-gap}, $P(x, c(x)) = 0$ if and only if the approximate value has modulus strictly less than $\frac{1}{2} 2^{-T^C}$.
+
+For~(iii), testing $v \in W_0$ is fixed rational linear algebra, and testing $c_\rho(x)v \in F^0_{\dR}(x)$ reduces to a finite list of polynomial equations $P_q(x, c(x)) = 0$ in the algebraic de Rham frame, decided in $\poly(T)$ bit time by~(i).
+When $v$ is Hodge at $x$, Step~1 provides a fixed polynomial algebraic budget $(D_1, h_1) = (T^{C_6}, T^{C_6})$ for the real and imaginary parts of each coordinate of $c_\rho(x)v$.
+Approximate each real and imaginary part to error $\delta = 2^{-P(D_1, h_1)}$ using~(ii), apply Kannan--Lenstra--Lov\'asz recovery and LLL factorization (\Cref{lem:subroutines}(iv)) to obtain the candidate minimal polynomials of the real and imaginary parts, isolate their real roots within $2\delta$ of the approximation (unique by Liouville's root-separation bound for budget $(D_1, h_1)$), and certify the exact equality $c_\rho(x)v = \alpha_{\mathrm{Re}} + i\alpha_{\mathrm{Im}}$ via the zero test~(i).
+Merging the fixed number of recovered coordinates with the field of $x$ and the fixed record field $K_{B,\HH}$ via \Cref{lem:subroutines}(i) puts $(x, c_\rho(x)v)$ in a single embedded number field $K'$ of degree and bit-length $T^{O(1)}$.
+Finally, the horizontal section $\nu(x+w) = c_\rho(x+w)v$ satisfies the exact linear ODE $d\nu = \calA_\rho(x+w)\nu$ with exact initial value $\nu(x) \in (K')^{\rank \rho}$ over $K'$, where the implicit chart coordinates and $\calA_\rho(x+w)$ are expanded modulo $(w)^{m+1}$ by the exact algebraic implicit recursion of \Cref{lem:implicit-bits} below (which depends only on \Cref{lem:subroutines}(ii) and is independent of \Cref{prop:zero-test}); solving $d\nu = \calA_\rho(x+w)\nu$ degree by degree via Euler's radial recursion $k\,\nu_k(w) = \sum_a w_a (\calA_{\rho,a}\nu)_{k-1}(w)$ together with the $\ell$-factor power-basis bound of \Cref{lem:subroutines}(ii) computes $\nu(x+w) \bmod (w)^{m+1}$ up to any order $m \le T^{O(1)}$ in deterministic $\poly(T)$ bit time.
+\end{proof}
+
+\subsection{Isolated Algebraic Zeros of Arbitrary Multiplicity}\label{subsec:isolated-zeros}
+
+We now work in a fixed algebraic \'etale chart of $B$ with independent complex coordinates $(t, z) \in \C^s \times \C^n$ (with $s + n = \dim B$, and remaining ambient/auxiliary coordinates given by fixed algebraic \'etale equations) inside a designated marked sector $O$ (extended across a fixed slightly larger continuation sector).
+Consider a system of $l$ dense period equations
+\begin{equation}\label{eq:slice-eqs}
+  f_i(t, z) := P_i\bigl(x(t, z), c(x(t, z))\bigr) = 0, \qquad 1 \le i \le l,
+\end{equation}
+encoded over an embedded number field $K$, together with a given algebraic slice parameter $t = t_0 \in \C^s$ and an optional dense semialgebraic membership condition $M(x)$ involving only the base and algebraic chart coordinates (if $M$ contains real quantifiers, the total number of real variables is assumed fixed).
+Let $T \ge 2$ control the total encoding budget of $(P_i, t_0, M)$ as well as a prescribed target algebraic budget $(D, h) \le T$ for the base coordinates of the solutions sought.
+Isolation is tested over $\C^n$ in the $z$-variables on the open complex chart with $t = t_0$ fixed, using only the equations~\eqref{eq:slice-eqs} (independent of any additional inequalities in $M$).
+
+\begin{theorem}[Listing Isolated Algebraic Zeros of Arbitrary Multiplicity]\label{thm:isolated-zeros}
+In the setting above, there exists a deterministic $\poly(T)$-bit-time algorithm that lists all algebraic points $x$ of coordinate budget at most $T$ lying in the chart and sector $O$, satisfying the membership condition $M(x)$, and forming complex isolated zeros of~\eqref{eq:slice-eqs} on the slice $t = t_0$ (including multiple roots and allowing positive-dimensional components to coexist elsewhere on the slice).
+Each point is output with exact algebraic coordinates in an embedded number field.
+\end{theorem}
+
+\begin{proof}
+If $n = 0$, the slice $t = t_0$ already determines a fixed finite number of algebraic points in the \'etale fiber over $t_0$; solving this fixed-dimension zero-dimensional algebraic system via Basu sampling (\Cref{lem:subroutines}(iii)), LLL factorization, and field compositum (\Cref{lem:subroutines}(i)), filtering to coordinate budget at most $T$, and testing $M(x)$ and~\eqref{eq:slice-eqs} via \Cref{lem:subroutines}(iii) and \Cref{prop:zero-test}(i) completes the algorithm.
+If $n \ge 1$ and $l < n$, Krull's principal ideal theorem implies that no complex zero of~\eqref{eq:slice-eqs} in $\C^n$ can be isolated, so the algorithm returns $\emptyset$.
+Assume henceforth that $n \ge 1$ and $l \ge n$.
+We also eliminate any real quantifiers in $M(x)$ at the outset via \Cref{lem:subroutines}(iii) (encoding the number-field generator as in \Cref{rem:field-vars}).
+
+\paragraph{Step 1: Noetherian multiplicity bound and exact rank criterion.}
+Fix $t = t_0$.
+In the local complex variables $z$, the algebraic \'etale inverse coordinates, inverse implicit Jacobian, algebraic denominator inverses, connection entries, and entries of $c(x(t_0,z))$ and $c(x(t_0,z))^{-1}$ form a Noetherian chain of fixed order $m_0$ and fixed degree $\alpha_0 \ge 1$ (since every partial derivative $\partial/\partial z_j$ is a fixed polynomial in these functions).
+Each $f_i(t_0, z)$ has Noetherian degree at most $\beta = O(T)$ relative to this chain.
+
+Suppose $p = (t_0, z_0)$ is an isolated zero of $f_1(t_0,z) = \dots = f_l(t_0,z) = 0$, and put $w := z - z_0$.
+Choosing $n$ generic constant-coefficient linear combinations $g_1, \dots, g_n$ of $f_1, \dots, f_l$ inductively so that each $g_r$ vanishes on no positive-dimensional irreducible component of $V(g_1, \dots, g_{r-1})$ through $p$ (avoiding finitely many proper linear subspaces at each step) preserves isolation of $p$, keeps Noetherian degree at most $\beta$, and satisfies $(g_1, \dots, g_n) \subseteq (f_1, \dots, f_l)$ in $\C\{w\}$.
+By the Noetherian intersection multiplicity theorem of Gabrielov and Khovanskii~\cite[Theorem~1]{GK98}, since $n, m_0, \alpha_0$ are fixed constants, there exists a fixed polynomial $R = R(T) = O(T^{2(m_0 + n)}) \ge 1$ (independent of $p$ and $t_0$) such that
+\[
+  \dim_\C \C\{w\} / (f_1, \dots, f_l) \le \dim_\C \C\{w\} / (g_1, \dots, g_n) \le R.
+\]
+
+For any $k \ge 0$, set $J_k := \C[w]/(w)^{k+1}$ with its standard monomial basis of size $\binom{k+n}{n}$, and define the truncated Macaulay matrix $M_k(p)$ whose columns are the coefficient vectors of $w^\beta f_i(t_0, z_0 + w) \bmod (w)^{k+1}$ for $1 \le i \le l$ and $|\beta| \le k$.
+Let $I = (f_1(t_0, z_0 + w), \dots, f_l(t_0, z_0 + w)) \subset \C\{w\}$ and $\frakm = (w)$.
+Then $\im M_k(p) = (I + \frakm^{k+1})/\frakm^{k+1}$, so
+\[
+  \dim_\C J_k - \rank M_k(p) = \dim_\C \C\{w\}/(I + \frakm^{k+1}) = \sum_{j=0}^k \dim_\C \frac{\frakm^j + I}{\frakm^{j+1} + I}.
+\]
+We claim that at any point $p$ satisfying $f_1(p) = \dots = f_l(p) = 0$, isolation of $p$ is equivalent to
+\begin{equation}\label{eq:rank-isolation}
+  \dim_\C J_R - \rank M_R(p) \le R.
+\end{equation}
+Indeed, if $p$ is isolated then the left-hand side is at most $\dim_\C \C\{w\}/I \le R$.
+Conversely, if~\eqref{eq:rank-isolation} holds, then among the $R + 1$ nonnegative integer summands for $j = 0, \dots, R$, at least one must vanish (with $j \ge 1$ since $f_i(p) = 0$ makes the $j=0$ term equal to $1$); thus $\frakm^j \subseteq \frakm^{j+1} + I$ for some $1 \le j \le R$.
+By Nakayama's lemma applied to $\frakm^j/(\frakm^j \cap I)$, this forces $\frakm^j \subseteq I$, so $\dim_\C \C\{w\}/I \le R$ and $p$ is isolated.
+
+Crucially, at any budget-$T$ algebraic point $p$, we can compute $\rank M_R(p)$ \emph{exactly} in deterministic $\poly(T)$ bit time.
+Horizontal differentiation expresses every entry of $M_R(p)$ as a polynomial of degree $O(T + R) = T^{O(1)}$ and coefficient bit-length $O((T+R)\log(T+R)) = T^{O(1)}$ in the fixed number $q_0$ of variables $(x(p), \text{aux}(p), c(p), c(p)^{-1})$.
+Because $M_R(p)$ has $\binom{R+n}{n} = T^{O(1)}$ rows and $l\binom{R+n}{n} = T^{O(1)}$ columns, we compute $\rank M_R(p)$ by greedy pivot augmentation: maintaining an invertible $r \times r$ submatrix, at each augmentation step we test at most $(\#\text{rows})(\#\text{cols})$ candidate $(r+1)\times(r+1)$ minors (at most $(\#\text{rows})^2(\#\text{cols}) = T^{O(1)}$ minors in total).
+Each candidate minor $Q$ has size $r+1 \le \binom{R+n}{n} = T^{O(1)}$, hence as a polynomial in the $q_0$ frame/auxiliary variables has degree $D_{\min} \le (r+1)\cdot T^{O(1)} = T^{O(1)}$ and coefficient bit-length $T^{O(1)}$.
+Because $q_0$ is fixed, we construct the dense $q_0$-variate polynomial $Q$ by evaluating its determinant on the integer grid $\{0, 1, \dots, D_{\min}\}^{q_0}$ (of size $T^{O(1)}$) using Berkowitz's division-free determinant algorithm (\Cref{lem:subroutines}(ii)) and applying multivariate Lagrange interpolation along each axis; we then decide $Q(x(p), c(p)) = 0$ via \Cref{prop:zero-test}(i) in deterministic $\poly(T)$ bit time.
+
+\paragraph{Step 2: A uniform zero-free annulus around every isolated algebraic zero.}
+Let $p = (t_0, z_0)$ be any true isolated algebraic zero of~\eqref{eq:slice-eqs} of budget at most $T$.
+By Step~1, $\dim_\C \C\{w\}/I \le R$, so $\frakm^R \subseteq I$.
+In particular, for every $1 \le j \le n$, the monomial $w_j^R$ belongs to $\im M_R(p)$ in $J_R$.
+Picking a maximal invertible $r \times r$ submatrix $A$ of $M_R(p)$ and solving the linear system $M_R(p) \cdot a^{(j)} = e_{w_j^R}$ by Cramer's rule on $A$ (setting all other coordinates to $0$) yields polynomials $A_{ji}(w)$ of degree at most $R$ such that
+\begin{equation}\label{eq:macaulay-power}
+  w_j^R \equiv \sum_{i=1}^l A_{ji}(w)\, f_i(t_0, z_0 + w) \pmod{(w)^{R+1}}.
+\end{equation}
+Each nonzero coefficient of $A_{ji}(w)$ is a ratio $\det(A')/\det(A)$ of minors of $M_R(p)$.
+At the budget-$T$ algebraic point $p$, all coordinates of $(x(p), \text{aux}(p), c(p), c(p)^{-1})$ have modulus at most $2^{T^{O(1)}}$, so every entry of $M_R(p)$ has modulus at most $2^{T^{O(1)}}$ and Hadamard's inequality bounds $|\det(A')| \le r^{r/2}(2^{T^{O(1)}})^r \le 2^{T^{O(1)}}$.
+Meanwhile, $\det(A)$ is a nonzero polynomial of degree and bit-length $T^{O(1)}$ in $(x(p), c(p))$, so \Cref{prop:zero-test}(i) yields $|\det(A)| \ge 2^{-T^{O(1)}}$.
+Hence every coefficient of $A_{ji}(w)$ has modulus at most $2^{T^{C_1}}$ (we do not require these coefficients to be algebraic).
+
+Next, because $p$ has algebraic budget at most $T$, the product formula and fixed-dimension real elimination give lower bounds $\ge 2^{-T^{O(1)}}$ for the nonzero \'etale Jacobian determinant, algebraic denominators, boundary coordinates, and distance to the complement of the fixed enlarged continuation sector.
+By the quantitative holomorphic implicit function theorem (as in~\cite[\S7.5]{OAI26-EZP}) and~\cite[Lemma~10.3]{OAI26-EZP}, there is a radius $\rho_p = 2^{-T^{C_2}}$ such that on the polydisk $\|w\|_\infty \le \rho_p$, the local \'etale chart branch and $f_1, \dots, f_l$ are holomorphic with $|f_i(t_0, z_0 + w)| \le 2^{T^{C_3}}$.
+Set $g_j(w) := \sum_{i=1}^l A_{ji}(w) f_i(t_0, z_0 + w) - w_j^R$.
+By~\eqref{eq:macaulay-power}, every Taylor coefficient $c_\alpha$ of $g_j$ with $|\alpha| \le R$ vanishes, and on $\|w\|_\infty \le \rho_p$ we have $|g_j(w)| \le M_g := 2^{T^{C_4}}$.
+By Cauchy's inequality, $|c_\alpha| \le M_g \rho_p^{-|\alpha|}$, so for $\|w\|_\infty \le \rho_p / 4$ (using $\binom{k+n-1}{n-1} \le 2^{k+n-1}$),
+\[
+  |g_j(w)| \le \sum_{k=R+1}^\infty 2^{k+n-1} M_g \left(\frac{\|w\|_\infty}{\rho_p}\right)^k \le 2^n M_g \left(\frac{2\|w\|_\infty}{\rho_p}\right)^{R+1} \le 2^{T^{C_5}} \|w\|_\infty^{R+1},
+\]
+since $R = T^{O(1)}$ makes $\rho_p^{-(R+1)} = 2^{(R+1)T^{C_2}} = 2^{T^{O(1)}}$.
+Choosing $j$ attaining $|w_j| = \|w\|_\infty$, whenever $0 < \|w\|_\infty \le \min(\rho_p/4,\; \tfrac{1}{2} 2^{-T^{C_5}})$ we have $|g_j(w)| \le \tfrac{1}{2}\|w\|_\infty^R$, and therefore
+\[
+  \tfrac{1}{2} \|w\|_\infty^R \le \sum_{i=1}^l |A_{ji}(w)|\, |f_i(t_0, z_0 + w)| \le l (R+1)^n 2^{T^{C_1}} \max_{1 \le i \le l} |f_i(t_0, z_0 + w)|.
+\]
+Absorbing all fixed constants into a single polynomial $B(T) = T^{O(1)}$ yields the uniform zero-free annulus bound
+\begin{equation}\label{eq:annulus}
+  \max_{1 \le i \le l} |f_i(t_0, z_0 + w)| \ge 2^{-B(T)} \|w\|_\infty^R \qquad \bigl(0 < \|w\|_\infty \le 2^{-B(T)}\bigr).
+\end{equation}
+
+\paragraph{Step 3: Overlapping semialgebraic sampling, recovery, and certification.}
+Work in the fixed algebraic chart coordinates $(z, y_{\mathrm{aux}})$ (including the original base coordinates of $x$, boundary coordinates, and fixed algebraic branch auxiliary variables, but excluding the transcendental period frame $c$).
+Cover the sector $O$ by finitely many fixed slightly enlarged overlapping sectors with the same continued marking so that every target point $p \in O$ lies strictly in the interior of at least one enlarged sector, and choose a truncation level $L = T^{O(1)}$ large enough that all budget-$T$ algebraic points in $O$ have all chart coordinates and required denominator/boundary inverses bounded in modulus by $2^{L-1}$ (providing headroom so that a $2\eta$-neighborhood stays strictly inside the level-$L$ truncated domain of \Cref{prop:zero-test}(ii)).
+
+Choose $\eta := 2^{-T^{C_6}}$ small enough so that at every budget-$T$ target $p = (t_0, z_0, y_0)$:
+\begin{enumerate}[label=(\arabic*)]
+  \item $2\eta$ is strictly smaller than the quantitative implicit-function uniqueness radius $r_{\mathrm{uniq}} = 2^{-T^{O(1)}}$ of the \'etale chart equations $G(t_0, z, y_{\mathrm{aux}}) = 0$ at $p$ (so any chart point $q = (t_0, z', y')$ within $\ell_\infty$-distance $2\eta$ of $(z_0, y_0)$ lies on the \emph{same} local analytic branch $y' = y_{\mathrm{branch}}(t_0, z')$ through $p$, satisfies $\|z' - z_0\|_\infty \le 2^{-B(T)}$, and satisfies $\|z' - z_0\|_\infty \ge 2^{-T^{O(1)}} \|(z',y') - (z_0,y_0)\|_\infty$ by the Lipschitz bound on $y_{\mathrm{branch}}$), and $2\eta$ is strictly smaller than $\frac{1}{16} 2^{-L}$ (so the ball of radius $2\eta$ around $p$ lies completely inside at least one overlapping dyadic piece from \Cref{prop:zero-test}(ii));
+  \item $\eta < \delta / 10$, where $\delta = 2^{-P(T, T)}$ is chosen both below the binary accuracy required by Kannan--Lenstra--Lov\'asz recovery (\Cref{lem:subroutines}(iv)) for algebraic budget $(T, T)$ and below half the Liouville separation between any two distinct algebraic numbers of budget $(T, T)$.
+\end{enumerate}
+For every chart point $q$ in the closed annulus $\eta \le \|(z', y') - (z_0, y_0)\|_\infty \le 2\eta$, condition~(1) and~\eqref{eq:annulus} yield a uniform lower bound $\max_{1 \le i \le l} |f_i(q)| \ge 2^{-T^{C_7}}$.
+
+Now invoke \Cref{prop:zero-test}(ii) on the truncated domain with precision sufficient to construct, on each of the $\poly(T)$ overlapping dyadic pieces $U_\kappa$, rational-coefficient polynomial approximations $\widetilde{c}_\kappa(z, y_{\mathrm{aux}})$ to $c$ and $c^{-1}$ such that the resulting polynomial approximations $\widetilde{f}_{i,\kappa}(z, y_{\mathrm{aux}}) := P_i(x, \widetilde{c}_\kappa)$ satisfy $|\widetilde{f}_{i,\kappa} - f_i| \le \eps := 2^{-T^{C_8}}$ uniformly on $U_\kappa$, where $3\eps < 2^{-T^{C_7}}$.
+On each piece $U_\kappa$, define the semialgebraic set $A_\kappa$ in the fixed number of real variables (consisting of $\RePart z, \ImPart z, \RePart y_{\mathrm{aux}}, \ImPart y_{\mathrm{aux}}$, plus the two real variables $(\theta_1, \theta_2)$ encoding the primitive element of $K$ as in \Cref{rem:field-vars}) by the algebraic chart equations $G(t_0, z, y_{\mathrm{aux}}) = 0$, the piece inequalities of $U_\kappa$, and the approximate system
+\[
+  \bigl|\widetilde{f}_{i,\kappa}(z, y_{\mathrm{aux}})\bigr|^2 \le (2\eps)^2 \qquad (1 \le i \le l).
+\]
+Notice that although $l$ may grow up to $T$, the total number of real variables is a fixed constant and all polynomials have integer coefficients, degree $\poly(T)$, and bit-length $\poly(T)$.
+
+For each true target $p$, pick an overlapping piece $U_\kappa$ containing $B_\infty(p, 2\eta)$: then $p \in A_\kappa$ (since $|\widetilde{f}_{i,\kappa}(p)| \le \eps < 2\eps$), while for every $q \in U_\kappa$ with $\eta \le \|q - p\|_\infty \le 2\eta$, we have $\max_i |\widetilde{f}_{i,\kappa}(q)| \ge 2^{-T^{C_7}} - \eps > 2\eps$, so $q \notin A_\kappa$.
+Consequently, the connected component of $A_\kappa$ containing $p$ lies completely inside the open box $\|q - p\|_\infty < \eta$.
+
+Run Basu's connected-component sampling algorithm (\Cref{lem:subroutines}(iii)) on each $A_\kappa$ (for all $\poly(T)$ pieces $\kappa$).
+This produces in deterministic $\poly(T)$ bit time a $\poly(T)$-size list of real algebraic sample points (each encoded by a univariate rational parametrization of degree and bit-length $\poly(T)$).
+Using univariate real-root bisection (Sturm sign evaluation), approximate each original real and imaginary base coordinate of every sample point to a dyadic rational within error $\eta / 2$ (which takes deterministic $\poly(T)$ bit time because $\log_2(1/\eta) = T^{C_6}$); for every sample lying in $B_\infty(p, \eta)$, the resulting dyadic rational is within $\frac{3}{2}\eta < 2\eta < \delta / 5$ of the corresponding coordinate of $p$.
+Apply KLL recovery and LLL factorization (\Cref{lem:subroutines}(iv)) to each coordinate (truncating any call exceeding the theoretical polynomial time bound), isolate all real roots of budget at most $T$ within $2\eta$ of the dyadic approximation (at most one per coordinate by the choice of $\delta$, and guaranteed to capture $p$), combine across the fixed number of base coordinates, and solve the fixed finite algebraic chart fiber for $y_{\mathrm{aux}}$.
+Finally, certify each exact algebraic candidate $x$ in deterministic $\poly(T)$ bit time by checking:
+\begin{enumerate}[label=(\alph*)]
+  \item exact chart equations, sector membership $x \in O$, and membership condition $M(x)$ via \Cref{lem:subroutines}(iii);
+  \item exact vanishing $f_i(x) = 0$ ($1 \le i \le l$) via \Cref{prop:zero-test}(i);
+  \item exact isolation $\dim_\C J_R - \rank M_R(x) \le R$ via Step~1.
+\end{enumerate}
+Deduplicate the certified candidates via exact algebraic equality testing and output them.
+Every true isolated algebraic zero of budget at most $T$ receives at least one sample within $\eta$ and passes all three checks, while spurious samples (including samples from positive-dimensional components) cannot pass~(a)--(c).
+\end{proof}

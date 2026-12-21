@@ -1,0 +1,270 @@
+\section{Deterministic Polynomial-Time Enumeration for Fixed Period Families}\label{sec:pg-enum}
+
+In this section we assemble the geometric bounds of \Cref{sec:hodge-bounds}, the isolation primitive of \Cref{sec:isolated-zeros}, and the branch-deflation machinery of \Cref{sec:branch-recovery} to prove our general enumeration theorem for fixed path-geometric variations satisfying the $\Qbar$-Descent Property.
+
+\thmpgenum*
+
+\cordelta*
+
+Fix a smooth connected quasi-projective base $B/\Qbar$ with a locally closed projective embedding $B \hookrightarrow \PP^M$ and a fixed PG variation $\HH$ on $B$ (passed to level modulo $4$ with an adjoined Tate summand $\Q(1)$) satisfying the $\Qbar$-Descent Property.
+Let $X \subseteq B$ be a locally closed input encoded over an embedded number field $K$ with dense bit-length $L \ge 2$ and unified arithmetic budget $T = O(L^2) \in \Z_{\ge 2}$ (\Cref{subsec:encoding}).
+
+By \Cref{thm:arith-bounds}, we fix once and for all (depending only on $(B,\HH)$) integer constants $C_0, C_1 \in \Z_{\ge 1}$ giving a polynomial degree and coordinate bound $D_0 = T^{C_0}$ and self-intersection bound $H_0 = T^{C_1}$ controlling $\mathcal{B}(Z)$ (i.e., $\deg(\overline{Z})$, Chow field degree, and logarithmic Chow height) and all sector coordinates of the integral generic Hodge basis tuples $v_Z \in W_0 \WW_\Z$ (in the direct-sum detector bundle $\WW = \bigoplus_{\rho \in \mathcal{R}} \rho^{\oplus r_\rho}$ of \Cref{sec:hodge-bounds}) for every $Z \in \calO_e(X)$.
+Because $R_\WW := \rank W_0 \WW$ is a fixed constant, the list of all integral tuples $v \in W_0 \WW_\Z$ with $\|v\|_\infty \le D_0$ has size $(2D_0 + 1)^{R_\WW} = \poly(T)$.
+For each such $v$, write $\nu_v(x) := c_\WW(x)v$ for its comparison section in the algebraic bundle $\calW$.
+
+In \Cref{subsec:grid-slice}, we construct a deterministic polynomial-size list of linear slices hitting a certified good algebraic sample on every $Z \in \calO_e(X)$ (\Cref{lem:grid-slice}).
+In \Cref{subsec:generic-mt}, we show how to compute the exact generic Mumford--Tate group $G_U$ and flag-orbit dimension $d(U)$ of every surviving candidate $U$ (\Cref{prop:generic-mt}).
+In \Cref{subsec:pg-proof}, we complete the proofs of \Cref{thm:pg-enum} and \Cref{cor:delta}.
+
+\subsection{Deterministic Grid Slicing and Certified Samples}\label{subsec:grid-slice}
+
+\begin{lemma}[Deterministic Grid Slicing]\label{lem:grid-slice}
+There exist a polynomial arithmetic budget $T_{\mathrm{samp}} = T^{O(1)}$, an integer constant $C_3 \in \Z_{\ge 1}$, and a deterministically enumerable list (computable in $\poly(T)$ bit time and of size $\poly(T)$) of tuples consisting of:
+\begin{itemize}
+  \item a fixed affine embedding chart and algebraic \'etale chart $U \subset B$ (inside a standard affine chart of $\PP^M$) together with an intersecting fixed designated marked sector $O \subset U_O$ (carrying the \'etale coordinates of $U_O$ among the auxiliary variables $y_{\mathrm{aux}}$ on $U \cap U_O$ when invoking \Cref{thm:isolated-zeros}),
+  \item a realizable complex zero/nonzero pattern $\sigma = (I_0, I_1)$ of the atomic input polynomials $h_1, \dots, h_m$ making the Boolean formula for $X$ true,
+  \item an integral tuple $v \in W_0 \WW_\Z$ with $\|v\|_\infty \le D_0$,
+  \item a dimension $s \in \{0, \dots, \dim B\}$, a partition $(t, z) \in \C^s \times \C^n$ ($n = \dim B - s$) of the \'etale coordinates on $U$, and an integer slice value $a \in \{0, 1, \dots, T^{C_3} + 1\}^s$ (empty when $s = 0$),
+\end{itemize}
+such that for every $Z \in \calO_e(X)$, at least one tuple in the list has $s = \dim Z$ and admits an algebraic point $p \in Z \cap U \cap O$ of budget at most $T_{\mathrm{samp}}$ on the slice $t = a$ satisfying:
+\begin{enumerate}[label=(\arabic*)]
+  \item $Z$ is smooth at $p$, the projection $t|_Z$ has rank $s$ at $p$, and $p \in Z \setminus E_{\mathrm{con}}$ (so the differentials of $I(Z)_{\le D_0}$ span the full conormal space of $Z$ at $p$);
+  \item in the marking of $O$, the system $F$ consisting of $\{h_i(x) = 0 : i \in I_0\}$ together with the holomorphic Hodge equations $\nu_v(x) \in F^0_{\dR}(x)$ has reduced analytic zero germ at $p$ equal to the germ of $Z$ at $p$, and $z(p)$ is an isolated zero of $F(a, z) = 0$ (of arbitrary multiplicity);
+  \item the truncation-rank hypothesis of \Cref{lem:deflation} holds at $p$ and along the germ of $Z$ at $p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first describe how the algorithm constructs the list of realizable patterns in deterministic $\poly(T)$ bit time, and then verify that for any given $Z \in \calO_e(X)$ (without knowing $Z$ in advance), the list contains a tuple and a point $p$ satisfying~(1)--(3).
+
+\paragraph{Step 1: Incremental enumeration of realizable complex zero patterns.}
+Let $h_1, \dots, h_m$ ($m \le T$) be the atomic homogeneous polynomials of the Boolean formula defining $X$ over $K$.
+Cover the fixed quasi-projective base $B \hookrightarrow \PP^M$ by finitely many fixed closed affine charts $U_\alpha \hookrightarrow \A^{M_\alpha}$ (each contained in a standard affine chart of $\PP^M$ so that each $h_i$ dehomogenizes on $U_\alpha$ to a polynomial of degree at most $T$, and $U_\alpha(\C) \subset \R^{2M_\alpha}$ is a real algebraic variety of fixed real dimension $2\dim B$).
+Fixing the complex embedding $\theta = \theta_1 + i\theta_2 \in \C$ of the primitive element of $K$, put $g_i := (\RePart h_i)^2 + (\ImPart h_i)^2 \ge 0$ on $U_\alpha(\C)$, so each $g_i$ has degree at most $2T$ with $h_i(x) = 0 \iff g_i(x) = 0$ and $h_i(x) \ne 0 \iff g_i(x) > 0$.
+By Basu's sign-condition bound (\Cref{lem:subroutines}(iii), \cite[Theorem~2.17]{Basu14}) applied on the real algebraic variety $U_\alpha(\C) \subset \R^{2M_\alpha}$, for every prefix length $1 \le r \le m$, the number of realizable zero/positive patterns $\tau \in \{0, +\}^r$ of $(g_1, \dots, g_r)$ on $U_\alpha(\C)$ is at most $O(1)^{2M_\alpha} r^{2\dim B} (2T)^{2M_\alpha} = T^{O(1)}$.
+On each fixed chart $U_\alpha$, we compute the full list $\Sigma_{m,\alpha}$ of realizable patterns inductively: starting from $\Sigma_{0,\alpha} = \{\emptyset\}$, given $\Sigma_{r-1,\alpha}$ we test for each $\tau \in \Sigma_{r-1,\alpha}$ whether $(\tau, 0)$ and $(\tau, +)$ are nonempty on $U_\alpha(\C)$ via fixed-dimension real quantifier elimination (\Cref{lem:subroutines}(iii)), encoding $\theta = \theta_1 + i\theta_2$ by two extra real variables as in \Cref{rem:field-vars}, and retain all feasible extensions to form $\Sigma_{r,\alpha}$.
+Since $|\Sigma_{r-1,\alpha}| = T^{O(1)}$ at every step, this performs $T^{O(1)}$ fixed-dimension calls and completes in deterministic $\poly(T)$ bit time.
+Taking the union $\Sigma_m := \bigcup_\alpha \Sigma_{m,\alpha}$ over the fixed finite affine cover $\{U_\alpha\}$ yields all realizable patterns on $B(\C)$.
+We retain only those $\sigma = (I_0, I_1) \in \Sigma_m$ on which the Boolean formula of $X$ evaluates to true; each such $\sigma$ defines the locally closed pattern piece
+\[
+  X_\sigma := \bigl\{x \in B : h_i(x) = 0 \text{ for } i \in I_0,\; h_i(x) \ne 0 \text{ for } i \in I_1\bigr\} \subseteq X.
+\]
+The total size of the list over all fixed intersecting pairs $(U, O)$, patterns $\sigma$, integer tuples $\|v\|_\infty \le D_0$, coordinate choices $(t, z)$, and integer grid points $a \in \{0, \dots, T^{C_3} + 1\}^s$ is clearly $\poly(T)$.
+
+\paragraph{Step 2: Algebraic lift and bad-locus degree bound for a fixed $Z \in \calO_e(X)$.}
+Now fix any $Z \in \calO_e(X)$ of dimension $s = \dim Z$.
+Let $\sigma = (I_0, I_1)$ be the vanishing pattern of $(h_1, \dots, h_m)$ at the generic point of $Z$; since $Z$ is nonempty and $Z \subseteq X$, $\sigma$ belongs to our enumerated list, and $Z \cap X_\sigma$ is a nonempty Zariski-open subset of $Z$ that is relatively closed in $X_\sigma$.
+Moreover, $Z \cap X_\sigma$ remains $e$-optimal in $X_\sigma$: any irreducible relatively closed strict enlargement $Z \cap X_\sigma \subsetneq W' \subseteq X_\sigma$ has relative closure $W := \overline{W'}^X$ strictly containing $Z$ with the same dimension and generic Mumford--Tate group, so $e(W') = e(W) > e(Z) = e(Z \cap X_\sigma)$.
+
+Choose one of the fixed affine embedding charts and algebraic \'etale charts $U \subset B$ meeting $Z$ densely, and choose $s$ of the fixed \'etale coordinates $t = (t_1, \dots, t_s)$ on $U$ such that $t|_Z$ has generic rank $s$ (possible because the \'etale coordinates give an immersion on $Z^{\sm} \cap U$), denoting the remaining $n = \dim B - s$ \'etale coordinates by $z$.
+
+By \Cref{thm:arith-bounds}(ii), the generic Hodge basis tuple $v_Z \in W_0 \WW_\Z$ of $Z$ continues single-valuedly along $Z^{\sm}$ (since $(B, \HH)$ is on level modulo $4$, \cite[Lemma~6.3]{OAI26-EZP}) with constant self-intersection $q_\WW(v_Z) \le H_0 = T^{C_1}$, and in every designated sector meeting $Z^{\sm}$ its coordinates satisfy $\|v_Z\|_\infty \le D_0$.
+Consider the integral Hodge graph $Z_{H_0}|_{X_\sigma} \subset \calW|_{X_\sigma}$.
+The connected smooth holomorphic lift $x \mapsto (x, c_\WW(x) v_Z)$ of $Z^{\sm} \cap X_\sigma$ lies in $Z_{H_0}|_{X_\sigma}$ and is therefore contained in a single irreducible component $J$ of $Z_{H_0}|_{X_\sigma}$.
+By the identical argument as in Step~3 of \Cref{thm:arith-bounds}, since $Z \cap X_\sigma$ is $e$-optimal in $X_\sigma$, the finite closed projection $\pi(J) \subseteq X_\sigma$ equals $Z \cap X_\sigma$.
+Furthermore, the branching-tree refined B\'ezout bound~\eqref{eq:tree-bezout} shows that the sum of the degrees of the projective closures of all irreducible components of $Z_{H_0}|_{X_\sigma}$ is bounded by $T^{C_2}$.
+
+We claim that for every $p \in Z^{\sm} \cap X_\sigma \cap U$ avoiding $\bigcup_{J' \ne J} \pi(J \cap J')$ (the union running over all other irreducible components $J' \ne J$ of $Z_{H_0}|_{X_\sigma}$), in the continued marking of $v_Z$ on a small simply connected neighborhood $V_p \subset U \cap \{h_i \ne 0 : i \in I_1\}$ of $p$ contained in a fixed open sector $O_p$ meeting $p$, the reduced analytic germ of $V(F)$ at $p$ equals the germ of $Z$ at $p$.
+Indeed, for any $x \in V_p$, the conditions $F(x) = 0$ state precisely that $x \in X_\sigma$ and $c_\WW(x) v_Z \in F^0_{\dR}(x)$, so $x \mapsto (x, c_\WW(x)v_Z)$ embeds $V(F) \cap V_p$ analytically isomorphically onto the local sheet $G_{v_Z} \subset Z_{H_0}|_{X_\sigma}$.
+By \Cref{thm:hodge-graph}(i) on the fixed sector $O_p \supseteq V_p$, every integral Hodge vector $w$ over $V_p$ with $q_\WW(w) \le H_0$ satisfies $\|w\|_\infty \le C H_0$; hence over $V_p$, the total space $Z_{H_0}|_{X_\sigma}$ is a \emph{finite} union of closed analytic sheets $G_w = \{(x, c_\WW(x)w) : x \in V_p \cap X_\sigma,\; c_\WW(x)w \in F^0\}$ (with $\|w\|_\infty \le C H_0$ and $q_\WW(w) \le H_0$).
+Because $c_\WW(p)$ is invertible, every sheet $G_w$ with $w \ne v_Z$ misses the lifted point $\hat{p} := (p, c_\WW(p)v_Z)$ completely, so the finite union $\bigcup_{w \ne v_Z} G_w$ is a closed analytic subset of $\calW|_{V_p}$ not containing $\hat{p}$.
+Hence the germ of $Z_{H_0}|_{X_\sigma}$ at $\hat{p}$ equals the germ of $G_{v_Z}$ at $\hat{p}$.
+Since $\hat{p} \in J$ and $p \notin \pi(J \cap J')$ for all $J' \ne J$, we have $\hat{p} \notin J'$ for all $J' \ne J$, so the germ of $Z_{H_0}|_{X_\sigma}$ at $\hat{p}$ equals the germ of $J$ at $\hat{p}$.
+Projecting back to $B$ yields $(V(F), p) = \pi(J, \hat{p}) \subseteq (Z, p)$, while the reverse inclusion $(Z, p) \subseteq (V(F), p)$ holds because $v_Z$ is flat and Hodge on $Z^{\sm}$.
+Thus $(V(F)_{\red}, p) = (Z, p)$.
+Moreover, because $J \ne J'$ are distinct irreducible components of $Z_{H_0}|_{X_\sigma}$ and $\pi$ is finite, $\dim \pi(J \cap J') = \dim(J \cap J') < \dim J = s$, so $\bigcup_{J' \ne J} \pi(J \cap J')$ is a proper closed subset of $Z \cap X_\sigma$ of total degree at most $(\sum_{J''} \deg \overline{J''})^2 \le T^{2C_2}$ by B\'ezout's theorem.
+
+\paragraph{Step 3: Algebraic constancy of truncation ranks on $J$.}
+Let $Z^\circ \subseteq Z^{\sm} \cap X_\sigma \cap U$ be the dense Zariski-open subset obtained by deleting $E_{\mathrm{con}}$ (\Cref{lem:conormal}(ii)), the locus where $\rank d(t|_Z) < s$, all fixed chart denominators and \'etale Jacobian zeros, and $\bigcup_{J' \ne J} \pi(J \cap J')$.
+On $Z \setminus E_{\mathrm{con}}$, the differentials of $Q_1, \dots, Q_{M-s} \in I(Z)_{\le D_0}$ from \Cref{lem:conormal}(ii) cut out $T_x Z$ smoothly, so the locus $\{\rank d(t|_Z) < s\} \cap (Z \setminus E_{\mathrm{con}})$ is cut out by the vanishing of the $M \times M$ Jacobian determinant of $(Q_1, \dots, Q_{M-s}, t_1, \dots, t_s)$ (a rational function on $U$ of degree $T^{O(1)}$) and hence has closure in $Z$ of degree $T^{O(1)}$.
+Therefore the complement $(Z \cap U) \setminus Z^\circ$ has total degree $T^{O(1)}$.
+
+At every $p = (t_0, z_0) \in Z^\circ$, because $(V(F)_{\red}, p) = (Z, p)$ and $t|_Z$ has rank $s$ at $p$, the vertical zero $z_0$ is isolated in $F(t_0, z) = 0$.
+By Gabrielov--Khovanskii~\cite[Theorem~1]{GK98} (which applies for arbitrary complex parameters $t_0$), there is a uniform polynomial upper bound $R = R(T)$ on $\dim_\C \C\{w\}/(F(t_0, z_0 + w))$ across all $p \in Z^\circ$.
+For each $0 \le k \le R$, consider the truncated Macaulay matrix $M_k$ of $F$ differentiated in the vertical coordinates $z$ as a function on $J \subset \calW$ with coordinates $(x, \nu)$.
+For the algebraic equations $h_i(x)$ ($i \in I_0$), vertical differentiation in the fixed \'etale chart produces algebraic rational functions of $x$ of degree $O(T + R) = T^{O(1)}$.
+For the Hodge equations $\ell_q(x)\cdot \nu = 0$ cutting out $F^0_{\dR}(x)$ in the algebraic frame, horizontal differentiation $d\nu = \calA_\WW(x)\nu$ expresses every vertical derivative $\partial_z^\alpha(\ell_q(x)\cdot\nu)$ as an \emph{algebraic rational function} of $(x, \nu)$ (linear in $\nu$ and of degree $O(R)$ in $x$), with no transcendental periods involved.
+
+Let $r_k$ be the generic rank of $M_k(x, \nu)$ on the irreducible variety $J$.
+Every $(r_k + 1)\times(r_k + 1)$ minor of $M_k$ vanishes identically on $J$; whenever $r_k > 0$, pick one $r_k \times r_k$ minor $\Delta_k(x, \nu)$ not vanishing identically on $J$.
+Since $r_k \le \binom{k+n}{n} = T^{O(1)}$, clearing fixed chart denominators yields a polynomial numerator of $\Delta_k$ of degree $r_k \cdot T^{O(1)} = T^{O(1)}$.
+Deleting the proper closed subset $\bigcup_{0 \le k \le R,\, r_k > 0} \pi(J \cap \{\Delta_k = 0\})$ (which has total degree at most $(R+1)(\deg \overline{J}) T^{O(1)} = T^{O(1)}$) from $Z^\circ$ leaves a dense Zariski-open subset $Z^{\circ\circ} \subseteq Z^\circ$ on which $\rank M_k$ is constant (equal to $r_k$) for every $0 \le k \le R$.
+Consequently, at every $p \in Z^{\circ\circ}$, the index $k = \max\{a : \frakm^a \not\subset I\}$ and rank $h = \rank M_k(p) = r_k$ remain constant along the germ of $Z$ at $p$, verifying condition~(3).
+
+\paragraph{Step 4: Integer grid avoidance and Chow-based height bound.}
+Embed the fixed affine \'etale chart $U \subset B$ as a closed affine subvariety $U \hookrightarrow \A^{M'}$ (including inverses of the fixed chart denominators and the fixed \'etale coordinates $(t, z)$ among the affine coordinates of $\A^{M'}$), and let $\widetilde{Z} := \overline{Z \cap U} \subseteq \PP^{M'}$.
+Because $U \hookrightarrow \A^{M'}$ is fixed, $\deg \widetilde{Z} \le O(\deg \overline{Z}) = T^{O(1)}$.
+Consider the closure $\overline{\Gamma_t} \subseteq \PP^{M'} \times \PP^s$ of the graph of the linear coordinate projection $t\colon \widetilde{Z} \cap \A^{M'} \to \A^s$.
+Since $t|_Z$ has generic rank $s$, the proper second projection $\pi_2\colon \overline{\Gamma_t} \to \PP^s$ is surjective, and $\deg_{\mathrm{Segre}}(\overline{\Gamma_t}) = O(\deg \widetilde{Z}) = T^{O(1)}$.
+
+The complement $E_{\mathrm{bad}} := \overline{\Gamma_t} \setminus \Gamma_t(Z^{\circ\circ})$ consists of the boundary $\overline{\Gamma_t} \cap (\{X_0 = 0\} \cup \{T_0 = 0\})$ (degree at most $2\deg_{\mathrm{Segre}}(\overline{\Gamma_t})$), together with the lifted bad loci from Steps~2 and~3 (including $\widetilde{Z} \cap V(h_i)$ for $i \in I_1$, of total degree $\le T^2 \deg \widetilde{Z}$).
+Thus $E_{\mathrm{bad}}$ has dimension strictly less than $s$ and total Segre degree $T^{O(1)}$.
+Its proper image $\pi_2(E_{\mathrm{bad}}) \subsetneq \PP^s$ therefore has total degree at most $T^{C_3}$ (for a fixed integer constant $C_3 \in \Z_{\ge 1}$ depending only on $(B,\HH)$), hence is contained in a hypersurface $V(Q) \subset \PP^s$ defined by a nonzero polynomial $Q(t_1, \dots, t_s)$ of degree at most $T^{C_3}$.
+
+If $s = 0$, the unique empty slice gives $Z = \{p\} \subseteq Z^{\circ\circ}$.
+If $s \ge 1$, a nonzero polynomial of degree at most $T^{C_3}$ cannot vanish on the entire integer grid $\{0, 1, \dots, T^{C_3} + 1\}^s$ (by induction on $s$).
+Pick a grid point $a$ with $Q(a) \ne 0$.
+Since $\pi_2$ is surjective and $a \notin \pi_2(E_{\mathrm{bad}})$, the fiber $\pi_2^{-1}(a)$ is nonempty, lies entirely inside $Z^{\circ\circ}$, and is locally zero-dimensional everywhere (as $\rank d(t|_Z) = s$ on $Z^{\circ\circ}$), hence is a nonempty finite set.
+
+Choose any point $p \in \pi_2^{-1}(a)$.
+The arithmetic complexity of $p$ depends solely on $\overline{Z}$ and the integer tuple $a$ (requiring no height bound on $J$ or $E_{\mathrm{bad}}$): by \Cref{thm:arith-bounds}(i), $\Ch_{\overline{Z}}$ has degree, field degree, and logarithmic height at most $D_0 = T^{C_0}$, so skew-symmetric matrix substitution~\cite[\S7.4]{OAI26-EZP} gives defining equations of $\overline{Z}$ of degree, field degree, and logarithmic height $T^{O(1)}$.
+The finite fiber $\pi_2^{-1}(a)$ is cut out in $\A^{M'}$ by intersecting $\overline{Z} \cap U$ with the fixed integer equations $t = a$ (of height $O(\log T)$), so fixed-dimension algebraic elimination~\cite[Lemma~7.2]{OAI26-EZP} shows that every coordinate of $p$ has algebraic budget at most $T_{\mathrm{samp}} = T^{O(1)}$.
+Finally, choose one of the fixed overlapping open sectors $O \subset U_O$ covering $B(\C)$ such that $p \in O$ (so $U \cap O \ne \emptyset$).
+By \Cref{thm:arith-bounds}(ii), the coordinates of the continued tuple $v_Z$ in the marking of $O$ satisfy $\|v_Z\|_\infty \le D_0$, so the tuple $(U, O, \sigma, v_Z, s, (t,z), a)$ belongs to our deterministically enumerated list and satisfies~(1)--(3) at $p$.
+\end{proof}
+
+\subsection{Computing Generic Mumford--Tate Groups and Orbit Dimensions}\label{subsec:generic-mt}
+
+Once Step~1 of our algorithm produces a polynomial-size list of certified irreducible relatively closed candidates $U \subseteq X$, we must determine the exact generic Mumford--Tate group $G_U$ and flag-orbit dimension $d(U)$ for every candidate $U$, even if the smooth sample point $p_U \in U^{\sm}$ carries extra pointwise Hodge tensors.
+
+\begin{proposition}[Exact Generic Mumford--Tate Group and Orbit Dimension]\label{prop:generic-mt}
+Fix a constant $C_{\mathrm{cand}} > 0$ for the fixed PG variation $(B,\HH)$ on level modulo $4$.
+Let $U \subseteq B$ be an irreducible locally closed subvariety specified over an embedded number field $K_U$ by homogeneous equations of $\overline{U} \subseteq \PP^M$, together with a smooth algebraic point $p_U \in U^{\sm}$ in a designated sector $O$ and $M - s$ smooth polynomial pivot equations $H_1, \dots, H_{M-s}$ cutting out $U$ smoothly at $p_U$ ($s = \dim U$), all of total encoding budget at most $T^{C_{\mathrm{cand}}}$.
+Then in deterministic $\poly(T)$ bit time one can compute:
+\begin{enumerate}[label=(\roman*)]
+  \item in every detector construction $\rho \in \mathcal{R}$ of~\cite[Lemma~6.1]{OAI26-EZP}, an integral $\Q$-basis $\{v_{\rho, j}\}$ of the generic Hodge vectors of $U$ in the marking of $O$ at $p_U$, together with their exact algebraic de Rham images $\nu_{\rho, j}(p_U) = c_\rho(p_U) v_{\rho, j}$ in a common embedded number field $K'_U$ of degree and bit-length $T^{O(1)}$;
+  \item exact equations for the conjugated Lie algebra $\Lie(G') = c(p_U)\Lie(G_U)_\C c(p_U)^{-1}$ over $K'_U$, where $G' = c(p_U) G_U(\C) c(p_U)^{-1}$ is the pointwise stabilizer of $\{\nu_{\rho, j}(p_U)\}$;
+  \item the exact flag-orbit dimension $d(U) = \dim_\C(G'\cdot F_{\dR}(p_U))$ and the exact period-map generic rank $r(U)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We divide the proof into three steps.
+
+\paragraph{Step 1: Uniform integral basis bound for arbitrary polynomial-budget candidates.}
+We first show that there exists a constant $C' = C'(B,\HH, C_{\mathrm{cand}}) > 0$ such that for every irreducible $U$ and smooth point $p_U \in U^{\sm} \cap O$ of budget at most $T^{C_{\mathrm{cand}}}$ (without assuming $U$ is optimal), every detector construction $\rho \in \mathcal{R}$ has an integral $\Q$-basis of generic Hodge vectors of $U$ in the marking of $O$ with coordinate absolute values at most $T^{C'}$.
+Indeed, suppose for contradiction that for each $j \ge 1$ there exist $T_j \in \Z_{\ge 2}$ and $(U_j, p_j)$ of budget at most $T_j^{C_{\mathrm{cand}}}$ whose minimal integral generic-Hodge basis bound $H_j$ satisfies $H_j > T_j^j$.
+Passing to a subsequence, we may assume every $p_j$ lies in the same fixed designated sector $O$.
+In a non-principal ultrapower, set $u := [H_j]$.
+Then $u \ge [2^j]$ is infinite and $T = [T_j] = u^{o(1)}$, so $\overline{U} \cap B$ is low at scale $u$.
+Applying \Cref{thm:oai-period}(i) to $\overline{U} \cap B$ at $p_U \in U^{\sm} \cap O$ yields rational bases of the generic Hodge spaces with numerators and denominators bounded by $u^{o(1)}$; clearing at most the fixed rank number of denominators gives integral bases with entries bounded by $u^{o(1)}$, contradicting $H = u$.
+
+\paragraph{Step 2: Testing whether a vector stays Hodge on the smooth germ of $U$.}
+Enumerate all integral vectors $v \in W_0 \rho_\Z$ with $\|v\|_\infty \le T^{C'}$ for each $\rho \in \mathcal{R}$ (a total of $\poly(T)$ vectors).
+For each $v$, first test via \Cref{prop:zero-test}(iii) whether $v$ is a Hodge vector at the point $p_U$; if so, recover the exact algebraic vector $\nu(p_U) = c_\rho(p_U)v$ and merge $K_U$, the fixed record field $K_{B,\HH}$, and the coordinates of $\nu(p_U)$ via \Cref{lem:subroutines}(i) into a single embedded number field $K_{U,v}$ of degree and bit-length $T^{O(1)}$.
+
+If $s = \dim U = 0$, then $U = \{p_U\}$ and every pointwise Hodge vector is already generic on $U$.
+Assume $s \ge 1$.
+Work in the affine chart of $\PP^M$ containing $p_U$: if $s = M$ (possible only when $\dim B = M$), take the trivial parametrization $\gamma_U(t) := p_U + t$; if $1 \le s \le M - 1$, use the smooth polynomial pivot equations $H_1 = \dots = H_{M-s} = 0$ (of degree $T^{O(1)}$) and $s$ complementary free affine coordinates $t = (t_1, \dots, t_s)$ centered at $p_U$ to define the local smooth implicit parametrization $\gamma_U\colon (\C^s, 0) \to U$ at $p_U$.
+Let $\Phi_v(t)$ be the tuple of holomorphic functions expressing the projection of the horizontal section $\nu(\gamma_U(t)) = c_\rho(\gamma_U(t))v$ modulo the algebraic Hodge subbundle $F^0_{\dR}(\gamma_U(t))$ in the fixed algebraic de Rham frame.
+Because the universal cover of the connected complex manifold $U^{\sm}$ is connected, analytic continuation along the universal cover implies that $v$ is a generic Hodge vector on $U$ if and only if $\Phi_v(t) \equiv 0$ as a holomorphic germ at $t = 0$.
+
+To turn this into a finite truncation test, observe that the coordinate functions of $\gamma_U(t)$, the inverse of the $(M-s)\times(M-s)$ Jacobian determinant $(\det D_z H)^{-1}$ (when $s < M$), fixed chart transitions and denominator inverses, and the horizontal vector $\nu(\gamma_U(t))$ form a Noetherian chain of \emph{fixed order} $m_1$ and \emph{degree} $\alpha_1 = T^{O(1)}$ (since $\partial_{t_a} \gamma_U = -(D_z H)^{-1} D_{t_a} H$ and $\partial_{t_a} \nu = \calA_\rho(\gamma_U)(\partial_{t_a}\gamma_U)\nu$ are polynomials of degree $O(\deg H) = T^{O(1)}$ in the chain), while each component $\phi(t)$ of $\Phi_v(t)$ has degree $\beta_1 = O(1)$ relative to this chain.
+Suppose $\phi(t) \not\equiv 0$, and let $q \ge 0$ be the least degree of a nonzero homogeneous part $\phi_q(t)$ of $\phi(t)$.
+Choosing a line $t = \tau u$ ($u \in \C^s$) with $\phi_q(u) \ne 0$, the univariate restriction $\psi(\tau) := \phi(\tau u)$ has an isolated zero at $\tau = 0$ of exact multiplicity $q$, and belongs to the pulled-back univariate ($n = 1$) Noetherian chain of the same fixed order $m_1$ and degree $\alpha_1 = T^{O(1)}$.
+By Gabrielov and Khovanskii's univariate multiplicity bound~\cite[Theorem~3]{GK98} (setting $\beta := \max(\beta_1, m_1)$), which depends \emph{polynomially} on $\alpha_1$ and $\beta_1$ for fixed $m_1$ (specifically $O_{m_1}((\alpha_1 + \beta_1 + m_1)^{2m_1 + 2})$), there is a fixed polynomial $R_1 = R_1(T) = T^{O(1)}$ (independent of $u$ and $v$) such that $q \le R_1$.
+Hence
+\[
+  \Phi_v(t) \equiv 0 \qquad\Longleftrightarrow\qquad \Phi_v(t) \equiv 0 \pmod{(t)^{R_1 + 1}}.
+\]
+The algorithm never needs to know the line $u$: it computes $\gamma_U(t) \bmod (t)^{R_1 + 1}$ via \Cref{lem:implicit-bits} (when $1 \le s \le M - 1$, or directly when $s = M$) and solves the linear ODE $d\nu = \calA_\rho(\gamma_U(t))\nu$ with exact initial value $\nu(p_U)$ modulo $(t)^{R_1 + 1}$ over $K_{U,v}$ by Euler's radial recursion $k\,\nu_k = \sum_{j=1}^s [t_j \calA_{\rho,j}(\gamma_U(t))\nu]_k$ (\Cref{lem:subroutines}(ii)) in deterministic $\poly(T)$ bit time, then checks whether all coefficients of $\Phi_v(t) \bmod (t)^{R_1 + 1}$ vanish.
+
+\paragraph{Step 3: Exact de Rham Lie algebra, $d(U)$, and $r(U)$.}
+In each $\rho \in \mathcal{R}$, select a $\Q$-basis $\{v_{\rho, j}\}$ from the integral vectors passing Step~2.
+Since the total number of basis vectors across all $\rho \in \mathcal{R}$ is at most $\sum_{\rho \in \mathcal{R}} \rank W_0 \rho$ (a fixed constant, bounded by $R_\WW$), merging $K_U$, $K_{B,\HH}$, and the fields of all $\nu_{\rho, j}(p_U)$ via \Cref{lem:subroutines}(i) yields a single embedded number field $K'_U$ of degree and bit-length $T^{O(1)}$.
+By~\cite[Lemma~6.1]{OAI26-EZP}, the generic Mumford--Tate group $G_U$ is the pointwise stabilizer of $\{v_{\rho, j}\}$.
+Because the comparison isomorphism $c(p_U)$ is compatible with all tensor constructions ($c_\rho(p_U) = \rho(c(p_U))$), the pointwise stabilizer $G'$ of $\{\nu_{\rho, j}(p_U)\}$ in the block general linear group of the de Rham summands at $p_U$ satisfies
+\[
+  G' = c(p_U)\, G_U(\C)\, c(p_U)^{-1}.
+\]
+In characteristic zero every algebraic group is smooth, so $\Lie(G')$ is precisely the $K'_U$-linear solution space of the linearized equations $d\rho(X)\,\nu_{\rho, j}(p_U) = 0$ over $K'_U$.
+By~\cite[Lemma~6.2]{OAI26-EZP}, even if $p_U$ has extra pointwise Hodge tensors, the flag $F_{\dR}(p_U)$ lies in the unique $G'$-orbit of dimension $d(U)$, and by smoothness of the orbit map in characteristic zero, $d(U)$ equals the rank of the $K'_U$-linear infinitesimal action
+\[
+  \Lie(G') \longrightarrow \bigoplus_{a, j} \Hom\bigl(F^j_{\dR, a}(p_U),\; V_{\dR, a}(p_U)/F^j_{\dR, a}(p_U)\bigr),
+  \quad X \longmapsto \bigl(X|_{F^j_{\dR,a}(p_U)} \bmod F^j_{\dR,a}(p_U)\bigr)_{a, j}.
+\]
+Both $\Lie(G')$ and this rank are computed in deterministic $\poly(T)$ bit time by exact linear algebra over $K'_U$ in fixed ambient dimension.
+
+Finally, for the generic period-map rank $r(U)$, work on a fixed Zariski-open trivialization chart of $B$ containing $p_U$ and consider the Kodaira--Spencer differential
+\[
+  \nabla_{\mathrm{KS}}\colon T_x U \longrightarrow \bigoplus_{a, j} \Hom\bigl(F^j_{\dR,a}(x),\; V_{\dR,a}(x)/F^j_{\dR,a}(x)\bigr),
+  \quad \xi \longmapsto \bigl(\nabla_\xi|_{F^j_{\dR,a}(x)} \bmod F^j_{\dR,a}(x)\bigr)_{a,j}.
+\]
+On the smooth open subset of $U$ inside this chart where the $(M-s)\times(M-s)$ Jacobian minor of $H_1, \dots, H_{M-s}$ is nonzero (or on the full chart when $s = M$), $T_x U$ and hence the fixed-size matrix of $\nabla_{\mathrm{KS}}$ are explicit algebraic rational functions of $x$ of degree $T^{O(1)}$ over $K'_U$.
+By Fulton's refined B\'ezout theorem~\cite[Example~8.4.6]{Fulton98} applied to the smooth component $\overline{U}$ of $H_1 = \dots = H_{M-s} = 0$, we have $\deg(\overline{U}) \le T^{(M-s)C_{\mathrm{cand}}}$.
+Clearing denominators, each minor of $\nabla_{\mathrm{KS}}$ is a polynomial of degree $T^{O(1)}$ over $K'_U$; testing whether a minor vanishes identically on $U$ takes deterministic $\poly(T)$ bit time via \Cref{lem:branch-rec} applied to $\gamma_U$ (or via \Cref{lem:subroutines}(iii)).
+The largest integer $k$ for which some $k \times k$ minor does not vanish identically on $U$ equals $r(U)$.
+\end{proof}
+
+\subsection{Proofs of \texorpdfstring{\Cref{thm:pg-enum}}{Theorem 1.3} and \texorpdfstring{\Cref{cor:delta}}{Corollary 1.4}}\label{subsec:pg-proof}
+
+We now assemble the complete deterministic polynomial-bit-time algorithm for fixed PG variations.
+
+\begin{proof}[Proof of \Cref{thm:pg-enum}]
+Given a locally closed input $X \subseteq B$ of dense bit-length $L \ge 2$ and budget $T = O(L^2)$, the algorithm proceeds in three stages.
+
+\paragraph{Stage 1: Candidate generation via grid slicing and branch deflation.}
+Enumerate the deterministic $\poly(T)$-size list of slice tuples $(U_{\mathrm{ch}}, O, \sigma, v, s, (t, z), a)$ from \Cref{lem:grid-slice}.
+If no realizable pattern $\sigma$ satisfies the Boolean formula for $X$ (in particular when $X = \emptyset$), return $\emptyset$.
+For each tuple in the list, form the period system $F$ consisting of $\{h_i(x) = 0 : i \in I_0\}$ and the holomorphic Hodge equations $\nu_v(x) \in F^0_{\dR}(x)$, with the open nonvanishing conditions $\{h_i(x) \ne 0 : i \in I_1\}$ and sector condition $x \in O$ as membership conditions.
+Invoke \Cref{thm:isolated-zeros} on the slice $t = a$ with target algebraic budget $T_{\mathrm{samp}}$ to list all isolated algebraic zeros $p$ on the complex $z$-slice within budget $T_{\mathrm{samp}}$ (if $s = \dim B$, then $n = 0$ and \Cref{thm:isolated-zeros} simply checks the finite \'etale fiber over $t = a$).
+
+For each returned sample $p$, $F(p) = 0$ certifies that $v$ is genuinely a Hodge vector at $p$ with $\|v\|_\infty \le D_0 = T^{O(1)}$ and $p \in X_\sigma \subseteq X$.
+Apply \Cref{prop:zero-test}(iii) to recover the exact algebraic de Rham vector $\nu_v(p) = c_\WW(p)v$, merge the input field $K$, the fixed record field $K_{B,\HH}$, $p$, and $\nu_v(p)$ via \Cref{lem:subroutines}(i) into a single embedded number field $K_p$ of degree and bit-length $T^{O(1)}$, and compute the exact Taylor expansion of $F$ around $p$ up to order $D_0^2 + R + 1$ (where $R = R(T)$ is the Gabrielov--Khovanskii multiplicity bound from \Cref{thm:isolated-zeros}).
+\begin{itemize}
+  \item If $s = 0$, directly record the candidate point $U = \{p\}$ (with $p_U = p$, smooth linear pivot equations $x_j - x_j(p) = 0$ on the standard affine chart of $\PP^M$ containing $p$, linear defining equations of $\{p\}$ in $\PP^M$, and normalized linear Chow form via \Cref{prop:chow}); no call to \Cref{prop:spurious} is needed because $p \in X_\sigma \subseteq X$ is already verified.
+  \item If $s \ge 1$, construct the candidate smooth branch $\gamma(t) \bmod (t)^{D_0^2 + 1}$ into the standard affine chart $\A^M \subset \PP^M$ containing $p$: when $s = \dim B$, expand the fixed algebraic \'etale chart embedding $\gamma(t) := x(t)$ to order $D_0^2 + 1$ via \Cref{lem:implicit-bits}; when $1 \le s < \dim B$, apply \Cref{lem:deflation} and \Cref{rem:deflation-cost} to $F$ at $p$ to compute $k$, select $n$ vertically independent bordered minors $D_1, \dots, D_n$ of $M_k$, compute their truncated Taylor series modulo $(\tau, \zeta)^{D_0^2 + 1}$ over $K_p$, expand the implicit graph $z = g(t) \bmod (t)^{D_0^2 + 1}$ via \Cref{lem:implicit-bits}, and compose with the fixed \'etale chart map $x(t, z)$ into $\A^M$ to obtain $\gamma(t) = x(t, g(t)) \bmod (t)^{D_0^2 + 1}$.
+  Pass $(p, \gamma \bmod (t)^{D_0^2 + 1}, D_0)$ to the four-step certification procedure of \Cref{prop:spurious} in $\A^M$ with $X_{\mathrm{aff}} := X \cap \A^M$.
+  Discard the sample if any of Tests~1--4 fails; otherwise record the certified candidate $U := \overline{Z_p} \cap X$, its smooth sample $p_U = p$, its smooth pivot equations $H_1, \dots, H_{M-s}$, its degree-$D_1$ projective closure equations $L_{\proj}$, and its normalized Chow form $\Ch_{\overline{U}}$ computed by applying \Cref{prop:chow} to the certified smooth branch $\Gamma$ of $H_1 = \dots = H_{M-s} = 0$ at $p$ with degree bound $D_1 := D_0^{M-s}$.
+\end{itemize}
+
+When $s \ge 1$ and Tests~1--4 pass, \Cref{prop:spurious}(a) guarantees that $p \in Z_p \cap X_{\mathrm{aff}} \subseteq \overline{Z_p} \cap X$.
+Since $X \subseteq B \subseteq \PP^M$ is globally locally closed, we may write $X = \overline{X} \setminus E$ with $\overline{X}, E \subseteq \PP^M$ Zariski closed; hence $U = \overline{Z_p} \cap X = \overline{Z_p} \setminus (\overline{Z_p} \cap E)$ is a nonempty Zariski-open subset of the irreducible projective variety $\overline{Z_p}$ (so $U$ is irreducible with projective closure $\overline{U} = \overline{Z_p}$) and is relatively closed in $X$ globally on $\PP^M$, with encoding budget at most $T^{C_{\mathrm{cand}}}$.
+Conversely, by \Cref{lem:grid-slice}, \Cref{lem:deflation}, and \Cref{prop:spurious}(b), every true $Z \in \calO_e(X)$ arises from at least one good sample where $\gamma$ coincides with the smooth germ of $Z$ at $p$ and all four tests pass, so $\calO_e(X)$ is contained in the candidate list.
+
+\paragraph{Stage 2: Generic Mumford--Tate invariants.}
+For every candidate $U$ in the $\poly(T)$-size list, apply \Cref{prop:generic-mt} to compute in deterministic $\poly(T)$ bit time its exact integral generic Hodge bases $\{v_{\rho,j}\}$, exact algebraic de Rham images $\{\nu_{\rho,j}(p_U)\}$, conjugated generic Mumford--Tate Lie algebra $\Lie(G')$ over $K'_U$, exact orbit dimension $d(U)$, defect $e(U) = d(U) - \dim U$, and period rank $r(U)$.
+
+\paragraph{Stage 3: Pairwise containment and enlargement filtering.}
+First deduplicate the candidate list: two irreducible relatively closed subvarieties $U, V \subseteq X$ satisfy $U = V$ if and only if $\overline{U} = \overline{V}$, if and only if their normalized reduced Chow forms $\Ch_{\overline{U}}$ and $\Ch_{\overline{V}}$ are equal.
+To compare any pair $(U, V)$ defined over embedded number fields $K'_U$ and $K'_V$, form their temporary \emph{two-field} compositum $K_{U,V} = K'_U \cdot K'_V$ via \Cref{lem:subroutines}(i) (of degree at most $[K'_U:\Q][K'_V:\Q] = T^{O(1)}$, never taking a joint compositum across all candidates simultaneously).
+To test strict containment $U \subsetneq V$ (which can occur only when $\dim U < \dim V$, and holds if and only if $\overline{U} \subseteq \overline{V}$, since $U = \overline{U} \cap X$ and $V = \overline{V} \cap X$), note that $\dim U < \dim V$ implies $D_1(V) = D_0^{M - \dim V} < D_0^{M - \dim U} = D_1(U)$ (with $D_1 = 1$ when $\dim = 0$, and $D_1(V) \le D_1(U)$ in all cases with $\dim U < \dim V$ except $\dim U = 0$, where we simply evaluate $L_{\proj}(V)$ at $p_U$).
+When $0 < \dim U < \dim V$, dehomogenize every homogeneous equation in $L_{\proj}(V)$ (of degree $D_1(V) \le D_1(U)$) on the standard affine chart of $\PP^M$ containing $p_U$ and test via \Cref{lem:branch-rec} (or \Cref{lem:subroutines}(iii)) whether every such equation vanishes on the certified smooth branch $\Gamma_U$ of $\overline{U}$ up to order $D_1(U)^2 + 1$.
+
+Now filter the deduplicated candidate list by discarding any candidate $U$ for which there exists another candidate $V$ with $U \subsetneq V$ and $e(V) \le e(U)$.
+By the enlargement argument of Habegger and Pila~\cite[p.~819]{HP16}:
+\begin{itemize}
+  \item no true $Z \in \calO_e(X)$ can be discarded, because every candidate $V \supsetneq Z$ is irreducible and relatively closed in $X$ and hence satisfies $e(V) > e(Z)$;
+  \item if a candidate $U$ is not $e$-optimal in $X$, among all irreducible relatively closed complex subvarieties $W \subseteq X$ with $U \subsetneq W$ and $e(W) \le e(U)$, choose one $V$ of maximum dimension. Any irreducible relatively closed strict enlargement $V' \supsetneq V$ in $X$ has $\dim V' > \dim V$ and therefore satisfies $e(V') > e(U) \ge e(V)$, so $V \in \calO_e(X)$. Hence $V$ appears in the candidate list and discards $U$.
+\end{itemize}
+Therefore, the surviving candidates are precisely $\calO_e(X)$, accompanied by all geometric and Hodge-theoretic outputs stated in \Cref{thm:pg-enum} over the embedded number fields $K_Z := K'_Z$.
+Because every stage runs in deterministic $\poly(T)$ bit time and there are $\poly(T)$ candidates and pairs, the total running time is deterministic $\poly_{B,\HH}(L)$ bit time.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:delta}]
+For each candidate $U$ in the proof of \Cref{thm:pg-enum}, \Cref{prop:generic-mt}(iii) already computes $r(U)$ and hence $\delta(U) = d(U) - r(U)$ in deterministic $\poly(T)$ bit time.
+We first verify the inclusion $\calO_\delta(X) \subseteq \calO_e(X)$ by a short self-contained argument using the algebraicity of mixed period images~\cite[Theorem~1.1]{BBT23}.
+
+Because $\HH$ is passed to level modulo $4$, the monodromy eigenvalues on $\Gr^W \HH_\Z$ lie in $1 + 4\overline{\Z}_2$ and hence include no nontrivial roots of unity; thus the monodromy of $\HH$ is already neat, and Bakker, Brunebarbe, and Tsimerman~\cite[Theorem~1.1]{BBT23} applies directly on $B$ to factor the period map of $\HH$ as
+\[
+  B^{\an} \xrightarrow{\;p^{\an}\;} M^{\an} \xrightarrow{\;\iota\;} \Gamma\backslash \calD,
+\]
+where $p\colon B \to M$ is a dominant morphism of quasi-projective algebraic varieties ($M$ reduced) and $\iota$ is a closed analytic immersion.
+Thus $r(W) = \dim \overline{p(W)}$ for every irreducible constructible $W \subseteq B$, and $f(W) := \dim W - r(W) = \delta(W) - e(W)$ is the generic fiber dimension of $p|_W$.
+Moreover, points with the same image under $p$ carry isomorphic rational mixed Hodge structures, hence have equal pointwise flag-orbit dimension $d(\{x\})$.
+
+Let $Z \in \calO_\delta(X)$, and let $V \subseteq X$ be any irreducible relatively closed strict enlargement of $Z$.
+Set $A := \overline{p(Z)} \subseteq M$, and let $W$ be any irreducible component of $V \cap p^{-1}(A)$ containing $Z$.
+Then $W$ is relatively closed in $X$ and dominates $A$, so $r(W) = \dim A = r(Z)$.
+Since $p(Z)$ contains a dense Zariski-open subset of $A$, we may pick a very general point $w \in W$ achieving $d(W) = d(\{w\})$ whose image $p(w)$ lies in $p(Z)$, say $p(w) = p(z')$ for some $z' \in Z$.
+Then $d(W) = d(\{w\}) = d(\{z'\}) \le d(Z)$, while $Z \subseteq W$ gives $d(Z) \le d(W)$; thus $\delta(W) = \delta(Z)$, so $\delta$-optimality of $Z$ forces $W = Z$.
+Choosing a general point $z \in Z$ avoiding all other components of $V \cap p^{-1}(A)$ and at which the fiber of $p|_Z$ has generic dimension $f(Z)$, the analytic fiber germ of $p|_V$ at $z$ coincides with that of $p|_Z$.
+By upper semicontinuity of fiber dimension on $V$, we have $f(Z) = \dim_z (p|_V)^{-1}(p(z)) \ge f(V)$, and therefore
+\[
+  e(Z) = \delta(Z) - f(Z) < \delta(V) - f(V) = e(V).
+\]
+Hence $Z \in \calO_e(X)$, proving $\calO_\delta(X) \subseteq \calO_e(X)$.
+
+Now apply the identical enlargement filter to the output $\calO_e(X)$ of \Cref{thm:pg-enum}, discarding any $U \in \calO_e(X)$ for which there exists $V \in \calO_e(X)$ with $U \subsetneq V$ and $\delta(V) \le \delta(U)$.
+By the same Habegger--Pila maximality argument (since $\calO_\delta(X) \subseteq \calO_e(X)$), the survivors are precisely $\calO_\delta(X)$.
+
+Finally, suppose $X$ is irreducible; then $X \in \calO_\delta(X)$ (since $X$ admits no strict enlargement in $X$), so $\delta(X)$ is read directly from the enumerated list $\calO_\delta(X)$.
+A nonempty irreducible relatively closed subvariety $Z \subseteq X$ is \emph{relatively special} in $X$ if there is no strict irreducible relatively closed enlargement $Z \subsetneq W \subseteq X$ with $G_W = G_Z$.
+If $Z \subseteq X$ is a maximal relatively special subvariety satisfying $\delta(Z) < \delta(X)$, let $W \subseteq X$ be an irreducible relatively closed enlargement of $Z$ minimizing $\delta(W)$ and, subject to that, maximizing $\dim W$.
+Then $\delta(W) \le \delta(Z) < \delta(X)$, so $W \subsetneq X$ and $W \in \calO_\delta(X)$.
+Moreover, $W$ is relatively special in $X$: any strict enlargement $W \subsetneq W' \subseteq X$ with $G_{W'} = G_W$ satisfies $d(W') = d(W)$ and $r(W') \ge r(W)$, so $\delta(W') \le \delta(W)$, contradicting the maximality of $\dim W$.
+By maximality of $Z$ among relatively special subvarieties with $\delta < \delta(X)$, we conclude $Z = W \in \calO_\delta(X)$.
+Conversely, every inclusion-maximal member of $\{U \in \calO_\delta(X) : \delta(U) < \delta(X)\}$ is automatically relatively special in $X$ (any strict enlargement preserving $G_U$ cannot strictly increase $\delta$) and maximal with $\delta < \delta(X)$.
+Hence filtering $\calO_\delta(X)$ to $\{U : \delta(U) < \delta(X)\}$ and keeping inclusion-maximal elements outputs precisely the maximal relatively special subvarieties with $\delta(Z) < \delta(X)$ in deterministic $\poly_{B,\HH}(L)$ bit time.
+\end{proof}

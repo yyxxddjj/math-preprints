@@ -1,0 +1,243 @@
+\section{Fixed Mixed Shimura Varieties: Special Closures, Level Descent, and Andr\'e--Oort}\label{sec:mixed-shimura}
+
+We now specialize the engine of \Cref{sec:pg-enum} to a fixed connected mixed Shimura variety $S$ at congruence level, establishing \Cref{thm:main} and \Cref{cor:ao}.
+
+\thmmain*
+
+\corao*
+
+In \Cref{subsec:shimura-descent}, we lift to a fixed smooth neat level cover $\lambda\colon \widetilde{S} \to S$ and verify the $\Qbar$-Descent Property directly from the $\Qbar$-definability of special subvarieties on canonical models.
+In \Cref{subsec:special-closure}, we reconstruct the special closure $\widetilde{S}_A$ of every optimal subvariety $A \in \Opt(\lambda^{-1}X)$ in deterministic polynomial bit time without exhaustive search by inverting the parallel-transported flag map (\Cref{prop:special-closure}).
+In \Cref{subsec:level-descent}, we prove ramification-proof level descent of equations and Chow forms (\Cref{prop:level-descent}) and complete the proof of \Cref{thm:main}.
+Finally, in \Cref{subsec:ao-proof}, we prove \Cref{cor:ao}.
+
+\subsection{Lifting to a Smooth Neat Cover and \texorpdfstring{$\overline{\mathbb{Q}}$}{Q-bar}-Descent via Special Closures}\label{subsec:shimura-descent}
+
+Fix a connected mixed Shimura variety $S$ at congruence level together with a locally closed projective embedding $S \hookrightarrow \PP^N$ over $\Qbar$ on its canonical model.
+By \Cref{prop:oai-shimura}(iii) and~\cite[Proposition~6.8]{OAI26-EZP}, we fix once and for all (as part of the fixed-$S$ preprocessing record):
+\begin{itemize}
+  \item a connected smooth finite surjective change-of-level cover $\lambda\colon \widetilde{S} \to S$ over $\Qbar$ (neat and trivial modulo $4$ on the underlying lattice) with a fixed locally closed projective embedding $\widetilde{S} \hookrightarrow \PP^{N'}$ over $\Qbar$;
+  \item the canonical admissible graded-polarizable integral PG variation $\VV$ on $\widetilde{S}$ (with an adjoined Tate summand $\Q(1)$) and its finite record~\cite[\S6.3]{OAI26-EZP}, satisfying $d(A) = a(\lambda(A)) = a(A)$ and hence $e(A) = \partial(A)$ for every irreducible locally closed $A \subseteq \widetilde{S}$;
+  \item a fixed finite cover of $\widetilde{S}$ by affine open charts $U_r \subset \widetilde{S}$ (each contained in a standard affine chart of $\PP^{N'}$ and cut out in $\PP^{N'}$ by fixed homogeneous polynomial nonvanishings $q_r \ne 0$) on which $\lambda|_{U_r}$ is represented by fixed equal-degree homogeneous polynomial tuples $[Q_{r,0} : \dots : Q_{r,N}]$ over a fixed number field $K_S \subset \Qbar$.
+\end{itemize}
+
+\begin{lemma}[$\Qbar$-Descent on Mixed Shimura Varieties]\label{lem:shimura-descent}
+The canonical PG variation $(\widetilde{S}, \VV)$ satisfies the $\Qbar$-Descent Property: for every locally closed algebraic subset $\widetilde{X} \subseteq \widetilde{S}$ defined over $\Qbar$, every complex optimal subvariety $A \in \Opt(\widetilde{X}) = \calO_e(\widetilde{X})$ is defined over $\Qbar$.
+Moreover, given $X \subseteq S$ in dense number-field format of bit-length $L$, a dense Boolean combination defining $\widetilde{X} := \lambda^{-1}(X) \subseteq \widetilde{S}$ can be constructed in deterministic $\poly_S(L)$ bit time with bit-length $\poly_S(L)$.
+\end{lemma}
+
+\begin{proof}
+Let $A \in \Opt(\widetilde{X})$ be any complex optimal subvariety, and let $\widetilde{S}_A \subseteq \widetilde{S}$ be its special closure.
+We claim that $A$ is an irreducible component of $\widetilde{X} \cap \widetilde{S}_A$.
+Indeed, $A \subseteq \widetilde{X} \cap \widetilde{S}_A$; let $B$ be an irreducible component of $\widetilde{X} \cap \widetilde{S}_A$ containing $A$.
+Because $\widetilde{S}_A$ is closed in $\widetilde{S}$ (\Cref{prop:oai-shimura}(i)), $B$ is relatively closed in $\widetilde{X}$, and $B \subseteq \widetilde{S}_A$ implies $\widetilde{S}_B \subseteq \widetilde{S}_A$, hence $a(B) \le a(A)$.
+If $B$ strictly contained $A$, then $\dim B > \dim A$ and thus $\partial(B) = a(B) - \dim B < a(A) - \dim A = \partial(A)$, contradicting the optimality of $A$ in $\widetilde{X}$.
+Therefore $A = B$ is an irreducible component of $\widetilde{X} \cap \widetilde{S}_A$.
+By \Cref{prop:oai-shimura}(i), $\widetilde{S}_A$ is defined over $\Qbar$; since $\widetilde{X}$ is also defined over $\Qbar$, every irreducible component of $\widetilde{X} \cap \widetilde{S}_A$---in particular $A$---is defined over $\Qbar$.
+
+For the encoding of $\widetilde{X} = \lambda^{-1}(X)$, merge the fixed number field $K_S$ of $\lambda$ with the input field $K$ via \Cref{lem:subroutines}(i).
+On each of the fixed affine charts $U_r \subset \widetilde{S}$ (cut out by $q_r \ne 0$ inside a standard affine chart of $\PP^{N'}$), substituting the fixed equal-degree homogeneous polynomial coordinates $[Q_{r,0} : \dots : Q_{r,N}]$ of $\lambda|_{U_r}$ into each homogeneous atomic polynomial $h_i$ of $X$ yields dense homogeneous polynomials of degree $O_S(\deg h_i)$ and bit-length $\poly_S(L)$.
+Taking the disjunction over the fixed finite cover $\{U_r\}$ yields a dense Boolean combination defining $\lambda^{-1}(X) = \bigcup_r \bigl(U_r \cap (\lambda|_{U_r})^{-1}(X)\bigr)$ of bit-length $\poly_S(L)$ in deterministic $\poly_S(L)$ bit time.
+\end{proof}
+
+Notice that the proof of \Cref{lem:shimura-descent} uses no absolute Hodge theorem, no common-section reduction, and no general geometric VMHS finiteness results.
+
+\subsection{Search-Free Reconstruction of Special Closures}\label{subsec:special-closure}
+
+Work upstairs on the smooth neat cover $\widetilde{S}$ with the canonical PG variation $\VV$.
+Applying \Cref{thm:pg-enum} (which holds on $(\widetilde{S}, \VV)$ by \Cref{lem:shimura-descent}) to $\widetilde{X} = \lambda^{-1}(X)$ produces in deterministic $\poly(L)$ bit time every optimal subvariety $A \in \Opt(\widetilde{X})$, together with:
+\begin{itemize}
+  \item a smooth algebraic sample point $p = p_A \in A^{\sm}$ lying in a designated marked sector $O$ with continuation margin;
+  \item an integral generic Hodge basis tuple $v \in W_0 \WW_\Z$ of $A$ in the marking of $O$ returned by \Cref{prop:generic-mt}(i) (with $\|v\|_\infty \le T^{C'}$, hence self-intersection $q_\WW(v) \le H_0 = O(T^{2C'}) \le T^{C_1}$ since $q_\WW$ is a fixed quadratic form);
+  \item the exact algebraic de Rham image $\nu = c_\WW(p)v$ and the conjugated Lie algebra $\Lie(G') = c(p)\Lie(G_A)_\C c(p)^{-1}$ over a common embedded number field $K'_A$ of degree $b = T^{O(1)}$ and bit-length $\tau = T^{O(1)}$ (\Cref{prop:generic-mt}), with $a := a(A) = \dim_\C(G'\cdot F_{\dR}(p))$.
+\end{itemize}
+We now show how to reconstruct the special closure $\widetilde{S}_A$ and its normalized Chow form directly from $(p, \nu, \Lie(G'))$ without searching over unknown subvarieties.
+
+\begin{proposition}[Search-Free Special-Closure Reconstruction]\label{prop:special-closure}
+In the setting above on the smooth neat cover $\widetilde{S}$, there exists a constant $C_{\mathrm{sp}} > 0$ (depending only on the fixed presentation of $\widetilde{S}$) such that for every $A \in \Opt(\widetilde{X})$, the special closure $\widetilde{S}_A$ satisfies $\deg(\overline{\widetilde{S}_A}) \le T^{C_{\mathrm{sp}}}$.
+Moreover, there is a deterministic $\poly(T)$-bit-time algorithm that computes:
+\begin{enumerate}[label=(\roman*)]
+  \item a smooth $a$-dimensional analytic branch parametrization $\gamma_W\colon (\C^a, 0) \to \widetilde{S}_A$ through $p$ (computable to any prescribed polynomial order $m \le T^{O(1)}$ over $K'_A$ in $\poly(T, m)$ bit time, even if $p$ is a singular self-intersection point of $\widetilde{S}_A$);
+  \item exact dense homogeneous equations over $K'_A$ cutting out $\overline{\widetilde{S}_A} \subseteq \PP^{N'}$ set-theoretically, and the exact normalized reduced Chow form $\Ch_{\overline{\widetilde{S}_A}}$ over $K'_A$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+If $a = 0$, then $A = \widetilde{S}_A = \{p\}$, so $\gamma_W$ is the constant point $p$, $\deg(\overline{\widetilde{S}_A}) = 1$, and we directly output the linear equations and linear Chow form of $p$.
+Assume henceforth that $a \ge 1$.
+
+\paragraph{Step 1: The parallel-transported flag map and the local branch $W$.}
+In a fixed algebraic \'etale chart of $\widetilde{S}$ centered at $p$ with local coordinates $x \in \C^d$ ($d := \dim \widetilde{S}$), let $L(x)$ be the local parallel-transport matrix satisfying
+\[
+  dL = \calA(x) L, \qquad L(p) = I,
+\]
+where $\calA(x)$ is the algebraic connection matrix of $\VV$ (including the Tate summand, on which $L_{\mathrm{Tate}} \equiv 1$).
+Define the \emph{parallel-transported flag map} from a neighborhood of $p$ in $\widetilde{S}$ to the flag variety of $V_{\dR}(p)$ by
+\[
+  \Psi(x) := L(x)^{-1} F_{\dR}(x).
+\]
+Since $dc = \calA(x) c$, we have $c(x) = L(x) c(p)$ in the local marking, and hence
+\[
+  \Psi(x) = c(p)\, \bigl(c(x)^{-1} F_{\dR}(x)\bigr).
+\]
+Note that while $c(p)$ is generally transcendental, the Taylor series of $\Psi(x)$ at $p$ depends \emph{solely} on the exact initial value $L(p) = I$, the algebraic connection $\calA(x)$, and the algebraic Hodge subbundles $F_{\dR}(x)$ over $K'_A$.
+
+By \Cref{prop:oai-shimura}(iii)(b), the local flag map $x \mapsto c(x)^{-1} F_{\dR}(x)$ on the neat smooth cover $\widetilde{S}$ is a local biholomorphism onto an open neighborhood of $c(p)^{-1} F_{\dR}(p)$ in the $d$-dimensional complex flag orbit $G_{\widetilde{S}}(\C)\cdot c(p)^{-1} F_{\dR}(p)$ (since $d = \dim \widetilde{S} = a(\widetilde{S}) = d(\widetilde{S})$).
+Conjugating by $c(p)$, $\Psi$ is a local biholomorphism from a neighborhood of $p$ in $\widetilde{S}$ onto an open neighborhood of $F_{\dR}(p)$ in $G'_{\widetilde{S}}\cdot F_{\dR}(p)$, where $G'_{\widetilde{S}} := c(p) G_{\widetilde{S}}(\C) c(p)^{-1}$.
+By~\cite[Lemma~6.2]{OAI26-EZP}, $G_A \subseteq G_{\widetilde{S}}$ in compatible markings, so $G' \subseteq G'_{\widetilde{S}}$ and the smooth $a$-dimensional complex orbit $G'\cdot F_{\dR}(p)$ is a locally closed complex submanifold of $G'_{\widetilde{S}}\cdot F_{\dR}(p)$ passing through $F_{\dR}(p)$.
+Pulling back via the local biholomorphism $\Psi$, the inverse image
+\[
+  W := \Psi^{-1}\bigl(G'\cdot F_{\dR}(p)\bigr)
+\]
+is a smooth $a$-dimensional complex analytic germ in $\widetilde{S}$ passing through $p$.
+
+Two properties hold immediately on $W$:
+\begin{itemize}
+  \item \emph{$W$ contains the germ of $A$ at $p$:} by~\cite[Lemma~6.2]{OAI26-EZP}, along the marked smooth germ of $A$ at $p$ we have $c(x)^{-1} F_{\dR}(x) \in G_A(\C)\cdot c(p)^{-1} F_{\dR}(p)$, so $\Psi(x) \in G'\cdot F_{\dR}(p)$.
+  \item \emph{The integral tuple $v$ remains Hodge throughout $W$:} for every $x \in W$, write $\Psi(x) = g \cdot F_{\dR}(p)$ with $g \in G'$.
+  Since $G'$ fixes $\nu = c_\WW(p)v$ in the tensor representation $\rho_\WW$ and $\nu \in F^0_{\dR,\WW}(p)$, we have
+  \[
+    \nu = \rho_\WW(g)\nu \in \rho_\WW(g) F^0_{\dR,\WW}(p) = L_\WW(x)^{-1} F^0_{\dR,\WW}(x).
+  \]
+  Multiplying by $L_\WW(x)$ yields $c_\WW(x)v = L_\WW(x)c_\WW(p)v = L_\WW(x)\nu \in F^0_{\dR,\WW}(x)$, while $v \in W_0 \WW_\Z$ is flat and constant.
+\end{itemize}
+
+\paragraph{Step 2: Proof that $\overline{W}^{\Zar} = \widetilde{S}_A$ and polynomial degree bound.}
+Because $v$ is an integral Hodge class on all of $W$ with $q_\WW(v) \le H_0 = T^{C_1}$, the holomorphic lift $x \mapsto (x, c_\WW(x)v)$ maps the irreducible $a$-dimensional germ $W$ into the integral Hodge graph $Z_{H_0} \subset \calW$ of \Cref{thm:hodge-graph}(ii).
+Pick an irreducible component $J$ of $Z_{H_0}$ containing the lifted germ $\widehat{W}$, and let $Y := \pi(J) \subseteq \widetilde{S}$.
+Since $\pi\colon Z_{H_0} \to \widetilde{S}$ is finite (\Cref{thm:hodge-graph}(ii)), $Y$ is an irreducible \emph{closed} algebraic subvariety of $\widetilde{S}$.
+
+Pass to a smooth resolution $\rho\colon \widetilde{J} \to J$ and pick any preimage $\tilde{p} \in \rho^{-1}(p, \nu)$ on $\widetilde{J}$.
+As in Step~3 of \Cref{thm:arith-bounds}, the tautological section on $\widetilde{J}$ is flat everywhere and equals $v$ at $\tilde{p}$, so $G_Y = G_{\widetilde{J}} \subseteq M_v = G_A$ in compatible markings, giving $d(Y) \le d(A) = a$ by~\cite[Lemma~6.2]{OAI26-EZP}.
+On the other hand, $W \subseteq Y^{\an}$ near $p$; because $A$ is irreducible and its germ at $p$ lies in $W \subseteq Y^{\an}$, we have $A \subseteq Y$ and hence $\widetilde{S}_A \subseteq \widetilde{S}_Y$.
+Comparing dimensions yields
+\[
+  a = \dim W \le \dim Y \le \dim \widetilde{S}_Y = d(Y) \le a.
+\]
+Hence $\dim Y = \dim \widetilde{S}_Y = a = \dim \widetilde{S}_A$.
+Since $Y \subseteq \widetilde{S}_Y$ and $\widetilde{S}_A \subseteq \widetilde{S}_Y$ are irreducible closed subvarieties of equal dimension, we obtain $Y = \widetilde{S}_Y = \widetilde{S}_A$.
+In particular:
+\begin{enumerate}[label=(\alph*)]
+  \item $W$ is a smooth $a$-dimensional analytic branch of $\widetilde{S}_A$ at $p$ (regardless of whether additional branches of $\widetilde{S}_A$ also pass through $p$);
+  \item by \Cref{thm:hodge-graph}(ii), $\deg(\overline{\widetilde{S}_A}) = \deg(\overline{Y}) \le O(\deg \overline{J}) \le O\bigl((1 + H_0)^{R_\WW}\bigr) \le T^{C_{\mathrm{sp}}}$ for a fixed constant $C_{\mathrm{sp}}$ depending only on $\widetilde{S}$.
+\end{enumerate}
+
+\paragraph{Step 3: Formal inversion of $\Psi$ and recovery of $\overline{\widetilde{S}_A}$ and $\Ch_{\overline{\widetilde{S}_A}}$.}
+Using exact linear algebra over $K'_A$ in $\Lie(G')$, choose $a$ matrices $B_1, \dots, B_a \in \Lie(G')$ whose infinitesimal actions on $F_{\dR}(p)$ are linearly independent.
+Parametrize an open neighborhood of $F_{\dR}(p)$ in $G'\cdot F_{\dR}(p)$ by
+\[
+  \phi(u_1, \dots, u_a) := \exp\!\left(\sum_{j=1}^a u_j B_j\right) F_{\dR}(p).
+\]
+Fix an affine Grassmannian chart around $F_{\dR}(p)$ by choosing $K'_A$-complements $V_{\dR}(p) = F^j_{\dR}(p) \oplus C_j$ so that nearby flags are represented by linear graph matrices $g_{21}(u)\, g_{11}(u)^{-1}$ where $g(u) = \exp(\sum_{j=1}^a u_j B_j) = I + O(u)$.
+For any prescribed polynomial order $m \le T^{O(1)}$, truncating $\exp(\sum u_j B_j) = \sum_{r=0}^m \frac{1}{r!}(\sum u_j B_j)^r$ and $g_{11}(u)^{-1} = \sum_{r=0}^m (I - g_{11}(u))^r \bmod (u)^{m+1}$ computes the exact Taylor series of $\phi(u)$ modulo $(u)^{m+1}$ over $K'_A$ in deterministic $\poly(T, m)$ bit time with common denominator and coefficient bit-length $O(m(b(\tau + \log(2b)) + \log(2m)))$ by \Cref{lem:subroutines}(ii).
+
+In the same affine flag chart, compute the Taylor expansion of $\Psi(x) = L(x)^{-1} F_{\dR}(x)$ in the $d$ \'etale coordinates $x$ around $p$ modulo $(x - p)^{m+1}$ over $K'_A$ via $dL = \calA(x) L$, $L(p) = I$ (again in deterministic $\poly(T, m)$ bit time, with common denominator and coefficient bit-length $O(m(b(\tau + \log(2b)) + \log(2m)))$).
+Because $\Psi$ is a local biholomorphism onto the $d$-dimensional manifold $G'_{\widetilde{S}}\cdot F_{\dR}(p)$, its Jacobian $d\Psi(p)$ has rank $d$.
+Select $d$ coordinate functions $\psi_1, \dots, \psi_d$ of the affine flag chart whose differentials $d(\psi_1\circ\Psi)(p), \dots, d(\psi_d\circ\Psi)(p)$ are linearly independent, and form the $d \times d$ vertically invertible formal system in $(u, x) \in \C^a \times \C^d$:
+\begin{equation}\label{eq:flag-inversion}
+  \psi_r\bigl(\Psi(x)\bigr) - \psi_r\bigl(\phi(u)\bigr) = 0 \qquad (1 \le r \le d).
+\end{equation}
+Since $(\psi_1, \dots, \psi_d)$ restrict to local coordinates on the ambient $d$-dimensional orbit $G'_{\widetilde{S}}\cdot F_{\dR}(p)$ and both $\Psi(x)$ and $\phi(u)$ take values in $G'_{\widetilde{S}}\cdot F_{\dR}(p)$, the unique smooth implicit solution $x = \gamma_W(u)$ of~\eqref{eq:flag-inversion} near $(0, p)$ automatically satisfies $\Psi(\gamma_W(u)) = \phi(u)$ in \emph{all} flag coordinates, and therefore parametrizes the smooth $a$-dimensional branch $W$ of $\widetilde{S}_A$.
+Since the truncated system~\eqref{eq:flag-inversion} modulo $(u, x-p)^{m+1}$ has bit-length $O(m(b(\tau + \log(2b)) + \log(2m))) = \poly(T, m)$ over $K'_A$, applying \Cref{lem:implicit-bits} to~\eqref{eq:flag-inversion} and composing with the fixed \'etale chart embedding into $\PP^{N'}$ computes $\gamma_W(u) \bmod (u)^{m+1}$ in deterministic $\poly(T, m)$ bit time with bit-length $\poly(T, m)$.
+
+Finally, with the degree bound $\Delta_{\mathrm{sp}} := \lceil T^{C_{\mathrm{sp}}}\rceil$ from Step~2, apply \Cref{lem:branch-rec} and \Cref{lem:conormal}(i) (at order $\Delta_{\mathrm{sp}}^2 + 1$) to compute a basis of $I(\overline{\widetilde{S}_A})_{\Delta_{\mathrm{sp}}}$ over $K'_A$, and apply \Cref{prop:chow} to compute the exact normalized reduced Chow form $\Ch_{\overline{\widetilde{S}_A}}$ over $K'_A$ in deterministic $\poly(T)$ bit time.
+\end{proof}
+
+\subsection{Ramification-Proof Level Descent and Proof of \texorpdfstring{\Cref{thm:main}}{Theorem 1.1}}\label{subsec:level-descent}
+
+To descend from the smooth neat cover $\widetilde{S} \subseteq \PP^{N'}$ back to the original connected mixed Shimura variety $S \subseteq \PP^N$ along the fixed finite surjective morphism $\lambda\colon \widetilde{S} \to S$, we must compute defining equations and normalized Chow forms of $\overline{\lambda(Y)} \subseteq \PP^N$ from an upstairs smooth branch $\gamma\colon (\C^s, 0) \to Y \subseteq \widetilde{S}$, even when $\lambda$ is ramified at $\gamma(0)$ or $S$ has quotient singularities at $\lambda(\gamma(0))$.
+
+\begin{proposition}[Ramification-Proof Level Descent of Equations and Chow Forms]\label{prop:level-descent}
+Fix the finite surjective change-of-level morphism $\lambda\colon \widetilde{S} \to S$ over $K_S \subset \Qbar$ between fixed locally closed projective embeddings $\widetilde{S} \hookrightarrow \PP^{N'}$ and $S \hookrightarrow \PP^N$.
+Let $Y \subseteq \widetilde{S}$ be an irreducible subvariety of dimension $s \ge 0$ and projective closure degree $\deg(\overline{Y}) \le D_{\mathrm{up}}$, equipped with a smooth $s$-dimensional analytic branch $\gamma\colon (\C^s, 0) \to Y$ centered at $p = \gamma(0) \in Y$ whose Taylor expansion over an embedded number field $K \supseteq K_S$ (of degree $b$ and bit-length $\tau$) is computable to any polynomial order $m_{\mathrm{ord}}$ in $\poly(m_{\mathrm{ord}}, b, \tau)$ bit time with bit-length $\poly(m_{\mathrm{ord}}, b, \tau)$.
+Set $Z := \lambda(Y) \subseteq S$.
+Then in deterministic $\poly(D_{\mathrm{up}}, b, \tau)$ bit time one can compute:
+\begin{enumerate}[label=(\roman*)]
+  \item exact dense homogeneous equations over $K$ cutting out the projective closure $\overline{Z} \subseteq \PP^N$ set-theoretically;
+  \item the exact normalized reduced multihomogeneous Chow form $\Ch_{\overline{Z}}(U_0, \dots, U_s)$ over $K$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+If $s = 0$, then $Y = \{p\}$ and $Z = \{\lambda(p)\}$, so we directly evaluate $\lambda(p) \in \PP^N(K)$ and output its linear equations and linear Chow form.
+Assume $s \ge 1$.
+Pick one of the fixed affine charts $U_r \subset \widetilde{S}$ containing $p$ (inside a standard affine chart $\A^{N'} \subset \PP^{N'}$) on which $\lambda$ is given by fixed equal-degree homogeneous polynomial coordinates $\lambda(x) = [Q_0(x) : Q_1(x) : \dots : Q_N(x)]$ over $K_S$ of common degree $d_\lambda \ge 1$ (dehomogenized on $\A^{N'}$), and after temporarily permuting target projective coordinates assume $Q_0(p) \ne 0$.
+Because $\lambda$ is a fixed finite morphism represented on $U_r$ by degree-$d_\lambda$ polynomials, intersecting $\overline{Y}$ with the pullbacks of $s$ general hyperplanes in $\PP^N$ (each of degree $d_\lambda$) shows that $\dim Z = \dim Y = s$ and $\deg(\overline{Z}) \le D_{\mathrm{dn}} := d_\lambda^s D_{\mathrm{up}}$ (in particular $\deg(\overline{Z}) \le C_\lambda D_{\mathrm{up}}$ with $C_\lambda := d_\lambda^{\dim \widetilde{S}}$).
+
+For~(i), let $P(y_0, \dots, y_N)$ be any homogeneous polynomial of degree $D_{\mathrm{dn}}$ on $\PP^N$.
+Because $Y$ is irreducible and $\lambda(Y) = Z$ is dense in $\overline{Z}$, we have
+\[
+  P|_{\overline{Z}} = 0 \qquad\Longleftrightarrow\qquad P\bigl(Q_0(x), \dots, Q_N(x)\bigr)\big|_Y = 0.
+\]
+Here $\widetilde{P}(x) := P(Q_0(x), \dots, Q_N(x))$ is a polynomial on the affine chart of $Y$ of degree at most $d_\lambda D_{\mathrm{dn}}$.
+Applying \Cref{lem:branch-rec} \emph{upstairs} on $Y$---where $\gamma\colon (\C^s, 0) \to Y$ is a genuine rank-$s$ smooth branch regardless of whether $\lambda$ ramifies at $p$---shows that
+\[
+  P|_{\overline{Z}} = 0 \qquad\Longleftrightarrow\qquad \widetilde{P}\circ\gamma \equiv 0 \pmod{(u)^{d_\lambda D_{\mathrm{dn}} D_{\mathrm{up}} + 1}}.
+\]
+Solving this homogeneous linear system over $K$ (via \Cref{rem:field-vars}) and unpermuting target coordinates yields a basis of $I(\overline{Z})_{D_{\mathrm{dn}}}$, which cuts out $\overline{Z}$ set-theoretically by \Cref{lem:conormal}(i).
+
+For~(ii), consider the \emph{upstairs pulled-back incidence variety}
+\[
+  \widetilde{\calI} := \bigl\{(x, U_0, \dots, U_s) \in (Y \cap U_r) \times (\A^{N+1})^{s+1} : U_i \cdot \lambda(x) = 0 \text{ for } 0 \le i \le s\bigr\}.
+\]
+For every $x \in Y \cap U_r$, the homogeneous tuple $\lambda(x) \in \PP^N$ is well-defined, so the fiber of $\widetilde{\calI} \to Y \cap U_r$ is a product of $s+1$ hyperplanes $\A^N$; hence $\widetilde{\calI}$ is irreducible.
+The natural morphism $\widetilde{\calI} \to \calI_{\overline{Z}}$, $(x, U) \mapsto (\lambda(x), U)$, is dominant onto the Chow incidence variety $\calI_{\overline{Z}}$ of $\overline{Z}$ (since $Y \cap U_r \to \overline{Z}$ is dominant and the fibers map isomorphically).
+Therefore a multihomogeneous polynomial $F(U_0, \dots, U_s)$ vanishes on $\calI_{\overline{Z}}$ (i.e., is a multiple of $\Ch_{\overline{Z}}$) if and only if $F$ vanishes on $\widetilde{\calI}$.
+
+On the affine open $\{Q_0(x) \ne 0\} \subseteq Y \cap U_r$ containing $p$, set $\tilde{\lambda}_q(x) := Q_q(x)/Q_0(x)$ ($1 \le q \le N$).
+Solving $U_i \cdot (1, \tilde{\lambda}_1(x), \dots, \tilde{\lambda}_N(x)) = 0$ for the first coordinate $u_{i,0}$ of each block $U_i = (u_{i,0}, u_{i,1}, \dots, u_{i,N})$ gives
+\[
+  u_{i,0} = -\sum_{q=1}^N u_{i,q}\, \tilde{\lambda}_q\bigl(\gamma(u)\bigr) \qquad (0 \le i \le s).
+\]
+Together with $x = \gamma(u)$, this defines a full-dimensional smooth analytic branch parametrization $\widetilde{\gamma}(u, u')$ of $\widetilde{\calI}$ of dimension $s + N(s+1)$, with formal Taylor expansion computable to any polynomial order $m_{\mathrm{ord}}$ over $K$ in $\poly(m_{\mathrm{ord}}, b, \tau)$ bit time (expanding $Q_0(\gamma(u))^{-1}$ by geometric series around the nonzero constant $Q_0(p) \in K^\times$).
+In the ambient affine space $\A^{N'} \times (\A^{N+1})^{s+1}$, the product $(\overline{Y} \cap \A^{N'}) \times (\A^{N+1})^{s+1}$ has projective closure degree $\deg(\overline{Y}) \le D_{\mathrm{up}}$, and $\widetilde{\calI}$ is an irreducible component of its intersection with the $s + 1$ equations $Q_0(x) u_{i,0} + \sum_{q=1}^N Q_q(x) u_{i,q} = 0$ of degree at most $d_\lambda + 1$; hence by Fulton's refined B\'ezout theorem~\cite[Example~8.4.6]{Fulton98}, the projective closure of $\widetilde{\calI}$ has degree at most
+\[
+  \Delta_{\widetilde{\calI}} := D_{\mathrm{up}} (d_\lambda + 1)^{s+1} = O_\lambda(D_{\mathrm{up}}).
+\]
+Applying \Cref{lem:branch-rec} on $\widetilde{\calI}$ for successive multidegrees $(j, \dots, j)$, $1 \le j \le D_{\mathrm{dn}}$ (at truncation order $(s+1)j\cdot\Delta_{\widetilde{\calI}} + 1 = O_\lambda(D_{\mathrm{up}}^2)$), the first $j$ with a nonzero solution yields a $1$-dimensional nullspace spanned by $\Ch_{\overline{Z}}$.
+Unpermuting the target coordinates back to the original ordering on $\PP^N$ and normalizing its leading nonzero coefficient to $1$ produces $\Ch_{\overline{Z}}$ over $K$ in deterministic $\poly(D_{\mathrm{up}}, b, \tau)$ bit time.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:main}]
+Given a locally closed input $X \subseteq S$ of dense bit-length $L \ge 2$, construct the dense Boolean combination defining $\widetilde{X} := \lambda^{-1}(X) \subseteq \widetilde{S}$ of bit-length $\poly_S(L)$ via \Cref{lem:shimura-descent} (whose input field contains $K_S$).
+By \Cref{lem:shimura-descent}, the canonical PG variation $(\widetilde{S}, \VV)$ satisfies the $\Qbar$-Descent Property, so \Cref{thm:pg-enum} runs in deterministic $\poly_S(L)$ bit time and outputs all complex optimal subvarieties $A \in \Opt(\widetilde{X}) = \calO_e(\widetilde{X})$, each accompanied by its exact defect $\partial(A) = e(A)$, its smooth sample $p_A$, its smooth analytic branch $\Gamma_A$ (expandable to any polynomial order from its smooth pivot equations $H_1, \dots, H_{N' - \dim A}$ via \Cref{lem:implicit-bits}), and its generic Hodge data $(v, \nu, \Lie(G'))$ over an embedded number field $K'_A \supseteq K_S$ (containing $K_S$ automatically because \Cref{thm:pg-enum} merges the input field of $\widetilde{X}$ into $K'_A$).
+
+For each $A \in \Opt(\widetilde{X})$, invoke \Cref{prop:special-closure} to recover in deterministic $\poly_S(L)$ bit time the smooth branch $\gamma_W$ of its special closure $\widetilde{S}_A$ through $p_A$, with degree bound $\deg(\overline{\widetilde{S}_A}) \le T^{C_{\mathrm{sp}}}$.
+Then apply \Cref{prop:level-descent} twice---once to $(A, \Gamma_A)$ and once to $(\widetilde{S}_A, \gamma_W)$---to compute in deterministic $\poly_S(L)$ bit time exact dense homogeneous defining equations and exact normalized reduced Chow forms over $K'_A$ for both $\overline{\lambda(A)} \subseteq \PP^N$ and $\overline{\lambda(\widetilde{S}_A)} \subseteq \PP^N$.
+
+By \Cref{prop:oai-shimura}(ii), we have
+\[
+  \Opt(X) = \bigl\{\lambda(A) : A \in \Opt(\widetilde{X})\bigr\}, \qquad
+  \lambda(\widetilde{S}_A) = S_{\lambda(A)}, \qquad
+  \partial\bigl(\lambda(A)\bigr) = \partial(A).
+\]
+Deduplicate pairs $(\overline{\lambda(A)}, \overline{\lambda(\widetilde{S}_A)})$ by comparing normalized reduced Chow forms $\Ch_{\overline{\lambda(A)}}$ across pairwise temporary two-field composita (\Cref{lem:subroutines}(i)).
+Since every $Z \in \Opt(X)$ is relatively closed in $X$ and every special subvariety $S_Z$ is closed in $S$ (\Cref{prop:oai-shimura}(i)), they are recovered precisely as $Z = \overline{Z} \cap X$ and $S_Z = \overline{S_Z} \cap S$.
+Finally, the polynomial bounds on the count of optimal subvarieties, the sums of degrees of $\overline{Z}$ and $\overline{S_Z}$, and the field degrees and logarithmic heights of all output equations and Chow forms follow directly from \Cref{thm:arith-bounds}, \Cref{prop:special-closure}, and \Cref{prop:level-descent}.
+\end{proof}
+
+\subsection{Closed Inputs and Andr\'e--Oort Enumeration: Proof of \texorpdfstring{\Cref{cor:ao}}{Corollary 1.2}}\label{subsec:ao-proof}
+
+\begin{proof}[Proof of \Cref{cor:ao}]
+Assume that $X \subseteq S$ is closed in $S$.
+Run the deterministic $\poly_S(L)$-bit-time algorithm of \Cref{thm:main} on $X$, and filter the output list to retain precisely those entries $Z \in \Opt(X)$ with $\partial(Z) = 0$.
+
+Because $X$ is closed in $S$, every irreducible relatively closed subvariety $A \subseteq X$ is closed in $S$.
+Since $A \subseteq S_A$, we have $\partial(A) = \dim S_A - \dim A \ge 0$, with $\partial(A) = 0$ if and only if $\dim A = \dim S_A$, which (as both $A$ and $S_A$ are closed and irreducible in $S$) holds if and only if $A = S_A$, i.e., $A$ is a special subvariety of $S$.
+
+Suppose first that $A \subseteq X$ is an inclusion-maximal special subvariety contained in $X$.
+Then $\partial(A) = 0$, and every irreducible closed strict enlargement $A \subsetneq B \subseteq X$ fails to be special, hence satisfies $\partial(B) > 0 = \partial(A)$.
+Thus $A \in \Opt(X)$ with $\partial(A) = 0$.
+Conversely, suppose $A \in \Opt(X)$ satisfies $\partial(A) = 0$.
+Then $A = S_A$ is a special subvariety contained in $X$; if $A$ were strictly contained in a larger special subvariety $B \subseteq X$, we would have $\partial(B) = 0 = \partial(A)$, contradicting optimality of $A$.
+Hence the filtered list consists of \emph{precisely} the inclusion-maximal special subvarieties contained in $X$, together with their defining homogeneous equations and normalized Chow forms.
+
+By \Cref{prop:oai-shimura}(i), every nonempty special subvariety of $S$ contains a special point~\cite[Lemmas~11.6--11.7]{Pink90}.
+Conversely, every special point in $X$ is a $0$-dimensional special subvariety of $X$ and is therefore contained in some inclusion-maximal special subvariety of $X$.
+Consequently, $X$ contains a special point if and only if the filtered list is nonempty, and the special points of $X$ not lying in any positive-dimensional special subvariety contained in $X$ are precisely the $0$-dimensional entries in the filtered list.
+\end{proof}
+
+\begin{remark}[Certifying closedness and local closedness of inputs]\label{rem:closed-check}
+In \Cref{thm:main} and \Cref{cor:ao}, the promise that $X \subseteq S$ is locally closed (or closed in $S$) follows the exact formulation of~\cite[Theorem~1.2]{OAI26-EZP}.
+In fact, within our fixed-dimension dense encoding model, both properties can also be verified in deterministic $\poly_S(L)$ bit time before running the enumeration: because Zariski and Euclidean closures coincide for constructible subsets of a complex algebraic variety, $X$ is Zariski closed (resp.\ locally closed) in $S$ if and only if, on every chart $V_\beta$ of a fixed finite open affine cover of $S \hookrightarrow \PP^N$, $X \cap V_\beta$ is Euclidean closed in $V_\beta$, i.e., $\forall x \in V_\beta\, \bigl((\forall r > 0\,\exists y \in X \cap V_\beta \cap B(x, r)) \implies x \in X\bigr)$ (resp.\ $X \cap V_\beta$ is open in its Euclidean closure in $V_\beta$), and each chart condition is a fixed-dimension first-order sentence over $\R$ decidable by \Cref{lem:subroutines}(iii) and \Cref{rem:field-vars}.
+\end{remark}

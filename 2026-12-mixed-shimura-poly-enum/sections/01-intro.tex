@@ -1,0 +1,242 @@
+\section{Introduction}\label{sec:intro}
+
+The Zilber--Pink conjecture~\cite{Zil01,Pink05} predicts that the atypical intersections of a subvariety $X$ of a mixed Shimura variety $S$ with special subvarieties are governed by finitely many maximal atypical loci, unifying the Andr\'e--Oort, Manin--Mumford, and Mordell--Lang conjectures in a single geometric framework.
+Following the formalism of Habegger and Pila~\cite{HP16}, this finiteness is captured cleanly by \emph{optimal subvarieties}.
+For an irreducible constructible subset $Z \subseteq S$, write $S_Z$ for the smallest special subvariety of $S$ containing $Z$, set $a(Z) := \dim S_Z$, and define its \emph{defect} by
+\[
+  \partial(Z) := a(Z) - \dim Z.
+\]
+Given a locally closed algebraic subset $X \subseteq S$, a nonempty irreducible relatively closed subvariety $Z \subseteq X$ is \emph{optimal} in $X$ if every irreducible relatively closed strict enlargement $Z \subsetneq Y \subseteq X$ satisfies $\partial(Y) > \partial(Z)$.
+We denote by $\Opt(X)$ the set of all complex optimal subvarieties of $X$.
+When $X$ is closed in $S$, every irreducible closed $Z \subseteq X$ has $\partial(Z) \ge 0$, with equality if and only if $Z = S_Z$; consequently, the optimal subvarieties of defect zero are precisely the maximal special subvarieties contained in $X$, recovering the Andr\'e--Oort problem~\cite{PST24,Gao16}.
+
+In a recent landmark preprint, OpenAI~\cite[Theorem~1.2]{OAI26-EZP} established \emph{effective computability} for the full Zilber--Pink enumeration problem on fixed connected mixed Shimura varieties at congruence level: given a locally closed subset $X \subseteq S$ (possibly reducible) specified by a finite Boolean combination of polynomial equations over a number field on the canonical model of $S$, there is an algorithm that lists all complex optimal subvarieties $Z \in \Opt(X)$, their defects $\partial(Z)$, and their special closures $S_Z$ over $\Qbar$.
+That computability proof, however, relies on two intrinsically super-polynomial enumerations~\cite[\S17.4]{OAI26-EZP}:
+\begin{enumerate}[label=(\roman*)]
+  \item after bounding the degree, field degree, and logarithmic Chow height of every optimal subvariety, it searches exhaustively through all candidate arrays of Chow coefficients up to those bounds;
+  \item for each surviving optimal subvariety $A$, it enumerates closed irreducible $\Qbar$-subvarieties $Y \subseteq S$ containing $A$ until finding one with $\dim Y = a(Y) = a(A)$ in order to recover the special closure $S_A$.
+\end{enumerate}
+Even if the arithmetic bounds on degrees, field degrees, and logarithmic heights are improved from general recursive functions to polynomials in the input bit-length $L$, the number of coefficient arrays within a polynomial degree and bit-height budget remains $2^{\poly(L)}$, leaving an exponential barrier to polynomial-time enumeration.
+
+In this paper, we break this exponential barrier and upgrade OpenAI's computability theorem to a \emph{deterministic polynomial-bit-time algorithm} on every fixed connected mixed Shimura variety at congruence level, together with a completely explicit, search-free algebraic reconstruction of special closures.
+
+\subsection{Main Results}\label{subsec:results}
+
+Fix a connected mixed Shimura variety $S$ at congruence level (allowing both pure and mixed cases), equipped with a fixed locally closed projective embedding $S \hookrightarrow \PP^N$ over $\Qbar$ on its canonical model.
+Inputs $X \subseteq S$ are encoded in the standard \emph{dense number-field model} (\Cref{subsec:encoding}): an embedded number field $K = \Q(\theta) \subset \C$ specified by a primitive irreducible integral minimal polynomial for $\theta$ and a rational isolating box for its complex embedding, together with a finite Boolean formula whose atoms are homogeneous polynomial equations $h_i(x) = 0$ on $\PP^N$ written densely in the power basis of $K$.
+Let $L \ge 2$ denote the total binary bit-length of this input encoding.
+All running times are measured in deterministic Turing bit operations.
+
+\begin{restatable}[Deterministic Polynomial-Time Zilber--Pink Enumeration]{theorem}{thmmain}\label{thm:main}
+Fix a connected mixed Shimura variety $S$ at congruence level together with a locally closed projective embedding $S \hookrightarrow \PP^N$ over $\Qbar$ on its canonical model.
+There exists a deterministic Turing machine (depending on the fixed embedded variety $S$) that, given any locally closed algebraic subset $X \subseteq S$ (possibly reducible) encoded in dense number-field format of bit-length $L \ge 2$, runs in $\poly_S(L)$ bit time and outputs the complete finite list of all complex optimal subvarieties $Z \in \Opt(X)$ (including zero-dimensional and nested optima), together with:
+\begin{enumerate}[label=(\roman*)]
+  \item the exact defect $\partial(Z) = a(Z) - \dim Z$;
+  \item an embedded number field $K_Z \subset \C$ (specified by a primitive irreducible integral minimal polynomial and a rational isolating box), exact dense homogeneous equations over $K_Z$ cutting out the projective closures $\overline{Z}, \overline{S_Z} \subseteq \PP^N$ set-theoretically, and the explicit recovery formulas $Z = \overline{Z} \cap X$ and $S_Z = \overline{S_Z} \cap S$;
+  \item the exact normalized reduced multihomogeneous Chow forms $\Ch_{\overline{Z}}$ and $\Ch_{\overline{S_Z}}$ over $K_Z$ in dense format.
+\end{enumerate}
+Moreover, the number of optimal subvarieties, the sums of the degrees of $\overline{Z}$ and $\overline{S_Z}$, the field degrees and minimal-polynomial bit-lengths of $K_Z$, and the degrees and logarithmic heights of all output defining equations and Chow forms are bounded by $\poly_S(L)$.
+Different entries in the output list may be returned over separate embedded number fields $K_Z$, each of degree and bit-length $\poly_S(L)$.
+\end{restatable}
+
+Filtering the output of \Cref{thm:main} to defect zero immediately yields deterministic polynomial-bit-time Andr\'e--Oort enumeration for arbitrary closed inputs.
+
+\begin{restatable}[Deterministic Polynomial-Time Andr\'e--Oort Enumeration]{corollary}{corao}\label{cor:ao}
+In the setting of \Cref{thm:main}, assume that the input $X \subseteq S$ is closed in $S$ (possibly reducible).
+Then there is a deterministic $\poly_S(L)$-bit-time algorithm that lists all inclusion-maximal special subvarieties contained in $X$, with their defining homogeneous equations and normalized Chow forms over embedded number fields.
+In particular, the algorithm decides in deterministic $\poly_S(L)$ bit time whether $X$ contains a special point, and lists all isolated special points of $X$ (those not contained in any positive-dimensional special subvariety inside $X$).
+\end{restatable}
+
+The closedness hypothesis in \Cref{cor:ao} is essential: for the locally closed curve $X = Y(1) \setminus \{0\} \subseteq Y(1)$, the only optimal subvariety is $X$ itself (with $\partial(X) = 0$ and $S_X = Y(1)$), yet $X$ contains infinitely many inclusion-maximal closed special points.
+
+The algorithmic engine underlying \Cref{thm:main} operates more generally on any fixed \emph{path-geometric} (PG) variation of mixed Hodge structure in the sense of~\cite[Definitions~6.4, 6.5, and~6.7]{OAI26-EZP}.
+Let $B/\Qbar$ be a fixed smooth connected quasi-projective base with a fixed locally closed projective embedding, and let $\HH$ be a fixed PG variation on $B$ passed to level modulo $4$ with an adjoined Tate summand $\Q(1)$.
+For an irreducible locally closed $Z \subseteq B_\C$, let $G_Z$ be its generic Mumford--Tate group, let $d(Z) := \dim_\C(G_{Z,\C}\cdot F)$ be the dimension of the generic complex Hodge flag orbit, and set $e(Z) := d(Z) - \dim Z$.
+Write $\calO_e(X)$ for the set of complex $e$-optimal subvarieties of a locally closed $X \subseteq B$.
+We say that $(B,\HH)$ satisfies the \emph{$\Qbar$-Descent Property} if for every locally closed $X \subseteq B$ defined over $\Qbar$, every complex $e$-optimal subvariety $Z \in \calO_e(X)$ is defined over $\Qbar$.
+
+\begin{restatable}[Deterministic Polynomial-Time Enumeration for Fixed PG Variations]{theorem}{thmpgenum}\label{thm:pg-enum}
+Fix a smooth connected quasi-projective variety $B/\Qbar$ with a locally closed projective embedding and a fixed PG variation $\HH$ on level modulo $4$ (including a Tate summand $\Q(1)$) that satisfies the $\Qbar$-Descent Property.
+Given any locally closed subset $X \subseteq B$ (possibly reducible) in dense number-field format of bit-length $L \ge 2$, there is a deterministic $\poly_{B,\HH}(L)$-bit-time algorithm that lists all complex $e$-optimal subvarieties $Z \in \calO_e(X)$, together with $d(Z)$, $e(Z)$, defining homogeneous equations of $\overline{Z}$, and normalized Chow forms over embedded number fields $K_Z$.
+Moreover, for each $Z \in \calO_e(X)$ the algorithm also outputs a smooth algebraic sample point $p_Z \in Z^{\sm}$ in a designated marked sector, smooth polynomial pivot equations cutting out $Z$ smoothly at $p_Z$, and integral generic Hodge bases together with their exact algebraic de Rham images and conjugated generic Mumford--Tate Lie algebra over $K_Z$, with all degrees, field degrees, and binary bit-lengths bounded by $\poly_{B,\HH}(L)$.
+\end{restatable}
+
+Let $r(Z)$ denote the generic rank of the local period map on $Z^{\sm}$ and $\delta(Z) := d(Z) - r(Z)$ the period-image defect, with $\calO_\delta(X)$ denoting the $\delta$-optimal subvarieties of $X$.
+As a direct consequence of \Cref{thm:pg-enum} combined with the algebraicity of mixed period images~\cite{BBT23}, we also recover $\delta$-optimal subvarieties and relative numerical atypical maximal special subvarieties in the general PG setting.
+
+\begin{restatable}[Period-Image Defect and Relative Anomalous Subvarieties]{corollary}{cordelta}\label{cor:delta}
+In the setting of \Cref{thm:pg-enum}, the algorithm also computes $r(Z)$ and $\delta(Z)$ for every $Z \in \calO_e(X)$ and lists all $\delta$-optimal subvarieties $\calO_\delta(X)$ in deterministic $\poly_{B,\HH}(L)$ bit time.
+When $X$ is irreducible, it further lists all maximal relatively special subvarieties of $X$ satisfying the strict numerical inequality $\delta(Z) < \delta(X)$.
+\end{restatable}
+
+\paragraph{Explicit Scope, Preprocessing, and Dependency Boundaries.}
+We emphasize four structural boundaries of our results to avoid any ambiguity:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Fixed ambient data and non-explicit exponents.}
+  All polynomial bounds $\poly_S(L)$ and finite preprocessing records (the smooth level cover $\lambda\colon\widetilde{S}\to S$, the canonical PG presentation, coordinate charts, sector markings, and finitely many integer exponents) are fixed per connected mixed Shimura variety $S$ at congruence level (or per fixed $(B,\HH)$).
+  We do not claim uniformity of the preprocessing or exponents across varying Shimura data or congruence levels, nor do we extract explicit numerical values for the exponents (which arise via non-principal ultrapower arguments from~\cite[Theorem~7.6]{OAI26-EZP}), nor do we provide an implementation.
+  Crucially, however, for each fixed $S$ only finitely many constants and exponents are stored once; no non-uniform advice depending on $L$ is used.
+  \item \emph{Bit-length dependence rather than geometric degree alone.}
+  Our running time and total-degree bounds are polynomial in the total dense input bit-length $L$ (which controls degrees, formula size, number-field degree, and coefficient bit-lengths).
+  We do not claim polynomial bounds depending solely on the geometric degree of $X$ independently of coefficient heights, nor do we compute discriminants or level indices of special subdata.
+  \item \emph{External arithmetic input.}
+  The arithmetic engine rests on the finite-precision comparison theorem~\cite[Theorem~7.6]{OAI26-EZP}, together with the canonical PG presentation on a smooth neat level cover~\cite[Propositions~2.6 and~6.8]{OAI26-EZP} and regularized chart estimates~\cite[Lemma~10.3]{OAI26-EZP}.
+  All other external inputs are published results in Hodge theory, o-minimal geometry, Noetherian multiplicity theory, and computer algebra~\cite{BKT20,BBKT24,BGST23,PS09,GK98,Basu14,LLL82,KLL88,Berkowitz84} (plus~\cite{BBT23} solely for \Cref{cor:delta}).
+  \item \emph{Complete independence from general geometric VMHS strong Zilber--Pink.}
+  In \Cref{thm:main} and \Cref{cor:ao}, the $\Qbar$-Descent Property for the canonical variation on $\widetilde{S}$ follows immediately from the elementary fact that every complex optimal subvariety $A \in \Opt(\widetilde{X})$ is an irreducible component of $\widetilde{X} \cap \widetilde{S}_A$ and special subvarieties on canonical models are defined over $\Qbar$~\cite[Lemma~2.3]{OAI26-EZP}.
+  Moreover, on $\widetilde{S}$ the canonical period map is a local biholomorphism onto its flag orbit, so $r(A) = \dim A$ and $\delta(A) = e(A) = \partial(A)$.
+  Consequently, \Cref{thm:main} and \Cref{cor:ao} are completely independent of general geometric VMHS strong Zilber--Pink, common-section reductions for transcendental complex families, nearby-cycle stratifications, and absolute Hodge theorems for mixed motives.
+\end{enumerate}
+
+\subsection{Technical Overview}\label{subsec:overview}
+
+We now outline the main barriers to polynomial-time enumeration and explain the four mechanisms that overcome them.
+\Cref{fig:pipeline} summarizes the modular architecture of the proof.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.85cm and 0.9cm,
+    box/.style={draw, rounded corners=3pt, fill=gray!8, align=center, inner sep=5pt, font=\footnotesize, minimum width=3.3cm, minimum height=1.15cm},
+    mainbox/.style={draw=DarkBlue, line width=0.9pt, rounded corners=3pt, fill=DarkBlue!6, align=center, inner sep=5pt, font=\footnotesize, minimum width=3.6cm, minimum height=1.15cm},
+    arr/.style={-{Latex[length=2.3mm]}, thick}
+  ]
+    % Row 1: Foundations
+    \node[box] (hodge) {\textbf{Integral Hodge Graphs}\\Linear bound $\|v\|_\infty \le C q(v)$\\Total degree $O((1+H)^r)$\\(\Cref{sec:hodge-bounds})};
+    \node[box, right=of hodge] (arith) {\textbf{Arithmetic Bounds}\\Chow, total degree,\\\& tensor bounds $\le T^C$\\(\Cref{sec:hodge-bounds})};
+    \node[box, right=of arith] (period) {\textbf{Period Bit-Algorithms}\\Zero test, exact $c_v(x)v$,\\Multiple-root isolation\\(\Cref{sec:isolated-zeros})};
+
+    % Row 2: Algorithmic engines
+    \node[box, below=1.0cm of hodge] (deflate) {\textbf{Branch Deflation}\\Bordered minors $D_{\alpha\beta}$,\\4-test spurious filter, Chow\\(\Cref{sec:branch-recovery})};
+    \node[box, below=1.0cm of arith] (grid) {\textbf{Grid Slicing \& MT}\\Realizable patterns, lift $J$,\\Grid $a \in [T^C]^s$, de Rham $\Lie G'$\\(\Cref{sec:pg-enum})};
+    \node[box, below=1.0cm of period] (special) {\textbf{Special Closures}\\Parallel flag $\Psi^{-1}(G'F_{\dR})$,\\Upstairs Chow $\widetilde{\calI}$ descent\\(\Cref{sec:mixed-shimura})};
+
+    % Row 3: Main results
+    \node[mainbox, below=1.15cm of grid] (main) {\textbf{\Cref{thm:main} \& \Cref{cor:ao}}\\Deterministic $\poly_S(L)$ Zilber--Pink \& Andr\'e--Oort Enumeration};
+
+    \draw[arr] (hodge) -- (arith);
+    \draw[arr] (hodge) -- (grid);
+    \draw[arr] (arith) -- (grid);
+    \draw[arr] (period) -- (grid);
+    \draw[arr] (deflate) -- (grid);
+    \draw[arr] (grid) -- (special);
+    \draw[arr] (deflate.south) -- ++(0,-0.38) -| ([xshift=-0.85cm]special.south);
+    \draw[arr] (hodge.north) -- ++(0,0.42) -| (special.north east);
+    \draw[arr] ([xshift=0.35cm]special.south) |- (main.east);
+    \draw[arr] (grid) -- (main);
+  \end{tikzpicture}
+  \caption{Modular dependency structure of the deterministic polynomial-time enumeration algorithm.
+  Top row: Hodge-theoretic total-degree bounds (\Cref{sec:hodge-bounds}) and period bit-algorithms (\Cref{sec:isolated-zeros}) built on OpenAI's finite-precision comparison theorem~\cite[Theorem~7.6]{OAI26-EZP}.
+  Middle row: local non-reduced branch deflation (\Cref{sec:branch-recovery}), deterministic grid slicing and generic Mumford--Tate computation for fixed PG variations (\Cref{sec:pg-enum}, yielding \Cref{thm:pg-enum}), and search-free special-closure recovery plus ramification-proof level descent (\Cref{sec:mixed-shimura}).
+  Bottom row: top-level synthesis for fixed mixed Shimura varieties (\Cref{thm:main} and \Cref{cor:ao}).}
+  \label{fig:pipeline}
+\end{figure}
+
+\paragraph{Why naive enumeration hits an exponential barrier.}
+Suppose we are already given polynomial bounds $\deg \overline{Z} \le T^C$, $[K_Z:\Q] \le T^C$, and $h(\Ch_{\overline{Z}}) \le T^C$ for every optimal subvariety $Z \in \Opt(X)$.
+In fixed dimension, a Chow form of degree $D = T^C$ has $\poly(D)$ coefficients, each of bit-length $\poly(D)$, so there are $2^{\poly(T)}$ candidate Chow forms---far too many to enumerate.
+Likewise, even after an optimal subvariety $A$ is found, searching over all $\Qbar$-subvarieties containing $A$ to locate its special closure $S_A$ requires exponential time.
+
+A tempting alternative is to enumerate the \emph{integral Hodge tensor tuples} $v$ detecting the generic Mumford--Tate group $G_Z$.
+Because the tensor constructions of~\cite[Lemma~6.1]{OAI26-EZP} have fixed total rank $r$, the number of integer tuples $v$ with $\|v\|_\infty \le T^C$ is $(2T^C + 1)^r = \poly(T)$.
+For a fixed tuple $v$ and a zero-pattern of $X$, the Hodge equations $c_{\WW}(x) v \in F^0_{\dR}(x)$ together with the vanishing equations of $X$ cut out a complex analytic locus $V(F)$ whose reduced germ at a generic point of $Z$ equals $Z$.
+However, turning this observation into a deterministic polynomial-time algorithm encounters four concrete obstacles:
+\begin{enumerate}[label=(O\arabic*)]
+  \item \emph{Non-reduced slices.} Cutting $V(F)$ with a linear slice $t = a$ of complementary dimension $s = \dim Z$ produces an isolated point $p \in Z$, but the system $F$ may have arbitrary multiplicity along $Z$ (even vanishing first-order Jacobian along the entire branch). Ordinary Newton isolation and Jacobian implicit differentiation fail completely.
+  \item \emph{Transcendental period coefficients.} The equations $F$ involve transcendental period matrices $c(x)$. Even at an algebraic point $p$, deciding $F(p)=0$ or computing the rank of a truncated derivative matrix $M_k(p)$ requires exact zero-testing on period expressions, while recovering the algebraic closure $\overline{Z}$ requires exact algebraic Taylor expansions.
+  \item \emph{Finding good slices and rejecting spurious samples.} A slice $t = a$ must simultaneously avoid singularities of $Z$, intersections with other Hodge components, and jumps in the truncation rank of $M_k$---and the algorithm does not know $Z$ in advance. Conversely, an arbitrary slice and tensor tuple $v$ may produce spurious isolated points whose formal branches do not define valid subvarieties of $X$.
+  \item \emph{Recovering special closures without search and descending across ramified covers.} Even after listing all optima $A$ upstairs on a neat smooth cover $\lambda\colon \widetilde{S} \to S$, we must reconstruct $\widetilde{S}_A$ directly from local data at $p_A$ (even if $p_A$ is a singular self-intersection point of $\widetilde{S}_A$) and compute equations and Chow forms of $\lambda(A)$ and $\lambda(\widetilde{S}_A)$ even if $\lambda$ ramifies at $p_A$ or $S$ has quotient singularities.
+\end{enumerate}
+
+\paragraph{Mechanism 1: Linear-coordinate integral Hodge graphs and polynomial arithmetic bounds (\Cref{sec:hodge-bounds}).}
+For any admissible graded-polarizable integral VMHS $\VV$ on a smooth base $B$, we prove (\Cref{thm:hodge-graph}) that in every fixed marked semialgebraic sector, integral Hodge classes $v \in W_0 \VV_\Z \cap F^0$ obey a \emph{linear} coordinate bound $\|v\|_\infty \le C\, q(v)$ in terms of their graded-zero polarization self-intersection $q(v) = Q([v]_0,[v]_0)$.
+In pure weight $0$, this follows in a few lines from the $(e,C)$-reducedness of the Hodge metric~\cite{BKT20} and Cauchy--Schwarz; for mixed variations, functoriality and boundedness of the $\mathfrak{sl}_2$-splitting~\cite{BBKT24} lift the bound immediately from $\Gr^W_0$ to $W_0$.
+Combining this with definability of flat sections~\cite{BGST23}, the definable Chow theorem~\cite{PS09}, and o-minimal uniform finiteness shows that the total integral Hodge graph $Z_H = \{(b, c(b)v) : q(v) \le H\} \subset \calV$ is a closed algebraic subvariety, finite over $B$, whose irreducible components have total degree $O_\VV((1+H)^r)$.
+Under the $\Qbar$-Descent Property, an ultrapower argument using~\cite[Theorem~7.6 and Lemmas~8.2--8.3]{OAI26-EZP} at varying input budget $T = u^{o(1)}$ then yields polynomial bounds on the Chow complexity $\mathcal{B}(Z)$, the minimal integral generic-Hodge basis size, and the total degree $\sum_{Z \in \calO_e(X)} \deg \overline{Z} \le T^C$ (\Cref{thm:arith-bounds}), with the single-valued continuation of $v$ on level~\cite[Lemma~6.3]{OAI26-EZP} keeping $\|v\|_\infty \le T^C$ uniformly across \emph{all} fixed sectors.
+
+\paragraph{Mechanism 2: Period bit-algorithms and multiplicity-agnostic isolation (\Cref{sec:isolated-zeros}).}
+At any algebraic point $x$ of budget $T$,~\cite[Theorem~7.6(ii)]{OAI26-EZP} at precision $g=0$ forces every nonzero period polynomial $P(x,c(x))$ to satisfy $|P(x,c(x))| \ge 2^{-T^C}$, while~\cite[Theorem~7.6(i)]{OAI26-EZP} on $\{x\}$ forces the de Rham image $c_v(x)v$ of every bounded integral Hodge vector $v$ to be algebraic of degree and height $\poly(T)$.
+To turn this into a deterministic $\poly(T)$-bit algorithm (\Cref{prop:zero-test}), we factor parallel transport as $Y(x_0+w) = U(w) Y_0$ with exact algebraic fundamental series $U(w)$, integrate pulled-back forms on subdivided Nash simplices via nearest-point projection, and near boundaries compute Taylor coefficients of $C_\reg$ at a non-boundary algebraic interior center $a$ via the exact cancellation identity
+\[
+  C_\reg(a+w) = U(w)\cdot C_\reg(a)\cdot \exp\!\Bigl(-\sum_{j=1}^{s_{\mathrm{bd}}} \frac{\log(1+w_j/a_j)}{2\pi i} N_j\Bigr),
+\]
+requiring only $O(p + \log(2L))$ guard bits.
+Covering truncated boundary sectors by \emph{overlapping} dyadic annuli yields piecewise polynomial approximations to $c(x)$ in $\poly(L+p)$ bit time, and Kannan--Lenstra--Lov\'asz algebraic-number recovery~\cite{KLL88} certified by the exact zero test recovers $c_v(x)v$ exactly.
+
+To find all isolated algebraic zeros $p$ of $f_1 = \dots = f_l = 0$ on a slice $t = t_0$ without any simplicity assumption (\Cref{thm:isolated-zeros}), we invoke the Gabrielov--Khovanskii Noetherian multiplicity bound~\cite{GK98} to obtain a polynomial length bound $R = R(T)$ on $\C\{w\}/(f_i)$.
+In the truncated algebra $J_R = \C[w]/(w)^{R+1}$, solving $w_j^R = \sum_i A_{ji}(w) f_i(p+w)$ by Cramer's rule from a full-rank minor of the Macaulay matrix $M_R(p)$---whose denominator minor has modulus $\ge 2^{-T^{O(1)}}$ by the comparison gap---and bounding the Cauchy remainder yields a \emph{zero-free annulus}:
+\[
+  \max_i |f_i(p+w)| \ge 2^{-B(T)} \|w\|_\infty^R \qquad \bigl(0 < \|w\|_\infty \le 2^{-B(T)}\bigr).
+\]
+Sampling the approximate zero set $\{|\widetilde{f}_i| \le 2\eps\}$ via Basu's fixed-dimension roadmap algorithm~\cite{Basu14} guarantees a real algebraic sample inside every target's $\eta$-ball; KLL recovery and exact rank certification $\dim J_R - \rank M_R(p) \le R$ (computed via Berkowitz's division-free determinant~\cite{Berkowitz84} and fixed-dimension grid interpolation) return precisely all true isolated algebraic zeros.
+
+\paragraph{Mechanism 3: Bordered-minor branch deflation and spurious-sample certification (\Cref{sec:branch-recovery}).}
+Given an isolated point $p=(t_0,z_0)$ of a slice $F(t_0,z) = 0$ where $F$ may be non-reduced along a smooth $s$-dimensional branch $Z$, let $k = \max\{a \ge 0 : \frakm^a \not\subset I\}$ and $h = \rank M_k(p)$.
+We prove (\Cref{lem:deflation}) that the $(h+1)\times(h+1)$ minors $D_{\alpha\beta}(t,z)$ bordering an invertible $h\times h$ pivot submatrix of $M_k$ vanish at $p$ and have \emph{full vertical differential rank $n$} at $p$.
+Whenever $\rank M_k \le h$ along $Z$, choosing $n$ vertically independent minors yields a smooth implicit graph $z = g(t)$ recovering the exact germ of $Z$ at $p$.
+Moreover, because $c_v(p)v$ is recovered as an exact algebraic vector, the formal Taylor expansion of $F$ and hence of $z = g(t)$ is computed purely algebraically over $K_p$ with polynomial bit-length controlled by a rooted-tree bound (\Cref{lem:implicit-bits}).
+By a hyperplane-slicing and curve-normalization argument (\Cref{lem:branch-rec}), a single smooth analytic branch expanded to order $D\Delta + 1$ determines $I(Z)_{\le D}$ (and $I(\overline{Z})_D$) and, via the incidence variety, the normalized reduced Chow form $\Ch_{\overline{Z}}$ (\Cref{prop:chow}).
+For arbitrary (possibly spurious) samples, a four-step certification procedure using fixed-dimension real quantifier elimination and direct B\'ezout degree bounds $D_0^{m-s}$ (\Cref{prop:spurious}) guarantees that every surviving candidate is a genuine irreducible relatively closed subvariety of $X$, while every true optimum from a good sample survives.
+
+\paragraph{Mechanism 4: Deterministic grid slicing, exact de Rham Mumford--Tate computation, and search-free special closures (\Cref{sec:pg-enum,sec:mixed-shimura}).}
+To guarantee that a polynomial-size list of slices hits a good sample on every $Z \in \calO_e(X)$ (\Cref{lem:grid-slice}), we enumerate all realizable complex zero-patterns $\sigma$ of $X$ incrementally via Basu's sign-condition bound~\cite[Theorem~2.17]{Basu14}.
+Lifting $Z$ along its single-valued integral Hodge tuple $v$ into an irreducible component $J$ of the algebraic Hodge graph $Z_{H_0}|_{X_\sigma}$ turns the transcendental truncation matrices $M_k$ into \emph{algebraic rational matrices} on $J$ (via horizontal differentiation $d\nu = \calA_\WW \nu$).
+Deleting the intersections $\pi(J \cap J')$, the conormal bad locus, and one maximal nonzero minor per $k \le R$ removes a bad locus of total degree $\le T^{C_3}$, so a deterministic integer grid $a \in \{0, 1, \dots, T^{C_3} + 1\}^s$ is guaranteed to hit a finite nonempty fiber of good points $p \in Z$ whose heights come solely from $\Ch_{\overline{Z}}$ and $a$.
+
+For each surviving candidate $U$ with smooth sample $p_U$, we test which bounded integral vectors stay Hodge along the smooth germ of $U$ up to a Gabrielov--Khovanskii univariate vanishing order bound, compute the exact algebraic de Rham images $\nu_{\rho,j}(p_U)$, and compute $d(U)$ directly as the rank of the infinitesimal action of $\Lie(G')$ on $F_{\dR}(p_U)$ using pure linear algebra over $K'_U$ (\Cref{prop:generic-mt}).
+Habegger--Pila enlargement filtering (comparing pairs over temporary two-field composita) then yields $\calO_e(X)$, proving \Cref{thm:pg-enum}.
+
+Finally, on the smooth neat cover $\lambda\colon\widetilde{S} \to S$ of a fixed mixed Shimura variety, the parallel-transported flag map $\Psi(x) = L(x)^{-1} F_{\dR}(x)$ ($L(p)=I$, $dL = \calA L$) is a local biholomorphism onto an open subset of the ambient complex flag orbit (\Cref{prop:special-closure}).
+Pulling back the $a$-dimensional orbit $G'\cdot F_{\dR}(p)$ yields a smooth $a$-dimensional germ $W = \Psi^{-1}(G'\cdot F_{\dR}(p))$ on which $v$ remains Hodge.
+Lifting $W$ into $Z_{H_0}$ gives an irreducible closed $Y \subseteq \widetilde{S}$ with $A \subseteq Y$ and $a = \dim W \le \dim Y \le \dim \widetilde{S}_Y = d(Y) \le a$, forcing $Y = \widetilde{S}_A$ and bounding $\deg \overline{\widetilde{S}_A} \le T^{C_{\mathrm{sp}}}$.
+Inverting $\Psi$ formally against $\exp(\sum_{j=1}^a u_j B_j) F_{\dR}(p)$ produces the Taylor expansion of $W$ with zero search, recovering $\overline{\widetilde{S}_A}$ and $\Ch_{\overline{\widetilde{S}_A}}$ directly.
+Descending along $\lambda\colon\widetilde{S}\to S$ via upstairs pullback equations and the upstairs incidence variety $\widetilde{\calI}$ (\Cref{prop:level-descent}) avoids any smoothness assumption at $\lambda(p)$ and handles arbitrary ramification and quotient singularities, completing \Cref{thm:main} and \Cref{cor:ao}.
+
+\subsection{Related Work}\label{subsec:related}
+
+Effective and algorithmic results for unlikely intersections on Shimura varieties and variations of Hodge structure have advanced rapidly along several distinct axes; \Cref{tab:comparison} summarizes the closest benchmarks.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{2.35cm}>{\raggedright\arraybackslash}p{2.65cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+    \toprule
+    \textbf{Work} & \textbf{Ambient Space} & \textbf{Input $X$} & \textbf{Output} & \textbf{Complexity \& Scope} \\
+    \midrule
+    Binyamini~\cite{Bin22} & $Y(1)^n$ (powers of modular curve) & Closed over number field $K$ & Maximal special subvarieties (AO) & $\poly_n(\delta_V, [K:\Q])$ steps; ineffective constant via Siegel \\
+    Binyamini--Daw~\cite{BD25} & Pure Shimura, neat, compact real center & Closed irred.\ with connection data & Constructible families of weakly optimal & Effective polynomial degree bounds; families may be infinite \\
+    Baldi--Urbanik~\cite{BU26} & Admissible integral VMHS & Filtered algebraic connection & Families of monodromically atypical & Effective finite families; individual members may be infinite \\
+    Jaswal~\cite{Jas26} & Pure Shimura (AO); Mumford $\mathcal{M}_\Upsilon$ & Closed geom.\ irred.\ over number field & Baily--Borel deg.\ bounds; AO listing on $\mathcal{M}_\Upsilon$ & Effective polynomial in $\deg, [K:\Q]$; explicit listing alg.\ on $\mathcal{M}_\Upsilon$ \\
+    OpenAI~\cite{OAI26-EZP} & Fixed mixed Shimura, congruence level & Locally closed (reducible) over $K$ & All $\Opt(X)$, defects, special closures & Computable (recursive bounds; exponential coefficient search) \\
+    \textbf{This paper} & \textbf{Fixed mixed Shimura (and fixed PG with descent)} & \textbf{Locally closed (reducible), dense bit-length $L$} & \textbf{All $\Opt(X)$, defects, special closures, Chow forms (+ AO)} & \textbf{Deterministic $\poly_S(L)$ bit time; fixed-$S$ preprocessing \& non-explicit exponents} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Comparison with closely related effective and algorithmic results for Andr\'e--Oort (AO) and Zilber--Pink.}
+  \label{tab:comparison}
+\end{table}
+
+\paragraph{Effective Andr\'e--Oort and powers of modular curves.}
+For powers of the modular curve $Y(1)^n$, Binyamini~\cite[Theorem~7]{Bin22} proved polynomial-time decidability of the Andr\'e--Oort problem in terms of the complexity parameter $\delta_V$ and $[K:\Q]$, with an ineffective constant arising from Siegel's lower bound for class numbers.
+For general pure Shimura varieties at neat product level, Jaswal~\cite[Theorem~1.1(i) and Corollary~9.7]{Jas26} established effective polynomial Baily--Borel degree, discriminant, and level bounds for maximal special subvarieties in terms of degree and field degree, together with a listing algorithm on Mumford's marked moduli spaces~\cite[Theorem~1.5]{Jas26}.
+In contrast, \Cref{cor:ao} applies to every fixed pure or mixed Shimura variety at congruence level (including reducible inputs) in deterministic $\poly_S(L)$ Turing bit time, with the trade-off that our bounds depend on coefficient bit-lengths as well as degrees and use non-explicit fixed-$S$ exponents.
+
+\paragraph{Weakly optimal families and effective Zilber--Pink.}
+Using differential-algebraic methods, Binyamini and Daw~\cite{BD25} compute constructible families of weakly optimal subvarieties on neat pure Shimura varieties with compact real center, and Baldi and Urbanik~\cite{BU26} compute finite families of maximal monodromically atypical subvarieties for admissible integral VMHS; in both settings a family may contain infinitely many members, whereas passing from weakly optimal to optimal subvarieties requires arithmetic height and Galois/comparison bounds.
+OpenAI~\cite[Theorems~1.1 and~1.2]{OAI26-EZP} established effective degree bounds for all complex subvarieties and computability for listing all optimal subvarieties, defects, and special closures on fixed mixed Shimura varieties.
+Our \Cref{thm:main} addresses the exact same enumeration task as~\cite[Theorem~1.2]{OAI26-EZP}, replacing its recursive bounds and exponential searches with deterministic polynomial bit complexity.
+
+\paragraph{Degree bounds for Hodge loci and symbolic deflation.}
+For pure variations of Hodge structure, Urbanik established polynomial height bounds for integral Hodge vectors on Siegel sets~\cite[Lemma~2.2]{Urb25} and polynomial degree bounds for projected Hodge loci~\cite[Corollary~1.26]{Urb24}.
+Our \Cref{thm:hodge-graph} gives a short linear coordinate bound $\|v\|_\infty \le C q(v)$ and extends both the coordinate bound and the total-degree bound to admissible \emph{mixed} variations while retaining the full graph in the algebraic de Rham bundle $\calV$, which is essential for tracking algebraic rank jumps in \Cref{sec:pg-enum}.
+On the algorithmic algebra side, our bordered-minor deflation (\Cref{lem:deflation}) is inspired by Macaulay-matrix and dual-space deflation methods for isolated singular polynomial roots such as Hauenstein--Mourrain--Sz\'ant\'o~\cite{HMS17}, adapted here to analytic period systems with controlled formal-series bit complexity.
+
+\subsection{Organization}\label{subsec:org}
+
+In \Cref{sec:prelim}, we formalize the dense number-field encoding model, review deterministic polynomial-bit-time subroutines in computer algebra and real algebraic geometry, and recall the mixed Shimura and path-geometric inputs from~\cite{OAI26-EZP}.
+In \Cref{sec:hodge-bounds}, we prove the linear coordinate and total-degree bounds for mixed integral Hodge graphs (\Cref{thm:hodge-graph}) and deduce the polynomial arithmetic bounds for optimal subvarieties under $\Qbar$-descent (\Cref{thm:arith-bounds}).
+In \Cref{sec:isolated-zeros}, we construct the period zero-testing, exact Hodge-image recovery, and piecewise polynomial approximation algorithms (\Cref{prop:zero-test}) and prove the multiplicity-agnostic isolated algebraic zero enumeration theorem (\Cref{thm:isolated-zeros}).
+In \Cref{sec:branch-recovery}, we establish bordered-minor branch deflation (\Cref{lem:deflation}), formal implicit bit-length bounds (\Cref{lem:implicit-bits}), branch-to-variety reconstruction (\Cref{lem:branch-rec}), spurious-sample certification (\Cref{prop:spurious}), and normalized Chow-form recovery (\Cref{prop:chow}).
+In \Cref{sec:pg-enum}, we combine these modules with deterministic grid slicing (\Cref{lem:grid-slice}) and de Rham Lie-algebra rank computation (\Cref{prop:generic-mt}) to prove \Cref{thm:pg-enum} and \Cref{cor:delta}.
+In \Cref{sec:mixed-shimura}, we specialize to fixed mixed Shimura varieties, establish search-free special-closure recovery (\Cref{prop:special-closure}) and ramification-proof level descent (\Cref{prop:level-descent}), and prove \Cref{thm:main} and \Cref{cor:ao}.
+We conclude in \Cref{sec:concluding} with a discussion of limitations and open problems.

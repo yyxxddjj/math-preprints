@@ -1,0 +1,303 @@
+\section{Integral Hodge Graphs and Polynomial Arithmetic Bounds}\label{sec:hodge-bounds}
+
+This section establishes the two geometric and arithmetic finiteness foundations needed for polynomial-time enumeration.
+First, in \Cref{subsec:hodge-graph}, we prove a linear coordinate bound and a polynomial total-degree bound for the graph $Z_H$ of integral Hodge classes of bounded graded-zero self-intersection in an arbitrary admissible graded-polarizable integral variation of mixed Hodge structure (\Cref{thm:hodge-graph}).
+Second, in \Cref{subsec:arith-bounds}, we combine \Cref{thm:hodge-graph} with OpenAI's finite-precision comparison theorem (\Cref{thm:oai-period}) to prove that for any fixed PG variation satisfying the $\Qbar$-Descent Property, all complex $e$-optimal subvarieties of a locally closed input $X$ of budget $T$ have polynomial Chow complexity, polynomial total degree, and uniformly polynomial integral Hodge basis coordinates across all designated sectors (\Cref{thm:arith-bounds}).
+
+\subsection{Linear Coordinate Bounds and Total Degree of Integral Hodge Graphs}\label{subsec:hodge-graph}
+
+Let $B$ be a smooth complex quasi-projective variety, and let $\VV$ be an admissible, graded-polarizable integral variation of mixed Hodge structure on $B$ with torsion-free lattice $\VV_\Z$, saturated weight filtration $W_i \VV_\Z = W_i \VV_\Q \cap \VV_\Z$, and quasi-unipotent local monodromy at infinity.
+Write $\calV$ for the associated algebraic flat vector bundle with regular singular connection $\nabla$, and set $r := \rank W_0 \VV$.
+Fix an integral polarization $Q$ on the pure weight-zero graded piece $\Gr^W_0 \VV$ (multiplying a rational polarization by a fixed positive integer to clear denominators).
+
+For a point $b \in B(\C)$ and an integral Hodge class $v \in W_0 \VV_{\Z,b} \cap F^0 \VV_{\C,b}$, let $[v]_0 \in \Gr^W_0 \VV_{\Z,b}$ denote its weight-zero projection and define
+\[
+  q(v) := Q([v]_0, [v]_0).
+\]
+Since $[v]_0$ is a pure $(0,0)$-class on which the Weil operator acts as the identity, $q(v)$ equals the squared Hodge norm of $[v]_0$, so $q(v) \ge 0$.
+Moreover, $q(v) = 0$ implies $[v]_0 = 0$, hence $v \in W_{-1}\VV_{\Q,b} \cap F^0 \cap \overline{F^0} = 0$ because $\Gr^W_k$ has $F^0 \cap \overline{F^0} = 0$ for all $k < 0$ (equivalently, $\Hom_{\mathrm{MHS}}(\Q(0), W_{-1}\VV_b) = 0$).
+
+For any real $H \ge 1$, consider the \emph{integral Hodge graph} inside the total space of the algebraic bundle $\calV$:
+\[
+  Z_H := \bigl\{(b, c(b)v) \in \calV : b \in B(\C),\; v \in W_0 \VV_{\Z,b} \cap F^0 \VV_{\C,b},\; q(v) \le H\bigr\},
+\]
+where $c(b)\colon \VV_{\C,b} \xrightarrow{\sim} \calV_b$ is the Betti--de Rham comparison isomorphism (the definition of $Z_H$ is independent of the choice of flat marking).
+
+\begin{theorem}[Linear Coordinate and Total-Degree Bounds for Mixed Integral Hodge Graphs]\label{thm:hodge-graph}
+Let $\VV$ be an admissible graded-polarizable integral variation of mixed Hodge structure on a smooth complex quasi-projective base $B$ with $r = \rank W_0\VV$, and fix a locally closed projective embedding of the total space $\calV$ (and of $B$).
+\begin{enumerate}[label=(\roman*)]
+  \item \textbf{Linear coordinate bound.}
+  For any fixed finite collection of open semialgebraic (or $\R_{\an,\exp}$-definable) subsets $O \subset B(\C)$ equipped with flat lattice markings of $\VV_\Z$, there exists a constant $C > 0$ (depending only on $\VV$ and the fixed marked charts) such that for every $b \in O$ and every integral Hodge class $v \in W_0\VV_{\Z,b} \cap F^0\VV_{\C,b}$,
+  \begin{equation}\label{eq:linear-coord-bound}
+    \|v\|_\infty \le C\, q(v).
+  \end{equation}
+  \item \textbf{Algebraicity, finiteness, and polynomial total degree.}
+  For every $H \ge 1$, the set $Z_H$ is a closed algebraic subvariety of $\calV$, and the projection $\pi\colon Z_H \to B$ is a finite algebraic morphism.
+  The sum of the degrees of the projective closures of all distinct irreducible components of $Z_H$ (counted without multiplicities) is $O_\VV((1+H)^r)$.
+  The same $O_\VV((1+H)^r)$ total-degree bound holds for the closed algebraic image $\pi(Z_H) \subseteq B$, as well as for the subsets defined by $0 < q(v) \le H$ or $q(v) = h \le H$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We first establish the linear coordinate bound~\eqref{eq:linear-coord-bound} on local sectors near a normal crossings compactification, pass from pure weight zero to the mixed variation, and then deduce algebraicity, finiteness, and the total-degree bound.
+
+\paragraph{Step 1: Reduction to biholomorphic narrow vertical sub-strips with unipotent monodromy.}
+Choose a smooth projective compactification $\overline{B}$ of $B$ such that $D = \overline{B} \setminus B$ is a simple normal crossings divisor.
+Cover $\overline{B}$ by finitely many algebraic \'etale polydisk coordinate charts $(\Delta^*(R))^a \times (\Delta(R))^{d-a}$ (with $d = \dim B$ and chart radius $R > 0$) on which the variation is defined; in each punctured factor, passing to a fixed finite ramified power cover $z_j = w_j^{N_j}$ makes the quasi-unipotent local monodromy unipotent, and after normalizing the chart radius to $1$ there exists a threshold $\eta \ge 1$ for which the reducedness estimate of~\cite[\S4.5]{BKT20} and the $\mathfrak{sl}_2$-splitting bound of~\cite[Theorem~5.4]{BBKT24} hold on the vertical strip $\{0 < x_j < 2,\; y_j > \eta\}$.
+
+Choose smaller closed subpolydisks still covering $\overline{B}$ with radii small enough relative to $R$ and $\eta$:
+\begin{itemize}
+  \item in each punctured factor, take $0 < |z_j| \le r_j$ with $r_j < e^{-2\pi\eta N_j} R$;
+  \item in each unpunctured factor, take $|z_j| \le \eps$ with $3\eps < e^{-2\pi\eta}(R - 2\eps)$, and shift the origin to $z_0 = 2\eps$, embedding $\{|z_j| \le \eps\}$ into the punctured disk $\{0 < |z_j - z_0| < R - 2\eps\} \subset \{|z_j| < R\}$ (with trivial, hence unipotent, local monodromy, $N_j = 1$) so that $|z_j - z_0| \le 3\eps < e^{-2\pi\eta}(R - 2\eps)$.
+\end{itemize}
+In every coordinate $j$, the rescaled radial coordinate lies below $e^{-2\pi\eta}$, so its preimage under $w_j = e^{2\pi i \tau_j}$ lies in $\{y_j > \eta\}$.
+Finally, partition the angular coordinates by finitely many overlapping open \emph{narrow sub-strips}
+\[
+  \Sigma_\alpha := \Bigl\{\tau = (x_1+iy_1,\dots,x_d+iy_d) \in \mathbb{H}^d : a_{\alpha,j} < x_j < a_{\alpha,j} + \frac{1}{2 N_j},\; y_j > \eta\Bigr\}
+\]
+(with $a_{\alpha,j} \in [0, 1]$ chosen from a fixed finite grid of step at most $\frac{1}{4 N_j}$).
+Each $\Sigma_\alpha$ sits inside the vertical strip $\{0 < x_j < 2,\; y_j > \eta\}$, its image $U_\alpha := f_\alpha(\Sigma_\alpha) \subset B(\C)$ is open, the restriction $f_\alpha|_{\Sigma_\alpha}\colon \Sigma_\alpha \xrightarrow{\sim} U_\alpha$ is a \emph{biholomorphism} (since the horizontal width is strictly less than $1/N_j$), and the finitely many open sets $U_\alpha$ cover $B(\C)$.
+
+\paragraph{Step 2: Linear bound in pure weight zero.}
+Consider first the pure weight-zero polarized graded variation $\Gr^W_0 \VV$ pulled back to a vertical strip $\Sigma_\alpha \subset \{0 < x_j < 2,\; y_j > \eta\}$.
+By Bakker, Klingler, and Tsimerman~\cite[\S4.5, Definition~4.11 and proof of Theorem~1.5]{BKT20} (noting that the erratum~\cite[\S1.5]{BKT20} leaves the reducedness claim on the symmetric space of positive definite forms on vertical strips intact), after partitioning $\Sigma_\alpha$ into finitely many sectors corresponding to orderings of $(y_1, \dots, y_d)$, on each sector there exist a fixed rational basis $e = (e_1, \dots, e_m)$ of $\Gr^W_0 \VV_\Q$ and a constant $C_0 > 0$ such that the Hodge metric $h_\tau(u_1, u_2) = Q(C_\tau u_1, \overline{u_2})$ is $(e, C_0)$-reduced: its real symmetric matrix $h = (h_{ij})$ in the basis $e$ satisfies
+\[
+  |h_{ij}| \le C_0 h_{ii} \quad (\forall i, j) \qquad\text{and}\qquad \prod_{i=1}^m h_{ii} \le C_0 \det(h).
+\]
+Set $D := \operatorname{diag}(h_{11}, \dots, h_{mm})$.
+The matrix $D^{-1} h$ has all entries bounded in absolute value by $C_0$ and satisfies $\det(D^{-1} h) = \det(h)/\prod_i h_{ii} \ge C_0^{-1}$.
+Consequently, $(D^{-1}h)^{-1}$ has all entries uniformly bounded in absolute value by a constant $C_1$ depending only on $C_0$ and $m$.
+
+Let $w \in \Gr^W_0 \VV_\Z$ be a nonzero integral Hodge class at $\tau$, written as a coordinate column vector in the rational basis $e$, and write $q := Q(w, w) > 0$.
+Because $w$ has pure type $(0,0)$, the Weil operator $C_\tau$ satisfies $C_\tau w = w$, and in weight zero $C_\tau^2 = \mathrm{id}$ with $Q(C_\tau x, C_\tau y) = Q(x, y)$.
+Therefore, for every real vector $u$,
+\[
+  h_\tau(u, w) = Q(C_\tau u, w) = Q(C_\tau^2 u, C_\tau w) = Q(u, w),
+\]
+so in matrix form $hw = Qw$ (where $Q$ denotes the matrix of the bilinear form in the basis $e$).
+Since $e$ is a fixed rational basis, $Q$ is fixed rational, and $w$ belongs to the fixed integral lattice $\Gr^W_0 \VV_\Z$, there is a fixed constant $\delta > 0$ (the reciprocal of a common denominator) such that every nonzero coordinate $(hw)_i = (Qw)_i$ satisfies $|(hw)_i| \ge \delta$.
+On the other hand, Cauchy--Schwarz for the positive definite inner product $h_\tau$ yields
+\[
+  |(hw)_i| = |h_\tau(e_i, w)| \le \sqrt{h_{ii}\, h_\tau(w,w)} = \sqrt{h_{ii}\, q}.
+\]
+Hence:
+\begin{itemize}
+  \item if $h_{ii} < \delta^2 / q$, then $|(hw)_i| < \delta$, which forces $(hw)_i = 0$ and thus $(D^{-1}hw)_i = 0$;
+  \item if $h_{ii} \ge \delta^2 / q$, then $|(D^{-1}hw)_i| = |(hw)_i|/h_{ii} \le \sqrt{q/h_{ii}} \le q/\delta$.
+\end{itemize}
+In all cases $\|D^{-1}hw\|_\infty \le q/\delta$, and multiplying by $(D^{-1}h)^{-1}$ gives
+\[
+  \|w\|_\infty = \|(D^{-1}h)^{-1}(D^{-1}hw)\|_\infty \le m C_1 \delta^{-1}\, q.
+\]
+This bound holds for $w = 0$ trivially as well.
+
+\paragraph{Step 3: Lifting to the mixed variation and transferring to fixed charts.}
+For the mixed variation $\VV$ on $\Sigma_\alpha$, let $T_\tau \in \End(\VV_\R)$ be the semisimple grading operator of the functorial $\mathfrak{sl}_2$-splitting of Deligne~\cite[\S3.1 and Theorem~3.11]{BBKT24} (acting as $k\cdot\mathrm{id}$ on the weight-$k$ summand of the splitting).
+By Bakker, Brunebarbe, Klingler, and Tsimerman~\cite[Theorem~5.4]{BBKT24}, the $\mathfrak{sl}_2$-splitting map from $\Sigma_\alpha$ into the affine space of weight splittings is bounded on $\Sigma_\alpha$; since the unipotent group of weight splittings acts on a fixed reference grading by conjugation and inversion of unipotent matrices is polynomial, the matrix entries of $T_\tau$ in a fixed flat basis are uniformly bounded on $\Sigma_\alpha$.
+
+Fix a linear section $s\colon \Gr^W_0 \VV_\R \to W_0 \VV_\R$ of the quotient projection $W_0 \to \Gr^W_0$.
+Given any integral Hodge class $v \in W_0 \VV_{\Z,\tau} \cap F^0 \VV_{\C,\tau}$, the map $\Q(0) \to \VV_\tau$, $1 \mapsto v$, is a morphism of real mixed Hodge structures.
+By functoriality of the $\mathfrak{sl}_2$-splitting~\cite[Theorem~3.11]{BBKT24}, $v$ lies in the weight-$0$ summand of the splitting, i.e., $T_\tau v = 0$.
+Since $s([v]_0) - v \in W_{-1}\VV_\R$ is annihilated by the Lagrange projector onto the $0$-eigenspace, we have
+\[
+  v = \left(\prod_{\substack{k \ne 0 \\ \Gr^W_k \VV \ne 0}} \frac{T_\tau - k I}{-k}\right) s([v]_0).
+\]
+Uniform boundedness of $T_\tau$ on $\Sigma_\alpha$ therefore implies $\|v\|_\infty \ll \|[v]_0\|_\infty \ll q(v)$ on each sector of $\Sigma_\alpha$.
+
+Now let $O \subset B(\C)$ be any fixed marked $\R_{\an,\exp}$-definable (in particular, semialgebraic) open set.
+For each sub-strip $f_\alpha\colon \Sigma_\alpha \xrightarrow{\sim} U_\alpha \subset B(\C)$, the intersection $U_\alpha \cap O$ (equivalently, $\Sigma_\alpha \times_B O$) is $\R_{\an,\exp}$-definable, hence has finitely many connected components by o-minimality of $\R_{\an,\exp}$~\cite{vdD98}.
+On each connected component, the transition matrix between the flat lattice basis on $\Sigma_\alpha$ and the flat lattice basis on $O$ is locally constant, hence a single constant matrix in $\GL(\Z)$.
+Therefore~\eqref{eq:linear-coord-bound} holds on $O$ with a fixed constant $C$, proving~(i).
+
+\paragraph{Step 4: Algebraicity, finiteness, and total-degree bound.}
+Fix $H \ge 1$.
+Over each biholomorphic open sector $U_\alpha = f_\alpha(\Sigma_\alpha)$, the coordinate bound~\eqref{eq:linear-coord-bound} implies that every integral Hodge class $v$ with $q(v) \le H$ satisfies $\|v\|_\infty \le C H$ in the flat lattice basis of $W_0\VV_\Z$ on $\Sigma_\alpha$.
+Hence the index set $S_{\alpha, H} := \{v \in W_0\VV_\Z : q(v) \le H,\; \|v\|_\infty \le C H\}$ has cardinality at most $(2\lfloor CH\rfloor + 1)^r = O((1+H)^r)$.
+For each fixed $v \in S_{\alpha, H}$, because $f_\alpha\colon \Sigma_\alpha \xrightarrow{\sim} U_\alpha$ is a biholomorphism, the marked graph branch
+\[
+  G_{\alpha,v} := \bigl\{(b, c_\alpha(f_\alpha^{-1}(b))v) \in \calV : b \in U_\alpha,\; c_\alpha(f_\alpha^{-1}(b))v \in F^0 \calV_b\bigr\}
+\]
+is a closed complex analytic subset of $\calV|_{U_\alpha}$ (where $c_\alpha$ is the flat-to-algebraic comparison along $\Sigma_\alpha$), and satisfies $G_{\alpha,v} \subseteq Z_H$.
+Since $Z_H \cap \calV|_{U_\alpha} = \bigcup_{v \in S_{\alpha, H}} G_{\alpha, v}$ is a finite union of closed analytic subsets of $\calV|_{U_\alpha}$ and the open sets $U_\alpha$ cover $B(\C)$, $Z_H$ is a closed complex analytic subset of $\calV^{\an}$.
+The same local finiteness shows that $\pi(Z_H)$ is a closed complex analytic subset of $B^{\an}$ and that $\pi\colon Z_H^{\an} \to B^{\an}$ has finite fibers and is proper (for any compact $K \subset U_\alpha$, $f_\alpha^{-1}(K) \subset \Sigma_\alpha$ is compact, so $\pi^{-1}(K) \cap G_{\alpha,v}$ is compact for each $v \in S_{\alpha,H}$).
+
+By Bakker, Grimm, Schnell, and Tsimerman~\cite[Proposition~4.1 and Corollary~4.2]{BGST23}, because $\nabla$ has quasi-unipotent local monodromy at infinity (hence eigenvalues of modulus $1$), the flat and algebraic $\R_{\an,\exp}$-definable structures on $\calV$ coincide, and the map $\tau \mapsto (f_\alpha(\tau), c_\alpha(\tau))$ is $\R_{\an,\exp}$-definable with respect to the algebraic structure on $\calV$.
+Identifying $W_0\VV_\R \cong \R^r$ in the flat lattice basis on $\Sigma_\alpha$, since $F^0\calV \subset \calV$ is an algebraic subbundle, the family of sets
+\[
+  \mathcal{G}_\alpha := \bigl\{(\tau, v, b, \xi) : \tau \in \Sigma_\alpha,\; v \in \R^r,\; b = f_\alpha(\tau),\; \xi = c_\alpha(\tau)v \in F^0\calV_b\bigr\}
+\]
+is $\R_{\an,\exp}$-definable.
+In particular, each $G_{\alpha,v}$ is $\R_{\an,\exp}$-definable, so $Z_H$ and $\pi(Z_H)$ are closed complex analytic and $\R_{\an,\exp}$-definable subsets of the smooth algebraic varieties $\calV$ and $B$.
+By the definable Chow theorem of Peterzil and Starchenko~\cite[Theorem~4.4 and Corollary~4.5]{PS09} (see also~\cite[Theorem~4.13]{BKT20}), both $Z_H$ and $\pi(Z_H)$ are closed algebraic subvarieties, and the proper quasi-finite algebraic morphism $\pi\colon Z_H \to B$ is finite.
+
+Finally, fix a locally closed projective embedding $\calV \hookrightarrow \PP^M$.
+For each dimension $0 \le k \le \dim\calV$, choose a general linear subspace $L \subset \PP^M$ of codimension $k$.
+Then $L$ meets every $k$-dimensional irreducible component $W$ of $Z_H$ transversely at $\deg(\overline{W})$ distinct smooth points of $W$ lying inside $Z_H$ and avoiding all other irreducible components of $Z_H$.
+Each such point $p \in L \cap Z_H$ is an isolated point of $L \cap Z_H$; choosing $\alpha$ and $v \in S_{\alpha, H}$ such that $p \in G_{\alpha,v} \subseteq Z_H$, the point $p$ is a fortiori an isolated point of $L \cap G_{\alpha,v}$.
+As $(L, v)$ varies over the Grassmannian of codimension-$k$ planes and $v \in \R^r$, the sets of \emph{isolated points} of $L \cap G_{\alpha,v}$ form a single $\R_{\an,\exp}$-definable family of finite sets.
+By o-minimal uniform finiteness~\cite[Chapter~3, (2.13)]{vdD98}, there is a constant $C_{\alpha,k}$ independent of $(L, v)$ bounding the number of isolated points of $L \cap G_{\alpha,v}$.
+Summing over the finitely many charts $\alpha$, the $O((1+H)^r)$ integer vectors $v \in S_{\alpha, H}$, and $0 \le k \le \dim\calV$ yields
+\[
+  \sum_{W \text{ irred.\ comp.\ of } Z_H} \deg(\overline{W}) \le \sum_{k=0}^{\dim\calV} \sum_\alpha C_{\alpha,k}\cdot O((1+H)^r) = O_\VV((1+H)^r).
+\]
+Applying the identical argument to $\pi(Z_H) \subseteq B$ (and filtering by $0 < q(v) \le H$ or $q(v) = h$ inside each $G_{\alpha,v}$) completes the proof.
+\end{proof}
+
+\subsection{Polynomial Arithmetic Bounds under \texorpdfstring{$\overline{\mathbb{Q}}$}{Q-bar}-Descent}\label{subsec:arith-bounds}
+
+We now apply \Cref{thm:hodge-graph} and \Cref{thm:oai-period} to bound the complexity of all optimal subvarieties of a varying locally closed input $X$ on a fixed PG variation.
+
+Let $B/\Qbar$ be a fixed smooth connected quasi-projective variety with a fixed locally closed projective embedding $B \hookrightarrow \PP^M$ over $\Qbar$, and let $\HH$ be a fixed PG variation on $B$ (passed to level modulo $4$, with an adjoined Tate summand $\Q(1)$) equipped with its finite record and fixed finite cover by marked open semialgebraic sectors (\Cref{subsec:pg-prelim}).
+For an irreducible locally closed subvariety $Z \subseteq B$ defined over $\Qbar$, define its \emph{Chow complexity}
+\[
+  \mathcal{B}(Z) := \max\bigl\{2,\; \deg(\overline{Z}),\; [K(\Ch_{\overline{Z}}):\Q],\; \lceil h(\Ch_{\overline{Z}}) \rceil\bigr\},
+\]
+where $\Ch_{\overline{Z}}$ is the normalized reduced Chow form of the projective closure $\overline{Z} \subseteq \PP^M$, $K(\Ch_{\overline{Z}})$ is the number field generated by its coefficients, and $h(\Ch_{\overline{Z}})$ is its absolute logarithmic projective Weil height.
+For a locally closed subset $X \subseteq B$ over $\Qbar$, recall that $X$ has \emph{arithmetic budget} $T \in \Z_{\ge 2}$ if it is defined by a finite Boolean combination of homogeneous polynomial equations on $\PP^M$ over a single number field $K \subset \Qbar$ whose formula length, polynomial degrees, $[K:\Q]$, and absolute logarithmic coefficient heights are all at most $T$.
+
+\begin{theorem}[Polynomial Arithmetic and Total-Degree Bounds under $\Qbar$-Descent]\label{thm:arith-bounds}
+Assume that the fixed PG variation $(B,\HH)$ on level modulo $4$ satisfies the $\Qbar$-Descent Property: for every locally closed $X \subseteq B$ over $\Qbar$, every complex $e$-optimal subvariety $Z \in \calO_e(X)$ is defined over $\Qbar$.
+Then there exists an integer constant $C = C(B,\HH) \ge 1$ such that for every locally closed input $X \subseteq B$ of arithmetic budget $T \in \Z_{\ge 2}$:
+\begin{enumerate}[label=(\roman*)]
+  \item every $Z \in \calO_e(X)$ satisfies $\mathcal{B}(Z) \le T^C$, and
+  \begin{equation}\label{eq:poly-total-deg}
+    \sum_{Z \in \calO_e(X)} \deg(\overline{Z}) \le T^C;
+  \end{equation}
+  \item in each detector tensor construction $\rho \in \mathcal{R}$ of~\cite[Lemma~6.1]{OAI26-EZP}, the generic rational Hodge space of every $Z \in \calO_e(X)$ admits an integral basis (a $\Q$-basis consisting of lattice vectors) whose coordinates have absolute value at most $T^C$ in every designated sector marking meeting $Z^{\sm}$, uniformly under flat continuation along $Z^{\sm}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We establish~(i) for $\mathcal{B}(Z)$ and the single-sector basis bound by a non-principal ultrapower contradiction adapting~\cite[\S8]{OAI26-EZP} to varying inputs of budget $T$, propagate the integral basis bound across all sectors via \Cref{thm:hodge-graph}(i), and finally derive the total-degree bound~\eqref{eq:poly-total-deg} via \Cref{thm:hodge-graph}(ii).
+
+\paragraph{Step 1: Bounding $\mathcal{B}(Z)$ and the minimal integral basis size $\Lambda(Z)$.}
+Suppose toward a contradiction that no constant $C$ bounds $\mathcal{B}(Z)$ across all $T \in \Z_{\ge 2}$, inputs $X$ of budget $T$, and $Z \in \calO_e(X)$.
+Then for each integer $j \ge 1$ there exist $T_j \in \Z_{\ge 2}$, a locally closed input $X_j \subseteq B$ of budget $T_j$, and an $e$-optimal subvariety $Z_j \in \calO_e(X_j)$ (defined over $\Qbar$ by the $\Qbar$-Descent Property) with $\beta_j := \mathcal{B}(Z_j) > T_j^j$.
+Passing to a subsequence we may assume $s := \dim Z_j$ is constant.
+Work in a non-principal ultrapower $\mathcal{U}$ and drop the subscript $j$.
+Since $T_j \ge 2$, we have $\beta_j > 2^j \to \infty$, so $\beta = [\beta_j]$ is infinite while $T = [T_j] \le \beta^{1/j}$ for every standard $j$, hence $T = \beta^{o(1)}$.
+Note that $e$-optimality of $Z_j \in \calO_e(X_j)$ transfers to internal $e$-optimality of $Z$ in $X$ inside $\mathcal{U}$ by \L o\'s's theorem (since $d(\cdot)$ is determined by the fixed finite tensor list $\mathcal{R}$).
+
+We first choose a smooth algebraic point $b \in Z^{\sm}$ of arithmetic complexity $\beta^{O(1)}$.
+If $s = 0$, $Z = \{b\}$ is already a single algebraic point of complexity $\beta^{O(1)}$.
+Assume $s \ge 1$.
+Let $h_1, \dots, h_m$ ($m \le T$) be the atomic homogeneous polynomials in the Boolean formula of $X$, and let $I_0 := \{i : h_i|_Z \equiv 0\}$ and $I_1 := \{i : h_i|_Z \not\equiv 0\}$.
+Since $Z \subseteq X$ is irreducible and relatively closed in $X$, the dense Zariski-open subset $U_0 := \overline{Z} \cap B \setminus \bigcup_{i \in I_1} V(h_i)$ satisfies $U_0 \subseteq Z$.
+From the normalized Chow form of $\overline{Z}$ (using skew-symmetric matrix substitution as in~\cite[\S7.4 and \S17.4]{OAI26-EZP}), we obtain defining equations for $\overline{Z}$ over $K(\Ch_{\overline{Z}})$ of degree, field degree, and logarithmic height $\beta^{O(1)}$.
+Choosing a standard affine chart $\A^M \subset \PP^M$ meeting $Z$ densely (writing $Z^{\mathrm{aff}} := \overline{Z} \cap \A^M$) and $s$ independent coordinates $t = (t_1,\dots,t_s)$ such that $\pi_t\colon Z^{\mathrm{aff}} \to \A^s$ is dominant, let $Q_r(t, z_r) = 0$ be the projection hypersurface equation for each remaining coordinate $z_r$.
+By~\cite[Lemma~7.2]{OAI26-EZP}, the degrees, field degrees, and logarithmic heights of the $Q_r$ and their leading coefficients and discriminants are $\beta^{O(1)}$.
+Over the open locus $U_t \subset \A^s$ where all leading coefficients and discriminants of the $Q_r$ are nonzero, the scheme $\{Q_r = 0\}$ is finite \'etale over $U_t$, and $Z^{\mathrm{aff}} \cap \pi_t^{-1}(U_t)$ is an open-and-closed component of it that maps finitely and dominantly (hence surjectively) onto $U_t$.
+The bad locus in $\A^s$ to avoid comprises $\A^s \setminus U_t$ together with the projections of $\overline{Z} \setminus B$ and $\bigcup_{i \in I_1} (\overline{Z} \cap V(h_i))$.
+Since $|I_1| \le T \le \beta$ and each $h_i$ has degree at most $T \le \beta$, this bad locus in $\A^s$ is contained in a proper hypersurface of degree at most $\beta^{O(1)} + T \cdot (\beta T) \le \beta^{O(1)}$.
+An integer grid point $t_0 \in \{0, 1, \dots, \beta^{O(1)}\}^s$ avoids this hypersurface, so the fiber of $Z^{\mathrm{aff}}$ over $t_0$ is nonempty and consists entirely of smooth points in $U_0^{\sm} \subseteq Z^{\sm}$; selecting one point $b$ in this finite fiber gives $b \in U_0^{\sm}$ whose coordinates have degree, common field degree, and logarithmic height $\beta^{O(1)}$.
+
+Choose a designated sector $O$ containing $b$ and its flat marking (passing to a subsequence if necessary so $O$ is a single standard sector).
+Let $\Lambda \ge 2$ be the least integer such that in every detector construction $\rho \in \mathcal{R}$ of~\cite[Lemma~6.1]{OAI26-EZP}, the generic rational Hodge space of $Z$ has an integral basis whose coordinates in this marking have absolute value at most $\Lambda$.
+Set
+\[
+  u := \max(\beta, \Lambda).
+\]
+Then $u$ is infinite, $T = u^{o(1)}$ (so the entire input $X$ is low at scale $u$), the chosen integral basis entries have logarithmic height at most $\log u = u^{o(1)}$ (hence are low), and $b$ and the local \'etale chart data of $Z$ around $b$ have degrees, field degrees, and logarithmic heights at most $u^{O(1)}$.
+
+We now invoke the holomorphic sampling lemmas~\cite[Lemmas~8.2 and~8.3]{OAI26-EZP} on this local branch of $Z$ around $b$.
+Indeed, the proofs of~\cite[Lemmas~8.2 and~8.3]{OAI26-EZP} require only that $b$ and the local \'etale equations of $Z$ have degrees, field degrees, and logarithmic heights $u^{O(1)}$, and that the regularized comparison matrix $C_\reg$ and its inverse have standard bounds on the enlarged continuation sector~\cite[Lemma~10.3]{OAI26-EZP}; the varying input $X$ does not enter the local parametrization once $b \in U_0^{\sm}$ is chosen.
+Moreover, because each $h_i$ ($i \in I_1$) is a low polynomial not vanishing identically on $Z$,~\cite[Lemma~8.2(2)]{OAI26-EZP} guarantees $|h_i(x(z))| \ge \exp(-u^C) > 0$ throughout the rescaled polydisk $|z_j| < 2$, keeping the entire sampled open piece inside $U_0^{\sm} \subseteq Z \subseteq X$.
+Thus, for a sufficiently large standard precision exponent $g > 0$, there exists a parametrization $x = x(z)$ on $|z_j| < 2$ (obtained by translating and rescaling $t$ with scale and inverse scale at most $\exp(u^{O(1)})$) and a sampled point $p = (x, c(x))$ on the comparison graph (with $x \in U_0^{\sm} \subseteq Z \subseteq X$) such that:
+\begin{enumerate}[label=(\arabic*)]
+  \item $p$ is moderate (at precision $g$), and every low polynomial on the base chart not vanishing identically on $Z$ satisfies $|f(x)| \ge \exp(-u^{O(1)})$; in particular, $x$ has gap and every low base polynomial vanishing at $x$ vanishes on $Z$;
+  \item for every low polynomial $P$ on the frame chart, if $P(p)$ is negligible then $\partial_{z_j}(P \circ p)(z)$ is negligible for every $1 \le j \le s$.
+\end{enumerate}
+
+Let $A$ be the residue low locus of $p$ in the frame chart, and let $L$ be the residue low locus of $x$ on the base (= exact low locus of $x$, since $x$ has gap).
+By~\cite[Theorem~7.6(ii)]{OAI26-EZP} (\Cref{thm:oai-period}(ii)), there exists a representative $q = (y, c(y)) \in A$ with gap lying on the comparison graph in the continued marking.
+Because $X$ is low and locally closed, write $X = \overline{X} \setminus E$ with $\overline{X}, E$ closed and low~\cite[Lemma~7.2]{OAI26-EZP}.
+Since $x \in X \subseteq \overline{X}$ and $x \notin E$, we have $L \subseteq \overline{X}$ and $L \not\subseteq E$, so $Y := \overline{L}^B \cap X$ is an internal low irreducible relatively closed subvariety of $X$ sharing a dense open with $L$ (hence $G_Y = G_L$ and $d(Y) = d(L)$).
+By property~(1), every low base equation vanishing at $x$ vanishes on $Z$, so $Z \subseteq Y$.
+By gap at $x$ and congruence $y \equiv x$, we also have $y \in Y$.
+
+Consider the algebraic map $\pi(x', \sigma) := (x', \sigma^{-1} F_{\dR}(x'))$ on the frame chart.
+The generic group $G_Z$ has low equations (defined by the integral basis of size at most $\Lambda \le u$, whose entries have logarithmic height at most $\log u$).
+By~\cite[Lemma~6.2]{OAI26-EZP}, the flags induced by cocharacters of $G_{Z,\C}$ with the prescribed Hodge indices form finitely many orbits; the Zariski closure $\calF_Z$ of the union of those orbits of dimension $d(Z)$ is low by fixed-dimension elimination~\cite[\S8.2]{OAI26-EZP}.
+Pulling back homogeneous equations of $\calF_Z$ along $\pi$ gives low equations vanishing at $p$ (by~\cite[Lemma~6.2]{OAI26-EZP}), hence negligible at $q$, hence zero at $q$ by gap, and therefore vanishing identically on $A$.
+This yields
+\[
+  \dim \overline{\pi(A)} \le \dim Y + d(Z).
+\]
+On the other hand, let $v_1, \dots, v_s$ be the moderate coordinate derivatives $\partial_{z_j} p(z)$ at $p$.
+Let $J$ be the Jacobian at $q$ of low equations cutting out $A$ smoothly at $q$.
+By property~(2) and congruence $q \equiv p$, $J v_j$ is negligible; by horizontality of $p(z)$ and congruence, $\Omega_q(v_j)$ is negligible.
+Since $q$ has gap, a maximal invertible submatrix of the stacked linear system $(J, \Omega_q)$ has moderate inverse by Cramer's rule, allowing a negligible perturbation of $v_1, \dots, v_s$ to exact solutions $\tilde{v}_1, \dots, \tilde{v}_s \in \ker(\Omega_q|_{T_q A})$.
+Because the base $t$-projections of $v_1, \dots, v_s$ form a scalar multiple of the identity with moderate inverse, linear independence of their base projections survives the negligible perturbation.
+
+Writing $F(x') := c(x')^{-1} F_{\dR}(x')$, differentiating $\pi(x', \sigma) = (x', \Phi^{-1} F(x'))$ at $q$ (where $\Phi(q) = I$) gives for $d\pi_q(v) = (\xi, \eta)$:
+\[
+  dF_y(\xi) - \eta = \Omega_q(v)\cdot F(y).
+\]
+By \Cref{thm:oai-period}(ii), $\Omega_q(T_q A) = \Lie(G_Y)_\C$, so the image of the linear map $(\xi, \eta) \mapsto dF_y(\xi) - \eta$ on $d\pi_q(T_q A)$ has dimension $d(Y)$ by~\cite[Lemma~6.2]{OAI26-EZP}.
+Its kernel on $d\pi_q(T_q A)$ contains the images of $\tilde{v}_1, \dots, \tilde{v}_s$, which have linearly independent first components $\xi$ and thus span a subspace of dimension at least $s$.
+Therefore,
+\[
+  d(Y) + s \le \rank\bigl(d\pi_q|_{T_q A}\bigr) \le \dim \overline{\pi(A)} \le \dim Y + d(Z),
+\]
+using smoothness of $A$ at $q$ in characteristic zero for the middle inequality.
+Rearranging gives $e(Y) = d(Y) - \dim Y \le d(Z) - s = e(Z)$.
+Since $Z \subseteq Y \subseteq X$ are irreducible and relatively closed in $X$, internal $e$-optimality of $Z$ forces $Y = Z$.
+Because $Y$ is low, $Z$ is low, whence $\beta = \mathcal{B}(Z) \le u^{o(1)}$.
+Applying \Cref{thm:oai-period}(i) to this low irreducible $Z$ at its smooth point $b$ in the standard sector $O$ produces rational bases of the generic Hodge spaces in each $\rho \in \mathcal{R}$ with numerators and denominators bounded by $u^{o(1)}$.
+Clearing at most the fixed rank number of denominators gives integral bases with entries bounded by $u^{o(1)}$, so $\Lambda \le u^{o(1)}$.
+Hence $u = \max(\beta, \Lambda) \le u^{o(1)}$, a contradiction.
+
+Thus there exists $C_1 \in \Z_{\ge 1}$ such that $\mathcal{B}(Z) \le T^{C_1}$ for all $Z \in \calO_e(X)$.
+Now if no constant $C_2$ bounded the minimal integral generic-Hodge basis size $\Lambda(Z)$ at some smooth point and designated sector, then for each $j \ge 1$ we could find $(X_j, Z_j)$ of budget $T_j$ whose minimal integral basis size exceeds $T_j^j$ at every smooth point and sector; picking a point $b_j \in Z_j^{\sm}$ in a fixed standard sector $O_0$ (after passing to a subsequence) and setting $u = [\Lambda_j]$ already makes $Z$ low (since $\mathcal{B}(Z_j) \le T_j^{C_1} = u^{o(1)}$), and \Cref{thm:oai-period}(i) again gives $\Lambda \le u^{o(1)}$, a contradiction.
+Hence every $Z \in \calO_e(X)$ admits a smooth point $b_0 \in Z^{\sm}$ in some designated sector $O_0$ where every detector construction $\rho \in \mathcal{R}$ has an integral basis of generic Hodge vectors with coordinate absolute values at most $T^{C_2}$.
+
+\paragraph{Step 2: Uniform integral basis bounds across all sectors.}
+Fix $Z \in \calO_e(X)$ and an integral basis of generic Hodge vectors $\{v_{\rho, \ell}\}$ at $b_0 \in Z^{\sm}$ in sector $O_0$ with $\|v_{\rho, \ell}\|_\infty \le T^{C_2}$.
+Each $\rho \in \mathcal{R}$ is an admissible graded-polarizable integral variation of mixed Hodge structure with fixed integral polarization $Q_\rho$ on $\Gr^W_0 \rho$, so $q_\rho(v_{\rho, \ell}) \le O(T^{2C_2})$.
+Because $(B,\HH)$ is on level modulo $4$,~\cite[Lemma~6.3]{OAI26-EZP} ensures that monodromy along the connected smooth locus $Z^{\sm}$ fixes every generic Hodge vector $v_{\rho,\ell}$.
+Therefore each $v_{\rho,\ell}$ extends as a single-valued flat integral Hodge class along all of $Z^{\sm}$ with constant graded-zero self-intersection $q_\rho(v_{\rho,\ell}) \le O(T^{2C_2})$.
+By \Cref{thm:hodge-graph}(i), in \emph{every} designated marked open sector $O$ meeting $Z^{\sm}$, the flat coordinates of $v_{\rho,\ell}$ satisfy $\|v_{\rho,\ell}\|_\infty \le C_\rho\, q_\rho(v_{\rho,\ell}) \le T^{C_3}$.
+This proves~(ii).
+
+\paragraph{Step 3: Polynomial total-degree bound.}
+For each $\rho \in \mathcal{R}$, set $r_\rho := \rank W_0 \rho$ and form the fixed direct-sum variation
+\[
+  \WW := \bigoplus_{\rho \in \mathcal{R}} \rho^{\oplus r_\rho},
+\]
+with algebraic de Rham bundle $\calW \to B$, fixed integral polarization $Q_\WW = \bigoplus_\rho Q_\rho^{\oplus r_\rho}$ on $\Gr^W_0 \WW$, and rank $R_\WW := \rank W_0 \WW = \sum_{\rho \in \mathcal{R}} r_\rho^2$.
+Fix a locally closed projective embedding $\calW \hookrightarrow \PP^{M_0}$, and embed $\calW$ via the Segre embedding of the graph of $\pi\colon \calW \to B \hookrightarrow \PP^M$:
+\[
+  \calW \hookrightarrow \PP^{M_0} \times \PP^M \hookrightarrow \PP^{K_{\mathrm{Seg}}}.
+\]
+Padding each integral basis of generic Hodge vectors of $Z \in \calO_e(X)$ with zeros to length $r_\rho$ yields a single-valued integral Hodge class $v_Z \in W_0 \WW_\Z$ along $Z^{\sm}$ with $q_\WW(v_Z) \le H_0 := T^{C_4}$ (for a fixed $C_4 \in \Z_{\ge 1}$ depending only on $(B,\HH)$).
+
+Consider the closed algebraic integral Hodge graph $Z_{H_0} \subset \calW$ of \Cref{thm:hodge-graph}(ii) in the fixed Segre embedding $\calW \hookrightarrow \PP^{K_{\mathrm{Seg}}}$, which is finite over $B$ and has sum of Segre degrees of projective closures of irreducible components bounded by $D_{\mathrm{init}} := O_\WW((1 + H_0)^{R_\WW}) = T^{O(1)}$.
+We claim that every $Z \in \calO_e(X)$ equals $\pi(J)$ for some irreducible component $J$ of $Z_{H_0}|_X := Z_{H_0} \cap \pi^{-1}(X)$.
+Indeed, pick a smooth very general point $z \in Z^{\sm}$.
+The holomorphic map $s\colon Z^{\sm} \to Z_{H_0}|_X$, $b \mapsto (b, c_\WW(b) v_Z)$, from the connected complex manifold $Z^{\sm}$ expresses $Z^{\sm} = \bigcup_i s^{-1}(J_i)$ as a finite union of closed complex analytic subsets indexed by the irreducible components $J_i$ of $Z_{H_0}|_X$; hence $s(Z^{\sm}) \subseteq J$ for some irreducible component $J$.
+Since $\pi\colon Z_{H_0} \to B$ is finite, $\pi|_{Z_{H_0}|_X}\colon Z_{H_0}|_X \to X$ is finite and therefore closed; hence $W := \pi(J)$ is an irreducible relatively closed subvariety of $X$ containing $Z$.
+Pass to a smooth resolution $\nu\colon \widetilde{J} \to J$ and pick \emph{any} preimage $\tilde{z} \in \nu^{-1}(z, c_\WW(z) v_Z) \subset \widetilde{J}$ (which exists by surjectivity of $\nu$).
+Over any biholomorphic open sector $U_\alpha \subset B(\C)$ from Step~1 of \Cref{thm:hodge-graph}, $J^{\sm} \cap \calW|_{U_\alpha}$ is covered by finitely many closed analytic flat-graph subsets $G_{\alpha,w}$, so the pulled-back tautological section $\tilde{\tau}$ of $(\pi\circ\nu)^*\calW$ is flat on a nonempty open subset of $\widetilde{J}$ and therefore flat everywhere on connected $\widetilde{J}$ by the identity theorem.
+Since $\nu(\widetilde{J}) \subseteq Z_{H_0}$, $\tilde{\tau}$ is an integral Hodge section on all of $\widetilde{J}$, and at $\tilde{z}$ it equals $c_\WW(z) v_Z$.
+Consequently, in the compatible flat marking at $\tilde{z}$, $G_{\widetilde{J}}$ fixes $v_Z$, whence $G_{\widetilde{J}} \subseteq M_{v_Z} = G_Z$.
+By~\cite[Lemma~6.2]{OAI26-EZP}, the flag $F_z$ at $\tilde{z}$ lies in the $G_{\widetilde{J}}(\C)$-orbit of dimension $d(\widetilde{J}) = d(W)$, giving $d(W) = \dim_\C(G_{\widetilde{J}}(\C)\cdot F_z) \le \dim_\C(G_Z(\C)\cdot F_z) = d(Z)$ and hence $e(W) \le e(Z)$.
+By $e$-optimality of $Z$ in $X$, we must have $W = Z$.
+
+It remains to bound the sum of Segre degrees of the projective closures of all irreducible components of $Z_{H_0}|_X$.
+Let $h_1(Y), \dots, h_m(Y)$ ($m \le T$, $\deg h_i \le T$) be the atomic homogeneous polynomials on $\PP^M$ defining $X$.
+Starting from the list of irreducible components of $Z_{H_0}$ (of total Segre degree $D_{\mathrm{init}}$), refine the collection of locally closed irreducible strata inductively for $i = 1, \dots, m$: each current irreducible stratum $V$ splits into at most one open stratum $V \cap \{h_i(Y) \ne 0\}$ (having the same dimension and Segre closure degree $\deg_{\mathrm{Segre}} \overline{V}$) and the irreducible components of $V \cap \{h_i(Y) = 0\}$.
+If $h_i(Y)|_V \equiv 0$, only the closed side is nonempty and keeps $\overline{V}$.
+Otherwise, choose a linear form $\ell(X) = \sum_a \alpha_a X_a$ on $\PP^{M_0}$ not vanishing identically on $\overline{V}$ or on any irreducible component of $V \cap \{h_i(Y) = 0\}$; then in the Segre coordinates $Z_{ab} = X_a Y_b$ on $\PP^{K_{\mathrm{Seg}}}$, the polynomial
+\[
+  \widetilde{h}_{i,\ell}(Z) := h_i\!\left(\sum_a \alpha_a Z_{a,0},\, \dots,\, \sum_a \alpha_a Z_{a,M}\right)
+\]
+is homogeneous of \emph{exact} degree $\deg(h_i) \le T$, and every irreducible component of $V \cap \{h_i(Y) = 0\}$ has strictly smaller dimension than $V$ and is an irreducible component of $\overline{V} \cap \{\widetilde{h}_{i,\ell} = 0\}$.
+By Fulton's refined B\'ezout theorem~\cite[Example~8.4.6]{Fulton98}, their Segre closure degrees sum to at most $(\deg h_i)\deg_{\mathrm{Segre}}(\overline{V}) \le T \deg_{\mathrm{Segre}}(\overline{V})$.
+Along any root-to-leaf path in this branching tree of depth $m$, a strict dimension-dropping closed branch can occur at most $d_{\calW} := \dim \calW$ times.
+Summing over all choices of at most $d_{\calW}$ strict closed-branch positions among $\{1, \dots, m\}$, the total Segre degree of all leaf strata across all realizable zero/nonzero patterns of $(h_1, \dots, h_m)$ on $Z_{H_0}$ is at most
+\begin{equation}\label{eq:tree-bezout}
+  D_{\mathrm{init}} \sum_{k=0}^{d_{\calW}} \binom{m}{k} T^k \le D_{\mathrm{init}} \sum_{k=0}^{d_{\calW}} T^{2k} = O\bigl(D_{\mathrm{init}}\, T^{2 d_{\calW}}\bigr) = T^{O(1)}.
+\end{equation}
+Every irreducible component $J$ of $Z_{H_0}|_X$ (and more generally of $Z_{H_0}|_{X_\sigma}$ for any realizable pattern piece $X_\sigma$) equals the relative closure of at least one leaf stratum $V$ with $\overline{V} = \overline{J}$, and distinct irreducible components $J$ have distinct closures $\overline{J}$; thus the sum of Segre degrees of all irreducible components $J$ is $T^{O(1)}$.
+Finally, because $\pi|_J\colon J \to \pi(J)$ is finite surjective of dimension $k = \dim J$, intersecting $\pi(J)$ with $k$ general hyperplanes in $\PP^M$ shows directly that $\deg_{\PP^M}(\overline{\pi(J)}) \le \deg_{\mathrm{Segre}}(\overline{J})$, establishing~\eqref{eq:poly-total-deg}.
+\end{proof}

@@ -1,0 +1,272 @@
+\section{Smooth Branch Deflation and Algebraic Closure Recovery}\label{sec:branch-recovery}
+
+\Cref{thm:isolated-zeros} recovers isolated algebraic sample points $p = (t_0, z_0)$ on a complex slice $t = t_0$ of a period system $F(t, z) = 0$.
+To reconstruct a positive-dimensional optimal subvariety $Z$ passing through $p$, we face two geometric obstacles: first, $F$ may be non-reduced along the entire branch $Z$ (so $D_z F(p)$ need not have rank $n$); second, a spurious sample point $p$ produced by an arbitrary slice must not corrupt the output with fake varieties or non-termination.
+In this section we solve both problems purely algebraically via bordered-minor deflation (\Cref{subsec:deflation}), formal implicit bit-length control (\Cref{subsec:implicit-bits}), branch-to-variety reconstruction (\Cref{subsec:branch-rec}), spurious-sample certification (\Cref{subsec:spurious}), and normalized Chow-form computation (\Cref{subsec:chow}).
+
+\subsection{Restoring Full Vertical Rank via Bordered Minors}\label{subsec:deflation}
+
+Let $F = (F_1, \dots, F_l)$ be holomorphic functions of $(t, z) \in \C^s \times \C^n$ near $p = (t_0, z_0)$ with $F(p) = 0$, and assume that $z_0$ is an isolated zero of $F(t_0, z) = 0$.
+Let $I := (F_1(t_0, z_0 + w), \dots, F_l(t_0, z_0 + w)) \subset \C\{w\}$ and $\frakm := (w)$.
+Since $z_0$ is isolated and $F(p) = 0$, we have $\frakm^a \subseteq I \subseteq \frakm$ for some finite $a \ge 1$, so the nonnegative integer
+\[
+  k := \max\{a \ge 0 : \frakm^a \not\subset I\}
+\]
+is well-defined and satisfies $0 \le k \le \dim_\C(\C\{w\}/I) - 1$.
+
+For $(t, z)$ varying in a neighborhood of $p$, form the truncated Macaulay matrix
+\[
+  M_k(t, z) := \bigl[\, w^\mu F_i(t, z + w) \bmod \frakm^{k+1} \,\bigr]_{1 \le i \le l,\; |\mu| \le k},
+\]
+whose rows are indexed by the monomial basis of $J_k = \C[w]/\frakm^{k+1}$ and whose columns are indexed by pairs $(i, \mu)$.
+Put $h := \rank M_k(p)$, and select an invertible $h \times h$ pivot submatrix $A(p)$ of $M_k(p)$ (choosing $h$ rows and $h$ columns, not necessarily with matching indices; if $h = 0$, take the empty $0 \times 0$ matrix of determinant $1$).
+For every remaining row index $\alpha$ and remaining column index $\beta$, let $D_{\alpha\beta}(t, z)$ denote the $(h+1)\times(h+1)$ minor of $M_k(t, z)$ obtained by bordering $A(t, z)$ with row $\alpha$ and column $\beta$.
+
+\begin{lemma}[Bordered-Minor Deflation]\label{lem:deflation}
+In the setting above, all bordered minors $D_{\alpha\beta}(t, z)$ vanish at $p$, and their vertical differentials $\{d_z D_{\alpha\beta}(p)\}$ jointly have full rank $n$.
+Consequently, one can select $n$ bordered minors $D_1, \dots, D_n$ whose common zero germ near $p$ is a smooth $s$-dimensional holomorphic graph $z = g(t)$.
+Moreover, if $F$ admits a smooth $s$-dimensional holomorphic solution branch $Z_{\mathrm{br}}$ through $p$ along which $\rank M_k(t, z) \le h$, then the graph $z = g(t)$ coincides with the germ of $Z_{\mathrm{br}}$ at $p$.
+\end{lemma}
+
+\begin{proof}
+If $n = 0$, the empty system of equations defines the full base chart $t$ and there is nothing to prove.
+Assume $n \ge 1$.
+After permuting rows and columns, write $M_k(t, z) = \begin{pmatrix} A & B \\ C & E \end{pmatrix}$ with $\det A(p) \ne 0$.
+By the Schur complement determinant identity, up to sign,
+\[
+  D_{\alpha\beta}(t, z) = \pm \det\bigl(A(t, z)\bigr)\cdot \bigl(E - C A^{-1} B\bigr)_{\alpha\beta}(t, z).
+\]
+Since $\rank M_k(p) = h = \rank A(p)$, we have $(E - C A^{-1} B)(p) = 0$, hence $D_{\alpha\beta}(p) = 0$ for all $(\alpha, \beta)$.
+Differentiating along any tangent vector $\xi$ at $p$ (so the derivative of $\det A$ vanishes against $(E - C A^{-1} B)(p) = 0$) gives
+\[
+  d_\xi D_{\alpha\beta}(p) = \pm \det\bigl(A(p)\bigr)\cdot \left[\begin{pmatrix} -C A^{-1} & I \end{pmatrix} (d_\xi M_k) \begin{pmatrix} -A^{-1} B \\ I \end{pmatrix}\right]_{\alpha\beta}(p).
+\]
+Because the columns of $\binom{-A^{-1}B}{I}$ span $\ker M_k(p)$ and the kernel of $(-C A^{-1},\; I)$ equals $\im M_k(p)$, we obtain the equivalence
+\begin{equation}\label{eq:schur-equiv}
+  d_\xi D_{\alpha\beta}(p) = 0 \quad\text{for all }(\alpha, \beta) \qquad\Longleftrightarrow\qquad \bigl(d_\xi M_k(p)\bigr)\bigl(\ker M_k(p)\bigr) \subseteq \im M_k(p).
+\end{equation}
+
+Now let $\xi \in \C^n \setminus \{0\}$ be any nonzero vertical vector (differentiating in $z$ with $t = t_0$ fixed).
+By definition of $k$, we have $\frakm^{k+1} \subseteq I$ while $\frakm^k \not\subseteq I$, so there exists a homogeneous polynomial $Q(w)$ of degree $k$ with $Q \notin I$.
+Because differentiation along the nonzero direction $\xi$ maps homogeneous polynomials of degree $k+1$ surjectively onto homogeneous polynomials of degree $k$, there exists a homogeneous polynomial $P(w)$ of degree $k+1$ such that $\partial_\xi P = Q$.
+Since $P \in \frakm^{k+1} \subseteq I$, write $P(w) = \sum_{i=1}^l b_i(w) F_i(t_0, z_0 + w)$ with $b_i \in \C\{w\}$, and let $\tilde{b}_i(w) := b_i(w) \bmod \frakm^{k+1}$ be its truncation to degree at most $k$.
+Because $b_i - \tilde{b}_i \in \frakm^{k+1}$ and $F_i(t_0, z_0 + w) \in \frakm$ (as $F_i(p) = 0$), we have
+\[
+  \sum_{i=1}^l \tilde{b}_i(w)\, F_i(t_0, z_0 + w) \equiv P(w) \pmod{\frakm^{k+2}}.
+\]
+Reducing modulo $\frakm^{k+1}$ gives $0$ (since $\deg P = k + 1$), so the coefficient vector $v_{\tilde{b}}$ of the polynomials $\tilde{b}_i$ lies in $\ker M_k(p)$.
+For every column $w^\mu F_i(t, z + w) \bmod \frakm^{k+1}$ of $M_k(t, z)$, differentiating in the center $z$ along $\xi$ at $p$ agrees with differentiating $F_i(t_0, z_0 + w)$ in $w$ along $\xi$.
+By the product rule, modulo $\frakm^{k+1}$,
+\[
+  \bigl(d_\xi M_k(p)\bigr) v_{\tilde{b}}
+  = \sum_{i=1}^l \tilde{b}_i\, \partial_\xi F_i
+  = \partial_\xi\!\left(\sum_{i=1}^l \tilde{b}_i F_i\right) - \sum_{i=1}^l (\partial_\xi \tilde{b}_i) F_i
+  \equiv \partial_\xi P - \sum_{i=1}^l (\partial_\xi \tilde{b}_i) F_i \pmod{\frakm^{k+1}},
+\]
+where the last congruence uses that differentiating $\frakm^{k+2}$ lowers degree by $1$ into $\frakm^{k+1}$.
+Since $\deg(\partial_\xi \tilde{b}_i) \le k - 1 \le k$, the second sum lies in $\im M_k(p) = (I + \frakm^{k+1})/\frakm^{k+1} = I/\frakm^{k+1}$.
+Meanwhile $\partial_\xi P = Q \notin I$, so $(d_\xi M_k(p)) v_{\tilde{b}} \notin \im M_k(p)$.
+By~\eqref{eq:schur-equiv}, some $D_{\alpha\beta}$ has $d_\xi D_{\alpha\beta}(p) \ne 0$.
+As this holds for every nonzero vertical $\xi \in \C^n$, the vertical differentials $\{d_z D_{\alpha\beta}(p)\}$ span $(\C^n)^\vee$, i.e., have rank $n$.
+
+Picking $n$ bordered minors $D_1, \dots, D_n$ with invertible $n \times n$ vertical Jacobian at $p$, the holomorphic implicit function theorem yields a smooth $s$-dimensional graph $z = g(t)$ cutting out $D_1 = \dots = D_n = 0$ near $p$.
+If $Z_{\mathrm{br}}$ is a smooth $s$-dimensional branch through $p$ on which $\rank M_k \le h$, then every $(h+1)\times(h+1)$ minor $D_{\alpha\beta}$ vanishes identically on $Z_{\mathrm{br}}$, so $Z_{\mathrm{br}}$ is contained in the germ of $z = g(t)$.
+Two smooth complex analytic germs of equal dimension $s$ with one contained in the other are equal.
+\end{proof}
+
+\begin{remark}[Effective readout and polynomial bit complexity]\label{rem:deflation-cost}
+Suppose an upper bound $R \ge \dim_\C(\C\{w\}/I)$ is known, and the Taylor series of $F(t_0 + \tau, z_0 + \zeta)$ are known exactly over an embedded number field $K$ of degree $b$ and bit-length $\tau_{\mathrm{in}}$ up to order $m + k$ (for instance, from \Cref{prop:zero-test}(iii) when $F$ comes from algebraic input equations and Hodge equations for an integral Hodge vector $v$ at $p$).
+Then $k$ is found immediately by computing $d_a := \dim_\C J_a - \rank M_a(p)$ for $a = 0, 1, \dots, R$: because $d_{a+1} - d_a = \dim_\C((\frakm^{a+1}+I)/(\frakm^{a+2}+I))$ cannot drop to zero and become nonzero again (by Nakayama's lemma), $k$ is the \emph{smallest} index $a \ge 0$ such that $d_{a+1} = d_a$ (which necessarily satisfies $0 \le k \le R - 1$).
+The matrix $M_k$ has $\binom{k+n}{n} = \poly(R)$ rows and $l\binom{k+n}{n} = \poly(l, R)$ columns (as $n$ is fixed).
+Selecting the $h \times h$ pivot $A(p)$ and the $n$ vertically independent bordered minors $D_1, \dots, D_n$ requires only linear algebra over $K$ on $M_k(p)$ and $d_z M_k(p)$.
+Finally, to compute the truncated Taylor series of each chosen $(h+1)\times(h+1)$ minor $D_j(t_0 + \tau, z_0 + \zeta) \bmod (\tau, \zeta)^{m+1}$, we truncate the entries of the $(h+1)\times(h+1)$ submatrix modulo $(\tau, \zeta)^{m+1}$ (which uses $F$ up to order $m + k$) and apply Berkowitz's division-free determinant algorithm (\Cref{lem:subroutines}(ii)) directly over the truncated polynomial ring $K[\tau, \zeta]/(\tau, \zeta)^{m+1}$ (or via fixed-dimension grid interpolation).
+Since $h + 1 \le \binom{k+n}{n}$ and $m$ are polynomial in $T$ and $s + n$ is fixed, all bit-lengths remain $O((h+1)(\tau_{\mathrm{ent}} + \log(2b) + \log(h+1) + \log(m+2)))$ and the total bit time is $\poly(T, l, R, m, b, \tau_{\mathrm{in}})$.
+\end{remark}
+
+\subsection{Bit-Length Control of Formal Implicit Expansions}\label{subsec:implicit-bits}
+
+We next bound the exact bit-length and deterministic running time of computing the formal implicit expansion $z = g(t) \bmod (t)^{m+1}$ from a nonsingular truncated system $D(t, z) = 0$ over a varying number field $K$.
+
+\begin{lemma}[Formal Implicit Expansion Bit-Length]\label{lem:implicit-bits}
+Fix dimensions $s, n \ge 1$.
+Let $K = \Q(\theta)$ be an embedded number field of degree $b$, and let $D(t, z) = (D_1, \dots, D_n) \in K[t, z]^n$ be truncated to total degree $m \ge 1$ with $D(0, 0) = 0$ and $D_z(0, 0) \in \GL_n(K)$.
+Assume that all coefficients of $D$ and the power-basis multiplication table of $K$ share a common denominator $q_{\mathrm{den}} \in \Z_{\ge 1}$ with integer numerators and $q_{\mathrm{den}}$ of binary bit-length at most $\tau$.
+Then the unique formal power series $z = g(t) \bmod (t)^{m+1}$ satisfying $D(t, g(t)) \equiv 0 \pmod{(t)^{m+1}}$ and $g(0) = 0$ has coefficients over $K$ of binary bit-length $O\bigl(m\bigl(b(\tau + \log(2b)) + \log(2m)\bigr)\bigr)$ and can be computed in deterministic $\poly(m, b, \tau)$ bit time.
+\end{lemma}
+
+\begin{proof}
+We first multiply $D(t, z) = 0$ on the left by $D_z(0, 0)^{-1}$.
+By \Cref{lem:subroutines}(ii) in fixed dimension $n$, both $\Delta := \det D_z(0, 0) \in K^\times$ and the entries of $\operatorname{adj} D_z(0,0)$ have common denominator $q_{\mathrm{den}}^{O_n(1)}$ and numerators of bit-length $O_n(\tau + \log(2b))$.
+Inverting $\Delta$ over $K$ corresponds to inverting its $b \times b$ rational left-multiplication matrix, which multiplies denominator and numerator bit-lengths by $O(b)$ (via Hadamard's bound on the $b \times b$ adjugate and norm $\operatorname{Norm}_{K/\Q}(\Delta)$).
+Thus $D_z(0, 0)^{-1}$ is computed in deterministic $\poly(b, \tau)$ bit time with common denominator $q_1$ and integer numerators of bit-length $\tau_1 = O_n(b(\tau + \log(2b)))$.
+Left-multiplying $D(t, z) = 0$ by $D_z(0, 0)^{-1}$ puts the system in the normalized form
+\begin{equation}\label{eq:implicit-norm}
+  z \equiv A t + \sum_{2 \le |\alpha| + |\beta| \le m} b_{\alpha\beta} t^\alpha z^\beta \pmod{(t, z)^{m+1}},
+\end{equation}
+where $A$, all $b_{\alpha\beta}$, and the multiplication table of $K$ share a common denominator $q_1$ and bit-length bound $\tau_1 = O_n(b(\tau + \log(2b)))$.
+
+Compute the homogeneous components $z = \sum_{r=1}^m g_r(t)$ degree by degree: set $g_1(t) = A t$, and for $r = 2, \dots, m$, extract the degree-$r$ homogeneous part of $\sum_{2 \le |\alpha| + |\beta| \le r} b_{\alpha\beta} t^\alpha (g_1 + \dots + g_{r-1})^\beta$.
+Because $s$ and $n$ are fixed, there are $\binom{m+s}{s} = \poly(m)$ monomials in $t$, and the recursion performs $\poly(m)$ additions and multiplications in $K$.
+
+To bound the exact bit-length of every coefficient of $g_r(t)$ (and every intermediate partial power $(g_1 + \dots + g_{r-1})^{\beta'}$ truncated to degree $\le r$), view the expansion of each degree-$r$ coordinate of $g_r(t)$ as a sum over rooted labeled trees generated by iterating~\eqref{eq:implicit-norm}:
+\begin{itemize}
+  \item every leaf corresponds to a single factor $t_j$ (carrying at most one matrix entry of $A$), so each tree has exactly $r$ leaves;
+  \item every internal node corresponds to a nonlinear term $b_{\alpha\beta} t^\alpha z^\beta$ with $|\alpha| + |\beta| \ge 2$, hence has out-degree at least $2$;
+  \item consequently, every such tree has at most $r - 1$ internal nodes (hence at most $2r - 1$ vertices in total), so the product along any single tree multiplies at most $r + (r - 1) = 2r - 1$ input coefficients from $\{A, b_{\alpha\beta}\}$.
+\end{itemize}
+Since an ordered rooted tree with at most $2r - 1$ vertices corresponds to a plane tree with at most $2r - 2$ edges, the number of unlabeled ordered rooted trees with $r$ leaves and all internal nodes of out-degree $\ge 2$ is at most $\sum_{v=1}^{2r-1} C_{v-1} < 4^{2r-1} \le 16^r$ (where $C_k$ is the $k$-th Catalan number); each internal node has at most $n\binom{m+s+n}{s+n} = (2+m)^{O(1)}$ choices of output index and $(\alpha, \beta)$, and each leaf has at most $n s$ choices, so the total number of labeled trees is at most $(2 + m)^{O(r)}$.
+By the $\ell$-factor power-basis bound of \Cref{lem:subroutines}(ii) with $\ell \le 2r - 1$, every tree product has common denominator $q_1^{4r - 3}$ and integer numerators of bit-length $O(r(\tau_1 + \log(2b)))$.
+Summing over at most $(2 + m)^{O(r)}$ trees adds $O(r \log(2 + m))$ to the numerator bit-length, giving bit-length $O(r(b(\tau + \log(2b)) + \log(2m)))$ for $g_r(t)$.
+Each intermediate truncated product $(g_1 + \dots + g_{r-1})^{\beta'}$ of degree $d \le r$ sums over forests of at most $|\beta'| \le r$ such trees with total leaf count $d \le r$, obeying the identical bit-length bound.
+Hence the entire degree-by-degree recursion runs in deterministic $\poly(m, b, \tau)$ bit time.
+\end{proof}
+
+\subsection{Recovering Irreducible Varieties from a Single Smooth Branch}\label{subsec:branch-rec}
+
+Once we hold a formal Taylor expansion of one smooth $s$-dimensional analytic branch $\gamma(t)$ of an irreducible algebraic variety $Z$, the following lemma shows that truncation at order $D\Delta + 1$ determines all vanishing polynomials of degree at most $D$.
+
+\begin{lemma}[Branch-to-Variety Vanishing Criterion]\label{lem:branch-rec}
+Let $Z \subseteq \A^m_\C$ be an irreducible algebraic variety of dimension $s \ge 0$ and projective closure degree $\deg(\overline{Z}) \le \Delta$.
+Let $\gamma\colon (\C^s, 0) \to Z$ be a holomorphic parametrization of rank $s$ of one smooth analytic branch of $Z$ through $p = \gamma(0)$ (allowing $Z$ to have additional branches passing through $p$).
+Then for every polynomial $P \in \C[x_1, \dots, x_m]$ of degree at most $D$,
+\begin{equation}\label{eq:branch-test}
+  P|_Z = 0 \qquad\Longleftrightarrow\qquad P \circ \gamma \equiv 0 \pmod{(t)^{D\Delta + 1}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The forward implication is immediate.
+For the converse, assume $P|_Z \not\equiv 0$.
+If $s = 0$ or $P(p) \ne 0$, then $(P \circ \gamma)(0) = P(p) \ne 0$, giving order $0 \le D\Delta$.
+Suppose $s \ge 1$ and $P(p) = 0$.
+We choose $s - 1$ affine hyperplanes $H_1, \dots, H_{s-1} \subset \A^m_\C$ passing through $p$ inductively so that at each step $j = 1, \dots, s-1$:
+\begin{enumerate}[label=(\arabic*)]
+  \item $H_j$ contains no positive-dimensional irreducible component of $Z \cap H_1 \cap \dots \cap H_{j-1}$ or of $Z \cap V(P) \cap H_1 \cap \dots \cap H_{j-1}$;
+  \item the differential at $0$ of the linear form defining $H_j$ pulled back along $\gamma$ is linearly independent from those of $H_1, \dots, H_{j-1}$.
+\end{enumerate}
+Each step excludes only finitely many proper linear subspaces of the space of hyperplanes through $p$.
+Set $L := H_1 \cap \dots \cap H_{s-1}$.
+By~(2), $L$ meets the smooth branch $\gamma(\C^s, 0)$ transversely in a smooth $1$-dimensional analytic curve germ $\Gamma$ parametrized by $u \mapsto \gamma(c(u))$ with $c(0) = 0$ and $c'(0) \ne 0$.
+By~(1) and Krull's principal ideal theorem, $Z \cap L$ is purely $1$-dimensional and $Z \cap V(P) \cap L$ is $0$-dimensional.
+Hence $\Gamma$ is an analytic branch of a unique irreducible algebraic curve component $C \subseteq Z \cap L$, and $P|_C \not\equiv 0$.
+By B\'ezout's theorem, $\deg(\overline{C}) \le \deg(\overline{Z}) \le \Delta$.
+
+Let $\nu\colon \widetilde{C} \to \overline{C}$ be the normalization of the projective curve $\overline{C}$, and let $\tilde{p} \in \widetilde{C}$ be the unique point corresponding to the smooth analytic branch $\Gamma$.
+Let $\widetilde{P}$ be the degree-$D$ homogenization of $P$ and $H_\infty = \{X_0 = 0\}$ the hyperplane at infinity; then $f := \widetilde{P}/X_0^D$ is a nonzero rational function on $\widetilde{C}$ whose pole divisor is bounded by $\nu^*(D\cdot H_\infty)$, of degree $D \deg(\overline{C}) \le D\Delta$.
+Since the principal divisor $\operatorname{div}(f)$ on the smooth projective curve $\widetilde{C}$ has degree $0$, the total order of zeros of $f$ equals its total pole order, whence
+\[
+  \ord_{u=0}(P \circ \gamma \circ c) = \ord_{\tilde{p}}(f) \le D\Delta.
+\]
+If $P \circ \gamma \equiv 0 \pmod{(t)^{D\Delta + 1}}$, then $P \circ \gamma \circ c \equiv 0 \pmod{u^{D\Delta + 1}}$, a contradiction.
+\end{proof}
+
+We also record two standard algebraic facts needed for recovering projective closures and conormal pivots.
+
+\begin{lemma}[Set-Theoretic Equations and Conormal Pivot Locus]\label{lem:conormal}
+Let $Z \subseteq \A^m_\C$ be an irreducible algebraic variety of dimension $s$ and degree $\deg(\overline{Z}) \le \Delta$.
+\begin{enumerate}[label=(\roman*)]
+  \item The vector space $I(\overline{Z})_\Delta$ of homogeneous polynomials of degree $\Delta$ vanishing on $\overline{Z} \subseteq \PP^m_\C$ cuts out $\overline{Z}$ set-theoretically, and similarly $I(Z)_{\le \Delta}$ cuts out $Z$ set-theoretically in $\A^m_\C$.
+  \item There exists a proper closed algebraic subset $E_{\mathrm{con}} \subsetneq Z$ of projective closure degree $\Delta^{O_m(1)}$ such that at every point $p \in Z \setminus E_{\mathrm{con}}$, $Z$ is smooth at $p$ and the differentials of $I(Z)_{\le \Delta}$ span the full $(m - s)$-dimensional conormal space of $Z$ at $p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), if $s = m$ then $\overline{Z} = \PP^m_\C$ and $I(\overline{Z})_\Delta = \{0\}$; if $s = m - 1$ then $\overline{Z}$ is already an irreducible hypersurface of degree $d' = \deg(\overline{Z}) \le \Delta$, and multiplying its defining equation by the $(\Delta - d')$-th power of a linear form nonvanishing at $q \in \PP^m_\C \setminus \overline{Z}$ separates $q$.
+For $s \le m - 2$, given any $q \in \PP^m_\C \setminus \overline{Z}$, choose a general linear subspace $\Lambda \subset \PP^m_\C$ of dimension $m - s - 1$ passing through $q$ and disjoint from $\overline{Z}$ (possible because the cone over $\overline{Z}$ from $q$ has dimension $s + 1$, and $(m - s - 1) + s < m$).
+Projecting from a general hyperplane $\Lambda_0 \subset \Lambda$ avoiding $q$ (so $\Lambda_0$ has dimension $m - s - 2$, i.e., codimension $s + 2$, and $\operatorname{span}(\Lambda_0, q) = \Lambda$ misses $\overline{Z}$) maps $\overline{Z}$ onto a hypersurface in $\PP^{s+1}_\C$ of degree $d' \le \deg(\overline{Z}) \le \Delta$ not containing the image of $q$; pulling back its defining equation and multiplying by the $(\Delta - d')$-th power of a linear form nonvanishing at $q$ yields a degree-$\Delta$ homogeneous polynomial in $I(\overline{Z})_\Delta$ nonvanishing at $q$.
+
+For~(ii), if $s = m$ then $Z = \A^m_\C$ and $E_{\mathrm{con}} = \emptyset$.
+Otherwise choose $s$ linear coordinates $t = (t_1, \dots, t_s)$ inducing a generically finite dominant projection $Z \to \A^s_\C$.
+For each of the $m - s$ remaining coordinates $z_i$, the Zariski closure of the projection of $Z$ to $(t, z_i)$-space is an irreducible hypersurface $V(Q_i)$ of degree at most $\deg(\overline{Z}) \le \Delta$, so $Q_i \in I(Z)_{\le \Delta}$.
+In characteristic zero, $z_i$ is separable over $\C(t)$, hence $\partial_{z_i} Q_i$ does not vanish identically on $Z$.
+Let $E_{\mathrm{con}} := Z \cap \bigcup_{i=1}^{m-s} V(\partial_{z_i} Q_i)$.
+Then $\deg(\overline{E_{\mathrm{con}}}) \le (m - s)\Delta^2$ by B\'ezout's theorem, and at every $p \in Z \setminus E_{\mathrm{con}}$ the Jacobian block $(\partial_{z_j} Q_i(p))_{i,j}$ is diagonal and invertible, so $dQ_1(p), \dots, dQ_{m-s}(p)$ are linearly independent and cut out $Z$ smoothly at $p$.
+\end{proof}
+
+\subsection{Certifying Candidates from Possibly Spurious Samples}\label{subsec:spurious}
+
+Suppose an algorithm has obtained an algebraic sample point $p \in \A^m_\C$ (over an embedded number field $K$ of degree $b$ and bit-length $\tau$), a candidate formal $s$-dimensional holomorphic parametrization $\gamma\colon (\C^s, 0) \to \A^m_\C$ with $\gamma(0) = p$ computed modulo $(t)^{D_0^2 + 1}$ over $K$, and a degree budget $D_0 \ge 1$.
+We do \emph{not} assume a priori that $\gamma$ lies in an irreducible variety of degree at most $D_0$, nor that it lies in the locally closed input $X$.
+
+Using \Cref{rem:field-vars}, solve the homogeneous linear system $P \circ \gamma \equiv 0 \pmod{(t)^{D_0^2 + 1}}$ for $P \in K[x_1, \dots, x_m]_{\le D_0}$ (expanding in the power basis of $K$ to an exact rational linear system) to obtain a basis of the vector space $L \subseteq K[x_1, \dots, x_m]_{\le D_0}$, and set $Y := V(L) \subseteq \A^m_\C$.
+
+\begin{proposition}[Four-Step Spurious-Sample Certification]\label{prop:spurious}
+Fix ambient dimension $m \ge 1$ and $0 \le s \le m$, and let $X \subseteq \A^m_\C$ be a locally closed subset encoded over $K$ with budget $T$.
+Given $(p, \gamma \bmod (t)^{D_0^2 + 1}, L, Y)$ as above (with $D_0, b, \tau$ and Taylor bit-lengths bounded by $\poly(T)$), perform the following four deterministic tests:
+\begin{enumerate}[label=\textbf{Test \arabic*:}, leftmargin=4.2em]
+  \item Check that $p \in Y$ and $\rank dL(p) = m - s$. If so, select $m - s$ equations $H_1, \dots, H_{m-s} \in L$ and $s$ complementary free coordinates $\pi\colon \C^m \to \C^s$ such that the $(m-s)\times(m-s)$ Jacobian minor of $H = (H_1, \dots, H_{m-s})$ in the remaining coordinates is invertible at $p$.
+  \item Decide via fixed-dimension real quantifier elimination (\Cref{lem:subroutines}(iii)) the first-order real sentence
+  \[
+    \forall r > 0\;\exists \rho > 0\;\forall u \in \C^s \Bigl(\|u - \pi(p)\| < \rho \implies \exists y \in Y \cap B(p, r) \text{ with } \pi(y) = u\Bigr).
+  \]
+  \item Set $D_1 := D_0^{m-s}$. Compute the smooth $s$-dimensional implicit graph $\Gamma(u)$ of $H_1 = \dots = H_{m-s} = 0$ at $p$ up to order $D_1^2 + 1$ (taking $\Gamma \equiv p$ when $s = 0$, $\Gamma(u) = p + u$ when $s = m$, and invoking \Cref{lem:implicit-bits} when $1 \le s \le m - 1$), and solve the linear system $P \circ \Gamma \equiv 0 \pmod{(u)^{D_1^2 + 1}}$ over $K$ for homogeneous polynomials $P \in K[X_0, \dots, X_m]_{D_1}$ (setting $X_0 = 1$) to obtain a basis of a homogeneous subspace $L_{\proj}$.
+  \item Decide via fixed-dimension real quantifier elimination (\Cref{lem:subroutines}(iii)) the sentence
+  \[
+    \exists r > 0\;\forall y \in \C^m \bigl(y \in Y \cap B(p, r) \implies y \in X\bigr).
+  \]
+\end{enumerate}
+The entire procedure runs in deterministic $\poly(T)$ bit time and satisfies:
+\begin{enumerate}[label=(\alph*)]
+  \item If all four tests pass, then $Y$ is smooth of dimension $s$ at $p$, the unique irreducible component $Z_p$ of $Y$ through $p$ satisfies $\deg(\overline{Z_p}) \le D_1$, $L_{\proj} \otimes_K \C = I(\overline{Z_p})_{D_1}$ cuts out $\overline{Z_p} \subseteq \PP^m_\C$ set-theoretically, and $U := \overline{Z_p} \cap X = Z_p \cap X$ is a nonempty irreducible relatively closed subvariety of $X$ smooth at $p$ with smooth pivot equations $H_1, \dots, H_{m-s}$.
+  \item Conversely, if $\gamma$ is a smooth $s$-dimensional branch at $p$ of an irreducible relatively closed subvariety $Z \subseteq X$ with $\deg(\overline{Z}) \le D_0$ and $p \in Z_{\mathrm{aff}} \setminus E_{\mathrm{con}}$ (where $Z_{\mathrm{aff}} := \overline{Z} \cap \A^m_\C$, \Cref{lem:conormal}(ii)), then all four tests pass and recover $U = Z$ and $\overline{Z_p} = \overline{Z}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $m$ and $s$ are fixed, $D_1 = D_0^{m-s} = \poly(T)$, the number of variables in Tests~2 and~4 (including the two real variables for the generator of $K$ per \Cref{rem:field-vars}) is a fixed constant, and the number of polynomials in $L$ is at most $\binom{D_0+m}{m} = \poly(T)$.
+Hence Tests~1--4 run in deterministic $\poly(T)$ bit time by \Cref{lem:subroutines}(iii), \Cref{lem:implicit-bits}, and exact rational linear algebra.
+
+To prove~(a), suppose Tests~1--4 pass.
+By Test~1 and the holomorphic implicit function theorem, $V(H_1, \dots, H_{m-s})$ coincides in a small ball $B(p, r_0)$ with a unique smooth $s$-dimensional complex analytic graph $\Gamma = \{(u, \phi(u))\}$ over $\pi$.
+Since $H_1, \dots, H_{m-s} \in L$, we have $Y \cap B(p, r_0) \subseteq \Gamma$.
+By Test~2, for some $\rho > 0$, every $u$ with $\|u - \pi(p)\| < \rho$ has a preimage $y \in Y \cap B(p, r_0) \subseteq \Gamma$ with $\pi(y) = u$, which forces $y = (u, \phi(u)) \in Y$.
+Hence $Y$ coincides with the smooth $s$-dimensional analytic graph $\Gamma$ in a neighborhood of $p$.
+It follows that $p$ lies on a unique irreducible component $Z_p$ of $Y$ (with $\dim Z_p = s$), and moreover $Z_p$ is an irreducible component of $V(H_1, \dots, H_{m-s})$ (since $Z_p \subseteq Y \subseteq V(H_1, \dots, H_{m-s})$ and both share the same smooth $s$-dimensional germ $\Gamma$ at $p$).
+By Fulton's refined B\'ezout theorem~\cite[Example~8.4.6]{Fulton98}, $\deg(\overline{Z_p}) \le \prod_{i=1}^{m-s} \deg H_i \le D_0^{m-s} = D_1$.
+Applying \Cref{lem:branch-rec} and \Cref{lem:conormal}(i) to the smooth branch $\Gamma$ of $Z_p$ with $D = \Delta = D_1$ shows that $L_{\proj} \otimes_K \C = I(\overline{Z_p})_{D_1}$ cuts out $\overline{Z_p}$ set-theoretically.
+Finally, Test~4 ensures that the nonempty analytic neighborhood $\Gamma \cap B(p, r)$ of $p$ in $Z_p$ lies in $X$; since $Z_p$ is irreducible, $\Gamma \cap B(p, r)$ is Zariski dense in $Z_p$, and since $X$ is locally closed, $U := \overline{Z_p} \cap X = Z_p \cap X$ is a nonempty Zariski-open subset of $Z_p$, hence irreducible and relatively closed in $X$.
+
+For~(b), let $Z_{\mathrm{aff}} := \overline{Z} \cap \A^m_\C$ be the affine closure of $Z$.
+If $\gamma$ is a smooth branch of $Z$ (hence of $Z_{\mathrm{aff}}$) with $\deg(\overline{Z}) \le D_0$ and $p \in Z_{\mathrm{aff}} \setminus E_{\mathrm{con}}$, then \Cref{lem:branch-rec} yields $L \otimes_K \C = I(Z_{\mathrm{aff}})_{\le D_0}$, \Cref{lem:conormal}(i) gives $Y = Z_{\mathrm{aff}}$, and \Cref{lem:conormal}(ii) guarantees $\rank dL(p) = m - s$, so Tests~1 and~2 pass with $Z_p = Z_{\mathrm{aff}}$.
+Test~3 then recovers $L_{\proj} \otimes_K \C = I(\overline{Z})_{D_1}$; since $Z \subseteq X$ is locally closed and irreducible, $Z$ is a Zariski-open neighborhood of $p$ in $Z_{\mathrm{aff}}$, so $Z_{\mathrm{aff}} \cap B(p, r) \subseteq Z \subseteq X$ for sufficiently small $r > 0$, making Test~4 pass and recovering $U = Z_{\mathrm{aff}} \cap X = Z$ because $Z$ is relatively closed in $X$.
+\end{proof}
+
+\subsection{Computing Normalized Chow Forms from a Smooth Branch}\label{subsec:chow}
+
+Finally, we show how to extract the exact normalized reduced Chow form of an irreducible projective variety directly from one smooth analytic branch, without factoring any elimination polynomial.
+
+\begin{proposition}[Normalized Chow Form from a Smooth Branch]\label{prop:chow}
+Fix ambient dimension $m \ge 1$ and $0 \le s \le m$.
+Let $\overline{Z} \subseteq \PP^m_\C$ be an irreducible projective variety of dimension $s$ and degree $\deg(\overline{Z}) \le \Delta$, given by a smooth $s$-dimensional analytic branch $\gamma\colon (\C^s, 0) \to \overline{Z}$ in the affine chart $X_0 = 1$, whose Taylor series over an embedded number field $K$ (of degree $b$ and bit-length $\tau$) is computable to any polynomial order $m_{\mathrm{ord}}$ in $\poly(m_{\mathrm{ord}}, b, \tau)$ bit time with bit-length $\poly(m_{\mathrm{ord}}, b, \tau)$.
+Then the unique normalized reduced multihomogeneous Chow form $\Ch_{\overline{Z}}(U_0, \dots, U_s)$ over $K$ (normalized so its leading nonzero coefficient in a fixed monomial order equals $1$) can be computed in deterministic $\poly(\Delta, b, \tau)$ bit time.
+\end{proposition}
+
+\begin{proof}
+If $s = 0$, then $\overline{Z} = \{[1 : \gamma_1(0) : \dots : \gamma_m(0)]\}$ is a single point and $\Ch_{\overline{Z}}(U_0)$ is obtained by normalizing $u_{0,0} + \sum_{r=1}^m \gamma_r(0) u_{0,r}$ in the fixed monomial order.
+Assume $s \ge 1$.
+Consider the incidence variety
+\[
+  \calI := \bigl\{(x, U_0, \dots, U_s) \in \overline{Z} \times (\A^{m+1})^{s+1} : U_i \cdot x = 0 \text{ for } 0 \le i \le s\bigr\}.
+\]
+The fiber of $\calI \to \overline{Z}$ over every point $x \in \overline{Z}$ is a product of $s+1$ hyperplanes $\A^m$, so $\calI$ is a vector bundle over $\overline{Z}$ and hence irreducible.
+The closure of the projection of $\calI$ to $(\A^{m+1})^{s+1}$ is the irreducible Chow hypersurface $V(\Ch_{\overline{Z}})$, where $\Ch_{\overline{Z}}$ is irreducible and multihomogeneous of multidegree $(\deg \overline{Z}, \dots, \deg \overline{Z})$.
+
+Write $Z := \overline{Z} \cap \{X_0 = 1\} \subseteq \A^m_\C$, $\calI_{\mathrm{aff}} := \calI \cap (Z \times (\A^{m+1})^{s+1})$, $U_i = (u_{i,0}, u_{i,1}, \dots, u_{i,m})$, and $u' := (u_{i,r})_{0 \le i \le s,\, 1 \le r \le m}$.
+Solving $U_i \cdot (1, \gamma_1(t), \dots, \gamma_m(t)) = 0$ for $u_{i,0}$ gives
+\[
+  u_{i,0} = -\sum_{r=1}^m u_{i,r} \gamma_r(t) \qquad (0 \le i \le s),
+\]
+producing a full-dimensional smooth analytic branch parametrization $\widetilde{\gamma}(t, u')$ of $\calI_{\mathrm{aff}}$ of dimension $s + m(s+1)$.
+In the ambient affine space $\A^m \times (\A^{m+1})^{s+1}$, the product $Z \times (\A^{m+1})^{s+1}$ has projective closure degree $\deg(\overline{Z}) \le \Delta$, and $\calI_{\mathrm{aff}}$ is an irreducible component of its intersection with the $s + 1$ quadrics $u_{i,0} + \sum_{r=1}^m u_{i,r} x_r = 0$, so by Fulton's refined B\'ezout theorem~\cite[Example~8.4.6]{Fulton98} the projective closure $\overline{\calI_{\mathrm{aff}}}$ has degree at most $\Delta_{\calI} := \Delta \cdot 2^{s+1}$.
+
+Now iterate $j = 1, 2, \dots, \Delta$.
+For a given $j$, any polynomial $F(U_0, \dots, U_s)$ multihomogeneous of multidegree $(j, \dots, j)$ has total degree $D_j = (s+1)j$.
+By \Cref{lem:branch-rec} applied to $\calI_{\mathrm{aff}}$, $F$ vanishes on $\calI_{\mathrm{aff}}$ (equivalently, on $\calI$, hence is divisible by $\Ch_{\overline{Z}}$) if and only if
+\[
+  F\bigl(\widetilde{\gamma}(t, u')\bigr) \equiv 0 \pmod{(t, u')^{D_j \Delta_{\calI} + 1}},
+\]
+which requires expanding $\gamma(t)$ only to order $M_j := D_j \Delta_{\calI} \le (s+1) 2^{s+1} \Delta^2 = O_m(\Delta^2)$ and solving a homogeneous linear system over $K$ of size $\poly(\Delta)$ (via exact rational linear algebra in the power basis of $K$, \Cref{rem:field-vars}).
+For $1 \le j < \deg(\overline{Z})$, no nonzero multiple of $\Ch_{\overline{Z}}$ has multidegree $(j, \dots, j)$, so the nullspace is $\{0\}$.
+At $j = \deg(\overline{Z})$, the nullspace is $1$-dimensional and spanned by $\Ch_{\overline{Z}}$.
+Normalizing its leading nonzero coefficient to $1$ outputs the exact normalized reduced Chow form $\Ch_{\overline{Z}}$ in deterministic $\poly(\Delta, b, \tau)$ bit time.
+\end{proof}
