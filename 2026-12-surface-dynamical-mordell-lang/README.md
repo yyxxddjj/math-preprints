@@ -4,42 +4,36 @@
 
 **Wenjie Jian** · Beijing Institute of Technology · [1120233310@bit.edu.cn](mailto:1120233310@bit.edu.cn)
 
-[English preprint](surface-dynamical-mordell-lang-en.pdf) · [LaTeX source](main.tex) · [Sections](sections/) · [Bibliography](refs.bib)
+[Revised PDF, 103 pages](surface-dynamical-mordell-lang-en.pdf) · [LaTeX source](main.tex) · [Sections](sections/) · [Bibliography](refs.bib)
+
+**GitHub revision, 21 December 2026.** The [first version on Hexagon](https://hexagonmath.org/2612.05243v1) covered projective and affine surfaces and geometrically integral quasi-projective surfaces with a nonconstant regular function. This revision treats arbitrary quasi-projective surfaces, including those with only constant global regular functions.
 
 ## Main result
 
-For a regular self-map $f$ of a surface $X$ over a field $k$ of characteristic zero, take any algebraically closed extension $\Omega/k$, any $x\in X(\Omega)$ and any closed subset $V\subseteq X_\Omega$. The [main theorem](sections/introduction.tex) gives
+Let $X$ be a quasi-projective scheme of finite type and dimension at most two over a field $k$ of characteristic zero. For a $k$-morphism $f\colon X\to X$, an algebraically closed extension $\Omega/k$, a point $x\in X(\Omega)$ and a closed subset $V\subseteq X_\Omega$, [Theorem 1.1](sections/introduction.tex#L12-L21) gives
 
 $$
 \{n\ge 0:f^n(x)\in V\}=S\cup\bigcup_{i=1}^r (u_i+v_i\mathbb N),
 \qquad |S|<\infty,\quad u_i\ge0,\quad v_i>0,
 $$
 
-where $\mathbb N$ includes zero.
+where $\mathbb N$ includes zero. The surface may be singular or reducible. The map may have positive-dimensional fibres and need not be dominant. The result is qualitative. It gives no algorithm for computing the last isolated visit and makes no general claim for rational maps with indeterminacy.
 
-The theorem covers projective surfaces, affine surfaces and geometrically integral quasi-projective surfaces admitting a nonconstant global regular function over $\bar k$.
+## Why the extension requires more work
 
-The projective and affine statements allow geometric reducibility. All three allow singularities, nonnormality, ramification and nondominant morphisms. They include the two cases in [Xie's survey, §9.1 (1) and (4)](https://arxiv.org/pdf/2307.05885v2#page=25). The result is qualitative. It gives no algorithm for the last isolated hit and does not cover all quasi-projective surfaces or rational maps with indeterminacy.
+Consider the projective plane with $[0:0:1]$ removed. Its only regular functions are constant. The [example in the introduction](sections/introduction.tex#L23-L30) sends $[x:y:z]$ to $[x^2:y^2:xz]$. This morphism contracts the remaining part of the line $x=0$, and it fails to extend regularly across the missing point. The proof tracks what happens to a curve after its image becomes a point.
 
-## Geometric results used in the proof
+## Inputs and proof guide
 
-* **(G)** On any smooth integral complex projective surface of general type, curves of bounded geometric genus have bounded degree for a fixed ample class.
-* **(L)** On a smooth integral complex projective surface with reduced simple normal crossings boundary $D$ and big $K_X+D$, there are finitely many integral curves outside the boundary in the sense $C\not\subset D$ whose normalization $\nu:L\to C$ satisfies $2g(L)-2+\#\nu^{-1}(D)\le0$.
-* **(D)** For a complex curve function field $F$, an abelian variety $J/F$ and $u\in F^\times$, there is an integer $M\ge1$ such that $J(F(u^{1/n}))=J(F(u^{1/\gcd(n,M)}))$ for every $n\ge1$.
+The proof uses two results from OpenAI's preprint *Vojta's conjecture and strong Bombieri–Lang*. [Lemma 1.2](sections/introduction.tex#L34-L57) derives the geometric curve bounds from [Theorem 14.1](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L6771-L6796). For the general case, [Proposition 16.1](sections/canonical.tex) uses [Theorem A](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L252-L285) with empty boundary to bound canonical intersections on each fixed model. An alternative argument for the multisection bound uses [Dolce and Tropeano, Corollary 6.2](https://arxiv.org/pdf/2612.22835v1#page=45).
 
-The first two statements are consequences of [OpenAI, *Vojta's conjecture and strong Bombieri–Lang*, Theorem 14.1](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Vojtas-conjecture-and-strong-Bombieri-Lang-December-11-2026/build/main.tex#L6771-L6796). The third is [Dolce and Tropeano, Corollary 6.2](https://arxiv.org/pdf/2612.22835v1#page=45). We derive (G) and (L) in [Lemma 1.2](sections/introduction.tex). The bound (G) suffices for all three cases. For the affine and regular-function cases we also give alternative arguments via (L) or (D). We have not independently verified the proofs in these preprints.
-
-## Guide to the proof
-
-* [Strategy and reductions](sections/overview.tex) and [inverse curves](sections/chains.tex) reduce infinitely many visits to a chain of distinct curves with controlled genus. The [incidence argument](sections/incidence.tex) excludes bounded degree.
-* [First collisions](sections/collisions.tex) develops a semilinear version of [Goel's constant-coefficient method](https://hexagonmath.org/pdf/2612.03303v1#page=2). The [multisection argument](sections/fibres.tex) shows how one fixed cyclic cover permits (G) in place of (L). Only the multiplicative base requires a multisection test in the open cases.
-* The [projective reduction](sections/projective.tex) separates [preperiodic critical divisors](sections/pcf.tex), where the polarized case uses classical inputs, from [wandering ramification](sections/tuples.tex), where fixed surfaces of ordered tuples require (G).
-* [Fibrations over affine curves](sections/open.tex) lead to a [constant quotient in equal degrees](sections/rigidity.tex) using [Vojta's 1991 function-field theorem](https://www.numdam.org/article/CM_1991__78_1_29_0.pdf#page=2). The larger fibre degree case is handled in [Section 12.6](sections/boundary.tex).
-* For affine surfaces the proof uses [interpolation near singularities](sections/volume.tex), [limits of branches](sections/boundary.tex), [local valuation tests](sections/local.tex) and the two cases of [distinct](sections/hyperbolic.tex) and [equal](sections/equal.tex) dynamical growth rates.
+1. The [overview](sections/overview.tex) and [inverse curves](sections/chains.tex) explain how repeated visits produce a sequence of curves. The [projective](sections/projective.tex), [affine](sections/volume.tex) and [regular-function](sections/open.tex) arguments remain part of the proof.
+2. The [limiting direction](sections/limitcurve.tex) and [reductions](sections/reduction.tex) lead to the [ramification comparison](sections/mass.tex). The [support argument](sections/support.tex) and [finiteness of zero curves](sections/isotropic.tex) identify the points and curves requiring local analysis.
+3. For finite return maps the proof uses [equivariant modifications](sections/finite.tex) and [compatible local limits](sections/returns.tex). For germs contracting a curve it uses [exceptional divisors](sections/exceptional.tex), [finite truncations](sections/truncation.tex) and [angular estimates](sections/angular.tex). The [final argument](sections/assembly.tex) fixes the required data before choosing a place.
 
 ## Review status
 
-OpenAI's Codex assisted with proof development, literature checks, writing and revision. Separate AI readers examined individual sections and the full argument. These checks do not constitute human peer review or formal verification.
+OpenAI's Codex assisted with proof development, literature checks, drafting and revision. Separate AI readers examined the first version. The new arguments and their integration were checked in the drafting session. These checks do not constitute human peer review or formal verification. The proofs in the cited preprints of OpenAI and Dolce and Tropeano have not been independently verified here.
 
 ## Build
 
