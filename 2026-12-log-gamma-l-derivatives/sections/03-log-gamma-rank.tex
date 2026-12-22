@@ -1,0 +1,351 @@
+\section{Exact Rank, Relations, and Asymptotics for Coprime Log-Gamma Values}\label{sec:log-gamma-rank}
+
+In this section we prove \Cref{thm:log-gamma-rank} and \Cref{thm:full-rank-asymptotics}.
+We organize the proof of \Cref{thm:log-gamma-rank} around the three-layer spectral decomposition of the character sums $S_{\chi,q} = \sum_{a \in U_q} \chi(a) g_{a,q}$: \Cref{subsec:weight-layer} computes the image under the weight homomorphism $\Phi_k$, \Cref{subsec:vanishing-layer} resolves the vanishing-weight characters inside $k \otimes_\Q (V \cap \cL)$ via cyclotomic norms and Euler-factor derivatives, and \Cref{subsec:relations-basis} combines the layers to prove \Cref{thm:log-gamma-rank}.
+\Cref{subsec:group-criterion} then derives the finite-group full-rank criterion and inclusion--exclusion formulas (\Cref{thm:full-rank-asymptotics}(a)--(b)), and \Cref{subsec:density-asymp} proves the density-$1$ rank drop and the sharp relative-loss bounds (\Cref{thm:full-rank-asymptotics}(c)--(d)).
+
+Fix an integer $q \ge 2$ and recall $V_\Gamma(q) = \spn_\Q\{g_{a,q} : a \in U_q\}$ and $\overline{V_\Gamma(q)} = \spn_k\{g_{a,q} : a \in U_q\}$.
+Set $\alpha_a := (1 - \zeta_q^a)(1 - \zeta_q^{-a}) = 4\sin^2(\pi a/q) \in \Q(\zeta_q) \cap \R_{>0}$ for each $a \in U_q$, and put $v_a := \log \alpha_a \in \R$.
+Introduce the finite-dimensional $\Q$-vector space
+\[
+  V := \spn_\Q\bigl(\{\log\pi\} \cup \{\log\Gamma(a/q) : 1 \le a < q\} \cup \{v_a : a \in U_q\} \cup \{\log p : p \in \mathcal{P}(q)\}\bigr) \subset \R,
+\]
+so that $V_\Gamma(q) \subseteq V$.
+By \Cref{lem:weight-hom} and \Cref{lem:real-log}(b), $\exp(V) \subset \Fab$, the multiplication map $k \otimes_\Q V \to \C$ is injective, and the weight homomorphism $\Phi_k : k \otimes_\Q V \to k^{U_q}$ has exact kernel $k \otimes_\Q (V \cap \cL)$.
+Accordingly, we identify elements of $k \otimes_\Q V$ with their numerical images in $\C$ throughout \Cref{subsec:weight-layer,subsec:vanishing-layer,subsec:relations-basis}: any $k$-linear identity in $\C$ among elements of $V$ holds already inside $k \otimes_\Q V$.
+Since the Dirichlet character matrix $(\chi(a))_{\chi \bmod q,\, a \in U_q}$ is invertible over $k$, the character sums $\{S_{\chi,q} : \chi \bmod q\}$ span $k \otimes_\Q V_\Gamma(q) \cong \overline{V_\Gamma(q)}$.
+
+\subsection{The Non-Algebraic Weight Layer}\label{subsec:weight-layer}
+
+We first determine the exact image of $\{S_{\chi,q} : \chi \bmod q\}$ under $\Phi_k : k \otimes_\Q V \to k^{U_q}$.
+
+\begin{lemma}[Weight-layer independence]\label{lem:weight-layer}
+Under $\Phi_k : k \otimes_\Q V \to k^{U_q}$:
+\begin{enumerate}[label=(\roman*)]
+  \item For the principal character $1_q$, $\Phi_k(S_{1_q,q})(t) = \varphi(q)/2$ for every $t \in U_q$.
+  \item For every non-principal character $\chi \bmod q$, $\Phi_k(S_{\chi,q})(t) = -\chi(t)^{-1} L(0,\chi)$ for every $t \in U_q$.
+  \item The image $\Phi_k(S_{\chi,q})$ is nonzero if and only if either $\chi = 1_q$, or $\chi$ is odd and $T_\chi = \varnothing$.
+\end{enumerate}
+Consequently, the elements $\{S_{1_q,q}\} \cup \{S_{\chi,q} : \chi \text{ odd},\ T_\chi = \varnothing\}$ are $k$-linearly independent in $k \otimes_\Q V$, and their $k$-span intersects $k \otimes_\Q (V \cap \cL)$ trivially.
+\end{lemma}
+
+\begin{proof}
+(i) For $q = 2$, $U_2 = \{1\}$ and $\Phi_k(S_{1_2,2})(1) = w_1(1) = \fracpart{1/2} = 1/2 = \varphi(2)/2$.
+For $q > 2$, no element $a \in U_q$ satisfies $a \equiv -a \pmod q$, so $U_q$ partitions into $\varphi(q)/2$ pairs $\{a, q-a\}$.
+For each $t \in U_q$ and $a \in U_q$, we have $q \nmid ta$, whence $\fracpart{ta/q} + \fracpart{t(q-a)/q} = \fracpart{ta/q} + \fracpart{-ta/q} = 1$.
+Summing over all pairs gives $\Phi_k(S_{1_q,q})(t) = \sum_{a \in U_q} w_a(t) = \varphi(q)/2$.
+
+(ii) Let $\chi \neq 1_q$. For $t \in U_q$, substitute $b \equiv ta \pmod q$ ($b \in U_q$, $1 \le b < q$), so that $a \equiv t^{-1}b \pmod q$ and $\fracpart{ta/q} = b/q$:
+\[
+  \Phi_k(S_{\chi,q})(t)
+  = \sum_{a \in U_q} \chi(a) \fracpart{\frac{ta}{q}}
+  = \chi(t)^{-1} \sum_{b \in U_q} \chi(b)\frac{b}{q}
+  = -\chi(t)^{-1} L(0,\chi),
+\]
+where the last equality is~\eqref{eq:L0-Schi}.
+
+(iii) By~\eqref{eq:L-hurwitz}, $L(0,\chi) = E_{\chi,q}(0) L(0,\psi_\chi)$ with $E_{\chi,q}(0) = \prod_{p \mid q,\, p \nmid f_\chi}(1 - \psi_\chi(p))$.
+By \Cref{subsec:analytic}(3), if $\chi \neq 1_q$ is even then $L(0,\psi_\chi) = 0$, so $L(0,\chi) = 0$; if $\chi$ is odd then $L(0,\psi_\chi) \in k^\times$, so $L(0,\chi) \neq 0$ if and only if $E_{\chi,q}(0) \neq 0$, which by~\eqref{eq:Tchi-def} is equivalent to $T_\chi = \varnothing$.
+
+Finally, the functions $t \mapsto 1$ and $t \mapsto \chi(t)^{-1}$ ($\chi$ odd, $T_\chi = \varnothing$) are distinct characters of $U_q$, hence $k$-linearly independent in $k^{U_q}$.
+Since $\ker(\Phi_k) = k \otimes_\Q (V \cap \cL)$ by \Cref{lem:weight-hom}, the elements $S_{1_q,q}$ and $\{S_{\chi,q} : \chi \text{ odd},\ T_\chi = \varnothing\}$ are $k$-linearly independent and their $k$-span meets $k \otimes_\Q (V \cap \cL)$ only at~$0$.
+\end{proof}
+
+\subsection{The Vanishing-Weight Space: Cyclotomic Norms and Prime Logarithms}\label{subsec:vanishing-layer}
+
+Every remaining character $\chi \bmod q$---that is, every non-principal even character and every odd character with $T_\chi \neq \varnothing$---satisfies $\Phi_k(S_{\chi,q}) = 0$, hence $S_{\chi,q} \in k \otimes_\Q (V \cap \cL)$.
+We now determine the exact dimension and linear relations of this subspace.
+
+Let $W_{\mathrm{cyc}} := \spn_\Q\bigl(\{v_a : a \in U_q\} \cup \{\log p : p \in \mathcal{P}(q)\}\bigr) \subseteq V \cap \cL$.
+
+\begin{lemma}[Galois action on positive cyclotomic norms]\label{lem:galois-cyc}
+There is a well-defined $\Q$-linear action of $U_q$ on $W_{\mathrm{cyc}}$ satisfying
+\[
+  t \cdot v_a = v_{ta} \qquad (a \in U_q), \qquad t \cdot \log p = \log p \qquad (p \in \mathcal{P}(q))
+\]
+for every $t \in U_q$ (with the subscript $ta$ taken modulo $q$ in $U_q$).
+\end{lemma}
+
+\begin{proof}
+Fix $t \in U_q$ and let $\sigma_t \in \Gal(\Q(\zeta_q)/\Q)$ be the cyclotomic automorphism defined by $\sigma_t(\zeta_q) = \zeta_q^t$.
+Then $\sigma_t(\alpha_a) = (1 - \zeta_q^{ta})(1 - \zeta_q^{-ta}) = \alpha_{ta} > 0$ for every $a \in U_q$, and $\sigma_t(p) = p > 0$ for every $p \in \mathcal{P}(q)$.
+Suppose $\sum_{a \in U_q} c_a v_a + \sum_{p \in \mathcal{P}(q)} d_p \log p = 0$ with $c_a, d_p \in \Q$.
+Choose an integer $D \ge 1$ clearing all denominators so that $Dc_a, Dd_p \in \Z$.
+Exponentiating yields the identity $\prod_{a \in U_q} \alpha_a^{Dc_a} \prod_{p \in \mathcal{P}(q)} p^{Dd_p} = 1$ in $\Q(\zeta_q)^\times$.
+Applying $\sigma_t$ gives $\prod_{a \in U_q} \alpha_{ta}^{Dc_a} \prod_{p \in \mathcal{P}(q)} p^{Dd_p} = 1$.
+Because every factor $\alpha_{ta}$ and $p$ is strictly positive, taking real logarithms and dividing by $D$ yields $\sum_{a \in U_q} c_a v_{ta} + \sum_{p \in \mathcal{P}(q)} d_p \log p = 0$.
+Thus $t$ acts as a well-defined $\Q$-linear operator on $W_{\mathrm{cyc}}$, and clearly $(st)\cdot w = s \cdot (t \cdot w)$.
+\end{proof}
+
+\begin{lemma}[Vanishing-weight character sums]\label{lem:vanishing-layer}
+Inside $k \otimes_\Q W_{\mathrm{cyc}} \subseteq k \otimes_\Q (V \cap \cL)$ (with $U_q$ acting $k$-linearly on the second tensor factor):
+\begin{enumerate}[label=(\roman*)]
+  \item For every non-principal even character $\chi \bmod q$, we have
+  \[
+    S_{\chi,q} = L'(0,\chi) = E_{\chi,q}(0) L'(0,\psi_\chi) = -\frac{1}{4}\sum_{a \in U_q} \chi(a) v_a,
+  \]
+  which is nonzero if and only if $T_\chi = \varnothing$. Moreover, $t \cdot S_{\chi,q} = \chi(t)^{-1} S_{\chi,q}$ for all $t \in U_q$.
+  \item For every odd character $\chi \bmod q$ with $T_\chi \neq \varnothing$, we have $S_{\chi,q} = 0$ if $|T_\chi| \ge 2$, and
+  \[
+    S_{\chi,q} = c_{\chi,p} \log p, \qquad
+    c_{\chi,p} = L(0,\psi_\chi)\prod_{\substack{\ell \mid q,\,\ell \nmid f_\chi \\ \ell \neq p}} (1 - \psi_\chi(\ell)) \in k^\times
+  \]
+  if $T_\chi = \{p\}$.
+  \item The elements $\{S_{\chi,q} : \chi \neq 1_q \text{ even},\ T_\chi = \varnothing\} \cup \{\log p : p \in \mathcal{P}(q)\}$ are $k$-linearly independent in $k \otimes_\Q W_{\mathrm{cyc}}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $\chi \neq 1_q$ be even. Since $L(0,\chi) = L(0,\psi_\chi) = 0$, differentiating $L(s,\chi) = E_{\chi,q}(s) L(s,\psi_\chi)$ at $s=0$ and applying~\eqref{eq:L0-Schi} gives $S_{\chi,q} = L'(0,\chi) = E_{\chi,q}(0) L'(0,\psi_\chi)$.
+By \Cref{subsec:analytic}(3), $L'(0,\psi_\chi) \neq 0$, so $S_{\chi,q} \neq 0$ if and only if $E_{\chi,q}(0) \neq 0$, i.e., $T_\chi = \varnothing$.
+On the other hand, since $\chi(q-a) = \chi(a)$ and $\sum_{a \in U_q} \chi(a) = 0$, Euler's reflection formula $\Gamma(a/q)\Gamma(1-a/q) = \pi/\sin(\pi a/q)$ yields
+\[
+  2 S_{\chi,q}
+  = \sum_{a \in U_q} \chi(a)\log\frac{\pi}{\sin(\pi a/q)}
+  = -\sum_{a \in U_q} \chi(a)\log\bigl(2\sin(\pi a/q)\bigr)
+  = -\frac{1}{2}\sum_{a \in U_q} \chi(a) v_a,
+\]
+because $v_a = \log\bigl(4\sin^2(\pi a/q)\bigr) = 2\log\bigl(2\sin(\pi a/q)\bigr)$.
+By injectivity of $k \otimes_\Q V \to \C$, the identity $S_{\chi,q} = -\frac{1}{4}\sum_{a \in U_q} \chi(a) v_a$ holds inside $k \otimes_\Q W_{\mathrm{cyc}}$.
+For any $t \in U_q$, \Cref{lem:galois-cyc} gives
+\[
+  t \cdot S_{\chi,q}
+  = -\frac{1}{4}\sum_{a \in U_q} \chi(a) v_{ta}
+  = -\frac{1}{4}\sum_{b \in U_q} \chi(t^{-1}b) v_b
+  = \chi(t)^{-1} S_{\chi,q}.
+\]
+
+(ii) Let $\chi$ be odd with $T_\chi \neq \varnothing$. Then $E_{\chi,q}(0) = 0$, so $L(0,\chi) = 0$ and $S_{\chi,q} = L'(0,\chi)$ by~\eqref{eq:L0-Schi}.
+Write
+\[
+  E_{\chi,q}(s) = \prod_{p \in T_\chi} (1 - p^{-s}) \cdot \prod_{\substack{\ell \mid q,\,\ell \nmid f_\chi \\ \ell \notin T_\chi}} (1 - \psi_\chi(\ell)\ell^{-s}).
+\]
+Each factor $1 - p^{-s}$ ($p \in T_\chi$) has a simple zero at $s=0$ with derivative $\left.\frac{d}{ds}(1 - p^{-s})\right|_{s=0} = \log p$, while every factor with $\ell \notin T_\chi$ is nonzero at $s=0$.
+If $|T_\chi| \ge 2$, then $E_{\chi,q}(s)$ vanishes to order at least~$2$ at $s=0$, so $S_{\chi,q} = L'(0,\chi) = E'_{\chi,q}(0)L(0,\psi_\chi) = 0$.
+If $T_\chi = \{p\}$, then $E'_{\chi,q}(0) = (\log p)\prod_{\ell \mid q,\, \ell \nmid f_\chi,\, \ell \neq p} (1 - \psi_\chi(\ell))$, and since $L(0,\psi_\chi) \in k^\times$, we obtain $S_{\chi,q} = c_{\chi,p}\log p$ with $c_{\chi,p} \in k^\times$.
+Again, injectivity of $k \otimes_\Q V \to \C$ lifts these identities into $k \otimes_\Q W_{\mathrm{cyc}}$.
+
+(iii) By unique prime factorization in $\Z$, the real numbers $\{\log p : p \in \mathcal{P}(q)\}$ are $\Q$-linearly independent in $W_{\mathrm{cyc}}$, hence $k$-linearly independent in $k \otimes_\Q W_{\mathrm{cyc}}$.
+Under the $U_q$-action of \Cref{lem:galois-cyc}, every $\log p$ lies in the trivial eigenspace (eigencharacter $1_q$), whereas by part~(i) the nonzero elements $S_{\chi,q}$ ($\chi \neq 1_q$ even, $T_\chi = \varnothing$) are nonzero eigenvectors belonging to pairwise distinct nontrivial eigencharacters $\chi^{-1} \neq 1_q$.
+Eigenvectors for distinct characters of $U_q$ are linearly independent over $k$, proving part~(iii).
+\end{proof}
+
+\subsection{Proof of the Exact Rank and Relations Theorem}\label{subsec:relations-basis}
+
+\begin{proof}[Proof of \Cref{thm:log-gamma-rank}]
+By \Cref{lem:real-log}(c) applied to $V_\Gamma(q) \subseteq V$, we have
+\[
+  \dim_\Q V_\Gamma(q) = \dim_k \overline{V_\Gamma(q)} = \trdeg_{\Fab} \Fab(g_{a,q} : a \in U_q),
+\]
+and the ideal of polynomial relations over $\Fab$ among $\{g_{a,q} : a \in U_q\}$ is generated by $\Q$-linear relations.
+It therefore suffices to compute $\dim_k \overline{V_\Gamma(q)} = \dim_k \spn_k\{S_{\chi,q} : \chi \bmod q\}$ and verify the explicit basis of $k$-linear relations.
+
+Partition the $\varphi(q)$ character sums $S_{\chi,q}$ into three disjoint groups:
+\begin{itemize}
+  \item Group~1: $S_{1_q,q}$ and $\{S_{\chi,q} : \chi \text{ odd},\ T_\chi = \varnothing\}$, of size $1 + \#\{\chi \text{ odd} : T_\chi = \varnothing\}$.
+  \item Group~2: $\{S_{\chi,q} : \chi \neq 1_q \text{ even},\ T_\chi = \varnothing\}$, of size $\#\{\chi \neq 1_q \text{ even} : T_\chi = \varnothing\}$.
+  \item Group~3: all remaining characters, namely non-principal even $\chi$ with $T_\chi \neq \varnothing$ and odd $\chi$ with $T_\chi \neq \varnothing$.
+\end{itemize}
+By \Cref{lem:vanishing-layer}(i)--(ii), the $k$-span of Group~3 equals $\spn_k\{\log p : p \in \mathcal{P}(q),\ \exists \text{ odd } \chi \text{ with } T_\chi = \{p\}\}$, which has dimension $s(q)$ by \Cref{lem:vanishing-layer}(iii).
+Moreover, by \Cref{lem:vanishing-layer}(iii), the spans of Group~2 and Group~3 are disjoint inside $k \otimes_\Q W_{\mathrm{cyc}} \subseteq k \otimes_\Q (V \cap \cL)$.
+Finally, by \Cref{lem:weight-layer}, the elements of Group~1 are $k$-linearly independent and their $k$-span intersects $k \otimes_\Q (V \cap \cL)$ trivially.
+Hence
+\begin{align*}
+  \dim_k \overline{V_\Gamma(q)}
+  &= \bigl(1 + \#\{\chi \text{ odd} : T_\chi = \varnothing\}\bigr)
+     + \#\{\chi \neq 1_q \text{ even} : T_\chi = \varnothing\} + s(q) \\
+  &= 1 + \#\{\chi \neq 1_q : T_\chi = \varnothing\} + s(q) = R(q).
+\end{align*}
+
+For the explicit linear relations, every relation in items~(i)--(iii) of \Cref{thm:log-gamma-rank} holds by \Cref{lem:vanishing-layer}(i)--(ii).
+Let $N_p^{\mathrm{odd}} := \#\{\chi \bmod q \text{ odd} : T_\chi = \{p\}\}$.
+The total number of listed relations is
+\begin{align*}
+  \#\{\chi \neq 1_q \text{ even} : T_\chi \neq \varnothing\}
+  &+ \#\{\chi \text{ odd} : |T_\chi| \ge 2\}
+  + \sum_{\substack{p \in \mathcal{P}(q) \\ N_p^{\mathrm{odd}} \ge 1}} (N_p^{\mathrm{odd}} - 1) \\
+  &= \#\{\chi \neq 1_q : T_\chi \neq \varnothing\} - s(q)
+  = (\varphi(q) - 1 - g(q)) - s(q) = \varphi(q) - R(q).
+\end{align*}
+Each listed linear form contains a distinct character-sum variable $S_{\chi,q}$ that appears in no other listed form (namely the eliminated even $\chi$, odd $\chi$ with $|T_\chi| \ge 2$, or non-representative odd $\chi \neq \chi_p$ with $T_\chi = \{p\}$), so the $\varphi(q) - R(q)$ forms are $k$-linearly independent.
+Because the space of $k$-linear relations among $\{S_{\chi,q} : \chi \bmod q\}$ has dimension $\varphi(q) - R(q)$, items~(i)--(iii) form a $k$-basis of all $k$-linear relations; substituting $S_{\chi,q} = \sum_{a \in U_q} \chi(a) g_{a,q}$ expresses them explicitly in the coordinates $\{g_{a,q} : a \in U_q\}$, and invertibility of the character matrix ensures this yields a $k$-basis of all $k$-linear relations among $\{g_{a,q} : a \in U_q\}$.
+Expanding the coefficients of each relation over a $\Q$-basis of a common number field yields $\Q$-linear relations (by injectivity of $k \otimes_\Q V_\Gamma(q) \to \C$), from which rational row reduction produces a $\Q$-basis generating the entire polynomial relation ideal over $\Fab$.
+\end{proof}
+
+\subsection{Finite-Group Full-Rank Criterion and Inclusion--Exclusion}\label{subsec:group-criterion}
+
+We now prove parts~(a) and~(b) of \Cref{thm:full-rank-asymptotics}.
+Recall that for $S \subseteq \mathcal{P}(q)$, $m_S = q / \prod_{p \in S} p^{v_p(q)}$, $A_S = [U_{m_S} : \langle p : p \in S \rangle]$, and $B_S = [U_{m_S} : \langle -1, p : p \in S \rangle]$.
+
+\begin{lemma}[Character counting via subgroups]\label{lem:subgroup-duality}
+For every subset $S \subseteq \mathcal{P}(q)$,
+\[
+  \#\{\chi \bmod q : S \subseteq T_\chi\} = A_S, \qquad
+  \#\{\chi \bmod q \text{ even} : S \subseteq T_\chi\} = B_S,
+\]
+and therefore $\#\{\chi \bmod q \text{ odd} : S \subseteq T_\chi\} = A_S - B_S$.
+\end{lemma}
+
+\begin{proof}
+A character $\chi \bmod q$ satisfies $S \subseteq T_\chi$ if and only if for every $p \in S$ we have $p \nmid f_\chi$ and $\psi_\chi(p) = 1$.
+Since $f_\chi \mid q$, the condition $p \nmid f_\chi$ for all $p \in S$ is equivalent to $f_\chi \mid m_S$, meaning that $\chi$ is inflated from a unique character $\tilde\chi$ of $U_{m_S}$ (with $\psi_{\tilde\chi} = \psi_\chi$).
+Because $\gcd(p, m_S) = 1$ for every $p \in S$, we have $\psi_\chi(p) = \tilde\chi(p)$.
+Thus the characters $\chi \bmod q$ with $S \subseteq T_\chi$ are in bijection with the characters of the quotient group $U_{m_S} / \langle p : p \in S \rangle$, whose cardinality is $A_S$.
+Furthermore, $\chi$ is even ($\chi(-1) = 1$) if and only if $\tilde\chi(-1) = 1$ (note that when $m_S \in \{1,2\}$, $U_{m_S} = \{1\}$, $-1 \equiv 1 \pmod{m_S}$, and the sole character $1_q$ is even, matching $A_S = B_S = 1$), so the even characters with $S \subseteq T_\chi$ correspond bijectively to the dual of $U_{m_S}/\langle -1, p : p \in S \rangle$, of size $B_S$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:full-rank-asymptotics}(a)--(b)]
+(a) By \eqref{eq:Rq-def}, we have $R(q) = \varphi(q)$ if and only if all three conditions hold:
+\begin{enumerate}[label=(\arabic*)]
+  \item no non-principal even character $\chi \bmod q$ has $T_\chi \neq \varnothing$;
+  \item no odd character $\chi \bmod q$ has $|T_\chi| \ge 2$;
+  \item for each prime $p \mid q$, at most one odd character $\chi \bmod q$ has $T_\chi = \{p\}$.
+\end{enumerate}
+Note that the principal character $1_q$ is even and satisfies $T_{1_q} = \mathcal{P}(q)$, so $1_q$ is counted once in every $A_S$ and $B_S$.
+
+Suppose first that $B_{\{p\}} = 1$ for all $p \in \mathcal{P}(q)$ and $A_{\{p,r\}} = 1$ for all distinct $p, r \in \mathcal{P}(q)$.
+By \Cref{lem:subgroup-duality}, $B_{\{p\}} = 1$ means that $1_q$ is the only even character with $p \in T_\chi$, giving~(1).
+Moreover, since $[\langle p, -1 \rangle : \langle p \rangle] \le 2$, we have $A_{\{p\}} \le 2 B_{\{p\}} = 2$, so $A_{\{p\}} - B_{\{p\}} \le 1$, meaning at most one odd character satisfies $p \in T_\chi$; this implies~(3).
+Similarly, $A_{\{p,r\}} = 1$ means that $1_q$ is the only character with $\{p,r\} \subseteq T_\chi$, so $|T_\chi| \le 1$ for all $\chi \neq 1_q$, giving~(2).
+Thus $R(q) = \varphi(q)$.
+
+Conversely, suppose $R(q) = \varphi(q)$, so~(1)--(3) hold.
+If $B_{\{p\}} \ge 2$ for some $p \in \mathcal{P}(q)$, then \Cref{lem:subgroup-duality} yields a non-principal even character $\chi$ with $p \in T_\chi$, contradicting~(1).
+If $A_{\{p,r\}} \ge 2$ for some distinct $p, r \in \mathcal{P}(q)$, then \Cref{lem:subgroup-duality} yields a non-principal character $\chi$ with $\{p,r\} \subseteq T_\chi$; if $\chi$ is even this contradicts~(1), and if $\chi$ is odd this contradicts~(2).
+When $q = p^a$ is a prime power, $m_{\{p\}} = 1$, $U_1 = \{1\}$, and condition~(ii) is vacuous, so $R(p^a) = \varphi(p^a)$.
+
+(b) By inclusion--exclusion over $S \subseteq \mathcal{P}(q)$ and \Cref{lem:subgroup-duality},
+\[
+  \#\{\chi \bmod q : T_\chi = \varnothing\} = \sum_{S \subseteq \mathcal{P}(q)} (-1)^{|S|} A_S.
+\]
+Since $q \ge 2$, $\mathcal{P}(q)$ is nonempty and $T_{1_q} = \mathcal{P}(q) \neq \varnothing$, so $1_q$ does not contribute to the left-hand side; hence the sum equals $g(q)$.
+For a fixed $p \in \mathcal{P}(q)$, applying inclusion--exclusion over $S' \subseteq \mathcal{P}(q) \setminus \{p\}$ to the set of odd characters with $p \in T_\chi$ yields
+\[
+  \#\{\chi \bmod q \text{ odd} : T_\chi = \{p\}\}
+  = \sum_{S' \subseteq \mathcal{P}(q) \setminus \{p\}} (-1)^{|S'|} (A_{S' \cup \{p\}} - B_{S' \cup \{p\}})
+  = \sum_{\substack{S \subseteq \mathcal{P}(q) \\ p \in S}} (-1)^{|S|-1} (A_S - B_S). \qedhere
+\]
+\end{proof}
+
+\subsection{Density of Rank-Dropping Moduli and Asymptotic Relative Loss}\label{subsec:density-asymp}
+
+We now prove parts~(c) and~(d) of \Cref{thm:full-rank-asymptotics} completely unconditionally.
+First note that for every prime $p \mid q$, the definition~\eqref{eq:Rq-def} and \Cref{lem:subgroup-duality} give the unconditional combinatorial inequality
+\begin{align}
+  \Delta(q)
+  = \varphi(q) - 1 - g(q) - s(q)
+  &\ge \#\{\chi \neq 1_q \text{ even} : T_\chi \neq \varnothing\} \notag \\
+  &\ge \#\{\chi \neq 1_q \text{ even} : p \in T_\chi\}
+  = B_{\{p\}} - 1, \label{eq:delta-lower-Bp}
+\end{align}
+since $s(q) \le \#\{\chi \text{ odd} : T_\chi \neq \varnothing\}$.
+Moreover, the same lower bound holds unconditionally for $\varphi(q) - \dim_\Q V_\Gamma(q)$: writing $G := U_{m_{\{p\}}}/\langle p, -1 \rangle$ (of order $B_{\{p\}}$), every non-principal character $\chi$ of $G$ inflates to an even character modulo~$q$ with $p \in T_\chi$, hence satisfies $S_{\chi,q} = L'(0,\chi) = E_{\chi,q}(0)L'(0,\psi_\chi) = 0$ purely analytically by~\eqref{eq:L0-Schi} and \Cref{subsec:analytic}(3).
+By Fourier inversion on the finite abelian group $G$, the vanishing of $S_{\chi,q}$ for all nontrivial $\chi \in \widehat{G}$ is equivalent to equality of all $B_{\{p\}}$ coset sums $\sum_{\substack{a \in U_q \\ a \bmod m_{\{p\}} \in C}} g_{a,q}$ ($C \in G$), providing $B_{\{p\}} - 1$ linearly independent $\Q$-linear relations among $\{g_{a,q} : a \in U_q\}$ with coefficients in $\{0, 1, -1\}$.
+Therefore, unconditionally for every $q \ge 2$ and every $p \mid q$,
+\begin{equation}\label{eq:uncond-Q-drop}
+  \min\bigl(\Delta(q),\, \varphi(q) - \dim_\Q V_\Gamma(q)\bigr) \ge B_{\{p\}} - 1.
+\end{equation}
+
+\begin{proof}[Proof of \Cref{thm:full-rank-asymptotics}(c)--(d)]
+\emph{Part (c): Absolute rank drop and natural density~$1$.}
+Suppose $q \ge 2$ has $t \ge 4$ distinct odd prime factors $p_1,\dots,p_t$.
+Fix $p = p_1$, so that $m_{\{p\}}$ is divisible by the $t - 1$ distinct odd primes $p_2,\dots,p_t$.
+By the Chinese Remainder Theorem, $U_{m_{\{p\}}}$ surjects onto $\prod_{j=2}^t U_{p_j}$, and reducing each cyclic factor $U_{p_j}$ (of even order $p_j - 1$) modulo squares yields a surjection onto $Q := (\Z/2\Z)^{t-1}$.
+In $Q$, the image of the two-generator subgroup $\langle p, -1 \rangle$ has order at most $2^2 = 4$, so $Q / \operatorname{im}(\langle p, -1 \rangle)$ has order at least $2^{t-3}$.
+Hence $B_{\{p\}} \ge 2^{t-3}$, and~\eqref{eq:uncond-Q-drop} yields both $\Delta(q) \ge 2^{t-3} - 1$ and $\varphi(q) - \dim_\Q V_\Gamma(q) \ge 2^{t-3} - 1$ unconditionally (indeed, the $2^{t-3} - 1$ non-principal even quadratic characters lifted from $Q / \operatorname{im}(\langle p, -1 \rangle)$ already give $\Q$-linear relations with coefficients in $\{1,-1\}$).
+
+Now fix $M \ge 1$ and choose an integer $t_0 \ge 4$ such that $2^{t_0-3} - 1 \ge M$.
+Since $\sum_{p \text{ odd prime}} 1/p = \infty$, for any $\varepsilon > 0$ we may pick a finite set $\mathcal{S}$ of odd primes whose reciprocal sum $\mu := \sum_{p \in \mathcal{S}} 1/p$ satisfies $\mu > t_0$ and $\mu/(\mu - t_0)^2 < \varepsilon$.
+Let $P := \prod_{p \in \mathcal{S}} p$, and for $n \in \Z$ define $X(n) := \sum_{p \in \mathcal{S}} \ind_{p \mid n}$.
+Because $X(n)$ is $P$-periodic, the set $\{n \ge 1 : X(n) < t_0\}$ has an exact natural density equal to its proportion inside $\{1,\dots,P\}$.
+Under the uniform probability measure on $\{1,\dots,P\}$, the Chinese Remainder Theorem makes the indicator variables $\ind_{p \mid n}$ ($p \in \mathcal{S}$) mutually independent Bernoulli$(1/p)$ random variables, so
+\[
+  \mathbb{E}[X] = \mu, \qquad \operatorname{Var}(X) = \sum_{p \in \mathcal{S}} \frac{1}{p}\left(1 - \frac{1}{p}\right) \le \mu.
+\]
+Chebyshev's inequality therefore gives
+\[
+  \frac{1}{P}\#\{1 \le n \le P : X(n) < t_0\}
+  \le \frac{1}{P}\#\{1 \le n \le P : |X(n) - \mu| > \mu - t_0\}
+  \le \frac{\operatorname{Var}(X)}{(\mu - t_0)^2}
+  \le \frac{\mu}{(\mu - t_0)^2} < \varepsilon.
+\]
+Whenever $X(q) \ge t_0$, $q$ has at least $t_0$ distinct odd prime factors and hence $\min(\Delta(q), \varphi(q) - \dim_\Q V_\Gamma(q)) \ge M$.
+Since $\varepsilon > 0$ was arbitrary, both $\{q \ge 2 : \Delta(q) \ge M\}$ and $\{q \ge 2 : \varphi(q) - \dim_\Q V_\Gamma(q) \ge M\}$ have natural density~$1$.
+
+\medskip
+\noindent\emph{Part (d): Uniform upper bound and explicit lower-bound family.}
+Let $q \ge 3$ be arbitrary. Every character $\chi \neq 1_q$ not counted in $g(q)$ belongs to $\bigcup_{p \in \mathcal{P}(q)} \{\chi \neq 1_q : p \in T_\chi\}$.
+Write each prime-power divisor as $p^a \parallel q$, set $m_p := q/p^a$, and let $o_p := \ord(p \bmod m_p)$ (with $o_p = 1$ if $m_p = 1$).
+By \Cref{lem:subgroup-duality}, if $m_p = 1$ then $A_{\{p\}} - 1 = 0$, while if $m_p > 1$ then $A_{\{p\}} - 1 = \varphi(m_p)/o_p - 1 < \varphi(m_p)/o_p = \varphi(q)/(\varphi(p^a)o_p)$.
+Therefore
+\begin{equation}\label{eq:delta-step1}
+  \frac{\Delta(q)}{\varphi(q)}
+  \le \frac{\varphi(q) - 1 - g(q)}{\varphi(q)}
+  \le \sum_{\substack{p^a \parallel q \\ m_p > 1}} \frac{1}{\varphi(p^a) o_p}.
+\end{equation}
+Whenever $m_p > 1$, we have $m_p \mid (p^{o_p} - 1)$ so $m_p < p^{o_p}$, hence $q = p^a m_p < p^{a+o_p}$ and $\log q < (a + o_p)\log p$.
+Furthermore, for every prime $p \ge 2$ and every integer $a \ge 1$,
+\[
+  \frac{a + o_p}{p^{a-1} o_p} = \frac{a/o_p + 1}{p^{a-1}} \le \frac{a + 1}{p^{a-1}} \le 2,
+\]
+since $(a+1)/p^{a-1}$ equals $2$ for $a=1$, $3/p \le 3/2$ for $a=2$, and at most $(a+1)/2^{a-1} \le 1$ for $a \ge 3$.
+Since $\varphi(p^a) = p^{a-1}(p-1)$, it follows that
+\[
+  \frac{1}{\varphi(p^a)o_p}
+  = \frac{a + o_p}{p^{a-1} o_p} \cdot \frac{1}{(a + o_p)(p - 1)}
+  \le \frac{2}{\log q} \cdot \frac{\log p}{p - 1},
+\]
+and hence
+\begin{equation}\label{eq:delta-step2}
+  \frac{\Delta(q)}{\varphi(q)} \le \frac{2}{\log q} \sum_{p \mid q} \frac{\log p}{p - 1}.
+\end{equation}
+Split the sum in~\eqref{eq:delta-step2} at $\log q$.
+For primes $p > \log q$, we have $p - 1 \ge p/2 > \frac{1}{2}\log q$, so
+\[
+  \sum_{\substack{p \mid q \\ p > \log q}} \frac{\log p}{p - 1}
+  \le \frac{2}{\log q} \sum_{p \mid q} \log p
+  \le \frac{2\log q}{\log q} = 2.
+\]
+For primes $p \le \log q$, separate $p = 2$ (contributing at most $\log 2$) and partition the remaining primes $2 < p \le \log q$ into dyadic blocks $u < p \le 2u$ with $u = 2^j$ ($1 \le j \le \lfloor \log_2 \log q \rfloor$).
+Every prime $p \in (u, 2u]$ satisfies $p - 1 \ge u$ and divides the binomial coefficient $\binom{2u}{u}$, whence
+\[
+  \sum_{u < p \le 2u} \frac{\log p}{p - 1}
+  \le \frac{1}{u} \sum_{u < p \le 2u} \log p
+  \le \frac{1}{u} \log \binom{2u}{u}
+  < \frac{2u \log 2}{u} = 2\log 2.
+\]
+There are at most $\log_2(\log q) = (\log\log q)/\log 2$ such blocks (for $q \ge 3$, $\log q > 1$), so
+\[
+  \sum_{p \mid q} \frac{\log p}{p - 1}
+  \le 2 + \log 2 + 2\log 2 \cdot \frac{\log\log q}{\log 2}
+  = 2 + \log 2 + 2\log\log q.
+\]
+Substituting into~\eqref{eq:delta-step2} yields
+\[
+  \frac{\Delta(q)}{\varphi(q)} \le \frac{4\log\log q + 4 + 2\log 2}{\log q} \qquad (q \ge 3).
+\]
+For $q \ge 34$, we have $\log\log q \ge \log\log 34 > 1.25$, so $4 + 2\log 2 < 5.39 < 5\log\log q$ and therefore $\Delta(q)/\varphi(q) \le 9\log\log q/\log q$.
+For $3 \le q \le 33$, we verify directly via part~(a) that $\Delta(q) = 0$:
+\begin{itemize}
+  \item If $B_{\{p\}} \ge 2$ for some prime $p \mid q$, then $[U_{m_p} : \{\pm 1\}] = \varphi(m_p)/2 \ge 2$, so $\varphi(m_p) \ge 4$ and $p m_p \le q \le 33$ with $p \nmid m_p$. This restricts $(p, m_p)$ to the eleven pairs $(2,5)$, $(3,5)$, $(2,7)$, $(3,7)$, $(3,8)$, $(2,9)$, $(3,10)$, $(2,11)$, $(3,11)$, $(2,13)$, and $(2,15)$ (note that $B_{\{p\}}$ depends only on $(p,m_p)$, not on $v_p(q)$), and in every case $\langle p, -1 \rangle = U_{m_p}$, giving $B_{\{p\}} = 1$.
+  \item If $A_{\{p,r\}} \ge 2$ for distinct primes $p, r \mid q$, then $m_{\{p,r\}} \ge 3$, forcing $\omega(q) \ge 3$. The unique integer $q \le 33$ with $\omega(q) \ge 3$ is $q = 30 = 2 \cdot 3 \cdot 5$ (the next is $2 \cdot 3 \cdot 7 = 42 > 33$), where $A_{\{2,3\}} = [U_5:\langle 2,3\rangle] = 1$, $A_{\{2,5\}} = [U_3:\langle 2,5\rangle] = 1$, and $A_{\{3,5\}} = [U_2:\langle 3,5\rangle] = 1$.
+\end{itemize}
+Hence $\Delta(q) = 0 \le 9\log\log q / \log q$ for $3 \le q \le 33$, establishing the uniform bound for all $q \ge 3$.
+
+Finally, let $\ell \ge 5$ be an odd integer, set $m := 2^\ell - 1$, and put $q := 2m$.
+Then $m$ is odd, so $2 \parallel q$, $m_{\{2\}} = m$, and $\varphi(q) = \varphi(m)$.
+Clearly $2^\ell \equiv 1 \pmod m$, while $2^d - 1 < m$ for $1 \le d < \ell$, so $\ord(2 \bmod m) = \ell$.
+Because $\ell$ is odd and $m \ge 31 > 2$, the element $-1 \in U_m$ has order~$2$ and hence does not lie in $\langle 2 \rangle$.
+Thus $|\langle 2, -1 \rangle| = 2\ell$ and $B_{\{2\}} = \varphi(m)/(2\ell) = \varphi(q)/(2\ell)$.
+By~\eqref{eq:uncond-Q-drop}, both $\Delta(q)/\varphi(q)$ and $(\varphi(q) - \dim_\Q V_\Gamma(q))/\varphi(q)$ are unconditionally at least $\frac{1}{2\ell} - \frac{1}{\varphi(q)}$.
+For every odd prime power $p^a$, $(p-1)^2 \ge p$ gives $\varphi(p^a) = p^{a-1}(p-1) \ge p^{a/2}$, whence $\varphi(q) = \varphi(m) \ge \sqrt{m} = \sqrt{2^\ell - 1}$.
+Since $\ell = (\log q - \log 2)/\log 2 + o(1)$ and $\ell/\sqrt{2^\ell - 1} \to 0$ as $\ell \to \infty$, we obtain the lower bound $\bigl(\tfrac{\log 2}{2} - o(1)\bigr)/\log q$.
+Explicitly, for every odd $\ell \ge 11$ we have $2^\ell - 1 \ge 16\ell^2$ (at $\ell = 11$, $2047 > 1936$, and inductively $2^{\ell+2}-1 > 4(2^\ell-1) \ge 64\ell^2 > 16(\ell+2)^2$) and $q = 2(2^\ell - 1) > 2^\ell$, whence
+\[
+  \frac{1}{2\ell} - \frac{1}{\varphi(q)}
+  \ge \frac{1}{2\ell} - \frac{1}{\sqrt{2^\ell - 1}}
+  \ge \frac{1}{2\ell} - \frac{1}{4\ell}
+  = \frac{1}{4\ell}
+  > \frac{\log 2}{4\log q}. \qedhere
+\]
+\end{proof}

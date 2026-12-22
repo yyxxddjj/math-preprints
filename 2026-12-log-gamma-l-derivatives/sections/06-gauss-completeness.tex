@@ -1,0 +1,226 @@
+\section{Completeness of Prime-Order Gauss Multiplication Formulas and Functional-Equation Audit}\label{sec:gauss}
+
+\Cref{thm:log-gamma-rank,thm:periodic-zero,thm:odd-s1} determine all algebraic relations among log-Gamma values and $L$-derivatives via Dirichlet character tables and primitive column matrices over $k$.
+In this section we establish a purely rational counterpart in the spirit of Kubert's universal ordinary distributions~\cite{Kubert1979}: for every integer $q \ge 2$, the prime-order Gauss multiplication identities~\eqref{eq:gauss-rel} already generate the entire ideal of polynomial relations over $\Fab$ among $\{\log\Gamma(a/q) : 1 \le a < q\} \cup \{\log(2\pi)\} \cup \{\log p : p \mid q\}$ (\Cref{thm:gauss-complete}).
+\Cref{subsec:gauss-proof} proves \Cref{thm:gauss-complete} and notes its extension to mixed denominators and rational arguments $x > 1$; \Cref{subsec:gauss-derivatives} expresses $L'(0,F)$ and odd $L'(1,F)$ directly in the Gauss quotient via an independent derivation from Hurwitz's functional equation; and \Cref{subsec:mod6-audit} presents the elementary modulo-$6$ verification checking the Fourier normalization in Lemma~2.3 of the arXiv manuscript \texttt{arXiv:1809.06921v1} of Murty and Pathak~\cite{MurtyPathak2018}.
+
+\subsection{Proof of Completeness of Prime-Order Gauss Multiplication Formulas}\label{subsec:gauss-proof}
+
+\begin{proof}[Proof of \Cref{thm:gauss-complete}]
+Fix an integer $q \ge 2$.
+Let $\mathcal{F}_q$ be the $(q + \omega(q))$-dimensional $\Q$-vector space with formal basis $G_1,\dots,G_{q-1}, A$, and $(B_p)_{p \in \mathcal{P}(q)}$, with the convention $G_q := 0 \in \mathcal{F}_q$.
+Let $\mathcal{R}_q \subseteq \mathcal{F}_q$ denote the $\Q$-subspace spanned by the prime-order Gauss forms~\eqref{eq:gauss-rel}:
+\[
+  \sum_{j=0}^{p-1} G_{r+jm} - G_{pr} - \frac{p-1}{2} A - \left(\frac{1}{2} - \frac{r}{m}\right) B_p
+  \qquad (p \in \mathcal{P}(q),\ m = q/p,\ 1 \le r \le m).
+\]
+Consider the evaluation map $\mathrm{ev} : \mathcal{F}_q \to \R$ sending $G_a \mapsto \log\Gamma(a/q)$ ($1 \le a < q$), $A \mapsto \log(2\pi)$, and $B_p \mapsto \log p$ ($p \in \mathcal{P}(q)$), and set $V_q := \operatorname{im}(\mathrm{ev}) \subset \R$.
+
+\paragraph{Step 1: Soundness ($\mathcal{R}_q \subseteq \ker(\mathrm{ev})$).}
+Fix a prime $p \mid q$, let $m = q/p$, and fix $1 \le r \le m$; put $x := r/q \in (0, 1/p]$.
+For $\RePart s > 1$, grouping $n = pk + j$ ($k \ge 0$, $0 \le j \le p-1$) in the Hurwitz zeta series yields
+\[
+  \sum_{j=0}^{p-1} \zeta(s, x + j/p)
+  = \sum_{j=0}^{p-1}\sum_{k=0}^\infty \left(k + \frac{px + j}{p}\right)^{-s}
+  = p^s \sum_{n=0}^\infty (n + px)^{-s}
+  = p^s \zeta(s, px).
+\]
+By analytic continuation, this identity holds in a neighborhood of $s = 0$.
+Differentiating at $s = 0$ and substituting Lerch's formulas~\eqref{eq:lerch} ($\zeta(0,px) = \frac{1}{2} - px = \frac{1}{2} - \frac{r}{m}$ and $\zeta'(0,y) = \log\Gamma(y) - \frac{1}{2}\log(2\pi)$) gives
+\[
+  \sum_{j=0}^{p-1} \log\Gamma\left(\frac{r+jm}{q}\right) - \frac{p}{2}\log(2\pi)
+  = \left(\frac{1}{2} - \frac{r}{m}\right)\log p + \log\Gamma\left(\frac{pr}{q}\right) - \frac{1}{2}\log(2\pi).
+\]
+Note that when $r = m$, both the $j = p - 1$ summand $(r + (p-1)m)/q = 1$ and the subtracted term $pr/q = 1$ evaluate to $\log\Gamma(1) = 0 = \mathrm{ev}(G_q)$.
+Rearranging confirms that every generator~\eqref{eq:gauss-rel} lies in $\ker(\mathrm{ev})$.
+(This is the real-logarithm form of Gauss's multiplication formula.)
+
+\paragraph{Step 2: Upper bound on the formal quotient ($\dim_\Q(\mathcal{F}_q/\mathcal{R}_q) \le \varphi(q) + \omega(q)$).}
+Let $\mathcal{Q}_q := \mathcal{F}_q / \mathcal{R}_q$, and let $\overline{\mathcal{Q}}_q := \mathcal{Q}_q / \spn_\Q\bigl(A, (B_p)_{p \in \mathcal{P}(q)}\bigr)$.
+Write $\overline{G}_a$ for the image of $G_a$ in $\overline{\mathcal{Q}}_q \otimes_\Q k$ (with $\overline{G}_q = 0$).
+By partitioning $1 \le a \le q$ according to $d = q/\gcd(a,q) \mid q$ and applying Fourier inversion on each unit group $U_d$, the $k$-vector space $\overline{\mathcal{Q}}_q \otimes_\Q k$ is spanned by the formal character sums
+\[
+  S_d(\chi) := \sum_{a \in U_d} \chi(a)\, \overline{G}_{aq/d} \qquad (d \mid q,\ \chi \bmod d),
+\]
+where $S_1(1_1) = \overline{G}_q = 0$.
+
+Now let $d \mid q$ with $d > 1$, and let $\chi \bmod d$ be any \emph{non-primitive} character (including the principal character $1_d$, which has $f_{1_d} = 1 < d$).
+Choose a prime $p \mid (d / f_\chi)$ and set $e := d/p \ge 1$; then $\chi$ is inflated from a unique character $\chi_e$ of $U_e$ (with $\chi_1 = 1_1$ if $e = 1$).
+For every $a \in U_e$ ($1 \le a \le e$, $\gcd(a,e) = 1$), the integer $r := a(q/d)$ satisfies $1 \le r \le e(q/d) = q/p = m$, so the relation~\eqref{eq:gauss-rel} at $(p,r)$ holds in $\mathcal{R}_q$.
+Modulo $\spn_\Q(A, B_p)$, it reads
+\[
+  \sum_{j=0}^{p-1} \overline{G}_{(a + je)q/d} = \overline{G}_{aq/e} \qquad (\forall a \in U_e).
+\]
+Multiplying by $\chi_e(a)$ and summing over $a \in U_e$ yields:
+\begin{itemize}
+  \item \emph{If $p \mid e$:} as $a$ runs over $U_e$ and $0 \le j \le p-1$, the integers $b = a + je$ run bijectively over $U_d$ with $\chi(b) = \chi_e(a)$, so
+  \[
+    S_d(\chi) = S_e(\chi_e).
+  \]
+  \item \emph{If $p \nmid e$:} for each $a \in U_e$, among the $p$ integers $\{a + je : 0 \le j \le p-1\}$ exactly one is divisible by $p$ while the other $p-1$ lie in $U_d$. Writing that unique multiple of $p$ as $pc$ ($1 \le c \le e$, $pc \equiv a \pmod e$), we have $c \in U_e$, $(pc)q/d = cq/e$, and $\chi_e(a) = \chi_e(p)\chi_e(c)$ (for $e = 1$, $a = c = 1$ and $\overline{G}_q = 0$). As $a$ ranges over $U_e$, so does $c$; thus
+  \[
+    S_d(\chi) + \chi_e(p) S_e(\chi_e) = S_e(\chi_e)
+    \quad \Longrightarrow \quad
+    S_d(\chi) = \bigl(1 - \chi_e(p)\bigr) S_e(\chi_e).
+  \]
+\end{itemize}
+By induction on $d$, every $S_d(\chi)$ lies in the $k$-span of $\{S_{f_\psi}(\psi) : \psi \text{ primitive},\ 1 < f_\psi \mid q\}$ (and $S_d(1_d) = 0$ for all $d \mid q$).
+Because the non-principal primitive characters of conductor dividing $q$ are in bijection with the non-principal characters of $U_q$, there are exactly $\varphi(q) - 1$ such generators, so
+\[
+  \dim_\Q \overline{\mathcal{Q}}_q = \dim_k(\overline{\mathcal{Q}}_q \otimes_\Q k) \le \varphi(q) - 1.
+\]
+Restoring the $\omega(q) + 1$ generators $A$ and $(B_p)_{p \in \mathcal{P}(q)}$ gives
+\[
+  \dim_\Q \mathcal{Q}_q \le (\varphi(q) - 1) + (\omega(q) + 1) = \varphi(q) + \omega(q).
+\]
+
+\paragraph{Step 3: Matching lower bound and ideal generation.}
+Since $\mathcal{R}_q \subseteq \ker(\mathrm{ev})$, the map $\mathrm{ev}$ factors through a surjection $\overline{\mathrm{ev}} : \mathcal{Q}_q \twoheadrightarrow V_q$.
+On the other hand, $k \cdot V_q$ contains $\log(2\pi)$, all $\log p$ ($p \in \mathcal{P}(q)$), and all $C_\psi$ ($\psi$ primitive, $1 < f_\psi \mid q$)---there are $1 + \omega(q) + (\varphi(q) - 1) = \varphi(q) + \omega(q)$ such numbers, which are algebraically independent over $\Fab$ (and hence $k$-linearly independent) by \Cref{thm:primitive-indep}(a).
+Note that this holds even when $q = p$ is prime, because both $\log(2\pi)$ and $\log p$ are included among the generators of $V_p$ (so $\dim_\Q V_p = p = \varphi(p) + \omega(p)$, while the subspace spanned by $\{\log\Gamma(a/p) : 1 \le a < p\}$ alone has dimension $p - 1 = \varphi(p)$).
+Therefore
+\[
+  \varphi(q) + \omega(q) \le \dim_k (k \cdot V_q) = \dim_\Q V_q \le \dim_\Q \mathcal{Q}_q \le \varphi(q) + \omega(q).
+\]
+Hence equality holds throughout: $\dim_\Q \mathcal{Q}_q = \varphi(q) + \omega(q)$ and $\ker(\mathrm{ev}) = \mathcal{R}_q$.
+By \Cref{lem:real-log}(c) applied to the generating tuple of $V_q \subset \R$ (whose exponentials lie in $\Fab$), the $\Q$-linear relations $\mathcal{R}_q$ generate the entire ideal of polynomial relations over $\Fab$ in $\Fab[G_1,\dots,G_{q-1},A,(B_p)_{p\mid q}]$.
+\end{proof}
+
+\begin{remark}[Mixed denominators and rational arguments $x > 1$]\label{rem:mixed-denoms}
+\Cref{thm:gauss-complete} yields a purely rational linear-algebra decision procedure for polynomial relations over $\Fab$ among any finite set of values $\log\Gamma(x_1),\dots,\log\Gamma(x_t)$ at positive rational arguments $x_i \in \Q_{>0}$.
+Using the recurrence $\log\Gamma(x+1) = \log\Gamma(x) + \log x$, reduce every $x_i$ to $(0,1]$ at the expense of adding finitely many prime logarithms $\log p$; let $q \ge 2$ be a common multiple of the reduced denominators and all primes $p$ introduced by the recurrence.
+Expressing every input in the basis of $\mathcal{F}_q$ and reducing modulo $\mathcal{R}_q$ via exact Gaussian elimination over $\Q$ computes both the exact transcendence degree over $\Fab$ and a $\Q$-basis of linear generators for the entire polynomial relation ideal over $\Fab$.
+\end{remark}
+
+\subsection{Direct Realization of \texorpdfstring{$L'(0,F)$}{L'(0,F)} and Odd \texorpdfstring{$L'(1,F)$}{L'(1,F)} in the Gauss Quotient}\label{subsec:gauss-derivatives}
+
+\Cref{thm:gauss-complete} also yields an independent rational-elimination test for the ranks of $L'(0,F)$ (\Cref{thm:periodic-zero}(c)) and odd $L'(1,F)$ (\Cref{thm:odd-s1}(c)) that constructs no Dirichlet characters.
+
+\paragraph{Zero-point derivatives.}
+For $1 \le a \le q$, the indicator function $e_a(n) := \ind_{n \equiv a \bmod q}$ satisfies $L(s, e_a) = q^{-s}\zeta(s, a/q)$.
+Differentiating at $s = 0$ and applying~\eqref{eq:lerch} gives the rational row in $\mathcal{F}_q$:
+\begin{equation}\label{eq:gauss-L0-row}
+  L'(0, e_a) = G_a - \frac{1}{2} A - \left(\frac{1}{2} - \frac{a}{q}\right)\sum_{p \mid q} v_p(q) B_p \qquad (1 \le a \le q,\ G_q = 0).
+\end{equation}
+Any $k$-valued $q$-periodic function $F$ has $L'(0,F) = \sum_{a=1}^q F(a) L'(0, e_a)$; its vanishing and joint transcendence degree with other functions can therefore be computed directly inside $\mathcal{Q}_q \otimes_\Q k$.
+
+\paragraph{Odd $L$-derivatives at $s = 1$.}
+For a $q$-periodic function $F : \Z \to \C$, define its discrete Fourier transform (matching the convention of Murty and Pathak~\cite[eq.~(1), p.~2 of \texttt{arXiv:1809.06921v1}]{MurtyPathak2018}) by
+\begin{equation}\label{eq:DFT-def}
+  \widehat{F}(b) := \frac{1}{q}\sum_{a=1}^q F(a) \zeta_q^{-ab}, \qquad
+  F(n) = \sum_{b=1}^q \widehat{F}(b) \zeta_q^{bn}.
+\end{equation}
+We derive the exact expression for $L'(1,F)$ directly from Hurwitz's functional equation at $s = 0$.
+
+\begin{proposition}[Functional-equation formula for odd $L'(1,F)$]\label{prop:odd-L1-FE}
+Let $q > 2$ and let $F : \Z \to \C$ be any odd $q$-periodic function.
+Then $\widehat{F}$ is odd (with $F(q) = \widehat{F}(q) = 0$), and
+\begin{align}
+  L(1, F) &= i\pi\, L(0, \widehat{F}) = -\frac{i\pi}{q}\sum_{a=1}^q a \widehat{F}(a), \label{eq:L1-F-FE} \\
+  \frac{L'(1, F) - \gamma L(1, F)}{i\pi}
+    &= A\, L(0, \widehat{F}) - \sum_{a=1}^q \widehat{F}(a)\log\Gamma(a/q) \notag \\
+    &= \sum_{1 \le a < q/2} \widehat{F}(a)\left[\left(1 - \frac{2a}{q}\right) A - \log\Gamma(a/q) + \log\Gamma(1 - a/q)\right]. \label{eq:L1prime-F-FE}
+\end{align}
+In particular, the $\log q$ terms cancel identically.
+\end{proposition}
+
+\begin{proof}
+Recall Hurwitz's formula for $0 < x \le 1$ and $\RePart s > 1$ (\cite[Theorem~12.6]{Apostol1976}):
+\[
+  \zeta(1-s, x) = \frac{2\Gamma(s)}{(2\pi)^s}\sum_{n=1}^\infty \frac{\cos(\pi s/2 - 2\pi n x)}{n^s}.
+\]
+Multiplying by $q^{s-1} F(a)$ and summing over $1 \le a \le q$ yields
+\[
+  L(1-s, F) = q^{s-1}\frac{2\Gamma(s)}{(2\pi)^s}\sum_{n=1}^\infty \frac{1}{n^s}\sum_{a=1}^q F(a)\left(\cos\left(\frac{\pi s}{2}\right)\cos\left(\frac{2\pi na}{q}\right) + \sin\left(\frac{\pi s}{2}\right)\sin\left(\frac{2\pi na}{q}\right)\right).
+\]
+Because $F$ is odd, $\sum_{a=1}^q F(a)\cos(2\pi na/q) = 0$, while~\eqref{eq:DFT-def} gives
+\[
+  \widehat{F}(n) = -\frac{i}{q}\sum_{a=1}^q F(a)\sin\left(\frac{2\pi na}{q}\right)
+  \quad \Longrightarrow \quad
+  \sum_{a=1}^q F(a)\sin\left(\frac{2\pi na}{q}\right) = i q \widehat{F}(n).
+\]
+Hence, for all $s \in \C$ by analytic continuation (matching \cite[Lemma~2.1]{MurtyPathak2018}),
+\begin{equation}\label{eq:FE-odd-exact}
+  L(1-s, F) = 2i \left(\frac{q}{2\pi}\right)^s \Gamma(s) \sin\left(\frac{\pi s}{2}\right) L(s, \widehat{F}).
+\end{equation}
+Now expand both sides of~\eqref{eq:FE-odd-exact} directly at $s = 0$ (without applying~\eqref{eq:FE-odd-exact} a second time to $\widehat{F}$).
+Using $\Gamma(s) = s^{-1} - \gamma + O(s)$ and $\sin(\pi s/2) = \frac{\pi s}{2} + O(s^3)$, we have $2\Gamma(s)\sin(\pi s/2) = \pi(1 - \gamma s + O(s^2))$, while $(q/(2\pi))^s = 1 + s(\log q - A) + O(s^2)$ and $L(s,\widehat{F}) = L(0,\widehat{F}) + s L'(0,\widehat{F}) + O(s^2)$.
+Therefore
+\[
+  L(1,F) - s L'(1,F) + O(s^2)
+  = i\pi\left[L(0,\widehat{F}) + s\Bigl(L'(0,\widehat{F}) + (\log q - A - \gamma)L(0,\widehat{F})\Bigr) + O(s^2)\right].
+\]
+Comparing constant terms gives~\eqref{eq:L1-F-FE} (using $L(0,\widehat{F}) = \sum_{a=1}^q \widehat{F}(a)(\frac{1}{2} - \frac{a}{q}) = -\frac{1}{q}\sum_{a=1}^q a\widehat{F}(a)$ since $\sum_{a=1}^q \widehat{F}(a) = 0$).
+Comparing coefficients of $s$ gives
+\[
+  -L'(1,F) = i\pi\Bigl(L'(0,\widehat{F}) + (\log q - A - \gamma)L(0,\widehat{F})\Bigr).
+\]
+By~\eqref{eq:gauss-L0-row} and $\sum_{a=1}^q \widehat{F}(a) = 0$, we have $L'(0,\widehat{F}) = -(\log q)L(0,\widehat{F}) + \sum_{a=1}^q \widehat{F}(a)\log\Gamma(a/q)$.
+Substituting this into the preceding display cancels $(\log q)L(0,\widehat{F})$ identically, giving
+\[
+  L'(1,F) - \gamma L(1,F) = i\pi\left(A\, L(0,\widehat{F}) - \sum_{a=1}^q \widehat{F}(a)\log\Gamma(a/q)\right).
+\]
+Finally, pairing $a$ and $q-a$ ($1 \le a < q/2$) using $\widehat{F}(q-a) = -\widehat{F}(a)$ and $\widehat{F}(q) = 0$ (and $\widehat{F}(q/2) = 0$ if $2 \mid q$) yields $L(0,\widehat{F}) = \sum_{1 \le a < q/2} \widehat{F}(a)(1 - 2a/q)$ and the second line of~\eqref{eq:L1prime-F-FE}.
+\end{proof}
+
+Because $F \mapsto \widehat{F}$ is a $k$-linear automorphism of $V_{\mathrm{odd}}(q)$, \Cref{prop:odd-L1-FE} and \Cref{thm:gauss-complete} imply that the rank $b(q)$ in \Cref{thm:odd-s1}(c) equals the rank inside $\mathcal{Q}_q$ of the rational rows
+\begin{equation}\label{eq:gauss-L1-rows}
+  \left(1 - \frac{2a}{q}\right) A - G_a + G_{q-a} \qquad (1 \le a < q/2),
+\end{equation}
+and the rank $b(q) - 1$ under $L(1,F) = 0$ equals the rank in $\mathcal{Q}_q$ of the subspace of linear combinations of~\eqref{eq:gauss-L1-rows} whose formal $A$-coefficient $\sum_{1 \le a < q/2} (1 - 2a/q) c_a$ vanishes \emph{before} reducing modulo $\mathcal{R}_q$.
+This supplies the completely independent integer-elimination cross-check implemented in \Cref{sec:examples}.
+
+\subsection{A Modulo-\texorpdfstring{$6$}{6} Normalization Audit of Murty--Pathak (\texttt{arXiv:1809.06921v1}, Lemma~2.3)}\label{subsec:mod6-audit}
+
+Under the Fourier convention~\eqref{eq:DFT-def}, applying the discrete Fourier transform twice to an odd $q$-periodic function $F$ gives
+\[
+  \widehat{\widehat{F}}(c)
+  = \frac{1}{q}\sum_{b=1}^q \widehat{F}(b) \zeta_q^{-bc}
+  = \frac{1}{q} F(-c)
+  = -\frac{1}{q} F(c),
+\]
+rather than $\widehat{\widehat{F}} = F$.
+In the proof of Lemma~2.3 on page~6 of Murty and Pathak's arXiv manuscript \texttt{arXiv:1809.06921v1}~\cite{MurtyPathak2018}, the functional equation~\eqref{eq:FE-odd-exact} is applied to $\widehat{F}$ with $L(s,\widehat{\widehat{F}})$ replaced by $L(s,F)$, leading to the displayed formula
+\begin{equation}\label{eq:MP-lemma23-v1}
+  L'(1, F) \stackrel{?}{=} \frac{i\pi}{q}\left\{\left(\left(1 + \frac{1}{q}\right)\log q - \log(2\pi) - \gamma\right) B_{1,\widehat{F}} + \sum_{b=1}^q \widehat{F}(b)\log\Gamma\left(\frac{b}{q}\right)\right\}
+\end{equation}
+where $B_{1,\widehat{F}} := \sum_{a=1}^q a\widehat{F}(a) = -q L(0,\widehat{F})$.
+We confirm the discrepancy against \Cref{prop:odd-L1-FE} by an elementary finite identity modulo~$6$ that involves neither $\gamma$ nor any transcendence input.
+
+\begin{example}[Modulo-$6$ normalization check]\label{ex:mod6-audit}
+Let $\chi$ be the unique non-principal (odd) Dirichlet character modulo~$3$, so $\chi(1) = 1$, $\chi(2) = -1$, $\chi(3) = 0$.
+Define the $6$-periodic function
+\[
+  F(n) := \chi(n) - 2\,\ind_{2 \mid n}\,\chi(n/2),
+\]
+whose values on $n = 1, 2, 3, 4, 5, 6$ are $(1, -3, 0, 3, -1, 0)$.
+Then $F$ is odd and satisfies $F(6) = \widehat{F}(6) = 0$, meeting all hypotheses of Lemma~2.3 of~\cite{MurtyPathak2018}.
+By linearity of $L(s,\cdot)$ and the substitution $n = 2k$ in the second sum,
+\[
+  L(s, F) = (1 - 2^{1-s}) L(s, \chi),
+\]
+whence $L(1, F) = 0$ and
+\[
+  L'(1, F) = (\log 2)\, L(1, \chi) = \frac{\pi \log 2}{3\sqrt{3}},
+\]
+using $L(1,\chi) = \frac{\pi}{3}\cot(\pi/3) = \frac{\pi}{3\sqrt{3}}$.
+
+On the other hand, computing~\eqref{eq:DFT-def} gives $\widehat{F}(1) = -\widehat{F}(5) = i/\sqrt{3}$, $\widehat{F}(2) = -\widehat{F}(4) = -2i/\sqrt{3}$, and $\widehat{F}(3) = \widehat{F}(6) = 0$.
+In particular $B_{1,\widehat{F}} = \frac{i}{\sqrt{3}}(1 - 4 + 8 - 5) = 0$ (consistent with $L(1,F) = 0$).
+Applying~\eqref{eq:gauss-rel} for $q = 6, p = 2, m = 3$ at $r = 1$ and $r = 2$ gives
+\[
+  G_1 + G_4 - G_2 = \frac{1}{2}A + \frac{1}{6}B_2, \qquad
+  G_2 + G_5 - G_4 = \frac{1}{2}A - \frac{1}{6}B_2.
+\]
+Subtracting the second equation from the first and applying the evaluation map $\mathrm{ev}$ yields the exact identity
+\[
+  \log\Gamma\left(\frac{1}{6}\right) - \log\Gamma\left(\frac{5}{6}\right) - 2\left(\log\Gamma\left(\frac{2}{6}\right) - \log\Gamma\left(\frac{4}{6}\right)\right) = \frac{\log 2}{3},
+\]
+and therefore $\sum_{b=1}^6 \widehat{F}(b)\log\Gamma(b/6) = \frac{i\log 2}{3\sqrt{3}}$.
+\Cref{prop:odd-L1-FE} evaluates $L'(1,F) = -i\pi \cdot \frac{i\log 2}{3\sqrt{3}} = \frac{\pi\log 2}{3\sqrt{3}}$, in exact agreement with the direct calculation, whereas the right-hand side of~\eqref{eq:MP-lemma23-v1} evaluates to $\frac{i\pi}{6}\cdot\frac{i\log 2}{3\sqrt{3}} = -\frac{\pi\log 2}{18\sqrt{3}}$, differing by the exact factor $-1/q = -1/6$.
+\end{example}
+
+\begin{remark}[Scope of the audit]\label{rem:mp-scope}
+Our check above specifically concerns the displayed formula of Lemma~2.3 on page~6 of the author manuscript \texttt{arXiv:1809.06921v1} of~\cite{MurtyPathak2018} (we did not separately inspect the typeset journal copy in \emph{Acta Arithmetica}~184 (2018), pp.~127--138).
+Importantly, Lemma~2.4 of~\cite{MurtyPathak2018} (our equation~\eqref{eq:stieltjes-L1}) is proved directly from the definition of $\gamma_k(a,q)$ and is completely independent of Lemma~2.3; moreover, because the main proofs in Section~3 of~\cite{MurtyPathak2018} eliminate the $B_{1,\widehat{f}}$ multiple and take ratios of the remaining linear combinations, replacing~\eqref{eq:MP-lemma23-v1} by \Cref{prop:odd-L1-FE} leaves the structural conclusions of Theorems~1.1--1.2 and Corollaries~1--2 of~\cite{MurtyPathak2018} intact.
+\end{remark}

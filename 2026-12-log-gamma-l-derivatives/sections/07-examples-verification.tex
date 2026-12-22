@@ -1,0 +1,127 @@
+\section{Worked Examples and Exact Arithmetic Verification}\label{sec:examples}
+
+To illustrate all mechanisms in \Cref{thm:log-gamma-rank,thm:full-rank-asymptotics,thm:periodic-zero,thm:odd-s1,thm:gauss-complete}, \Cref{subsec:four-moduli} works out four diagnostic moduli ($q = 14, 34, 55, 138$) by hand, and \Cref{subsec:exact-scripts} reports the results of two independent, floating-point-free exact integer verifications covering $2 \le q \le 1000$ and $2 \le q \le 180$.
+All explicit linear relations below are unconditional analytic identities; only the assertion that no further algebraic relations exist relies on the period-field inputs of \Cref{sec:prelim}.
+
+\subsection{Four Diagnostic Moduli}\label{subsec:four-moduli}
+
+\Cref{tab:four-moduli} summarizes the key invariants of the four moduli analyzed below, comparing our logarithmic rank $R(q)$ against the unlogged coprime Gamma-weight rank $r_q = 1 + \#\{\chi \text{ odd} : T_\chi = \varnothing\}$ of Zhang and Yang~\cite[Proposition~2.2]{ZhangYang2026}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.16}
+  \begin{tabularx}{\linewidth}{@{}rrrrrrr>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    $q$ & $\varphi(q)$ & $R(q)$ & $r_q$ & $L'(0)$ unit & $b(q)$ & $b(q)-1$ & \textbf{Diagnostic phenomenon} \\
+    \midrule
+    $14$  & $6$  & $6$  & $3$  & $5$  & $4$  & $3$  & Dropped odd weight returns as $\log 2$; full log rank. \\
+    $34$  & $16$ & $15$ & $9$  & $14$ & $9$  & $8$  & Smallest rank-dropping modulus; single even relation. \\
+    $55$  & $40$ & $38$ & $18$ & $37$ & $22$ & $21$ & Two independent relations: one even, one odd ($\log 11$ collision). \\
+    $138$ & $44$ & $43$ & $22$ & $42$ & $25$ & $24$ & Single-prime tests all pass; double Euler zero $\{2,3\}$ fails pair test. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Comparison of exact invariants at the four diagnostic moduli $q = 14, 34, 55, 138$: coprime log-Gamma rank $R(q)$, unlogged coprime Gamma-weight rank $r_q$, Dirichlet-type $L'(0,F)$ rank $R(q)-1+\ind_{\{\omega(q)=1\}}$, and odd $L'(1,F)$ ranks $b(q)$ and $b(q)-1$.}
+  \label{tab:four-moduli}
+\end{table}
+
+\begin{example}[$q = 14$: a vanished odd weight returns as $\log 2$]\label{ex:q14}
+Here $q = 2 \cdot 7$, $\varphi(14) = 6$, and $U_{14} = \{1,3,5,9,11,13\}$.
+Let $\psi$ be the odd quadratic character modulo~$7$ ($\psi(1)=\psi(2)=\psi(4)=1$, $\psi(3)=\psi(5)=\psi(6)=-1$), and let $\chi$ be its inflation to $U_{14}$.
+Then $T_\chi = \{2\}$ and $L(0,\psi) = -\frac{1}{7}(1 + 2 - 3 + 4 - 5 - 6) = 1$, so \Cref{lem:vanishing-layer}(ii) yields
+\[
+  \sum_{a \in U_{14}} \psi(a)\log\Gamma(a/14) = \log 2.
+\]
+Exponentiating corresponds to the classical algebraic Gamma quotient $\frac{\Gamma(1/14)\Gamma(9/14)\Gamma(11/14)}{\Gamma(3/14)\Gamma(5/14)\Gamma(13/14)} = 2$ (equivalently $\Gamma(1/14)\Gamma(9/14)\Gamma(11/14) = 4\pi^{3/2}$ by reflection, as in \cite{Carlton2010} and \cite[Proposition~2.1]{ZhangYang2026}), which reduces the unlogged coprime Gamma rank to $r_{14} = 3 < 4$.
+In the logarithmic list, however, $\log 2$ remains algebraically independent of all remaining directions.
+Because $\ord(2 \bmod 7) = 3$ and $-1 \notin \langle 2 \rangle$, $\chi$ is the unique non-principal character with $2 \in T_\chi$; we have $g(14) = 4$, $s(14) = 1$, and $R(14) = 1 + 4 + 1 = 6 = \varphi(14)$.
+Thus $\{\log\Gamma(a/14) : a \in U_{14}\}$ is algebraically independent over $\Fab$, while $b(14) = 3 + \#\{2\} = 4$ (since $14/2 = 7 > 2$ and $14/7 = 2 \not> 2$).
+\end{example}
+
+\begin{example}[$q = 34$: the smallest rank-dropping modulus]\label{ex:q34}
+Here $q = 2 \cdot 17$ and $\varphi(34) = 16$.
+In $U_{17}$, we have $2^4 = 16 \equiv -1 \pmod{17}$, so $\ord(2 \bmod 17) = 8$, $-1 \in \langle 2 \rangle$, and $B_{\{2\}} = [U_{17}:\langle 2,-1\rangle] = 2$.
+The unique non-principal character with $2 \in T_\chi$ is the lift of the \emph{even} quadratic character $\psi$ modulo~$17$.
+By \Cref{thm:log-gamma-rank},
+\[
+  \sum_{a \in U_{34}} \psi(a)\log\Gamma(a/34) = 0, \qquad R(34) = 1 + 14 + 0 = 15 < 16.
+\]
+Direct inspection (verified in \Cref{subsec:exact-scripts}) shows that $q = 34$ is the smallest integer $q \ge 2$ with $R(q) < \varphi(q)$.
+\end{example}
+
+\begin{example}[$q = 55$: two independent relations from different mechanisms]\label{ex:q55}
+Here $q = 5 \cdot 11$ and $\varphi(55) = 40$.
+\begin{enumerate}[label=(\arabic*)]
+  \item Let $\varepsilon$ be the even quadratic character modulo~$5$ ($\varepsilon(1)=\varepsilon(4)=1$, $\varepsilon(2)=\varepsilon(3)=-1$). Since $11 \equiv 1 \pmod 5$, we have $\varepsilon(11) = 1$ and $T_\varepsilon = \{11\}$, yielding the even relation
+  \[
+    \sum_{a \in U_{55}} \varepsilon(a)\log\Gamma(a/55) = 0,
+  \]
+  which corresponds to the sine-product relation in Chatterjee and Dhillon~\cite{ChatterjeeDhillon2022}.
+  \item Let $\psi$ be the odd quartic character modulo~$5$ with $\psi(2) = i$, so $(\psi(1),\psi(2),\psi(3),\psi(4)) = (1, i, -i, -1)$. Again $\psi(11) = 1$ and $T_\psi = \{11\}$, while $L(0,\psi) = -\frac{1}{5}(1 + 2i - 3i - 4) = \frac{3 + i}{5}$.
+  By \Cref{lem:vanishing-layer}(ii),
+  \[
+    \sum_{a \in U_{55}} \psi(a)\log\Gamma(a/55) = \frac{3 + i}{5}\log 11.
+  \]
+  Taking $\RePart - 3\ImPart$ (equivalently combining $\psi$ and $\bar\psi$ to eliminate $\log 11$) yields a second, odd rational relation
+  \[
+    \sum_{a \in U_{55}} c(a)\log\Gamma(a/55) = 0, \qquad
+    \bigl(c(1), c(2), c(3), c(4)\bigr) = (1, -3, 3, -1),
+  \]
+  where $c(a)$ depends only on $a \bmod 5$.
+\end{enumerate}
+To verify completeness, note that all three non-principal characters modulo~$5$ vanish at $11$ (one even, two odd).
+Modulo~$11$, $\ord(5 \bmod 11) = 5$ and $-1 \notin \langle 5 \rangle$, so the unique non-principal character modulo~$11$ trivial at $5$ is the odd quadratic character, contributing the prime direction $\log 5$.
+No non-principal character has $\{5,11\} \subseteq T_\chi$ (since $m_{\{5,11\}} = 1$).
+Hence $g(55) = 40 - 1 - 4 = 35$, $s(55) = 2$ (primes $5$ and $11$), and $R(55) = 1 + 35 + 2 = 38$.
+Because the two explicit relations have opposite parity, they are linearly independent and generate the entire polynomial relation ideal over $\Fab$.
+\end{example}
+
+\begin{example}[$q = 138$: passing all single-prime tests while failing the pair test]\label{ex:q138}
+Here $q = 2 \cdot 3 \cdot 23$ and $\varphi(138) = 44$.
+Check the three single-prime tests of \Cref{thm:full-rank-asymptotics}(a):
+\begin{itemize}
+  \item $m_{\{2\}} = 69 = 3 \cdot 23$: $\ord(2 \bmod 3) = 2$, $\ord(2 \bmod 23) = 11$, so $\ord(2 \bmod 69) = 22$ and $2^{11} \equiv (-1,1) \not\equiv (-1,-1)$ in $U_3 \times U_{23}$; thus $-1 \notin \langle 2 \rangle$ and $|\langle 2,-1\rangle| = 44 = \varphi(69)$, giving $B_{\{2\}} = 1$ and $A_{\{2\}} - B_{\{2\}} = 1$.
+  \item $m_{\{3\}} = 46 = 2 \cdot 23$: $3$ is a quadratic residue modulo~$23$ with $\ord(3 \bmod 23) = 11$, so $-1 \notin \langle 3 \rangle$ and $|\langle 3,-1\rangle| = 22 = \varphi(46)$, giving $B_{\{3\}} = 1$ and $A_{\{3\}} - B_{\{3\}} = 1$.
+  \item $m_{\{23\}} = 6$: $23 \equiv 5 \equiv -1 \pmod 6$, so $\langle 23 \rangle = U_6$, giving $A_{\{23\}} = B_{\{23\}} = 1$ and $A_{\{23\}} - B_{\{23\}} = 0$.
+\end{itemize}
+Thus every single-prime condition holds.
+However, for the pair $\{2,3\}$, we have $m_{\{2,3\}} = 23$ and $\langle 2, 3 \rangle \subset U_{23}$ is the index-$2$ subgroup of quadratic residues, so $A_{\{2,3\}} = 2 > 1$.
+Equivalently, the odd quadratic character $\psi_{23}$ modulo~$23$ satisfies $\psi_{23}(2) = \psi_{23}(3) = 1$, giving a double Euler-factor zero $T_{\chi} = \{2,3\}$ at level $138$.
+Because $A_{\{2\}}-B_{\{2\}} = A_{\{3\}}-B_{\{3\}} = 1$ are both accounted for by this same character $\psi_{23}$ and $A_{\{23\}}-B_{\{23\}} = 0$, the lift of $\psi_{23}$ is the unique non-principal character modulo~$138$ with $T_\chi \neq \varnothing$.
+Hence $\sum_{a \in U_{138}} \psi_{23}(a)\log\Gamma(a/138) = 0$, $g(138) = 42$, $s(138) = 0$, and $R(138) = 1 + 42 + 0 = 43 < 44$, showing that condition~(ii) in \Cref{thm:full-rank-asymptotics}(a) is genuinely indispensable.
+\end{example}
+
+\subsection{Exact Integer Verification Protocols and Data}\label{subsec:exact-scripts}
+
+To guard against sign, indexing, or normalization errors in both the formulas and the proofs, we provide alongside this manuscript two self-contained Python standard-library scripts (\texttt{check\_ranks.py} and \texttt{gauss\_audit.py}) that perform purely exact integer arithmetic (with zero floating-point rank decisions) and reproduce the companion tables \texttt{ranks-2-1000.csv} and \texttt{gauss-2-180.csv} byte-for-byte.
+
+\begin{enumerate}[label=\textbf{Protocol \arabic*.}, leftmargin=6.2em]
+  \item \textbf{Dual subgroup/character cross-check ($2 \le q \le 1000$, \textnormal{\texttt{check\_ranks.py}}).}
+  For every integer $2 \le q \le 1000$ ($999$ moduli), the script computes $g(q)$, $s(q)$, $R(q)$, and the odd-good count $r_q - 1$ by two completely independent exact algorithms:
+  \begin{itemize}
+    \item \emph{Subgroup inclusion--exclusion:} explicitly enumerates the subgroups $\langle p : p \in S \rangle$ and $\langle -1, p : p \in S \rangle$ inside $U_{m_S}$ for every $S \subseteq \mathcal{P}(q)$ and evaluates \Cref{thm:full-rank-asymptotics}(b), verifying also the equivalence $(R(q) = \varphi(q)) \iff (\forall p,\, B_{\{p\}}=1 \text{ and } \forall p \neq r,\, A_{\{p,r\}}=1)$.
+    \item \emph{CRT dual-character enumeration:} decomposes each prime-power unit group $U_{p^a}$ into cyclic factors with integer discrete-logarithm coordinates, enumerates all $\varphi(q)$ characters modulo $q$ via the Chinese Remainder Theorem, and determines $T_\chi$ and parity purely by modular integer pairings.
+  \end{itemize}
+  \emph{Findings:} Both algorithms agree identically on all $999$ moduli.
+  Among $2 \le q \le 1000$, exactly $533$ moduli have full rank ($R(q) = \varphi(q)$) and $466$ drop rank; the first twelve rank-dropping moduli $(q,\varphi(q),R(q))$ are
+  \[
+    (34,16,15),\ (39,24,22),\ (55,40,38),\ (56,24,23),\ (62,30,26),\ (65,48,46),
+  \]
+  \[
+    (66,20,19),\ (68,32,31),\ (78,24,22),\ (82,40,39),\ (84,24,23),\ (86,42,40).
+  \]
+  Within $2 \le q \le 1000$, the moduli passing every single-prime test ($B_{\{p\}} = 1$) while failing a pair test ($A_{\{p,r\}} > 1$) are precisely the six values $138, 154, 282, 414, 426, 846$.
+  The maximum observed rank drop in $[2,1000]$ is $\Delta(910) = 32$, and the normalized ratio $(\Delta(q)/\varphi(q))/(\log\log q/\log q)$ attains its maximum $\approx 0.5706$ over $3 \le q \le 1000$ at $q = 546$, well below the proved uniform constant~$9$.
+  In addition, the script checks the gcd-layer identity~\eqref{eq:Lprime0-gcd} on $2L'(0,\ind_{m \mid n})$ against the direct derivative $\log m - \log(2\pi)$ of $2m^{-s}\zeta(s)$ for all $7068$ pairs $(q,m)$ with $2 \le q \le 1000$ and $m \mid q$ (including the modulo-$4$ cancellation test of \Cref{rem:mod4-check}), confirms the exact integer inequality $2^{1092} 7^{312} 12^{182} > 3^{728} 8^{273} 13^{168}$ for \Cref{thm:stieltjes}(d), and checks that the floating-point residuals of the explicit relations at $q = 55$ and $q = 138$ are $< 4 \times 10^{-15}$ (as a sign/index sanity check only).
+
+  \item \textbf{Pure integer Gaussian elimination from prime-order Gauss relations ($2 \le q \le 180$, \textnormal{\texttt{gauss\_audit.py}}).}
+  Without constructing any Dirichlet characters or evaluating any transcendental functions, this script builds the exact sparse integer matrix of the prime-order Gauss multiplication relations~\eqref{eq:gauss-rel} and reduces it over $\Q$ (clearing denominators and dividing by row $\gcd$'s).
+  For every integer $2 \le q \le 180$ ($179$ moduli), it independently computes: (i)~the quotient dimension $\dim_\Q \mathcal{Q}_q$, confirming $\varphi(q) + \omega(q)$; (ii)~the reduced and unreduced log-Gamma ranks, confirming $R(q)$ and \Cref{thm:primitive-indep}(c); (iii)~the ranks of the $L'(0)$ rows~\eqref{eq:gauss-L0-row} for unit and all numerators, confirming \Cref{thm:periodic-zero}(c); and (iv)~for $q > 2$, the ranks of the odd $L'(1)$ rows~\eqref{eq:gauss-L1-rows} before and after imposing the $L(1,F)=0$ hyperplane constraint, confirming $b(q)$ and $b(q) - 1$ from \Cref{thm:odd-s1}(c).
+  Every single entry across all $179$ moduli agrees identically with the theoretical formulas and with \texttt{ranks-2-1000.csv}.
+  Using an elimination order placing auxiliary variables $A, B_p$ and non-unit numerators first, the script also extracts an explicit integer basis of the $\Q$-linear relation space on $U_q$: for $q=55$, it outputs two basis vectors with mod-$5$ patterns $(3,-5,1,1)$ and $(0,1,-2,1)$, which span the exact same $2$-dimensional $\Q$-space as $(1,-1,-1,1)$ and $(1,-3,3,-1)$ from \Cref{ex:q55}; for $q = 138$, it outputs the unique basis vector $\psi_{23}$ from \Cref{ex:q138}.
+\end{enumerate}
+
+\begin{remark}[Scope of computational verification]\label{rem:comp-scope}
+These computations verify the finite-group formulas, inclusion--exclusion counts, character/layer identities, rational elimination ranks, and explicit small-modulus relations over finite ranges without floating-point heuristics.
+They do not independently verify the upstream period-orbit or relative Schanuel theorems of~\cite{OpenAI2026Monodromy,OpenAI2026Schanuel,LongLeBlanc2026}, for which the paper relies on the cited proofs.
+\end{remark}
