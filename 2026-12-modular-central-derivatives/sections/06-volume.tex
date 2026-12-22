@@ -1,0 +1,374 @@
+\section{Eigenperiods, Denominator Cancellation, and Exact Volume Dimension}\label{sec:volume}
+
+In this section we prove \Cref{thm:vol} (and complete the membership $\Dtwo \cup \Dthree \subset \Per$ asserted in \Cref{thm:main}\textup{(ii)}).
+The key challenge is to prevent the dimension of $J_0(N)$ or $T = \Res_{H/\Q} J_0(N)_H$ from inflating the volume dimension: we first refine the proportionality constants in \Cref{prop:rational-heegner} and \Cref{lem:weil-res} using the two eigenperiods $\Omega_{+,f}, \Omega_{-,f}$ (\Cref{subsec:eigenperiods}), next cancel the entire period-matrix denominator in one or two blocks (\Cref{subsec:cancellation}), then realize every real-algebraic polynomial as a compact semialgebraic volume via piecewise Nash arcs and Darboux grid averaging (\Cref{subsec:upper}), and finally match this bound from below via the Deligne cocharacter (\Cref{subsec:lower}).
+
+\subsection{Eigenperiods, Petersson Norms, and Modular-Symbol Factorization}\label{subsec:eigenperiods}
+
+Let $f \in S_2^{\new}(\Gamma_0(N))$ be a normalized newform of weight $2$ and trivial character, with totally real Hecke field $K_f \subset \Ralg$, Jacobian $J = J_0(N)$, differential $\omega_f = 2\pi i f(z)\,dz \in H^0(J_{K_f}, \Omega^1)$, and anemic Hecke idempotent $e_f \in \TT^{(N)}_{\Q} \otimes_{\Q} K_f$.
+Because $e_f$ is a $K_f$-linear combination of $\Q$-rational correspondences, it commutes with topological complex conjugation $F_\infty$ on $H_1(J(\C), K_f)$ (induced on the upper half-plane by $z \mapsto -\bar{z}$, which sends $q = e^{2\pi i z} \mapsto \bar{q}$).
+Since $a_n(f) \in K_f \subset \R$, we have $F_\infty^* \omega_f = \overline{\omega_f}$.
+
+Over $\C$, the two-dimensional space $e_f H_1(J(\C), \C)$ decomposes into its one-dimensional $(-1,0)$ and $(0,-1)$ Hodge components, which are interchanged by $F_\infty$.
+Hence the $+1$ and $-1$ eigenspaces of $F_\infty$ on $e_f H_1(J(\C), K_f)$ are each one-dimensional over $K_f$.
+Fix nonzero basis vectors
+\[
+  a_+ \in e_f H_1(J(\C), K_f)^{F_\infty = +1}, \qquad
+  a_- \in e_f H_1(J(\C), K_f)^{F_\infty = -1},
+\]
+and define the two eigenperiods
+\begin{equation}\label{eq:eigenperiods}
+  \Omega_{+,f} := \int_{a_+} \omega_f, \qquad
+  \Omega_{-,f} := \int_{a_-} \omega_f.
+\end{equation}
+Each of $\Omega_{+,f}$ and $\Omega_{-,f}$ is well defined up to $K_f^\times$.
+
+\begin{proposition}[Eigenperiod Identities for Petersson Norms and Quadratic Twists]\label{prop:eigenperiods}
+Let $f \in S_2^{\new}(\Gamma_0(N))$ and let $a_\pm, \Omega_{\pm,f}$ be as above.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item We have $\Omega_{+,f} \in \R^\times$ and $\Omega_{-,f} \in i\R^\times$.
+  \item There exists a nonzero algebraic number $c_0 \in K_f^\times$ such that
+  \begin{equation}\label{eq:petersson-omega}
+    8\pi^2(f, f) = \frac{2i}{c_0}\,\Omega_{+,f}\,\Omega_{-,f} \in (K_f \cdot i)^\times\, \Omega_{+,f}\,\Omega_{-,f}.
+  \end{equation}
+  \item Let $D < 0$ be any negative odd fundamental discriminant with $\gcd(D, N) = 1$, and let $\chi_D(n) = \bigl(\frac{D}{n}\bigr)$ with Gauss sum $\tau(\chi_D) := \sum_{a \bmod \lvert D \rvert} \chi_D(a) e^{2\pi i a / \lvert D \rvert} = i\sqrt{\lvert D \rvert}$. Then there exists $\beta \in K_f$ such that
+  \begin{equation}\label{eq:twist-omega}
+    -\tau(\chi_D)\, L(f \otimes \chi_D, 1) = \beta\,\Omega_{-,f}.
+  \end{equation}
+  In particular, whenever $L(f \otimes \chi_D, 1) \neq 0$, we have $\beta \in K_f^\times$ and $L(f \otimes \chi_D, 1) = -\frac{\beta}{i\sqrt{\lvert D \rvert}} \Omega_{-,f} \in k^\times \Omega_{-,f} \subset \Kpure^\times$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(i)} Using $F_\infty^* \omega_f = \overline{\omega_f}$, we compute
+\[
+  \overline{\Omega_{+,f}} = \int_{a_+} \overline{\omega_f} = \int_{F_\infty(a_+)} \omega_f = +\Omega_{+,f}, \qquad
+  \overline{\Omega_{-,f}} = \int_{a_-} \overline{\omega_f} = \int_{F_\infty(a_-)} \omega_f = -\Omega_{-,f},
+\]
+so $\Omega_{+,f} \in \R$ and $\Omega_{-,f} \in i\R$.
+Moreover, $e_f H^1(J(\C), \C) = \C \omega_f \oplus \C \overline{\omega_f}$ is dual to $e_f H_1(J(\C), \C) = \C a_+ \oplus \C a_-$.
+If $\Omega_{+,f} = 0$, then both $\omega_f$ and $\overline{\omega_f}$ would vanish on the nonzero vector $a_+$, a contradiction; similarly $\Omega_{-,f} \neq 0$.
+
+\emph{(ii)} Since $e_f$ is Rosati self-adjoint, the alternating intersection pairing $\langle \cdot, \cdot \rangle_{\mathrm{int}}$ on the homology $H_1(X_0(N)(\C), K_f)$ restricts to a nondegenerate pairing on $e_f H_1(J(\C), K_f) = K_f a_+ \oplus K_f a_-$, so $\langle a_+, a_- \rangle_{\mathrm{int}} \in K_f^\times$.
+Let $a_+^*, a_-^*$ be the dual basis of $e_f H^1(X_0(N)(\C), K_f)$.
+By Poincar\'e duality, the pairing $I_0 := \int_{X_0(N)(\C)} a_+^* \cup a_-^*$ lies in $K_f^\times$, so we may set $c_0 := -I_0^{-1} \in K_f^\times$.
+Expanding $\omega_f = \Omega_{+,f} a_+^* + \Omega_{-,f} a_-^*$ and $\overline{\omega_f} = \Omega_{+,f} a_+^* - \Omega_{-,f} a_-^*$ yields
+\[
+  \omega_f \wedge \overline{\omega_f} = -2\,\Omega_{+,f}\,\Omega_{-,f}\,(a_+^* \cup a_-^*).
+\]
+Integrating $i\,\omega_f \wedge \overline{\omega_f} = 8\pi^2 \lvert f(z) \rvert^2\,dx\,dy$ over $X_0(N)(\C)$ gives \eqref{eq:petersson-omega}.
+
+\emph{(iii)} Set $q := \lvert D \rvert$.
+Because $\chi_D$ is a primitive real Dirichlet character of conductor $q$, we have $\sum_{a \bmod q} \chi_D(a) e^{2\pi i n a / q} = \chi_D(n)\tau(\chi_D)$ for every integer $n \ge 1$ (including $\gcd(n,q) > 1$, where both sides vanish).
+For $\operatorname{Re}(s) > 3/2$, integrating term by term along the vertical half-lines $z = a/q + iy$ ($y > 0$) gives
+\begin{align*}
+  \sum_{a \bmod q} \chi_D(a) \int_0^\infty f\!\left(\frac{a}{q} + iy\right) y^{s-1}\,dy
+  &= (2\pi)^{-s} \Gamma(s) \sum_{n=1}^\infty a_n(f) \left(\sum_{a \bmod q} \chi_D(a) e^{2\pi i n a / q}\right) n^{-s} \\
+  &= (2\pi)^{-s} \Gamma(s) \tau(\chi_D)\, L(f \otimes \chi_D, s).
+\end{align*}
+Because $f$ is a cusp form, $f(a/q + iy)$ decays exponentially both as $y \to \infty$ (at the cusp $\infty$) and as $y \to 0^+$ (at the cusp $a/q$), so the left-hand side converges absolutely for all $s \in \C$ and defines an entire function of $s$.
+Evaluating at $s = 1$ and using $\omega_f = 2\pi i f(a/q + iy)\,d(a/q + iy) = -2\pi f(a/q + iy)\,dy$ gives
+\begin{equation}\label{eq:mod-sym-int}
+  \sum_{a \bmod q} \chi_D(a) \int_{a/q}^{i\infty} \omega_f = -\tau(\chi_D)\, L(f \otimes \chi_D, 1).
+\end{equation}
+We claim that the weighted modular symbol $\gamma_D := \sum_{a \bmod q} \chi_D(a)\,\{a/q, i\infty\}$ is already a \emph{closed} $1$-cycle on $X_0(N)(\C)$ lying in the $-1$ eigenspace of $F_\infty$.
+Indeed, for every $a$ with $\chi_D(a) \neq 0$, we have $\gcd(a, q) = 1$, and since $\gcd(N, q) = 1$ we obtain $\gcd(q, aN) = 1$.
+Hence there exist integers $b, c \in \Z$ with $bq - aNc = 1$, so the matrix $\bigl(\begin{smallmatrix} b & a \\ Nc & q \end{smallmatrix}\bigr) \in \Gamma_0(N)$ maps the cusp $0$ to $a/q$.
+Thus all initial endpoints $a/q$ (for $\chi_D(a) \neq 0$) represent the \emph{same} cuspidal point $[0] \in X_0(N)(\C)$, and the boundary of $\gamma_D$ is
+\[
+  \partial \gamma_D = \left(\sum_{a \bmod q} \chi_D(a)\right)\bigl([\infty] - [0]\bigr) = 0,
+\]
+since $\chi_D$ is nontrivial.
+Moreover, $F_\infty(z) = -\bar{z}$ maps $\{a/q, i\infty\}$ to $\{-a/q, i\infty\}$ (which equals $\{(q-a)/q, i\infty\}$ on $X_0(N)(\C)$ because $z \mapsto z+1$ lies in $\Gamma_0(N)$), so
+\[
+  F_\infty(\gamma_D) = \sum_{a \bmod q} \chi_D(a)\,\{-a/q, i\infty\} = \chi_D(-1)\,\gamma_D = -\gamma_D,
+\]
+as $D < 0$ implies $\chi_D(-1) = -1$.
+Therefore $[\gamma_D] \in H_1(J(\C), \Q)^{F_\infty = -1}$.
+Projecting by $e_f$, the class $(e_f)_*[\gamma_D]$ lies in $e_f H_1(J(\C), K_f)^{F_\infty = -1} = K_f a_-$, so $(e_f)_*[\gamma_D] = \beta a_-$ for some $\beta \in K_f$.
+Since $e_f^* \omega_f = \omega_f$, pairing with \eqref{eq:mod-sym-int} yields
+\[
+  -\tau(\chi_D)\, L(f \otimes \chi_D, 1) = \int_{\gamma_D} e_f^* \omega_f = \int_{(e_f)_*[\gamma_D]} \omega_f = \beta\,\Omega_{-,f}. \qedhere
+\]
+\end{proof}
+
+Combining \Cref{prop:eigenperiods} with \Cref{prop:rational-heegner}\textup{(ii)} produces a simultaneous cancellation of $\Omega_{-,f}$, $\sqrt{\lvert D \rvert}$, and $i$.
+
+\begin{corollary}[Real-Period Normalization of $L'(f,1)$]\label{cor:omega-plus-cancel}
+For every $f \in \mathcal{I}_2$, with $P_f \in J_0(N)(\Q)$ as in \Cref{prop:rational-heegner}, there exists a nonzero algebraic number $\alpha_f \in K_f^\times \subset \Ralg^\times$ such that
+\begin{equation}\label{eq:Lf1-omega-plus}
+  L'(f, 1) = \alpha_f\,\Omega_{+,f}\,\langle P_f, e_f P_f \rangle_\Theta^\abs.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Substituting \eqref{eq:petersson-omega} and \eqref{eq:twist-omega} (with $\tau(\chi_D) = i\sqrt{\lvert D \rvert}$) into \eqref{eq:ordinary-height} gives
+\[
+  L'(f, 1)
+  = \frac{\frac{2i}{c_0} \Omega_{+,f}\Omega_{-,f}}{u^2 \lvert D \rvert^{1/2} \left(-\frac{\beta}{i\sqrt{\lvert D \rvert}} \Omega_{-,f}\right)} \langle P_f, e_f P_f \rangle_\Theta^\abs
+  = \frac{2}{u^2 c_0 \beta}\,\Omega_{+,f}\,\langle P_f, e_f P_f \rangle_\Theta^\abs.
+\]
+Here $\alpha_f := 2 / (u^2 c_0 \beta) \in K_f^\times \subset \Ralg^\times$, as claimed.
+\end{proof}
+
+\subsection{Single- and Double-Block Denominator Cancellation}\label{subsec:cancellation}
+
+We say that a complex number is an \emph{algebraic $1$-form integral} if it is either of the form $\int_\gamma \eta$ for a regular closed $1$-form $\eta$ on a smooth algebraic variety $X/k$ integrated along a piecewise smooth path $\gamma$ on $X(\C)$ with endpoints in $X(k)$ (including closed loops), or of the form $\log p = \int_1^p dz/z$ for a prime $p$.
+(Notice that $\log p$ is itself a $1$-form integral on $\Gm$ between rational endpoints.)
+
+\begin{proposition}[Eigenblock Denominator Cancellation]\label{prop:cancel}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $f \in \mathcal{I}_2$, the real number $L'(f,1)$ is a finite $k$-linear combination of products of at most $2$ algebraic $1$-form integrals.
+  \item For every $f \in S_2^{\new}(\Gamma_0(N))$, every negative odd fundamental discriminant $D$ in which all primes dividing $N$ split, and every character $\chi$ of $\Cl_K$ (allowing $\chi^2 = 1$), the real number $L'(f,\chi,1)$ is a finite $k$-linear combination of products of at most $3$ algebraic $1$-form integrals.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(i)} Let $J = J_0(N)$ of dimension $g$, and let $P_f \in J(\Q)$ be the point of \Cref{prop:rational-heegner}.
+Write $e_f = \sum_j c_j u_j$ with $c_j \in K_f \subset \Ralg$ and $u_j \in \End_{\Q}(J)$ (clearing a common rational denominator of $e_f$ into the $c_j$).
+Apply \Cref{prop:real-height} on $J/\Q$ with fixed first point $P = P_f$ (hence a single fixed semiabelian extension $G_{P_f}$, invariant $1$-form $\theta_{P_f}$, and row vector $q_{P_f}$) and second points $Q_j := u_j(P_f) \in J(\Q)$.
+Fix a single $F_\infty$-invariant relative $1$-chain $\delta$ from $0$ to $P_f$ on $J(\C)$.
+Since each $u_j$ is defined over $\Q$, the pushforward $(u_j)_*\delta$ is an $F_\infty$-invariant relative $1$-chain from $0$ to $Q_j$ on $J(\C)$ (a closed $F_\infty$-invariant loop if $Q_j = 0$), and its period column satisfies
+\[
+  u_{Q_j} = \int_{(u_j)_*\delta} \omega = (u_j)_{\Lie} \cdot u_{P_f},
+\]
+where $(u_j)_{\Lie}$ denotes the induced linear map on $\Lie(J)$ in the basis dual to $\omega$.
+Taking the $K_f$-linear combination of \eqref{eq:real-height} weighted by $c_j$ yields
+\begin{equation}\label{eq:proj-real-J}
+  -2 \langle P_f, e_f P_f \rangle_\Theta^\abs = M - q_{P_f} \Omega^{-1} u,
+\end{equation}
+where $M := \sum_j c_j \bigl(m_{P_f, Q_j} + \sum_{p < \infty} \lambda_{P_f, p}(s_{Q_j})\bigr)$ is a $k$-linear combination of algebraic $1$-form integrals and $u := (e_f)_{\Lie} u_{P_f} \in \im\bigl((e_f)_{\Lie} : \Lie(J)_{\C} \to \Lie(J)_{\C}\bigr)$.
+
+We now perform a $K_f$-linear change of basis on both $H^0(J_{K_f}, \Omega^1)$ and $H_1(J(\C), K_f)^{F_\infty = +1}$ adapted to the direct-sum decompositions $e_f(\cdot) \oplus (1 - e_f)(\cdot)$, taking $\omega_f$ as the first basis differential and $a_+$ as the first homology basis vector.
+Because $e_f$ acts compatibly on Betti homology and algebraic differentials ($\int_{e_f a} \omega = \int_a e_f^* \omega$), the transformed period matrix $\Omega' = U \Omega V$ ($U, V \in \GL_g(K_f)$) is block-diagonal:
+\[
+  \Omega' = \begin{pmatrix} \Omega_{+,f} & 0 \\ 0 & \Omega_{\mathrm{rest}} \end{pmatrix}.
+\]
+Because $u$ lies in the one-dimensional subspace $e_f \Lie(J)_{\C}$, its transformed column vector $u' = U u$ has first entry $u_1' = \int_\delta \omega_f$ and all remaining entries equal to $0$.
+Writing $q_1' := \int_{\widetilde{a}_+} \theta_{P_f}$ for the first entry of $q_{P_f}' = q_{P_f} V$, invariance of the contraction under basis change gives $q_{P_f} \Omega^{-1} u = q_1' \Omega_{+,f}^{-1} u_1'$.
+Multiplying \eqref{eq:proj-real-J} by $\Omega_{+,f}$ yields
+\[
+  -2\,\Omega_{+,f}\,\langle P_f, e_f P_f \rangle_\Theta^\abs = \Omega_{+,f}\, M - q_1'\, u_1'.
+\]
+Every factor $\Omega_{+,f}$, $M$, $q_1'$, and $u_1'$ is a $k$-linear combination of algebraic $1$-form integrals, so by \Cref{cor:omega-plus-cancel}, $L'(f,1)$ is a $k$-linear combination of products of at most $2$ algebraic $1$-form integrals.
+
+\emph{(ii)} Let $T = \Res_{H/\Q} J_H$ with $G = \Gal(H/\Q) = C \rtimes \langle \iota \rangle$ of order $2h$, and let $P \in T(\Q)$ correspond to $c = [x] - [\infty] \in J(H)$ as in \Cref{subsec:weil-res}.
+Define the Rosati self-adjoint idempotent $p_\chi \in \Q[G] \otimes_{\Q} \Ralg$ by \eqref{eq:p-chi} when $\chi^2 \neq 1$, and by the single-character idempotent
+\[
+  p_\chi := \frac{1}{h} \sum_{a \in C} \chi(a)[a] \qquad (\text{when } \chi^2 = 1).
+\]
+In the latter case $\chi(a) = \chi(a)^{-1} \in \{\pm 1\}$, so $p_\chi$ is still a Rosati self-adjoint idempotent in $\Q[G] \subset \End^0_{\Q}(T)$, and $p_\chi(c) = \frac{1}{h} c_\chi$ gives $\langle P, e_f p_\chi P \rangle_{L_T}^\abs = \frac{2h}{h^2} \langle e_f c_\chi, e_f c_\chi \rangle_\Theta^\abs = \frac{2}{h} \langle e_f c_\chi, e_f c_{\chi^{-1}} \rangle_\Theta^\abs$, whence \eqref{eq:gz-abs} gives
+\begin{equation}\label{eq:gz-T-quad}
+  L'(f, \chi, 1) = \frac{16\pi^2(f,f)\,h}{u^2 \lvert D \rvert^{1/2}} \langle P, e_f p_\chi P \rangle_{L_T}^\abs \qquad (\chi^2 = 1).
+\end{equation}
+Thus in both cases ($\chi^2 \neq 1$ and $\chi^2 = 1$), writing $e := e_f p_\chi$ and using \Cref{prop:eigenperiods}\textup{(ii)}, we have
+\begin{equation}\label{eq:Lchi-omega-prod}
+  L'(f, \chi, 1) \in k^\times\, \Omega_{+,f}\,\Omega_{-,f}\, \langle P, e P \rangle_{L_T}^\abs.
+\end{equation}
+
+Applying \Cref{prop:real-height} on $T/\Q$ with fixed first point $P$ and writing $e = \sum_j c_j v_j$ ($c_j \in \Ralg$, $v_j \in \End_{\Q}(T)$) exactly as in part~(i) yields
+\begin{equation}\label{eq:proj-real-T}
+  -2 \langle P, e P \rangle_{L_T}^\abs = M_T - q_T \Omega_T^{-1} u_T,
+\end{equation}
+where $M_T$ is a $k$-linear combination of algebraic $1$-form integrals and $u_T = e_{\Lie} u_P \in e_f \Lie(T)_{\C}$ (since $e = e_f p_\chi$ commutes with $e_f$).
+
+We now diagonalize the $e_f$-block of $\Omega_T$ via $k$-linear changes of basis.
+Under the splitting \eqref{eq:T-split}, we have $T(\C) = \prod_{\sigma \in G} J(\C)$, and from the Galois action $(\gamma \cdot x)_\sigma = \gamma(x_{\bar{\gamma}^{-1}\sigma})$ evaluated at $\gamma = \iota$ ($\iota^{-1} = \iota$), topological complex conjugation $F_\infty^T$ acts on $T(\C)$ by $(F_\infty^T(x))_\sigma = F_\infty^J(x_{\iota\sigma})$.
+Hence on $H_1(T(\C), \Q) \cong H_1(J(\C), \Q) \otimes_{\Q} \Q[G]$ we have
+\[
+  F_\infty^T = F_\infty^J \otimes L_\iota,
+\]
+where $L_\iota(\sigma) = \iota\sigma$ is a fixed-point-free involution on $G$.
+Consequently, $\Q[G]$ decomposes into the $+1$ and $-1$ eigenspaces of $L_\iota$,
+\[
+  \Q[G] = W_+ \oplus W_-, \qquad \dim_{\Q} W_+ = \dim_{\Q} W_- = h,
+\]
+and the $F_\infty^T$-invariant homology decomposes as
+\[
+  H_1(T(\C), \Q)^{F_\infty^T = +1} = \Bigl(H_1(J(\C), \Q)^{F_\infty^J = +1} \otimes_{\Q} W_+\Bigr) \;\oplus\; \Bigl(H_1(J(\C), \Q)^{F_\infty^J = -1} \otimes_{\Q} W_-\Bigr).
+\]
+Restricting to the $e_f$-summand (which acts on the first tensor factor and commutes with $F_\infty^J$) yields
+\[
+  e_f H_1(T(\C), K_f)^{F_\infty^T = +1} = \bigl(K_f a_+ \otimes_{\Q} W_+\bigr) \;\oplus\; \bigl(K_f a_- \otimes_{\Q} W_-\bigr).
+\]
+On the de Rham side, the splitting \eqref{eq:T-split} directly identifies
+\[
+  H^0(T_k, \Omega^1) \xrightarrow{\;\sim\;} H^0(J_k, \Omega^1) \otimes_{\Q} \Q[G]^\vee
+\]
+compatibly with integration: $\int_{\gamma \otimes w} (\omega \otimes \varphi) = (\int_\gamma \omega)\,\varphi(w)$.
+Choose $\Q$-bases $\{w_1^+, \dots, w_h^+\}$ of $W_+$ and $\{w_1^-, \dots, w_h^-\}$ of $W_-$, with dual bases $\{(w_r^+)^\vee\}$ of $W_+^\vee$ and $\{(w_r^-)^\vee\}$ of $W_-^\vee$ under $\Q[G]^\vee = W_+^\vee \oplus W_-^\vee$.
+Now change basis over $K_f$ on $H_1(T(\C), K_f)^{F_\infty^T = +1}$ and over $k$ on $H^0(T_k, \Omega^1)$ (adapted to $e_f(\cdot) \oplus (1-e_f)(\cdot)$), using the basis
+\[
+  \{ a_+ \otimes w_r^+ \}_{r=1}^h \;\cup\; \{ a_- \otimes w_r^- \}_{r=1}^h
+  \qquad\text{and}\qquad
+  \{ \omega_f \otimes (w_r^+)^\vee \}_{r=1}^h \;\cup\; \{ \omega_f \otimes (w_r^-)^\vee \}_{r=1}^h
+\]
+on the $e_f$-summands.
+(Notice that the real-place formula \eqref{eq:proj-real-T} was already established in $\Q$-rational bases; changing to $k$-bases by $(q_T, \Omega_T, u_T) \mapsto (q_T V, U \Omega_T V, U u_T)$ with $U \in \GL_{2gh}(k)$ and $V \in \GL_{2gh}(K_f)$ is purely algebraic and leaves $q_T \Omega_T^{-1} u_T$ unchanged without requiring the new differentials to be defined over $\R$.)
+In these adapted bases, the period matrix $\Omega_T'$ is block-diagonal between the $e_f$- and $(1-e_f)$-summands, and its $e_f$-block is
+\[
+  \begin{pmatrix}
+    \Omega_{+,f}\, I_h & 0 \\
+    0 & \Omega_{-,f}\, I_h
+  \end{pmatrix}.
+\]
+Because $u_T \in e_f \Lie(T)_{\C}$, all coordinates of $u_T' = U u_T$ outside the $e_f$-block vanish; write $u_+, u_- \in \C^h$ for its $W_+^\vee$- and $W_-^\vee$-blocks, and $q_+, q_- \in \C^{1 \times h}$ for the corresponding blocks of $q_T' = q_T V$.
+Then
+\[
+  q_T \Omega_T^{-1} u_T = \Omega_{+,f}^{-1}\, (q_+ u_+) + \Omega_{-,f}^{-1}\, (q_- u_-).
+\]
+Multiplying \eqref{eq:proj-real-T} by $\Omega_{+,f}\Omega_{-,f}$ clears all denominators simultaneously:
+\begin{equation}\label{eq:double-cancel}
+  -2\,\Omega_{+,f}\,\Omega_{-,f}\,\langle P, e P \rangle_{L_T}^\abs
+  = \Omega_{+,f}\,\Omega_{-,f}\, M_T - \Omega_{-,f}\,(q_+ u_+) - \Omega_{+,f}\,(q_- u_-).
+\end{equation}
+Every entry of $q_\pm, u_\pm, M_T$ and both $\Omega_{+,f}, \Omega_{-,f}$ are $k$-linear combinations of algebraic $1$-form integrals.
+By \eqref{eq:Lchi-omega-prod} and \eqref{eq:double-cancel}, $L'(f,\chi,1)$ is a finite $k$-linear combination of products of at most $3$ algebraic $1$-form integrals.
+\end{proof}
+
+\subsection{Compact Semialgebraic Realization (Upper Bound)}\label{subsec:upper}
+
+We now show unconditionally that any positive real number expressible as a $k$-linear combination of products of at most $d$ algebraic $1$-form integrals is the volume of a compact semialgebraic subset of $\R^{d+1}$ defined over $\Ralg$.
+The argument combines piecewise Nash-arc replacement (cf.~\cite[\S7]{Gei26}) with uniform Darboux grid averaging (cf.~\cite[\S5]{HJ26Heights}).
+
+\begin{proposition}[Compact Semialgebraic Volume Upper Bound]\label{prop:upper}
+Let $d \ge 0$ be an integer, and let $z \in \R_{>0}$ be a positive real number that can be written as a finite $k$-linear combination of products of at most $d$ algebraic $1$-form integrals.
+Then $z \in \Per$, and there exists a compact semialgebraic subset $S \subset \R^{d+1}$ defined over $\Ralg$ with $\vol_{d+1}(S) = z$.
+In particular, $\vdeg(z) \le d + 1$.
+\end{proposition}
+
+\begin{proof}
+When $d = 0$, $z \in \Ralg \cap \R_{>0}$, and the compact interval $S = [0, z] \subset \R^1$ has $\vol_1(S) = z$.
+Assume $d \ge 1$.
+
+\paragraph{Step 1: One-variable semialgebraic integrals via piecewise Nash arcs.}
+Consider any algebraic $1$-form integral $\int_\gamma \eta$, where $X/k$ is a smooth algebraic variety of complex dimension $n$, $\eta \in H^0(X_k, \Omega^1)$ is a closed regular $1$-form, and $\gamma : [0,1] \to X(\C)$ is a piecewise smooth path with $\gamma(0), \gamma(1) \in X(k)$.
+Viewing $X$ via Weil restriction from $k = \Ralg(i)$ to $\Ralg$ as a smooth real algebraic variety of dimension $2n$ defined over $\Ralg$ (whose $\R$-points are $X(\C)$), cover the compact image $\gamma([0,1])$ by finitely many affine Zariski-open charts $U_\alpha \subset X$ defined over $k$, each equipped with an \'etale morphism $z^{(\alpha)} : U_\alpha \to \mathbb{A}^n_k$.
+Taking real and imaginary parts gives real-algebraic \'etale coordinates $\varphi_\alpha : U_\alpha(\C) \to \R^{2n}$.
+By compactness of $\gamma([0,1])$, we may subdivide $0 = t_0 < t_1 < \cdots < t_N = 1$ and choose small open Euclidean balls $B_r \subset \R^{2n}$ (with $\Ralg$-centers and rational radii, whose closures lie inside $\varphi_{\alpha_r}(U_{\alpha_r}(\C))$) together with open neighborhoods $V_r \subset U_{\alpha_r}(\C)$ such that $\gamma([t_{r-1}, t_r]) \subset V_r$ and $\varphi_{\alpha_r}|_{V_r} : V_r \xrightarrow{\sim} B_r$ is a Nash diffeomorphism with inverse $\psi_r : B_r \xrightarrow{\sim} V_r$ for each $1 \le r \le N$.
+Because $\varphi_{\alpha_r}$ is locally injective (\'etale) and maps $V_r$ homeomorphically onto $B_r$, the set $V_r$ is both open and closed in the $\Ralg$-semialgebraic preimage $\varphi_{\alpha_r}^{-1}(B_r)$, hence is a connected component of $\varphi_{\alpha_r}^{-1}(B_r)$ and therefore semialgebraic over $\Ralg$ by~\cite[Theorem~2.4.5]{BCR98}; thus $\psi_r$ is an $\Ralg$-semialgebraic Nash map.
+
+For each $1 \le r \le N - 1$, pick a $k$-rational point $p_r \in X(k)$ inside the connected component of $V_r \cap V_{r+1}$ containing $\gamma(t_r)$ (which is nonempty and open, hence meets the dense set $X(k)$), and choose a piecewise smooth path $\sigma_r$ inside $V_r \cap V_{r+1}$ from $\gamma(t_r)$ to $p_r$.
+Set $p_0 := \gamma(0)$ and $p_N := \gamma(1)$, with constant paths $\sigma_0, \sigma_N$ at $p_0, p_N$.
+On each ball $B_r$, connect $\varphi_{\alpha_r}(p_{r-1})$ to $\varphi_{\alpha_r}(p_r)$ by the straight line segment $\ell_r : [0,1] \to B_r$, and lift via $\psi_r$ to the Nash arc $\tilde{\gamma}_r := \psi_r \circ \ell_r : [0,1] \to V_r$.
+Because $B_r$ is convex (hence contractible), $\tilde{\gamma}_r$ is homotopic relative to its endpoints $\{p_{r-1}, p_r\}$ inside $V_r$ to the concatenated path $\sigma_{r-1}^{-1} * \gamma|_{[t_{r-1}, t_r]} * \sigma_r$.
+Concatenating over $r = 1, \dots, N$ cancels every interior pair $\sigma_r * \sigma_r^{-1}$, proving that $\tilde{\gamma}_1 * \cdots * \tilde{\gamma}_N$ is homotopic relative to $\{\gamma(0), \gamma(1)\}$ to $\gamma$ inside $X(\C)$.
+Since $\eta$ is closed,
+\[
+  \int_\gamma \eta = \sum_{r=1}^N \int_{\tilde{\gamma}_r} \eta = \sum_{r=1}^N \int_0^1 \bigl(\phi_{r,1}(t) + i\,\phi_{r,2}(t)\bigr)\,dt,
+\]
+where each $\phi_{r,1}, \phi_{r,2} : [0,1] \to \R$ is a continuous (hence bounded) semialgebraic function defined over $\Ralg$.
+For $\log p$, we directly have $\log p = \int_0^1 \frac{p-1}{1 + (p-1)t}\,dt$.
+
+\paragraph{Step 2: Product, real part, and uniform Darboux grid averaging.}
+Any product of $r \le d$ algebraic $1$-form integrals is padded to $d$ variables by multiplying by $\int_0^1 1\,dt$ a total of $d - r$ times.
+Expanding the finite $k$-linear combination, separating real and imaginary parts, and taking the real part (since $z \in \R$) expresses $z$ as a single integral
+\[
+  z = \int_{[0,1]^d} F(x_1, \dots, x_d)\,dx_1 \cdots dx_d,
+\]
+where $F : [0,1]^d \to \R$ is a bounded semialgebraic function defined over $\Ralg$.
+By semialgebraic cell decomposition~\cite[Chapter~2]{BCR98}, the set of discontinuities of $F$ is contained in a semialgebraic subset of $[0,1]^d$ of dimension at most $d - 1$, which has $d$-dimensional Lebesgue measure zero; hence $F$ is Riemann integrable on $[0,1]^d$.
+
+For every integer $m \ge 1$, define the grid-averaged semialgebraic function $F_m : [0,1]^d \to \R$ by
+\[
+  F_m(u) := m^{-d} \sum_{a \in \{0, 1, \dots, m-1\}^d} F\!\left(\frac{a + u}{m}\right), \qquad u \in [0,1]^d.
+\]
+By change of variables on the $m^d$ subcubes $\frac{a + [0,1]^d}{m}$, we have $\int_{[0,1]^d} F_m(u)\,du = \int_{[0,1]^d} F(x)\,dx = z$.
+Moreover, for every $u \in [0,1]^d$, $F_m(u)$ is a Riemann sum of $F$ on the uniform $m$-grid $\mathcal{P}_m$, hence is bounded below by the lower Darboux sum $L(F, \mathcal{P}_m)$.
+Since $F$ is Riemann integrable, $L(F, \mathcal{P}_m) \to z > 0$ as $m \to \infty$.
+Choose $m$ sufficiently large that $L(F, \mathcal{P}_m) > 0$; then $F_m(u) > 0$ for every $u \in [0,1]^d$.
+Therefore the closed subgraph
+\[
+  S := \overline{\bigl\{ (u, v) \in [0,1]^d \times \R : 0 \le v \le F_m(u) \bigr\}} \subset \R^{d+1}
+\]
+is a compact semialgebraic subset of $\R^{d+1}$ defined over $\Ralg$ (taking the closure adds only a boundary of dimension at most $d$, hence of $(d+1)$-dimensional measure zero), and satisfies $\vol_{d+1}(S) = \int_{[0,1]^d} F_m(u)\,du = z$.
+In particular, $z \in \Per$ and $\vdeg(z) \le d + 1$.
+\end{proof}
+
+\subsection{Deligne Cocharacter Scaling (Lower Bound) and Proof of \texorpdfstring{\Cref{thm:vol}}{Theorem 1.5}}\label{subsec:lower}
+
+We now prove the matching lower bound using \Cref{thm:goel-orbit} and \Cref{prop:vol-slice}.
+
+\begin{proposition}[Deligne Cocharacter Scaling Lower Bound]\label{prop:lower}
+Let $(x_1, \dots, x_r)$ be a finite tuple of elements of $\Dtwo$, let $(y_1, \dots, y_s)$ be a finite tuple of nonzero Gross--Zagier derivatives $L'(f_j, \chi_j, 1)$ satisfying the hypotheses of \Cref{thm:vol}\textup{(ii)} (allowing $\chi_j^2 = 1$), and let $P \in \Ralg[X_1, \dots, X_r, Y_1, \dots, Y_s]$ be a polynomial of weighted degree $d := \deg_{(2,3)} P \ge 0$.
+Write $P_{\mathrm{top}}$ for the weighted-homogeneous part of $P$ of weighted degree $d$.
+If $P_{\mathrm{top}}(x_1, \dots, x_r, y_1, \dots, y_s) \neq 0$ and $P(x_1, \dots, x_r, y_1, \dots, y_s) \neq 0$, then
+\[
+  \vdeg\bigl(\lvert P(x_1, \dots, x_r, y_1, \dots, y_s) \rvert\bigr) \ge d + 1.
+\]
+\end{proposition}
+
+\begin{proof}
+Suppose $\lvert P(x_1,\dots,x_r, y_1,\dots,y_s) \rvert = \vol_m(S)$ for some integer $m \ge 1$ and some finite-volume semialgebraic set $S \subset \R^m$ defined over $\Ralg$.
+By \Cref{prop:vol-slice}, there exist finitely many smooth quasi-projective varieties $U_\nu/k$ of dimension $\dim U_\nu \le m - 1$ with empty or simple normal crossings divisors $D_\nu \subset U_\nu$ over $k$ such that $\vol_m(S)$ is a $k$-linear combination of period pairings $\langle \gamma, c^{-1}(\eta) \rangle$ (entries of $c^{-1}$) of $H^{j_\nu}(U_\nu, D_\nu; \Q)$.
+
+Form a single finite disjoint-union algebraic pair $(X, Y)$ over $k$ combining:
+\begin{itemize}
+  \item all pairs $(U_\nu, D_\nu)$ realizing $\vol_m(S)$;
+  \item for each $x_i = L'(f_i, 1)$, the Jacobian $J_i = J_0(N_i)$, the semiabelian extension $G_{P_{f_i}}$ and pointed pairs $(J_i, \{0, Q_{i,a}\})$, $(G_{P_{f_i}}, \{1, s_{i,a}\})$, and Kummer pairs $(\Gm, \{1, p\})$ realizing $\Omega_{+,f_i}$ and $\langle P_{f_i}, e_{f_i} P_{f_i} \rangle_\Theta^\abs$ via \Cref{prop:real-height} and \Cref{cor:omega-plus-cancel};
+  \item for each $y_j = L'(f_j, \chi_j, 1)$, the Weil restriction $T_j = \Res_{H_j/\Q} J_0(N_j)_{H_j}$, its corresponding semiabelian extension, pointed pairs, and Kummer pairs realizing $\Omega_{+,f_j}$, $\Omega_{-,f_j}$, and $\langle P_j, e_j P_j \rangle_{L_{T_j}}^\abs$ via \Cref{prop:real-height} and \eqref{eq:Lchi-omega-prod}.
+\end{itemize}
+Let $M := \MT(H^*(X, Y; \Q) \oplus \Q(1))$ be the joint Mumford--Tate group, and let $c$ be the Betti-to-de Rham comparison isomorphism of $H^*(X, Y; \Q) \oplus \Q(1)$.
+
+For any mixed Hodge structure $V$ in the Tannakian category generated by $H^*(X,Y;\Q) \oplus \Q(1)$, let $V_{\C} = \bigoplus_{p,q \in \Z} I^{p,q}(V)$ denote Deligne's canonical bigrading~\cite[Lemma-Definition~3.4]{PS08}.
+Because the Deligne splitting is strictly compatible with morphisms, tensor products, duals, and subquotients in $\MHS$, for every $t \in \C^\times$ the family of automorphisms $g(t)$ acting on $I^{p,q}(V)$ as multiplication by $t^{-p}$ defines a tensor automorphism of the Betti fiber functor over $\C$, hence an algebraic cocharacter
+\[
+  g : \Gm(\C) \longrightarrow M(\C).
+\]
+Replacing $c$ by $c \cdot g(t)$ replaces $c^{-1}$ by $g(t)^{-1} c^{-1}$, so any comparison pairing $\int_\gamma \eta = \langle \gamma, c^{-1}(\eta) \rangle$ (with $\gamma \in H_{j,B}$ and $\eta \in H^j_{\dR}$) becomes $\langle \gamma, g(t)^{-1} c^{-1}(\eta) \rangle$: on each $I^{p,q}$ piece of \emph{cohomology} $H^j$, $g(t)^{-1}$ acts as multiplication by $t^{+p}$ (equivalently, the contragredient action on \emph{homology} $H_j$ scales $I^{p', q'}$ by $t^{-p'} = t^{+p}$).
+
+We now compute the $t$-dependence on both sides of the equality $\pm P(x, y) = \vol_m(S)$ along the orbit $c \cdot g(t)$:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Volume side.} For each smooth quasi-projective pair $(U_\nu, D_\nu)$ with $\dim U_\nu \le m - 1$, by Deligne's mixed Hodge theory~\cite{Del74}, the logarithmic de Rham complex on a smooth compactification of $U_\nu$ (and of every smooth stratum of the SNC divisor $D_\nu$) is concentrated in degrees $[0, \dim U_\nu] \subseteq [0, m-1]$. By the Mayer--Vietoris spectral sequence for $D_\nu$, the relative cohomology long exact sequence, and strictness of morphisms in $\MHS$, every nonzero $I^{p,q}$ piece of $H^{j_\nu}(U_\nu, D_\nu)$ satisfies $0 \le p \le m - 1$. Therefore, under $c \mapsto c \cdot g(t)$, every period pairing $\langle \gamma, c^{-1}(\eta) \rangle$ of $H^{j_\nu}(U_\nu, D_\nu)$ scales as a polynomial in $t$ of degree at most $m - 1$. Consequently, the expression representing $\vol_m(S)$ transforms into a polynomial $Q(t) \in \C[t]$ with $\deg Q \le m - 1$.
+  \item \emph{Modular-derivative side.} Consider any abelian variety $A/\Q$ and rational points $R, S' \in A(\Q)$ occurring in our finite system (with lift $s_{S'} \in G_R(\Q)$). Because the invariant $1$-form $\theta_R$ on $G_R$ restricts to $dz/z$ on $\Gm$, it has at most logarithmic poles along the zero and infinity sections of the $\mathbb{P}^1$-bundle compactification $\overline{G_R}$, so $[\theta_R] \in F^1 H^1_{\dR}(G_R)$ (and $(\theta_R, 0) \in F^1 H^1_{\dR}(G_R, \{1, s_{S'}\})$). Thus every differential form appearing in $\Omega_{\pm, f}$, $\Omega$, $u_{S'}$, $q_R$, $m_{R,S'}$, and $\log p = \int_1^p dz/z$ lies in the $F^1$-step of the Hodge filtration on a cohomology group $H^1$ whose only Hodge indices $(p,q)$ satisfy $p \in \{0, 1\}$ (specifically: $(1,0), (0,1)$ on $H^1(A)$; $(1,1), (1,0), (0,1)$ on $H^1(G_R)$; $(0,0), (1,0), (0,1)$ on $H^1(A, \{0,S'\})$ (or $(1,0),(0,1)$ when $S'=0$); $(0,0), (1,0), (0,1), (1,1)$ on $H^1(G_R, \{1,s_{S'}\})$ (or $(1,1),(1,0),(0,1)$ when $s_{S'}=1$); and $(0,0), (1,1)$ on $H^1(\Gm, \{1,p\})$).
+  Because $F^1 H^1_{\C} = \bigoplus_{p \ge 1} I^{p,q}$, the image $c^{-1}(\eta)$ of every such $1$-form lies entirely in the $p = 1$ summand $\bigoplus_q I^{1,q}$.
+  Hence $g(t)^{-1}$ multiplies every such $1$-form integral by the \emph{exact} factor $t^1 = t$:
+  \begin{align*}
+    \Omega_{\pm, f}(t) &= t\,\Omega_{\pm, f}, &
+    \Omega(t) &= t\,\Omega, &
+    q_R(t) &= t\,q_R, \\
+    u_{S'}(t) &= t\,u_{S'}, &
+    m_{R,S'}(t) &= t\,m_{R,S'}, &
+    (\log p)(t) &= t\,\log p.
+  \end{align*}
+  Substituting into \eqref{eq:real-height} gives
+  \[
+    -2\langle R, S' \rangle_L(t) = t\,m_{R,S'} + t\sum_{p<\infty} \lambda_{R,p}(s_{S'}) - (t q_R)(t\Omega)^{-1}(t u_{S'}) = t \cdot \bigl(-2\langle R, S' \rangle_L\bigr),
+  \]
+  so every canonical height scales by $t$.
+  By \eqref{eq:Lf1-omega-plus} and \eqref{eq:Lchi-omega-prod}, it follows immediately that
+  \[
+    x_i(t) = t^2 x_i \quad (1 \le i \le r), \qquad
+    y_j(t) = t^3 y_j \quad (1 \le j \le s).
+  \]
+\end{enumerate}
+
+Clearing the finitely many nonzero denominators in the rational expression $\pm P(x, y) - \vol_m(S) = 0$ (namely powers of $\det \Omega$ for each abelian variety involved, which transform as $t^g \det \Omega \neq 0$ for all $t \in \C^\times$) produces a polynomial identity over $k$ in the entries of $c$ and $c^{-1}$ (equivalently in $c$ and $(\det c)^{-1}$).
+By \Cref{thm:goel-orbit}, this polynomial identity persists on the entire orbit $c \cdot M(\C)$, and in particular at $c \cdot g(t)$ for every $t \in \C^\times$.
+Dividing back by the nonzero transformed denominators yields the identity of functions of $t \in \C^\times$,
+\[
+  \pm P\bigl(t^2 x_1, \dots, t^2 x_r,\; t^3 y_1, \dots, t^3 y_s\bigr) = Q(t).
+\]
+The coefficient of $t^d$ on the left-hand side is $\pm P_{\mathrm{top}}(x_1, \dots, x_r, y_1, \dots, y_s)$, which is nonzero by hypothesis.
+Therefore the left-hand side is a polynomial in $t$ of exact degree $d$.
+Comparing degrees with $Q(t)$ forces $d \le \deg Q \le m - 1$, hence $m \ge d + 1$.
+\end{proof}
+
+\thmvol*
+
+\begin{proof}[Proof of \Cref{thm:vol}]
+Let $(x_1,\dots,x_r)$ be distinct elements of $\Dtwo$, $(y_1,\dots,y_s)$ distinct elements of $\Dthree$, and $P \in \Ralg[X_1,\dots,X_r, Y_1,\dots,Y_s]$ a nonzero polynomial of weighted degree $d := \deg_{(2,3)} P \ge 0$.
+Because $P$ and its top weighted-homogeneous part $P_{\mathrm{top}}$ are nonzero polynomials over $\Ralg \subset \Fzero$, \Cref{thm:main}\textup{(i)} guarantees that both $P(x_1,\dots,x_r,y_1,\dots,y_s) \neq 0$ and $P_{\mathrm{top}}(x_1,\dots,x_r,y_1,\dots,y_s) \neq 0$.
+
+By \Cref{prop:cancel}, each $x_i$ is a $k$-linear combination of products of at most $2$ algebraic $1$-form integrals, and each $y_j$ is a $k$-linear combination of products of at most $3$ algebraic $1$-form integrals.
+Expanding $\pm P(x_1,\dots,x_r,y_1,\dots,y_s)$ (choosing the sign so the value is positive) therefore expresses $\lvert P(x_1,\dots,x_r,y_1,\dots,y_s) \rvert$ as a finite $k$-linear combination of products of at most $d$ algebraic $1$-form integrals.
+By \Cref{prop:upper}, $\lvert P(x_1,\dots,x_r,y_1,\dots,y_s) \rvert \in \Per$ is realized as the volume of a compact semialgebraic subset of $\R^{d+1}$ defined over $\Ralg$, so (since $-1 \in \Per$) we have $P(x_1,\dots,x_r,y_1,\dots,y_s) \in \Per$ and $\vdeg(\lvert P(x_1,\dots,x_r,y_1,\dots,y_s) \rvert) \le d + 1$.
+Conversely, \Cref{prop:lower} gives $\vdeg(\lvert P(x_1,\dots,x_r,y_1,\dots,y_s) \rvert) \ge d + 1$, proving equality.
+
+For~(i), take $P(X_1) = X_1$ ($d = 2$); for~(ii), even when $\chi^2 = 1$, take $P(Y_1) = Y_1$ ($d = 3$), since both \Cref{prop:cancel}\textup{(ii)} and \Cref{prop:lower} apply directly to any single nonzero Gross--Zagier derivative $L'(f,\chi,1)$ regardless of whether $\chi^2 = 1$ (and require only $L'(f,\chi,1) \neq 0$, not joint independence).
+\end{proof}
+
+\begin{remark}[Volume-dimension jump for quadratic characters]\label{rem:quad-jump}
+\Cref{thm:vol}\textup{(ii)} explains structurally why multiplying an ordinary central derivative $L'(f,1)$ (volume degree $3$) by the nonvanishing critical value $L(f \otimes \chi_D, 1) \in k^\times \Omega_{-,f}$ (volume degree $2$) to form $L'(f, 1_{\Cl}, 1) = L'(f,1) L(f \otimes \chi_D, 1)$ increases the exact semialgebraic volume dimension by $1$, from $3$ to $4$: the $g(t)$-weight adds $2 + 1 = 3$, while \Cref{prop:cancel}\textup{(ii)} supplies a compact $4$-dimensional realization.
+\end{remark}
