@@ -1,0 +1,230 @@
+% Build with: latexmk -pdf main.tex  (or pdflatex + bibtex + pdflatex x 2)
+\documentclass[11pt,letterpaper]{article}
+
+% --- Layout and Typography ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\ifdefined\pdfglyphtounicode
+  \pdfglyphtounicode{parenleftbig}{0028}
+  \pdfglyphtounicode{parenrightbig}{0029}
+  \pdfglyphtounicode{parenleftBig}{0028}
+  \pdfglyphtounicode{parenrightBig}{0029}
+  \pdfglyphtounicode{parenleftbigg}{0028}
+  \pdfglyphtounicode{parenrightbigg}{0029}
+  \pdfglyphtounicode{parenleftBigg}{0028}
+  \pdfglyphtounicode{parenrightBigg}{0029}
+  \pdfgentounicode=1
+\fi
+
+% --- Core Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\allowdisplaybreaks[2]
+
+% --- Lists, Tables, Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.8em}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.2em}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+
+% --- Colors, Hyperref, Cleveref ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.52,0.10,0.11}
+\definecolor{DarkBlue}{rgb}{0.08,0.20,0.48}
+\definecolor{ForestGreen}{rgb}{0.07,0.39,0.23}
+\definecolor{SoftBlue}{rgb}{0.93,0.96,0.99}
+\definecolor{SoftGreen}{rgb}{0.92,0.97,0.94}
+\definecolor{SoftAmber}{rgb}{0.99,0.96,0.90}
+\definecolor{SoftSlate}{rgb}{0.95,0.96,0.97}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksnumbered=true,
+  pdftitle={Algebraic Relations among Canonical Heights on Abelian Varieties},
+  pdfauthor={Kun He and Wenjie Jian},
+  pdfsubject={Transcendence theory and arithmetic geometry of abelian varieties},
+  pdfkeywords={Neron-Tate canonical heights, regulators, Faltings height, Kontsevich-Zagier periods, 1-motives, Mumford-Tate groups, semialgebraic volume degree}
+]{hyperref}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\crefname{claim}{Claim}{Claims}
+\crefname{observation}{Observation}{Observations}
+\crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- Theorem Environments ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\renewcommand*{\theHequation}{\theHsection.\arabic{equation}}
+\renewcommand*{\theHtheorem}{\theHsection.\arabic{theorem}}
+\providecommand*{\theHlemma}{}
+\providecommand*{\theHproposition}{}
+\providecommand*{\theHcorollary}{}
+\providecommand*{\theHdefinition}{}
+\providecommand*{\theHremark}{}
+\providecommand*{\theHexample}{}
+\providecommand*{\theHopenproblem}{}
+\renewcommand*{\theHlemma}{\theHtheorem}
+\renewcommand*{\theHproposition}{\theHtheorem}
+\renewcommand*{\theHcorollary}{\theHtheorem}
+\renewcommand*{\theHdefinition}{\theHtheorem}
+\renewcommand*{\theHremark}{\theHtheorem}
+\renewcommand*{\theHexample}{\theHtheorem}
+\renewcommand*{\theHopenproblem}{\theHtheorem}
+
+% --- Line-breaking Polish ---
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\raggedbottom
+
+% --- Shared Macros ---
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\G}{\mathbb{G}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Qb}{\overline{\mathbb{Q}}}
+\newcommand{\Ralg}{\mathbb{R}_{\mathrm{alg}}}
+
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\sL}{\mathscr{L}}
+\newcommand{\sP}{\mathscr{P}}
+
+\newcommand{\dR}{\mathrm{dR}}
+\newcommand{\Zar}{\mathrm{Zar}}
+\newcommand{\tors}{\mathrm{tors}}
+\newcommand{\sym}{\mathrm{sym}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\ev}{\mathrm{ev}}
+\newcommand{\one}{\mathrm{one}}
+\newcommand{\ab}{\mathrm{ab}}
+\newcommand{\wt}{\mathrm{wt}}
+\newcommand{\hhat}{\widehat{h}}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\vdeg}{\operatorname{vdeg}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\acl}{\operatorname{acl}}
+\newcommand{\Frac}{\operatorname{Frac}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\MT}{\operatorname{MT}}
+\newcommand{\Lie}{\operatorname{Lie}}
+\newcommand{\NS}{\operatorname{NS}}
+\newcommand{\Pic}{\operatorname{Pic}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\Isom}{\operatorname{Isom}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\SL}{\operatorname{SL}}
+\newcommand{\GSp}{\operatorname{GSp}}
+\newcommand{\Herm}{\operatorname{Herm}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\gr}{\operatorname{gr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\divi}{\operatorname{div}}
+\newcommand{\Span}{\operatorname{span}}
+
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hexref}[1]{\href{https://hexagonmath.org/abs/#1}{Hexagon~#1}}
+
+% --- Title and Author Block ---
+\title{Algebraic Relations among Canonical Heights\\ on Abelian Varieties}
+
+\author{
+  Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and
+  Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}
+}
+\date{}
+
+\begin{document}
+
+\pagenumbering{roman}
+\maketitle
+
+\begin{abstract}
+We determine all algebraic relations among N\'eron--Tate canonical heights and their exponentials for arbitrary finite collections of algebraic points and line bundles on abelian varieties of arbitrary dimension over arbitrary number fields.
+Given symmetric rational line bundles $L_1,\dots,L_m$ and algebraic points $P_1,\dots,P_m$ on abelian varieties $A_1,\dots,A_m$ defined over a common number field $K$, we place the tuple into the Weil restriction $T = \operatorname{Res}_{K/\mathbb{Q}}(\prod_i A_i)$, take the identity component $B$ of the Zariski closure of the cyclic subgroup generated by the resulting rational point, and average the conjugates of each $L_i$ before restricting to $B$; letting $r$ denote the rational rank of these restricted classes in $\operatorname{NS}(B)_{\mathbb{Q}}$, we prove that the canonical heights $y_1,\dots,y_m$ satisfy $\operatorname{trdeg}_{\overline{\mathbb{Q}}}\overline{\mathbb{Q}}(y_1,\dots,y_m)=r$ and $\operatorname{trdeg}_{\overline{\mathbb{Q}}}\overline{\mathbb{Q}}(y_1,\dots,y_m,e^{y_1},\dots,e^{y_m})=2r$, with every polynomial relation among the heights generated by rational linear relations among the restricted N\'eron--Severi classes.
+This unified criterion settles Bertrand's 1994 height-orthogonality conjecture in every dimension together with his single real-place and complex elliptic-function problems, answers Silverman's questions on the transcendence of canonical heights, their exponentials, and positive-rank regulators (highlighting both a zero-value obstruction for non-symmetric ample divisors and a non-CM conjugate counterexample to the literal multi-point formulation), and yields exact transcendence degrees for height matrices on simple abelian varieties.
+Using cocharacter pole tests, in-group Hodge deformations, Galois descent in algebraic de Rham homology, and a Cartier-dual $1$-motive reduction, we further determine the exact intersections of the height-and-exponential field with the Kontsevich--Zagier period ring $P$, its localization $P[(2\pi i)^{-1}]$, and $\operatorname{Frac}(P)$: no nonconstant algebraic expression in canonical heights lies in $P$, membership in $P[(2\pi i)^{-1}]$ is governed precisely by complex multiplication, and we obtain exact formulas for both the minimum power of $\pi$ clearing denominators and the exact semialgebraic volume degree of regulator-period products and CM height polynomials.
+Finally, we classify algebraic relations among stable Faltings heights of elliptic curves---showing that the difference $h_F(E)-h_F(E')$ lies in the algebraic closure of $\operatorname{Frac}(P)$ if and only if some Galois conjugate of $E$ is geometrically isogenous to $E'$---and give effective decision procedures for all height relation ideals, signs, period-ring memberships, and minimal $\pi$-powers.
+\end{abstract}
+
+\clearpage
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{sections/01-intro}
+\input{sections/02-overview}
+\input{sections/03-prelim}
+\input{sections/04-main-relations}
+\input{sections/05-bertrand-silverman}
+\input{sections/06-periods-volumes}
+\input{sections/07-cm-extended}
+\input{sections/08-min-pi-power}
+\input{sections/09-faltings}
+\input{sections/10-algorithms}
+\input{sections/11-concluding}
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\end{document}

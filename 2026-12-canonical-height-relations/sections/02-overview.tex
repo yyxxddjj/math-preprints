@@ -1,0 +1,161 @@
+\section{Technical Overview}\label{sec:overview}
+
+Before turning to formal definitions and proofs, we outline the main obstructions to studying algebraic relations among canonical heights and the four mechanisms by which we overcome them.
+\Cref{fig:roadmap} summarizes the logical dependencies across the paper.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    box/.style={draw, rounded corners=3.5pt, align=center, inner sep=5.5pt, font=\small, minimum width=3.9cm},
+    up/.style={box, fill=SoftSlate, draw=DarkBlue!70, minimum width=4.1cm},
+    core/.style={box, fill=SoftBlue, draw=DarkBlue, thick, minimum width=5.4cm},
+    app/.style={box, fill=SoftGreen, draw=ForestGreen!80, minimum width=4.2cm},
+    fal/.style={box, fill=SoftAmber, draw=DarkRed!80, minimum width=4.4cm},
+    arr/.style={-{Latex[length=2.2mm]}, thick, color=black!75, rounded corners=6pt}
+  ]
+    % Top row: upstream inputs (y = 0)
+    \node[up] (goel) at (0, 0) {Comparison Torsor\\ \cite[Thm.~5.2(4)]{Goe26KZ}, \cite[Thm.~7.6]{OAI26EZP}};
+    \node[up] (ll)   at (5.8, 0) {Relative Schanuel\\ \cite[Thms.~1.1, 8.2]{LL26Rel}};
+    \node[up] (vol)  at (11.4, 0) {Semialgebraic Volumes\\ \cite[Prop.~2.1]{Twi26}};
+
+    % Second row: Core engine (left) & Stable Faltings Heights (right) (y = -2.4)
+    \node[core] (main) at (2.2, -2.45) {\textbf{Core Height Relations (\Cref{sec:main-relations})}\\ Weil restriction + real normalization\\ + central $1$-motive commutators (\Cref{thm:main})};
+    \node[fal]  (falt) at (11.2, -2.45) {\textbf{Stable Faltings Heights (\Cref{sec:faltings})}\\ $\MT$ splitting ($G^{\mathrm{der}} \times Z_1$),\\ $\sim$-classes (\Cref{thm:faltings})};
+
+    % Third row: Three pillars from Core (y = -5.4)
+    \node[app] (bs) at (0, -5.55) {\textbf{Heights \& Exponentials}\\ (\Cref{sec:bertrand-silverman})\\ Bertrand, Silverman,\\ regulators (\Cref{thm:bertrand,thm:silverman})};
+    \node[app] (pv) at (5.7, -5.55) {\textbf{Periods \& Volumes}\\ (\Cref{sec:periods-volumes})\\ $a(t)$-poles, Nash arcs,\\ $\vdeg(\Omega_T R)$ (\Cref{thm:nonperiod})};
+    \node[app] (cm) at (11.2, -5.55) {\textbf{$P^*$ \& CM Criterion}\\ (\Cref{sec:cm-extended})\\ $U_{ux} D_s$ probes, de~Rham\\ Galois descent (\Cref{thm:cm})};
+
+    % Fourth row: Algorithms (left) & Minimal pi-power (right) (y = -8.35)
+    \node[app] (algo)  at (0, -8.35) {\textbf{Effective Algorithms}\\ (\Cref{sec:algorithms})\\ $W$-iteration, Goel Gr\"obner,\\ witnesses (\Cref{thm:algo})};
+    \node[app] (minpi) at (8.45, -8.35) {\textbf{Minimal $\pi$-Power}\\ (\Cref{sec:min-pi-power})\\ Dual-path reduction,\\ $D(p)$ \& $D_{\mathcal{R}}$ (\Cref{thm:minpi})};
+
+    % Arrows routed cleanly in channels without crossing any boxes
+    \begin{pgfonlayer}{background}
+      % Upstream -> Core and Faltings
+      \draw[arr] (goel.south) -- ++(0,-0.45) -| ([xshift=-0.8cm]main.north);
+      \draw[arr] ([xshift=1.0cm]goel.south) -- ++(0,-0.45) -| ([xshift=-1.3cm]falt.north);
+      \draw[arr] ([xshift=0.6cm]ll.south) -- ++(0,-0.62) -| ([xshift=-0.4cm]falt.north);
+      \draw[arr] (vol.south) -- ([xshift=0.2cm]falt.north);
+
+      % Upstream -> Row 3 via the central open corridor between main and falt (x = 5.6..8.2)
+      \draw[arr] ([xshift=-0.4cm]ll.south) -- (5.4,-3.85) -| ([xshift=1.1cm]bs.north);
+      \draw[arr] ([xshift=0.1cm]ll.south) -- (5.9,-3.85) -| ([xshift=-1.1cm]cm.north);
+      \draw[arr] ([xshift=-1.1cm]vol.south) -- ++(0,-0.78) -| (7.2,-4.05) -| ([xshift=0.9cm]pv.north);
+
+      % Core -> Row 3
+      \draw[arr] ([xshift=-1.6cm]main.south) -- ++(0,-0.42) -| ([xshift=-0.3cm]bs.north);
+      \draw[arr] ([xshift=0.5cm]main.south) -- ++(0,-0.42) -| ([xshift=-0.6cm]pv.north);
+      \draw[arr] ([xshift=1.8cm]main.south) -- ++(0,-0.55) -| ([xshift=-0.2cm]cm.north);
+
+      % Row 3 horizontal & Row 3 -> Row 4
+      \draw[arr] (pv.east) -- (cm.west);
+      \draw[arr] (bs.south) -- (algo.north);
+      \draw[arr] ([xshift=0.5cm]pv.south) -- ++(0,-0.48) -| ([xshift=-0.9cm]minpi.north);
+      \draw[arr] (cm.south) -- ++(0,-0.48) -| ([xshift=0.9cm]minpi.north);
+      \draw[arr] (minpi.west) -- (algo.east);
+
+      % Goel -> Algorithms along the far-left outside margin
+      \draw[arr] (goel.west) -- ++(-0.65,0) |- (algo.west);
+    \end{pgfonlayer}
+  \end{tikzpicture}%
+  }%
+  \caption{Dependency architecture of the paper. Upstream arithmetic tensor geometry inputs (top) feed into the core $1$-motive commutator theorem (\Cref{sec:main-relations}) and the independent pure Mumford--Tate splitting for stable Faltings heights (\Cref{sec:faltings}); the core theorem powers the height applications (\Cref{sec:bertrand-silverman}), period-ring and volume theory (\Cref{sec:periods-volumes,sec:cm-extended,sec:min-pi-power}), and effective decision procedures (\Cref{sec:algorithms}).}
+  \label{fig:roadmap}
+\end{figure}
+
+\subsection{Why Naive Approaches Stall}\label{subsec:barriers}
+
+Four distinct obstructions prevent a naive application of period conjectures to canonical heights.
+
+\begin{enumerate}
+  \item \emph{Hidden relations across Galois conjugates.} Over a number field $K \neq \Q$, an abelian variety $A/K$ and points $P_1,\dots,P_m \in A(K)$ cannot be analyzed at a single complex embedding $\sigma : K \hookrightarrow \C$. As our non-CM counterexample in \Cref{thm:silverman}(iv) shows, two $\Z$-linearly independent points $R, S \in E(\Q(\sqrt{7}))$ on a non-CM elliptic curve can be Galois conjugates and therefore have identical canonical heights, because the global canonical height sums over \emph{all} archimedean places simultaneously; thus relations are governed by the $\Q$-model $\Res_{K/\Q} A$ rather than by a single complex embedding $A_\C$.
+  \item \emph{Non-holomorphic real parts and finite-place corrections.} A local archimedean height involves the real part of an elliptic or abelian third-kind integral, and the global height adds rational multiples of $\log p$ from finitely many primes of bad reduction. Naive transcendence degree bounds on periods of $1$-motives do not distinguish the central height coordinate from quasi-periods, real periods, or $\log p$, nor do they preserve real parts along a complex algebraic comparison orbit.
+  \item \emph{Algebraic cancellations in regulators and period denominators.} Even knowing that individual heights are transcendental does not prevent a determinant $\det(\langle P_i, P_j \rangle_L)$ from collapsing to an algebraic number when endomorphisms or Galois conjugates impose linear dependencies among the matrix entries. Similarly, while $\Omega_A R \in P$, clearing denominators using $\pi$ instead of $\Omega_A$ triggers delicate cancellations: on a CM elliptic curve of rank $2$, the product $\hhat(P)\hhat(Q)$ requires $\pi^2$ to land in $P$, whereas the regulator $\hhat(P)\hhat(Q) - \langle P, Q \rangle^2$ requires only a single factor of $\pi$.
+  \item \emph{Volume-degree inflation from naive period multiplication.} Even after proving that a CM height polynomial $p(y)$ belongs to $P^* = P[\tau^{-1}]$, expressing $\tau^n p(y)$ as a polynomial in ordinary periods only bounds its volume degree by multiplying the individual integral dimensions, which overcounts by an entire factor of $2$ unless the apparent quadratic de~Rham terms are reduced back to linear $1$-form integrals.
+\end{enumerate}
+
+\subsection{Four Core Mechanisms}\label{subsec:mechanisms}
+
+\paragraph{Mechanism 1: Weil-restriction real normalization and central $1$-motive commutators (\Cref{sec:main-relations}).}
+To capture all conjugate symmetries simultaneously, we pass to $T = \Res_{K/\Q} \prod_i A_i$ and the single rational point $x \in T(\Q)$, descending each conjugate-averaged line bundle $D_i$ to $\Q$ via rigidification at the origin.
+After clearing the finite component group of $\overline{\Z x}^{\Zar}$ by an integer multiple $b = Nx \in B(\Q)$, the problem reduces to a single abelian variety $B/\Q$, a single Zariski-dense point $b \in B(\Q)$, and $\NS(B)_{\Q}$-independent symmetric $\Q$-line bundles $L_1,\dots,L_r$.
+
+For each $i$, let $Q_i = \phi_{L_i}(b) \in B^\vee(\Q)$ classify a semiabelian extension $1 \to \G_m \to G_i \to B \to 0$, and pick $s_i \in G_i(\Q)$ above $b$.
+Over $\R$, the $\kappa$-invariant subspace $H_1(B(\C),\Q)^{\kappa=+1}$ (where $\kappa$ is topological complex conjugation) has a unique $\kappa$-invariant lift into $H_1(G_i(\C),\Q)$ because $\kappa = -1$ on $\Q(1)$.
+Averaging a path from $1$ to $s_i$ with its complex conjugate expresses the exact real local height $\lambda_{i,\infty}(s_i) = m_i - q_i \Omega^{-1} u$ as a rational function of \emph{actual Betti--de~Rham periods} (with no complex conjugation left outside the integral), yielding
+\[
+  2\hhat_{L_i}(b) = -m_i + q_i \Omega^{-1} u - \sum_{p<\infty} \lambda_{i,p}(s_i).
+\]
+Now form the $1$-motives $\cM_i = [\Z \xrightarrow{1 \mapsto s_i} G_i]$ with Betti realizations $M_i = H_1(G_i, \{1, s_i\}; \Q)$ (\Cref{fig:filtration}).
+Because $b$ generates a Zariski-dense subgroup of $B$, the weight-$(-1)$ graded piece $\mathfrak{u}_{\C,-1}$ of the unipotent radical of the joint Mumford--Tate group surjects onto $V_{\C} = H_1(B,\C)$ on $N = H_1(B, \{0, b\})$.
+By Cartier duality, the pairing $N \otimes H_1(G_i) \to \Q(1)$ forces any lift $X_x \in \mathfrak{u}_{\C,-1}$ of $x \in V_{\C}$ to act on the lower step $V_{\C} \to \C(1)$ as $\epsilon \psi_i(x, -)$, where $\psi_i = c_1(L_i) \in \bigwedge^2 V^\vee$.
+Consequently, the commutator $[X_x, X_y]$ acts on $M_i$ purely from weight $0$ to weight $-2$ by $1 \mapsto 2\epsilon \psi_i(x, y) T_i$.
+Since $\psi_1,\dots,\psi_r$ are linearly independent alternating forms, varying $x \wedge y$ produces central unipotent group elements $C_w$ ($w \in \C^r$) that translate $(y_1,\dots,y_r) \mapsto (y_1 + w_1,\dots,y_r + w_r)$ \emph{independently} while fixing $\Omega$, $q_i$, $u$, all finite-place logarithms $\log p$, and every period in $F_0$ (pure objects have trivial unipotent action; two-weight objects are killed by products of two weight-lowering operators; even-weight objects are killed by odd-weight operators $X_x$).
+Applying Goel's comparison-torsor theorem~\cite[Theorem~5.2(4)]{Goe26KZ} forces any putative polynomial relation over $F_0$ to vanish identically on $\C^r$, proving \Cref{thm:main}.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=1.4cm and 3.4cm,
+    wt/.style={draw, rounded corners=3.5pt, minimum width=2.8cm, minimum height=0.95cm, align=center, font=\small, inner sep=5pt},
+    arr/.style={-{Latex[length=2.3mm]}, thick}
+  ]
+    \node[wt, fill=SoftBlue] (w0) {$\gr^W_0 M_i = \Q(0)$\\ \footnotesize type $(0,0)$, $a(t)=1$};
+    \node[wt, fill=SoftGreen, right=2.6cm of w0] (w1) {$\gr^W_{-1} M_i = V = H_1(B)$\\ \footnotesize $W \oplus \overline{W}$, $a(t)=(t,1)$};
+    \node[wt, fill=SoftAmber, right=3.5cm of w1] (w2) {$\gr^W_{-2} M_i = \Q(1)$\\ \footnotesize type $(-1,-1)$, $a(t)=t$};
+
+    \draw[arr, color=DarkBlue] (w0) -- node[above, yshift=2pt, font=\footnotesize] {$X_x : 1 \mapsto x$} (w1);
+    \draw[arr, color=DarkBlue] (w1) -- node[above, yshift=2pt, font=\footnotesize] {$X_y : v \mapsto \epsilon\psi_i(y,v) T_i$} (w2);
+    \draw[arr, color=DarkRed, bend right=22] (w0.south) to node[below, yshift=-2pt, font=\footnotesize] {$[X_x, X_y] : 1 \mapsto 2\epsilon \psi_i(x,y) T_i$ (kills all of $F_0$, shifts $m_i$ independently)} (w2.south);
+    \draw[arr, color=ForestGreen, loop above, looseness=6] (w1) to node[above, yshift=1pt, font=\footnotesize] {$D_s = \exp(s\widetilde{E})$ probes $\Hom(\overline{W}, W)$} (w1);
+  \end{tikzpicture}%
+  }%
+  \caption{Action of the three Hodge-theoretic operators on the weight filtration of the $1$-motive realization $M_i = H_1(G_i, \{1, s_i\}; \Q)$. The central commutators $[X_x, X_y]$ establish algebraic independence over $F_0$; the Hodge cocharacter $a(t)$ produces poles $t^{-1}\epsilon\pi i R_i(x)$ excluding $P$; and the in-group $(-1,1)$-deformations $D_s$ isolate the CM subspace $\sL$ inside $P^*$.}
+  \label{fig:filtration}
+\end{figure}
+
+\paragraph{Mechanism 2: Cocharacter poles, in-group $(-1,1)$-probes, and de~Rham Galois descent (\Cref{sec:periods-volumes,sec:cm-extended}).}
+To test whether a height expression belongs to $P$ or $P^*$, we probe the comparison orbit along two complementary $1$-parameter families.
+First, the Deligne Hodge cocharacter $a(t)$ (acting on $I^{p,q}$ of homology as $t^{-p}$) turns every $m$-dimensional semialgebraic volume into a polynomial in $t$ of degree at most $m-1$ with no pole at $t = 0$.
+Composing $a(t)$ with $U_x = \exp(X_x)$ ($x \in W = V^{-1,0}$) keeps $\Omega(t) = t\Omega$ while sending $u(0) = \omega(x)$ and $q_i(0)_j = \epsilon \tau \psi_i(x, a_j^{0,-1})$.
+The identity $\sum_j (\Omega^{-1}\omega(x))_j a_j^{0,-1} = \kappa x$ yields the exact Laurent pole
+\[
+  y_i(U_x a(t)) = t^{-1} \epsilon \pi i\, R_i(x) + O(1), \qquad R_i(x) = \psi_i(x, \kappa x).
+\]
+Because the central translations $C_w$ force any $z \in P \cap \acl(k(y))$ to be a polynomial $p(y) \in k[Y]$ (via finite $\Aut(\C/k)$-orbits), the absence of a $t^{-1}$-pole along $C_w U_x a(t)$ kills every partial derivative of the top homogeneous part of $p$, proving $P \cap \acl(\cH) = k$.
+
+Second, $a(t)$ also scales $\tau = 2\pi i \mapsto t\tau$, so it cannot rule out membership in $P^* = P[\tau^{-1}]$.
+We therefore probe \emph{inside} the pure Mumford--Tate group $G = \MT(V)$ using elements $E \in \mathfrak{n} = \Lie(G)_{\C} \cap \Hom(\overline{W}, W)$, which have zero similitude derivative and hence lift to nilpotent elements $\widetilde{E}$ whose exponentials $D_s = \exp(s\widetilde{E})$ fix $\tau$.
+On the real structure $j = \kappa\rho$ preserving $W$, the operator $T = E\kappa|_W$ is self-adjoint for the positive-definite form $b_0(x,y) = \pm i\psi(x, \kappa y)$, so $T$ diagonalizes orthogonally.
+Along $U_{ux} D_s$, the period matrix becomes $\Omega(s) = \omega(I + sT)A$, creating a pole at $s = -1/\mu$ for every nonzero eigenvalue $\mu$ of $T$ in the $[u^2]$-coefficient $b_0(f_c x, (I+sT)^{-1} x)$ of $c \cdot y$.
+Regularity of $P^*$-elements forces $f_c \mathfrak{n} = 0$, defining the allowed subspace $\sL$.
+Conversely, when $c \in \sL$, the pure group $G$ stabilizes both $\im(f_c) \cap W$ and $\im(f_c) \cap \overline{W}$, making the restricted period matrix $\Omega(h)|_{(\im f_c)^+}$ invertible on the entire comparison torsor; faithful flatness descends regularity to $k$, and block determinants in $k^\times \tau^{\Z}$ place $c \cdot y$ in $P^*$.
+Crucially, rewriting $f_c \Pi_0 \in \End_{G_\C}(V_\C)$ as a linear system on algebraic de~Rham homology $H_{1,\dR}(B/\Q)$ and geometric endomorphisms $\End^0_k(B)$ proves $\Gal(k/\Q)$-stability of $\sL$, descending $\sL$ to a $\Q$-basis whose directions project onto CM-type abelian subvarieties.
+
+\paragraph{Mechanism 3: Dual-path degree reduction and Schur-complement Nash volumes (\Cref{sec:periods-volumes,sec:min-pi-power}).}
+For the volume degree of $\Omega_A R$, the Schur complement identity
+\[
+  (-2)^r \det \Omega \det Y = \det\begin{pmatrix} M & Q \\ U & \Omega \end{pmatrix}
+\]
+expresses $\Omega_A R$ as a sum of products of $g+r$ one-form integrals; replacing homology chains by piecewise Nash arcs in \'etale coordinate balls and averaging on a fine regular grid yields a positive semialgebraic integrand on $[0,1]^{g+r}$ whose hypograph has volume $\Omega_A R$ in $\R^{g+r+1}$, matching the $a(t)$-degree lower bound $g+r+1$.
+
+For CM polynomials $\pi^n p(y)$ in \Cref{thm:minpi}, obtaining the sharp volume degree $n + d + 1$ requires decomposing each height as
+\[
+  y_i = Z_i + \nu \tau^{-1} R_i(\xi)
+\]
+where $Z_i$ and the Betti coordinates of $\xi = \tau \omega^{-1} u \in W$ all lie in the space $S$ of $k$-linear combinations of $1$-form integrals on smooth varieties.
+A direct Cartier-pairing expansion leaves an apparent quadratic term $\psi_{\dR}(\eta, (f_i \Pi_W)_{\dR} \eta)$ with $\eta = C_N \delta - d_0 \in V_{\dR} \otimes \C$.
+Our key reduction (\Cref{lem:dual-path-reduction}) expresses $\psi_{\dR}(a_{\dR} \eta, \eta)$ for any geometric endomorphism $a \in \End_k(B)$ as a \emph{linear} combination of $1$-form periods in $S$ by choosing a point above $(ab, \lambda b)$ in the Poincar\'e $\G_m$-torsor, forming the resulting pair of Cartier-dual $1$-motives $\cM, \cM'$, and evaluating their de~Rham pairing on the $W_{-1}$-vectors $C_M \gamma - d_a$ and $C_{M'} \gamma' - d'_a$.
+This single reduction simultaneously proves sufficiency of $n \ge D(p)$ and the sharp volume bound $n + d + 1$.
+
+\paragraph{Mechanism 4: Conjugate-isogeny Mumford--Tate splitting for stable Faltings heights (\Cref{sec:faltings}).}
+For an abelian variety $A$ with semistable reduction over $K$ of degree $d$, Milne's fundamental-domain formula expresses $Z_A = e^{-2d h_F(A)}$ as $I^{-2} \prod_{\sigma : K \hookrightarrow \C} \cA_\sigma(m)$.
+Writing the complex-conjugate period row $\overline{P_\sigma}$ as holomorphic periods on $A^{\bar\sigma}$ along the conjugate cycle $\kappa_\sigma$ turns $Z_A$ into a polynomial in pure abelian periods.
+For a collection of elliptic curves $E_1,\dots,E_m$, conjugate-isogenous curves share $Z_E$ up to $\Q_{>0}^\times$, whereas distinct $\sim$-equivalence classes use pairwise disjoint sets of geometric isogeny classes.
+In the joint pure Mumford--Tate group $G$, the derived group $G^{\mathrm{der}}$ surjects onto $\prod \SL_2$ over all distinct non-CM geometric isogeny blocks, while the connected central kernel $Z_1 = (Z(G)^\circ \cap \ker \chi_{\mathrm{T}})^\circ$ surjects onto the product $\prod T^1_{K_j}$ of norm-one tori over all distinct CM imaginary quadratic fields $K_j$ (whose quadratic Galois characters are pairwise non-isomorphic).
+Each factor fixes $\pi$ and all other classes while varying its own $Z_{E_i}$ nonconstantly---even when $E^\sigma$ is geometrically isogenous to $E^{\bar\sigma}$ (for non-CM curves, $L^{-1}\kappa_\sigma$ is anti-Hodge and hence non-scalar, yielding a vanishing specialization; for CM curves, every holomorphic isogeny preserves $V^{-1,0}$, so both rows of $\cA_\sigma(m)$ scale by $z$ rather than cancelling, multiplying $Z_{E_i}$ by $z^{2d}$).
+Combining this pure-period independence with Long and Le~Blanc's relative Schanuel theorems~\cite[Theorems~1.1 and~8.2]{LL26Rel} proves \Cref{thm:faltings}.

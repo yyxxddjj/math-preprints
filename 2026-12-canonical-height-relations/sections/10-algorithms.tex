@@ -1,0 +1,239 @@
+\section{Effective Decision Procedures and Explicit Witnesses}\label{sec:algorithms}
+
+In this section we prove \Cref{thm:algo}, turning our geometric and Hodge-theoretic criteria into terminating algorithms, and we present and verify two explicit arithmetic witnesses illustrating \Cref{thm:silverman}(iv) and \Cref{thm:minpi}(i)--(ii).
+All algebraic numbers are represented by minimal polynomials over $\Q$ and isolating rectangles in $\C$; line bundles on projective abelian varieties are represented by rational linear combinations of bundles given by algebraic transition functions on finite Zariski open covers.
+We establish theoretical termination without claiming polynomial-time complexity bounds.
+
+\thmalgo*
+
+\subsection{Computing the Minimal Abelian Subvariety \texorpdfstring{$B$}{B} from First Homology}\label{subsec:algo-B}
+
+Expand the input data $(A_i, P_i, L_i)_{i=1}^m$ over a common number field $K \subset k$ to the geometric product $T_k = \prod_{\sigma : K \hookrightarrow k} \prod_{i=1}^m A_i^\sigma$ of dimension $g$ with marked point $x = ((P_i^\sigma)) \in T_k(k)$ (we never need explicit Weil-restriction descent equations for $T/\Q$).
+
+\paragraph{Step 1: Period matrix $\Pi$ and abelian logarithm $\ell$ as Kontsevich--Zagier inputs.}
+From the projective equations, origin $0$, and group law $\mu : T_k \times T_k \to T_k$, compute a $k$-basis of the cotangent space $T^*_0 T_k$ and pull it back by translation $t_{-z}^*$ to obtain an explicit $k$-basis $\omega_1,\dots,\omega_g$ of invariant regular $1$-forms on affine charts covering $T_k$.
+Embed $T_k(\C) \subset \PP^N(\C)$ as a compact smooth real algebraic variety in $\R^{(N+1)^2}$ via the real Veronese map sending $[z_0:\dots:z_N]$ to the real diagonal entries $|z_a|^2 / \sum_c |z_c|^2$ together with the real and imaginary parts of the upper-triangular entries $z_a \bar{z}_b / \sum_c |z_c|^2$ ($a < b$), and record the real algebraic involution $\kappa$ on $T_k(\C)$ acting by coordinatewise conjugation composed with the embedding swap $\sigma \mapsto \bar{\sigma}$.
+By effective semialgebraic triangulation~\cite[Chapter~5]{BPR06}, compute a finite semialgebraic simplicial complex $K_{\mathrm{tri}}$ homeomorphic to $T_k(\C)$ over $\Ralg$ containing $\{0, x\}$ as vertices.
+Using Smith normal form on the integer boundary matrices of $K_{\mathrm{tri}}$, compute a $\Z$-basis $\gamma_1,\dots,\gamma_{2g}$ of $H_1(T_k(\C), \Z)$ and a relative $1$-chain $\delta$ with $\partial \delta = [x] - [0]$ (taking $\delta = 0$ if $x = 0$).
+
+To pass $\Pi$ and $\ell$ to \Cref{thm:goel-algo}, search systematically over finite covers of the edges of $\gamma_1,\dots,\gamma_{2g}$ and $\delta$ by \'etale affine coordinate charts over $\Ralg$, compact rational closed balls in chart images, and semialgebraic sheet-selection formulas; using Tarski--Seidenberg quantifier elimination over $\Ralg$~\cite{BPR06}, verify that each ball lifts homeomorphically to a smooth Nash sheet containing the corresponding edge segment, and replace each edge by the lifted straight-line Nash arc as in \Cref{lem:nash-volume}(i).
+Compactness guarantees termination.
+The real and imaginary parts of the resulting integrals of $\omega_1,\dots,\omega_g$ along $\gamma_1,\dots,\gamma_{2g}$ and $\delta$ form a single finite tuple of raw Kontsevich--Zagier integral data with algebraic integrands specified by semialgebraic graphs over $\Ralg$.
+Applying Goel's algorithm (\Cref{thm:goel-algo}) computes the reduced Gr\"obner basis over $k$ of the full polynomial relation ideal of the real $2g \times 2g$ invertible matrix $\Pi_{\R}$ representing $\Pi : \R^{2g} \xrightarrow{\sim} \C^g \simeq \R^{2g}$ and the vector $\ell_{\R} \in \R^{2g}$ representing $\ell = (\int_\delta \omega_j)$.
+
+\paragraph{Step 2: Computing $I_k(z, J)$ and extracting rational linear relations.}
+Set $z := \Pi^{-1} \ell \in \R^{2g}$ (well-defined modulo $\Z^{2g}$) and $J := \Pi^{-1} \circ i \circ \Pi \in \GL_{2g}(\R)$ (the real complex-structure matrix satisfying $J^2 = -I$).
+Adjoin indeterminates $Z = (Z_1,\dots,Z_{2g})$, $J_{pq}$ ($1 \le p,q \le 2g$), and $U$, add the equations $\Pi_{\R} Z = \ell_{\R}$, $\Pi_{\R} J = M_i \Pi_{\R}$ (where $M_i$ is multiplication by $i$ on $\C^g \simeq \R^{2g}$), and $U \det(\Pi_{\R}) = 1$, and eliminate $\Pi_{\R}, \ell_{\R}, U$ via Gr\"obner bases to obtain the exact polynomial relation ideal $I_k(z, J) \subset k[Z, (J_{pq})]$.
+
+Notice how to extract all $\Q$-linear (or affine $\Q$-linear) relations among any subset of coordinates $v_1,\dots,v_M$ from their exact ideal $I_k(v)$: computing a degree-graded (e.g., degrevlex) Gr\"obner basis of $I_k(v)$, its elements of degree at most $1$ span the $k$-vector space $L_k^{\mathrm{aff}} \subset k^{M+1}$ of all affine $k$-linear relations $c_0 + \sum_{j=1}^M c_j v_j = 0$, defined over a single explicitly given number field $K_1$.
+(When homogeneous linear relations are desired, first intersect $L_k := L_k^{\mathrm{aff}} \cap \{c_0 = 0\} \subset k^M$ over $K_1$; write $N_0 \in \{M, M+1\}$ for the ambient dimension.)
+To compute the rational subspace $L_k \cap \Q^{N_0}$, compute a $K_1$-basis of the annihilator $L_k^\perp \subset (K_1^{N_0})^\vee$, expand each row of $L_k^\perp$ in a $\Q$-basis of $K_1$ into $[K_1:\Q]$ rational rows, and take the $\Q$-kernel of the resulting rational matrix.
+
+\paragraph{Step 3: Iterative computation of $W = H_1(B, \Q)$.}
+Set $V := \Q^{2g}$ (in the basis $\gamma_1,\dots,\gamma_{2g}$).
+Using Step~2 on $I_k(z) = I_k(z, J) \cap k[Z]$ (with the constant $1$ included), compute the rational subspace
+\[
+  W_0 := \{a \in V^\vee : a(z) \in \Q\}^\perp \subseteq V.
+\]
+Recursively, for $j \ge 0$, given a $\Q$-basis of $W_j \subseteq V$, use Step~2 on $I_k(J) = I_k(z, J) \cap k[(J_{pq})]$ to compute
+\[
+  W_{j+1} := \bigl\{a \in V^\vee : a|_{W_j} = 0 \text{ and } a(J w) = 0 \text{ for every basis vector } w \in W_j\bigr\}^\perp \subseteq V.
+\]
+Since $W_0 \subseteq W_1 \subseteq \cdots \subseteq V$ is an ascending chain of subspaces of $\Q^{2g}$, it stabilizes at some $W := W_j = W_{j+1}$ with $j \le 2g$.
+
+\begin{lemma}[Correctness of the $W$-Iteration]\label{lem:W-iteration}
+The terminal subspace $W \subseteq \Q^{2g}$ equals $H_1(B(\C), \Q)$, where $B = (\overline{\Z x}^{\Zar})^\circ \subseteq T_k$.
+\end{lemma}
+
+\begin{proof}
+Because $W_{j+1} = W$, every $a \in W^\perp$ satisfies $a(Jw) = 0$ for all $w \in W$, so $J(W_{\R}) \subseteq W_{\R}$ (hence $J(W_{\R}) = W_{\R}$ as $J^2 = -I$).
+Thus $B_W := W_{\R} / (W_{\R} \cap \Z^{2g})$ is a closed complex subtorus of $T_k(\C) = \R^{2g}/\Z^{2g}$.
+By Chow's theorem, $B_W$ is an abelian subvariety of $T_k$.
+From the definition of $W_0$, choosing a $\Q$-basis of $\{a \in V^\vee : a(z) \in \Q\}$ gives a rational linear system $A z = c \in \Q^s$ with $W_0 = \ker A$; picking any rational solution $v_0 \in \Q^{2g}$ of $A v_0 = c$ yields $z - v_0 \in W_{0,\R} \subseteq W_{\R}$.
+Choosing $N \in \Z_{\ge 1}$ with $N v_0 \in \Z^{2g}$ shows $N z \in W_{\R} + \Z^{2g}$, i.e., $N x \in B_W(\C)$, whence $B \subseteq B_W$ and $H_1(B, \Q) \subseteq W$.
+
+Conversely, put $U := H_1(B, \Q) \subseteq V$.
+Since $B$ is a complex subtorus containing $N_0 x$ for some $N_0 \ge 1$, we have $J(U_{\R}) = U_{\R}$ and $z \in U_{\R} + \Q^{2g}$.
+The second property forces $a(z) \in \Q$ for all $a \in U^\perp$, so $W_0 \subseteq U$.
+By induction, if $W_j \subseteq U$, then $J(W_j) \subseteq J(U_{\R}) = U_{\R}$, so every $a \in U^\perp$ satisfies $a|_{W_j} = 0$ and $a(J w) = 0$ for all $w \in W_j$, giving $W_{j+1} \subseteq U$.
+Hence $W \subseteq U = H_1(B, \Q)$, proving $W = H_1(B, \Q)$.
+\end{proof}
+
+\subsection{Chern Classes, Relation Ideals, Signs, and Period-Ring Membership}\label{subsec:algo-rest}
+
+\begin{proof}[Proof of \Cref{thm:algo}]
+\emph{Part~(i): Computing $\Lambda$ and relation ideals.}
+Fix the given projective embedding $\iota : T_k \hookrightarrow \PP^N$ with hyperplane bundle $\cO(1)$.
+For each constituent line bundle $L$ on a factor $A_i^\sigma$ (pulled back to $T_k$ and given by transition functions on an open cover), search over integers $n \ge 1$ and finite tuples of algebraic sections of $L \otimes \cO(n)$ (verifying gluing along the transition functions and checking via Gr\"obner bases that the sections have no common zeros on $T_k$); since $L \otimes \cO(n)$ is globally generated for all sufficiently large $n$, this search terminates and produces an explicit morphism $\varphi : T_k \to \PP^s$ with $\varphi^* \cO_{\PP^s}(1) \simeq L \otimes \cO(n)$.
+
+Equip $\PP^s(\C)$ and $\PP^N(\C)$ with fixed semialgebraic triangulations over $\Ralg$ (in which a standard projective line $\PP^1(\C)$ is a subcomplex), and compute simplicial approximations to the continuous semialgebraic maps $\varphi$, $\iota$, and the group law $\mu : T_k \times T_k \to T_k$ by iterating barycentric subdivision of $K_{\mathrm{tri}}$ (and of the product triangulation $K_{\mathrm{tri}} \times K_{\mathrm{tri}}$) until the simplicial star condition is certified by Tarski--Seidenberg quantifier elimination over $\Ralg$~\cite{BPR06}.
+From these simplicial maps, compute the integer pairings $\langle \varphi^* h_s - n \iota^* h_N,\; \mu_*(\gamma_a \times \gamma_b) \rangle \in \Z$ for $1 \le a, b \le 2g$, where $h_s \in H^2(\PP^s(\C), \Z)$ is the standard generator evaluating to $+1$ on a complex projective line $\PP^1(\C) \subset \PP^s(\C)$ with its complex orientation.
+Under the identification $H^2(T_k(\C), \Q) = \bigwedge^2 V^\vee$, this computes the exact rational skew-symmetric matrices of $c_1(D_1),\dots,c_1(D_m)$ in the basis $\gamma_1,\dots,\gamma_{2g}$.
+Restricting these matrices to the subspace $W = H_1(B, \Q)$ computed in \Cref{subsec:algo-B} and applying Smith normal form computes a $\Z$-basis of
+\[
+  \Lambda = \ker\Bigl(\Z^m \longrightarrow \bigwedge\nolimits^2 W^\vee,\quad a \longmapsto \sum_{i=1}^m a_i c_1(D_i)|_W\Bigr).
+\]
+By \Cref{thm:main}, the linear forms $\sum_i a_i T_i$ ($a \in \Lambda$) generate the full polynomial relation ideal of $(y_1,\dots,y_m)$ over $k$, and together with $U^a - 1$ ($a \in \Lambda$) generate the full Laurent relation ideal of $(y, e^y)$ (whose contraction to $k[T, U]$ is computed by saturating with respect to $U_1 \cdots U_m$).
+For any tuple of height pairings $\langle P_a, P_b \rangle_L = \frac{1}{2}(\hhat_L(P_a + P_b) - \hhat_L(P_a) - \hhat_L(P_b))$ and subgroup regulators (polynomials in those pairings), adjoining defining graph equations and eliminating via Gr\"obner bases computes their exact polynomial relation ideal.
+
+\emph{Part~(ii): Sign decidability.}
+Given a real algebraic polynomial $F(y, e^y)$, first test whether $F(y, e^y) = 0$ using the exact relation ideal from part~(i).
+If $F(y, e^y) \neq 0$, it suffices to compute convergent certified rational intervals around every canonical height $\hhat_{L_i}(P_i)$ (since standard interval arithmetic for polynomials and $\exp$ then separates $F(y, e^y)$ from $0$ in finitely many steps).
+Clearing the rational denominator of each $L_i \in \Pic(A_i) \otimes \Q$ first, write each resulting honest symmetric line bundle $M_0$ on $A_i$ as $M_1 \otimes M_2^{-1}$ with $M_1, M_2$ symmetric and very ample (by enumerating $n \ge 1$ until both $M_2 = \cO(n) \otimes [-1]^*\cO(n)$ and $M_1 = M_0 \otimes M_2$ yield projective embeddings, certified by Gr\"obner bases).
+For a symmetric very ample bundle $M$, since $[2]^* M \simeq M^{\otimes 4}$, search over powers $M^{\otimes q}$ ($q \ge 1$) giving a Veronese embedding $A_i \hookrightarrow \PP^D$ together with homogeneous quartics $F_0,\dots,F_D$ representing $[2] : A_i \to A_i$ with no common zeros on $A_i$ (guaranteed to exist once $M^{\otimes q}$ is normally generated).
+By effective projective Nullstellensatz (Gr\"obner bases), compute an integer $d \ge 1$ and homogeneous polynomials $G_{ab}$ such that $x_a^d \equiv \sum_{b=0}^D G_{ab}(x) F_b(x) \pmod{I(A_i)}$.
+Bounding the coefficients of $F_b$ and $G_{ab}$ at the archimedean places and the finitely many primes where they are non-integral gives an explicit computable constant $C > 0$ such that $|h_{\PP^D}(2Q) - 4 h_{\PP^D}(Q)| \le C$ for all $Q \in A_i(k)$.
+Telescoping gives
+\[
+  \Bigl|\hhat_{M^{\otimes q}}(P_i) - 4^{-n} h_{\PP^D}(2^n P_i)\Bigr| \le \frac{C}{3 \cdot 4^n} \qquad (\forall n \ge 1).
+\]
+Computing $h_{\PP^D}(2^n P_i)$ to arbitrary rational precision and dividing by $q$ produces arbitrarily tight certified intervals for $\hhat_M(P_i)$, terminating sign determination.
+
+\emph{Part~(iii): Computing $\sL$, period-ring membership, and $D(p)$.}
+If $r = 0$, then every $y_i = 0$ and $\sL = \{0\}$: any rational expression $Q(\pi, y, e^y)$ reduces to a univariate rational function $Q(\pi, 0, 1) \in k(\pi)$, whose nonvanishing denominator and membership in $\Frac(P) \cap k(\pi) = k(\pi)$, $P^* \cap k(\pi) = k[\pi, \pi^{-1}]$, or $P \cap k(\pi) = k[\pi]$ are read directly from its reduced form, with minimal clearing power $n = \max(0, -\operatorname{ord}_\pi Q)$ and exact volume degree $1 + n + \deg_\pi Q$ in the real case.
+Assume now $r \ge 1$ (so $\dim B \ge 1$).
+Let $V_B := W = H_1(B, \Q)$ and $J_B := J|_{V_{B,\R}}$ (its entries are known rational linear combinations of the entries of $J$, so their exact polynomial relation ideal $I_k(J_B)$ is extracted from $I_k(J)$).
+Because $A_B = \End^0_k(B) = \{a \in \End_{\Q}(V_B) : a J_B = J_B a\}$, extracting all homogeneous $\Q$-linear relations among the entries of $J_B$ from the degree-$1$ part of $I_k(J_B)$ computes a $\Q$-basis of $A_B$, and hence a $\Q$-basis $\varphi_1,\dots,\varphi_s$ of the annihilator $A_B^\perp \subset \End_{\Q}(V_B)^\vee$.
+Take the conjugate-averaged symmetric ample hyperplane class $\widetilde{L}_0$ restricted to $B$, whose nondegenerate alternating matrix $\Psi$ on $V_B$ is computed as in part~(i).
+For a $\Q$-basis $d_{i_1},\dots,d_{i_r}$ of $\Span_{\Q}\{d_1,\dots,d_m\}$ with alternating matrices $\Psi_1,\dots,\Psi_r$ on $V_B$, compute the rational endomorphisms $f_\nu := \Psi^{-1} \Psi_\nu \in \End_{\Q}(V_B)$ (so $\psi(u, f_\nu v) = \psi_\nu(u, v)$).
+
+Check the complex-structure eigenspaces on $V_{B,\C}$: for every $v \in V_{B,\R}$, $\omega(J_B v) = \Pi(J_B v) = i \Pi(v) = i \omega(v)$; extending $\C$-linearly shows $W_B := V_{B,\C}^{-1,0} = \ker(J_B - i I)$ and $\overline{W}_B := V_{B,\C}^{0,-1} = \ker(J_B + i I)$, so the projections onto $\overline{W}_B$ and $W_B$ are respectively
+\[
+  \Pi_0 = \frac{I + i J_B}{2}, \qquad \Pi_W = \frac{I - i J_B}{2}.
+\]
+By \Cref{prop:galois-descent-L}(i) and~(iii), $\sL$ has a $\Q$-basis, and a rational vector $c \in \Q^r$ lies in $\sL$ if and only if $f_c \Pi_0 \in A_B \otimes_{\Q} \C$, i.e., if and only if
+\[
+  \varphi_\alpha\Bigl(\sum_{\nu=1}^r c_\nu f_\nu \frac{I + i J_B}{2}\Bigr) = 0 \qquad (1 \le \alpha \le s).
+\]
+Using the homogeneous degree-$1$ part of $I_k(J_B)$ (noting $i \in k$) and rational intersection as in Step~2 of \Cref{subsec:algo-B} yields an exact $\Q$-basis $c^{(1)},\dots,c^{(\ell)}$ of $\sL$---without computing $\MT(B)$.
+
+Now let $Q$ be a rational expression over $k$ in $\pi$, $y$, and $e^y$.
+Let $y_{\mathrm{ind}}$ denote the independent height basis $(y_{i_1},\dots,y_{i_r})$.
+Using part~(i) (and noting $\pi$ is algebraically independent from $y_{\mathrm{ind}}$, while $e^{y_{\mathrm{ind}}}$ are algebraically independent over $\sP \supset k(\pi, y_{\mathrm{ind}})$), perform the unimodular change of variables eliminating the dependent heights and exponentials to $0$ and $1$, test whether the denominator vanishes identically, and reduce $Q$ to lowest terms in $k(\pi, y_{\mathrm{ind}}, e^{y_{\mathrm{ind}}})$.
+By \Cref{thm:minpi}(iii):
+\begin{itemize}
+  \item $Q \in \Frac(P)$ if and only if the reduced rational function has no dependence on any exponential variable $e^{y_{\mathrm{ind}}}$;
+  \item $Q \in P^*$ if and only if it lies in $k[\pi, \pi^{-1}, y']$, where $y' = (y'_1,\dots,y'_\ell)$ are the coordinates $y'_\alpha := c^{(\alpha)} \cdot y_{\mathrm{ind}}$ given by our $\Q$-basis of $\sL$.
+\end{itemize}
+Finally, to test $Q \in P$ and compute the minimal integer $n \ge 0$ with $\pi^n Q \in P$ when $Q = \sum_a \pi^a p_a(y') \in P^* \setminus \{0\}$, we compute $D(p_a)$ directly on $B$ without finding equations for the CM image $C \subseteq B$.
+Using iterated barycentric subdivision of $K_{\mathrm{tri}}$ and Tarski--Seidenberg quantifier elimination for the real-algebraic involution $\kappa$ on $T_k(\C)$, compute a simplicial approximation to $\kappa$ and hence the exact rational matrix of $\kappa|_{V_B}$ on $V_B$.
+Set $g_\alpha := f_{c^{(\alpha)}} \in \End_{\Q}(V_B)$ ($1 \le \alpha \le \ell$), and substitute $x := \frac{1}{2}(I - i J_B) \beta$ (where $\beta = (\beta_1,\dots,\beta_{\dim V_B})$ are formal indeterminates traversing all of $V_{B,\C}$, so $x$ traverses $W_B = H_1(B,\C)^{-1,0}$) into $R'_\alpha(x) = \psi(g_\alpha x, \kappa x)$.
+As verified in the proof of \Cref{thm:minpi}(iii), for the common CM subvariety $C = \sum_{\alpha=1}^\ell \im(g_\alpha) \subseteq B$ with Rosati self-adjoint projection $e_C = i_C(i_C^\vee \lambda i_C)^{-1} i_C^\vee \lambda$, we have $e_C g_\alpha = g_\alpha e_C = g_\alpha$ and $e_C \kappa = \kappa e_C$, so $\psi(g_\alpha x, \kappa x) = \psi(g_\alpha (e_C x), \kappa (e_C x))$ yields the exact same $s$-degree $D(p_a)$ as working on $C$.
+Every coefficient of $s^j (Y')^\mu \beta^\gamma$ in $p_a(Y' + s R'(x))$ is an explicit polynomial over $k$ in the entries of $J_B$, whose vanishing is decided exactly by reduction modulo the Gr\"obner basis of $I_k(J_B)$.
+Hence $D(p_a)$ is computable for every $a$, the minimal $n \ge 0$ with $\pi^n Q \in P$ is $\max(0, \max_{p_a \neq 0}(D(p_a) - a))$, and in the real case the exact volume degree is $1 + \max_{p_a \neq 0}(n + a + \deg p_a)$ by \Cref{thm:minpi}(iii).
+\end{proof}
+
+\subsection{Explicit Witness 1: Non-CM Counterexample to Silverman's Question 5.8}\label{subsec:witness-noncm}
+
+We now complete the proof of \Cref{thm:silverman}(iv), showing unconditionally that $\Z$-independence of points fails to guarantee algebraic independence of canonical heights even on a single \emph{non-CM} elliptic curve over a quadratic field (complementing Geiger's CM counterexample~\cite[\S15]{Gei26}).
+
+\begin{proof}[Proof of \Cref{thm:silverman}(iv)]
+Consider the elliptic curve $E/\Q$ and its quadratic twist $E'/\Q$ by $d = 7$:
+\[
+  E : y^2 = x^3 - x + 1,
+  \qquad
+  E' : y^2 = x^3 - 49x + 343,
+\]
+with rational/quadratic points
+\[
+  P := (0, 1) \in E(\Q),
+  \qquad
+  Q := (2, \sqrt{7}) \in E(\Q(\sqrt{7})),
+  \qquad
+  R := P + Q, \qquad S := P - Q.
+\]
+Under the $\Q(\sqrt{7})$-isomorphism $(x, y) \mapsto (7x, 7\sqrt{7}\, y)$ from $E$ to $E'$, the point $Q$ maps to the rational point $Q' := (14, 49) \in E'(\Q)$.
+The common $j$-invariant is
+\[
+  j(E) = j(E') = 1728 \cdot \frac{4(-1)^3}{4(-1)^3 + 27(1)^2} = -\frac{6912}{23} \notin \Z.
+\]
+Because every CM elliptic curve has an algebraic integer $j$-invariant~\cite[Theorem~II.6.1]{Sil94} (see also~\cite[Corollary~3.7]{JiCM}), $E$ has no complex multiplication.
+
+Both short Weierstrass models have good reduction at $p = 3$ and $p = 5$ (since $\Delta_E = -16 \cdot 23$ and $\Delta_{E'} = -16 \cdot 7^6 \cdot 23$).
+Direct point counting over $\F_3$ and $\F_5$ (reproducibly verified by \texttt{scripts/verify\_non\_cm\_counterexample.py}) gives the counts in \Cref{tab:noncm-witness}.
+By injectivity of reduction on prime-to-$p$ torsion~\cite[Proposition~VII.3.1(b)]{Sil09}:
+\begin{itemize}
+  \item For $E$: $|E(\Q)_{\tors}|$ has prime-to-$3$ part dividing $\#E(\F_3) = 7$ and prime-to-$5$ part dividing $\#E(\F_5) = 8$. Since $3 \nmid 8$, $5 \nmid 7$, and $\gcd(7, 8) = 1$, we have $E(\Q)_{\tors} = \{O\}$.
+  \item For $E'$: similarly $3 \nmid 4$, $5 \nmid 7$, and $\gcd(7, 4) = 1$, so $E'(\Q)_{\tors} = \{O\}$.
+\end{itemize}
+Hence $P \in E(\Q) \setminus \{O\}$ and $Q' \in E'(\Q) \setminus \{O\}$ (therefore $Q \in E(\Q(\sqrt{7}))$) both have infinite order.
+Let $\sigma \in \Gal(\Q(\sqrt{7})/\Q)$ be the nontrivial automorphism ($\sigma(\sqrt{7}) = -\sqrt{7}$).
+Then $\sigma(P) = P$ and $\sigma(Q) = -Q$.
+If $a P + b Q$ is torsion for integers $a, b \in \Z$, then adding and subtracting $\sigma(a P + b Q) = a P - b Q$ shows that $2a P$ and $2b Q$ are torsion, forcing $a = b = 0$.
+Thus $P, Q$ are $\Z$-linearly independent in $E(\Q(\sqrt{7}))$, and therefore so are $R = P + Q$ and $S = P - Q$.
+Yet $\sigma(R) = P - Q = S$, so $\hhat_E(R) = \hhat_E(S)$ unconditionally.
+
+Moreover, because $\#E(\F_5) = 8 \neq 4 = \#E'(\F_5)$, $E$ and $E'$ are not $\Q$-isogenous.
+Set $u := \hhat_E(P)$ and $v := \hhat_E(Q) = \hhat_{E'}(Q')$.
+By \Cref{thm:silverman}(i) applied to the product $E \times E'$ of two $\Q$-non-isogenous non-CM elliptic curves, $u$ and $v$ are algebraically independent over $F_0$.
+Because $\langle P, Q \rangle = \langle \sigma(P), \sigma(Q) \rangle = \langle P, -Q \rangle = -\langle P, Q \rangle$, we have $\langle P, Q \rangle = 0$, and therefore the height Gram matrix of $(R, S)$ is
+\[
+  Y_{R, S} = \begin{pmatrix} u + v & u - v \\ u - v & u + v \end{pmatrix},
+  \qquad
+  \det Y_{R, S} = (u + v)^2 - (u - v)^2 = 4 u v.
+\]
+Hence $\trdeg_{F_0} F_0(\hhat_E(R), \hhat_E(S)) = 1$ (and $\trdeg_k k(\hhat_E(R), \hhat_E(S), e^{\hhat_E(R)}, e^{\hhat_E(S)}) = 2$), while the three upper-triangular entries of $Y_{R, S}$ have transcendence degree $2$, and the regulator $4uv$ is transcendental over $F_0$ and lies outside $P^*$ by \Cref{thm:cm}(ii) (as $E$ is non-CM).
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Curve} & \textbf{Weierstrass Model} & \textbf{$j$-invariant} & \textbf{$\#(\F_3)$} & \textbf{$\#(\F_5)$} \\
+\midrule
+$E$ & $y^2 = x^3 - x + 1$ & $-6912/23$ & $7$ & $8$ \\
+$E'$ & $y^2 = x^3 - 49x + 343$ & $-6912/23$ & $7$ & $4$ \\
+\bottomrule
+\end{tabular}
+\caption{Good-reduction point counts certifying trivial rational torsion and $\Q$-non-isogeny for the non-CM witness in \Cref{thm:silverman}(iv) (verified by \texttt{verify\_non\_cm\_counterexample.py}).}
+\label{tab:noncm-witness}
+\end{table}
+
+\subsection{Explicit Witness 2: Rank-Two CM Denominator-Degree Drop}\label{subsec:witness-cm}
+
+To illustrate \Cref{thm:minpi}(i)--(ii) concretely, we verify a rank-$2$ CM elliptic curve over $\Q$ where the product of two diagonal heights requires $\pi^2$ to land in $P$, whereas the regulator requires only $\pi$.
+
+\begin{example}[Hand-Verifiable CM Curve of Rank $\ge 2$]\label{ex:cm-34}
+Consider the CM elliptic curve over $\Q$ (with endomorphism $(x, y) \mapsto (-x, i y)$ over $\Q(i)$)
+\[
+  E : y^2 = x^3 - 34^2 x,
+  \qquad
+  P := (-16, 120) \in E(\Q), \qquad Q := (-2, 48) \in E(\Q).
+\]
+At the good primes $p = 3$ and $p = 7$, direct counting gives $\#E(\F_3) = 4$ and $\#E(\F_7) = 8$.
+Because $3 \nmid 8$, $7 \nmid 4$, and $\gcd(4, 8) = 4$, injectivity of reduction on prime-to-$p$ torsion forces $|E(\Q)_{\tors}| \mid 4$; since $E(\Q)[2] = \{O, (0,0), (34,0), (-34,0)\}$ has order $4$, we have $E(\Q)_{\tors} = E(\Q)[2]$.
+
+Let $\delta = (\delta_0, \delta_{34}, \delta_{-34}) : E(\Q) \to (\Q^\times/\Q^{\times 2})^3$ be the standard complete $2$-descent homomorphism sending $(x, y) \mapsto (x, x - 34, x + 34)$ (replacing $x - e$ at a $2$-torsion point $(e, 0)$ by $3e^2 - 34^2$, and sending $O \mapsto (1, 1, 1)$).
+Direct evaluation (reproducibly verified by \texttt{scripts/verify\_cm\_denominator\_degree.py}) yields the squarefree classes in \Cref{tab:cm-witness}.
+Every nonzero $2$-torsion point has at least one coordinate divisible by an odd power of $17$, whereas $\delta(P)$, $\delta(Q)$, and $\delta(P + Q)$ are all nontrivial and have no coordinate divisible by $17$.
+Hence the images of $P$ and $Q$ in $E(\Q)/(2E(\Q) + E(\Q)_{\tors})$ are $\F_2$-linearly independent, so $m P + n Q \in E(\Q)_{\tors}$ forces $m, n$ to be even; dividing $(m, n)$ repeatedly by $2$ yields $m = n = 0$, proving that $P$ and $Q$ are $\Z$-linearly independent modulo torsion.
+
+Let $A := \hhat_E(P)$, $C := \hhat_E(Q)$, and $B_0 := \langle P, Q \rangle_E$.
+Since $\End^0_{\Q}(E) = \Q$, \Cref{thm:silverman}(i) implies that $A, B_0, C$ are algebraically independent over $F_0$.
+By \Cref{thm:minpi}(ii) and \Cref{ex:cm-regulators}(i), up to a uniform nonzero factor the residue shift is $(A + s u^2, B_0 + s u v, C + s v^2)$, giving
+\[
+  (A + s u^2)(C + s v^2) = AC + s(A v^2 + C u^2) + s^2 u^2 v^2,
+\]
+\[
+  (A + s u^2)(C + s v^2) - (B_0 + s u v)^2 = (AC - B_0^2) + s(A v^2 + C u^2 - 2 B_0 u v).
+\]
+Thus $D(AC) = 2$ while $D(AC - B_0^2) = 1$: by \Cref{thm:minpi}(i), the product $AC$ requires $\pi^2$ to enter $P$ (with $\vdeg(\pi^2 AC) = 5$), whereas the regulator $\mathcal{R} = AC - B_0^2$ requires only $\pi$ (with $\vdeg(\pi \mathcal{R}) = 4$), matching~\cite[Theorem~B]{Gei26}.
+\end{example}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lclc@{}}
+\toprule
+\textbf{Torsion Point} & \textbf{$\delta(\cdot) \in (\Q^\times/\Q^{\times 2})^3$} & \textbf{Non-Torsion Point} & \textbf{$\delta(\cdot) \in (\Q^\times/\Q^{\times 2})^3$} \\
+\midrule
+$O$ & $(1, 1, 1)$ & $P = (-16, 120)$ & $(-1, -2, 2)$ \\
+$(0, 0)$ & $(-1, -34, 34)$ & $Q = (-2, 48)$ & $(-2, -1, 2)$ \\
+$(34, 0)$ & $(34, 2, 17)$ & $P + Q$ & $(2, 2, 1)$ \\
+$(-34, 0)$ & $(-34, -17, 2)$ & & \\
+\bottomrule
+\end{tabular}
+\caption{Complete $2$-descent square classes on $E : y^2 = x^3 - 34^2 x$ certifying $\Z$-independence of $P$ and $Q$ modulo torsion (verified by \texttt{verify\_cm\_denominator\_degree.py}).}
+\label{tab:cm-witness}
+\end{table}
