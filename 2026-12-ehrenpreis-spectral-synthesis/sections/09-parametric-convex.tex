@@ -1,0 +1,347 @@
+\section{Parametric Extensions, Support Control, and Convex-Domain Spectral Synthesis}\label{sec:parametric-convex}
+
+In this section we prove \Cref{thm:param-div,thm:convex}.
+First, in \Cref{subsec:bad-params}, we show that the set of real parameter tuples $p \in \R^d$ failing the quantitative separation property~\eqref{eq:param-sep} has Hausdorff dimension at most $d - 1$ (\Cref{thm:bad-param-dim}) and verify sharpness of this dimension bound (\Cref{rem:sharp-liouville}).
+Second, in \Cref{subsec:rel-schanuel}, we give a completely self-contained qualitative regular-witness extraction from \Cref{thm:ext-qeg3}(ii)--(iii) (\Cref{prop:reg-witness}) and use it to establish a relative strong base and relative Schanuel inequality for any finite subset of $D_\C(p)$ (\Cref{thm:rel-schanuel}).
+Third, in \Cref{subsec:param-div-proof}, we adapt our arithmetic and analytic pipeline to separate pure polynomial variables $z$ from exponential variables $w$ and preserve coefficient~$1$ on an arbitrary globally Lipschitz plurisubharmonic weight $\psi(z)$, proving \Cref{thm:param-div}.
+Finally, in \Cref{subsec:convex-proof}, we derive \Cref{thm:convex} for smooth, distributional, and holomorphic solutions on translation-invariant open convex domains.
+
+Recall that for a finite real tuple $p \in \R^d$ ($d \ge 0$), $D(p) := \dcl_{\Rstr}(p) \subset \R$ and $D_\C(p) := D(p) + i D(p) \subset \C$.
+For any fixed $x \in D(p)$, picking an integer $N \ge 1$ with $|x| \le N$ writes $e^x = (e^{x/N})^N \in D(p)$ (and similarly for $\sin x, \cos x$ via angle multiplication, and for $\log r$ via $2^m$-scaling into $[1, e]$), so $D_\C(p)$ is an algebraically closed subfield of $\C$ closed under unrestricted $\exp$, complex conjugation, and principal logarithms.
+
+\subsection{Hausdorff Dimension of Exceptional Real Parameters}\label{subsec:bad-params}
+
+Observe first that in \Cref{def:param-sep}, property~\eqref{eq:param-sep} for tuples $x = (x_1,\dots,x_m)$ of real algebraic numbers of degree at most $\delta$ and height at most $L \ge 2$ is equivalent to the same inequality for integer tuples $x \in \Z^m$ with $\|x\|_\infty \le 2^L$: integers have degree~$1$ and height at most $L\log 2$, while conversely a real algebraic number of degree $\le \delta$ and height $\le L$ has a primitive minimal polynomial with integer coefficients of magnitude at most $2^\delta e^{\delta L} = 2^{O_\delta(L)}$ and is uniquely specified in $\Rstr$ by those integer coefficients together with its real root index $r \in \{1,\dots,\delta\}$ (rescaling $L \mapsto c_\delta L$ is absorbed into $C$).
+
+\begin{theorem}[Hausdorff Dimension of Exceptional Parameters]\label{thm:bad-param-dim}
+Fix an integer $d \ge 1$.
+In $\R^d$, the set $E_d$ of parameter tuples $p \in \R^d$ failing the quantitative separation property~\eqref{eq:param-sep} (for at least one parameter-free $\Rstr$-definable partial function $f$, arity $m \ge 1$, and degree bound $\delta \ge 1$) has Hausdorff dimension
+\[
+  \dimH(E_d) \le d - 1.
+\]
+\end{theorem}
+
+\begin{proof}
+Because there are only countably many parameter-free $\Rstr$-formulas, arities $m \ge 1$, degree bounds $\delta \ge 1$, and integer box sizes $M \ge 1$, and replacing $f$ by $1/f$ handles the upper bound $|f(p, x)| \le e^{CL^B}$, by countable stability of Hausdorff dimension and the integer-tuple equivalence above it suffices to fix $f$, $m \ge 1$, and $M \ge 1$, and show that the set of $p \in [-M, M]^d$ for which there exist arbitrarily large $L \in \N$ and $x \in \Z^m$ with $\|x\|_\infty \le 2^L$ violating $|f(p, x)| \ge e^{-C L^B}$ (for constants $B, C$ constructed below) has Hausdorff dimension at most $d - 1$.
+
+For $L \ge 2$, $x \in \Z^m$ with $\|x\|_\infty \le 2^L$, and $\eta > 0$, define
+\[
+  U(x, \eta) := \bigl\{p \in [-M, M]^d : 0 < |f(p, x)| < \eta\bigr\}.
+\]
+We claim that for every $\rho > 0$, there exists $\eta \in (0, 1]$ such that $U(x, \eta)$ contains no open Euclidean ball of radius $\rho$ in $\R^d$.
+Indeed, if $U(x, 1/k)$ contained an open ball $B(p_k, \rho) \subset [-M, M]^d$ for every $k \ge 1$, compactness of $[-M, M]^d$ would yield a convergent subsequence $p_{k_j} \to p_* \in [-M, M]^d$; for all sufficiently large $j$, $p_* \in B(p_{k_j}, \rho) \subset U(x, 1/k_j)$, forcing $0 < |f(p_*, x)| < 1/k_j \to 0$, a contradiction (requiring no continuity of $f$).
+Let $\eta_0(x, \rho) \in (0, 1/2]$ be half the supremum of all $\eta \in (0, 1]$ for which $U(x, \eta)$ contains no open ball of radius $\rho$.
+Then $\eta_0(x, \rho) > 0$ is a parameter-free $\Rstr$-definable function of $(x, \rho)$.
+Taking $\rho_L := 2^{-L^2} \in \Q$, the rational input $(x, \rho_L)$ has logarithmic Weil height $O(L^2)$, so empty-parameter separation (\Cref{lem:low-bit-basic}(i)) yields fixed constants $B, C \ge 1$ (independent of $L$ and $x$) such that
+\[
+  \eta_0(x, \rho_L) \ge e^{-C L^B} =: \eta_L \qquad \text{for all } L \ge 2 \text{ and all } x \in \Z^m,\ \|x\|_\infty \le 2^L.
+\]
+Thus $U(x, \eta_L)$ contains no open ball of radius $\rho_L$.
+
+Next, we prove a uniform covering bound simultaneously over all ambient dimensions $d' \ge 1$ and $0 \le k \le d' - 1$: for any fixed bounded $\Rstr$-definable family $\{S_\lambda\}_{\lambda}$ of subsets of $[-M, M]^{d'}$ with $\dim S_\lambda \le k$ and any $0 < \rho \le 1$, call a grid shift $t \in [0, \rho)^{d'}$ \emph{good} for $S = S_\lambda$ if every coordinate grid intersection $S \cap \{p_i = t_i + m_i \rho\ (i \in I)\}$ ($I \subseteq \{1,\dots,d'\}$ nonempty, $m_I \in \Z^I$) has dimension at most $k - |I|$ (interpreted as empty when $|I| > k$).
+We claim that for every $S = S_\lambda$, good grid shifts exist, and for any good shift $t \in [0, \rho)^{d'}$, $S$ intersects at most $C_0 \rho^{-k}$ closed grid cubes $Q_m = t + \rho(m + [0, 1]^{d'})$ ($m \in \Z^{d'}$), with $C_0$ independent of $\lambda$, $\rho$, and $t$.
+To verify existence of a good shift, let $\pi_I : \R^{d'} \to \R^I$ be the coordinate projection onto $I$ ($\ell = |I|$); by o-minimal dimension additivity~\cite[Chapter~4, Proposition~1.5]{vdD98}, the bad projection set $\{y \in \R^I : \dim(S \cap \pi_I^{-1}(y)) \ge k - \ell + 1\}$ (interpreted as $\pi_I(S)$ when $\ell > k$) has dimension strictly less than $\ell$.
+Taking the finite union over all nonempty $I \subseteq \{1,\dots,d'\}$ and all $m_I \in \Z^I$ for which $m_I \rho + [0, \rho)^I$ meets $[-M, M]^I$ shows that the set of bad shifts in $[0, \rho)^{d'}$ has dimension $< d'$, so a good shift $t \in [0, \rho)^{d'}$ exists.
+We now bound the number of grid cubes meeting $S$ by induction on $k \ge 0$ (quantified over all ambient dimensions $d' \ge k + 1$ and all good shifts $t \in [0, \rho)^{d'}$).
+When $k = 0$, $S$ meets no grid hyperplane, so each cube $Q_m$ meeting $S$ contains at least one point of $S$, and o-minimal uniform finiteness bounds $|S| \le C_0$.
+For $k \ge 1$ (which implies $d' \ge 2$), every cube $Q_m$ meeting $S$ either satisfies $S \cap \partial Q_m = \varnothing$—in which case $S \cap Q_m = S \cap \operatorname{int}(Q_m)$ is a nonempty clopen subset of $S$, hence contains a connected component of $S$, of which there are uniformly $O(1)$ by o-minimal cell decomposition—or else $S$ meets one of the $O(\rho^{-1})$ grid hyperplanes $H_{i, m_i} = \{p_i = t_i + m_i \rho\}$ intersecting $[-M, M]^{d'}$.
+On each such hyperplane $H_{i, m_i} \cong \R^{d'-1}$, the slice $S \cap H_{i, m_i} \subseteq [-M, M]^{d'-1}$ lies in a fixed definable family of dimension $\le k - 1$ and the dropped shift $t_{\neq i} \in [0, \rho)^{d'-1}$ remains good for $S \cap H_{i, m_i}$, so by induction $S \cap H_{i, m_i}$ meets at most $O(\rho^{-(k-1)})$ $(d'-1)$-dimensional grid facets (each shared by $2$ cubes), giving at most $O(\rho^{-k})$ cubes in total.
+
+Apply this bound with $d' = d$ and $k = d - 1$ to the topological boundary $S = \partial U(x, \eta_L)$ in $\R^d$ (which includes any boundary points on $\partial([-M, M]^d)$ and lies in a fixed $\Rstr$-definable family of dimension $\le d - 1$).
+Because $U(x, \eta_L)$ contains no open ball of radius $\rho_L$, every $p \in U(x, \eta_L)$ admits a point $q \in B(p, \rho_L) \setminus U(x, \eta_L)$, and the segment $[p, q]$ meets $\partial U(x, \eta_L)$, so $\dist(p, \partial U(x, \eta_L)) < \rho_L$.
+Enlarging each of the $O(\rho_L^{-(d-1)})$ cubes of side $\rho_L$ covering $\partial U(x, \eta_L)$ by a fixed factor covers $U(x, \eta_L)$ by $O(\rho_L^{-(d-1)})$ balls of diameter $O(\rho_L)$.
+
+Now let $s > d - 1$.
+Summing the $s$-dimensional Hausdorff cover cost over all $L \ge 2$ and all $(2\cdot 2^L + 1)^m = O(2^{mL})$ integer vectors $x \in \Z^m$ with $\|x\|_\infty \le 2^L$ gives
+\[
+  \sum_{L=2}^{\infty} \sum_{\|x\|_\infty \le 2^L} O\bigl(\rho_L^{-(d-1)}\bigr)\,\rho_L^s
+  = O_s\!\left(\sum_{L=2}^{\infty} 2^{mL}\, 2^{-L^2(s - d + 1)}\right) < \infty.
+\]
+By the Borel--Cantelli covering lemma for Hausdorff measure, the $\limsup$ set
+\[
+  E(f, m, M) := \bigcap_{L_0 \ge 2}\; \bigcup_{L \ge L_0}\; \bigcup_{\|x\|_\infty \le 2^L} U(x, \eta_L)
+\]
+has $\mathcal{H}^s(E(f, m, M)) = 0$ for every $s > d - 1$, hence $\dimH(E(f, m, M)) \le d - 1$.
+For any $p \in [-M, M]^d \setminus E(f, m, M)$, only finitely many $L$ (and hence only finitely many $x \in \Z^m$) can violate $|f(p, x)| \ge e^{-C L^B}$; enlarging the constant $C = C(p)$ absorbs these finitely many exceptions, so $p$ satisfies~\eqref{eq:param-sep} for $(f, m, M)$.
+Taking the countable union over all $f, m, \delta, M$ yields $\dimH(E_d) \le d - 1$.
+\end{proof}
+
+\begin{remark}[Sharpness of the dimension bound $d - 1$]\label{rem:sharp-liouville}
+Define $N_1 := 2$, $N_{j+1} := 2^{N_j}$, and $\xi := \sum_{j=1}^\infty 2^{-N_j} \in \R$.
+The $j$-th partial sum $x_j := \sum_{\ell=1}^j 2^{-N_\ell} \in \Q$ has absolute logarithmic height $h(x_j) \le N_j \log 2$, yet $0 < \xi - x_j < 2^{1 - N_{j+1}} = 2^{1 - 2^{N_j}}$.
+Taking $f(p, x) := p_1 - x$, every point on the $(d-1)$-dimensional hyperplane $\{p \in \R^d : p_1 = \xi\}$ fails~\eqref{eq:param-sep}, showing that $\dimH(E_d) = d - 1$ is sharp for the separation hypothesis.
+As noted in \Cref{subsec:scope}(c), this does not imply that differential-difference systems over $D_\C(p)$ fail spectral synthesis when $p \in E_d$.
+\end{remark}
+
+\subsection{Qualitative Regular Witnesses and Relative Schanuel over \texorpdfstring{$D_\C(p)$}{D\_C(p)}}\label{subsec:rel-schanuel}
+
+To lift our logarithmic-tower arithmetic machinery from $\Qb$ to $D_\C(p)$, we first extract a square regular exponential-polynomial witness for any finite collection of elements of $D_\C(p)$, directly and self-containedly from \Cref{thm:ext-qeg3}(ii)--(iii).
+
+\begin{proposition}[Qualitative Regular Exponential-Polynomial Witnesses]\label{prop:reg-witness}
+Let $a = (a_1,\dots,a_d) \in \R^d$ ($d \ge 0$), and let $\xi_1,\dots,\xi_M \in D_\C(a)$ be finitely many complex numbers.
+Then there exist an integer $N \ge 1$, a tuple $w = (w_1,\dots,w_N) \in D_\C(a)^N$ whose entries include $\pi$, and a square system $\cF(A, W, e^{iA}, e^{iW}) = 0$ of $N$ Laurent polynomials in $(A, W, e^{iA}, e^{iW})$ with coefficients in $\Qb$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\cF(a, w, E(a), E(w)) = 0$ and the partial Jacobian with respect to $W$ along the exponential graph,
+  \[
+    J_w := \left.\frac{\partial}{\partial W}\cF\bigl(a, W, E(a), E(W)\bigr)\right|_{W=w} \in \Mat_{N\times N}(\C),
+  \]
+  is invertible;
+  \item every $\xi_\nu$ ($1 \le \nu \le M$) is algebraic over $\Qb(a, w, E(a), E(w))$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Splitting each $\xi_\nu$ into real and imaginary parts, we have finitely many real numbers $y_1,\dots,y_K \in D(a)$.
+Choose a rational scaling factor $q_0 \in \Q_{>0}$ so that $\tilde{a} := q_0 a \in (-1, 1)^d \subset I^d$ (where $I = [-1, 1]$).
+For each $\kappa \in \{1,\dots,K\}$, $y_\kappa$ is uniquely specified in $\Rstr$ from $a$; compactifying $y_\kappa$ via $\tilde{y}_\kappa := y_\kappa / (1 + |y_\kappa|) \in (-1, 1)$ (so $y_\kappa$ is rational in $\tilde{y}_\kappa$ once its sign is known) and compactifying all bound variables into $(-1, 1)$ via $t = u/(1 - u^2)$ while unnesting every restricted elementary term $\exp|_{[0,1]}, \sin|_{[0,1]}, \cos|_{[0,1]}$ via auxiliary bound variables on $I$ yields a bounded first-order formula $\Phi_\kappa(\tilde{a}, u)$ over a fixed real-analytic Noetherian chain $Y$ of restricted elementary functions on a neighborhood of $I^{d+1+k_\kappa}$ (using $\G_m$ factors as in \Cref{lem:low-bit-basic}(i)) that is uniquely satisfied by $u = \tilde{y}_\kappa \in I$.
+
+Apply \Cref{thm:ext-qeg3}(iii) to $\Phi_\kappa(\tilde{a}, u)$ (keeping $\tilde{a} \in I^d$ as external parameters and $u \in I$ as the distinguished variable) to obtain a quantifier-free chain formula $E_\kappa(\tilde{a}, u, z)$ on $I^d \times I^{1+m_\kappa}$ whose fiber $E_{\kappa, \tilde{a}}$ is finite and whose projection $D_{\kappa,\tilde{a}} = \pi_u(E_{\kappa,\tilde{a}})$ contains $\{-1, 1\}$ with $\Phi_\kappa(\tilde{a}, \cdot)$ constant on every open subinterval of $I \setminus D_{\kappa,\tilde{a}}$.
+Because $\tilde{y}_\kappa$ is the unique solution of $\Phi_\kappa(\tilde{a}, u)$, it cannot lie in an open interval where $\Phi_\kappa$ holds; hence $\tilde{y}_\kappa \in D_{\kappa,\tilde{a}}$, so there exists $z_\kappa \in I^{m_\kappa}$ with $(\tilde{y}_\kappa, z_\kappa) \in E_{\kappa,\tilde{a}}$.
+Because $E_{\kappa,\tilde{a}}$ is finite and $\Rstr$-definable from $a$, every coordinate of $v_\kappa := (\tilde{y}_\kappa, z_\kappa) \in I^{1+m_\kappa}$ lies in $D(a)$.
+
+Next, apply fiberwise constant-rank stratification (\Cref{thm:ext-qeg3}(ii)) to $E_\kappa(\tilde{a}, v)$ with external parameters $\tilde{a} \in I^d$ and fiber variables $v \in I^{1+m_\kappa}$.
+Because the fiber $E_{\kappa,\tilde{a}}$ is finite, the stratum $\Sigma_\kappa$ containing $(\tilde{a}, v_\kappa)$ must have fiber dimension $0$; hence near $v_\kappa$, the fiber is cut out by $n_\kappa := 1 + m_\kappa$ real-analytic chain equations $H_\kappa(\tilde{a}, v, Y_\kappa(\tilde{a}, v)) = 0$ over a fixed real algebraic number field $K_\R \subset \Qb \cap \R$ whose fiber Jacobian $D_v\bigl(H_\kappa(\tilde{a}, v, Y_\kappa(\tilde{a}, v))\bigr)$ at $v = v_\kappa$ is invertible.
+
+Complexify these equations around $(\tilde{a}, v_\kappa)$ as follows.
+Every component of the chain $Y_\kappa(\tilde{a}, v)$ is of the form $e^{\ell_\alpha(\tilde{a}, v)}$, $\cos(\mu_\beta(\tilde{a}, v))$, or $\sin(\mu_\beta(\tilde{a}, v))$ for fixed real-algebraic affine forms $\ell_\alpha, \mu_\beta$ in $(\tilde{a}, v)$ (recall $\tilde{a} = q_0 a$).
+Introduce auxiliary complex variables $u_\alpha$ with binding equation $u_\alpha + i \ell_\alpha(q_0 A, v) = 0$ (so $e^{\ell_\alpha} = e^{i u_\alpha}$) and $s_\beta$ with binding equation $s_\beta - \mu_\beta(q_0 A, v) = 0$ (so $\cos\mu_\beta = \frac{1}{2}(e^{is_\beta} + e^{-is_\beta})$ and $\sin\mu_\beta = \frac{1}{2i}(e^{is_\beta} - e^{-is_\beta})$).
+Clearly the actual values $u_\alpha^* = -i\ell_\alpha(\tilde{a}, v_\kappa)$ and $s_\beta^* = \mu_\beta(\tilde{a}, v_\kappa)$ lie in $D_\C(a)$.
+In the enlarged system $\bigl(H_\kappa(q_0 A, v, \widetilde{Y}_\kappa(e^{iu}, e^{is})) = 0,\; u + i\ell(q_0 A, v) = 0,\; s - \mu(q_0 A, v) = 0\bigr)$, the diagonal block of the partial Jacobian with respect to $(u, s)$ is the identity matrix, and its Schur complement is precisely the complexified real Jacobian $D_v\bigl(H_\kappa(\tilde{a}, v, Y_\kappa(\tilde{a}, v))\bigr)\big|_{v=v_\kappa}$, which is invertible.
+Stacking these square systems across $\kappa = 1,\dots,K$ and adjoining one final variable $w_0 = \pi \in D_\C(a)$ with the single equation $e^{iw_0} + 1 = 0$ (whose derivative $i e^{i\pi} = -i \neq 0$ preserves invertibility) produces $w \in D_\C(a)^N$ and $\cF$ satisfying~\textup{(i)} and~\textup{(ii)} (since every $y_\kappa$ is rational in $\tilde{y}_\kappa$, hence in $w$).
+\end{proof}
+
+\begin{theorem}[Relative Strong Base and Relative Schanuel for $D_\C(p)$]\label{thm:rel-schanuel}
+Given any finite real tuple $p \in \R^{d_0}$ ($d_0 \ge 0$, without assuming~\eqref{eq:param-sep}) and any finite subset $\Xi \subset D_\C(p)$, there exists a finite $\Q$-linearly independent tuple $\gamma$ containing $\pi$ whose entries and exponentials $E(\gamma)$ all lie in $D_\C(p)$ such that $K_0 := \overline{\Q(\gamma, E(\gamma))}$ contains $\Xi$, and for every finite complex tuple $v \in \C^m$,
+\begin{equation}\label{eq:rel-schanuel}
+  \trdeg_{K_0} K_0\bigl(v, E(v)\bigr) \ge \dim_\Q\bigl\langle v \bmod \Span_\Q \gamma\bigr\rangle.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Extract from $p$ a $\dcl_{\Rstr}$-independent basis $a = (a_1,\dots,a_d)$ of $D(p)$ ($0 \le d \le d_0$, by inductively adjoining each coordinate of $p$ not already in the $\Rstr$-definable closure of the preceding ones).
+Because $\Rstr$ is o-minimal, $\dcl_{\Rstr}$-cell decomposition in coordinate order implies that $a$ lies in no parameter-free $\Rstr$-definable subset of $\R^d$ of dimension strictly less than $d$.
+Note $D_\C(a) = D_\C(p)$, so $\Xi \subset D_\C(a)$.
+
+Apply \Cref{prop:reg-witness} to $(a, \Xi)$ to obtain $w = (w_1,\dots,w_N) \in D_\C(a)^N$ (containing $\pi$) and a square Laurent-polynomial system $\cF(A, W, e^{iA}, e^{iW}) = 0$ over $\Qb$ with $\cF(a, w, E(a), E(w)) = 0$, invertible partial Jacobian $J_w$, and $\Xi \subset \overline{\Q(a, w, E(a), E(w))}$.
+Let $b := \dim_\Q\Span_\Q(a, w)$ and choose a $\Q$-basis $\gamma$ of $\Span_\Q(a, w)$ \emph{as a subset of the entries of $(a, w)$ containing $\pi$}.
+Then $\gamma$ and $E(\gamma)$ lie in $D_\C(a) = D_\C(p)$, and $K_0 := \overline{\Q(\gamma, E(\gamma))} = \overline{\Q(a, w, E(a), E(w))}$ contains $\Xi$.
+
+\emph{Upper bound: $\trdeg_{\Qb} K_0 \le b + d$.}
+Let $V \subseteq \C^{d+N}$ be the $\Q$-linear subspace of dimension $b$ defined by all $\Q$-linear relations among the entries of $(a, w)$.
+Inside $\G_a^{d+N} \times \T^{d+N}$, let $H$ be the algebraic subgroup cut out by the linear equations of $V$ on the additive factor and the corresponding multiplicative monomial equations on $\T^{d+N}$, and let $G := H^\circ$ be its identity component; then $G$ is a smooth connected algebraic group of dimension $2b$.
+Because the connected exponential graph $\Gamma_V := \{(z, E(z)) : z \in V\}$ lies in $H$ and connects $(0, \mathbf{1})$ to the actual point $P^* := (a, w, E(a), E(w))$, we have $P^* \in G$.
+On the $b$-dimensional tangent space $T_{P^*} \Gamma_V \subseteq T_{P^*} G$, the differential of $\cF$ acts by $d\cF_{P^*}(dA, dW) = J_a\,dA + J_w\,dW$.
+Because $J_w$ is invertible, the projection $\ker(d\cF_{P^*}|_{T_{P^*}\Gamma_V}) \to \C^d$ ($dA$-coordinates) is injective, so $\dim\ker(d\cF_{P^*}|_{T_{P^*}\Gamma_V}) \le d$ and hence $\rank(d\cF_{P^*}|_{T_{P^*} G}) \ge \rank(d\cF_{P^*}|_{T_{P^*}\Gamma_V}) \ge b - d$.
+Therefore the algebraic subvariety $Z := \{P \in G : \cF(P) = 0\}$ satisfies $\dim T_{P^*} Z \le 2b - (b - d) = b + d$, whence
+\[
+  \trdeg_{\Qb} K_0 = \dim \operatorname{loc}_{\Qb}(P^*) \le \dim T_{P^*} Z \le b + d.
+\]
+(Note that this upper-bound argument holds equally when $d = 0$, giving $\trdeg_{\Qb} K_0 \le b$.)
+
+\emph{Lower bound: $\trdeg_{\Qb} \Qb(a, w, v, E(a), E(w), E(v)) \ge b' + d$ for every finite $v \in \C^m$.}
+Set $z^* := (a, w, v) \in \C^{d+N+m}$ and $b' := \dim_\Q\Span_\Q(z^*)$.
+When $d = 0$, complex Schanuel's inequality (\Cref{thm:ext-schanuel}) directly gives $\trdeg_{\Qb} \Qb(z^*, E(z^*)) \ge b' = b' + 0$.
+Assume now $d \ge 1$.
+Let $X := \operatorname{loc}_{\Qb}(z^*, E(z^*)) \subset \C^{d+N+m} \times \T^{d+N+m}$ be the $\Qb$-algebraic locus of $(z^*, E(z^*))$, with defining ideal $I(X)$ generated by finitely many polynomials over a number field $K_1 \subset \Qb$ (which automatically include all $\Q$-linear relations among the entries of $z^*$).
+Writing $w = w_{\Re} + i w_{\Im}$ and $v = v_{\Re} + i v_{\Im}$ in real and imaginary coordinates $u = (w_{\Re}, w_{\Im}, v_{\Re}, v_{\Im}) \in \R^{2(N+m)}$, choose a compact rational box $B_\Q \subset \R^{d + 2(N+m)}$ containing the actual real point $(a, u^*)$ in its interior.
+Splitting the real and imaginary parts of the generators of $I(X)$ evaluated at $(a', w', v', E(a'), E(w'), E(v'))$ gives a system of equations over a fixed real algebraic number field $K_\R \subset \Qb \cap \R$ in the real-analytic Noetherian chain of restricted $\exp, \sin, \cos$ on a neighborhood of $B_\Q$.
+
+Apply \Cref{thm:ext-qeg3}(ii) with \emph{zero} external parameters (treating all of $(a', u') \in B_\Q$ as fiber variables) and the coordinate projection $\pr_1(a', u') := a' \in \R^d$.
+Every output stratum $\Sigma$ is parameter-free $\Rstr$-definable (since $K_\R \subset \Qb \cap \R$), and $\pr_1|_{\Sigma}$ has constant differential rank $r_\Sigma \le d$ on the smooth real-analytic submanifold $\Sigma$.
+Let $\Sigma$ be the stratum containing $(a, u^*)$.
+If $r_\Sigma < d$, then $\pr_1(\Sigma) \subseteq \R^d$ is a parameter-free $\Rstr$-definable set of dimension $\le r_\Sigma < d$ containing $a$, contradicting our choice of $a$ as a $\dcl_{\Rstr}$-basis.
+Therefore $r_\Sigma = d$, so by the constant-rank submersion theorem there is a real-analytic local section $\sigma(t) = (t, u(t))$ into $\Sigma$ defined on a small neighborhood of $a$ in $\R^d$ with $\sigma(a) = (a, u^*)$.
+Locally complexifying $\sigma(t)$ yields a holomorphic map $Z(\tau) = (\tau, W(\tau), V(\tau))$ on a small polydisc $\Delta \subset \C^d$ around $a$ such that $Z(a) = z^*$ and $(Z(\tau), E(Z(\tau))) \in X$ for all $\tau \in \Delta$ (by the identity theorem from $\Delta \cap \R^d$).
+Since $\tau$ appears directly as the first $d$ coordinates of $Z(\tau)$, $Z(\tau)$ has Jacobian rank $d$ on $\Delta$.
+Moreover, because every $\Q$-linear relation of $z^*$ lies in $I(X)$ and any $\Q$-linear relation of $Z(\tau)$ specializes at $\tau = a$, we have $\dim_\Q\Span_\Q(Z(\tau)) = b'$.
+
+Choose a $\Q$-basis of $\Span_\Q(Z(\tau))$ consisting of $l$ constant functions $g_1,\dots,g_l \in \C$ and $b' - l$ functions $h_1,\dots,h_{b'-l}$ linearly independent over $\Q$ modulo $\C$.
+Since $d\tau_1,\dots,d\tau_d \in \Span_\Q(dh_1,\dots,dh_{b'-l})$, the tuple $(h_1,\dots,h_{b'-l})$ still has Jacobian rank $d$ on $\Delta$.
+By \Cref{thm:ext-schanuel}, $\trdeg_{\Qb}\Qb(g, E(g)) \ge l$, and by the logarithmic-differential DVR-residue proof of \Cref{thm:anomalous}, $\trdeg_{\C}\C(h, E(h)) \ge (b' - l) + d$.
+Enlarging the base field from $\Qb(g, E(g)) \subseteq \C$ to $\C$ cannot increase transcendence degree, so
+\[
+  \dim X \ge \trdeg_{\Qb}\Qb\bigl(Z(\tau), E(Z(\tau))\bigr) \ge l + (b' - l + d) = b' + d.
+\]
+Setting $v = \varnothing$ ($b' = b$) forces equality $\trdeg_{\Qb} K_0 = b + d$.
+For arbitrary $v$, subtracting $\trdeg_{\Qb} K_0 = b + d$ from $\trdeg_{\Qb} K_0(v, E(v)) \ge b' + d$ gives $\trdeg_{K_0} K_0(v, E(v)) \ge b' - b = \dim_\Q\langle v \bmod \Span_\Q\gamma\rangle$, establishing~\eqref{eq:rel-schanuel}.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:param-div}}{Theorem 1.5}: Polynomial Variables and External Weights}\label{subsec:param-div-proof}
+
+\thmparamdiv*
+
+\begin{proof}
+Fix $p \in \R^d$ satisfying~\eqref{eq:param-sep}, the matrix $F$ in~\eqref{eq:param-matrix}, and the globally Lipschitz plurisubharmonic function $\psi : \C^n \to \R$.
+We carry out four modular upgrades of our machinery from \Cref{sec:two-scale-local,sec:cohomology,sec:arithmetic-hyperplanes,sec:hyperplane-induction,sec:global-synthesis}.
+
+\paragraph{Step 1: Upgrading the arithmetic tower and two-scale separation to $D_\C(p)$.}
+Apply \Cref{thm:rel-schanuel} to $p$ and the finite set of all coefficients and frequency coordinates of $F$ to obtain a $\Q$-linearly independent tuple $\gamma = (\pi, \gamma_1,\dots,\gamma_k)$ with $\gamma, E(\gamma) \subset D_\C(p)$ and $K_0 = \overline{\Q(\gamma, E(\gamma))}$ containing all coefficients and frequencies of $F$.
+Choose a transcendence basis $T_0 \subseteq \gamma \cup E(\gamma)$ of $K_0$ over $\Qb$ (fixed, with entries in $D_\C(p)$).
+In \Cref{sec:arithmetic-hyperplanes}, replace the initial singleton $(\pi)$ of a logarithmic tower by $T_0$, adjoining principal logarithms $\theta_1,\dots,\theta_\ell$ ($|\Re\theta_j| \le \pi$) such that $(\gamma, \theta_1,\dots,\theta_\ell)$ is $\Q$-linearly independent and each $e^{i\theta_j}$ is algebraic of bounded format over $(T_0, \theta_1,\dots,\theta_{j-1})$.
+Applying~\eqref{eq:rel-schanuel} to $(\theta_1,\dots,\theta_\ell)$ shows that $(T_0, \theta_1,\dots,\theta_\ell)$ is algebraically independent over $\Qb$; applying~\eqref{eq:rel-schanuel} to $(\theta, v)$ and subtracting gives the relative Schanuel inequality over $K_\theta := \overline{K_0(\theta_1,\dots,\theta_\ell)}$:
+\[
+  \trdeg_{K_\theta} K_\theta\bigl(v, E(v)\bigr) \ge \dim_\Q\bigl\langle v \bmod \Span_\Q(\gamma, \theta)\bigr\rangle.
+\]
+Set $\Lambda_\theta := \bigl(E(\gamma_1),\dots,E(\gamma_k), E(\theta_1),\dots,E(\theta_\ell)\bigr) \in \T^{k+\ell}$.
+Because $(\pi, \gamma_1,\dots,\gamma_k, \theta_1,\dots,\theta_\ell)$ is $\Q$-linearly independent, $\Lambda_\theta$ is multiplicatively independent modulo $\mu_\infty$ (any torsion relation $\prod e^{i a_\alpha \gamma_\alpha}\prod e^{i b_\beta \theta_\beta} = \zeta$ with $\zeta^N = 1$ forces $N(\sum a_\alpha \gamma_\alpha + \sum b_\beta \theta_\beta) \in 2\pi\Z$, hence $a_\alpha = b_\beta = 0$).
+Every step of \Cref{lem:adjoin-log,thm:opt-tower,thm:anomalous} transfers verbatim with $(T_0, \theta)$ in place of $(\pi, \theta)$ and $\Lambda_\theta$ in place of $\lambda$ (none of those proofs required the length of $T_0$ to equal $k + 1$; in \Cref{lem:adjoin-log} the fixed constants $|\Re\gamma_\alpha|$ contribute only $O(1)$ to the bound on $|l|$, and in \Cref{thm:opt-tower} spreading operates on formal indeterminates $T_0, \theta$).
+
+For the numerical two-scale engine (\Cref{thm:two-scale}), in the ultraproduct $\Rstr^*$ (with infinite budget $L = [\widetilde{L}_i]_{\scrU}$) we define the small-parameter subset $K \subseteq \Rstr^*$ directly as the set of all elements $[f(p, x^{(i)})]_{\scrU}$, where $f$ ranges over standard parameter-free $\Rstr$-definable partial functions and $x^{(i)}$ ranges over standard-length tuples of real algebraic numbers of standard bounded degree and absolute logarithmic Weil height at most $\widetilde{L}_i^s$ (for some standard $s \ge 1$).
+Composing parameter-free definable functions and concatenating tuples shows $K = \dcl_{\Rstr}(K)$, whence $K \preceq \Rstr^*$ by definable Skolem functions; crucially, the language and theory $T = \operatorname{Th}(\Rstr)$ remain \emph{unchanged}, so its field of exponents is still $\Q$.
+Every nonzero element $\kappa \in K^\times$ obeys $|\log|\kappa|| \le L^{O(1)}$ directly from~\eqref{eq:param-sep}, every dyadic power $2^b \in \Q$ with $|b| \le L^s$ has degree~$1$ and height $|b|\log 2 = O(L^s)$ and thus lies directly in $K$, and every admissible coefficient over $(T_0, \theta)$ (whose fixed entries in $T_0 \subset D_\C(p)$ are parameter-free $\Rstr$-definable from $p$ and whose ground number-field generators have bounded degree and height $\le L^{O(1)}$) as well as every local box-readout input on $Q_a$ belongs to $K$.
+Wilkie's valuation inequality (\Cref{thm:ext-wilkie-val}) therefore yields the exact same two-scale bound~\eqref{eq:two-scale} for $p$-definable functions, and hence \Cref{cor:box-readout} holds for all admissible coefficients over $(T_0, \theta)$.
+
+\paragraph{Step 2: Separating pure polynomial variables $z$ from exponential variables $w$.}
+Work on $\C^n_z \times \C^r_w$ with matrices of Laurent polynomials in $(z, w, E(w))$ (no exponentials of $z$), equipped with the refined weight
+\begin{equation}\label{eq:split-weight}
+  \widetilde{p}_D(z, w) := \|\Im w\| + \bigl(L + \log(2 + \|(z, w)\|)\bigr)^D,
+\end{equation}
+which deliberately omits $\|\Im z\|$.
+Because Gaussian-integer shifts $z = a_z + \zeta$ enter only polynomially (contributing no dyadic $2^{m_j}$ factors), \Cref{cor:box-readout}, \Cref{lem:box-div}, and \Cref{lem:radius-geom} hold verbatim with $\widetilde{p}_D$ in place of $p_D$.
+
+We check \Cref{thm:anomalous} and \Cref{thm:cohom-vanishing} with $z$ kept untouched:
+\begin{itemize}
+  \item In \Cref{thm:anomalous} on $(\C^n_z \times \C^r_w) \times \T^r_{E(w)}$, the ambient algebraic dimension is $n + 2r$ and the exponential graph has dimension $n + r$.
+  Let $X \subseteq \C^{n+r} \times \T^r$ have $\dim X \le n + 2r - c$, and let $U$ be a connected smooth $d$-dimensional patch of $\{(z, w) : (z, w, E(w)) \in X\}$ with $d > n + r - c$.
+  Form $V_1, V_2 \subseteq \Q^r$ (dimensions $l, j$) using \emph{only} $w$, and compute the transcendence degree of $K_\theta(z, w, E(w))$.
+  The $l - j$ constant $w$-combinations contribute $\ge l - j$ over $K_\theta$ by relative Schanuel; on $U$, the coordinates $(z, w_{>l})$ together have Jacobian rank $d$ (if $r - l = 0$, $\trdeg_\C \C(z) \ge d$ directly; if $d = 0$, $l = r$ so $r - l + d = 0$ trivially; if $r - l \ge 1$ and $d \ge 1$, the $r - l$ closed differentials $du_q - dv_q/v_q$ in $w_{>l}$ are annihilated by all $d$ derivations of $U$, so the identical DVR-residue argument gives $\trdeg_\C \C(z, w_{>l}, E(w_{>l})) \ge r - l + d$).
+  Summing gives $\trdeg_{K_\theta} K_\theta(z, w, E(w)) \ge r - j + d$.
+  Stratifying $\pi_{\T^r}(X)$ by constant fiber dimension $f$ ($\dim Y + f \le n + 2r - c$) yields
+  \[
+    \dim P = \trdeg_{K_\theta} K_\theta(E(w)) \ge r - j + d - f > (n + 2r - c - f) - j \ge \dim Y - j,
+  \]
+  so \Cref{thm:opt-tower} produces finite periodic hyperplane families $E(w)^m = \eta$ involving \emph{only} $w$.
+  Generic rank preservation of $A_k(z, w, E(w))$ follows by first fixing a generic $z_0 \in \C^n$ and then applying the $w$-line argument of \Cref{prop:alg-kernel}.
+  \item In \Cref{thm:cohom-vanishing}, we induct only on $r \ge 0$ while keeping $z \in \C^n$ fixed throughout.
+  At the base case $r = 0$, $A(z)$ is a pure polynomial matrix on $\C^n_z$; because $K_\theta[z] \to \cO_{\C^n,\zeta}$ is flat (factoring through the faithfully flat local homomorphism $\C[z]_{\frakm_\zeta} \to \cO_{\C^n,\zeta}$), exactness of the algebraic free resolution over $K_\theta[z]$ is preserved directly at \emph{every} $\zeta \in \C^n$ (equivalently, every proper minor ideal $I_{\cO_{\C^n,\zeta}}(A_k) \subsetneq \cO_{\C^n,\zeta}$ retains height $\ge k$), leaving no exceptional hyperplanes at all.
+  Downward dimension shifting from $B_n + 1$ to $1$ (\Cref{subsec:dim-shift}) then immediately proves $H^q_g(P/Q) = 0$ for all $q > 0$ at $r = 0$.
+  For $r \ge 1$, unimodular changes of coordinates and parallel hyperplane slices $H_k = \{w_1 = \theta + 2\pi k\}$ act solely on $w$, leaving $z$ untouched and preserving the equivalence of $\widetilde{p}_D$ (using covering multiplicity $B_{n+r}$).
+\end{itemize}
+
+\paragraph{Step 3: Preserving coefficient~$1$ on the external plurisubharmonic weight $\psi(z)$.}
+Let $K_\psi \ge 0$ be the global Lipschitz constant of $\psi : \C^n \to \R$.
+In the controlled-growth \v{C}ech complex $C^\bullet(P/Q)$ on $\C^n_z \times \C^r_w$, keep the admissible radii~\eqref{eq:adm-radius}, local matrix division (\Cref{lem:box-div}), and all matrices strictly governed by $\widetilde{p}_D(z, w)$ (without $\psi$), while replacing the cochain growth condition in \Cref{def:cech-complex}(b) by
+\begin{equation}\label{eq:psi-cochain-bound}
+  \|c_{x_0,\dots,x_q}(z, w)\| \le \exp\bigl(\psi(z) + C\widetilde{p}_E(z, w)\bigr)
+\end{equation}
+(and likewise for fixed-order derivatives in $\cE^{p,j}$).
+Because $|\psi(z) - \psi(z_0)| \le K_\psi$ on every unit ball, every local operation—local division on balls of radius $\le 1/10$, Cauchy estimates, normal-jet restriction and lifting, prism homotopy, finite sums, and multiplication by $\psi$-free matrices—preserves~\eqref{eq:psi-cochain-bound} with exact coefficient~$1$ on $\psi(z)$ (even when $\psi(z) < 0$).
+
+The only global step to verify is weighted $\dbar$-vanishing (\Cref{thm:scalar-vanishing}).
+Fix a nonnegative radial probability kernel $\chi \in C_c^\infty(B_n(0, 1))$ ($\int \chi = 1$) and set $\psi_0 := \psi * \chi$.
+Then $\psi_0 \in C^\infty(\C^n)$ is plurisubharmonic, satisfies $|\psi_0(z) - \psi(z)| \le K_\psi$ globally, and every positive-order derivative $|\alpha| \ge 1$ is uniformly bounded on $\C^n$:
+\[
+  \bigl|\partial^\alpha \psi_0(z)\bigr| = \left|\int_{B_n(0,1)} \bigl(\psi(z - \zeta) - \psi(z)\bigr)\partial^\alpha\chi(\zeta)\,dV(\zeta)\right| \le K_\psi \|\partial^\alpha\chi\|_{L^1(\C^n)}.
+\]
+Replace the H\"ormander weight~\eqref{eq:hormander-weight} on $\C^n_z \times \C^r_w$ by
+\[
+  \Phi(z, w) := 2\psi_0(z) + A\Bigl(\sqrt{1 + \|\Im w\|^2} + \bigl(L + 2 + \log(1 + \|(z, w)\|^2)\bigr)^D\Bigr).
+\]
+Because $2\psi_0(z)$ is plurisubharmonic, the Levi lower bound $(\Phi_{\alpha\bar{\beta}}) \ge (1 + \|(z, w)\|^2)^{-2} I_{n+r}$ remains valid (including at $r = 0$).
+For any global $\dbar$-closed form $f$ obeying~\eqref{eq:psi-cochain-bound}, the factor $e^{-2\psi_0(z)}$ cancels $e^{2\psi(z)}$ up to $e^{2K_\psi}$, so $\int c^{-1}|f|^2 e^{-\Phi} \le C'$ uniformly.
+The $L^2$ solution $u$ satisfies $\|u\|_\Phi^2 \le C'$, and taking square roots on any unit ball $B((z_0, w_0), 1)$ recovers $\|u\|_{L^2(B)} \le C_1 \exp(\psi(z_0) + C_2 \widetilde{p}_D(z_0, w_0))$ with exact coefficient~$1$ on $\psi(z_0)$.
+Finally, both the cutoff density in $\Dom(\dbar) \cap \Dom(\dbar^*_\Phi)$ and the elliptic Sobolev bootstrap~\eqref{eq:elliptic-sys} depend only on positive-order derivatives $D^\alpha \Phi$ ($|\alpha| \ge 1$), which stay bounded by $O_{|\alpha|}(1 + \widetilde{p}_D(z, w))$ independently of $|\psi(z)|$ and its sign.
+Thus $H^q_{g,\psi}(P/Q) = 0$ for all $q > 0$, yielding global division on $\C^n_z \times \C^r_w$ with growth $\exp(\psi(z) + C'\widetilde{p}_{D'}(z, w))$.
+
+\paragraph{Step 4: Restricting to the frequency graph (allowing complex $\lambda_\nu$).}
+If $r = 0$ (so $F \equiv 0$), germwise membership $g_\zeta \in F_\zeta\cO_{\C^n,\zeta}^b = \{0\}$ forces $g \equiv 0$ and $v = 0$ works trivially; assume $r \ge 1$.
+For any complex shift $\lambda_\nu \in D_\C(p)^n$, $z \mapsto \langle\lambda_\nu, z\rangle$ is complex-linear, so $|\Im\langle\lambda_\nu, z\rangle| = \max(\Im\langle\lambda_\nu, z\rangle, -\Im\langle\lambda_\nu, z\rangle)$ is globally Lipschitz and plurisubharmonic on $\C^n$.
+Set
+\[
+  \psi_1(z) := \psi(z) + C\sum_{\nu=1}^r \bigl|\Im\langle\lambda_\nu, z\rangle\bigr|,
+\]
+which is again a globally Lipschitz plurisubharmonic function on $\C^n$.
+Form the augmented matrix $\widehat{F}(z, w)$ of~\eqref{eq:aug-freq-matrix} on $\C^n_z \times \C^r_w$, view $g(z)$ as independent of $w$, and note that~\eqref{eq:param-div-bound} implies $\|g(z)\| \le \exp(\psi_1(z) + C\widetilde{p}_D(z, w))$ everywhere on $\C^n_z \times \C^r_w$ (even off the frequency graph).
+Applying Steps~1--3 with external weight $\psi_1$ yields $V = (V_0, V_1,\dots,V_r)$ solving $\widehat{F} V = g$ with $\|V(z, w)\| \le \exp(\psi_1(z) + C_1\widetilde{p}_{D'}(z, w))$.
+Setting $v(z) := V_0(z, \langle\lambda_1,z\rangle,\dots,\langle\lambda_r,z\rangle)$ gives $Fv = g$ on $\C^n$, and on the frequency graph $\|\Im w\| \le \sum_{\nu=1}^r |\Im\langle\lambda_\nu, z\rangle|$ and $\|(z, w)\| \le C_F\|z\|$, yielding
+\[
+  \|v(z)\| \le \exp\!\left(\psi(z) + C'\left(\sum_{\nu=1}^r \bigl|\Im\langle\lambda_\nu, z\rangle\bigr| + \bigl(2 + \log(2 + \|z\|)\bigr)^{D'}\right)\right)
+\]
+with exact coefficient~$1$ on $\psi(z)$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:convex}}{Theorem 1.6}: Translation-Invariant Convex Domains}\label{subsec:convex-proof}
+
+\thmconvex*
+
+\begin{proof}
+First verify the Fourier--Laplace / Fourier--Borel transpose identity for the operator $T$ in~\eqref{eq:intro-operator}.
+For any $z \in \C^n$ and constant vector $u \in \C^a$, set $e_{z,u}(x) := e^{-i\langle x, z\rangle} u$ (on $\R^n$ or $\C^n$).
+Since $(i\partial_{x_j}) e^{-i\langle x, z\rangle} = z_j e^{-i\langle x, z\rangle}$ and $e^{-i\langle x - \lambda_\nu, z\rangle} = e^{i\langle\lambda_\nu, z\rangle} e^{-i\langle x, z\rangle}$, we have
+\[
+  (T e_{z,u})(x) = \sum_{\nu=1}^r P_\nu(z)^{\mathsf T} u\,e^{i\langle\lambda_\nu, z\rangle} e^{-i\langle x, z\rangle} = F(z)^{\mathsf T} u\,e^{-i\langle x, z\rangle}.
+\]
+Hence for every $\ell \in \cE'(\Omega)^b$ (real case) or $\ell \in \cO'(\Omega)^b$ (complex case),
+\[
+  u^{\mathsf T}\,\widehat{T'\ell}(z) = \langle T'\ell,\, e_{z,u}\rangle = \langle\ell,\, T e_{z,u}\rangle = u^{\mathsf T}\,F(z)\widehat{\ell}(z),
+\]
+so $\widehat{T'\ell}(z) = F(z)\widehat{\ell}(z)$ identically in both cases.
+
+Let $\ell \in \cE'(\Omega)^a$ (in~\textup{(i)}) or $\ell \in \cO'(\Omega)^a$ (in~\textup{(ii)}) satisfy $g := \widehat{\ell} \in I_\loc(F; \Omega)$, i.e., $g_\zeta \in F_\zeta\cO_{\C^n,\zeta}^b$ for all $\zeta \in \C^n$.
+Because $\Omega$ is open and convex, by Paley--Wiener--Schwartz (real case) or Ehrenpreis--Martineau (complex case)~\cite[Theorem~6.1]{MH18}, there exists a compact convex subset $K \Subset \Omega$ such that $\|g(z)\| \le C_0(1+\|z\|)^N e^{H_K(z)}$ (with $N = 0$ in the complex case).
+Since $H_K(z) = \sup_{x \in K}\Re(-i\langle x, z\rangle)$ is globally Lipschitz and plurisubharmonic on $\C^n$, \Cref{thm:param-div} with $\psi := H_K$ yields $v \in \cO(\C^n)^b$ solving $Fv = g$ on $\C^n$ with
+\[
+  \|v(z)\| \le \exp\!\left(H_K(z) + C'\sum_{\nu=1}^r \bigl|\Im\langle\lambda_\nu, z\rangle\bigr| + C'\bigl(2 + \log(2 + \|z\|)\bigr)^{D'}\right).
+\]
+Consider the compact convex Minkowski sum $B := \sum_{\nu=1}^r [-C', C']\lambda_\nu \subset V$.
+For every $\nu$ (whether $\lambda_\nu$ is real or complex),
+\[
+  H_{[-C', C']\lambda_\nu}(z) = \sup_{t \in [-C', C']} t\,\Re\bigl(-i\langle\lambda_\nu, z\rangle\bigr) = C'\bigl|\Im\langle\lambda_\nu, z\rangle\bigr|,
+\]
+and therefore $H_K(z) + C'\sum_{\nu=1}^r |\Im\langle\lambda_\nu, z\rangle| = H_{K + B}(z)$.
+Because $B \subset V$ and $\Omega + V = \Omega$, the compact convex set $K + B$ is still contained in the open convex domain $\Omega$.
+
+\paragraph{Proof of~\textup{(ii)} (Holomorphic solutions and exact closed range).}
+Since $K + B \Subset \Omega \subseteq \C^n$, there exists $\eps > 0$ such that the thickened compact convex set $K_1 := K + B + \overline{B_{\C^n}(0, \eps)}$ lies inside $\Omega$.
+Its support function is $H_{K_1}(z) = H_{K+B}(z) + \eps\|z\|$.
+Because $\eps\|z\|$ dominates $C'(2 + \log(2 + \|z\|))^{D'}$, we obtain $\|v(z)\| \le C_\eps e^{H_{K_1}(z)}$ for all $z \in \C^n$.
+By the Ehrenpreis--Martineau theorem~\cite[Theorem~6.1]{MH18}, $v = \widehat{\eta}$ for a unique $\eta \in \cO'(\Omega)^b$, whence $\widehat{T'\eta} = Fv = \widehat{\ell}$ and by injectivity of the Fourier--Borel transform, $\ell = T'\eta \in T'\cO'(\Omega)^b$.
+Conversely, every $\ell \in T'\cO'(\Omega)^b$ trivially has $\widehat{\ell} \in I_\loc(F; \Omega)$, and Krull's intersection theorem (just as in \Cref{subsec:duality}) shows that $I_\loc(F; \Omega)$ is closed in $\widehat{\cO'(\Omega)}^a$.
+Thus $T'\cO'(\Omega)^b$ is closed and equals $\{\ell \in \cO'(\Omega)^a : \widehat{\ell} \in I_\loc(F; \Omega)\}$.
+
+\paragraph{Proof of~\textup{(i)} (Smooth solutions on $\Omega \subseteq \R^n$).}
+Since $K + B \Subset \Omega \subseteq \R^n$, choose $\delta_0 > 0$ so that $K_1 := K + B + \overline{B_{\R^n}(0, \delta_0)} \Subset \Omega$.
+Let $B_0(z)$ be the Gevrey-class multiplier of \Cref{lem:gevrey-mult}, with constants $C_1, c_1 > 0$.
+For every $0 < \eps < \delta_0 / C_1$, the product $f_\eps(z) := B_0(\eps z)v(z)$ obeys
+\[
+  \|f_\eps(z)\| \le C_{j,\eps}(1 + \|z\|)^{-j}\exp\bigl(H_{K+B}(z) + C_1\eps\|\Im z\|\bigr)
+  = C_{j,\eps}(1 + \|z\|)^{-j}\exp\bigl(H_{K+B+\overline{B(0, C_1\eps)}}(z)\bigr)
+\]
+for every $j \ge 0$.
+By Paley--Wiener--Schwartz (or the same Cauchy contour-shift argument as \Cref{lem:gevrey-mult}(ii) applied in every supporting hyperplane direction), $f_\eps = \widehat{\phi_\eps}$ for a smooth compactly supported $\phi_\eps \in C_c^\infty(\Omega)^b \subset \cE'(\Omega)^b$ supported in $K_1 \Subset \Omega$.
+Hence $\rho_\eps * \ell = T'\phi_\eps \in T'\cE'(\Omega)^b$, and $\rho_\eps * \ell \to \ell$ strongly in $\cE'(\Omega)^a$ as $\eps \downarrow 0$ (as in \Cref{lem:gevrey-mult}(iii), staying supported in a fixed compact subset of $\Omega$).
+Thus $\overline{T'\cE'(\Omega)^b} = \{\ell \in \cE'(\Omega)^a : \widehat{\ell} \in I_\loc(F; \Omega)\}$.
+
+\paragraph{Hahn--Banach duality in both $C^\infty(\Omega)$ and $\cO(\Omega)$.}
+Fix any point $x_0 \in \Omega$.
+Taking finite linear combinations of partial derivatives of $\delta_{x_0}$ (which lie in $\cE'(\Omega)$ and $\cO'(\Omega)$) yields transforms $q(z) e^{-i\langle x_0, z\rangle}$ for arbitrary polynomials $q \in \C[z]$.
+Because $e^{-i\langle x_0, z\rangle}$ is a unit in $\cO_{\C^n,\zeta}$ at every $\zeta \in \C^n$, the finite-order Taylor truncations of $F\widehat{\cE'(\Omega)}^b$ (or $F\widehat{\cO'(\Omega)}^b$) at $\zeta$ coincide with those of $F_\zeta \cO_{\C^n,\zeta}^b$.
+By Krull's intersection theorem, if $\ell \in \cE'(\Omega)^a$ (or $\cO'(\Omega)^a$) annihilates every polynomial-exponential solution of $Tf = 0$, then $\widehat{\ell} \in I_\loc(F; \Omega)$, so $\ell \in \overline{T'\cE'(\Omega)^b}$ (respectively $\ell \in T'\cO'(\Omega)^b$), whence $\ell$ annihilates $\ker T$.
+By Hahn--Banach, polynomial-exponential solutions are dense in $\ker(T : C^\infty(\Omega)^a \to C^\infty(\Omega)^b)$ and in $\ker(T : \cO(\Omega)^a \to \cO(\Omega)^b)$.
+
+\paragraph{Distributional solutions in $\cD'(\Omega)^a$.}
+Let $u \in \cD'(\Omega)^a$ satisfy $Tu = 0$.
+Choose a compact exhaustion $K_1 \subset K_2 \subset \dots$ of $\Omega$ with $K_j \subset \operatorname{int}(K_{j+1})$ and $\bigcup_{j=1}^\infty K_j = \Omega$, and pick $\eps_j \downarrow 0$ so that $K_j \Subset \Omega_{\eps_j} := \{x \in \Omega : \dist(x, \R^n \setminus \Omega) > \eps_j\}$ (setting $\Omega_{\eps_j} := \R^n$ if $\Omega = \R^n$).
+Each $\Omega_{\eps_j}$ is nonempty, open, convex, and $V$-invariant ($\Omega_{\eps_j} + V = \Omega_{\eps_j}$).
+Take a standard radial mollifier $\rho \in C_c^\infty(B(0, 1))$ with $\int \rho = 1$ and $\rho_\eps(x) = \eps^{-n}\rho(x/\eps)$.
+On $\Omega_{\eps_j}$, the smooth function $u_j := \rho_{\eps_j} * u \in C^\infty(\Omega_{\eps_j})^a$ satisfies $T u_j = 0$: indeed, for every $x \in \Omega_{\eps_j}$, differentiation under the pairing and $V$-invariance give
+\[
+  (T u_j)(x) = \sum_{\nu=1}^r P_\nu(i\partial_x)^{\mathsf T}\bigl\langle u(y),\, \rho_{\eps_j}(x - \lambda_\nu - y)\bigr\rangle
+  = \bigl\langle (Tu)(y),\, \rho_{\eps_j}(x - y)\bigr\rangle = 0.
+\]
+Applying the smooth density result on $\Omega_{\eps_j}$ yields a finite sum of polynomial-exponential solutions $h_j$ of $T h_j = 0$ on $\Omega_{\eps_j}$—hence globally on $\R^n$ by analytic continuation—satisfying $\sup_{x \in K_j}\|u_j(x) - h_j(x)\| < 1/j$.
+Now let $\mathcal{B} \subset C_c^\infty(\Omega)^a$ be any bounded subset of test functions; all $\varphi \in \mathcal{B}$ are supported in a common compact $K \Subset \Omega$ with uniformly bounded derivatives of every order.
+Since $K_j \subset \operatorname{int}(K_{j+1})$ exhausts $\Omega$, we have $K \subset K_j$ for all large $j$, and a compact neighborhood $K' \Subset \Omega$ of $K$ contains $\operatorname{supp}(\check{\rho}_{\eps_j} * \varphi)$ for all large $j$.
+For every $\varphi \in \mathcal{B}$,
+\[
+  \langle h_j - u,\, \varphi\rangle
+  = \int_K \bigl\langle h_j(x) - u_j(x),\, \varphi(x)\bigr\rangle\,dx
+    + \bigl\langle u,\, \check{\rho}_{\eps_j} * \varphi - \varphi\bigr\rangle.
+\]
+The first term is bounded uniformly by $\frac{1}{j}\operatorname{vol}(K)\sup_{\mathcal{B}}\|\varphi\|_\infty \to 0$, and the second tends to $0$ uniformly on $\mathcal{B}$ as $\eps_j \downarrow 0$ because $u$ has finite order on $K'$ and $\check{\rho}_{\eps_j} * \varphi \to \varphi$ uniformly in every $C^m(K')$-norm across $\mathcal{B}$.
+Thus $h_j \to u$ in the strong topology of $\cD'(\Omega)^a$.
+
+\paragraph{Proof of~\textup{(iii)}.}
+For $p = \varnothing$, \Cref{lem:low-bit-basic}(i)--(iii) (via \Cref{thm:ext-qeg3}(i)) establishes~\eqref{eq:param-sep}, covering all constants in $D_\C(\varnothing)$ (including isolated regular solutions of restricted elementary equations specified by rational isolating boxes).
+For every $d \ge 1$, \Cref{thm:bad-param-dim} supplies the single exceptional set $E_d \subset \R^d$ of Hausdorff dimension $\dimH(E_d) \le d - 1$ outside which~\eqref{eq:param-sep} holds universally.
+\end{proof}

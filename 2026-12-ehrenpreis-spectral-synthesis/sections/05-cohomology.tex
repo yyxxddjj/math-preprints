@@ -1,0 +1,237 @@
+\section{Controlled-Growth Cohomology and Weighted \texorpdfstring{$\bar\partial$}{d-bar}-Vanishing}\label{sec:cohomology}
+
+To glue local holomorphic solutions across $\C^n$ without losing linear growth in $\|\Im z\|$, we work with a direct-limit \v{C}ech complex on admissible coverings of shrinking balls.
+In \Cref{subsec:cech-complex}, we construct the complex $C^\bullet(P/Q)$ uniformly across a countable disjoint union of copies of $\C^n$, establish exactness of short exact sequences (\Cref{lem:cech-exact}), and prove a uniform bound $B_n$ on its cohomological dimension via Vitali coverings and an alternating prism homotopy (\Cref{lem:cohom-dim}).
+In \Cref{subsec:scalar-vanishing}, we prove $H^q_g(\cO) = 0$ for all $q > 0$ (\Cref{thm:scalar-vanishing}) via a $(\delta,\dbar)$ double complex, H\"ormander's weighted $L^2$ method, and elliptic Sobolev bootstrapping.
+
+\subsection{Admissible Coverings, Exactness, and Bounded Cohomological Dimension}\label{subsec:cech-complex}
+
+Let $M = \bigsqcup_{\alpha \in \mathcal{A}} X_\alpha$ be an at most countable disjoint union of copies $X_\alpha = \C^n$, where each copy carries its own budget $L_\alpha \ge 2$ and low-bit-length coefficients of a common fixed format as in \Cref{cor:box-readout}.
+On each copy, recall the weight $p_D(z) = \|\Im z\| + (L_\alpha + \log(2+\|z\|))^D$ from~\eqref{eq:weight-def}.
+All matrices in this section are fixed-format matrices of fixed-degree Laurent polynomials in $(z, E(z))$ with low-bit-length coefficients (allowing fixed-format finite block combinations).
+
+\begin{definition}[Admissible radius functions and controlled-growth \v{C}ech complex]\label{def:cech-complex}
+An \emph{admissible radius function} on $M$ has the form
+\begin{equation}\label{eq:adm-radius}
+  r(z) := \eps\exp\bigl(-A p_D(z)\bigr), \qquad A, D \in \Z_{\ge 1},\quad 0 < \eps \le \frac{1}{100(1+D)}.
+\end{equation}
+Let $\frakU_r := \{B(z, r(z)) : z \in M\}$ be the open covering by balls centered at every point of $M$ (each ball staying inside the copy containing its center).
+For a local linear system $P \subseteq \cO^a$ of the form~\eqref{eq:local-linear-sys}, let $C^q_r(P)$ ($q \ge 0$) be the vector space of alternating \v{C}ech $q$-cochains $c = (c_{z_0,\dots,z_q})$ assigning to each $(q+1)$-tuple of centers with nonempty overlap $U_{z_0,\dots,z_q} := \bigcap_{j=0}^q B(z_j, r(z_j)) \neq \varnothing$ a holomorphic section $c_{z_0,\dots,z_q} \in \cO(U_{z_0,\dots,z_q})^a$ such that:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $c_{z_0,\dots,z_q}$ belongs germwise to $P_\zeta$ at every $\zeta \in U_{z_0,\dots,z_q}$;
+  \item there exist constants $C > 0$ and $E \ge 1$ (which may depend on $c$, but are uniform across \emph{all} overlaps and \emph{all} copies in $M$) such that $\|c_{z_0,\dots,z_q}(\zeta)\| \le \exp(C p_E(\zeta))$ for all $\zeta \in U_{z_0,\dots,z_q}$.
+\end{enumerate}
+For $Q \subseteq P$, set $C^q_r(P/Q) := C^q_r(P) / C^q_r(Q)$.
+Passing to the filtered direct limit over admissible radii ordered by $r' \le r$ (via restriction at the same centers) gives the complex $C^\bullet(P/Q) := \varinjlim_r C^\bullet_r(P/Q)$ with standard coboundary $(\delta c)_{z_0,\dots,z_{q+1}} = \sum_{j=0}^{q+1} (-1)^j c_{z_0,\dots,\widehat{z_j},\dots,z_{q+1}}$ and cohomology groups $H^q_g(P/Q) := H^q(C^\bullet(P/Q))$.
+\end{definition}
+
+Observe that an element of $C^q(P/Q)$ vanishes if and only if, after one uniform refinement to a smaller admissible radius $r'$, every value of its representative lies germwise in $Q$ (the growth bound is already inherited from $C^q_r(P)$).
+Moreover, $H^0_g(P)$ coincides with the space of global holomorphic sections $v \in \cO(M)^a$ lying germwise in $P$ with uniform controlled growth $\|v(\zeta)\| \le \exp(C p_E(\zeta))$.
+
+\begin{lemma}[Lipschitz radius geometry and uniform shrinking]\label{lem:radius-geom}
+Every admissible radius function~\eqref{eq:adm-radius} satisfies:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $r$ is globally $\frac{1}{100}$-Lipschitz on every copy $X_\alpha$, uniformly in $L_\alpha \ge 2$ and $A \ge 1$.
+  \item If $r_{\mathrm{new}} \le r_{\mathrm{old}}/100$ and $U^{\mathrm{new}}_{z_0,\dots,z_q} = \bigcap_{j=0}^q B(z_j, r_{\mathrm{new}}(z_j)) \neq \varnothing$, then $B(z_0, r_{\mathrm{old}}(z_0)/2) \subseteq \bigcap_{j=0}^q B(z_j, r_{\mathrm{old}}(z_j))$.
+  \item Given any admissible $r_{\mathrm{old}}$ and any fixed-format holomorphic matrix $A$ as in \Cref{lem:box-div}, there exist an admissible $r_{\mathrm{new}} \le r_{\mathrm{old}}/100$ and controlled constants $C_0, D_0 \ge 1$ such that whenever $g$ is bounded holomorphic on $U^{\mathrm{old}}_{z_0,\dots,z_q}$ and lies germwise in $A\cO^m$, there exists $v$ holomorphic on $U^{\mathrm{new}}_{z_0,\dots,z_q}$ solving $Av = g$ with $\sup_{U^{\mathrm{new}}} \|v\| \le \exp(C_0 p_{D_0}(z_0))\sup_{B(z_0, r_{\mathrm{old}}(z_0)/2)}\|g\|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(i)}, $p_D(z)$ is locally Lipschitz with almost-everywhere Euclidean gradient norm
+\[
+  \|\nabla p_D(z)\| \le 1 + \frac{D H(z)^{D-1}}{2 + \|z\|} \le 1 + \frac{D}{2} H(z)^{D-1}.
+\]
+Because $H(z) \ge L_\alpha \ge 2 \ge 1$, we have $H(z)^{D-1} \le H(z)^D$, and since $A \ge 1$ and $t e^{-t} \le e^{-1}$ for $t \ge 0$,
+\[
+  \|\nabla r(z)\| \le \eps A e^{-A H(z)^D}\Bigl(1 + \frac{D}{2}H(z)^{D-1}\Bigr) \le \eps(1 + D)e^{-1} \le \frac{1}{100},
+\]
+independently of $L_\alpha \ge 2$ and $A \ge 1$.
+
+For~\textup{(ii)}, pick $w \in \bigcap_{j=0}^q B(z_j, r_{\mathrm{new}}(z_j))$.
+By~\textup{(i)}, $|r_{\mathrm{new}}(z_j) - r_{\mathrm{new}}(w)| \le \frac{1}{100}\|z_j - w\| < \frac{1}{100}r_{\mathrm{new}}(z_j)$, so $\frac{100}{101}r_{\mathrm{new}}(w) \le r_{\mathrm{new}}(z_j) \le \frac{100}{99}r_{\mathrm{new}}(w)$ for all $j$.
+Thus $\|z_0 - z_j\| \le \|z_0 - w\| + \|w - z_j\| < \frac{202}{99}r_{\mathrm{new}}(z_0) < \frac{3}{100}r_{\mathrm{old}}(z_0)$, and consequently $r_{\mathrm{old}}(z_j) \ge r_{\mathrm{old}}(z_0) - \frac{1}{100}\|z_0 - z_j\| > 0.999 r_{\mathrm{old}}(z_0)$.
+Hence every $\zeta \in B(z_0, r_{\mathrm{old}}(z_0)/2)$ obeys $\|\zeta - z_j\| < 0.53\, r_{\mathrm{old}}(z_0) < r_{\mathrm{old}}(z_j)$.
+
+For~\textup{(iii)}, on each unit Gaussian-integer box $Q_a$ ($a \in \Z[i]^n$), let $m_a := \min_{z \in Q_a} r_{\mathrm{old}}(z)$ and pick a dyadic radius $r_a = 2^{-b_a} \in [m_a/4, m_a/2]$, so $b_a = O(p_D(a))$.
+Applying \Cref{lem:box-div} to $A$ on $Q_a$ with mother radius $r_a$ yields a controlled dyadic output radius $\rho_a$ and controlled constant $M_a$.
+Choose an admissible $r_{\mathrm{new}} \le r_{\mathrm{old}}/100$ lying below $\rho_a$ on every $Q_a$.
+For any nonempty overlap $U^{\mathrm{new}}_{z_0,\dots,z_q}$ with $z_0 \in Q_a$, we have $B(z_0, r_a) \subseteq B(z_0, r_{\mathrm{old}}(z_0)/2) \subseteq U^{\mathrm{old}}_{z_0,\dots,z_q}$ by~\textup{(ii)} and $U^{\mathrm{new}}_{z_0,\dots,z_q} \subseteq B(z_0, r_{\mathrm{new}}(z_0)) \subseteq B(z_0, \rho_a)$, so \Cref{lem:box-div} produces the claimed solution $v$.
+\end{proof}
+
+\begin{lemma}[Exactness of the Controlled-Growth Complex]\label{lem:cech-exact}
+Let $0 \to P_1/Q_1 \xrightarrow{\alpha} P_2/Q_2 \xrightarrow{\beta} P_3/Q_3 \to 0$ be a short exact sequence of analytic sheaf quotients of fixed-format local linear systems, where $\alpha$ and $\beta$ are induced by fixed-format matrices $M_1, M_2$ with $M_1(P_1) \subseteq P_2$, $M_1(Q_1) \subseteq Q_2$, $M_2(P_2) \subseteq P_3$, $M_2(Q_2) \subseteq Q_3$.
+Then the induced sequence of complexes
+\[
+  0 \longrightarrow C^\bullet(P_1/Q_1) \xrightarrow{\;\alpha\;} C^\bullet(P_2/Q_2) \xrightarrow{\;\beta\;} C^\bullet(P_3/Q_3) \longrightarrow 0
+\]
+is exact, and hence yields a long exact sequence in controlled-growth cohomology $H^q_g$.
+\end{lemma}
+
+\begin{proof}
+Because filtered direct limits are exact, it suffices to verify exactness at each degree $q$ after uniform refinement.
+\emph{Injectivity of $\alpha$:} if $c \in C^q_r(P_1)$ satisfies $M_1 c \in C^q_{r'}(Q_2)$ on a refinement $r' \le r$, then at every point $\zeta$ of every overlap, $c_\zeta \in P_{1,\zeta}$ and $M_1 c_\zeta \in Q_{2,\zeta}$, which implies $c_\zeta \in Q_{1,\zeta}$ by germwise injectivity of $\alpha$; hence $c \in C^q_{r'}(Q_1)$ represents $0$ in $C^q(P_1/Q_1)$.
+
+\emph{Surjectivity of $\beta$:} given $c \in C^q_{r_{\mathrm{old}}}(P_3)$, germwise surjectivity of $\beta$ says that at every point $\zeta$ of every overlap there exist $v_2 \in P_{2,\zeta}$ and $q_3 \in Q_{3,\zeta}$ with $M_2 v_2 + q_3 = c_\zeta$.
+Stacking this equation with the linear witness equations defining $P_2$ and $Q_3$ (\Cref{rem:stacked-witness}) and applying \Cref{lem:radius-geom}(iii) yields an admissible $r_{\mathrm{new}} \le r_{\mathrm{old}}/100$ and controlled holomorphic solutions $(v_2, q_3)$ on each strictly increasing overlap $U^{\mathrm{new}}_{z_0,\dots,z_q}$ ($z_0 < \dots < z_q$ under a fixed total order on $M$).
+Extending alternatingly to all tuples (and setting repeated-index entries to $0$) produces $\tilde{c} \in C^q_{r_{\mathrm{new}}}(P_2)$ with $M_2 \tilde{c} - c \in C^q_{r_{\mathrm{new}}}(Q_3)$, so $\beta([\tilde{c}]) = [c]$.
+
+\emph{Exactness at $C^q(P_2/Q_2)$:} clearly $\beta\circ\alpha = 0$ since $M_2 M_1(P_1) \subseteq Q_3$.
+Conversely, if $c \in C^q_{r_{\mathrm{old}}}(P_2)$ satisfies $M_2 c \in C^q_{r_{\mathrm{old}}}(Q_3)$, then by germwise exactness at every point $\zeta$ of every overlap there exist $v_1 \in P_{1,\zeta}$ and $q_2 \in Q_{2,\zeta}$ with $M_1 v_1 + q_2 = c_\zeta$.
+Applying \Cref{lem:radius-geom}(iii) to the stacked linear system for $(v_1, q_2)$ and extending alternatingly gives $\tilde{c}_1 \in C^q_{r_{\mathrm{new}}}(P_1)$ such that $c - M_1 \tilde{c}_1 \in C^q_{r_{\mathrm{new}}}(Q_2)$, proving $[c] = \alpha([\tilde{c}_1])$.
+\end{proof}
+
+\begin{lemma}[Bounded Cohomological Dimension and Prism Homotopy]\label{lem:cohom-dim}
+There exists an integer $B_n \ge 1$ depending only on the complex dimension $n$ (for instance $B_n = 22^{2n}$) such that for every fixed-format subquotient $P/Q$ on $M$,
+\[
+  H^q_g(P/Q) = 0 \qquad \text{for all } q > B_n.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $c \in C^q_r(P)$ represent a cohomology class in $H^q_g(P/Q)$ ($q > B_n$), where $r$ is admissible and $\delta c \in C^{q+1}_r(Q)$.
+On each copy $X_\alpha$ independently, use Zorn's lemma to pick a maximal pairwise disjoint family $\{B(z, r(z)/10) : z \in S_\alpha\}$, and set $S := \bigsqcup_\alpha S_\alpha$.
+For any $w \in X_\alpha$, maximality yields $z \in S_\alpha$ with $B(w, r(w)/10) \cap B(z, r(z)/10) \neq \varnothing$.
+By $\frac{1}{100}$-Lipschitzness of $r$, $\|w - z\| < \frac{1}{10}(r(w) + r(z))$ implies $|r(w) - r(z)| \le \frac{1}{1000}(r(w) + r(z))$, so $r(w) \le \frac{1001}{999} r(z)$ and $\|w - z\| < \frac{3}{10} r(z) < \frac{1}{2} r(z)$.
+Hence the half-radius balls $\{B(z, r(z)/2) : z \in S\}$ cover $M$.
+Moreover, for any $w \in M$, every $z \in S_w := \{z \in S : w \in B(z, r(z))\}$ obeys $\frac{100}{101} r(w) \le r(z) \le \frac{100}{99} r(w)$, so the pairwise disjoint balls $B(z, r(z)/10)$ ($z \in S_w$) have radius $> \frac{1}{11} r(w)$ and are all contained in $B(w, 2r(w))$.
+Comparing real $2n$-dimensional volumes yields $|S_w| < 22^{2n} =: B_n$.
+Thus $\frakV := \{B(z, r(z)) : z \in S\}$ is a locally finite subcover of multiplicity at most $B_n$.
+
+Choose an admissible radius $r' \le r/100$, and define two refinement maps $f, g : M \to M$ by $f(x) := x$ and letting $g(x) \in S$ be any selected center with $x \in B(g(x), r(g(x))/2)$.
+For every $x \in M$, $B(x, r'(x)) \subseteq B(x, r(x)) = B(f(x), r(f(x)))$, and since $r'(x) \le \frac{1}{100} r(x) \le \frac{1}{50} r(g(x))$, we also have $B(x, r'(x)) \subseteq B(g(x), r(g(x)))$.
+Therefore both pullback cochains $f^* c, g^* c \in C^q_{r'}(P)$ are well-defined with controlled growth.
+
+Fix a total order $<$ on $M$.
+For any cochain $a \in C^m_r(P)$ ($m \ge 1$) and any \emph{strictly increasing} tuple $x_0 < x_1 < \dots < x_{m-1}$ with nonempty $r'$-overlap, define the prism homotopy
+\begin{equation}\label{eq:prism-homotopy}
+  (K a)_{x_0,\dots,x_{m-1}} := \sum_{j=0}^{m-1} (-1)^j\, a_{f(x_0),\dots,f(x_j), g(x_j),\dots,g(x_{m-1})} \Big|_{U^{r'}_{x_0,\dots,x_{m-1}}},
+\end{equation}
+and extend $K a$ alternatingly to arbitrary permutations of distinct indices (setting entries with repeated indices to $0$).
+Because every face of a strictly increasing tuple $x_0 < \dots < x_q$ is again strictly increasing, direct expansion on strictly increasing tuples gives
+\begin{align*}
+  (\delta K c + K \delta c)_{x_0,\dots,x_q}
+  &= \sum_{b=0}^q (-1)^b \sum_{a=0}^{b-1} (-1)^a c_{f x_0,\dots,f x_a, g x_a,\dots,\widehat{g x_b},\dots,g x_q} \\
+  &\quad + \sum_{b=0}^q (-1)^b \sum_{a=b+1}^q (-1)^{a-1} c_{f x_0,\dots,\widehat{f x_b},\dots,f x_a, g x_a,\dots,g x_q} \\
+  &\quad + \sum_{a=0}^q (-1)^a \sum_{b=0}^{a} (-1)^b c_{f x_0,\dots,\widehat{f x_b},\dots,f x_a, g x_a,\dots,g x_q} \\
+  &\quad + \sum_{a=0}^q (-1)^a \sum_{b=a}^{q} (-1)^{b+1} c_{f x_0,\dots,f x_a, g x_a,\dots,\widehat{g x_b},\dots,g x_q}.
+\end{align*}
+All off-diagonal pairs ($a < b$ and $a > b$) cancel with opposite signs, while the $a = b$ diagonal terms telescope to $c_{g x_0,\dots,g x_q} - c_{f x_0,\dots,f x_q} = (g^* c - f^* c)_{x_0,\dots,x_q}$.
+By alternatingness, $\delta K c + K \delta c = g^* c - f^* c$ holds on all tuples.
+Since $K$ takes a fixed finite sum of restrictions, it preserves $C^\bullet(Q)$ and controlled growth, so $g^* c$ and $f^* c$ represent the same class in $H^q_g(P/Q)$.
+Finally, because $q > B_n$ and every nonempty overlap in $\frakV$ contains at most $B_n$ distinct centers from $S$, every tuple $(g(x_0),\dots,g(x_q))$ on a nonempty $r'$-overlap has a repeated entry, whence $g^* c = 0$ identically by alternatingness.
+\end{proof}
+
+\begin{remark}[Re-indexing via prism homotopy]\label{rem:prism-reindex}
+The proof of \Cref{lem:cohom-dim} uses only that $B(x, r'(x)) \subseteq B(f(x), r(f(x))) \cap B(g(x), r(g(x)))$ for every $x \in M$.
+Thus the exact same alternating prism homotopy~\eqref{eq:prism-homotopy} shows that \emph{any} two refinement maps $f, g : M \to M$ satisfying this ball containment induce the same map on $H^q_g(P/Q)$; we use this in \Cref{sec:hyperplane-induction} to re-index balls near a hyperplane onto their orthogonal projections.
+\end{remark}
+
+\subsection{Direct Weighted \texorpdfstring{$\bar\partial$}{d-bar}-Vanishing for \texorpdfstring{$\cO$}{O}}\label{subsec:scalar-vanishing}
+
+\begin{theorem}[Scalar Controlled-Growth Cohomology Vanishing]\label{thm:scalar-vanishing}
+On the disjoint union $M = \bigsqcup_{\alpha} \C^n$, we have $H^q_g(\cO) = 0$ for every $q > 0$, and hence $H^q_g(\cO^a) = 0$ for every $q > 0$ and every $a \ge 1$.
+\end{theorem}
+
+\begin{proof}
+We divide the proof into three steps: reducing to global controlled-growth smooth $(0, q)$-forms via a double complex, solving $\dbar u = f$ in a weighted $L^2$ space with strictly linear imaginary weight, and bootstrapping pointwise bounds on all derivatives via interior elliptic regularity.
+
+\paragraph{Step 1: Reduction from \v{C}ech cochains to global smooth $(0, q)$-forms.}
+For $p, j \ge 0$ and an admissible radius $r$, let $\cE^{p, j}_r$ be the space of alternating \v{C}ech $p$-cochains on $\frakU_r$ taking values in smooth $(0, j)$-forms on each nonempty overlap $U_{z_0,\dots,z_p}$ such that for every fixed multi-index order $k \ge 0$, there exist $C_k > 0$ and $E_k \ge 1$ (uniform over all overlaps and copies) with $\|D^\gamma \omega_{z_0,\dots,z_p}(\zeta)\| \le \exp(C_k p_{E_k}(\zeta))$ for all $|\gamma| \le k$ and $\zeta \in U_{z_0,\dots,z_p}$.
+Put $\cE^{p, j} := \varinjlim_r \cE^{p, j}_r$, forming a first-quadrant double complex with horizontal differential $\delta : \cE^{p,j} \to \cE^{p+1,j}$ and vertical differential $(-1)^p\dbar : \cE^{p,j} \to \cE^{p,j+1}$.
+
+\emph{Horizontal exactness ($p > 0$).}
+Given an admissible radius $r$, take the bounded-multiplicity subcover $\frakV = \{B(s, r(s)) : s \in S\}$ from the proof of \Cref{lem:cohom-dim}.
+Fix a standard smooth bump $\psi \in C_c^\infty(B(0, 3/4))$ with $0 \le \psi \le 1$ and $\psi \equiv 1$ on $B(0, 1/2)$, set $\phi_s(w) := \psi((w - s)/r(s))$, and define the partition of unity $\chi_s := \phi_s / \sum_{s'\in S} \phi_{s'}$ for $s \in S$ (and $\chi_z \equiv 0$ for $z \notin S$).
+Since $\{B(s, r(s)/2) : s \in S\}$ covers $M$, $\sum_{s'\in S}\phi_{s'} \ge 1$ everywhere; local finiteness, multiplicity $\le B_n$, and comparability of radii on overlaps give uniform derivative bounds $|D^\gamma \chi_s(w)| \le C_\gamma r(w)^{-|\gamma|}$.
+For any $c \in \cE^{p, j}_r$ ($p \ge 1$), setting
+\[
+  (Kc)_{z_0,\dots,z_{p-1}} := \sum_{s \in S} \chi_s\, c_{s, z_0,\dots,z_{p-1}}
+\]
+(extending each term by $0$ outside $\operatorname{supp}(\chi_s) \Subset B(s, r(s))$) defines a controlled-growth cochain in $\cE^{p-1,j}_r$ obeying $\delta K + K\delta = \id$.
+For $p = 0$, $\ker(\delta : \cE^{0, j} \to \cE^{1, j})$ is precisely the space $\cE^{0,j}_g(M)$ of global smooth $(0, j)$-forms on $M$ all of whose fixed-order derivatives have uniform controlled growth.
+
+\emph{Vertical exactness ($j > 0$) and holomorphic kernel ($j = 0$).}
+At $j = 0$, $\ker(\dbar : \cE^{p,0} \to \cE^{p,1})$ consists of holomorphic cochains whose fixed-order derivatives have controlled growth; by \Cref{lem:radius-geom}(ii) and Cauchy's integral estimates on polydiscs of radius $r_{\mathrm{old}}(z_0)/(4\sqrt{n})$ inside $B(z_0, r_{\mathrm{old}}(z_0)/2) \subseteq U^{\mathrm{old}}_{z_0,\dots,z_p}$, every holomorphic cochain in $C^p(\cO)$ lies in $\ker(\dbar : \cE^{p,0} \to \cE^{p,1})$ after one refinement $r_{\mathrm{new}} \le r_{\mathrm{old}}/100$.
+For $j \ge 1$, let $\omega \in \cE^{p, j}_{r_{\mathrm{old}}}$ satisfy $\dbar \omega = 0$.
+Choose $r_{\mathrm{new}} \le r_{\mathrm{old}} / (100\sqrt{n} \cdot 2^n)$.
+On each nonempty new overlap $U^{\mathrm{new}}_{z_0,\dots,z_p}$, the concentric polydisc $P_0 = \Delta(z_0, R)^n$ with $R := r_{\mathrm{old}}(z_0)/(4\sqrt{n})$ lies inside $B(z_0, r_{\mathrm{old}}(z_0)/2) \subseteq U^{\mathrm{old}}_{z_0,\dots,z_p}$, while $U^{\mathrm{new}}_{z_0,\dots,z_p} \subseteq \Delta(z_0, 2^{-n} R)^n$.
+Rescaling $P_0$ to the unit polydisc $\Delta(0, 1)^n$, we solve $\dbar u = \omega$ inductively from the highest coordinate $k = n, n-1, \dots, 1$ appearing in $d\bar{z}_k$ on the nested polydiscs $\Delta(0, R_k)^n$ with $R_k := 2^{-(n-k)}$: writing $\omega = d\bar{z}_k \wedge a + b$ where $a, b$ contain no $d\bar{z}_\nu$ ($\nu \ge k$) and are holomorphic in $z_{k+1},\dots,z_n$, fix a smooth cutoff $\chi \in C_c^\infty(\Delta(0, R_k))$ equal to $1$ on $\Delta(0, R_k/2)$ and define
+\[
+  (T_k a)(z) := \frac{1}{\pi}\int_{\C} \frac{\chi(\zeta)\,a(z_1,\dots,z_{k-1},\zeta,z_{k+1},\dots,z_n)}{z_k - \zeta}\,dA(\zeta),
+\]
+where $dA(\zeta) = \frac{i}{2}\,d\zeta\wedge d\bar{\zeta}$ is Lebesgue area measure.
+By the Cauchy--Green formula (verified by Stokes' theorem on $\Delta(0, R_k) \setminus \Delta(z_k, \eps)$), $\partial_{\bar{z}_k}(T_k a) = a$ on $\Delta(0, R_k/2)$, and since $\chi(\zeta)$ does not depend on $z_\nu$ ($\nu > k$), $T_k a$ stays holomorphic in $z_{k+1},\dots,z_n$.
+Subtracting $\dbar(T_k a)$ eliminates $d\bar{z}_k$ while keeping the remainder $\dbar$-closed (hence holomorphic in $z_k,\dots,z_n$); after at most $n$ steps we reach $\Delta(0, 2^{-n})^n$ where the remainder is a $\dbar$-closed $(0, j)$-form ($j \ge 1$) with no $d\bar{z}_k$ components, hence $0$.
+Changing variables $\zeta = z_k - w$ moves all $z$-derivatives onto $\chi a$, and integrability of $|w|^{-1}$ on $\Delta(0, 2)$ implies that, after rescaling back to $\Delta(z_0, 2^{-n} R)^n \supseteq U^{\mathrm{new}}_{z_0,\dots,z_p}$, each derivative of order $\ell$ of the solution is bounded by derivatives of $\omega$ of order at most $\ell + n - 1$ multiplied by a fixed power of $R^{-1}$.
+Choosing the solution on strictly increasing tuples and extending alternatingly gives $u \in \cE^{p, j-1}_{r_{\mathrm{new}}}$ with $\dbar u = \omega$ (with the single refinement $r_{\mathrm{new}}$ independent of derivative order $\ell$).
+
+Comparing the two filtrations of this first-quadrant double complex yields canonical isomorphisms $H^q_g(\cO) \cong H^q(\cE^{0,\bullet}_g(M), \dbar)$ for all $q \ge 0$.
+In particular, for $q > n$, $\cE^{0, q}_g(M) = 0$ identically, so $H^q_g(\cO) = 0$ immediately.
+
+\paragraph{Step 2: Global weighted $L^2$ solution of $\dbar u = f$.}
+Fix $1 \le q \le n$ and a global $\dbar$-closed form $f \in \cE^{0,q}_g(M)$ satisfying $\|D^\gamma f(z)\| \le \exp(C_k p_{E_k}(z))$ for all $|\gamma| \le k$ uniformly across all copies in $M$.
+On each copy (with budget $L \ge 2$), consider the smooth real-valued weight
+\begin{equation}\label{eq:hormander-weight}
+  \Phi(z) := A\Bigl(\sqrt{1 + \|\Im z\|^2} + \bigl(L + 2 + \log(1 + \|z\|^2)\bigr)^D\Bigr),
+\end{equation}
+with integers $A, D \ge 1$ to be chosen uniformly across all copies.
+Writing $y = \Im z$ and $h(z) := \log(1 + \|z\|^2)$, direct differentiation gives
+\begin{align*}
+  \partial_{z_j\bar{z}_k}\sqrt{1 + \|y\|^2} &= \frac{1}{4}\,\frac{(1+\|y\|^2)\delta_{jk} - y_j y_k}{(1+\|y\|^2)^{3/2}} \ge 0, \\
+  \partial_{z_j\bar{z}_k} h(z) &= \frac{(1+\|z\|^2)\delta_{jk} - \bar{z}_j z_k}{(1+\|z\|^2)^2} \ge (1+\|z\|^2)^{-2}\delta_{jk}.
+\end{align*}
+Because $\phi(t) := (L + 2 + t)^D$ satisfies $\phi'(t) = D(L+2+t)^{D-1} \ge 1$ and $\phi''(t) \ge 0$ for all $t \ge 0$ ($L \ge 2, D \ge 1$), the complex Hessian of $\Phi$ satisfies
+\begin{equation}\label{eq:levi-lower}
+  \bigl(\Phi_{z_j\bar{z}_k}(z)\bigr) \ge c(z) I_n, \qquad c(z) := (1 + \|z\|^2)^{-2}.
+\end{equation}
+Since $\log(2+\|z\|) \le 2 + \log(1+\|z\|^2)$, we have $L + 2 + \log(1+\|z\|^2) \ge H(z)$.
+Choosing $D := E_0$ and $A \ge 2C_0 + (2n + 5)$ gives $c(z)^{-1}|f(z)|^2 e^{-\Phi(z)} \le (1 + \|z\|^2)^{-(2n+3)}$ on every copy, whence
+\[
+  \int_{\C^n} c(z)^{-1}|f(z)|^2 e^{-\Phi(z)}\,dV(z) \le C'
+\]
+for a constant $C'$ depending only on $n$ (independent of the copy and of $L \ge 2$).
+
+Work on one copy $\C^n$ in the weighted Hilbert space $L^2_{(0,\bullet)}(\C^n, e^{-\Phi})$ with inner product $(\alpha, \beta)_\Phi = \int \langle\alpha,\beta\rangle e^{-\Phi}\,dV$.
+Let $S := \dbar : L^2_{(0,q-1)}(\Phi) \to L^2_{(0,q)}(\Phi)$ and $T := \dbar : L^2_{(0,q)}(\Phi) \to L^2_{(0,q+1)}(\Phi)$ be the maximal closed extensions of $\dbar$, with Hilbert adjoint $S^* = \dbar^*_\Phi$.
+On compactly supported smooth $(0, q)$-forms $v = \sum'_{|J|=q} v_J d\bar{z}_J$, setting $\delta_j := \partial_{z_j} - \Phi_{z_j}$ gives $(\dbar^*_\Phi v)_I = -\sum_{j=1}^n \delta_j v_{jI}$ (with $v_{jI}$ extended antisymmetrically) and $[\delta_j, \partial_{\bar{z}_k}] = \Phi_{z_j\bar{z}_k}$.
+Integrating by parts and applying~\eqref{eq:levi-lower} yields the Bochner--Kodaira--H\"ormander identity
+\begin{align}\label{eq:hormander-id}
+  \|\dbar v\|_\Phi^2 + \|\dbar^*_\Phi v\|_\Phi^2
+  &= \sum_{j, |J|=q}' \|\partial_{\bar{z}_j} v_J\|_\Phi^2
+     + \int_{\C^n} \sum_{|I|=q-1}' \sum_{j,k=1}^n \Phi_{z_j\bar{z}_k}\,v_{jI}\overline{v_{kI}}\,e^{-\Phi}\,dV \notag \\
+  &\ge \int_{\C^n} c(z)|v(z)|^2 e^{-\Phi(z)}\,dV(z).
+\end{align}
+We verify that $C_c^\infty$ forms are dense in $\Dom(T) \cap \Dom(S^*)$ for the graph norm $\|v\|_\Phi + \|Tv\|_\Phi + \|S^* v\|_\Phi$ (and likewise in $\Dom(S)$ for the $S$-graph norm, confirming that $S^*$ is the maximal distributional extension of $\vartheta_\Phi = -\sum_j \delta_j \iota_j$).
+Indeed, for a radial cutoff $\eta_R(z) = \eta(z/R)$ with $\eta \equiv 1$ on $B(0, 1)$, $\operatorname{supp}(\eta) \subset B(0, 2)$, and $|\nabla \eta_R| = O(1/R)$, the commutator of $\eta_R$ with both $\dbar$ and the formal adjoint $\vartheta_\Phi$ depends only on $\nabla\eta_R$ (the zeroth-order potential $\Phi_{z_j}$ commutes with multiplication by $\eta_R$), so $\eta_R v \to v$ in the combined graph norm as $R \to \infty$ regardless of the growth of $\nabla\Phi$.
+Once $v$ has compact support, $e^{-\Phi}$ is bounded above and below and $\Phi_{z_j}$ is smooth and bounded on a fixed neighborhood of $\operatorname{supp}(v)$, while the first-order principal parts $\dbar$ and $\vartheta_0$ have constant coefficients; standard Friedrichs mollification therefore converges in the combined graph norm.
+Thus~\eqref{eq:hormander-id} holds for all $v \in \Dom(T) \cap \Dom(S^*)$.
+
+Now take any $v \in \Dom(S^*)$ and decompose $v = v_0 + v_1$ orthogonally with $v_0 \in \ker T$ and $v_1 \in (\ker T)^\perp$.
+Since $\im S \subseteq \ker T$, we have $v_1 \in (\im S)^\perp = \ker S^* \subseteq \Dom(S^*)$, so $v_0 \in \Dom(T) \cap \Dom(S^*)$ with $T v_0 = 0$ and $S^* v_0 = S^* v$.
+Because $f \in \ker T$, Cauchy--Schwarz and~\eqref{eq:hormander-id} give
+\[
+  |(f, v)_\Phi| = |(f, v_0)_\Phi|
+  \le \Bigl(\int c^{-1}|f|^2 e^{-\Phi}\Bigr)^{1/2} \Bigl(\int c|v_0|^2 e^{-\Phi}\Bigr)^{1/2}
+  \le (C')^{1/2}\,\|S^* v\|_\Phi.
+\]
+By Riesz representation on $\overline{\im S^*} \subseteq L^2_{(0,q-1)}(\Phi)$, there exists $u \in \overline{\im S^*}$ such that $(f, v)_\Phi = (u, S^* v)_\Phi$ for all $v \in \Dom(S^*)$ and $\|u\|_\Phi^2 \le C'$.
+Thus $u \in \Dom(S^{**}) = \Dom(S)$ solves $\dbar u = f$, and since $u \in \overline{\im S^*} = (\ker S)^\perp$ and (for $q \ge 2$) $\im(\dbar_{q-2}) \subseteq \ker S$ (where $\dbar_{q-2} : \Dom(\dbar_{q-2}) \to L^2_{(0,q-1)}(\Phi)$ is the maximal closed extension), we obtain $u \in (\im\dbar_{q-2})^\perp = \ker(\dbar_{q-2}^*)$, i.e., $\dbar^*_\Phi u = 0$ (vacuously for $q = 1$).
+
+\paragraph{Step 3: Interior elliptic Sobolev bootstrap back to pointwise derivatives.}
+On any unit ball $B(z_0, 1)$, $\sup_{B(z_0,1)}\Phi \le C_1 p_D(z_0)$, so $\|u\|_{L^2(B(z_0,1))} \le (C')^{1/2} e^{\frac{1}{2}C_1 p_D(z_0)}$.
+Stacking $\dbar u = f$ and $\dbar^*_\Phi u = 0$ produces the constant-principal-part first-order system
+\begin{equation}\label{eq:elliptic-sys}
+  \cL u := (\dbar u,\, \dbar^* u) = \Bigl(f,\; -\sum_{j=1}^n \Phi_{z_j}\,\iota_j u\Bigr)
+\end{equation}
+in the sense of distributions (where $\dbar^*$ is the unweighted formal adjoint, and the second component is omitted for $q = 1$).
+By the exterior-contraction anticommutation relations, the principal symbol of $\cL$ satisfies $\|\sigma(\cL)(\xi)w\|^2 = \frac{1}{4}\|\xi\|^2\|w\|^2$ for all $\xi \in \R^{2n}$ and all $(0, q-1)$-covectors $w$.
+For any $0 < \rho_1 < \rho_2 \le 1$, choosing a smooth cutoff $\chi \in C_c^\infty(B(z_0, \rho_2))$ with $\chi \equiv 1$ on $B(z_0, \rho_1)$, applying $\cL$ to $\chi u$, mollifying (which commutes with the constant-coefficient operator $\cL$), and applying Plancherel's theorem yields
+\[
+  \|u\|_{H^1(B(z_0,\rho_1))} \le C_{\rho_1,\rho_2}\bigl(\|\cL u\|_{L^2(B(z_0,\rho_2))} + \|u\|_{L^2(B(z_0,\rho_2))}\bigr).
+\]
+Differentiating~\eqref{eq:hormander-weight} via Fa\`a di Bruno's formula shows that for every fixed order $m \ge 1$, all derivatives of $\sqrt{1+\|\Im z\|^2}$ and $\log(1+\|z\|^2)$ of order $m$ are uniformly bounded on $\C^n$, so $|D^\alpha \Phi(z)| \le C_{m,A,D}(1 + p_D(z))$ for all $|\alpha| = m$ uniformly across all copies and all $L \ge 2$.
+Iterating the elliptic estimate $k + n + 1$ times on shrinking concentric balls $B(z_0, 1) \supset \dots \supset B(z_0, 1/2)$ multiplies the bound by a fixed power of $(1 + p_D(z_0))$ and invokes only derivatives of $f$ up to order $k + n$, yielding $\|u\|_{H^{k+n+1}(B(z_0,1/2))} \le \exp(C'_k p_{E'_k}(z_0))$ uniformly across all copies.
+By the local Sobolev embedding $H^{k+n+1}(B(z_0, 1/2)) \hookrightarrow C^k(\overline{B(z_0, 1/2)})$, $u$ is smooth and belongs to $\cE^{0,q-1}_g(M)$ with $\dbar u = f$.
+This proves $H^q_g(\cO) = 0$ for all $q > 0$, and taking direct sums gives $H^q_g(\cO^a) = 0$.
+\end{proof}

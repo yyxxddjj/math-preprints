@@ -1,0 +1,335 @@
+\section{Two-Scale Separation, Local Division, and Uniform Artin--Rees}\label{sec:two-scale-local}
+
+This section builds the local quantitative and algebraic-analytic foundation of our proof.
+In \Cref{subsec:two-scale}, we combine \Cref{thm:ext-qeg3}(i) with Wilkie's valuation inequality (\Cref{thm:ext-wilkie-val}) to separate dyadic exponential shifts $2^{a_j}$ from low-bit-length parameters, keeping growth weights strictly linear in $\|\Im z\|$ (\Cref{thm:two-scale,cor:box-readout}).
+In \Cref{subsec:local-div}, we prove a parameter-definable local division lemma for arbitrary holomorphic right-hand sides (\Cref{lem:local-div}) and upgrade it to uniform controlled radii across Gaussian-integer boxes (\Cref{lem:box-div}).
+In \Cref{subsec:artin-rees}, we transfer kernel generation and submodule membership to formal power series over an ultraproduct (\Cref{lem:taylor-ultra}) and deduce a uniform Artin--Rees stabilization index across all parameters and centers (\Cref{lem:artin-rees,cor:artin-rees-conseq}).
+
+\subsection{Two-Scale Separation and Linear Imaginary Growth}\label{subsec:two-scale}
+
+Let $L \ge 2$ be a budget parameter.
+We say that a fixed-length tuple $u \in \R^m$ consists of \emph{low-bit-length parameters} (at budget $L$, with respect to a fixed format) if each coordinate $u_j$ is uniquely specified in $\Rstr$ by a bounded first-order formula of a fixed graph format---meaning a fixed bound on the total number of variables, a fixed collection of restricted elementary graph slots ($\exp|_{[0,1]}, \sin|_{[0,1]}, \cos|_{[0,1]}$) after compactifying real variables to $(-1,1) \subset I = [-1,1]$ via $x \mapsto x/(1+|x|)$, prenex bounded quantifiers on $I$, and dense integer-coefficient polynomial comparisons---whose total dense binary bit-length (in particular bounding the number of atoms, all polynomial degrees, and all integer coefficient bit-lengths) is at most $L^C$ for a fixed constant $C \ge 1$ independent of the input.
+Complex numbers are encoded by their real and imaginary parts.
+
+\begin{lemma}[Basic properties of low-bit-length parameters]\label{lem:low-bit-basic}
+Fix a graph format and bit-length exponent $C \ge 1$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item There exists a constant $C' \ge 1$, depending only on the fixed format and $C$, such that every nonzero low-bit-length parameter $x \in \R^\times$ at budget $L \ge 2$ obeys
+  \begin{equation}\label{eq:low-bit-sep}
+    \bigl|\log|x|\bigr| \le L^{C'}.
+  \end{equation}
+  \item Low-bit-length parameters are closed under any fixed parameter-free $\Rstr$-definable partial function (with a new fixed format and fixed exponent $C''$ depending only on the function and original format).
+  \item Any algebraic number $\alpha \in \Qb$ of absolute degree at most $L^C$ and absolute logarithmic Weil height at most $L^C$ has real and imaginary parts that are low-bit-length parameters at budget $L$ (with fixed format and fixed exponent depending only on $C$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(i)}, represent $\exp|_{[0,1]}$ and $(\cos|_{[0,1]}, \sin|_{[0,1]})$ inside \Cref{thm:ext-qeg3}(i) using multiplicative torus factors $G_j = \G_m$ with closed affine embedding $U_j = \G_m \hookrightarrow \A^2$, $w \mapsto (w, w^{-1})$, and algebraic affine maps $L_j(t) = (t_k+1)/2$ or $i(t_k+1)/2$ (satisfying $\exp_{\G_m}(L_j I^s) \subset U_j$).
+Every fixed $\Rstr$-formula is unnested by introducing auxiliary variables for the arguments and values of each restricted elementary function, scaled affinely into $I = [-1,1]$; compactifying every real variable via $\tilde{x} = x/(1+|x|) \in (-1,1)$, splitting into finitely many sign orthants, and clearing positive denominators preserves dense integer polynomial bit-length up to $L^{O(C)}$.
+For a nonzero low-bit-length parameter $x$, both $c_1 := |x|/(1+|x|) \in (0,1)$ and $c_2 := 1/(1+|x|) \in (0,1)$ are uniquely specified in $I$ in the format of \Cref{thm:ext-qeg3}(i) with input bit-length $H \le L^{O(C)}$.
+Applying \Cref{thm:ext-qeg3}(i) to $c_1$ and $c_2$ with the linear polynomial $P(T) = T$ yields $c_1 > 2^{-L^{C_1}}$ and $c_2 > 2^{-L^{C_1}}$, hence $2^{-L^{C_1}} < |x| < 2^{L^{C_1}}$ and~\eqref{eq:low-bit-sep}.
+
+For~\textup{(ii)}, if $y = F(u_1,\dots,u_m)$ for a fixed $\Rstr$-definable partial function $F$ and low-bit-length parameters $u_j$ uniquely defined by $\Phi_j(u_j)$, then $y$ is uniquely defined by $\exists u_1\cdots\exists u_m\,(\bigwedge_{j=1}^m \Phi_j(u_j) \land y = F(u_1,\dots,u_m))$.
+Unnesting and prenexing yields a single fixed format with integer data length $L^{O(C)}$.
+
+For~\textup{(iii)}, let $M \in \Z[X]$ be the primitive minimal polynomial of $\alpha$.
+By standard Mahler-measure and discriminant root-separation bounds, the coefficients of $M$ have binary length $L^{O(C)}$, $|\alpha| \le 2^{L^{O(C)}}$, and distinct roots of $M$ are separated by at least $2^{-L^{O(C)}}$.
+Thus $\alpha = a + bi$ is isolated by a two-dimensional rational rectangle $[p_1/q, p_2/q] \times [r_1/q, r_2/q]$ of binary length $L^{O(C)}$ (simultaneously separating conjugate pairs $a \pm bi$), so $a$ is uniquely specified by $\exists y\,(\Re M(a+iy)=0 \land \Im M(a+iy)=0 \land (a,y)\in\text{rectangle})$ (and symmetrically for $b$ by quantifying over $x$) in fixed format and dense bit-length $L^{O(C)}$.
+\end{proof}
+
+We now establish the key two-scale theorem separating arbitrary dyadic integer powers $2^{a_j}$ from low-bit-length parameters.
+
+\begin{theorem}[Two-Scale Separation]\label{thm:two-scale}
+Fix a nonnegative integer $s$, a low-bit-length parameter format with exponent $C_0$, and a parameter-free $\Rstr$-definable real-valued partial function $F$.
+There exist constants $C, D \ge 1$ (depending only on $s$, the fixed format, $C_0$, and $F$) such that for every budget $L \ge 2$, every low-bit-length parameter tuple $u$ at budget $L$, and every integer tuple $(a_1,\dots,a_s) \in \Z^s$, whenever $y = F(u, 2^{a_1},\dots,2^{a_s})$ is defined and nonzero,
+\begin{equation}\label{eq:two-scale}
+  \bigl|\log|y|\bigr| \le C\max_{1\le j\le s}|a_j| + L^D,
+\end{equation}
+where $\max_\varnothing := 0$.
+\end{theorem}
+
+\begin{proof}
+Suppose for the sake of contradiction that no such constants $C, D$ exist.
+Then for every integer $i \ge 2$ there exist a budget $L_i \ge 2$, a low-bit-length tuple $u^{(i)}$ at budget $L_i$, integers $a_1^{(i)},\dots,a_s^{(i)} \in \Z$, and a nonzero value $y^{(i)} = F(u^{(i)}, 2^{a_1^{(i)}},\dots,2^{a_s^{(i)}})$ violating~\eqref{eq:two-scale} for $(C, D) = (i, i^2)$:
+\[
+  \bigl|\log|y^{(i)}|\bigr| > i\max_{1\le j\le s}|a_j^{(i)}| + L_i^{i^2}.
+\]
+Set $\widetilde{L}_i := i L_i \ge L_i$.
+Because $L_i \ge 2$ and $2^{i-1} \ge i$ for all $i \ge 2$, we have $L_i^{i-1} \ge i$ and hence $L_i^{i^2} = (L_i^{i-1} L_i)^i \ge (i L_i)^i = \widetilde{L}_i^i$.
+Moreover, $u^{(i)}$ remains a low-bit-length tuple at budget $\widetilde{L}_i$, and $\widetilde{L}_i \ge 2i \to \infty$.
+
+Fix a nonprincipal ultrafilter $\scrU$ on $\Z_{\ge 2}$, and form the ultraproduct $\mathcal{U}^* := \prod_{\scrU}(\R, +, \cdot, <, \exp, \sin|_{[0,1]}, \cos|_{[0,1]}, \Z)$ of the real field enriched with global exponentiation (hence $\log$ on positive elements) and the integer predicate $\Z$.
+Let $\Rstr^*$ be the $\cL_{\Rstr}$-reduct of $\mathcal{U}^*$; then $\Rstr^*$ is an elementary extension of $\Rstr$.
+Write $L := [\widetilde{L}_i]_{\scrU}$, $u := [u^{(i)}]_{\scrU}$, $a_j := [a_j^{(i)}]_{\scrU} \in \Z^*$, and $y := [y^{(i)}]_{\scrU} \in (\Rstr^*)^\times$.
+Then $L$ is positive infinite and for every standard integer $i \ge 2$,
+\begin{equation}\label{eq:two-scale-contra}
+  \bigl|\log|y|\bigr| > i\max_{1\le j\le s}|a_j| + L^i.
+\end{equation}
+
+Let $K \subseteq \Rstr^*$ be the set of all elements $x = [x^{(i)}]_{\scrU} \in \Rstr^*$ for which there exist a standard graph format and a standard exponent $d \ge 1$ such that, for $\scrU$-almost all $i$, $x^{(i)}$ is a low-bit-length parameter at budget $\widetilde{L}_i$ in that format with exponent $d$.
+By \Cref{lem:low-bit-basic}(ii), $K$ is closed under all parameter-free $\Rstr$-definable partial functions, i.e., $K = \dcl_{\Rstr}(K)$.
+Since $\Rstr$ has definable Skolem functions~\cite[Chapter~6, Proposition~1.2]{vdD98}, $K \preceq \Rstr^*$ is an elementary substructure.
+By \Cref{lem:low-bit-basic}(i) and \L o\'s's theorem, every nonzero element $\kappa \in K^\times$ satisfies $|\log|\kappa|| \le L^{d'}$ for some standard integer $d' \ge 1$.
+Observe that $K$ contains the infinite element $\lfloor L\rfloor$ (whose binary length is $O(\log L) \le L$), as well as $2^b$ for every hyperinteger $b \in \Z^*$ obeying $|b| \le L^d$ for some standard $d \ge 1$: indeed, for $b^{(i)} \in \Z$ with $|b^{(i)}| \le \widetilde{L}_i^d$, the integer $2^{|b^{(i)}|}$ has binary length $|b^{(i)}| + 1 \le \widetilde{L}_i^d + 1$, so $2^{b^{(i)}}$ is uniquely defined by a linear integer equation of bit-length $O(\widetilde{L}_i^d)$ (in a fixed format with one variable and one dummy $\G_m$-slot).
+
+Equip $\Rstr^*$ with the natural standard-bounded valuation ring $\cO^* := \operatorname{conv}_{\Rstr^*}(\R) = \{x \in \Rstr^* : |x| \le N\text{ for some }N \in \N\}$.
+By \Cref{thm:ext-wilkie-val}, $\cO^*$ is a $T$-convex valuation ring of $\Rstr^*$ (for $T = \operatorname{Th}(\Rstr)$).
+Consequently, for any elementary substructure $N \preceq \Rstr^*$, $\cO_N := \cO^* \cap N$ is a $T$-convex valuation ring of $N$: it is nonempty, convex, and closed under every $\varnothing$-definable continuous function $g : N \to N$ because $g(\cO_N) \subseteq g(\cO^*) \cap N \subseteq \cO^* \cap N = \cO_N$.
+Note that $\cO_K \neq K$ since $\lfloor L\rfloor \in K \setminus \cO_K$.
+Let $v : (\Rstr^*)^\times \to \Gamma^*$ be the Krull valuation attached to $\cO^*$, and write $\Gamma_N := v(N^\times)$ for $N \preceq \Rstr^*$.
+
+Consider the standard $\Q$-vector space $V := \Span_{\Q}\{a_1,\dots,a_s\} \subseteq \Q^*$ and its subspace $V_0 := \{w \in V : |w| \le L^d\text{ for some standard }d \ge 1\}$.
+Choose a subset $\{a_{j_1},\dots,a_{j_d}\} \subseteq \{a_1,\dots,a_s\}$ ($0 \le d \le s$) projecting to a $\Q$-basis of $V/V_0$, and let $M := \dcl_{\Rstr}(K \cup \{2^{a_{j_1}},\dots,2^{a_{j_d}}\}) \preceq \Rstr^*$.
+For every $j \in \{1,\dots,s\}$, there exist standard integers $q \ge 1$ and $p_1,\dots,p_d \in \Z$ such that $b_j := q a_j - \sum_{\ell=1}^d p_\ell a_{j_\ell} \in V_0 \cap \Z^*$.
+Hence $|b_j| \le L^{d_j}$ for some standard $d_j$, so $2^{b_j} \in K_{>0}$ and $(2^{a_j})^q = 2^{b_j}\prod_{\ell=1}^d (2^{a_{j_\ell}})^{p_\ell} \in M_{>0}$.
+Because positive $q$-th roots are $\Rstr$-definable, $2^{a_j} \in M$ for all $j = 1,\dots,s$.
+Since $u \in K^m \subseteq M^m$, we obtain $y = F(u, 2^{a_1},\dots,2^{a_s}) \in M^\times$.
+
+We claim that $v(2^{a_{j_1}}),\dots,v(2^{a_{j_d}})$ are $\Q$-linearly independent modulo $\Gamma_K$.
+Otherwise, clearing denominators yields standard integers $c_1,\dots,c_d \in \Z$, not all zero, and $\kappa \in K^\times$ such that $v(2^b) = v(\kappa)$ where $b := \sum_{\ell=1}^d c_\ell a_{j_\ell} \in \Z^*$.
+Thus $N^{-1}|\kappa| \le 2^b \le N|\kappa|$ for some standard $N \ge 1$.
+Taking $\log$ in $\mathcal{U}^*$ gives $|b\log 2 - \log|\kappa|| \le \log N$, and since $|\log|\kappa|| \le L^{d'}$ for a standard $d'$, we deduce $|b| \le L^{d'+1}$, so $b \in V_0$, contradicting $\Q$-independence of $a_{j_1},\dots,a_{j_d}$ modulo $V_0$.
+
+Because $\Rstr$ is polynomially bounded with field of exponents $\Lambda = \Q$ (\Cref{subsec:notation}) and $(M, \cO_M)$ is a $T^{\cO}$-extension of $(K, \cO_K)$ with $\rk_{\cL}(M | K) \le d$, Wilkie's valuation inequality (\Cref{thm:ext-wilkie-val}) gives
+\[
+  \dim_{\Q}(\Gamma_M / \Gamma_K) \le \rk_{\cL}(M | K) \le d.
+\]
+Hence $v(2^{a_{j_1}}),\dots,v(2^{a_{j_d}})$ form a $\Q$-basis of $\Gamma_M / \Gamma_K$.
+Since $y \in M^\times$, there exist standard rationals $r_1,\dots,r_d \in \Q$, an element $\kappa \in K^\times$, and a standard integer $N \ge 1$ such that
+\[
+  N^{-1} \le |y|\,|\kappa|^{-1}\prod_{\ell=1}^d 2^{-r_\ell a_{j_\ell}} \le N.
+\]
+Taking $\log$ in $\mathcal{U}^*$ and using $|\log|\kappa|| \le L^{d'}$ yields
+\[
+  \bigl|\log|y|\bigr| \le \log N + L^{d'} + \Bigl(\sum_{\ell=1}^d |r_\ell|\log 2\Bigr)\max_{1\le j\le s}|a_j|,
+\]
+which contradicts~\eqref{eq:two-scale-contra} for every standard integer $i > \max\bigl(d'+1, \sum_\ell |r_\ell|\log 2 + 1\bigr)$.
+\end{proof}
+
+We now pass to growth weights on $\C^n$ (or a countable disjoint union of copies of $\C^n$, each carrying its own budget $L \ge 2$ and low-bit-length coefficients in a common fixed format).
+Define the weight functions
+\begin{equation}\label{eq:weight-def}
+  H(z) := L + \log(2 + \|z\|), \qquad p_D(z) := \|\Im z\| + H(z)^D \qquad (D \ge 1).
+\end{equation}
+We say that a function $\varphi$ has \emph{controlled growth} (uniformly across all copies) if $|\varphi(z)| \le \exp(C p_D(z))$ for fixed constants $C > 0$ and $D \ge 1$ independent of the copy and budget $L$; a positive radius function $\rho$ has a \emph{controlled lower bound} if $\rho^{-1}$ has controlled growth.
+Controlled growth is preserved by fixed finite sums, products, fixed powers, and unit-distance shifts (up to enlarging $C$).
+
+On a fixed closed box $Q_a = a + [-R_0, R_0]^n + i[-R_0, R_0]^n$ around a Gaussian integer $a \in \Z[i]^n$, consider a fixed-degree polynomial or Laurent polynomial $P(z, e^{iz_1},\dots,e^{iz_n})$ with low-bit-length coefficients at budget $L$.
+Substituting $z = a + w$ with $w \in [-R_0, R_0]^n + i[-R_0, R_0]^n$, write $a_j = \alpha_j + i\beta_j$ ($\alpha_j,\beta_j \in \Z$) and choose integers $m_j := \lfloor -\beta_j / \log 2\rfloor$ and $k_j := \lfloor \alpha_j / (2\pi)\rfloor$, so that
+\begin{equation}\label{eq:dyadic-norm}
+  e^{i a_j} = 2^{m_j}\exp\bigl(i a_j - m_j\log 2 - 2\pi i k_j\bigr),
+  \qquad |m_j| \le C(1 + |\Im a_j|),
+\end{equation}
+both real and imaginary parts of $i a_j - m_j\log 2 - 2\pi i k_j$ lie in fixed compact rational intervals, and $a_j, m_j, k_j$ have binary length $O(\log(2+\|a\|)) \le O(H(a))$.
+Since $\pi$ and $\log 2$ are $\varnothing$-definable in $\Rstr$ and $e^{iw_j}$ is $\Rstr$-definable on the fixed box $w \in [-R_0,R_0]^n + i[-R_0,R_0]^n$, \Cref{thm:two-scale} immediately yields the following box readout principle.
+
+\begin{corollary}[Box Readout with Linear Imaginary Growth]\label{cor:box-readout}
+Fix a format for matrices of fixed-degree Laurent polynomials in $(z, E(z))$ with low-bit-length coefficients at budget $L \ge 2$, a fixed box radius $R_0 \ge 1$, a fixed integer $t \ge 0$, and a fixed $\Rstr$-definable relation selecting a unique nonzero real output $y$ from the box data on $Q_a$ together with $t$ auxiliary dyadic scales $2^{-b_1},\dots,2^{-b_t}$ where $b_j \in \Z$ satisfy $|b_j| \le C_1 p_{D_1}(a)$.
+Then $|y|$ and $|y|^{-1}$ have controlled growth uniformly over all $a \in \Z[i]^n$ and all copies:
+\[
+  \bigl|\log|y|\bigr| \le C' p_{D'}(a)
+\]
+for constants $C', D' \ge 1$ depending only on the fixed format, $R_0$, $t$, $C_1$, and $D_1$.
+In particular, the same estimate holds for any definable supremum or infimum over all centers $z \in Q_a$ provided it is proved to be finite and strictly positive.
+\end{corollary}
+
+\begin{proof}
+By~\eqref{eq:dyadic-norm} and \Cref{lem:low-bit-basic}(ii), all normalized coefficients on $Q_a$ apart from the dyadic factors $2^{m_j}$ and $2^{-b_\ell}$ are low-bit-length parameters at budget $H(a)$.
+Applying \Cref{thm:two-scale} with exponents $(m_1,\dots,m_n, -b_1,\dots,-b_t)$ gives
+\[
+  \bigl|\log|y|\bigr| \le C\max\bigl(\max_j |m_j|,\, \max_\ell |b_\ell|\bigr) + H(a)^D \le C' p_{\max(D, D_1)}(a),
+\]
+using $|m_j| \le C_0(1 + \|\Im a\|)$ and $|b_\ell| \le C_1(\|\Im a\| + H(a)^{D_1})$.
+For a definable supremum or infimum over $Q_a$, the quantifier over $z \in Q_a$ is part of the fixed $\Rstr$-formula, so arbitrary real centers $z$ are never passed as external low-bit-length inputs.
+\end{proof}
+
+\subsection{Definable Local Matrix Division}\label{subsec:local-div}
+
+We next prove a purely analytic-definable local division lemma whose shrinking radius $\rho$ and norm constant $M$ depend definably on the matrix alone, while accommodating arbitrary bounded holomorphic right-hand sides $g$.
+
+\begin{lemma}[Definable Local Matrix Division]\label{lem:local-div}
+Let $A_\lambda \in \Mat_{k\times m}(\cO(U_\lambda))$ be a fixed-size family of holomorphic matrices on open sets $U_\lambda \subseteq \C^n$ that is $\Rstr$-definable in the parameter tuple $\lambda \in \R^N$ (meaning the set $\{(\lambda, z) : z \in U_\lambda\}$ and the real and imaginary parts of $A_\lambda(z)$ are $\Rstr$-definable).
+There exist $\Rstr$-definable functions $\rho(\lambda, p, r) \in (0, r/2)$ and $M(\lambda, p, r) \ge 1$, defined whenever $p \in U_\lambda$, $0 < r \le 1$, and $B(p, r) \subseteq U_\lambda$, with the following property: for \emph{every} bounded holomorphic column vector $g \in \cO(B(p, r))^k$ whose germ $g_\zeta$ lies in $A_{\lambda,\zeta}\cO_{\C^n,\zeta}^m$ at every $\zeta \in B(p, r)$, there exists $v \in \cO(B(p, \rho))^m$ satisfying
+\begin{equation}\label{eq:local-div}
+  A_\lambda v = g \quad\text{on }B(p, \rho), \qquad
+  \sup_{B(p, \rho)}\|v\| \le M\sup_{B(p, r)}\|g\|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $n \ge 0$.
+When $n = 0$, $A_\lambda$ is a constant $k \times m$ complex matrix of rank $r_0$; choosing an invertible $r_0 \times r_0$ submatrix $D$ (or $v = 0$ if $r_0 = 0$) and setting $v_1 = D^{-1} g_{\mathrm{first}}$, $v_2 = 0$ solves $A_\lambda v = g$ for every $g \in \im A_\lambda$ with a definable norm bound $M = \max(1, \|D^{-1}\|)$ (and any $\rho \in (0, r/2)$).
+
+Now let $n \ge 1$ and write $A := A_\lambda$.
+Since $B(p, r)$ is connected, the generic rank $r_0 \in \{0,\dots,\min(k,m)\}$ of $A$ on $B(p, r)$ and the choice of an $r_0 \times r_0$ submatrix $D$ with $f := \det D \not\equiv 0$ on $B(p, r)$ are $\Rstr$-definable conditions (testing $\exists z \in B(p, r),\, f(z) \neq 0$).
+If $r_0 = 0$, then $A \equiv 0$, so $g \equiv 0$ and $v = 0$ works with $\rho = r/4$, $M = 1$.
+Assume $r_0 \ge 1$; permuting rows and columns (finitely many definable branches) places $D$ in the upper-left block, with remaining columns of the first $r_0$ rows forming $E \in \Mat_{r_0\times(m-r_0)}(\cO(B(p, r)))$.
+Splitting $v = (v_1, v_2)$ and letting $g_{\mathrm{first}}$ denote the first $r_0$ entries of $g$, consider
+\begin{equation}\label{eq:adjugate-red}
+  f v_1 = b - B v_2, \qquad b := \adj(D) g_{\mathrm{first}}, \qquad B := \adj(D) E.
+\end{equation}
+On the dense open subset $\{f \neq 0\} \cap B(p, \rho)$, every remaining row of $A$ is a meromorphic linear combination of the first $r_0$ rows (by maximality of $r_0$), and since $g_\zeta \in A_\zeta \cO_{\C^n,\zeta}^m$ everywhere on $B(p, r)$, any holomorphic solution $(v_1, v_2)$ of~\eqref{eq:adjugate-red} satisfies $Av = g$ on $\{f \neq 0\} \cap B(p, \rho)$ and hence on all of $B(p, \rho)$ by the identity theorem.
+If $f(p) \neq 0$, pick definably $\rho \in (0, r/2)$ so that $\overline{B(p, \rho)} \subset B(p, r)$ and $|f| \ge |f(p)|/2$ on $\overline{B(p, \rho)}$, and set $v_2 = 0$, $v_1 = D^{-1} g_{\mathrm{first}}$; compactness of $\overline{B(p, \rho)}$ gives a definable norm bound $M$.
+
+Assume now that $f(p) = 0$.
+Translating $p$ to $0$, choose definably a unitary matrix $U \in U(n)$ (preserving $B(0, r)$) such that in rotated coordinates $(u, t) \in \C^{n-1} \times \C$, the one-variable slice $t \mapsto f(0, t)$ is not identically zero on $\Delta(0, r)$.
+Pick definably radii $0 < r_1 < r_3 < r_2 < r$ and $\delta \in (0, r)$ with $\delta^2 + r_2^2 < r^2$ (so the closed cylinder $\overline{B_{n-1}(0, \delta)} \times \overline{\Delta(0, r_2)}$ lies inside $B(0, r)$, where $A$ is bounded) such that $f(u, t) \neq 0$ whenever $\|u\| \le \delta$ and $r_1 \le |t| \le r_2$, while $f(0, t) = 0$ on $|t| \le r_1$ has only the root $t = 0$.
+Let $d \ge 1$ be the vanishing order of $t \mapsto f(0, t)$ at $t = 0$.
+We claim that $d$ is bounded by a uniform integer $N$ across the entire definable family (see also~\cite[p.~704]{Wil24}): for any small non-critical value $w \neq 0$ close to $0$, Rouch\'e's theorem guarantees that $f(0, t) = w$ has $d$ distinct roots in $\Delta(0, r_1)$, and o-minimal uniform finiteness~\cite[Chapter~3, Corollary~3.6]{vdD98} bounds the cardinality of every finite fiber of the definable family $\{t \in \Delta(0, r_1) : f(0, t) = w\}$ uniformly by a constant $N$.
+
+By Rouch\'e's theorem, for every $u \in B_{n-1}(0, \delta)$, $t \mapsto f(u, t)$ has exactly $d$ roots (counted with multiplicity) in $\Delta(0, r_1)$.
+Let $W(u, t) = t^d + \sum_{l=0}^{d-1} c_l(u) t^l$ be the monic Weierstrass polynomial formed by these $d$ roots.
+Its coefficients $c_l(u)$ are holomorphic on $B_{n-1}(0, \delta)$ because the power sums of the roots equal the contour integrals $\frac{1}{2\pi i}\int_{|\xi|=r_3} \xi^j \frac{f_t(u,\xi)}{f(u,\xi)}\,d\xi$, and $q := f/W$ is a nonvanishing holomorphic function on $B_{n-1}(0, \delta) \times \Delta(0, r_2)$ (holomorphic in $t$ for each $u$ and hence jointly holomorphic via the Cauchy integral on $|\xi| = r_3$).
+Crucially, $W$ is $\Rstr$-definable without introducing integrals: for each of the finitely many cases $d \in \{1,\dots,N\}$, the roots and their multiplicities in $\Delta(0, r_1)$ are specified by first-order vanishing conditions on the finite-order derivatives $\partial_t^j f = \partial_{\Re t}^j f$ ($0 \le j \le d$), and the coefficients $c_l(u)$ are their elementary symmetric polynomials.
+
+For any holomorphic function $a(u, t)$ on $B_{n-1}(0, \delta) \times \Delta(0, r_2)$, the unique Weierstrass remainder $R_a(u, t) = \sum_{l=0}^{d-1} R_{a,l}(u) t^l$ of degree $< d$ in $t$ satisfying $W \mid (a - R_a)$ is given by
+\begin{equation}\label{eq:weierstrass-rem}
+  R_a(u, t) = \frac{1}{2\pi i}\int_{|\xi|=r_3} \frac{a(u, \xi)}{W(u, \xi)}\,\frac{W(u, \xi) - W(u, t)}{\xi - t}\,d\xi.
+\end{equation}
+Subtracting~\eqref{eq:weierstrass-rem} from Cauchy's formula confirms $a - R_a = W \cdot \frac{1}{2\pi i}\int_{|\xi|=r_3}\frac{a(u,\xi)}{W(u,\xi)(\xi-t)}\,d\xi$, so $R_a$ has holomorphic coefficients in $u$, and because $|W(u, \xi)| \ge (r_3 - r_1)^d$ on $|\xi| = r_3$ and $|c_l(u)| \le \binom{d}{l} r_1^{d-l}$, we obtain a definable bound $\sup_{B_{n-1}(0,\delta)} |R_{a,l}| \le C_W \sup_{\overline{B_{n-1}(0,\delta)}\times\{|\xi|=r_3\}} |a|$ depending only on $(r_1, r_3, d)$.
+Moreover, whenever $a$ is $\Rstr$-definable, $R_a$ is $\Rstr$-definable without integrals as the unique degree-$<d$ polynomial matching $a(u, \cdot)$ to order $\mu - 1$ at every root of $W(u, \cdot)$ of multiplicity $\mu$ (Hermite interpolation).
+
+Writing $v_2(u, t) = \sum_{l=0}^{d-1} v_{2,l}(u) t^l$ with coefficient vector $v_* \in \cO(B_{n-1}(0,\delta))^{d(m-r_0)}$ and expanding~\eqref{eq:adjugate-red} modulo $W$ in the free basis $1, t, \dots, t^{d-1}$ produces an $(n-1)$-variable matrix equation
+\begin{equation}\label{eq:reduced-system}
+  B_*(u)\,v_*(u) = b_*(u) \qquad \text{on } B_{n-1}(0, \delta),
+\end{equation}
+where the columns of $B_* \in \Mat_{(dr_0)\times(d(m-r_0))}(\cO(B_{n-1}(0,\delta)))$ are the remainder coefficients of $R_{B_j t^l}$ and $b_*$ consists of the remainder coefficients of $R_b$.
+Thus $B_*$ belongs to a fixed-size $\Rstr$-definable holomorphic family (for each branch of $(r_0, d)$), and $\sup_{B_{n-1}(0,\delta)}\|b_*\| \le M_1 \sup_{B(p, r)}\|g\|$ for a definable constant $M_1$ (using the bound on $\adj(D)$ over the closed cylinder).
+
+We verify that $b_*$ belongs germwise to the column module of $B_*$ at every $u_0 \in B_{n-1}(0, \delta)$.
+Let $\tau_1,\dots,\tau_s \in \Delta(0, r_1)$ be the distinct roots of $W(u_0, \cdot)$, enclosed in pairwise disjoint small closed discs $\overline{\Delta(\tau_\alpha, \eps_\alpha)} \subset \Delta(0, r_1)$ on whose boundaries $W(u_0, \cdot) \neq 0$.
+For $u$ near $u_0$, the roots of $W(u, \cdot)$ inside each disc define monic factors $W_\alpha \in \cO_{\C^{n-1},u_0}[t]$ with $\prod_{\alpha=1}^s W_\alpha = W$.
+For $\alpha \neq \beta$, $\Res_t(W_\alpha, W_\beta)(u_0) = \pm(\tau_\alpha - \tau_\beta)^{d_\alpha d_\beta} \neq 0$, so the ideals $(W_\alpha)$ are pairwise comaximal in $\cO_{\C^{n-1},u_0}[t]$.
+At each point $(u_0, \tau_\alpha)$, the hypothesis on $g$ yields a local solution $(w_1^{(\alpha)}, w_2^{(\alpha)})$ of~\eqref{eq:adjugate-red}, so $W_\alpha \mid (b - B w_2^{(\alpha)})$ in $\cO_{\C^n,(u_0,\tau_\alpha)}^{r_0}$.
+Replacing $w_2^{(\alpha)}$ by its Weierstrass remainder modulo $W_\alpha$ (which lies in $\cO_{\C^{n-1},u_0}[t]^{m-r_0}$) and combining via the Chinese Remainder Theorem in $\cO_{\C^{n-1},u_0}[t]$ yields a degree-$<d$ polynomial vector $v_2 \in \cO_{\C^{n-1},u_0}[t]^{m-r_0}$ such that $W_\alpha \mid R_{b - B v_2}$ in $\cO_{\C^n,(u_0,\tau_\alpha)}^{r_0}$---and hence already in $\cO_{\C^{n-1},u_0}[t]^{r_0}$ by uniqueness of Weierstrass division by $W_\alpha$ at $(u_0, \tau_\alpha)$---for every $\alpha$, whence $W \mid R_{b - B v_2}$.
+Since $\deg_t R_{b - B v_2} < d = \deg_t W$, we obtain $R_{b - B v_2} = 0$, solving~\eqref{eq:reduced-system} in $\cO_{\C^{n-1},u_0}$.
+(In the degenerate case $m = r_0$ where $v_2$ is absent, the same argument shows $b_* \equiv 0$, so $W \mid b$ directly.)
+
+Applying the induction hypothesis to~\eqref{eq:reduced-system} on $B_{n-1}(0, \delta)$ ($\delta < r \le 1$) gives definable $\rho' \in (0, \delta/2)$ and $M' \ge 1$ and a solution $v_* \in \cO(B_{n-1}(0, \rho'))^{d(m-r_0)}$ with $\sup_{B_{n-1}(0,\rho')}\|v_*\| \le M'\sup_{B_{n-1}(0,\delta)}\|b_*\|$.
+Reconstructing the polynomial $v_2(u, t)$ makes $b - B v_2$ divisible by $W$ on $B_{n-1}(0, \rho') \times \Delta(0, r_2)$, so $v_1 := (b - B v_2)/f = q^{-1}(b - B v_2)/W$ is holomorphic on $B_{n-1}(0, \rho') \times \Delta(0, r_2)$.
+By the one-variable maximum modulus principle in $t$ on $|t| = r_3$ (where $|f| \ge c_f > 0$ definably), $\sup_{B_{n-1}(0,\rho')\times\Delta(0,r_3)}\|v_1\| \le M_2 \sup_{B(p, r)}\|g\|$ for a definable $M_2$; combining $M_2$ with the definable bound on $\|v_2\|$ from $v_*$ yields $M \ge 1$.
+Choosing $\rho := \frac{1}{2}\min(\rho', r_3, r/2)$ so that $B(0, \rho) \subset B_{n-1}(0, \rho') \times \Delta(0, r_3)$ and using definable choice over the finite branches completes the induction.
+\end{proof}
+
+\begin{lemma}[Uniform Box Division with Controlled Radii]\label{lem:box-div}
+In the setting of \Cref{cor:box-readout}, let $A$ be a matrix of fixed format built from fixed-degree Laurent polynomials in $(z, E(z))$ with low-bit-length coefficients at budget $L \ge 2$ (allowing fixed-format direct sums, subblocks, and products).
+Let $a \in \Z[i]^n$ and let $r = 2^{-b} \le 1$ ($b \in \Z_{\ge 0}$) be a dyadic mother-ball radius with $b \le C_1 p_{D_1}(a)$.
+Then there exist a dyadic radius $\rho = 2^{-b'} \in (0, r/2)$ and a constant $M \ge 1$, both controlled by $p_{D'}(a)$ (uniformly across all $a \in \Z[i]^n$ and all copies), such that for \emph{every} center $z \in Q_a$ and every bounded $g \in \cO(B(z, r))^k$ lying germwise in $A\cO^m$ on $B(z, r)$, there exists $v \in \cO(B(z, \rho))^m$ satisfying $Av = g$ on $B(z, \rho)$ and $\sup_{B(z,\rho)}\|v\| \le M \sup_{B(z, r)}\|g\|$.
+\end{lemma}
+
+\begin{proof}
+Fix a closed box $Q_a$ of side $R_0$, and work on the enlarged closed box $Q_a'$ of side $R_0 + 2$, where $A(a + w)$ is $\Rstr$-definable from the normalized box data of~\eqref{eq:dyadic-norm}.
+For every $p \in Q_a$, apply \Cref{lem:local-div} on $B(p, r/2) \subset Q_a'$ to obtain definable $\rho_p \in (0, r/4)$ and $M_p \ge 1$.
+Whenever $z \in Q_a$ satisfies $\|z - p\| < \rho_p/2$, the triangle inequality gives $B(p, r/2) \subset B(z, r)$ and $B(z, \rho_p/2) \subset B(p, \rho_p)$, so any $g$ on $B(z, r)$ restricts to $B(p, r/2)$ and admits a solution $v$ on $B(z, \rho_p/2)$ with constant $M_p$.
+Define
+\[
+  \eta := \inf_{z \in Q_a}\,\sup_{\substack{p \in Q_a \\ \|z - p\| < \rho_p/2}}\,\min\!\left(\frac{\rho_p}{4},\, \frac{1}{2 M_p}\right).
+\]
+Because the open balls $\{B(p, \rho_p/2) : p \in Q_a\}$ cover the compact box $Q_a$, a finite subcover shows $\eta > 0$.
+Moreover, $\eta$ is first-order $\Rstr$-definable from the box data and $r = 2^{-b}$ (even if $p \mapsto (\rho_p, M_p)$ is discontinuous).
+By \Cref{cor:box-readout}, $|\log\eta| \le C' p_{D'}(a)$ uniformly.
+For every $z \in Q_a$, there exists $p \in Q_a$ with $\|z - p\| < \rho_p/2$ and $\min(\rho_p/4, 1/(2M_p)) > \eta/2$, giving $\rho_p/2 > \eta$ and $M_p < 1/\eta$.
+Choosing the largest dyadic $\rho = 2^{-b'} \le \eta/2$ (note $\rho < r/2$ since $\rho_p < r/4$) and $M := 2/\eta$ completes the proof.
+\end{proof}
+
+\begin{remark}[Stacked witness systems]\label{rem:stacked-witness}
+Whenever a local analytic problem asks for a tuple $v$ together with auxiliary witness vectors $u$ solving a finite system of linear equations (such as $Du = 0$ and $Gu - Av = g$), stacking all equations into a single matrix applied to $(u, v)$ with right-hand side $(0, g)$ reduces it directly to \Cref{lem:box-div}.
+Across any fixed finite number of successive ball shrinkings, the dyadic exponents stay bounded by $O(p_D(a))$.
+\end{remark}
+
+\subsection{Local Linear Systems, Formal Kernels, and Uniform Artin--Rees}\label{subsec:artin-rees}
+
+Fix a finite collection of holomorphic matrices at a point $p \in \C^n$, and write $R := \cO_{\C^n, p}$.
+A submodule $P \subseteq R^a$ is called a \emph{local linear system} if it has the form
+\begin{equation}\label{eq:local-linear-sys}
+  P = \bigl\{v \in R^a : \exists u \in R^b,\ A v + B u = 0\bigr\}
+\end{equation}
+for holomorphic matrices $A \in \Mat_{c\times a}(R)$ and $B \in \Mat_{c\times b}(R)$ built from the given matrices by finitely many block concatenations, additions, and multiplications.
+Notice that sums, finite intersections, images, preimages, and colon submodules $P : h := \{v \in R^a : hv \in P\}$ of local linear systems are again local linear systems.
+When $P, Q \subseteq \cO^a$ are analytic sheaves defined germwise by~\eqref{eq:local-linear-sys}, kernels, images, and quotients $P/Q$ are understood in the sheaf sense.
+
+\begin{lemma}[Taylor Ultraproduct Transfer for Local Linear Systems]\label{lem:taylor-ultra}
+Let $A_\lambda, B_\lambda$ be a fixed-size $\Rstr$-definable family of holomorphic matrices on open sets $U_\lambda \subseteq \C^n$ with variable center $p \in U_\lambda$.
+Then there exist finitely many $\Rstr$-definable holomorphic germ templates generating the submodule $P_{\lambda,p}$ of~\eqref{eq:local-linear-sys} at $(\lambda, p)$, each holomorphic on a definable ball around $p$.
+Moreover, for any sequence $(\lambda_i, p_i)$ ($p_i \in U_{\lambda_i}$) and any nonprincipal ultrafilter $\scrU$ on $\N$, let $k := \prod_{\scrU}\C$ and let $\widehat{A}, \widehat{B}$ be the matrices over $k[[z_1,\dots,z_n]]$ obtained by taking the ultraproduct of the Taylor coefficients of $A_{\lambda_i}(p_i + z), B_{\lambda_i}(p_i + z)$ at $z = 0$, defining the formal submodule $\widehat{P} \subseteq k[[z_1,\dots,z_n]]^a$.
+Then simultaneously:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item the formal images of the selected generators generate $\widehat{P}$ over $k[[z_1,\dots,z_n]]$;
+  \item for any $\Rstr$-definable holomorphic vector family $v_{\lambda,p}$, one has $v_{\lambda_i,p_i} \in P_{\lambda_i,p_i}$ for $\scrU$-almost all $i$ if and only if $\widehat{v} \in \widehat{P}$;
+  \item for two such systems $P_{\lambda,p}, Q_{\lambda,p}$, one has $Q_{\lambda_i,p_i} \subseteq P_{\lambda_i,p_i}$ for $\scrU$-almost all $i$ if and only if $\widehat{Q} \subseteq \widehat{P}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Translating $p$ to $0$ and restricting to a definably chosen ball $B(0, r(\lambda, p)) \subseteq U_\lambda - p$ (which removes any disconnectedness issue for $U_\lambda$), we first prove by induction on $n \ge 0$ that for any fixed-size $\Rstr$-definable holomorphic matrix $D_\lambda$ and right-hand side $g_\lambda$, there are finitely many definable germ templates generating $\ker D_\lambda$ whose formal images generate $\ker\widehat{D}$, and $g_{\lambda_i} \in \im D_{\lambda_i}$ for $\scrU$-a.e.\ $i$ if and only if $\widehat{g} \in \im\widehat{D}$.
+
+For $n = 0$, this is linear algebra over $\C$ and $k = \prod_{\scrU}\C$.
+For $n \ge 1$, observe first that for any $\Rstr$-definable holomorphic germ $h_\lambda$ at $0$, the uniform one-variable vanishing-order bound from the proof of \Cref{lem:local-div} applied to complex lines through $0$ implies that if $h_\lambda \not\equiv 0$ as a germ at $0$, then some partial derivative of $h_\lambda$ of order at most a uniform integer $N$ is nonzero at $0$.
+Hence $\widehat{h} = 0$ in $k[[z]]$ if and only if $h_{\lambda_i} \equiv 0$ near $0$ for $\scrU$-a.e.\ $i$.
+Applying this to all minors shows that along a $\scrU$-large set, the generic rank $r_0$ of $D_{\lambda_i}$, the choice of an $r_0 \times r_0$ pivot block $D_0$ with $f = \det D_0 \not\equiv 0$, and the rank test $\rank(D_{\lambda_i} \mid g_{\lambda_i}) = r_0$ are identical at the analytic and formal ends.
+
+If $r_0 = 0$, then $D_{\lambda_i} \equiv 0$ and $\widehat{D} = 0$, so standard basis vectors generate the kernel and membership is $\widehat{g} = 0$.
+Assume $r_0 \ge 1$.
+If $\rank(D_{\lambda_i} \mid g_{\lambda_i}) > r_0$ on a $\scrU$-large set, then $g_{\lambda_i} \notin \im D_{\lambda_i}$ and $\widehat{g} \notin \im\widehat{D}$ simultaneously; otherwise $\rank(D_{\lambda_i} \mid g_{\lambda_i}) = r_0$ at both ends, so over both integral domains $\cO_{\C^n,0}$ and $k[[z]]$ the equation $Dv = g$ is equivalent to its first $r_0$ rows, and we perform the adjugate reduction~\eqref{eq:adjugate-red}.
+If $f_{\lambda_i}(0) \neq 0$ for $\scrU$-a.e.\ $i$, then $\widehat{f} \in k[[z]]^\times$ is a unit; solving for $v_1$ in terms of free $v_2$ yields both kernel generators and membership at both ends.
+Otherwise $f_{\lambda_i}(0) = 0$ for $\scrU$-a.e.\ $i$.
+Choose the definable unitary rotation $U_i \in U(n)$ and Weierstrass polynomial $W_i(u, t)$ of fixed degree $d$ (constant along a $\scrU$-large set) with $W_i(0, t) = t^d$ and unit $q_i = f_i / W_i$.
+Note that $\widehat{U} := [U_i]_{\scrU} \in \GL_n(k)$ (with inverse $[U_i^*]_{\scrU}$) induces a $k$-algebra automorphism of $k[[z]]$, preserving submodules, generators, and membership.
+The quotients $q_i = f_i / W_i$ and Weierstrass quotients $(a_i - R_{a_i})/W_i$ are $\Rstr$-definable holomorphic germs (defined on $\{W_i \neq 0\}$ and extended continuously across $\{W_i = 0\}$).
+Passing to Taylor ultraproducts preserves coefficient identities, so $\widehat{f} = \widehat{W}\widehat{q}$ with $\widehat{W} \in k[[u]][t]$ monic of degree $d$, $\widehat{W}(0, t) = t^d$, and $\widehat{q} \in k[[u, t]]^\times$.
+In $k[[u, t]]$, formal Weierstrass division by $\widehat{W}$ is uniquely determined modulo $(u)^j$ for each $j \ge 1$ (modulo $(u)$ it is division by $t^d$), hence agrees termwise with the ultraproduct of the analytic remainders and quotients.
+Thus the $(n-1)$-variable reduced matrix $B_*$ and right-hand side $b_*$ of~\eqref{eq:reduced-system} match $\widehat{B}_*$ and $\widehat{b}_*$ exactly.
+
+By the induction hypothesis, membership $g \in \im D$ (which reduces to $b_* \in \im B_*$ at both ends, including the empty-$v_2$ case $m = r_0$ where it is $b_* = 0$) transfers cleanly.
+For kernel generation, lift the definable generators of $\ker B_*$ to degree-$<d$ polynomial vectors $v_2(u, t)$ with corresponding $v_1 = q^{-1}(0 - B v_2)/W$, and adjoin the vectors with $v_2 = W e_j$, $v_1 = -q^{-1} B e_j$ ($1 \le j \le m - r_0$).
+Given any homogeneous solution $(v_1, v_2)$ over either $\cO_{\C^n,0}$ or $k[[u,t]]$, subtracting a combination of the $(v_2 = W e_j)$ generators replaces $v_2$ by its remainder modulo $W$, whose coefficient vector lies in $\ker B_*$; subtracting the lifted $\ker B_*$ generators kills $v_2$, hence kills $v_1$ as well.
+This completes the induction on $n$.
+
+Finally, view $P$ in~\eqref{eq:local-linear-sys} as the projection to the first $a$ coordinates of $\ker[A \mid B]$.
+Projecting the kernel generators gives definable generators of $P$ whose formal images generate $\widehat{P}$, proving~\textup{(i)}.
+Testing $v \in P$ is testing $-Av \in \im B$, proving~\textup{(ii)}.
+Testing $Q \subseteq P$ is testing membership in $P$ of the finitely many definable generators of $Q$, proving~\textup{(iii)}.
+\end{proof}
+
+\begin{lemma}[Uniform Artin--Rees Stabilization]\label{lem:artin-rees}
+For any fixed $\Rstr$-definable family of local linear systems $P_{\lambda,p} \subseteq \cO_{\C^n,p}^a$ and any fixed $\Rstr$-definable holomorphic function family $h_{\lambda,p} \in \cO_{\C^n,p}$, there exists a uniform integer $j_0 \ge 1$ such that for all parameters $\lambda$, all centers $p$, and all $j \ge j_0$,
+\begin{equation}\label{eq:artin-rees}
+  P_{\lambda,p} : h_{\lambda,p}^j = P_{\lambda,p} : h_{\lambda,p}^{j_0}.
+\end{equation}
+The same uniform stabilization holds for centers ranging over all of $\C^n$ when the matrices are fixed-size, fixed-degree exponential polynomials with bounded term counts and $h$ is a fixed-length product of such functions (even with varying frequencies).
+\end{lemma}
+
+\begin{proof}
+Note that once $P : h^j = P : h^{j+1}$ for some $j \ge 1$, multiplying by $h$ yields $P : h^m = P : h^j$ for all $m \ge j$ (this also handles $h \equiv 0$, where $P : h^j = R^a$ for all $j \ge 1$, and $h$ a unit, where $P : h^j = P$).
+If no uniform $j_0$ existed, there would be a sequence $(\lambda_i, p_i)$ for which $P_{\lambda_i,p_i} : h_{\lambda_i,p_i}^j \subsetneq P_{\lambda_i,p_i} : h_{\lambda_i,p_i}^{j+1}$ for every $1 \le j \le i$.
+Fix a nonprincipal ultrafilter $\scrU$ on $\N$.
+For every fixed $j \ge 1$, applying \Cref{lem:taylor-ultra}(iii) to the local linear systems $P : h^j$ and $P : h^{j+1}$ yields a strict inclusion $\widehat{P} : \widehat{h}^j \subsetneq \widehat{P} : \widehat{h}^{j+1}$ in $k[[z_1,\dots,z_n]]^a$.
+This produces an infinite strictly ascending chain of submodules of $k[[z_1,\dots,z_n]]^a$, contradicting the Noetherianity of $k[[z_1,\dots,z_n]]$.
+
+For the global exponential-polynomial statement, translating an arbitrary center $p \in \C^n$ to $0$ turns all translated exponential factors $e^{i\langle\lambda_\nu, p\rangle}$ and Taylor shifts into free complex parameters on a unit ball (and when frequencies $\lambda_\nu$ also vary, rescaling $w = (1 + \max_\nu \|\lambda_\nu\|)^{-1}\tilde{w}$ keeps every $e^{i\langle\lambda_\nu, w\rangle}$ inside a fixed $\Rstr$-definable family on the unit ball).
+\end{proof}
+
+\begin{corollary}[Uniform Annihilation, Artin--Rees Intersection, and Truncated Kernels]\label{cor:artin-rees-conseq}
+In the setting of \Cref{lem:artin-rees}, there exist integers $B, r_0 \ge 1$ independent of the parameters and centers such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $Q \subseteq P \subseteq \cO^a$ are local linear systems such that $\Supp(P/Q) \subseteq \{h = 0\}$, then $h^B P \subseteq Q$ germwise everywhere (one may take $B = j_0(Q, h)$).
+  \item If $h P \subseteq Q \subseteq P \subseteq \cO^a$, then for every $r \ge r_0 := j_0(P, h) + 1$ one has $P \cap h^r\cO^a \subseteq Q$ germwise everywhere.
+  \item Suppose $P \subseteq \cO^a$ is the projection to the first $a$ coordinates of $\ker D$ for a holomorphic matrix $D \in \Mat_{c\times(a+b)}(\cO)$.
+  Put $B := j_0(\im D, h)$.
+  Then for every integer $r \ge 1$ and every center $p \in \C^n$ (writing $R = \cO_{\C^n,p}$), the image of $P_p$ in $(R/(h^r))^a$ equals the reduction modulo $h^r$ of the projection to $(R/(h^{r+B}))^a$ of $\ker\bigl(D : (R/(h^{r+B}))^{a+b} \to (R/(h^{r+B}))^c\bigr)$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For~\textup{(i)}, by Oka's coherence theorem, $P$, $Q$, $P/Q$, and the annihilator ideal $\cI = \Ann_\cO(P/Q)$ are coherent analytic sheaves, so $\Supp(P/Q) = V(\cI) \subseteq \{h = 0\}$.
+By R\"uckert's analytic Nullstellensatz, at every point $p$ there exists $N_p \ge 1$ with $h_p^{N_p} P_p \subseteq Q_p$.
+Hence $P_p \subseteq Q_p : h_p^{N_p} \subseteq Q_p : h_p^{j_0(Q, h)}$, giving $h_p^{j_0(Q,h)} P_p \subseteq Q_p$.
+
+For~\textup{(ii)}, if $v \in P \cap h^r R^a$, write $v = h^r w$.
+Then $w \in P : h^r = P : h^{r-1}$ (since $r - 1 \ge j_0(P, h)$), so $h^{r-1} w \in P$, and therefore $v = h(h^{r-1}w) \in hP \subseteq Q$.
+
+For~\textup{(iii)}, the inclusion of the image of $P_p$ into the truncated kernel projection is immediate.
+Conversely, suppose $(v, u) \in R^{a+b}$ satisfies $D(v, u) = h^{r+B} w$ for some $w \in R^c$.
+Then $w \in (\im D) : h^{r+B} = (\im D) : h^B$ by \Cref{lem:artin-rees}, so $h^B w = D(v', u')$ for some $(v', u') \in R^{a+b}$.
+Thus $(v - h^r v', u - h^r u') \in \ker D$, showing that $v - h^r v' \in P_p$ has the same residue as $v$ modulo $h^r$.
+\end{proof}

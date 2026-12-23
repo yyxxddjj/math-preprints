@@ -1,0 +1,239 @@
+% Build with: pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[11pt,letterpaper]{article}
+
+% --- 1. Layout and Typography ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\ifdefined\pdfglyphtounicode
+  \pdfglyphtounicode{parenleftbig}{0028}
+  \pdfglyphtounicode{parenrightbig}{0029}
+  \pdfglyphtounicode{parenleftBig}{0028}
+  \pdfglyphtounicode{parenrightBig}{0029}
+  \pdfglyphtounicode{parenleftbigg}{0028}
+  \pdfglyphtounicode{parenrightbigg}{0029}
+  \pdfglyphtounicode{parenleftBigg}{0028}
+  \pdfglyphtounicode{parenrightBigg}{0029}
+  \pdfgentounicode=1
+\fi
+
+% --- 2. Core Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\allowdisplaybreaks[2]
+
+% --- 3. Lists, Tables, Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.8em}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.2em}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+
+% --- 4. Colors, Hyperref, Cleveref ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.52,0.10,0.11}
+\definecolor{DarkBlue}{rgb}{0.08,0.20,0.48}
+\definecolor{ForestGreen}{rgb}{0.07,0.39,0.23}
+\definecolor{SoftBlue}{rgb}{0.93,0.96,0.99}
+\definecolor{SoftGreen}{rgb}{0.92,0.97,0.94}
+\definecolor{SoftAmber}{rgb}{0.99,0.96,0.90}
+\definecolor{SoftSlate}{rgb}{0.95,0.96,0.97}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksnumbered=true,
+  pdftitle={Spectral Synthesis for Differential-Difference Systems with Algebraic Frequencies},
+  pdfauthor={Kun He and Wenjie Jian},
+  pdfsubject={Spectral synthesis, Paley-Wiener ideals, quantitative exponential geometry, several complex variables},
+  pdfkeywords={Ehrenpreis conjecture, Yger conjecture 1.3, spectral synthesis, differential-difference systems, Paley-Wiener algebra, exponential polynomials, quantitative exponential geometry, optimal subvarieties}
+]{hyperref}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\crefname{claim}{Claim}{Claims}
+\crefname{observation}{Observation}{Observations}
+\crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- 5. Theorem Environments ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\renewcommand*{\theHequation}{\theHsection.\arabic{equation}}
+\renewcommand*{\theHtheorem}{\theHsection.\arabic{theorem}}
+\providecommand*{\theHlemma}{}
+\providecommand*{\theHproposition}{}
+\providecommand*{\theHcorollary}{}
+\providecommand*{\theHclaim}{}
+\providecommand*{\theHfact}{}
+\providecommand*{\theHobservation}{}
+\providecommand*{\theHconjecture}{}
+\providecommand*{\theHdefinition}{}
+\providecommand*{\theHproblem}{}
+\providecommand*{\theHopenproblem}{}
+\providecommand*{\theHexample}{}
+\providecommand*{\theHremark}{}
+\renewcommand*{\theHlemma}{\theHtheorem}
+\renewcommand*{\theHproposition}{\theHtheorem}
+\renewcommand*{\theHcorollary}{\theHtheorem}
+\renewcommand*{\theHclaim}{\theHtheorem}
+\renewcommand*{\theHfact}{\theHtheorem}
+\renewcommand*{\theHobservation}{\theHtheorem}
+\renewcommand*{\theHconjecture}{\theHtheorem}
+\renewcommand*{\theHdefinition}{\theHtheorem}
+\renewcommand*{\theHproblem}{\theHtheorem}
+\renewcommand*{\theHopenproblem}{\theHtheorem}
+\renewcommand*{\theHexample}{\theHtheorem}
+\renewcommand*{\theHremark}{\theHtheorem}
+
+% --- 6. Line-breaking Polish ---
+\setlength{\emergencystretch}{1.5em}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+\raggedbottom
+
+% --- 7. Shared Macros ---
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\G}{\mathbb{G}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Qb}{\overline{\mathbb{Q}}}
+\newcommand{\Rstr}{\mathcal{R}}
+\newcommand{\T}{\mathbb{T}}
+
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cV}{\mathcal{V}}
+\newcommand{\cW}{\mathcal{W}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\frakm}{\mathfrak{m}}
+\newcommand{\frakU}{\mathfrak{U}}
+\newcommand{\frakV}{\mathfrak{V}}
+\newcommand{\scrU}{\mathscr{U}}
+\newcommand{\eps}{\varepsilon}
+
+\newcommand{\loc}{\mathrm{loc}}
+\newcommand{\alg}{\mathrm{alg}}
+\newcommand{\Zar}{\mathrm{Zar}}
+\newcommand{\Mat}{\operatorname{Mat}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\dcl}{\operatorname{dcl}}
+\newcommand{\trdeg}{\operatorname{trdeg}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\Ch}{\operatorname{Ch}}
+\newcommand{\Opt}{\operatorname{Opt}}
+\newcommand{\Supp}{\operatorname{Supp}}
+\newcommand{\Ann}{\operatorname{Ann}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\coker}{\operatorname{coker}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\htid}{\operatorname{ht}}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\Dom}{\operatorname{Dom}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\pr}{\operatorname{pr}}
+\newcommand{\res}{\operatorname{res}}
+\newcommand{\dimH}{\dim_{\mathrm{H}}}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\dbar}{\bar{\partial}}
+
+% --- 8. Title and Author Block ---
+\title{Spectral Synthesis for Differential-Difference Systems\\ with Algebraic Frequencies}
+
+\author{
+  Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and
+  Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}
+}
+\date{}
+
+\begin{document}
+
+\pagenumbering{roman}
+\maketitle
+
+\begin{abstract}
+We establish spectral synthesis in arbitrary dimension for systems of constant-coefficient linear differential-difference equations with algebraic coefficients and real algebraic shifts, resolving the spectral-synthesis formulation of Ehrenpreis's conjecture (Yger's Conjecture~1.3) in full generality, including finite matrix systems, multiplicities, and non-isolated or embedded zero components.
+Equivalently, for every finite matrix $F(z)=\sum_\nu P_\nu(z)e^{i\langle\lambda_\nu,z\rangle}$ with $P_\nu\in\operatorname{Mat}_{a\times b}(\overline{\mathbb{Q}}[z])$ and $\lambda_\nu\in(\overline{\mathbb{Q}}\cap\mathbb{R})^n$, the strong closure of the Paley--Wiener module $F\mathcal{P}_n^b$ in $\mathcal{P}_n^a = \widehat{\mathcal{E}'(\mathbb{R}^n)}^a$ coincides with the local module $I_{\mathrm{loc}}(F)$ of tuples lying germwise in $F\mathcal{O}_{\mathbb{C}^n,\zeta}^b$ at every $\zeta\in\mathbb{C}^n$.
+Whereas general multivariate convolution systems fail spectral synthesis by Gurevich's counterexample and previous positive theorems handled single equations, dimension one, low-rank or complete-intersection systems, or commensurate single-direction shifts, arbitrary incommensurate algebraic frequencies couple complex-analytic division to quantitative transcendence and atypical intersections.
+Our proof obtains global holomorphic division with a growth weight that stays strictly linear in $\|\operatorname{Im} z\|$ and polynomial in $\log(2+\|z\|)$, combining two-scale separation via $T$-convex valuations and quantitative definable-constant separation, definable Weierstrass local division and uniform Artin--Rees stabilization, controlled-growth \v{C}ech cohomology with direct weighted $\bar\partial$-vanishing, logarithmic parameter towers and mixed Shimura optimal-subvariety bounds confining analytic exactness failures to finite families of periodic hyperplanes, and normal-jet dimension reduction; a Gevrey-class smooth compactly supported multiplier then absorbs the polylogarithmic loss to close the Paley--Wiener approximation loop.
+We further extend the global division and spectral synthesis theorems to coefficients and shifts in the restricted-elementary definable closure $D_{\mathbb{C}}(p)$ for every real parameter tuple $p\in\mathbb{R}^d$ outside an exceptional set of Hausdorff dimension at most $d-1$ (a dimension bound sharp for the underlying quantitative parameter-separation property, and covering in particular all parameter-free definable constants such as $\pi$, $e$, and $\log 2$), and to smooth and distributional solutions (for real shifts) as well as holomorphic solutions (for arbitrary complex shifts) on open convex domains invariant under translations in the real span of the shifts (yielding exact closed range in the holomorphic case).
+The stronger ideal closedness conjecture (Yger's Conjecture~1.2) and the univariate Ehrenpreis--Montgomery polynomial zero-separation conjecture (Yger's Conjecture~1.4) remain open and are not claimed here.
+\end{abstract}
+
+\clearpage
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{sections/01-intro}
+\input{sections/02-overview}
+\input{sections/03-prelim}
+\input{sections/04-two-scale-local}
+\input{sections/05-cohomology}
+\input{sections/06-arithmetic-hyperplanes}
+\input{sections/07-hyperplane-induction}
+\input{sections/08-global-synthesis}
+\input{sections/09-parametric-convex}
+\input{sections/10-concluding}
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\end{document}

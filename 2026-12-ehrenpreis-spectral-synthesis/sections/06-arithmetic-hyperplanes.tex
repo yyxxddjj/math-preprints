@@ -1,0 +1,302 @@
+\section{Logarithmic Parameter Towers, Optimal Subvarieties, and Anomalous Hyperplanes}\label{sec:arithmetic-hyperplanes}
+
+When restricting an exponential-polynomial matrix to a periodic hyperplane $E(z)^m = \eta$, the slice equations $m\cdot z = \theta + 2\pi k$ ($e^{i\theta} = \eta$) introduce logarithms and periods into the coefficients.
+To carry out dimension induction uniformly across infinitely many slices, we introduce \emph{logarithmic parameter towers} in \Cref{subsec:towers} and prove a bounded-format closure lemma for adjoining a new logarithm (\Cref{lem:adjoin-log}).
+In \Cref{subsec:opt-tower}, we realize the split torus $\T^m$ as a connected mixed Shimura variety at congruence level $\equiv 1 \pmod 3$ (\Cref{prop:torus-shimura}) and use a transcendental-parameter spreading argument together with \Cref{thm:ext-oai-ezp,thm:ext-hj-poly} to control all optimal subvarieties over logarithmic towers (\Cref{thm:opt-tower}).
+Finally, in \Cref{subsec:anomalous}, we combine complex Schanuel's inequality, a DVR-residue Ax--Schanuel argument, and Buchsbaum--Eisenbud's acyclicity criterion to confine all failures of algebraic kernel generation on the exponential graph to bounded finite families of periodic hyperplanes (\Cref{thm:anomalous,prop:alg-kernel}).
+
+\subsection{Bounded Algebraic Format and Logarithmic Parameter Towers}\label{subsec:towers}
+
+Let $L \ge 2$ be a budget parameter.
+An algebraic object (equation system, constructible set, matrix, or algebraic branch) over a fixed algebraically independent tuple $T = (T_1,\dots,T_r)$ is said to have \emph{bounded algebraic format} (at budget $L$) if the number of variables, the number of equations and inequations, all polynomial degrees, and the degree of a common number field $K_0 \subset \C$ containing all ground-field coefficients are bounded by fixed constants (independent of $L$), while the absolute logarithmic Weil heights of all $K_0$-coefficients are at most $L^C$ for a fixed constant $C \ge 1$.
+We further allow a fixed finite tower of algebraic branch selections over $K_0(T)$, each specified by a nonzero univariate polynomial of bounded algebraic format over the preceding layer.
+Optimal subvarieties are always computed in the relative Zariski topology of $\T^m$; projective closures are used only for degrees, Chow coordinates, and divisor bounds.
+
+\begin{lemma}[Closure properties of bounded algebraic format]\label{lem:alg-format-closure}
+Bounded algebraic format at budget $L \ge 2$ is preserved (with fixed constants depending only on the input format) by:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item fixed finite field operations, differentiations, algebraic branch compositions, elimination over $\C$, Zariski projection closures, geometric irreducible component decompositions, and polynomial or Laurent-polynomial matrix kernels;
+  \item conversion between bounded-format number-field inputs and dense number-field encodings of bit-length $L^{O(1)}$;
+  \item selecting a bounded-format sample point from any nonempty bounded-format constructible set.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(i)}, view the input coefficients as coordinates on a fixed-dimensional affine parameter space $\A^N$.
+Any fixed-size algebraic algorithm (Gr\"obner bases with syzygy tracking for polynomial kernels; adding columns $(Y_i U_i - 1)I$ (of target-dimension size) and projecting for Laurent kernels; Rabinowitsch variables for eliminating inequations; generic flatness for projection closures; finite \'etale covers splitting generic fibers into geometrically irreducible components) executes over the function field of each irreducible stratum $S_i$ of $\A^N$ with only finitely many nonzero pivot/leading-coefficient conditions, defining a dense open $S_i^\circ \subseteq S_i$ on which all identities specialize uniformly; Noetherian induction on the complement $S_i \setminus S_i^\circ$ produces a finite stratification defined over a fixed number field independent of $L$, enlarging field degrees by a fixed factor and logarithmic heights by a fixed polynomial power of $L$.
+For composing an algebraic branch $\alpha_2$ over $\alpha_1$ (where $f(T, \alpha_1) = 0$ and $P(T, \alpha_1, \alpha_2) = 0$ with $P(T, \alpha_1, X) \not\equiv 0$), we first pass to the geometrically irreducible factor $f_{\mathrm{irr}}(T, Y) \in K_0'[T][Y]$ vanishing at $\alpha_1$ (by the component decomposition above), drop leading $X$-terms of $P$ divisible by $f_{\mathrm{irr}}$ so that the leading coefficient of $\widetilde{P}$ in $X$ is not divisible by $f_{\mathrm{irr}}$, and take the resultant $\Res_Y(f_{\mathrm{irr}}, \widetilde{P}) \in K_0'[T][X]$, which is guaranteed nonzero and of bounded format.
+
+For~\textup{(ii)}, separating the bounded number of embeddings of the common number field $K_0$ via a small integer linear combination of the bounded-height generators produces a primitive element $\beta$ with minimal polynomial, isolating rectangle, and Vandermonde-inverse power-basis representations of binary bit-length $L^{O(1)}$; the converse is immediate.
+
+For~\textup{(iii)}, project a nonempty constructible set $S \subseteq \A^N$ to the first coordinate; its image is either finite of bounded size (pick a bounded-format algebraic root) or cofinite missing a bounded number $M$ of points (pick an integer in $\{0,\dots,M\}$), then substitute and repeat across the remaining $N-1$ coordinates.
+\end{proof}
+
+\begin{definition}[Logarithmic parameter tower and admissible coefficients]\label{def:log-tower}
+A \emph{logarithmic parameter tower} of length $b$ (bounded by a fixed constant) at budget $L \ge 2$ is a tuple $T = (\pi, \theta_1,\dots,\theta_b) \in \C^{b+1}$ such that:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $\pi, \theta_1, \dots, \theta_b$ are linearly independent over $\Q$, and $|\Re\theta_j| \le \pi$ for every $1 \le j \le b$;
+  \item for each $1 \le j \le b$, the exponential $\lambda_j := e^{i\theta_j}$ lies in $\overline{\Q(\pi, \theta_1,\dots,\theta_{j-1})}$ and has bounded algebraic format at budget $L$ over $(\pi, \theta_1,\dots,\theta_{j-1})$.
+\end{enumerate}
+Complex numbers having bounded algebraic format at budget $L$ over $T$ are called \emph{admissible coefficients} (at budget $L$).
+\end{definition}
+
+Applying complex Schanuel's inequality (\Cref{thm:ext-schanuel}) to $(i\pi, i\theta_1,\dots,i\theta_b)$—whose exponentials $(-1, \lambda_1,\dots,\lambda_b)$ are algebraic over $\Q(T)$—forces $\trdeg_{\Q}\Q(T) = b + 1$, so $T$ is algebraically independent over $\Qb$; moreover, $\Q$-linear independence of $\pi, \theta_1,\dots,\theta_b$ implies that $\lambda_1,\dots,\lambda_b$ are multiplicatively independent modulo roots of unity $\mu_\infty$.
+
+\begin{lemma}[Admissible coefficients are low-bit-length parameters]\label{lem:admissible-low-bit}
+Every admissible coefficient over a fixed-length logarithmic parameter tower $T = (\pi, \theta_1,\dots,\theta_b)$ at budget $L \ge 2$ has real and imaginary parts that are low-bit-length parameters at budget $L$ in the sense of \Cref{subsec:two-scale} (with fixed format and exponent depending only on the tower format).
+\end{lemma}
+
+\begin{proof}
+We induct on $j = 0, 1, \dots, b$, starting from $\pi$, which is $\varnothing$-definable in $\Rstr$ via $\sin|_{[0,2]}$.
+Assume the entries of $(\pi, \theta_1,\dots,\theta_{j-1})$ are low-bit-length parameters at budget $L$.
+Any bounded-degree algebraic branch over them (in particular $\lambda_j \neq 0$) is uniquely selected by lexicographical order on $(\Re, \Im)$ among the roots of its bounded-format defining polynomial, hence is a low-bit-length parameter by \Cref{lem:low-bit-basic}(ii).
+By \Cref{lem:low-bit-basic}(i), $|\log|\lambda_j|| \le L^{C_j}$.
+Choosing $m := \lfloor\log_2|\lambda_j|\rfloor \in \Z$ gives $|m| \le L^{O(1)}$, so the integer $2^{|m|}$ has binary bit-length $|m| + 1 \le L^{O(1)}$ and is itself a low-bit-length parameter.
+Then $2^{-m}|\lambda_j| \in [1, 2]$ has $\log(2^{-m}|\lambda_j|)$ definable via $\exp|_{[0,1]}$, and $\arg(\lambda_j) \in [-\pi, \pi]$ is definable via $\sin|_{[-4,4]}, \cos|_{[-4,4]}$ (with two explicit branches on $(-\infty, 0)$).
+Hence $\theta_j = \arg(\lambda_j) - i(m\log 2 + \log(2^{-m}|\lambda_j|))$ has low-bit-length real and imaginary parts.
+Since $b$ is fixed, the final algebraic branch selection over $T$ preserves low-bit-length format.
+\end{proof}
+
+\begin{lemma}[Adjoining one more logarithm]\label{lem:adjoin-log}
+Let $c \neq 0$ be an admissible coefficient over a logarithmic tower $T = (\pi, \theta_1,\dots,\theta_b)$ at budget $L \ge 2$, and let $\theta \in \C$ satisfy $e^{i\theta} = c$ and $|\Re\theta| \le \pi$.
+Then $|\theta| \le L^{O(1)}$, and either:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $(\pi, \theta_1,\dots,\theta_b, \theta)$ is a logarithmic parameter tower of length $b + 1$ at budget $L$; or
+  \item $\theta$ is already an admissible coefficient over $T$ at budget $L$.
+\end{enumerate}
+In both cases, for every $k \in \Z$, the branch $t_k := \theta + 2\pi k$ is an admissible coefficient over the resulting tower at budget $L' := L + \log(2 + |k|)$.
+\end{lemma}
+
+\begin{proof}
+By \Cref{lem:admissible-low-bit} and \Cref{lem:low-bit-basic}(i), $|\Im\theta| = |\log|c|| \le L^{O(1)}$, and $|\Re\theta| \le \pi$, so $|\theta| \le L^{O(1)}$.
+If $\theta \notin \Span_{\Q}(\pi, \theta_1,\dots,\theta_b)$, then~\textup{(i)} holds immediately.
+
+Suppose instead that $\theta \in \Span_{\Q}(\pi, \theta_1,\dots,\theta_b)$, so the multiplicative group generated by $(\lambda_1,\dots,\lambda_b, c)$ modulo roots of unity has a rank-$1$ relation lattice.
+We must bound the integer coefficients of a primitive relation by $L^{O(1)}$.
+Let $V := \operatorname{loc}_{\Qb}(T, \lambda_1,\dots,\lambda_b, c) \subset \A^{b+1} \times \A^{b+1}$ be the $\Qb$-algebraic locus of the tuple $(T, \lambda_1,\dots,\lambda_b, c)$.
+Because $T$ is algebraically independent over $\Qb$ and each $\lambda_j$ and $c$ is algebraic of bounded format over $T$, $V$ is the irreducible component of dimension $b + 1$ dominating $\A^{b+1}_t$ through the actual point, so $V$ has bounded algebraic format over $\Qb$ and projective degree $D = O(1)$.
+
+Let $\nu : \widetilde{\overline{V}} \to \overline{V} \subset \PP^{2b+2}$ be the normalization of the projective closure of $V$.
+Each coordinate function $f_s = y_s / X_0$ ($s = 1,\dots,b+1$, corresponding to $\lambda_1,\dots,\lambda_b, c$) has divisor $\operatorname{div}(f_s) = \operatorname{div}(\nu^* y_s) - \operatorname{div}(\nu^* X_0)$.
+For any effective divisor $E = \sum n_\iota D_\iota \in |\nu^*\cO(1)|$, finiteness of $\nu$ gives $(D_\iota \cdot (\nu^* H)^b) = \deg(\nu|_{D_\iota})\deg(\nu(D_\iota)) \ge 1$, so $\sum n_\iota \le D$.
+Hence the matrix of prime-divisor orders $(\ord_{D_\iota}(f_s))$ has at most $2(b+1)D = O(1)$ nonzero rows, $b+1$ columns, and integer entries in $[-D, D]$.
+Since the true multiplicative relation on $(\lambda_1,\dots,\lambda_b, c)$ annihilates every divisor order, the $\Q$-kernel of this matrix is nonzero and admits a basis of integer vectors $v^{(1)},\dots,v^{(q)} \in \Z^{b+1}$ ($1 \le q \le b+1$) with $\|v^{(s)}\|_\infty = O(1)$.
+By algebraic Hartogs on the normal projective variety $\widetilde{\overline{V}}$, each monomial $f^{v^{(s)}}$ has zero divisor and is therefore a nonzero algebraic constant $\alpha_s \in \Qb^\times$.
+Evaluating at a bounded-format sample point of $V \setminus \{y_1\cdots y_{b+1} = 0\}$ (\Cref{lem:alg-format-closure}(iii)) places $\alpha_1,\dots,\alpha_q$ in a common number field $K_1$ of bounded degree $d_1 \le D_1 = O(1)$ with $h(\alpha_s) \le L^{C_0}$.
+
+Because $v^{(1)},\dots,v^{(q)}$ are $\Q$-linearly independent and the mod-torsion relation rank of $(\lambda_1,\dots,\lambda_b, c)$ is~$1$, the subgroup $\langle\alpha_1,\dots,\alpha_q\rangle \subset K_1^\times / \mu(K_1)$ has rank $q - 1$.
+Consider the normalized logarithmic embedding $\Lambda : K_1^\times \to \bigoplus_{v \in M_{K_1}} \R$ given by $\Lambda(\beta)_v := \frac{[K_{1,v}:\Q_v]}{[K_1:\Q]}\log|\beta|_v$.
+By the product formula $\sum_v \Lambda(\beta)_v = 0$, we have $\|\Lambda(\beta)\|_1 = 2 h(\beta)$ exactly.
+By Kronecker's and Northcott's theorems, there is a constant $\eps_0 = \eps_0(D_1) > 0$ (independent of $K_1$ and $L$) such that $\|\Lambda(\beta)\|_1 \ge 2\eps_0$ for every $\beta \in K_1^\times \setminus \mu(K_1)$.
+Let $W_\R := \Span_\R\{\Lambda(\alpha_1),\dots,\Lambda(\alpha_q)\}$, which has real dimension $r' \le q - 1$.
+For any integer $M \ge 1$, the $(M+1)^q$ combinations $\prod_{s=1}^q \alpha_s^{m_s}$ ($m_s \in \{0,\dots,M\}$) map into the $\ell^1$-ball of radius $R := 2q M L^{C_0}$ in $W_\R$, and distinct elements modulo $\mu(K_1)$ lie at $\ell^1$-distance at least $2\eps_0$.
+Comparing Haar volumes of $\ell^1$-balls of radius $\eps_0$ inside $W_\R$ (including the degenerate case $r' = 0$, where at most $1$ vector fits) shows that at most $(1 + R/\eps_0)^{r'} \le (1 + R/\eps_0)^{q-1}$ distinct images can occur.
+Taking $M := \lceil L^{C_1}\rceil$ with $C_1$ sufficiently large forces $(M+1)^q > (1 + R/\eps_0)^{q-1}$, yielding a nonzero tuple $(m_1,\dots,m_q) \in [-M, M]^q \cap \Z^q$ with $\prod_{s=1}^q \alpha_s^{m_s} = \zeta \in \mu(K_1)$.
+Since $[K_1 : \Q] \le D_1$, the order $e_0$ of $\zeta$ is bounded by a constant $O(1)$.
+Raising to $e_0$ and expanding $\alpha_s = (\lambda_1,\dots,\lambda_b,c)^{v^{(s)}}$ gives
+\[
+  c^a \prod_{\ell=1}^b \lambda_\ell^{a_\ell} = 1,
+  \qquad 0 < |a| \le L^{O(1)},\quad |a_\ell| \le L^{O(1)},
+\]
+where $a \neq 0$ because $\lambda_1,\dots,\lambda_b$ are multiplicatively independent modulo $\mu_\infty$.
+Taking logarithms yields $a\theta + \sum_{\ell=1}^b a_\ell \theta_\ell = 2\pi l$ for an integer $l$ satisfying $|l| \le L^{O(1)}$ (from $|\Re\theta|, |\Re\theta_\ell| \le \pi$).
+Thus $\theta = \frac{2l}{a}\pi - \sum_{\ell=1}^b \frac{a_\ell}{a}\theta_\ell$ has rational coefficients of logarithmic height $O(\log L) \le O(L)$, proving~\textup{(ii)}.
+Finally, shifting by $2\pi k$ adds $O(\log(2+|k|))$ to the rational height, preserving bounded algebraic format at budget $L' = L + \log(2+|k|)$.
+\end{proof}
+
+\subsection{Optimal Subvarieties over Logarithmic Towers}\label{subsec:opt-tower}
+
+To invoke \Cref{thm:ext-oai-ezp,thm:ext-hj-poly} on algebraic tori, we first record the standard realization of $\T^m = (\C^\times)^m$ as a connected mixed Shimura variety at congruence level.
+
+\begin{proposition}[Split Tori as Connected Mixed Shimura Varieties]\label{prop:torus-shimura}
+For every integer $m \ge 1$, the algebraic torus $\T^m = (\C^\times)^m$ with its standard locally closed projective embedding $[1 : Y_1 : \dots : Y_m] \in \PP^m$ over $\Qb$ is $\Qb$-isomorphic to the canonical model of a connected mixed Shimura variety at congruence level whose connected special subvarieties are precisely the torsion cosets of algebraic subtori of $\T^m$.
+\end{proposition}
+
+\begin{proof}
+Following Pink's axioms~\cite[Definition~2.1, Definition~2.4, Facts~2.6]{Pink05} (and~\cite{Pink90}), take the $\Q$-algebraic group $P := \G_a^m \rtimes \G_m$ with scalar action of $\G_m$ on $\G_a^m$, unipotent radical $W = U = \G_a^m$, and base homomorphism $x_0 : \mathbb{S}_\C \to P_\C$ given on $\G_m$ by the norm character $z \mapsto z\bar{z}$ (and trivial on $\G_a^m$).
+Under Pink's Hodge convention, $\operatorname{Lie}(\G_m)$ has weight $(0,0)$ and $\operatorname{Lie}(\G_a^m)$ has pure type $(-1,-1)$.
+Since $[(v, 1), (0, t)] = ((1-t)v, 1)$, we have $P^{\mathrm{der}} = \G_a^m$, so $P/P^{\mathrm{der}} = \G_m$ is a $\Q$-split torus and no proper normal $\Q$-subgroup surjects onto $\G_m$, verifying all axioms of a connected mixed Shimura datum $(P, X^+)$.
+Conjugation gives $\operatorname{int}(u, a)\circ x_0(t) = ((1-t)u, t)$, identifying the connected orbit $X^+$ holomorphically with $\C^m$ under the action $(v, a)\cdot u = v + au$.
+
+Choose the congruence subgroup $K_f := \widehat{\Z}^m \rtimes \{a \in \widehat{\Z}^\times : a \equiv 1 \pmod 3\} \subset P(\A_f)$ (which excludes $a = -1$ and produces the same arithmetic group under both Pink~\cite{Pink90} and Pink~\cite{Pink05} conventions).
+Then $\Gamma := P(\Q)^+ \cap K_f = \Z^m \rtimes \{1\}$, and the uniformization $u \mapsto e^{2\pi i u}$ identifies $S(\C) = \Gamma \backslash X^+ \cong (\C^\times)^m$.
+Every rational subdatum $Q \subseteq P$ surjects onto $\G_m$; letting $V = Q \cap \G_a^m \subseteq \Q^m$, commuting with any lift $(v, 2) \in Q(\Q)$ (unique modulo $V$) forces $Q/V$ to be the conjugate section $t \mapsto ((t-1)v, t) = \operatorname{int}(-v, 1)(0, t)$, whose $X^+$-orbit is the rational affine subspace $-v + V_\C$ (and Hecke translates $u \mapsto w + qu$ with $w \in \Q^m, q \in \Q^\times$ preserve this class).
+Hence the connected special subvarieties of $S$ are precisely the images of rational affine subspaces under $u \mapsto e^{2\pi i u}$, i.e., the torsion cosets in $\T^m$.
+
+For canonical-model compatibility, each coordinate projection $\pi_j : (P, X^+) \to (\G_a \rtimes \G_m, \C)$ (with the same congruence level $\bmod\, 3$) is a morphism of mixed Shimura data, so the product map $S \to S_1^m$ is a $\Qb$-morphism of smooth canonical models~\cite{Pink90,OAI26EZP} that is bijective on $\C$-points, hence a $\Qb$-isomorphism.
+The smooth compactification $\overline{S_1}$ of $S_1(\C) \cong \C^\times$ is a smooth projective curve of genus~$0$ over $\Qb$ whose two boundary punctures and special point $[0] \in S_1(\Qb)$ (\Cref{thm:ext-oai-ezp}(ii)) are defined over $\Qb$, giving a $\Qb$-isomorphism $\overline{S_1} \cong \PP^1_{\Qb}$ sending the punctures and $[0]$ to $0, \infty, 1$.
+Since the only holomorphic automorphisms of $\C^\times$ fixing $1$ are $y \mapsto y^{\pm 1}$, swapping $0$ and $\infty$ if necessary identifies $S_1 \cong \G_m$ compatibly with $u \mapsto e^{2\pi i u}$, validating the standard projective embedding $[1 : Y_1 : \dots : Y_m]$.
+\end{proof}
+
+\begin{theorem}[Uniform Arithmetic Control of Optimal Subvarieties over Logarithmic Towers]\label{thm:opt-tower}
+Let $Y \subseteq \T^m$ be a locally closed algebraic subset defined by admissible coefficients of bounded algebraic format at budget $L \ge 2$ over a fixed-length logarithmic tower $T = (\pi, \theta_1,\dots,\theta_b)$.
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item the number of optimal subvarieties $W \in \Opt(Y)$ and the projective degree $\deg\overline{W}^{\PP^m}$ of each are bounded by constants independent of $L$ (depending only on $m$ and the fixed input format);
+  \item the closure $\overline{W} \subseteq \T^m$ of every $W \in \Opt(Y)$ is defined set-theoretically by equations with admissible coefficients of bounded algebraic format at budget $L$ over $T$;
+  \item whenever a projection of $W \in \Opt(Y)$ onto a fixed subset of coordinates $I \subseteq \{1,\dots,m\}$ satisfies a nontrivial constant character relation $y_I^q = \eta$ ($0 \neq q \in \Z^{|I|}$, $\eta \in \C^\times$), there exists a nonzero exponent vector $q$ in a fixed finite list (depending only on $m$ and the input format) such that $y_I^q$ takes a constant admissible nonzero value $\eta$ on $W$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: The number-field case ($T = \varnothing$).}
+Suppose first that $Y$ is defined over a number field $K_0$ of bounded degree and coefficient height $\le L^C$.
+Decomposing $Y$ into finitely many irreducible components $Y_i$ of bounded degree and observing that every $W \in \Opt(Y)$ is optimal in any component $Y_i$ containing it, \Cref{thm:ext-oai-ezp}(i) applied to $S = \T^m$ (\Cref{prop:torus-shimura}) bounds $|\Opt(Y)|$ and $\deg\overline{W}^{\PP^m}$ by constants depending only on $m$ and the input degree format, independent of $L$.
+Every $\operatorname{Aut}(\Qb/K_0)$-conjugate $\sigma(W)$ of $W \in \Opt(Y)$ remains optimal in $Y$ because torsion cosets are preserved by field automorphisms.
+Normalizing the reduced multihomogeneous Chow form $\Ch_{\overline{W}^{\PP^m}}$ by dividing by its first nonzero coefficient in a fixed monomial order at most doubles its Weil height ($h(a/b) \le h(a) + h(b)$) and ensures $\sigma(\Ch_{\overline{W}^{\PP^m}}) = \Ch_{\overline{W}^{\PP^m}} \iff \sigma(\overline{W}) = \overline{W}$; hence the $\operatorname{Aut}(\Qb/K_0)$-orbit of the normalized Chow form has size at most $|\Opt(Y)| = O(1)$, directly giving $[K_W : K_0] \le |\Opt(Y)|$ and a constant bound on $[K_W : \Q]$.
+By \Cref{lem:alg-format-closure}(ii), $Y$ has dense number-field bit-length $L^{O(1)}$, so \Cref{thm:ext-hj-poly} bounds the logarithmic Weil height of the normalized Chow form $\Ch_{\overline{W}^{\PP^m}}$ by $L^{O(1)}$.
+Recovering set-theoretic defining equations of $\overline{W}$ from its fixed-degree Chow form (via substituting generic skew-symmetric matrices into the linear-form variables) is linear in the Chow coefficients, yielding bounded algebraic format at budget $L$.
+
+\emph{Step 2: Transcendental parameter spreading.}
+Now let $T = (\pi, \theta_1,\dots,\theta_b)$ have length $r := b + 1 \ge 1$, and write $t = (t_1,\dots,t_r)$ for the corresponding indeterminates.
+Item~\textup{(i)} already holds over $\C$ directly by \Cref{thm:ext-oai-ezp}(i) applied to the irreducible components of $Y$.
+For~\textup{(ii)}, fix a relatively closed irreducible component $Y_0$ of $Y$ containing $W \in \Opt(Y)$ (bounded format by \Cref{lem:alg-format-closure}(i)).
+Then $\overline{W} \in \Opt(\overline{Y_0})$ (every strict enlargement of $\overline{W}$ in $\overline{Y_0}$ meets the open dense subset $Y_0$ of $\overline{Y_0}$), and $\overline{W}$ is an irreducible component of $\overline{Y_0} \cap S_W$, hence defined over $\overline{\Q(T)}$.
+
+Collect all nonconstant algebraic branch values over $\Qb(t)$ used to specify $\overline{Y_0}$ together with $T$ itself into a tuple $s^* = (s_1,\dots,s_f) \in \overline{\Q(T)}^f$ ($f \ge r$, containing $T$ as its first $r$ entries; any omitted $\Qb$-constant branch has bounded degree and height over $\Qb$ directly from a nonzero $T$-monomial coefficient of its defining polynomial).
+Let $S := \operatorname{loc}_{\Qb}(s^*) \subset \A^f$ be the irreducible $\Qb$-locus of $s^*$, so $\dim S = r$ and $\Qb(S) = \Qb(s^*)$ contains $\Qb$ (in particular all roots of unity $\mu_\infty$).
+Form the irreducible $\Qb$-loci $\cY := \operatorname{loc}_{\Qb}(y_{\mathrm{gen}}, s^*) \subset \T^m \times S$ (for a generic point $y_{\mathrm{gen}}$ of $\overline{Y_0}$ over $\overline{\Q(T)}$) and $\cW := \operatorname{loc}_{\Qb}(y_W, s^*) \subset \cY$ (for a generic point $y_W$ of $\overline{W}$ over $\overline{\Q(T)}$).
+By construction, $\cY$ has bounded algebraic format over $\Qb$ at budget $L$, the fiber $\cY_{s^*}$ over the actual parameter point $s^*$ is the \emph{single} irreducible variety $\overline{Y_0}$ (with no spurious conjugate components), and $\dim\cW = \dim\overline{W} + r$.
+
+Because each coordinate function $s_j \in \C(\cW)$ is transcendental over $\Qb$ (hence nonconstant on $\cW$ and nonzero at $s^*$ after any integer shift $s_j + c_j$), the field inclusion $\C(s_j) \hookrightarrow \C(\cW)$ induces an injection $\C(s_j)^\times/\C^\times \otimes_\Z \Q \hookrightarrow \C(\cW)^\times/\C^\times \otimes_\Z \Q$.
+The $m + f + 1$ linear polynomials $s_j + c$ ($c \in \{0,\dots,m+f\}$) are pairwise coprime and thus $\Q$-linearly independent in $\C(\cW)^\times/\C^\times \otimes_\Z \Q$.
+Inductively for $j = 1,\dots,f$, we can choose an integer shift $c_j \in \{0,\dots,m+f\}$ such that $s_j + c_j$ avoids the $\Q$-span (of dimension at most $m + j - 1 \le m + f - 1$) of $y_1,\dots,y_m$ and $s_1+c_1,\dots,s_{j-1}+c_{j-1}$ in $\C(\cW)^\times/\mu_\infty \otimes_\Z \Q$.
+Deleting the hyperplanes $\{s_j + c_j = 0\}$ from $S$ leaves a nonempty open $S^\circ \subseteq S$ still containing $s^*$, and shifting $u_j := s_j + c_j$ embeds $\cW^\circ \subseteq \cY^\circ$ as closed irreducible subvarieties $\widetilde{\cW}_c \subseteq \widetilde{\cY}_c \subseteq \T^{m+f}$, with $\widetilde{\cY}_c$ of bounded algebraic format over $\Qb$ at budget $L$.
+
+By our choice of $c = (c_1,\dots,c_f)$, no multiplicative torsion relation on $\widetilde{\cW}_c$ involves the coordinates $u_1,\dots,u_f$, so the torsion-relation lattice satisfies $\Lambda(\widetilde{\cW}_c) = \Lambda(\overline{W}) \times \{0\}$.
+Hence $s(\widetilde{\cW}_c) = s(\overline{W}) + f$, $\dim\widetilde{\cW}_c = \dim\overline{W} + r$, and $\delta(\widetilde{\cW}_c) = \delta(\overline{W}) + f - r$.
+We claim that $\widetilde{\cW}_c \in \Opt(\widetilde{\cY}_c)$.
+Suppose for contradiction that $\widetilde{\cW}_c \subsetneq \mathcal{Z}_0 \subseteq \widetilde{\cY}_c$ is a complex irreducible closed enlargement with $\delta(\mathcal{Z}_0) \le \delta(\widetilde{\cW}_c)$.
+Replacing $\mathcal{Z}_0$ by an irreducible component $\mathcal{Z}$ of $\widetilde{\cY}_c \cap S_{\mathcal{Z}_0}$ containing $\mathcal{Z}_0$ neither decreases dimension nor increases $s(\cdot)$, hence keeps $\delta(\mathcal{Z}) \le \delta(\widetilde{\cW}_c)$, while ensuring $\mathcal{Z}$ is defined over $\Qb$ (\Cref{thm:ext-oai-ezp}(ii)).
+Since $\widetilde{\cW}_c \subseteq \mathcal{Z}$, $\mathcal{Z}$ dominates $S^\circ$ and also carries no torsion relation involving $u_1,\dots,u_f$, so $\Lambda(\mathcal{Z}) = \Lambda_y(\mathcal{Z}) \times \{0\}$.
+The fiber $\mathcal{Z}_{s^*+c}$ is the base change of the irreducible generic fiber $\mathcal{Z}_\eta$ over $F_{\mathrm{base}} := \Qb(S^\circ)$, hence is pure of dimension $\dim\mathcal{Z} - r > \dim\overline{W}$, contained in $(\widetilde{\cY}_c)_{s^*+c} = \overline{Y_0}$, and its geometric irreducible components form a single $\operatorname{Gal}(\overline{F_{\mathrm{base}}}/F_{\mathrm{base}})$-orbit.
+Pick a component $Z$ of $\mathcal{Z}_{s^*+c}$ containing $\overline{W}$; then $\overline{W} \subsetneq Z \subseteq \overline{Y_0}$.
+Because $\mu_\infty \subset \Qb \subset F_{\mathrm{base}}$ is fixed pointwise by $\operatorname{Gal}(\overline{F_{\mathrm{base}}}/F_{\mathrm{base}})$, any pure-$y$ torsion relation $y^a = \zeta \in \mu_\infty$ holding on $Z$ holds on every conjugate component $\sigma(Z)$, hence on $\mathcal{Z}_\eta$ and on $\mathcal{Z}$.
+Thus $\Lambda_y(\mathcal{Z}) = \Lambda(Z)$, giving
+\[
+  \delta(\mathcal{Z}) = \delta(Z) + f - r > \delta(\overline{W}) + f - r = \delta(\widetilde{\cW}_c),
+\]
+a contradiction.
+Applying Step~1 to $\widetilde{\cY}_c$ for each of the $(m+f+1)^f = O(1)$ integer shift tuples $c$, specializing $u = s^* + c$, and extracting geometric irreducible components (\Cref{lem:alg-format-closure}(i)) yields equations for $\overline{W}$ in bounded algebraic format at budget $L$ over $T$, proving~\textup{(ii)}.
+
+\emph{Step 3: Fixed finite exponent list for constant characters.}
+For~\textup{(iii)}, if $\dim W = 0$, then every coordinate $y_i$ ($i \in I$) is already a constant admissible nonzero value on $W$ (take $q = e_1$).
+If $\dim W \ge 1$, the normalization $\widetilde{\overline{W}}$ of the projective closure $\overline{W}^{\PP^m} \subset \PP^m$ has bounded degree $\deg\overline{W}^{\PP^m} = O(1)$ by~\textup{(i)}.
+Just as in the proof of \Cref{lem:adjoin-log}, the divisor matrix of the selected coordinates $\{y_i : i \in I\}$ on $\widetilde{\overline{W}}$ has bounded dimensions and integer entries in $[-\deg\overline{W}^{\PP^m}, \deg\overline{W}^{\PP^m}]$; since a nontrivial constant character exists on $W$, its $\Q$-kernel is nonzero and contains a nonzero integer vector $q$ from a fixed finite list depending only on $m$ and the input format.
+Evaluating $y_I^q$ at a bounded-format sample point of $\overline{W} \subset \T^m$ (\Cref{lem:alg-format-closure}(iii)) yields the constant admissible nonzero value $\eta$.
+\end{proof}
+
+\subsection{Anomalous Components and Analytic Kernel Generation}\label{subsec:anomalous}
+
+We now work on $\C^n$ with coordinate exponentials $E(z) = (e^{iz_1},\dots,e^{iz_n})$ over a fixed-length logarithmic tower $T = (\pi, \theta_1,\dots,\theta_b)$ with $\lambda_j = e^{i\theta_j}$ and $K := \overline{\Q(T)}$.
+
+\begin{theorem}[Anomalous Components Lie in Finite Periodic Hyperplane Families]\label{thm:anomalous}
+Let $X \subseteq \C^n \times \T^n$ be a Zariski-closed subset of dimension $\dim X \le 2n - c$ ($c \ge 1$), defined by admissible coefficients of bounded algebraic format at budget $L \ge 2$ over $T$.
+Then there exists a bounded-size finite list of equations
+\begin{equation}\label{eq:hyperplane-family}
+  E(z)^m = \eta, \qquad 0 \neq m \in \Z^n,\quad \eta \in K^\times,
+\end{equation}
+where each $m$ belongs to a fixed finite list of nonzero integer vectors and each $\eta \neq 0$ is an admissible coefficient at budget $L$ (with all bounds and formats depending only on $n$ and the input format, independent of $L$), such that every irreducible complex-analytic germ of $\{z \in \C^n : (z, E(z)) \in X\}$ of dimension $d > n - c$ is contained in the zero locus of at least one equation in~\eqref{eq:hyperplane-family}.
+\end{theorem}
+
+\begin{proof}
+Let $(Z_0, p_0)$ be an irreducible analytic germ of $\{z : (z, E(z)) \in X\}$ of dimension $d > n - c$.
+Choose a connected smooth $d$-dimensional complex manifold patch $U \subseteq Z_0$ biholomorphic to an open polydisc in $\C^d$ (if $d = 0$, take $U = \{p_0\}$) on which the coordinate functions $z_1,\dots,z_n$ and $E(z)$ are holomorphic.
+Consider the two nested $\Q$-vector subspaces
+\[
+  V_1 := \bigl\{u \in \Q^n : \langle u, z\rangle\text{ is constant on }U\bigr\},
+  \qquad
+  V_2 := \bigl\{u \in \Q^n : \langle u, z\rangle \in \Span_\Q(\pi, \theta_1,\dots,\theta_b)\text{ on }U\bigr\},
+\]
+and set $l := \dim_\Q V_1$ and $j := \dim_\Q V_2$ ($0 \le j \le l \le n$).
+Extend a $\Z$-basis of the saturated sublattice $V_2 \cap \Z^n$ to a $\Z$-basis of $V_1 \cap \Z^n$ and then to a $\Z$-basis of $\Z^n$, placing these basis vectors as the rows of a unimodular matrix $M \in \GL_n(\Z)$ and setting $w := M z$.
+Because $M, M^{-1} \in \GL_n(\Z)$, $E(z)$ and $E(w)$ are invertible integer monomials in each other, so $K(z, E(z)) = K(w, E(w))$; moreover, $w_1,\dots,w_j \in \Span_\Q(T)$, $w_{j+1},\dots,w_l$ are complex constants whose values are $\Q$-linearly independent modulo $\Span_\Q(T)$, and $w_{l+1},\dots,w_n$ are holomorphic functions on $U$ linearly independent over $\Q$ modulo $\C$.
+
+We claim that the transcendence degree of the function field $K(z, E(z)) = K(w, E(w))$ (viewed as meromorphic functions on $U$) satisfies
+\begin{equation}\label{eq:ax-num-combined}
+  \trdeg_K K(z, E(z)) \ge n - j + d.
+\end{equation}
+First, let $F_0 := K(w_1,\dots,w_l, e^{iw_1},\dots,e^{iw_l}) \subseteq \C$.
+Applying complex Schanuel's inequality (\Cref{thm:ext-schanuel}) to $(i\pi, i\theta_1,\dots,i\theta_b, iw_{j+1},\dots,iw_l)$—which has $\Q$-linear rank $b + 1 + (l - j)$—and using $\trdeg_\Q K = b + 1$ gives $\trdeg_K F_0 \ge l - j$.
+Second, we show $\trdeg_{\C} \C(w_{l+1},\dots,w_n, e^{iw_{l+1}},\dots,e^{iw_n}) \ge n - l + d$.
+If $d = 0$, then $U = \{p_0\}$ forces $l = n$, so $n - l + d = 0$ holds trivially.
+Assume $d \ge 1$ (and note that if $l = n$, $U$ cannot have dimension $d \ge 1$, so $m' := n - l \ge 1$).
+Write $u_r := i w_{l+r}$ and $v_r := e^{u_r}$ ($1 \le r \le m'$), and set $\mathcal{L} := \C(u_1,\dots,u_{m'}, v_1,\dots,v_{m'})$.
+Because $w_1,\dots,w_l$ are constant on $U$, the Jacobian of $(u_1,\dots,u_{m'})$ on the $d$-dimensional manifold $U$ has generic rank $d$, so the partial derivatives $\partial_{t_1},\dots,\partial_{t_d}$ in local holomorphic coordinates on $U$ induce $d$ $\mathcal{M}(U)$-linearly independent derivations $\widetilde{D}_1,\dots,\widetilde{D}_d : \Omega^1_{\mathcal{L}/\C} \otimes_{\mathcal{L}} \mathcal{M}(U) \to \mathcal{M}(U)$ (where $\mathcal{M}(U)$ is the meromorphic function field on $U$).
+Each closed differential $\alpha_r := du_r - dv_r/v_r \in \Omega^1_{\mathcal{L}/\C}$ ($1 \le r \le m'$) is annihilated by every $\widetilde{D}_\kappa$.
+If $\trdeg_\C \mathcal{L} < m' + d$, then $\dim_{\mathcal{M}(U)}\bigcap_{\kappa=1}^d \ker\widetilde{D}_\kappa = \trdeg_\C \mathcal{L} - d < m'$, so $\alpha_1,\dots,\alpha_{m'}$ are $\mathcal{L}$-linearly dependent.
+Choose a minimal nonempty dependence $\alpha_{r_0} + \sum_{r \in J} f_r \alpha_r = 0$ ($f_r \in \mathcal{L}$).
+Taking the exterior derivative gives $\sum_{r \in J} df_r \wedge \alpha_r = 0$; contracting with each $\widetilde{D}_\kappa$ (using $\widetilde{D}_\kappa(\alpha_r) = 0$) yields $\sum_{r \in J} (\widetilde{D}_\kappa f_r)\alpha_r = 0$, forcing $\widetilde{D}_\kappa f_r = 0$ for all $\kappa = 1,\dots,d$ by minimality.
+Because $U$ is connected, every $f_r = c_r \in \C$ is constant, so $\sum_{r=1}^{m'} c_r (du_r - dv_r/v_r) = 0$ in $\Omega^1_{\mathcal{L}/\C}$ with $c_{r_0} = 1$.
+
+Now take a normal projective model $X_{\mathcal{L}}$ of $\mathcal{L}$ over $\C$.
+For every prime Weil divisor $D \subset X_{\mathcal{L}}$, the local ring $\cO_{X_{\mathcal{L}}, D}$ is a characteristic-zero discrete valuation ring containing $\C$; by Cohen's structure theorem, choosing a uniformizer $\tau$ and a coefficient field $k_D \cong \kappa(D)$ containing $\C$ gives a $\C$-algebra isomorphism $\widehat{\cO_{X_{\mathcal{L}}, D}} \cong k_D[[\tau]]$.
+Formal differentiation $\frac{d}{d\tau} : k_D((\tau)) \to k_D((\tau))$ restricts to a $\C$-derivation $\mathcal{L} \to k_D((\tau))$ (vanishing on $\C \subseteq k_D$), so by the universal property of K\"ahler differentials it induces an $\mathcal{L}$-linear map $\Omega^1_{\mathcal{L}/\C} \to k_D((\tau))$ sending $df \mapsto \frac{df}{d\tau}$; composing with extraction of the $\tau^{-1}$-coefficient defines a $\C$-linear residue map $\Res_D : \Omega^1_{\mathcal{L}/\C} \to k_D$ that annihilates every exact differential $du_r$ and sends $dv_r / v_r \mapsto \ord_D(v_r) \in \Z$.
+Hence $\sum_{r=1}^{m'} c_r \ord_D(v_r) = 0$ for all prime divisors $D$ of $X_{\mathcal{L}}$.
+Because the integer matrix $(\ord_D(v_r))$ (finitely many nonzero rows) has a nonzero complex kernel vector, it has a nonzero integer kernel vector $(q_1,\dots,q_{m'}) \in \Z^{m'}$.
+Then $\prod_{r=1}^{m'} v_r^{q_r}$ has zero divisor on the normal projective variety $X_{\mathcal{L}}$, hence is a nonzero complex constant; taking its logarithmic derivative on $U$ gives $\sum_{r=1}^{m'} q_r du_r = 0$, so $\sum_{r=1}^{m'} q_r w_{l+r}$ is constant on $U$, contradicting the definition of $V_1$.
+Therefore $\trdeg_\C \mathcal{L} \ge n - l + d$.
+Since $F_0 \subseteq \C$, enlarging the base field from $F_0$ to $\C$ cannot increase transcendence degree, so $\trdeg_{F_0} F_0(w_{>l}, e^{iw_{>l}}) \ge \trdeg_\C \mathcal{L} \ge n - l + d$; summing with $\trdeg_K F_0 \ge l - j$ establishes~\eqref{eq:ax-num-combined}.
+
+Next, stratify the projection $\pi_2(X) \subseteq \T^n$ into finitely many bounded-format locally closed strata $Y$ on each of which the fibers of $\pi_2 : X \to \pi_2(X)$ have constant dimension $f = f(Y)$ (\Cref{lem:alg-format-closure}(i)), so $\dim Y + f \le \dim X \le 2n - c$.
+Let $P_{\mathrm{glob}} := \operatorname{loc}_K(E(z)) \subseteq \T^n$ be the $K$-algebraic locus of the meromorphic tuple $E(z)$ on $U$ (geometrically irreducible over $\C$ since $K = \overline{\Q(T)}$ is algebraically closed).
+Its generic point lies in a unique stratum $Y$, so $P := P_{\mathrm{glob}} \cap Y$ is nonempty, irreducible over $\C$, and relatively closed in $Y$, with $\trdeg_{K(E(z))} K(z, E(z)) \le f$.
+Combined with~\eqref{eq:ax-num-combined} and $d > n - c$, this yields
+\begin{equation}\label{eq:dim-P-excess}
+  \dim P = \trdeg_K K(E(z)) \ge n - j + d - f > (2n - c - f) - j \ge \dim Y - j.
+\end{equation}
+
+Consider $P \times \{\lambda\} \subseteq Y \times \{\lambda\} \subseteq \T^{n+b}$, where $\lambda = (\lambda_1,\dots,\lambda_b) \in \T^b$.
+A torsion relation $E(z)^q \lambda^{q'} = \zeta \in \mu_\infty$ holds on $P \times \{\lambda\}$ if and only if $\langle q, z\rangle + \sum_{\ell=1}^b q'_\ell \theta_\ell \in \pi\Q$ on $U$.
+By $\Q$-linear independence of $\pi, \theta_1,\dots,\theta_b$, the projection $(q, q') \mapsto q$ maps the torsion-relation space $\Lambda(P \times \{\lambda\}) \otimes_\Z \Q$ isomorphically onto $V_2$, so $s(P \times \{\lambda\}) = n + b - j$.
+By~\eqref{eq:dim-P-excess},
+\[
+  \delta(P \times \{\lambda\}) = n + b - j - \dim P < n + b - \dim Y.
+\]
+Choose an irreducible relatively closed subvariety $W \subseteq Y \times \{\lambda\}$ containing $P \times \{\lambda\}$ of maximal dimension subject to $\delta(W) \le \delta(P \times \{\lambda\})$.
+Then $W \in \Opt(Y \times \{\lambda\})$ and
+\[
+  s(W) = \delta(W) + \dim W < (n + b - \dim Y) + \dim Y = n + b.
+\]
+Hence $W$ satisfies a nontrivial torsion relation in $\T^{n+b}$, which must involve the first $n$ coordinates because $\lambda_1,\dots,\lambda_b$ are multiplicatively independent modulo $\mu_\infty$.
+Therefore the projection of $W$ to the first $n$ coordinates carries a nontrivial constant character.
+Applying \Cref{thm:opt-tower}(i)--(iii) across all finitely many strata $Y$ and all $W \in \Opt(Y \times \{\lambda\})$ yields the bounded-size list~\eqref{eq:hyperplane-family} depending only on $X$, and the identity theorem propagates $E(z)^m = \eta$ from the smooth patch $U$ to the entire irreducible germ $(Z_0, p_0)$.
+\end{proof}
+
+\begin{proposition}[Algebraic Kernel Generation Outside Finite Periodic Hyperplanes]\label{prop:alg-kernel}
+Let $A \in \Mat_{c\times a}(K[z, Y^{\pm 1}])$ be a Laurent polynomial matrix with admissible coefficients of bounded algebraic format at budget $L \ge 2$ over $T$.
+There exist a Laurent polynomial matrix $B \in \Mat_{a\times b'}(K[z, Y^{\pm 1}])$ of bounded algebraic format at budget $L$ with $AB = 0$ identically, and a bounded-size finite family~\eqref{eq:hyperplane-family} of equations $E(z)^{m_s} = \eta_s$ with \emph{primitive} nonzero integer vectors $m_s$ from a fixed finite list and admissible $\eta_s \in K^\times$, such that at every point $p \in \C^n$ outside $\bigcup_s \{E(z)^{m_s} = \eta_s\}$,
+\begin{equation}\label{eq:alg-kernel-exact}
+  \ker\bigl(A(z, E(z)) : \cO_{\C^n,p}^a \longrightarrow \cO_{\C^n,p}^c\bigr) = \im B(z, E(z)).
+\end{equation}
+More generally, for every local linear system $P \subseteq \cO^a$ defined by~\eqref{eq:local-linear-sys} from bounded-format Laurent polynomial matrices over $T$, there exist a bounded-format Laurent polynomial matrix $G$ and such a finite family of primitive equations $E(z)^{m_s} = \eta_s$ such that $\im G(z, E(z)) \subseteq P$ everywhere on $\C^n$ and $\Supp(P / \im G(z, E(z))) \subseteq \bigcup_s \{E(z)^{m_s} = \eta_s\}$.
+\end{proposition}
+
+\begin{proof}
+Work over the Laurent polynomial ring $R_{\alg} := K[z_1,\dots,z_n, Y_1^{\pm 1},\dots,Y_n^{\pm 1}]$.
+If $A = 0$, take $B = I_a$ and the empty hyperplane family.
+Assume $A \neq 0$.
+Clearing Laurent denominators by multiplying $A$ by a monomial unit $Y^\alpha$, homogenize each column of $A$ to its degree $d_j$ using an extra grading variable $x_0$, obtaining a homogeneous map $\widetilde{A}_1 : \bigoplus_j \widetilde{S}(-d_j) \to \widetilde{S}^c$ over $\widetilde{S} = K[x_0, z, Y]$.
+By Hilbert's syzygy theorem, $\widetilde{A}_1$ extends to a finite graded free resolution of length $e \le 2n + 1$,
+\[
+  0 \longrightarrow \widetilde{F}_e \xrightarrow{\;\widetilde{A}_e\;} \cdots \xrightarrow{\;\widetilde{A}_2\;} \widetilde{F}_1 \xrightarrow{\;\widetilde{A}_1\;} \widetilde{F}_0.
+\]
+Setting $x_0 = 1$ remains exact because multiplication by $x_0 - 1$ is injective on every graded $\widetilde{S}$-module (inspecting the lowest nonzero homogeneous component); localizing at $Y_1\cdots Y_n$ preserves exactness and yields a finite free resolution of $A_1 := A$ over $R_{\alg}$ of length $e \le 2n + 1$.
+Truncating at the first zero map (if $A_k = 0$ while $A_1,\dots,A_{k-1} \neq 0$, exactness implies $\ker A_{k-1} = 0$, so $0 \to F_{k-1} \to \cdots \to F_1 \to F_0$ is exact with all maps nonzero) and applying the generic-parameter stratification of \Cref{lem:alg-format-closure}(i) (where exactness on each open stratum $S_i^\circ$ is verified by Gr\"obner bases and automatically preserves all generic ranks $r_k := \rank A_k$) ensures that all matrices $A_1,\dots,A_e$ have bounded algebraic format at budget $L$.
+
+Because $R_{\alg}$ is a regular (hence Cohen--Macaulay) domain of Krull dimension $2n$, the Buchsbaum--Eisenbud criterion (\Cref{thm:ext-be}) implies $r_{k+1} + r_k = \rank F_k$ and, for each $k = 1,\dots,e$, either $I_{R_{\alg}}(A_k) = R_{\alg}$ or $\htid(I_{R_{\alg}}(A_k)) = \depth(I_{R_{\alg}}(A_k), R_{\alg}) \ge k$, so the zero locus $X_k := V(I_{R_{\alg}}(A_k)) \subseteq \C^n \times \T^n$ satisfies $\dim X_k \le 2n - k$.
+
+Next, observe that substituting $Y = E(z)$ preserves every generic rank $r_k$ at every point $p \in \C^n$: indeed, any nonzero Laurent polynomial $h(z, Y) \in \C[z, Y^{\pm 1}]$ cannot vanish identically on $(z, E(z))$ (restricting to a generic complex affine line $z = p + \tau v$ makes the frequencies $\langle\beta, v\rangle$ pairwise distinct with nonzero polynomial coefficients $\widetilde{q}_\beta(\tau)$, and applying $\prod_{\beta \neq \beta_0}(\frac{d}{d\tau} - i\langle\beta, v\rangle)^{\deg\widetilde{q}_\beta + 1}$ isolates a nonzero term).
+Hence every nonzero $r_k \times r_k$ minor of $A_k$ remains a nonzero holomorphic germ at every $p \in \C^n$, preserving $A_k(z, E(z)) \neq 0$ and $\rank_{\cO_{\C^n,p}} A_k(z, E(z)) = r_k$.
+
+For each $k = 1,\dots,e$ with $I_{R_{\alg}}(A_k) \neq R_{\alg}$, apply \Cref{thm:anomalous} to $X_k$ (with $c = k$), and take the union $H_{\mathrm{exc}} = \bigcup_s \{E(z)^{m_s} = \eta_s\}$ of the resulting bounded-size finite families.
+For each equation $E(z)^m = \eta$, dividing $m$ by $g := \gcd(m_1,\dots,m_n) = O(1)$ and replacing $E(z)^m = \eta$ by the $g$ primitive equations $E(z)^{m/g} = \eta_\ell$ ($\eta_\ell^g = \eta$) preserves bounded algebraic format and bounded count while making every $m_s$ primitive.
+
+Take any point $p \in \C^n \setminus H_{\mathrm{exc}}$, and write $J_k := I_{\cO_{\C^n,p}}(A_k(z, E(z)))$ and $Z_k := \{z : (z, E(z)) \in X_k\}$.
+If $I_{R_{\alg}}(A_k) = R_{\alg}$ or $p \notin Z_k$, then $J_k = \cO_{\C^n,p}$.
+If $p \in Z_k$ (which is impossible for $k > n$, since $d \ge 0 > n - k$ puts all of $Z_k$ into $H_{\mathrm{exc}}$), then \Cref{thm:anomalous} forces $\dim_p(Z_k) \le n - k$.
+Since $\cO_{\C^n,p}$ is a regular local (hence catenary and Cohen--Macaulay) ring of Krull dimension $n$, R\"uckert's analytic Nullstellensatz gives $\depth(J_k, \cO_{\C^n,p}) = \htid(J_k) = n - \dim_p(Z_k) \ge k$.
+By \Cref{thm:ext-be}, the substituted complex is exact at $p$.
+Setting $B := A_2$ (or $B := 0$ if $e = 1$) gives $AB = 0$ identically on $\C^n$ and~\eqref{eq:alg-kernel-exact} off $H_{\mathrm{exc}}$.
+Finally, for $P = \{v : \exists u,\, A_0 v + B_0 u = 0\}$, applying the matrix result to $[A_0 \mid B_0]$ and taking $G$ to be the top $a$ rows of the resulting syzygy matrix yields $\im G(z, E(z)) \subseteq P$ everywhere and $\Supp(P / \im G(z, E(z))) \subseteq H_{\mathrm{exc}}$.
+\end{proof}

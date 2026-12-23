@@ -1,0 +1,180 @@
+\section{Normal-Jet Truncation and Hyperplane Dimension Reduction}\label{sec:hyperplane-induction}
+
+We now assemble the local analytic, cohomological, and arithmetic engines of \Cref{sec:two-scale-local,sec:cohomology,sec:arithmetic-hyperplanes} to prove that controlled-growth cohomology vanishes in all positive degrees for every fixed-format subquotient $P/Q$ of coordinate-exponential local linear systems, uniformly across countable families of copies of $\C^n$ (\Cref{thm:cohom-vanishing}).
+We first state \Cref{thm:cohom-vanishing} and its immediate global-division consequence (\Cref{cor:global-coord-div}), then establish the single-hyperplane normal-jet lifting lemma (\Cref{lem:single-hyperplane}) and finite-union filtration (\Cref{lem:finite-union}) that power the outer induction on dimension $n$.
+
+Throughout this section, let $M = \bigsqcup_{\alpha \in \mathcal{A}} X_\alpha$ be an at most countable disjoint union of copies $X_\alpha = \C^n$, where each copy carries its own budget $L_\alpha \ge 2$, its own logarithmic parameter tower $T_\alpha = (\pi, \theta_{\alpha,1},\dots,\theta_{\alpha,b_\alpha})$ of uniformly bounded length $b_\alpha \le b_0$, and admissible Laurent-polynomial matrices over $T_\alpha$ of uniformly bounded algebraic format at budget $L_\alpha$.
+By \Cref{lem:admissible-low-bit}, all coefficients are low-bit-length parameters uniformly across $M$, so the controlled-growth \v{C}ech complex $C^\bullet(P/Q)$ and cohomology groups $H^q_g(P/Q)$ of \Cref{sec:cohomology} are defined on $M$.
+
+\begin{theorem}[Vanishing of Controlled-Growth Cohomology]\label{thm:cohom-vanishing}
+For every integer $n \ge 0$, every fixed uniform bound on tower length and algebraic format on a countable family $M = \bigsqcup_\alpha \C^n$, and every subquotient $\cM = P/Q$ of local linear systems~\eqref{eq:local-linear-sys} defined by bounded-format Laurent polynomial matrices in $(z, E(z))$ over the respective towers $T_\alpha$, one has
+\begin{equation}\label{eq:cohom-vanishing}
+  H^q_g(\cM) = 0 \qquad \text{for all } q > 0.
+\end{equation}
+In particular, all shrinking radii and growth constants are uniform across the entire family of copies $M$.
+\end{theorem}
+
+\begin{corollary}[Global Controlled-Growth Division for Coordinate Exponentials]\label{cor:global-coord-div}
+Let $A(z, E(z)) \in \Mat_{a\times b}(\cO(M))$ be a fixed-format matrix of Laurent polynomials in $(z, E(z))$ with admissible coefficients over the towers $T_\alpha$ on $M = \bigsqcup_\alpha \C^n$.
+If $g \in \cO(M)^a$ has uniform controlled growth $\|g(z)\| \le \exp(C p_D(z))$ across $M$ and lies germwise in $A_\zeta \cO_{\C^n,\zeta}^b$ at every $\zeta \in M$, then there exists $v \in \cO(M)^b$ with uniform controlled growth $\|v(z)\| \le \exp(C' p_{D'}(z))$ across $M$ satisfying $A v = g$.
+\end{corollary}
+
+\begin{proof}[Proof of \Cref{cor:global-coord-div} assuming \Cref{thm:cohom-vanishing}]
+Apply \Cref{lem:cech-exact} to the short exact sequence $0 \to \ker A \to \cO^b \xrightarrow{A} \im A \to 0$ of local linear systems on $M$.
+The long exact sequence in $H^\bullet_g$ gives $H^0_g(\cO^b) \xrightarrow{A} H^0_g(\im A) \to H^1_g(\ker A)$.
+Since $g \in H^0_g(\im A)$ and $H^1_g(\ker A) = 0$ by \Cref{thm:cohom-vanishing}, $g$ lifts to a global controlled-growth section $v \in H^0_g(\cO^b)$ solving $Av = g$.
+\end{proof}
+
+We prove \Cref{thm:cohom-vanishing} by outer induction on the complex dimension $n \ge 0$ (quantified simultaneously over all fixed bounds on tower length and algebraic format).
+The base case $n = 0$ is immediate: each copy $X_\alpha = \C^0$ is a single point, so every alternating \v{C}ech cochain in degree $q > 0$ vanishes identically.
+Fix now $n \ge 1$ and assume \Cref{thm:cohom-vanishing} holds in dimension $n - 1$ for every fixed bound on tower length and algebraic format.
+
+\subsection{Single Periodic Hyperplane Family and Normal-Jet Lifting}\label{subsec:single-hyperplane}
+
+\begin{lemma}[Single Periodic Hyperplane Family]\label{lem:single-hyperplane}
+Under the induction hypothesis in dimension $n - 1$, let $\cM = P/Q$ be a fixed-format subquotient on $M = \bigsqcup_\alpha \C^n$ such that on every copy $X_\alpha$, there is a primitive nonzero integer vector $m_\alpha$ from a fixed finite list and an admissible constant $\eta_\alpha \in K_\alpha^\times$ such that $h_\alpha := E(z)^{m_\alpha} - \eta_\alpha$ satisfies $h_\alpha P \subseteq Q \subseteq P$ germwise everywhere.
+Then $H^q_g(\cM) = 0$ for all $q > 0$.
+\end{lemma}
+
+\begin{proof}
+Partitioning $M$ into the finitely many subfamilies corresponding to each vector $m$ in the fixed finite list (which preserves uniform bounds upon taking the maximum of finitely many constants), we may assume every copy shares the same primitive vector $m \in \Z^n$.
+Choose a fixed unimodular matrix $U \in \GL_n(\Z)$ whose first row is $m$, and change coordinates to $w = Uz$.
+Because $U$ is fixed, real, and invertible, $E(z)$ remains a Laurent monomial in $E(w)$, the weights $p_D$ in $z$ and $w$ are equivalent up to a fixed multiplicative constant, and ball coverings are preserved up to a fixed bi-Lipschitz factor absorbed by one uniform refinement.
+We may therefore assume without loss of generality that $h = e^{iz_1} - \eta$ on every copy.
+
+\paragraph{Step 1: Slice geometry and weight equivalence.}
+On each copy $X_\alpha$ (with budget $L = L_\alpha$ and tower $T = T_\alpha$ of length $\le b_0$), choose $\theta = \theta_\alpha \in \C$ with $e^{i\theta} = \eta_\alpha$ and $|\Re\theta| \le \pi$.
+The zero locus $H = \{h = 0\} \subset X_\alpha$ is the disjoint union of parallel hyperplanes
+\[
+  H_k := \{z_1 = t_k\} \cong \C^{n-1}_{z'}, \qquad t_k := \theta + 2\pi k \qquad (k \in \Z),
+\]
+pairwise separated by Euclidean distance $2\pi$.
+Let $M_H := \bigsqcup_{\alpha \in \mathcal{A}} \bigsqcup_{k \in \Z} H_{\alpha, k}$ be the resulting countable disjoint union of copies of $\C^{n-1}$, where the slice $H_{\alpha, k}$ carries coordinates $z' = (z_2,\dots,z_n)$ and budget $L' := L_\alpha + \log(2 + |k|)$.
+By \Cref{lem:adjoin-log}, $|\theta| \le L_\alpha^{C_0}$ for a uniform constant $C_0 \ge 1$, and $t_k$ is an admissible coefficient over an extended logarithmic tower of length at most $b_0 + 1$ at budget $L'$.
+
+We verify that on the unit neighborhood $|z_1 - t_k| \le 1$ of $H_k$, the $n$-dimensional weight $p_{n,D}(z_1, z') = \|\Im(z_1, z')\| + (L + \log(2 + \|(z_1, z')\|))^D$ and the $(n-1)$-dimensional weight $p_{n-1, D'}(z') = \|\Im z'\| + (L' + \log(2 + \|z'\|))^{D'}$ control each other uniformly (allowing constants to increase and exponents $D$ to rise).
+Write $\omega_n(z) := L + \log(2+\|z\|)$ and $\omega_{n-1}(z') := L' + \log(2+\|z'\|)$.
+In the forward direction, using $|\Im z_1| \le |\Im\theta| + 1 \le L^{C_0} + 1 \le \omega_{n-1}(z')^{C_0} + 1$ and $\log(2+\|z\|) \le \log(3 + L^{C_0} + 2\pi|k| + \|z'\|) \le C_1 \omega_{n-1}(z')$, we obtain
+\[
+  \|\Im(z_1, z')\| \le \|\Im z'\| + \omega_{n-1}(z')^{C_0} + 1,
+  \qquad
+  p_{n, D}(z_1, z') \le C_2\, p_{n-1, \max(D, C_0)}(z'),
+\]
+keeping the coefficient of $\|\Im z'\|$ strictly linear.
+In the reverse direction, $\|\Im z'\| \le \|\Im z\|$, and since $|\Re\theta| \le \pi$ and $|z_1 - t_k| \le 1$, we have $|\Re z_1| \ge 2\pi|k| - \pi - 1$, whence $\log(2 + |k|) \le \log(2 + \|z\|) + O(1)$, giving $\omega_{n-1}(z') \le C_3 \omega_n(z)$ and $p_{n-1, D'}(z') \le C_4\, p_{n, D'}(z)$.
+Hence admissible radius functions~\eqref{eq:adm-radius} on $M$ and on $M_H$ admit common refinements along $H$.
+
+\paragraph{Step 2: Finite-order normal-jet identification.}
+By \Cref{cor:artin-rees-conseq}(ii), there is a uniform integer $r \ge 1$ (independent of the copy and point) such that $P \cap h^r\cO^a \subseteq Q$ germwise everywhere on $M$.
+Near any point $(t_k, z') \in H_k$, writing $u := z_1 - t_k$, we have $h = \eta(e^{iu} - 1) = u \cdot (\text{unit in }\cO_{\C^n,(t_k,z')})$, so $(h^r) = (u^r)$.
+Extracting the first $r$ normal Taylor coefficients in $u$ therefore defines an exact germwise sheaf isomorphism along every $H_k$:
+\begin{equation}\label{eq:jet-isom}
+  \pi_r : P / Q \xrightarrow{\;\sim\;} P_r / Q_r \qquad \text{on } H_k,
+\end{equation}
+where $P_r, Q_r \subseteq \cO_{H_k}^{ra}$ are the images of $P, Q$ in $(\cO/(u^r))^a \cong \cO_{H_k}^{ra}$ with respect to the free basis $1, u, \dots, u^{r-1}$.
+By \Cref{cor:artin-rees-conseq}(iii), with uniform $B \ge 1$ depending only on the defining matrices of $P$ and $Q$, $P_r$ equals the reduction modulo $u^r$ of the projection of $\ker(D \bmod u^{r+B})$ (and similarly for $Q_r$).
+Substituting $z_1 = t_k + u$ and $e^{\pm iz_1} = \eta^{\pm 1} e^{\pm iu} \pmod{u^{r+B}}$ into the Laurent polynomial defining matrices expresses $P_r$ and $Q_r$ as fixed-format local linear systems on $M_H$ whose entries are bounded-format Laurent polynomials in $(z', E(z'))$ with admissible coefficients over the extended towers of length $\le b_0 + 1$ at budget $L'$.
+Consequently, the $(n-1)$-dimensional induction hypothesis applies to $P_r / Q_r$ on $M_H$.
+
+\paragraph{Step 3: Restriction to $M_H$, lower-dimensional solution, and re-indexing.}
+Fix $q > 0$ and a cocycle $c \in C^q_{r_0}(P)$ representing a class in $H^q_g(P/Q)$, so $\delta c \in C^{q+1}_{r_0}(Q)$ for an admissible radius $r_0$ on $M$.
+By Step~1, pick an admissible radius $\rho_0$ on $M_H$ such that $\rho_0(z') \le \frac{1}{100} r_0(t_k, z')$ on every slice $H_k$.
+On any nonempty overlap $U^{\rho_0}_{x'_0,\dots,x'_q} \subset H_k$ ($x'_j \in H_k$), every $z' \in U^{\rho_0}_{x'_0,\dots,x'_q}$ satisfies that the closed normal disc $\{(t_k + u, z') : |u| \le \frac{1}{2} r_0(t_k, z')\}$ lies strictly inside $\bigcap_{j=0}^q B_n((t_k, x'_j), r_0(t_k, x'_j))$ (since $|u| + \|z' - x'_j\| < \frac{3}{4} r_0(t_k, x'_j)$ by $\frac{1}{100}$-Lipschitzness of $r_0$).
+Restricting $c_{(t_k,x'_0),\dots,(t_k,x'_q)}$ to $H_k$ and taking its first $r$ normal Taylor coefficients $\frac{1}{m!}\partial_{z_1}^m c|_{z_1=t_k}$ ($0 \le m < r$) yields a cocycle $c_H \in C^q_{\rho_0}(P_r)$ with $\delta c_H \in C^{q+1}_{\rho_0}(Q_r)$; Cauchy's integral estimates on $|u| = \frac{1}{2} r_0(t_k, z')$ together with Step~1 ensure uniform controlled growth of $c_H$ on $M_H$.
+
+By the induction hypothesis in dimension $n - 1$, $H^q_g(P_r / Q_r) = 0$ on $M_H$.
+Hence there exist an admissible radius $\rho_1 \le \rho_0$ on $M_H$ and a controlled-growth cochain $b \in C^{q-1}_{\rho_1}(P_r)$ such that $\delta b - c_H \in C^q_{\rho_1}(Q_r)$.
+
+Now prepare the high-dimensional mother, output, and final admissible radii on $M$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item By Step~1, pick an admissible radius $R_{\mathrm{mom}}$ on $M$ satisfying $R_{\mathrm{mom}}(t_k, z') \le \frac{1}{4}\rho_1(z')$ for all $(t_k, z') \in M_H$ (and $R_{\mathrm{mom}} \le 1/10$).
+  \item Consider the fixed-format stacked linear system on $M$ (independent of $k$) for unknown vectors $(v, u_{\mathrm{wit}}, w)$ given by
+  \begin{equation}\label{eq:lift-eq}
+    v - h^r w = v_0, \qquad A_P v + B_P u_{\mathrm{wit}} = 0,
+  \end{equation}
+  where $A_P v + B_P u_{\mathrm{wit}} = 0$ defines $P$.
+  Applying \Cref{lem:radius-geom}(iii) to this fixed matrix with mother-ball radius $R_{\mathrm{mom}}$ gives an admissible output radius $R_{\mathrm{out}} \le R_{\mathrm{mom}}/100$ and a uniform controlled norm constant $\exp(C_0 p_{D_0})$.
+  \item Choose an admissible final radius $r_{\mathrm{new}} \le \frac{1}{100}\min(r_0, R_{\mathrm{out}})$ on $M$.
+\end{enumerate}
+
+Define a refinement map $\tau : M \to M$ as follows: if $B_n(x, r_{\mathrm{new}}(x))$ intersects $H$, then (because $r_{\mathrm{new}} \le 1/10$ and distinct slices $H_k$ are $2\pi$ apart) it intersects a \emph{unique} slice $H_k$; set $\tau(x) := \pr_H(x) = (t_k, x')$, the orthogonal projection of $x$ onto $H_k$.
+If $B_n(x, r_{\mathrm{new}}(x)) \cap H = \varnothing$, set $\tau(x) := x$.
+Whenever $B_n(x, r_{\mathrm{new}}(x))$ meets $H_k$, we have $\|x - \tau(x)\| < r_{\mathrm{new}}(x)$, so by $\frac{1}{100}$-Lipschitzness of $r_0$, $r_0(\tau(x)) \ge \frac{1}{2} r_0(x) \ge 50 r_{\mathrm{new}}(x) > 2 r_{\mathrm{new}}(x)$, giving $B_n(x, r_{\mathrm{new}}(x)) \subseteq B_n(\tau(x), r_0(\tau(x)))$.
+By \Cref{rem:prism-reindex}, the re-indexed cocycle $c' := \tau^* c \in C^q_{r_{\mathrm{new}}}(P)$ represents the same class as $c$ in $H^q_g(P/Q)$.
+
+\paragraph{Step 4: Lifting $b$ to a high-dimensional cochain $\widetilde{b}$ and closing the loop.}
+We construct $\widetilde{b} \in C^{q-1}_{r_{\mathrm{new}}}(P)$ on every strictly increasing $q$-tuple $x_0 < \dots < x_{q-1}$ with nonempty overlap $U^{\mathrm{new}}_{x_0,\dots,x_{q-1}}$ (then extend alternatingly):
+\begin{itemize}
+  \item If $U^{\mathrm{new}}_{x_0,\dots,x_{q-1}} \cap H = \varnothing$, set $\widetilde{b}_{x_0,\dots,x_{q-1}} := 0$.
+  \item If $U^{\mathrm{new}}_{x_0,\dots,x_{q-1}}$ intersects $H$, pick $p = (t_k, p') \in U^{\mathrm{new}}_{x_0,\dots,x_{q-1}} \cap H_k$.
+  Then every individual ball $B_n(x_a, r_{\mathrm{new}}(x_a))$ ($0 \le a \le q-1$) meets the \emph{same} slice $H_k$ (and no other $H_{k'}$), so $y_a := \tau(x_a) = (t_k, x'_a) \in H_k$.
+  If two projections coincide ($y_a = y_{a'}$ for $a \neq a'$), set $\widetilde{b}_{x_0,\dots,x_{q-1}} := 0$.
+  Otherwise, by $\frac{1}{100}$-Lipschitzness of $r_{\mathrm{new}}$, $r_{\mathrm{new}}(x_a) \le 2 r_{\mathrm{new}}(p)$, so $\|x'_a - x'_0\| \le \|x_a - x_0\| < 4 r_{\mathrm{new}}(p) \le \frac{1}{100}\rho_1(x'_0)$ and $\rho_1(x'_a) \ge \frac{99}{100}\rho_1(x'_0)$.
+  Consequently,
+  \[
+    B_{n-1}\bigl(x'_0, R_{\mathrm{mom}}(y_0)\bigr) \subseteq B_{n-1}\bigl(x'_0, \tfrac{1}{4}\rho_1(x'_0)\bigr) \subseteq \bigcap_{a=0}^{q-1} B_{n-1}\bigl(x'_a, \rho_1(x'_a)\bigr).
+  \]
+  Hence the polynomial vector
+  \[
+    v_0(z_1, z') := \sum_{m=0}^{r-1} b^{(m)}_{x'_0,\dots,x'_{q-1}}(z')\,(z_1 - t_k)^m
+  \]
+  is holomorphic on the high-dimensional mother ball $B_n(y_0, R_{\mathrm{mom}}(y_0))$ with uniform controlled growth (by Step~1 and $|z_1 - t_k| < 1/10$).
+  At every point of $B_n(y_0, R_{\mathrm{mom}}(y_0))$, system~\eqref{eq:lift-eq} admits a germwise solution: on $H_k$, by definition of $b_{x'_0,\dots,x'_{q-1}} \in P_r$; off $H_k$, because $R_{\mathrm{mom}}(y_0) \le 1/10 < 2\pi$ avoids all other $H_{k'}$, $h$ is a unit, so setting $v = 0$, $u_{\mathrm{wit}} = 0$, $w = -h^{-r} v_0$ solves~\eqref{eq:lift-eq}.
+  By construction of $R_{\mathrm{out}}$, \Cref{lem:box-div} (via \Cref{lem:radius-geom}(iii)) yields a controlled-growth holomorphic solution $(v, u_{\mathrm{wit}}, w)$ of~\eqref{eq:lift-eq} on $B_n(y_0, R_{\mathrm{out}}(y_0))$.
+  Because every $z \in U^{\mathrm{new}}_{x_0,\dots,x_{q-1}}$ obeys $\|z - y_0\| \le \|z - x_0\| + \|x_0 - y_0\| < 2 r_{\mathrm{new}}(x_0) < R_{\mathrm{out}}(y_0)$ (using $R_{\mathrm{out}}(y_0) \ge \frac{1}{2} R_{\mathrm{out}}(x_0) \ge 50 r_{\mathrm{new}}(x_0)$), restricting $v$ to $U^{\mathrm{new}}_{x_0,\dots,x_{q-1}}$ defines $\widetilde{b}_{x_0,\dots,x_{q-1}} \in \cO(U^{\mathrm{new}}_{x_0,\dots,x_{q-1}})^a$ lying germwise in $P$ with uniform controlled growth.
+\end{itemize}
+
+Finally, we check that $\delta\widetilde{b} - c' \in C^q_{r_{\mathrm{new}}}(Q)$ on every nonempty $q$-overlap $U := U^{\mathrm{new}}_{x_0,\dots,x_q}$.
+At any point $z \in U \setminus H$, $h(z) \neq 0$ is a unit and $hP \subseteq Q$, so $P_z = Q_z$ and $(\delta\widetilde{b} - c')_z \in P_z = Q_z$ automatically (this also handles any $U$ missing $H$ even if some of its $(q-1)$-faces meet $H$).
+Now suppose $z = (t_k, z') \in U \cap H_k$.
+Then every $(q-1)$-face $U^{\mathrm{new}}_{x_0,\dots,\widehat{x_a},\dots,x_q}$ contains $U$ and therefore meets the same slice $H_k$, with projections $y_a = \tau(x_a) = (t_k, x'_a) \in H_k$.
+Moreover, $\|z' - x'_a\| \le \|z - x_a\| < r_{\mathrm{new}}(x_a) \le \frac{1}{400}\rho_1(x'_a)$ for all $a = 0,\dots,q$, so $z' \in \bigcap_{a=0}^q B_{n-1}(x'_a, \rho_1(x'_a))$.
+By~\eqref{eq:lift-eq}, on $H_k$ the $r$-jet of $\widetilde{b}_{x_0,\dots,\widehat{x_a},\dots,x_q}$ agrees with $b_{x'_0,\dots,\widehat{x'_a},\dots,x'_q}$ (and vanishes if two projections among the $q$ vertices coincide).
+If all $x'_0,\dots,x'_q$ are distinct, then $\pi_r(\delta\widetilde{b}_{x_0,\dots,x_q}) = (\delta b)_{x'_0,\dots,x'_q}$ and $\pi_r(c'_{x_0,\dots,x_q}) = (c_H)_{x'_0,\dots,x'_q}$, so $\pi_r(\delta\widetilde{b} - c')_z = (\delta b - c_H)_{z'} \in Q_{r, z'}$.
+If instead two projections coincide—say $x'_i = x'_j$ ($i < j$)—then $c'_{x_0,\dots,x_q} = c_{y_0,\dots,y_q} = 0$ by alternatingness of $c$, while in $\pi_r(\delta\widetilde{b}_{x_0,\dots,x_q}) = \sum_{a=0}^q (-1)^a b_{x'_0,\dots,\widehat{x'_a},\dots,x'_q}$ every term with $a \notin \{i, j\}$ has repeated indices and vanishes, and the $a = i$ and $a = j$ terms cancel identically by alternatingness of $b$ (moving $x'_j$ past $j - i - 1$ indices gives sign $(-1)^{j-i-1}$, while $(-1)^i + (-1)^j (-1)^{j-i-1} = 0$); hence $\pi_r(\delta\widetilde{b} - c')_z = 0 \in Q_{r,z'}$.
+By the isomorphism~\eqref{eq:jet-isom}, $(\delta\widetilde{b} - c')_z \in Q_z$ for every $z \in U \cap H_k$ as well.
+Thus $[c] = [c'] = [\delta\widetilde{b}] = 0$ in $H^q_g(P/Q)$.
+\end{proof}
+
+\subsection{Finite Unions, Dimension Shifting, and Completion of \texorpdfstring{\Cref{thm:cohom-vanishing}}{Theorem 7.1}}\label{subsec:dim-shift}
+
+\begin{lemma}[Finite Unions of Periodic Hyperplane Families]\label{lem:finite-union}
+Under the induction hypothesis in dimension $n - 1$, let $\cM = P/Q$ be a fixed-format subquotient on $M = \bigsqcup_\alpha \C^n$ such that on every copy $X_\alpha$, $\Supp(\cM) \subseteq \bigcup_{s=1}^{S_\alpha} \{E(z)^{m_{\alpha,s}} = \eta_{\alpha,s}\}$, where $S_\alpha \le S_0$ is uniformly bounded, each $m_{\alpha,s}$ is a primitive nonzero integer vector from a fixed finite list, and each $\eta_{\alpha,s} \in K_\alpha^\times$ is admissible at budget $L_\alpha$.
+Then $H^q_g(\cM) = 0$ for all $q > 0$.
+\end{lemma}
+
+\begin{proof}
+Partition $M$ into the finitely many subfamilies determined by the exact count $S = S_\alpha \le S_0$ and the tuple $(m_{\alpha,1},\dots,m_{\alpha,S})$; it suffices to prove vanishing on each subfamily.
+If $S = 0$, then $\Supp(\cM) = \varnothing$, so $P = Q$ germwise everywhere and $H^q_g(\cM) = 0$ trivially; assume $S \ge 1$.
+Put $h_s := E(z)^{m_s} - \eta_s$ and $h := h_1 \cdots h_S$.
+By \Cref{cor:artin-rees-conseq}(i), there exists a uniform integer $a \ge 1$ such that $h^a P \subseteq Q$ germwise everywhere on the subfamily.
+Enumerate the $Sa$ factors of $h^a$ as $(g_1,\dots,g_{Sa}) := (h_1,\dots,h_S, \dots, h_1,\dots,h_S)$, and define the finite descending filtration of fixed-format local linear systems
+\[
+  P_0 := P, \qquad P_\ell := g_1\cdots g_\ell P + Q \quad (1 \le \ell \le Sa), \qquad P_{Sa} = Q.
+\]
+Each successive quotient $P_{\ell-1}/P_\ell$ is annihilated by the single primitive factor $g_\ell = h_{s(\ell)}$, so $H^q_g(P_{\ell-1}/P_\ell) = 0$ for all $q > 0$ by \Cref{lem:single-hyperplane}.
+Applying the long exact sequence of \Cref{lem:cech-exact} inductively to $0 \to P_\ell/Q \to P_{\ell-1}/Q \to P_{\ell-1}/P_\ell \to 0$ yields $H^q_g(P/Q) = 0$ for all $q > 0$ (handling all intersections and non-reduced multiplicities uniformly).
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:cohom-vanishing}]
+Having handled $n = 0$, fix $n \ge 1$ and assume the theorem holds in dimension $n - 1$ for all fixed bounds on tower length and algebraic format.
+We first prove $H^q_g(P) = 0$ for every fixed-format local linear system $P \subseteq \cO^a$ on $M$ and every $q \ge 1$, by \emph{downward induction} on $q = B_n + 1, B_n, \dots, 1$ (quantified simultaneously over all fixed bounds on tower length and algebraic format at dimension $n$), where $B_n$ is the cohomological dimension bound of \Cref{lem:cohom-dim}.
+
+For $q \ge B_n + 1$, \Cref{lem:cohom-dim} gives $H^q_g(P) = 0$ unconditionally.
+Fix $1 \le q \le B_n$ and assume $H^{q+1}_g(P') = 0$ holds for every fixed-format local linear system $P'$ on any countable family of copies of $\C^n$ with bounded tower length and algebraic format.
+Given $P$ on $M$, apply \Cref{prop:alg-kernel} on each copy independently to produce a fixed-format Laurent polynomial matrix $G$ (over the \emph{same} logarithmic towers $T_\alpha$, with uniformly bounded algebraic format at budget $L_\alpha$) such that $\im G \subseteq P$ everywhere and $\Supp(P / \im G)$ lies in a bounded finite union of primitive periodic hyperplane families.
+Since the column count $b'$ of $G$ is uniformly bounded across copies $\alpha$, padding $G$ with zero columns (or partitioning $M$ into finitely many subfamilies by $b'$) yields a uniform free rank $\cO^{b'}$.
+Note that passing from $P$ to $\ker G$ does \emph{not} increase the tower length $b_\alpha$, and only enlarges matrix sizes, degrees, and budget exponents by fixed amounts depending on the format of $P$.
+By \Cref{lem:finite-union}, $H^q_g(P / \im G) = 0$, so the long exact sequence of \Cref{lem:cech-exact} for $0 \to \im G \to P \to P/\im G \to 0$ yields a surjection
+\[
+  H^q_g(\im G) \twoheadrightarrow H^q_g(P).
+\]
+Meanwhile, applying \Cref{lem:cech-exact} to $0 \to \ker G \to \cO^{b'} \xrightarrow{G} \im G \to 0$ together with \Cref{thm:scalar-vanishing} ($H^q_g(\cO^{b'}) = H^{q+1}_g(\cO^{b'}) = 0$ since $q \ge 1$) gives an isomorphism
+\[
+  H^q_g(\im G) \xrightarrow{\;\sim\;} H^{q+1}_g(\ker G).
+\]
+Since $\ker G$ is a fixed-format local linear system on $M$, the inner induction hypothesis gives $H^{q+1}_g(\ker G) = 0$, whence $H^q_g(\im G) = 0$ and $H^q_g(P) = 0$.
+Because the downward induction terminates after $B_n$ steps (depending only on $n$), all format bounds remain finite and uniform; across the outer induction on $n$, tower lengths grow by at most~$1$ per dimension drop, staying bounded by $b_0 + n$.
+
+Finally, for any fixed-format subquotient $\cM = P/Q$, the long exact sequence of \Cref{lem:cech-exact} attached to $0 \to Q \to P \to P/Q \to 0$ gives $H^q_g(P) \to H^q_g(P/Q) \to H^{q+1}_g(Q)$, and since both outer groups vanish for all $q > 0$, we conclude $H^q_g(P/Q) = 0$.
+\end{proof}

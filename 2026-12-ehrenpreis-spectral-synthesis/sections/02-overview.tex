@@ -1,0 +1,183 @@
+\section{Technical Overview}\label{sec:overview}
+
+This section provides a self-contained roadmap to the proof of \Cref{thm:main,thm:division} (and their extensions in \Cref{thm:param-div,thm:convex}).
+We first explain the four concrete barriers where naive combinations of classical analysis and quantitative transcendence break down, then introduce the five mechanisms that overcome them, and finally demonstrate top-down how the milestones of \Cref{sec:two-scale-local,sec:cohomology,sec:arithmetic-hyperplanes,sec:hyperplane-induction} combine to yield \Cref{thm:division,thm:main}.
+
+\subsection{Why Naive Approaches Stall}\label{subsec:barriers}
+
+To illustrate the core obstacles, consider a single matrix $F(z) = A(z, E(z))$ where $E(z) = (e^{iz_1},\dots,e^{iz_n})$ and $A \in \Mat_{a\times b}(\Qb[z, Y^{\pm 1}])$ (general real algebraic shifts $\lambda_1,\dots,\lambda_r$ reduce to this setting by introducing auxiliary variables $w_\nu$ and adjoining the linear equations $(w_\nu - \langle\lambda_\nu,z\rangle)I_a$).
+Suppose $g \in \cP_n^a$ belongs locally to the analytic column module $F\cO_{\C^n,\zeta}^b$ at every $\zeta \in \C^n$.
+Four distinct barriers prevent a direct local-to-global solution:
+
+\begin{enumerate}[label=\textup{(B\arabic*)}]
+  \item \emph{Nonlinear blow-up of $\|\Im z\|$ under direct QEG readout.}
+  On a fixed unit box centered at a Gaussian integer $\zeta_0 \in \Z[i]^n$, substituting $z = \zeta_0 + u$ produces exponential coefficients $e^{i \zeta_{0,j}} = 2^{m_j}\exp(i \zeta_{0,j} - m_j\log 2 - 2\pi i k_j)$ with $|m_j| = O(1 + |\Im \zeta_{0,j}|)$ and $k_j, m_j$ of bit-length $O(\log(2+\|\zeta_0\|))$.
+  Directly feeding the integer $2^{|m_j|}$ into the compact-box separation theorem~\cite[Corollary~19.10(i)]{QEG3} assigns it binary length $|m_j| = \Theta(|\Im \zeta_{0,j}|)$ and produces a lower bound $\exp(-C(\|\Im \zeta_0\| + \log(2+\|\zeta_0\|))^D)$.
+  For $D > 1$, a growth weight containing $\|\Im z\|^D$ destroys the final approximation step: no compactly supported distribution (or smooth approximate identity) has Fourier--Laplace transform decaying faster than $\exp(-c\|\Im z\|)$ in the imaginary direction.
+  We must keep the exponent \emph{strictly linear} in $\|\Im z\|$ while allowing polylogarithmic loss $(2+\log(2+\|z\|))^D$.
+
+  \item \emph{Non-definable arbitrary right-hand sides and shrinking local radii.}
+  The target tuple $g \in I_\loc(F)$ is an arbitrary holomorphic function with controlled growth—it is not definable in any o-minimal structure.
+  Therefore, local division $Fv = g$ on a ball $B(p, r)$ must choose both the shrunk ball radius $\rho$ and the operator norm bound $M$ \emph{solely from the definable matrix $F$}, independently of $g$, and uniformly over all centers $p$ in each Gaussian-integer box.
+
+  \item \emph{Failure of algebraic resolutions along the exponential graph.}
+  Resolving $A(z, Y)$ over the Laurent polynomial ring $\C[z, Y^{\pm 1}]$ gives a matrix $B(z, Y)$ with $AB = 0$, but substituting $Y = E(z)$ can fail to generate the analytic kernel $\ker(A(z, E(z)) : \cO^b \to \cO^a)$.
+  Even in dimension $n = 1$, the algebraic relations $z = 0$ and $Y = 1$ are independent in $\C[z, Y^{\pm 1}]$, yet on the exponential graph $Y = e^{iz}$ the first forces the second, creating extra local analytic syzygies.
+  By Buchsbaum--Eisenbud~\cite{BE73}, exactness fails precisely where a determinantal variety $V(I_k)$ intersects the exponential graph in excess dimension.
+  Formal Ax--Schanuel~\cite{Ax71} constrains excess components to affine subspaces $\langle m, z\rangle = \gamma$, but leaves the complex constant $\gamma$ completely uncontrolled across infinitely many branches.
+
+  \item \emph{Transcendental constants on infinitely many parallel slices.}
+  Even after arithmetic atypical-intersection bounds confine excess components to finitely many equations $E(z)^m = \eta$, each such equation is an \emph{infinite} family of parallel hyperplanes $H_k = \{\langle m, z\rangle = \theta + 2\pi k\}$ ($k \in \Z$, $e^{i\theta} = \eta$).
+  Restricting a system to $H_k$ introduces the transcendental logarithm $\theta$ and the period $2\pi$ into the coefficients, so lower-dimensional induction cannot assume algebraic coefficients.
+  Moreover, solving independently on each slice $H_k$ without uniform estimates across all $k \in \Z$ cannot be lifted back to a single global controlled-growth cochain on $\C^n$, and the sheaf quotient supported on $H_k$ may carry arbitrary finite multiplicity and intersections with other hyperplane families.
+\end{enumerate}
+
+\subsection{Five Core Mechanisms}\label{subsec:mechanisms}
+
+We resolve barriers~(B1)--(B4) by assembling five modular mechanisms (depicted in \Cref{fig:architecture}):
+
+\paragraph{Mechanism~1: Two-scale separation via $T$-convex valuations (\Cref{sec:two-scale-local}).}
+To overcome~(B1), we isolate the dyadic scales $2^{e_j}$ from the low-bit-length parameters $u$ of budget $L \ge 2$.
+In a nonprincipal ultrapower of $\R$ equipped with the standard-bounded $T$-convex valuation ring $\cO^* = \operatorname{conv}(\R)$~\cite{vdDL95}, all low-bit-length parameters generate an elementary substructure $K \preceq \Rstr^*$ whose nonzero elements obey $|\log|x|| \le L^{O(1)}$ by~\cite[Corollary~19.10(i)]{QEG3}.
+Adjoining $2^{e_1},\dots,2^{e_s}$ generates an extension $M/K$ whose value-group quotient $\Gamma_M/\Gamma_K$ is bounded in $\Q$-dimension by $\rk_{\cL}(M|K) \le d$ ($\cL = \cL_{\Rstr}$) via Wilkie's valuation inequality~\cite{vdD97,Kap21} (since $\Rstr$ is polynomially bounded with exponent field $\Q$ by Valette's Puiseux lemma~\cite{Val25}).
+Because a basis of $\{e_j\}$ modulo $L^{O(1)}$ already produces $d$ $\Q$-independent valuations mod $\Gamma_K$, they span $\Gamma_M/\Gamma_K$, forcing $|\log|y|| \le C\max_j |e_j| + L^D$ (\Cref{thm:two-scale}).
+Applied on Gaussian-integer boxes, this keeps the imaginary-part weight $p_D(z) = \|\Im z\| + (L + \log(2+\|z\|))^D$ strictly linear in $\|\Im z\|$.
+
+\paragraph{Mechanism~2: Integral-free local matrix division and uniform Artin--Rees (\Cref{sec:two-scale-local}).}
+To overcome~(B2), we prove a parameter-definable local division lemma (\Cref{lem:local-div}) by induction on $n$: picking a maximal nonvanishing minor $f = \det D$, passing to a Weierstrass polynomial $W(u,t)$ of uniformly bounded degree $d$ (without integrals, using finite-order root multiplicities and Hermite interpolation to preserve $\Rstr$-definability), reducing $Av = g$ modulo $W$ to dimension $n - 1$ via the Chinese Remainder Theorem across separated roots of $W(u_0, \cdot)$, and recovering $v_1$ via the maximum modulus principle.
+A definable $\inf$-$\sup$ compactness trick (\Cref{lem:box-div}) upgrades pointwise radii to a uniform controlled radius across each Gaussian-integer box.
+The same Weierstrass induction transfers kernel generators and membership cleanly between convergent germs $\cO_{\C^n,p}$ and formal power series $k[[z]]$ in an ultraproduct (\Cref{lem:taylor-ultra}); Noetherianity of $k[[z]]$ then yields a \emph{uniform} Artin--Rees stabilization index $j_0$ for $P : h^j$ across all parameters and centers in $\C^n$ (\Cref{lem:artin-rees}).
+
+\paragraph{Mechanism~3: Controlled-growth \v{C}ech cohomology and direct weighted $\dbar$-vanishing (\Cref{sec:cohomology}).}
+We work simultaneously on a countable disjoint union $M = \bigsqcup_\alpha \C^n$ of copies carrying individual budgets $L_\alpha \ge 2$ and uniformly bounded formats.
+Using admissible balls of $\frac{1}{100}$-Lipschitz radius $r(z) = \eps\exp(-Ap_D(z))$, we define the direct-limit \v{C}ech complex $C^\bullet(P/Q)$ of alternating cochains with controlled growth $\exp(Cp_E(z))$ and cohomology $H^q_g(P/Q)$.
+Uniform shrinking turns local stacked-system division into exactness of short exact sequences (\Cref{lem:cech-exact}); a Vitali cover of bounded multiplicity $B_n$ and an alternating prism homotopy yield $H^q_g(P/Q) = 0$ for all $q > B_n$ (\Cref{lem:cohom-dim}).
+For $\cO$, a $(\delta,\dbar)$ double complex reduces $H^q_g(\cO)$ to global controlled-growth $\dbar$-cohomology, which we kill directly via H\"ormander's $L^2$ method with the strictly plurisubharmonic weight
+\[
+  \Phi(z) = A\Bigl(\sqrt{1 + \|\Im z\|^2} + \bigl(L + 2 + \log(1 + \|z\|^2)\bigr)^D\Bigr)
+\]
+and an elliptic Sobolev bootstrap (\Cref{thm:scalar-vanishing}), preserving linearity in $\|\Im z\|$.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.8cm and 0.75cm,
+    box/.style={draw=DarkBlue!70, rounded corners=3pt, fill=SoftBlue, align=center, inner sep=5.5pt, font=\footnotesize, minimum width=3.8cm, minimum height=1.2cm},
+    anal/.style={draw=ForestGreen!75, rounded corners=3pt, fill=SoftGreen, align=center, inner sep=5.5pt, font=\footnotesize, minimum width=3.8cm, minimum height=1.2cm},
+    core/.style={draw=DarkRed!80, line width=0.85pt, rounded corners=3pt, fill=SoftAmber, align=center, inner sep=6pt, font=\footnotesize, minimum width=9.6cm, minimum height=1.2cm},
+    mainbox/.style={draw=DarkBlue, line width=1.0pt, rounded corners=3pt, fill=SoftSlate, align=center, inner sep=6pt, font=\footnotesize, minimum width=5.6cm, minimum height=1.2cm},
+    arr/.style={-{Latex[length=2.3mm]}, thick, color=black!75}
+  ]
+    % Row 1: Foundational engines
+    \node[box] (twoscale) {\textbf{Two-Scale Separation}\\QEG~III Cor.~19.10(i) +\\Wilkie Valuation (\Cref{sec:two-scale-local})};
+    \node[anal, right=of twoscale] (local) {\textbf{Local Matrix Division}\\Weierstrass + Uniform\\Artin--Rees (\Cref{sec:two-scale-local})};
+    \node[anal, right=of local] (cohom) {\textbf{Weighted Cohomology}\\Lipschitz \v{C}ech + Direct\\$\dbar$ Vanishing (\Cref{sec:cohomology})};
+
+    % Row 2: Arithmetic geometry & Buchsbaum-Eisenbud (symmetric with open center & right corridors)
+    \node[box, below=0.85cm of local, xshift=-2.35cm] (towers) {\textbf{Logarithmic Towers}\\Schanuel + Mixed Shimura\\Optimal Bounds (\Cref{sec:arithmetic-hyperplanes})};
+    \node[box, below=0.85cm of local, xshift=2.35cm] (hyper) {\textbf{Anomalous Hyperplanes}\\Ax--Schanuel + Buchsbaum--\\Eisenbud (\Cref{sec:arithmetic-hyperplanes})};
+
+    % Row 3: Hyperplane induction (full width, clean separation)
+    \node[core, below=0.85cm of local, yshift=-2.05cm] (induct) {\textbf{Hyperplane Dimension Reduction (\Cref{sec:hyperplane-induction})}\\Normal-jet truncation $P/Q \simeq P_r/Q_r$ across all $H_k$ ($k\in\Z$) + Dimension shifting $\implies H^q_g(P/Q)=0$ ($q>0$)};
+
+    % Row 4: Global synthesis & parametric extensions
+    \node[mainbox, below=0.95cm of induct, xshift=-3.15cm] (main) {\textbf{\Cref{thm:main,thm:division}}\\Frequency lifting + Gevrey multiplier $B(\eps z)$\\$\implies \overline{F\cP_n^b} = I_\loc(F)$ (\Cref{sec:global-synthesis})};
+    \node[mainbox, right=0.7cm of main] (param) {\textbf{\Cref{thm:param-div,thm:convex}}\\Bad parameters $\dimH \le d-1$, relative Schanuel,\\PSH weights $\psi$ \& Convex Domains (\Cref{sec:parametric-convex})};
+
+    \draw[arr] (twoscale) -- (local);
+    \draw[arr] (local) -- (cohom);
+    \draw[arr] (twoscale.south) -- ++(0,-0.32) -| (towers.north);
+    \draw[arr] (towers) -- (hyper);
+    \draw[arr] (local.south) -- (induct.north);
+    \draw[arr] ([xshift=0.45cm]cohom.south) -- ([xshift=0.45cm]cohom.south |- induct.north);
+    \draw[arr] (towers.south) -- (towers.south |- induct.north);
+    \draw[arr] (hyper.south) -- (hyper.south |- induct.north);
+    \draw[arr] ([xshift=-1.6cm]induct.south) -- ++(0,-0.38) -| (main.north);
+    \draw[arr] ([xshift=1.6cm]induct.south) -- ++(0,-0.38) -| (param.north);
+    \draw[arr] (main.east) -- (param.west);
+  \end{tikzpicture}
+  \caption{Modular dependency architecture of the proof. Blue boxes denote arithmetic and model-theoretic inputs; green boxes denote local and global analytic/cohomological engines; the amber box executes the hyperplane dimension reduction across infinitely many parallel slices; bottom boxes synthesize the global Paley--Wiener and parametric convex-domain theorems.}
+  \label{fig:architecture}
+\end{figure}
+
+\paragraph{Mechanism~4: Logarithmic parameter towers, transcendental spreading, and anomalous hyperplanes (\Cref{sec:arithmetic-hyperplanes}).}
+To overcome~(B3) and handle transcendental coefficients arising during induction, we work over a \emph{logarithmic tower} $T = (\pi, \theta_1,\dots,\theta_b)$ where $\pi,\theta_1,\dots,\theta_b$ are $\Q$-linearly independent, $|\Re\theta_j| \le \pi$, and $\lambda_j = e^{i\theta_j}$ is algebraic of bounded format over the preceding layer.
+Complex Schanuel's inequality~\cite{OAI26Sch,QEG1} guarantees that $T$ is algebraically independent over $\Qb$.
+Adjoining one more logarithm $\theta$ with $e^{i\theta} = c$ either extends the tower or yields a short $\Q$-linear relation via a divisor matrix on a normal projective model and height-vector volume packing (\Cref{lem:adjoin-log}).
+To bound optimal subvarieties of a variety $Y \subset \T^m$ defined over $\overline{\Q(T)}$, we cannot feed transcendental coefficients directly into number-field algorithms; instead, we spread $Y$ and each optimal $W \subset Y$ over $\Qb$, encode all nonconstant algebraic coefficient branches $s_1,\dots,s_f$ as extra torus coordinates with integer shifts $s_j + c_j$ chosen from $\{0,\dots,m+f\}$ to eliminate new multiplicative relations, and apply OpenAI's constant geometric degree bound~\cite[Theorem~1.1]{OAI26EZP} together with He--Jian's polynomial Chow-height bound~\cite[Theorem~1.1]{HJ26Poly} on the split torus $\T^{m+f}$ viewed as a connected mixed Shimura variety at congruence level $\equiv 1 \pmod 3$ (\Cref{thm:opt-tower}).
+Combining this arithmetic control with a differential-form/DVR-residue Ax--Schanuel argument and Buchsbaum--Eisenbud~\cite{BE73}, every failure of algebraic exactness on the exponential graph is confined to a bounded finite union of periodic hyperplane families $E(z)^m = \eta$ (\Cref{thm:anomalous,prop:alg-kernel}).
+
+\paragraph{Mechanism~5: Normal-jet truncation, dimension shifting, and the Gevrey multiplier (\Cref{sec:hyperplane-induction,sec:global-synthesis}).}
+To overcome~(B4), a single primitive family $h = e^{iz_1} - \eta = 0$ decomposes into parallel slices $H_k = \{z_1 = \theta + 2\pi k\}$ ($k \in \Z$).
+Assigning slice $H_k$ the budget $L' = L + \log(2+|k|)$ keeps the $n$-dimensional and $(n-1)$-dimensional weights $p_D$ mutually comparable on unit neighborhoods of $H_k$ (crucially, $|\Im\theta| \le L^{C_0}$ is absorbed into $(L')^{C_0}$ rather than amplifying $\|\Im z'\|$).
+By uniform Artin--Rees (\Cref{cor:artin-rees-conseq}), a quotient $P/Q$ annihilated by $h$ is canonically isomorphic on every $H_k$ to a finite-order normal-jet quotient $P_r/Q_r$ defined by lower-dimensional admissible matrices.
+Restricting a high-dimensional cocycle $c$ to $c_H$, solving $c_H \equiv \delta b$ simultaneously across all $k \in \Z$ by induction on $n$, re-indexing $c$ via orthogonal projection onto $H_k$ (validated by prism homotopy), and lifting $b$ via the stacked system $v = v_0 + h^r w$, $v \in P$ kills $H^q_g(P/Q)$ (\Cref{fig:lifting}).
+Finite unions of hyperplane families are handled by a bounded filtration, and general $P$ reduce to $H^q_g(\cO) = 0$ and $H^{B_n+1}_g = 0$ via $B_n$ dimension-shifting steps (\Cref{thm:cohom-vanishing}).
+Finally, the Gevrey-class entire product $B(z) = \prod_{j=1}^n \prod_{k=1}^\infty \frac{\sin(z_j/k^2)}{z_j/k^2}$ bridges polylogarithmic global division to strong Paley--Wiener closure.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    >=Latex,
+    font=\footnotesize,
+    slice/.style={draw=DarkBlue!80, thick},
+    ball/.style={draw=ForestGreen!75, fill=SoftGreen, fill opacity=0.45, thick},
+    lbl/.style={align=left, font=\footnotesize}
+  ]
+    % Left panel: Parallel hyperplanes H_{k-1}, H_k, H_{k+1}
+    \draw[slice] (-5.3, 1.55) -- (1.45, 1.55);
+    \node[anchor=south east, color=DarkBlue] at (1.45, 1.58) {$H_{k+1} : z_1 = \theta + 2\pi(k+1)$};
+
+    \draw[slice, line width=1.15pt] (-5.3, 0.0) -- (1.45, 0.0);
+    \node[anchor=south east, color=DarkBlue] at (1.45, 0.06) {$H_k : z_1 = \theta + 2\pi k$};
+    \node[anchor=north east, color=DarkBlue!80, font=\scriptsize] at (1.45, -0.07) {(budget $L' = L + \log(2+|k|)$)};
+
+    \draw[slice] (-5.3, -1.55) -- (1.45, -1.55);
+    \node[anchor=north east, color=DarkBlue] at (1.45, -1.58) {$H_{k-1} : z_1 = \theta + 2\pi(k-1)$};
+
+    % Separation annotation
+    \draw[<->, dashed, color=black!65] (-4.85, 0.06) -- (-4.85, 1.49) node[midway, left] {$2\pi$};
+
+    % Mother ball around y_0 on H_k and smaller new ball around x_0
+    \draw[draw=DarkRed!75, dashed, fill=SoftAmber, fill opacity=0.35] (-3.50, 0.0) circle (0.76cm);
+    \draw[ball] (-3.23, 0.24) circle (0.30cm);
+    \fill[DarkRed] (-3.50, 0.0) circle (1.6pt);
+    \node[below left=0pt, color=DarkRed, font=\scriptsize] at (-3.50, -0.02) {$y_0$};
+    \node[anchor=north, color=DarkRed, font=\scriptsize] at (-3.50, -0.80) {$y_0 = \pr_H(x_0),\ B(y_0, R_{\mathrm{mom}})$};
+    \fill[ForestGreen] (-3.23, 0.24) circle (1.6pt);
+    \node[anchor=south west, color=ForestGreen, font=\scriptsize, inner sep=1pt] at (-2.99, 0.44) {$x_0$};
+    \draw[->, thick, color=DarkRed] (-3.25, 0.22) -- (-3.48, 0.02);
+
+    % Right panel: 2-stage lifting procedure (completely separated horizontally)
+    \node[draw=DarkBlue!45, rounded corners=3pt, fill=SoftBlue!60, inner sep=6pt, lbl, text width=6.95cm] (box1) at (5.65, 0.85)
+      {\textbf{1.} Restrict $c \mapsto c_H \in C^q(P_r/Q_r)$ along $H_k$\\[3pt]
+       \textbf{2.} Solve $\delta b \equiv c_H$ on $\bigsqcup_k H_k$ (ind.\ $n - 1$)};
+    \node[draw=DarkRed!45, rounded corners=3pt, fill=SoftAmber!60, inner sep=6pt, lbl, text width=6.95cm] (box2) at (5.65, -0.85)
+      {\textbf{3.} Re-index $c \sim \tau^*c$ via $\pr_H$ (prism homotopy)\\[3pt]
+       \textbf{4.} Lift $v = v_0 + h^r w,\ v\in P$ on $B(y_0,R_{\mathrm{mom}})$};
+    \draw[->, thick, color=DarkBlue!75] (box1.south) -- (box2.north);
+  \end{tikzpicture}
+  \caption{Hyperplane normal-jet lifting (\Cref{lem:single-hyperplane}). Each parallel slice $H_k$ is separated by $2\pi$ from its neighbors. An overlap meeting $H_k$ projects orthogonally to $y_0 = \pr_H(x_0) \in H_k$; the lower-dimensional solution $b$ yields an order-$<r$ Taylor polynomial $v_0$ on the dashed mother ball $B(y_0, R_{\mathrm{mom}})$, which is lifted by local matrix division (\Cref{lem:box-div}) to a controlled cochain $\widetilde{b}$ on the shaded overlap.}
+  \label{fig:lifting}
+\end{figure}
+
+\subsection{Top-Down Assembly of \texorpdfstring{\Cref{thm:division,thm:main}}{Theorems 1.3 and 1.2}}\label{subsec:topdown}
+
+Before developing the technical machinery in \Cref{sec:two-scale-local,sec:cohomology,sec:arithmetic-hyperplanes,sec:hyperplane-induction}, we show immediately how two downstream milestones—the coordinate-exponential global division theorem (\Cref{cor:global-coord-div}) and the Gevrey-class multiplier (\Cref{lem:gevrey-mult})—yield \Cref{thm:division,thm:main}.
+
+\begin{proof}[Top-down proof of \Cref{thm:division,thm:main} assuming \Cref{cor:global-coord-div} and \Cref{lem:gevrey-mult}]
+Given $F(z) = \sum_{\nu=1}^r P_\nu(z)e^{i\langle\lambda_\nu,z\rangle}$ with $P_\nu \in \Mat_{a\times b}(\Qb[z])$ and $\lambda_\nu \in (\Qb\cap\R)^n$, introduce $r$ auxiliary complex variables $w = (w_1,\dots,w_r)$ and form the augmented coordinate-exponential matrix
+\[
+  \widehat{F}(z, w) := \bigl[\widetilde{F}(z, e^{iw}),\; (w_1 - \langle\lambda_1,z\rangle)I_a,\;\dots,\;(w_r - \langle\lambda_r,z\rangle)I_a\bigr]
+\]
+on $\C^{n+r}$, where $\widetilde{F}(z, e^{iw}) = \sum_{\nu=1}^r P_\nu(z) e^{iw_\nu}$.
+Viewing $g(z)$ as independent of $w$, one verifies directly (\Cref{sec:global-synthesis}) that $g$ belongs germwise to the column module of $\widehat{F}$ everywhere on $\C^{n+r}$ and satisfies~\eqref{eq:polylog-growth} in $(z, w)$.
+By \Cref{cor:global-coord-div}, there exists a global holomorphic solution $(V_0, V_1, \dots, V_r)$ of $\widehat{F}(z,w) V(z,w) = g(z)$ satisfying~\eqref{eq:polylog-growth} on $\C^{n+r}$.
+Setting $v(z) := V_0(z, \langle\lambda_1,z\rangle,\dots,\langle\lambda_r,z\rangle)$ gives $Fv = g$ on $\C^n$, and reality of $\lambda_\nu$ implies $\|\Im(z, w)\| \le C_F\|\Im z\|$ and $\|(z, w)\| \le C_F\|z\|$, establishing \Cref{thm:division}.
+
+For \Cref{thm:main}, closedness of $I_\loc(F)$ follows from Krull's intersection theorem in each Noetherian local ring $\cO_{\C^n,\zeta}$, which expresses germ membership as an intersection of closed finite-order Taylor conditions; hence $\overline{F\cP_n^b} \subseteq I_\loc(F)$.
+Conversely, given $g \in I_\loc(F)$, \Cref{thm:division} yields $v \in \cO(\C^n)^b$ solving $Fv = g$ with growth~\eqref{eq:polylog-growth}.
+Multiplying by the Gevrey-class transform $B(\eps z)$ of \Cref{lem:gevrey-mult} absorbs the polylogarithmic term into rapid decay on $\R^n$ while keeping exponential type linear in $\|\Im z\|$, so $B(\eps z)v \in \cP_n^b$ and $B(\eps z)g = F(B(\eps z)v) \in F\cP_n^b$.
+As $\eps \downarrow 0$, $B(\eps z)g \to g$ in the strong topology of $\cP_n^a$, proving $I_\loc(F) \subseteq \overline{F\cP_n^b}$.
+The equivalence with smooth spectral synthesis follows from Hahn--Banach duality (\Cref{subsec:duality}).
+\end{proof}
