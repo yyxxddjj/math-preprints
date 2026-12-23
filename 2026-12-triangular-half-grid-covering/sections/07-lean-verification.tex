@@ -1,0 +1,143 @@
+% ==============================================================================
+\section{Lean~4.37.1 Formal Verification and Computational Cross-Checks}\label{sec:lean}
+% ==============================================================================
+
+The core theorems of this paper on triangular grids and non-equidistant half-grids---\Cref{thm:general,thm:exact,thm:equality} and \Cref{thm:halfgrid} (for all $n \ge 2$)---have been formally verified in Lean~4.37.1~\cite{dMU21} using Mathlib~v4.37.1~\cite{mathlib20} (commit \texttt{58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf}).
+In this section we document the scope of the formalization, verify that the formal definitions match the mathematical statements of \Cref{sec:intro} without vacuity or hidden hypotheses, record the intentional proof-architecture differences between the paper exposition and the Lean proofs, report the trusted kernel replay and axiom audit, and summarize our supplementary Python and ILP cross-checks.
+
+\subsection{Architecture and Theorem-by-Theorem Alignment}\label{subsec:lean-map}
+
+The formal development resides in namespace \leanid{TriangleGrid} across four self-contained Lean source files totaling $3{,}100$ lines.
+\Cref{tab:lean-map} lists each module, its line count, SHA-256 prefix, formalized theorems, and exact correspondence with the results of this paper.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}lr>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Source File & Lines & Exported Theorems (\leanid{TriangleGrid.*}) & Mathematical Correspondence \\
+    \midrule
+    \texttt{TriangleGrid.lean} & $1{,}124$ &
+      \leanid{lowerForLines}, \leanid{upperForLines}, \leanid{exactOne} &
+      \Cref{thm:general}: for $k = 3j+c+1$ ($0 \le c \le 2$, $j+c > 0$), cross-multiplied $C_k n \le f(n,2,k) < C_k n + 3L$; plus $f(n,2,1) = n$. \\
+    \addlinespace[3pt]
+    \texttt{TriangleExact.lean} & $737$ &
+      \leanid{exactFive}, \leanid{exactSix}, \leanid{exactSeven} &
+      \Cref{thm:exact}: exact $f_5(n)$, $f_6(n)$, $f_7(n)$ (both lower bound and explicit realizing line list) for all $n \ge 2$. \\
+    \addlinespace[3pt]
+    \texttt{TriangleEquality.lean} & $508$ &
+      \leanid{equalityCriterion} &
+      \Cref{thm:equality}: for all $j \ge 2, n \ge 1$, $f_{3j+1}(n) = (2j+1)n \iff \exists t \ge 1,\, 3jt \le n \le 3(j+1)t$. \\
+    \addlinespace[3pt]
+    \texttt{HalfGrid.lean} & $731$ &
+      \leanid{halfGridLower}, \leanid{halfGridTight} &
+      \Cref{thm:halfgrid}: for $n = 3j+c+1 \ge 2$ ($c \le 2$), arbitrary strictly increasing real spacings and real-weighted covers satisfy $\sum u_i \ge k C_n$; equidistant fractional cover attains $C_n$. \\
+    \midrule
+    \textbf{Total} & $\mathbf{3{,}100}$ & \textbf{9 target theorems} & \textbf{Axioms:} \leanid{propext}, \leanid{Classical.choice}, \leanid{Quot.sound} only. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Module inventory and theorem-level alignment for the Lean~4.37.1 formalization. Full SHA-256 digests are \texttt{da296b9c...} (\texttt{TriangleGrid.lean}), \texttt{cb608fd1...} (\texttt{TriangleExact.lean}), \texttt{cece3a32...} (\texttt{TriangleEquality.lean}), and \texttt{cc45275c...} (\texttt{HalfGrid.lean}); complete hashes and logs are archived in the companion repository (\url{https://github.com/yyxxddjj/math-preprints/tree/main/2026-12-triangular-half-grid-covering}).}
+  \label{tab:lean-map}
+\end{table}
+
+\subsection{Faithfulness of Core Formal Definitions}\label{subsec:lean-defs}
+
+Formal verification certifies logical implication from definitions to theorems; confirming that the definitions faithfully capture the intended mathematics requires direct inspection of the Lean statements:
+\begin{itemize}
+  \item \textbf{Arbitrary real affine lines and multisets (\texttt{TriangleGrid.lean}).}
+  An affine line is represented as \leanid{AffLine} with real coefficients $(a, b, c) \in \R^3$ and proof \leanid{valid : a $\neq$ 0 $\lor$ b $\neq$ 0}.
+  Incidence is \leanid{through L x y := L.a * x + L.b * y = L.c}.
+  A cover is an arbitrary \leanid{ls : List AffLine}, so duplicate lines are naturally counted with multiplicity via
+  \leanid{covered ls x y := (ls.map fun L => bit (through L x y)).sum}.
+  The covering predicate
+  \[
+    \text{\leanid{lineCover n k ls}} \;:=\; \forall x, y \in \N,\; x + y < n \implies (k : \Z) \le \text{\leanid{covered ls x y}}
+  \]
+  matches $T_2(n)$ verbatim without pre-splitting standard and skew lines; the lemma \leanid{parse} decomposes an arbitrary \leanid{List AffLine} into standard multiplicity functions $(X, Y, Z)$ and $B$ skew lines with \leanid{total n B X Y Z $\le$ ls.length}.
+  \item \textbf{Cross-multiplied asymptotic bounds (\texttt{TriangleGrid.lean}).}
+  To keep arithmetic integer-exact, \leanid{lowerForLines} proves
+  \[
+    3(2j+c)(2j+c+1)n \le 2(3j+2c)\,|\text{\leanid{ls}}|
+  \]
+  for all $c \le 2$, $j+c > 0$, $n \in \N$, and \leanid{lineCover n (3*j+c+1) ls}, while \leanid{upperForLines} constructs \leanid{ls : List AffLine} satisfying
+  \[
+    2(3j+2c)\,|\text{\leanid{ls}}| < 3(2j+c)(2j+c+1)n + 6(3j+2c)(2j+c)
+  \]
+  for all $n > 0$ and $j+c > 0$.
+  Dividing by $2(3j+2c) > 0$ recovers $C_k n \le f(n,2,k) < C_k n + 3L$ identically.
+  \item \textbf{Exact values and equality windows} (\texttt{TriangleExact.lean}, \texttt{TriangleEquality.lean}).
+  The predicate \leanid{exactNumber n k N} is defined as the conjunction
+  \begin{align*}
+    &\bigl(\forall \text{\leanid{l}} : \text{\leanid{List AffLine}},\; \text{\leanid{lineCover}}\; n\; k\; \text{\leanid{l}} \implies N \le \text{\leanid{l.length}}\bigr) \\
+    &\qquad \land\; \bigl(\exists \text{\leanid{l}},\; \text{\leanid{lineCover}}\; n\; k\; \text{\leanid{l}} \land \text{\leanid{l.length}} = N\bigr).
+  \end{align*}
+  In \texttt{TriangleExact.lean}, \leanid{price5 n := (18*n+4)/5 + if n\%5=3 then 1 else 0}, \leanid{price6 n := (30*n+6)/7 + if n\%7=3 then 1 else 0}, and \leanid{price7 n := 5*n + if n $\le$ 5 $\lor$ n = 10 $\lor$ n = 11 then 1 else 0} match the formulas of \Cref{thm:exact} for all $n \ge 2$.
+  In \texttt{TriangleEquality.lean}, \leanid{window n j} encodes $\exists t \in \N,\, 0 < t \land 3jt \le n \land n \le 3(j+1)t$, and \leanid{equalityCriterion} proves \leanid{exactNumber n (3*j+1) ((2*j+1)*n) $\leftrightarrow$ window n j} for all $n > 0$ and $j \ge 2$.
+  \item \textbf{Non-equidistant half-grids and real-weighted covers (\texttt{HalfGrid.lean}).}
+  Two coordinate functions \leanid{X Y : $\N \to \R$} satisfy \leanid{StrictMono X} and \leanid{StrictMono Y} (note that any finite strictly increasing sequences $a_0 < \dots < a_{n-1}$ and $b_0 < \dots < b_{n-1}$ extend immediately to \leanid{StrictMono} functions on $\N$ by appending $a_{n-1} + (i - n + 1)$ for $i \ge n$).
+  For any finite index set \leanid{S : Finset $\iota$}, line family \leanid{ls : $\iota \to$ AffLine}, nonnegative weights \leanid{u : $\iota \to \R$}, and real $k \in \R$, \leanid{weighted n X Y S ls u k} requires $u_i \ge 0$ for $i \in S$ and $k \le \sum_{i \in S} u_i\,\1_{\text{\leanid{hitGrid}}\; (\text{\leanid{ls}}\; i)\; X\; Y\; p}$ for all $p \in \text{\leanid{grid}}\; n$.
+  Theorem \leanid{halfGridLower} proves $3(2j+c)(2j+c+1)k \le 2(3j+2c)\sum_{i \in S} u_i$ for $n = 3j+c+1 \ge 2$, and \leanid{halfGridTight} exhibits an explicit equidistant fractional $1$-cover achieving equality.
+\end{itemize}
+
+\subsection{Documented Proof-Style Differences and Unformalized Scope}\label{subsec:lean-diffs}
+
+While the theorem statements align verbatim, four proof-architecture choices differ intentionally between our paper presentation and the Lean implementation:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Correlated pairing vs.\ Abel summation.}
+  In \Cref{sec:general}, \Cref{lem:pairing} constructs an explicit symmetric joint distribution of triples $(R_1, R_2, R_3)$ for maximum human intuition.
+  In \texttt{TriangleGrid.lean} (\leanid{avgLe}, \leanid{abelPrefix}, \leanid{envLo}), the identical weighted inequality $\sum_i w_i f_i \le 0$ is established directly via prefix-sum majorization and summation by parts against a monotone upper envelope, avoiding probability-measure overhead.
+  \item \textbf{Rational vs.\ cleared-denominator contraction.}
+  In \Cref{subsec:eq-step2}, we set $t = (n - E)/(3j) \in \Q$ and run a backward induction on $|H_i(r)|$.
+  In \texttt{TriangleEquality.lean} (\leanid{eps}, \leanid{rigEq}, \leanid{shrink}, \leanid{recUnique}), the denominator $3j$ is cleared at the outset so that the entire recurrence and maximum-modulus contraction stay in $\Z$.
+  \item \textbf{Intermediate ceiling sum vs.\ direct strict bound.}
+  In \Cref{thm:general}, we display the explicit layer ceiling sum $3\sum_{a=1}^L \lceil na/(3L-m) \rceil$ between $f(n,2,k)$ and $C_k n + 3L$.
+  In \texttt{TriangleGrid.lean} (\leanid{stair}, \leanid{stairBound}, \leanid{upperForLines}), the exact same staircase multiplicity function $L - \lfloor (3L-m)x/n \rfloor$ is proved directly to satisfy the cross-multiplied strict inequality $< C_k n + 3L$, while the exact identity with the ceiling sum is a two-line counting rewrite given in \Cref{prop:upper}.
+  \item \textbf{Direct finite base tables for $k = 7$.}
+  In \texttt{TriangleExact.lean}, \leanid{profile7} proves the upper bound for $k=7$ by \leanid{decide} verification of base profiles for $n = 2, \dots, 17$ (with $n = 10, 11$ composed via \leanid{joinProfile}) plus period-$6$ strong induction, whereas \Cref{sec:exact} delegates $n \ge 6, n \notin \{10,11\}$ directly to \Cref{prop:ladder}.
+\end{enumerate}
+
+\paragraph{Unformalized scope.}
+\Cref{thm:conical} (general conical grids with bounded non-horizontal incidence and quantitative defect $-\sum_{i=b+1}^n E_i$) and the standalone equidistant proof of \Cref{prop:fractional} (whose statement $f^*(k,2) = C_k$ is already subsumed by \leanid{halfGridLower} and \leanid{halfGridTight}) are paper-and-pencil proofs and have not been formalized in Lean.
+In addition, three minor paper-level clauses are left as short informal deductions rather than separately exported Lean theorems: the trivial single-point case $n = 1$ of \Cref{thm:halfgrid}, the top-level packaging of \Cref{thm:halfgrid}(i) for arbitrary coordinate-monotone subsets (the underlying monotone-sequence bounds \leanid{upPoints}, \leanid{downPoints}, \leanid{rowMass}, and \leanid{colMass} are proved internally in \texttt{HalfGrid.lean}, while the exported theorem \leanid{halfGridLower} is stated for affine lines), and the two-line deductions \Cref{cor:divisible,cor:mn-halfgrid}.
+
+\subsection{Axiom Audit and Multi-Checker Kernel Replay}\label{subsec:lean-replay}
+
+Each of the four Lean modules was compiled cleanly from scratch in an isolated build directory under Lean~4.37.1 and Mathlib~v4.37.1, replayed module-by-module via \leanid{leanchecker --verbose}, and then exported together with the complete transitive dependency cone of all nine target theorems via \leanid{leanexport} into a single kernel export artifact \texttt{nine.ndjson} ($77{,}647{,}360$ bytes; SHA-256 \texttt{454375146d6e9d27702e73eb80b7b45b8999cc2080b0089037e668cca11a5863}):
+\begin{verbatim}
+lean -j2 -M 3300 -o TriangleGrid.olean TriangleGrid.lean
+lean -j2 -M 3300 -o TriangleExact.olean TriangleExact.lean
+lean -j2 -M 3300 -o TriangleEquality.olean TriangleEquality.lean
+lean -j2 -M 3300 -o HalfGrid.olean HalfGrid.lean
+leanchecker --verbose TriangleGrid
+leanchecker --verbose TriangleExact
+leanchecker --verbose TriangleEquality
+leanchecker --verbose HalfGrid
+leanexport TriangleEquality HalfGrid -- \
+  TriangleGrid.lowerForLines TriangleGrid.upperForLines TriangleGrid.exactOne \
+  TriangleGrid.exactFive TriangleGrid.exactSix TriangleGrid.exactSeven \
+  TriangleGrid.equalityCriterion TriangleGrid.halfGridLower \
+  TriangleGrid.halfGridTight > nine.ndjson
+leanchecker --from-export nine.ndjson
+leanchecker-paranoid --from-export nine.ndjson
+lean4lean --import nine.ndjson
+python3 verify_export.py
+\end{verbatim}
+
+The verification logs bundled in the companion repository record the following outcomes:
+\begin{itemize}
+  \item \textbf{Axiom audit (\texttt{build.log}, \texttt{names.log}).} Both Lean's \texttt{\#print axioms} command on each of the nine theorems and independent JSON parsing of \texttt{nine.ndjson} via \texttt{verify\_export.py} report exclusively the three standard Lean axioms \leanid{propext}, \leanid{Classical.choice}, and \leanid{Quot.sound} (zero \leanid{sorryAx}, zero custom axioms).
+  \item \textbf{Kernel replays (\texttt{kernel.log}, \texttt{defaultKernel.log}, \texttt{paranoid.log}, \texttt{lean4lean.log}).} All four modules pass \leanid{leanchecker --verbose}, and \texttt{nine.ndjson} passes \leanid{leanchecker --from-export}, \leanid{leanchecker-paranoid --from-export}, and the independent Lean-in-Lean typechecker \leanid{lean4lean --import}~\cite{Carneiro25} (\texttt{checked 11305 declarations}), each exiting with status~$0$.
+\end{itemize}
+We note candidly that \leanid{leanchecker} and \leanid{leanchecker-paranoid} share the reference C++ Lean kernel implementation (so running both is a single-codebase paranoid re-check, not two independent referees), whereas \leanid{lean4lean} provides an independent typechecker implementation.
+Because \texttt{nine.ndjson} is $77.6$~MB, the companion GitHub package archives the four \texttt{.lean} sources, all replay and axiom logs, \texttt{SHA256.txt}, and \texttt{verify\_export.py}, allowing anyone with Lean~4.37.1 and Mathlib~v4.37.1 to regenerate \texttt{nine.ndjson} and verify its exact SHA-256 digest.
+
+\subsection{Supplementary Exact-Arithmetic and ILP Cross-Checks}\label{subsec:python-checks}
+
+In addition to the Lean proof, four independent Python scripts (re-executed locally prior to posting) provide finite computational sanity checks and empirical data for higher multiplicities:
+\begin{itemize}
+  \item \textbf{General triangular grid checks:} exact rational verification of the weights and greedy pairing across $k = 2, \dots, 600$ ($68{,}718$ weighted triples, with $k = 3$ checked separately), fractional dual checks over $110{,}802$ point-pair lines for $k = 2, \dots, 24$, pointwise verification of the staircase construction across $n \le 80, k \le 60$ ($5{,}225{,}040$ point evaluations), and $117{,}820$ exhaustive plus $6{,}000$ randomized non-monotone boundary tests.
+  \item \textbf{Exact $k \in \{5,6,7\}$ and window checks:} direct verification of all $1{,}497$ recursive profile constructions for $k \in \{5,6,7\}, 2 \le n \le 500$, $1{,}610$ window constructions for $2 \le j \le 24$, $12{,}000$ randomized deficit-identity checks, and exhaustive verification of the finite residue exclusions.
+  \item \textbf{Non-equidistant half-grid dynamic programming:} weighted monotone-subsequence dynamic programming confirming that both co-monotone and anti-monotone index sequences have mass at most $W$ for all $2 \le n \le 180$ (with anti-monotone equality attained at all $179$ orders), plus exact verification of all $321{,}198$ instances of \Cref{tab:endpoint-slack} for $2 \le n \le 800$.
+  \item \textbf{Integer linear programming ($1 \le n \le 12$, $1 \le k \le 15$):} using SciPy's HiGHS MILP solver over all point-pair affine lines (up to $1{,}380$ lines at $n = 12$) and separately over standard lines alone, all $180/180$ parameter pairs terminated with solver-reported optimality, every returned cover was independently verified pointwise, and in every single case the unrestricted optimum agreed identically with the standard-line-only optimum (full table in \Cref{app:ilp-table}).
+  We emphasize that MILP solvers serve solely as empirical cross-checks and are not used in any proof.
+\end{itemize}

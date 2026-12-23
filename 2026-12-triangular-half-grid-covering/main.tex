@@ -1,0 +1,172 @@
+% ==============================================================================
+% Covering Triangular Grids and Non-Equidistant Half-Grids with Multiplicity:
+% Asymptotic Thresholds, Exact Values, and Lean 4 Verification
+% Compile: pdflatex main && bibtex main && pdflatex main && pdflatex main
+% ==============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% --- 1. Typography and Page Layout ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% --- 2. Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+
+% --- 3. Lists, Tables, and Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.9em,itemsep=2.5pt,topsep=3.5pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=2.1em,itemsep=2.5pt,topsep=3.5pt,parsep=0pt}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+
+% --- 4. Colors, Hyperlinks, and Cleveref ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.55,0.10,0.10}
+\definecolor{DarkBlue}{rgb}{0.10,0.20,0.52}
+\definecolor{ForestGreen}{rgb}{0.10,0.44,0.22}
+\definecolor{TealInk}{HTML}{006863}
+\definecolor{WarmBox}{HTML}{F4F7FB}
+\definecolor{BorderGray}{HTML}{A6BFCA}
+
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  bookmarksnumbered=true,
+  pdfauthor={Kun He and Wenjie Jian},
+  pdftitle={Covering Triangular Grids and Non-Equidistant Half-Grids with Multiplicity: Asymptotic Thresholds, Exact Values, and Lean 4 Verification}
+]{hyperref}
+\usepackage{bookmark}
+
+\renewcommand*{\backref}[1]{}
+\renewcommand*{\backrefalt}[4]{%
+  \ifcase #1\relax
+  \or \textcolor{gray}{\small (Cited on p.~#2.)}%
+  \else \textcolor{gray}{\small (Cited on pp.~#2.)}%
+  \fi
+}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\crefname{claim}{Claim}{Claims}
+\crefname{observation}{Observation}{Observations}
+\crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- 5. Theorem Environments ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\declaretheorem[name=Theorem,numberwithin=section]{theorem}
+\declaretheorem[name=Lemma,sibling=theorem]{lemma}
+\declaretheorem[name=Proposition,sibling=theorem]{proposition}
+\declaretheorem[name=Corollary,sibling=theorem]{corollary}
+\declaretheorem[name=Claim,sibling=theorem]{claim}
+\declaretheorem[name=Fact,sibling=theorem]{fact}
+\declaretheorem[name=Observation,sibling=theorem]{observation}
+\declaretheorem[name=Conjecture,sibling=theorem]{conjecture}
+
+\declaretheorem[name=Definition,sibling=theorem,style=definition]{definition}
+\declaretheorem[name=Problem,sibling=theorem,style=definition]{problem}
+\declaretheorem[name=Open Problem,sibling=theorem,style=definition]{openproblem}
+\declaretheorem[name=Example,sibling=theorem,style=definition]{example}
+\declaretheorem[name=Remark,sibling=theorem,style=remark]{remark}
+
+% Distinct hyperref destinations for sibling theorem counters
+\renewcommand{\theHtheorem}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHlemma}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHproposition}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHcorollary}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHclaim}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHfact}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHobservation}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHconjecture}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHdefinition}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHproblem}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHopenproblem}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHexample}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHremark}{\theHsection.\arabic{theorem}}
+
+\input{macros}
+
+\setlength{\emergencystretch}{1.6em}
+\clubpenalty=8000
+\widowpenalty=8000
+\raggedbottom
+
+% --- 6. Title and Authors ---
+\title{\textbf{Covering Triangular Grids and\\
+Non-Equidistant Half-Grids with Multiplicity:\\
+Asymptotic Thresholds, Exact Values, and Lean 4 Verification}}
+
+\author{%
+  Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and
+  Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}%
+}
+\date{}
+
+% ==============================================================================
+\begin{document}
+
+\pagenumbering{roman}
+\pdfbookmark[0]{Title and Abstract}{front}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+We determine the asymptotic multiplicity covering number of two-dimensional triangular grids by arbitrary real affine lines, resolving Conjecture~2.5 and the two-dimensional case of Question~4.1 of Basit, Clifton, and Horn (2023) without restricting line slopes or multiplicity monotonicity.
+For every $n \ge 1$ we have $f(n,2,1) = n$, and for all integers $n \ge 1$ and $k \ge 2$, setting $m = k-1$, $L = \lceil 2m/3 \rceil$, and $C_k = \frac{3L(L+1)}{2(3L-m)}$, we prove that
+\[
+  \lceil C_k n \rceil \le f(n,2,k) \le 3\sum_{a=1}^{L} \left\lceil \frac{na}{3L-m} \right\rceil < C_k n + 3L,
+\]
+and recover the fractional covering constant $f^*(k,2) = C_k$ for all $k \ge 1$ (with $C_1 = 1$) from the same dual weights.
+Refining the boundary-charging analysis, we obtain exact formulas for $f(n,2,k)$ at $k \in \{5,6,7\}$ for all $n \ge 2$---exhibiting persistent additive surpluses above $\lceil C_k n \rceil$ on infinitely many $n$---and prove that for all $j \ge 2$ and $n \ge 1$, equality $f(n,2,3j+1) = (2j+1)n$ holds if and only if $3jt \le n \le 3(j+1)t$ for some integer $t \ge 1$.
+Toward Conjecture~1 of Bishnoi and Nene (2025/2026) on conical grids, we prove two complementary partial resolutions: any nonnegative real-weighted $k$-cover ($k > 0$) of an $n \times n$ half-grid with arbitrary strictly increasing real coordinate spacings has total weight at least $kC_n > \frac{2}{3}nk$ (tight at equidistant spacing, and yielding $kC_m$ for $m \times n$ half-grids), and any $k$-cover of an arbitrary conical grid of order~$n$ in which each point meets at most two distinct non-horizontal lines uses at least $k\lfloor 2n/3 \rfloor$ lines, together with an explicit quantitative defect bound when that restriction is removed.
+Our main theorems on triangular grids and non-equidistant half-grids (nine exported formal theorems across $3{,}100$ lines of Lean~4.37.1) are machine-checked using only standard axioms and replayed by \texttt{leanchecker}, \texttt{leanchecker-paranoid}, and the independent typechecker \texttt{lean4lean}.
+\end{abstract}
+
+\clearpage
+\pdfbookmark[0]{Contents}{contents}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{sections/01-intro}
+\input{sections/02-prelim}
+\input{sections/03-triangular-general}
+\input{sections/04-exact-567}
+\input{sections/05-equality-criterion}
+\input{sections/06-half-grids-conical}
+\input{sections/07-lean-verification}
+\input{sections/08-concluding}
+
+\begingroup
+\linespread{0.96}\small
+\bibliographystyle{alpha}
+\bibliography{refs}
+\endgroup
+
+\clearpage
+\appendix
+\crefalias{section}{appendix}
+\input{sections/09-appendix}
+
+\end{document}

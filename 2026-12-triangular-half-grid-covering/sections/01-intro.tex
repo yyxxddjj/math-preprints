@@ -1,0 +1,348 @@
+% ==============================================================================
+\section{Introduction}\label{sec:intro}
+% ==============================================================================
+
+Determining the minimum number of affine hyperplanes needed to cover a finite grid-like point set in $\R^d$ is a central theme in extremal combinatorics and discrete geometry.
+Its modern lineage traces back to Jamison~\cite{Jamison77} and Brouwer--Schrijver~\cite{BS78} for affine spaces over finite fields, Bruen~\cite{Bruen92} for multiplicity coverings over finite fields, and the classical theorem of Alon and F\"uredi~\cite{AF93} (answering a question of Komj\'ath~\cite{Komjath94}) proving that at least $n$ real affine hyperplanes are required to cover the punctured Boolean hypercube $\{0,1\}^n \setminus \{0\}$ while avoiding the origin.
+Driven by Alon's Combinatorial Nullstellensatz~\cite{Alon99} and its punctured multiplicity extension by Ball and Serra~\cite{BS09}, a substantial body of recent work has studied higher-multiplicity hyperplane covers of hypercubes, rectangular grids, and finite vector spaces~\cite{BBS10,CH20,SW22,BBDM23,BBDdB23,GKN23}.
+
+In a notable departure from punctured rectangular grids and hypercubes, Basit, Clifton, and Horn~\cite{BCH23} (see also~\cite{Clifton22}) initiated the study of covering the $d$-dimensional \emph{triangular grid}
+\[
+  T_d(n) := \bigl\{(x_1,\dots,x_d) \in \Z_{\ge 0}^d : x_1 + \dots + x_d \le n-1\bigr\}
+\]
+with multiplicity~$k$, without forbidding any point.
+Let $f(n,d,k)$ denote the minimum size of a multiset of affine hyperplanes in $\R^d$ that covers every point of $T_d(n)$ at least $k$ times, and let $f^*(n,d)$ denote the minimum total weight of a nonnegative real-weighted fractional $1$-cover of $T_d(n)$.
+Whereas every point of a rectangular grid or hypercube lies on a hyperplane of maximum cardinality, interior points of $T_d(n)$ do not; consequently, polynomial degree bounds alone are ineffective, and combinatorial and linear-programming methods play the leading role.
+
+In two dimensions, Basit, Clifton, and Horn~\cite[Theorems~2.1--2.3]{BCH23} determined $f^*(k,2)$ for all $k \ge 1$ via hexagonal dual mass assignments, and computed $f(n,2,k)$ exactly for $k \in \{1,2,3,4\}$ and all $n \ge 2$:
+\[
+  f(n,2,1)=n, \qquad f(n,2,2)=\lceil 3n/2 \rceil, \qquad f(n,2,3)=\lceil 9n/4 \rceil, \qquad f(n,2,4)=3n.
+\]
+Strikingly, in each of these four cases the leading slope as $n \to \infty$ coincides with the fractional covering number $f^*(k,2)$ of the \emph{dual-sized} triangular grid $T_2(k)$.
+Basit, Clifton, and Horn formulated this phenomenon as a conjecture and an exact lower-bound question.
+
+\begin{conjecture}[{\cite[Conjecture~2.5]{BCH23}}]\label{conj:bch}
+For every fixed integer $k \ge 1$, as $n \to \infty$,
+\[
+  f(n,2,k) = f^*(k,2)n + O_k(1).
+\]
+\end{conjecture}
+
+\begin{problem}[{\cite[Question~4.1]{BCH23}}]\label{prob:bch-q41}
+Does $f(n,d,k) \ge f^*(k,d)n$ hold for all positive integers $n, d, k$?
+\end{problem}
+
+Basit, Clifton, and Horn proved the upper bound $f(n,2,k) \le f^*(k,2)n + O_k(1)$ by lifting optimal fractional covers of $T_2(k)$~\cite[Proposition~2.6]{BCH23}, and established the matching lower bound under two strong structural restrictions on the cover~\cite[Theorem~2.7]{BCH23}: every line must be a \emph{standard line} (horizontal, vertical, or of slope $-1$), and parallel standard lines must have multiplicities non-decreasing in the number of grid points they contain.
+Removing those two restrictions---handling arbitrary real slopes and arbitrary non-monotone multiplicity arrangements simultaneously---remained open for all $k \ge 5$.
+
+More recently, Bishnoi and Nene~\cite{BN26} investigated multiplicity line coverings when the rigid equidistant lattice geometry of $T_2(n)$ is relaxed.
+A finite point set $\Gamma \subset \R^2$ of size $\binom{n+1}{2}$ is called a \emph{conical grid of order $n$} if there exist real numbers $a_0 < a_1 < \dots < a_{n-1}$ such that the horizontal line $y = a_i$ intersects $\Gamma$ in exactly $n-i$ points for each $0 \le i \le n-1$~\cite[Definition~1]{BN26}.
+An important special subclass is an \emph{$m \times n$ half-grid} ($m \le n$), formed from arbitrary strictly increasing real sequences $a_0 < \dots < a_{n-1}$ and $b_0 < \dots < b_{m-1}$ by taking
+\[
+  H = \bigl\{(a_x, b_y) : 0 \le x \le n-1,\; 0 \le y \le m-1,\; (m-1)x + (n-1)y \le (m-1)(n-1)\bigr\}
+\]
+\cite[Definition~2]{BN26}; when $m = n$, this is the non-equidistant $n \times n$ half-grid $\{(a_x, b_y) : x, y \ge 0,\; x + y \le n-1\}$.
+Using an averaging bound over horizontal lines, Bishnoi and Nene proved that every $k$-cover of a conical grid of order~$n$ requires at least $nk(1 - 1/e - O(1/n))$ lines~\cite[Theorem~1.1]{BN26}, and every $k$-cover of an $m \times n$ half-grid ($2 \le m \le n$) requires at least $mk(1 - e^{-n/m} - O(n/m^2))$ lines~\cite[Theorem~1.2]{BN26}.
+Comparing with the equidistant lower bound $f(n,2,k) \ge kf^*(n,2) = \frac{2}{3}nk + O(k)$, they posed the following conjecture.
+
+\begin{conjecture}[{\cite[Conjecture~1]{BN26}}]\label{conj:bn}
+There exists an absolute constant $C > 0$ such that for every conical grid $\Gamma \subset \R^2$ of order $n$ and every integer $k \ge 1$, every multiset of lines covering each point of $\Gamma$ at least $k$ times has size at least $\frac{2}{3}nk - Ck$.
+\end{conjecture}
+
+\subsection{Our Results}\label{subsec:results}
+
+In this paper, we completely resolve \Cref{conj:bch} and the $d=2$ case of \Cref{prob:bch-q41}, determine the exact covering numbers for $k \in \{5,6,7\}$ and the exact equality locus for $k = 3j+1$, establish two complementary partial resolutions of \Cref{conj:bn}, and provide an end-to-end formal verification in Lean~4.37.1 covering all results on triangular grids and non-equidistant half-grids.
+
+For each integer $k \ge 2$, write $m := k-1$, $L := \lceil 2m/3 \rceil$, and
+\begin{equation}\label{eq:Ck-intro}
+  C_k := \frac{3L(L+1)}{2(3L-m)},
+\end{equation}
+and set $C_1 := 1$.
+Writing $m = 3j + c$ with $j \in \Z_{\ge 0}$ and $c \in \{0,1,2\}$ (so $L = 2j+c$ and $3L-m = 3j+2c$), direct algebra shows that $C_k$ takes the three piecewise values
+\[
+  C_{3j+1} = 2j+1 \quad (j \ge 0), \qquad
+  C_{3j+2} = 2j+1 + \frac{2j+1}{3j+2}, \qquad
+  C_{3j+3} = 2j+2 + \frac{j+1}{3j+4},
+\]
+which coincide identically with the fractional covering constant $f^*(k,2)$ of~\cite[Theorems~2.1--2.2]{BCH23}.
+
+\begin{restatable}[Asymptotic Threshold and Explicit Bounds on $T_2(n)$]{theorem}{thmgeneral}\label{thm:general}
+For every integer $n \ge 1$, we have $f(n,2,1) = n$.
+For all integers $n \ge 1$ and $k \ge 2$, letting $m = k-1$ and $L = \lceil 2m/3 \rceil$, the minimum size $f(n,2,k)$ of a $k$-cover of $T_2(n)$ by arbitrary real affine lines (with unrestricted slopes and multiplicities) satisfies
+\begin{equation}\label{eq:main-sandwich}
+  \lceil C_k n \rceil \le f(n,2,k) \le 3\sum_{a=1}^{L} \left\lceil \frac{na}{3L-m} \right\rceil < C_k n + 3L.
+\end{equation}
+Furthermore, the same dual weights yield a self-contained proof that $f^*(k,2) = C_k$ for every $k \ge 1$.
+\end{restatable}
+
+In particular, \Cref{thm:general} answers \Cref{prob:bch-q41} affirmatively in dimension $d=2$ for all $n,k \ge 1$, establishes \Cref{conj:bch} with an explicit additive error strictly less than $3L = 3\lceil 2(k-1)/3 \rceil$, and immediately pins down $f(n,2,k)$ whenever the denominator $3L-m$ divides~$n$:
+
+\begin{corollary}\label{cor:divisible}
+For all $k \ge 2$ and all $n \ge 1$ divisible by $3L-m$, we have $f(n,2,k) = C_k n$.
+\end{corollary}
+
+A natural next question is whether $f(n,2,k)$ always equals the rounded lower bound $\lceil C_k n \rceil$, as holds for $k \in \{1,2,3,4\}$ and all $n \ge 2$~\cite[Theorem~2.3]{BCH23}.
+We show that this fails already at $k=5$, and in fact fails for infinitely many~$n$: writing $f_k(n) := f(n,2,k)$, we obtain exact formulas for $k \in \{5,6,7\}$.
+
+\begin{restatable}[Exact Covering Numbers for $k \in \{5,6,7\}$]{theorem}{thmexact}\label{thm:exact}
+For every integer $n \ge 2$,
+\begin{align*}
+  f_5(n) &= \left\lceil \frac{18n}{5} \right\rceil + \1_{n \equiv 3 \pmod 5}, \\
+  f_6(n) &= \left\lceil \frac{30n}{7} \right\rceil + \1_{n \equiv 3 \pmod 7}, \\
+  f_7(n) &= 5n + \1_{n \in \{2,3,4,5,10,11\}}.
+\end{align*}
+\end{restatable}
+
+For $n=1$ we have $f_k(1) = k$ trivially.
+At $k=5$ and $n=8$, \Cref{thm:exact} gives $f_5(8) = 30$ whereas $\lceil C_5 \cdot 8 \rceil = \lceil 28.8 \rceil = 29$; parity constraints among the three standard directions forbid any $29$-line $5$-cover (even using skew lines), while taking $10$ standard lines in each direction succeeds.
+Thus the additive error in \Cref{conj:bch} cannot in general be eliminated merely by taking ceilings, even along arbitrarily large~$n$.
+
+By contrast, when $k = 3j+1$, the slope $C_k = 2j+1$ is an integer, and \Cref{thm:exact} suggests that equality $f_{3j+1}(n) = (2j+1)n$ holds for all sufficiently large~$n$ as well as on periodic windows of smaller~$n$ (such as $n \in \{6,7,8,9\}$ for $k=7$).
+Our third theorem characterizes the exact set of orders $n$ where equality holds for every $j \ge 2$.
+
+\begin{restatable}[Exact Equality Criterion for $k = 3j+1$]{theorem}{thmequality}\label{thm:equality}
+For all integers $j \ge 2$ and $n \ge 1$,
+\[
+  f_{3j+1}(n) = (2j+1)n \quad \Longleftrightarrow \quad \exists\, t \in \Z_{\ge 1} \text{ such that } 3jt \le n \le 3(j+1)t.
+\]
+In particular, $f_{3j+1}(n) = (2j+1)n$ holds for every $n \ge 3j^2$, and fails at $n = 3j^2 - 1$ (and $n = 3j^2 - 2$).
+\end{restatable}
+
+Note that the hypothesis $j \ge 2$ in \Cref{thm:equality} is sharp: for $j=1$ ($k=4$), Basit, Clifton, and Horn~\cite[Theorem~2.3]{BCH23} proved $f_4(n) = 3n$ for all $n \ge 2$, including $n=2$ which lies outside $\bigcup_{t \ge 1} [3t, 6t]$.
+
+Turning to \Cref{conj:bn}, we resolve two complementary regimes: one restricts the point configuration to arbitrary-spacing half-grids while allowing completely unrestricted weighted covers (and even replacing lines by coordinate-monotone sequences), and the other allows completely arbitrary conical grids while controlling the incidence multiplicity of distinct non-horizontal lines per point.
+
+\begin{restatable}[Non-Equidistant Half-Grids and Coordinate-Monotone Covers]{theorem}{thmhalfgrid}\label{thm:halfgrid}
+Let $n \ge 1$, and let $a_0 < a_1 < \dots < a_{n-1}$ and $b_0 < b_1 < \dots < b_{n-1}$ be arbitrary strictly increasing sequences of real numbers.
+Let $H = \{(a_x, b_y) : x, y \in \Z_{\ge 0},\; x + y \le n-1\}$ be the resulting $n \times n$ half-grid.
+\begin{enumerate}[label=(\roman*)]
+  \item For every real $k \ge 0$ and every finite family of affine lines (with repetitions allowed) equipped with nonnegative real weights $u_\ell \ge 0$ such that every point of $H$ receives total weight at least $k$, we have
+  \[
+    \sum_{\ell} u_\ell \ge k C_n,
+  \]
+  and in particular $\sum_{\ell} u_\ell > \frac{2}{3}nk$ whenever $k > 0$.
+  More generally, the same inequality holds if each affine line is replaced by any subset of $H$ whose index pairs $(x,y)$ either share a constant coordinate ($x$ or $y$), or can be ordered as $(x_0, y_0), \dots, (x_s, y_s)$ with $x_0 < \dots < x_s$ and either $y_0 < \dots < y_s$ or $y_0 > \dots > y_s$.
+  \item For each fixed $n \ge 1$, the minimum fractional $1$-covering number over all strictly increasing real coordinate sequences $(a_x), (b_y)$ equals $C_n$ and is attained at equidistant spacing $a_x = x$, $b_y = y$.
+\end{enumerate}
+\end{restatable}
+
+Because every $m \times n$ half-grid with $1 \le m \le n$ contains an $m \times m$ half-grid on its first $m$ columns, \Cref{thm:halfgrid} yields an immediate corollary that strictly strengthens~\cite[Theorem~1.2]{BN26} in the near-square regime $1 \le n/m < \ln 3$ (where $1 - e^{-n/m} < 2/3$).
+
+\begin{corollary}\label{cor:mn-halfgrid}
+Let $H$ be any $m \times n$ half-grid ($1 \le m \le n$) in the sense of~\cite[Definition~2]{BN26}.
+Every nonnegative real-weighted $k$-cover of $H$ by affine lines ($k \ge 0$) has total weight at least $k C_m$ (which strictly exceeds $\frac{2}{3}mk$ whenever $k > 0$).
+\end{corollary}
+
+For general conical grids, where points on different horizontal rows need not align vertically at all, we obtain a clean quantitative lower bound parametrized by the third-and-subsequent non-horizontal weights at each point.
+
+\begin{restatable}[General Conical Grids with Quantitative Incidence Defect]{theorem}{thmconical}\label{thm:conical}
+Let $\Gamma \subset \R^2$ be an arbitrary conical grid of order $n \ge 1$, with horizontal rows $R_1, \dots, R_n$ satisfying $|R_i| = i$, and set $b := \lceil n/3 \rceil$.
+Let $\mathcal{L}$ be any finite nonnegative real-weighted $k$-cover of $\Gamma$ by affine lines ($k > 0$; in particular, any multiset $k$-cover), and merge coincident geometric lines into distinct lines.
+For each point $p \in \Gamma$, let $e(p)$ be the sum of normalized weights (weight divided by~$k$) of all distinct non-horizontal lines in $\mathcal{L}$ passing through~$p$ other than the two heaviest ones (taking $e(p) := 0$ if $p$ meets at most two such lines), and set $E_i := \max_{p \in R_i} e(p)$.
+Then the total weight $N$ of $\mathcal{L}$ satisfies
+\begin{equation}\label{eq:conical-defect}
+  N \ge k \left(\left\lfloor \frac{2n}{3} \right\rfloor - \sum_{i = b+1}^{n} E_i\right).
+\end{equation}
+In particular, if every point of $\Gamma$ lies on at most two distinct non-horizontal lines of $\mathcal{L}$ (allowing arbitrary multiplicities on each line), then $E_i = 0$ for all $i$ and
+\[
+  N \ge k\left\lfloor \frac{2n}{3} \right\rfloor \ge \frac{2}{3}nk - \frac{2}{3}k,
+\]
+achieving the exact leading term $\frac{2}{3}nk$ of \Cref{conj:bn} whenever $3 \mid n$.
+\end{restatable}
+
+Observe that the optimal standard-line covers of equidistant triangular grids $T_2(n)$ satisfy the hypothesis of the corollary in \Cref{thm:conical}, since every point lies on at most two distinct non-horizontal standard lines of the cover (one vertical and one of slope $-1$).
+At the same time, \eqref{eq:conical-defect} isolates a necessary structural condition for any counterexample sequence to \Cref{conj:bn}: if $\frac{2}{3}n - N/k \to \infty$, then the cumulative excess $\sum_{i=b+1}^n E_i$ contributed by third-and-lighter non-horizontal lines on the large rows must diverge.
+
+\paragraph{Formal verification in Lean~4.37.1.}
+To provide machine-checked assurance for the intricate case analyses, parity obstructions, and discrete endpoint bounds, we have formalized \Cref{thm:general} (both lower and upper bounds, including $k=1$), \Cref{thm:exact}, \Cref{thm:equality}, and \Cref{thm:halfgrid} (for all $n \ge 2$) in Lean~4.37.1 using Mathlib~v4.37.1 across four self-contained modules totaling $3{,}100$ lines (\texttt{TriangleGrid.lean}, \texttt{TriangleExact.lean}, \texttt{TriangleEquality.lean}, \texttt{HalfGrid.lean}).
+All nine exported target theorems depend exclusively on the three standard Lean axioms (\leanid{propext}, \leanid{Classical.choice}, \leanid{Quot.sound}), and their complete exported dependency closure ($11{,}305$ declarations) has been replayed with exit status~$0$ by \leanid{leanchecker}, \leanid{leanchecker-paranoid}, and the independent typechecker \leanid{lean4lean}~\cite{Carneiro25}.
+\Cref{thm:conical} (general conical grids) is proved on paper only and is not formalized in Lean.
+Full theorem-to-declaration mappings, proof-style differences, and replay logs are documented in \Cref{sec:lean}.
+
+\subsection{Technical Overview}\label{subsec:overview}
+
+\paragraph{Why previous methods stall.}
+In Basit, Clifton, and Horn's proof of~\cite[Theorem~2.7]{BCH23}, every line in the $k$-cover is assumed to be a standard line and multiplicities along each of the three parallel families are assumed to be non-increasing as one moves away from the outer boundary of $T_2(n)$.
+Under those two assumptions, the $r$-th multiplicity level set in direction~$i$ is automatically an initial prefix $\{0, 1, \dots, A_i(r)-1\}$, so the single point $(A_1(r_1), A_2(r_2), A_3(r_3))$ directly tests the covering inequality and reduces the integer program for $T_2(n)$ to the fractional LP for $T_2(k)$.
+Both mechanisms break down simultaneously for general covers:
+(i) without monotonicity, the $A_i(r)$ lines of multiplicity $> r$ can be scattered anywhere inside $\{0, \dots, n-1\}$, so $(A_1(r_1), A_2(r_2), A_3(r_3))$ need not have low standard coverage; and
+(ii) non-standard (skew) lines can pass through points with arbitrarily low standard coverage, invalidating pointwise standard-line constraints.
+
+\paragraph{Ingredient 1: First-deficit anchors and coupled sub-triangle charging.}
+Work in barycentric coordinates $T(n) = \{(x_1, x_2, x_3) \in \Z_{\ge 0}^3 : x_1 + x_2 + x_3 = n-1\}$, and let $h_i(a)$ denote the multiplicity of the standard line $x_i = a$.
+Instead of assuming $h_i$ is monotone, we track both the \emph{layer count} $A_i(r) = \#\{0 \le a < n : h_i(a) > r\}$ and the \emph{first-deficit anchor} $u_i(r) = \min\{0 \le a \le n : h_i(a) \le r\}$ for every threshold $0 \le r \le k-1$.
+Crucially, $u_i(r) \le A_i(r)$ holds unconditionally (every $a < u_i(r)$ has $h_i(a) > r$), with no monotonicity hypothesis.
+
+Along the anchor line $x_i = u_i(r)$, counting points that fail to reach total standard multiplicity~$k$ produces an explicit linear deficit lower bound $F_i(r) \le D_i(r)$ expressed solely in terms of the layer counts $A_1, A_2, A_3$.
+Now choose \emph{three} thresholds $(r_1, r_2, r_3)$ simultaneously—one per coordinate direction—and consider the smaller sub-triangle
+\[
+  \Delta = \{x \in T(n) : x_1 \ge u_1(r_1),\; x_2 \ge u_2(r_2),\; x_3 \ge u_3(r_3)\}.
+\]
+The key geometric insight (\Cref{lem:boundary}) is that whenever every pair of thresholds satisfies $r_a + r_b \ge k$, two things happen at once (see \Cref{fig:subtriangle}):
+\begin{enumerate}[label=(\alph*)]
+  \item Every point contributing positive charge to the anchor line $x_i = u_i(r_i)$ is forced into the boundary $\partial\Delta$ (because $h_j(x_j) \le m - r_i < r_j$ forces $x_j \ge u_j(r_j)$).
+  \item At any corner where two anchor lines $x_i = u_i(r_i)$ and $x_j = u_j(r_j)$ meet, the sum of their two charges still does not exceed the true missing coverage $w(x) = [k - h_1(x_1) - h_2(x_2) - h_3(x_3)]_+$, because $w_i + w_j - w \le k - r_i - r_j \le 0$.
+\end{enumerate}
+Since every non-standard line is parallel to none of the three sides of $\Delta$, it intersects the boundary $\partial\Delta$ in at most two points (and if $\Delta$ degenerates to a single point, the three charges still sum to at most $2w$).
+Summing over all $B$ non-standard lines yields the coupled boundary inequality
+\[
+  F_1(r_1) + F_2(r_2) + F_3(r_3) \le D_1(r_1) + D_2(r_2) + D_3(r_3) \le 2B,
+\]
+and relaxing one pair to $r_1 + r_2 = k-1$ adds at most $+1$ on the right-hand side (from the single corner $(u_1, u_2, n-1-u_1-u_2)$).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.0]
+    % Outer triangle T(n)
+    \coordinate (V1) at (0,0);
+    \coordinate (V2) at (7.0,0);
+    \coordinate (V3) at (3.5,6.06);
+    \draw[thick, color=black!75] (V1) -- (V2) -- (V3) -- cycle;
+
+    % Inner anchored sub-triangle Delta (u1, u2, u3)
+    % Left edge of T(n): y = sqrt(3)*x. Right edge: y = sqrt(3)*(7 - x).
+    % Anchor lines:
+    %   x3 = u3  --> y = 1.25 (horizontal)
+    %   x1 = u1  --> y = sqrt(3)*(x - 1.15)  (parallel to left edge)
+    %   x2 = u2  --> y = sqrt(3)*(5.85 - x)  (parallel to right edge)
+    % Intersections:
+    %   A1 (x1=u1, x3=u3): x = 1.15 + 1.25/1.732 = 1.87, y = 1.25
+    %   A2 (x2=u2, x3=u3): x = 5.85 - 1.25/1.732 = 5.13, y = 1.25
+    %   A3 (x1=u1, x2=u2): x = 3.50, y = 1.732*(3.50 - 1.15) = 4.07
+    \coordinate (A1) at (1.87,1.25);
+    \coordinate (A2) at (5.13,1.25);
+    \coordinate (A3) at (3.50,4.07);
+    \fill[WarmBox] (A1) -- (A2) -- (A3) -- cycle;
+    \draw[very thick, color=DarkBlue] (A1) -- (A2) -- (A3) -- cycle;
+
+    % Dashed extensions of the three anchor lines inside T(n)
+    \draw[dashed, color=DarkBlue!60] (0.72,1.25) -- (6.28,1.25);
+    \draw[dashed, color=DarkBlue!60] (1.15,0) -- (4.075,5.066);
+    \draw[dashed, color=DarkBlue!60] (5.85,0) -- (2.925,5.066);
+
+    % Skew non-standard line hitting boundary of Delta in 2 points
+    % Equation: y = 3.10 - 0.36*(x - 0.10)
+    % Intersect A1--A3 (y = 1.732*(x - 1.15)): 1.732x - 1.992 = 3.136 - 0.36x => 2.092x = 5.128 => x = 2.45, y = 2.25
+    % Intersect A2--A3 (y = 1.732*(5.85 - x)): 10.132 - 1.732x = 3.136 - 0.36x => 1.372x = 6.996 => x = 5.10, y = 1.30
+    % Line crossing A1--A3 and A1--A2 clearly
+    % Line from (0.4, 3.15) to (6.2, 0.70): slope = -2.45/5.8 = -0.4224; y = 3.15 - 0.4224*(x - 0.4)
+    % Intersect A1--A3: 1.732x - 1.992 = 3.319 - 0.4224x => 2.1544x = 5.311 => x = 2.465, y = 2.278
+    % Intersect A1--A2 (y = 1.25): 0.4224*(x - 0.4) = 1.90 => x = 4.90, y = 1.25
+    \coordinate (S1) at (0.40,3.15);
+    \coordinate (S2) at (6.20,0.70);
+    \draw[thick, color=DarkRed] (S1) -- (S2);
+
+    \coordinate (I1) at (2.465,2.278);
+    \coordinate (I2) at (4.90,1.25);
+    \fill[DarkRed] (I1) circle (2.8pt);
+    \fill[DarkRed] (I2) circle (2.8pt);
+
+    % Corners of Delta
+    \fill[DarkBlue] (A1) circle (2.5pt);
+    \fill[DarkBlue] (A2) circle (2.5pt);
+    \fill[DarkBlue] (A3) circle (2.5pt);
+
+    % Clean non-overlapping labels
+    \node[font=\small] at (3.50,2.35) {$\Delta$};
+    \node[font=\footnotesize, color=DarkBlue, fill=white, inner sep=1.5pt] at (3.50,0.85) {$x_3 = u_3(r_3)$};
+    \node[font=\footnotesize, color=DarkBlue, anchor=east] at (2.38,4.15) {$x_1 = u_1(r_1)$};
+    \node[font=\footnotesize, color=DarkBlue, anchor=west] at (4.62,4.15) {$x_2 = u_2(r_2)$};
+    \node[font=\footnotesize, color=DarkRed, anchor=east] at (0.35,3.15) {skew line $\ell$};
+    \node[font=\footnotesize, color=DarkRed, anchor=west] at (6.32,0.70) {$\le 2$ hits on $\partial\Delta$};
+    \node[font=\footnotesize, color=DarkBlue, anchor=east] at (0.42,0.58) {corner: $w_1{+}w_3 \le w$};
+    \draw[-{Latex[length=1.8mm]}, color=DarkBlue!80, thin] (0.48,0.62) -- (1.80,1.21);
+    \node[font=\small, below left] at (V1) {$T(n)$};
+  \end{tikzpicture}
+  \caption{The anchored sub-triangle $\Delta = \{x \in T(n) : x_i \ge u_i(r_i)\}$ formed by the three first-deficit standard lines. Under the pairwise threshold condition $r_a + r_b \ge k$, every charged point lies on $\partial\Delta$, corner overlaps satisfy $w_i + w_j \le w$, and each non-standard (skew) line $\ell$ meets $\partial\Delta$ in at most two points, yielding $\sum_i D_i(r_i) \le 2B$.}
+  \label{fig:subtriangle}
+\end{figure}
+
+\paragraph{Ingredient 2: Correlated threshold pairing.}
+To convert the boundary inequality into a global lower bound on total cover size $N = B + \sum_{i,r} A_i(r)$, we assign explicit dual weights $\lambda_r$ supported on $r \in \{j+1, \dots, L\}$ such that $2\lambda$ is a probability distribution and every layer coefficient $p_a = (m-a+1)\lambda_a + 2\sum_{r=0}^{m-a}\lambda_r$ satisfies $p_a \le 1$ (with equality for all $a < L$).
+We then construct a \emph{single} symmetric joint distribution of triples $(R_1, R_2, R_3)$ whose marginals are all $2\lambda$ and whose realizations almost surely satisfy $R_a + R_b \ge k$ for all $a \ne b$ (\Cref{lem:pairing}, valid for all $k \ge 2$ except $k \in \{3,5\}$).
+Taking expectations of the boundary inequality and dividing by~$2$ gives $\sum_{i,r} \lambda_r F_i(r) \le B$, which rearranges immediately to $N \ge C_k n$.
+For $k=5$, a single pair falls short by~$1$ with probability $1/5$, yielding $10N \ge 36n - 1$, which upgrades to $10N \ge 36n$ by parity; for $k=3$, two single-direction anchor bounds suffice.
+In the Lean formalization, this probabilistic coupling is replaced equivalently by prefix-sum majorization and Abel summation against a monotone envelope.
+
+\paragraph{Ingredient 3: Slack rigidity and contractive recurrence.}
+For the exact theorems (\Cref{thm:exact,thm:equality}), we retain the exact nonnegative slack between $2B$ and $\sum_i F_i(r_i)$ across multiple threshold triples.
+For $k=5$ and $k=6$, assuming a cover of size $\lceil C_k n \rceil$ when $n \equiv 3 \pmod 5$ or $n \equiv 3 \pmod 7$ forces the top layers to vanish and leaves only a tiny integer slack budget that contradicts exact congruences modulo~$2$ (for $k=5$) or modulo~$8$ (for $k=6$).
+For $k = 3j+1$ with $j \ge 3$, the greedy pairing inequalities in \Cref{lem:pairing} are all \emph{strict}, so perturbing the weights slightly forces $F_i(r) = z_i$ simultaneously for all $j+1 \le r \le 2j$.
+Differencing consecutive thresholds produces a coupled linear recurrence whose deviation from an arithmetic progression contracts by a factor of at most $1 - 1/j < 1$, forcing $A_i(r) = (2j-r)t + e_i$ with $t \in \Z_{\ge 0}$; two final boundary triples at $(2j+1, 2j, 2j)$ and $(j, 2j+1, 2j+1)$ then force $0 \le \sum e_i \le 3t$, characterizing the exact window $3jt \le n \le 3(j+1)t$.
+
+\paragraph{Ingredient 4: Order-only dual mass bounds and ranked exclusion.}
+For non-equidistant $n \times n$ half-grids (\Cref{thm:halfgrid}), we evaluate the \emph{same} dual weights $\lambda$ on the \emph{indices} $(x,y,z)$ with $z = n-1-x-y$.
+Because the coordinates $(a_x)$ and $(b_y)$ are strictly increasing, any skew line intersects the half-grid in a point set whose index pairs are strictly monotone (either both increasing or one increasing and one decreasing).
+Expressing the point mass inside $[0,L]^3$ as $\max\{|3x-m|,|3y-m|,|3z-m|\}$ minus an endpoint correction $\delta$ whenever a coordinate equals~$L$, we bound the total mass along any coordinate-monotone sequence directly by a piecewise-linear sum $\Psi$, without ever invoking equidistant collinearity.
+Finally, for completely arbitrary conical grids (\Cref{thm:conical}), we sort all distinct non-horizontal lines by non-increasing weight $w_1 \ge w_2 \ge \dots$; on each large row $R_i$ ($i > b = \lceil n/3 \rceil$), deleting points hit by the first $i-b-1$ lines leaves at least $b+1$ points, and averaging the next $2b$ lines yields a point whose two heaviest incident non-horizontal lines have weights at most $w_{i-b}$ and $w_{i+b}$, whose index intervals $[1, n-b]$ and $[2b+1, n+b]$ are disjoint because $n \le 3b$.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    core/.style={draw=DarkBlue, rounded corners=3pt, fill=WarmBox, align=center, inner sep=5.5pt, font=\footnotesize, minimum width=3.4cm},
+    res/.style={draw=ForestGreen!80!black, rounded corners=3pt, fill=ForestGreen!6, align=center, inner sep=5.5pt, font=\footnotesize, minimum width=3.4cm},
+    paper/.style={draw=DarkRed!80!black, rounded corners=3pt, fill=DarkRed!5, align=center, inner sep=5.5pt, font=\footnotesize, minimum width=3.4cm},
+    arr/.style={-{Latex[length=2.2mm]}, thick, color=black!75}
+  ]
+    \node[core]  (anchor) at (0, 2.2)   {\textbf{Boundary Charging}\\(\Cref{lem:boundary})\\+ Dual Weights $\lambda$};
+    \node[res]   (t1)     at (5.2, 4.1) {\textbf{\Cref{thm:general}}\\All $n,k \ge 1$ on $T_2(n)$\\\texttt{TriangleGrid.lean}};
+    \node[res]   (t2)     at (5.2, 2.2) {\textbf{\Cref{thm:exact}}\\Exact $k=5,6,7$\\\texttt{TriangleExact.lean}};
+    \node[res]   (t3)     at (5.2, 0.2) {\textbf{\Cref{thm:equality}}\\Equality $k=3j+1$\\\texttt{TriangleEquality.lean}};
+    \node[res]   (t4)     at (0, 0.2)   {\textbf{\Cref{thm:halfgrid}}\\Non-Equidistant $H$\\\texttt{HalfGrid.lean}};
+    \node[paper] (t5)     at (9.8, 1.2) {\textbf{\Cref{thm:conical}}\\General Conical $\Gamma$\\(paper proof only)};
+    \node[core]  (rank)   at (9.8, 3.2) {\textbf{Ranked Exclusion}\\Row-wise Pigeonhole\\(\Cref{subsec:conical-defect})};
+
+    \draw[arr] (anchor.east) -- (t1.west);
+    \draw[arr] (anchor.east) -- (t2.west);
+    \draw[arr] (anchor.east) -- (t3.west);
+    \draw[arr] (anchor.south) -- node[left, font=\scriptsize, color=black!70] {same weights $\lambda$} (t4.north);
+    \draw[arr] (t2.south) -- node[right, font=\scriptsize, color=black!70] {$j=2$} (t3.north);
+    \draw[arr] (rank.south) -- (t5.north);
+  \end{tikzpicture}
+  \caption{Logical and formalization architecture of the paper. Green boxes denote results formalized in Lean~4.37.1 (with corresponding source module names) and replayed via \texttt{leanchecker}, \texttt{leanchecker-paranoid}, and \texttt{lean4lean}; the red box denotes the paper-only conical-grid bound (\Cref{thm:conical}), proved independently via ranked non-horizontal line exclusion.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Related Work}\label{subsec:related}
+
+Hyperplane covering problems with multiplicity bifurcate into two complementary families: \emph{punctured} grids (where one or more points must be avoided, allowing algebraic polynomial-method lower bounds~\cite{AF93,Alon99,BS09,BBS10,CH20,SW22,BBDdB23,GKN23}) and \emph{unpunctured} non-rectangular grids such as triangular grids, half-grids, and conical grids~\cite{BCH23,BN26}, where every point must be covered and non-uniform line sizes drive the extremal behavior.
+For punctured rectangular grids in $\R^2$, Bishnoi, Boyadzhiyska, Das, and den Bakker~\cite{BBDdB23} combined linear-programming duality with combinatorial bounds to determine sharp asymptotics for generic grids and nontrivial bounds for standard grids; Bishnoi, Boyadzhiyska, Das, and M\'esz\'aros~\cite{BBDM23} studied the analogous subspace-covering problem over $\mathbb{F}_2^n$.
+For unpunctured triangular grids $T_d(n)$, Basit, Clifton, and Horn~\cite{BCH23} also resolved the higher-dimensional asymptotic regime $d \ge k-2$ (\cite[Theorem~3.6]{BCH23}) and showed that the naive higher-dimensional analogue $f(n,d,k) = f^*(k,d)n + O_{d,k}(1)$ fails already at $d = k = 3$ since $f^*(3,3) \le 11/6 < 2$ (\cite[Proposition~3.4]{BCH23}).
+In~\cite{BN26}, Bishnoi and Nene additionally established asymptotically sharp bounds for punctured generic $2$- and $3$-dimensional half-grids missing the corner vertex, and exact $k=1$ values for punctured half-rectangular grids missing an arbitrary point.
+\Cref{tab:comparison} summarizes the direct comparison between prior unpunctured two-dimensional covering bounds and our theorems.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}@{}}
+    \toprule
+    Setting & Prior Best Known & Our Result & Formalization \\
+    \midrule
+    $T_2(n)$, $k \in \{1,2,3,4\}$ & Exact~\cite[Thm.~2.3]{BCH23} & Recovers $k=1$ and lower bounds & Lean ($k=1$ exact) \\
+    \addlinespace[2pt]
+    $T_2(n)$, all $k \ge 2$ & Upper bound~\cite[Prop.~2.6]{BCH23}; lower bound for monotone standard lines only~\cite[Thm.~2.7]{BCH23} & Unrestricted lines: $\lceil C_k n\rceil \le f(n,2,k) < C_k n + 3L$ & Lean (\Cref{thm:general}) \\
+    \addlinespace[2pt]
+    $T_2(n)$, $k \in \{5,6,7\}$ & $f^*(k,2)n + O(1)$ upper only~\cite{BCH23} & Exact formulas for all $n \ge 2$ & Lean (\Cref{thm:exact}) \\
+    \addlinespace[2pt]
+    $T_2(n)$, $k = 3j+1$ ($j \ge 2$) & Open & Equality iff $\exists t\ge 1,\, 3jt \le n \le 3(j+1)t$ & Lean (\Cref{thm:equality}) \\
+    \addlinespace[2pt]
+    $n \times n$ half-grid (arb.\ spacing) & $nk(1 - 1/e - O(1/n))$~\cite[Thm.~1.1]{BN26} & $\ge k C_n$ ($> \frac{2}{3}nk$ for $k > 0$); exact min fractional $= C_n$ & Lean (\Cref{thm:halfgrid}) \\
+    \addlinespace[2pt]
+    $m \times n$ half-grid ($m \le n$) & $mk(1 - e^{-n/m} - O(n/m^2))$~\cite[Thm.~1.2]{BN26} & $\ge k C_m$ ($> \frac{2}{3}mk$ for $k > 0$; improves $1 \le n/m < \ln 3$) & Cor.\ of \Cref{thm:halfgrid} \\
+    \addlinespace[2pt]
+    General conical grid $\Gamma$ & $nk(1 - 1/e - O(1/n))$~\cite[Thm.~1.1]{BN26} & $\ge k(\lfloor 2n/3 \rfloor - \sum_{i=b+1}^n E_i)$ ($k\lfloor 2n/3\rfloor$ if $\le 2$/pt) & Paper only (\Cref{thm:conical}) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Comparison between prior bounds and the results of this paper for unpunctured two-dimensional triangular grids, non-equidistant half-grids, and conical grids.}
+  \label{tab:comparison}
+\end{table}
+
+\subsection{Organization}\label{subsec:org}
+
+In \Cref{sec:prelim}, we introduce the barycentric simplex model, standard parameters, and grid definitions.
+\Cref{sec:general} proves \Cref{thm:general} and \Cref{cor:divisible}, together with the unified dual proof of $f^*(k,2) = C_k$.
+\Cref{sec:exact} establishes \Cref{thm:exact} for $k \in \{5,6,7\}$, and \Cref{sec:equality} proves the equality characterization \Cref{thm:equality} for $k = 3j+1$.
+\Cref{sec:halfgrid} proves \Cref{thm:halfgrid}, \Cref{cor:mn-halfgrid}, and \Cref{thm:conical}.
+\Cref{sec:lean} details the Lean~4.37.1 formalization, axiom audit, multi-checker replay logs, and supplementary Python/ILP cross-checks.
+We conclude in \Cref{sec:concluding} with open problems, scope boundaries, and our verification disclosure.
+\Cref{app:details} collects the explicit algebraic verification of the nine-case endpoint table from \Cref{sec:halfgrid} and the complete $12 \times 15$ ILP table of $f(n,2,k)$.

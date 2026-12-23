@@ -1,0 +1,201 @@
+% ==============================================================================
+\section{Non-Equidistant Half-Grids and General Conical Grids}\label{sec:halfgrid}
+% ==============================================================================
+
+In this section we address \Cref{conj:bn} of Bishnoi and Nene~\cite{BN26} from two complementary directions.
+In \Cref{subsec:non-equidistant}, we prove \Cref{thm:halfgrid} and \Cref{cor:mn-halfgrid}, establishing the exact dual lower bound $k C_n$ (strictly exceeding $\frac{2}{3}nk$ for $k > 0$) for arbitrary-spacing $n \times n$ half-grids (and even coordinate-monotone covers) by showing that the dual mass function from \Cref{sec:general} relies only on coordinate ordering, not on equidistant spacing.
+In \Cref{subsec:conical-defect}, we prove \Cref{thm:conical} for completely arbitrary conical grids via ranked non-horizontal line exclusion.
+
+\subsection{Order-Only Dual Mass Bound for Non-Equidistant Half-Grids}\label{subsec:non-equidistant}
+
+\thmhalfgrid*
+
+\begin{proof}
+When $n = 1$, $H = \{(a_0, b_0)\}$ is a single point, $C_1 = 1 > 2/3$, and both~(i) and~(ii) are immediate.
+Assume from now on that $n \ge 2$, and set $m := n - 1 = 3j + c$ with $j \in \Z_{\ge 0}$, $c \in \{0,1,2\}$, and $h = j + c \ge 1$.
+As in \eqref{eq:param-dict}, write $L := 2j + c$, $M := 3L - m = 3j + 2c$, $W := (j+1)M$, and define the nonnegative integer endpoint correction
+\[
+  \delta := \frac{c(L+1)}{2} \in \Z_{\ge 0}
+\]
+(explicitly, $\delta = 0$ for $c=0$, $\delta = j+1$ for $c=1$, and $\delta = 2j+3$ for $c=2$).
+
+We reuse the integer dual weights of \eqref{eq:b-weights} with $n$ playing the role of~$k$: define $b : \{0, \dots, m\} \to \Z_{\ge 0}$ by
+\[
+  b(a) := \begin{cases}
+    \pos{3a - m} - \delta\,\1_{\{a = L\}} & \text{if } 0 \le a \le L, \\
+    0 & \text{if } a > L.
+  \end{cases}
+\]
+Direct inspection confirms that $b(a) = 0$ for $a \le j$, $b(j+i) = 3i - c$ for $1 \le i < h$, and $b(L) = M - \delta = \frac{(3-c)(2j+c)}{2}$, matching \eqref{eq:b-weights} identically.
+To each point $(a_x, b_y) \in H$ (with third barycentric index $z := m - x - y \in \{0, \dots, m\}$), assign the nonnegative integer mass
+\[
+  Q(x, y) := b(x) + b(y) + b(z) = W \cdot q(x, y, z),
+\]
+where $q(x, y, z) = \lambda_x + \lambda_y + \lambda_z$ is the normalized dual mass from \Cref{subsec:fractional}.
+
+By \Cref{lem:accounting}, the total mass over $H$ is $\sum_{(x,y) \in T_2(n)} Q(x,y) = W C_n$, and every vertical line $x = x_0$ or horizontal line $y = y_0$ has total mass $W p_{x_0} \le W$ or $W p_{y_0} \le W$.
+Note that we do \emph{not} assume points of constant $z = m - x - y$ are collinear, because the coordinate spacings $(a_x)$ and $(b_y)$ are arbitrary.
+Instead, because $(a_x)$ and $(b_y)$ are strictly increasing, any affine line $\ell$ that is neither horizontal nor vertical has equation $c_1\xi + c_2\eta = c_3$ ($c_1, c_2 \neq 0$) in planar coordinates $(\xi, \eta) \in \R^2$, so its intersection $\ell \cap H$ consists of points $(a_x, b_y)$ whose index pairs $(x, y)$ can be ordered as $(x_0, y_0), \dots, (x_s, y_s)$ with $x_0 < \dots < x_s$ and either $y_0 < \dots < y_s$ (when $c_1 c_2 < 0$, positive slope) or $y_0 > \dots > y_s$ (when $c_1 c_2 > 0$, negative slope).
+By linear programming duality, to prove part~(i)---including the stronger statement for arbitrary coordinate-monotone subsets---it suffices to show that every finite sequence of index pairs $(x_0, y_0), \dots, (x_s, y_s) \in T_2(n)$ with $x_0 < \dots < x_s$ and either $y_0 < \dots < y_s$ or $y_0 > \dots > y_s$ satisfies
+\begin{equation}\label{eq:monotone-mass}
+  \sum_{i=0}^{s} Q(x_i, y_i) \le W.
+\end{equation}
+
+We first record the structural formula for $Q(x,y)$ on the inner box $[0, L]^3$.
+If any of $x, y, z$ exceeds $L$, say $x \ge L + 1 = 2j + c + 1$, then $y + z = m - x \le j - 1 < j$, so $b(x) = b(y) = b(z) = 0$ and thus $Q(x, y) = 0$.
+Deleting points with $Q = 0$ from the sequence preserves strict monotonicity, so we may assume every $(x_i, y_i, z_i)$ lies in $[0, L]^3$.
+For any $(x, y, z) \in T(n) \cap [0, L]^3$, the three integers $3x - m, 3y - m, 3z - m$ sum to~$0$; hence the sum of their positive parts equals the maximum of their absolute values, yielding
+\begin{equation}\label{eq:Q-max-form}
+  Q(x, y) = \max\bigl\{|3x - m|,\; |3y - m|,\; |3z - m|\bigr\} - \delta\,\#\{t \in \{x, y, z\} : t = L\}.
+\end{equation}
+Since $-m \le 3t - m \le 3L - m = M$ and $m \le M$, \eqref{eq:Q-max-form} implies $Q(x, y) \le M$ everywhere.
+Consequently, if the sequence has at most $j + 1$ points (i.e.\ $s \le j$), then $\sum_{i=0}^s Q(x_i, y_i) \le (j+1)M = W$, proving \eqref{eq:monotone-mass}.
+Assume henceforth that $s \ge j + 1$.
+
+\paragraph{Case 1: Positive-slope (co-monotone) sequences ($x_0 < \dots < x_s$ and $y_0 < \dots < y_s$).}
+Since $x_i$ and $y_i$ each increase by at least~$1$ per step, $z_i = m - x_i - y_i$ decreases by at least~$2$ per step.
+Hence $2j + c = L \ge z_0 \ge z_s + 2s \ge 2(j+1) = 2j + 2$.
+Because $c \in \{0,1,2\}$, this forces $c = 2$, $s = j + 1$, $z_0 = L = 2j + 2$, $z_{j+1} = 0$, and $z_i = 2(j + 1 - i)$, which in turn forces $x_i = x_0 + i$ and $y_i = y_0 + i$ for all $0 \le i \le j + 1$.
+At $i = 0$, we have $z_0 = L$, so \eqref{eq:Q-max-form} gives
+\[
+  Q(x_0, y_0) \le M - \delta = (3j + 4) - (2j + 3) = j + 1.
+\]
+For every $1 \le i \le j + 1$, we have $z_i \le 2j < L$.
+Moreover, $x_{j+1} + y_{j+1} = m - z_{j+1} = 3j + 2$, while $x_{j+1} = x_0 + (j+1) \ge j+1$ and $y_{j+1} = y_0 + (j+1) \ge j+1$; hence $x_i \le x_{j+1} \le (3j+2) - (j+1) = 2j+1 = L - 1$ and symmetrically $y_i \le L - 1$.
+Because all three coordinates $t \in \{x_i, y_i, z_i\}$ lie in $[0, L-1]$, we have $-m \le 3t - m \le 3(L-1) - m = M - 3 = 3j + 1 < m$, so $|3t - m| \le m = 3j + 2$ and thus $Q(x_i, y_i) \le 3j + 2$ for each $1 \le i \le j + 1$.
+Summing over all $j + 2$ points yields
+\[
+  \sum_{i=0}^{j+1} Q(x_i, y_i) \le (j + 1) + (j + 1)(3j + 2) = (j + 1)(3j + 3) < (j + 1)(3j + 4) = W.
+\]
+
+\paragraph{Case 2: Negative-slope (anti-monotone) sequences ($x_0 < \dots < x_s$ and $y_0 > \dots > y_s$).}
+Write $s = j + v$ with $v \ge 1$.
+Since $s \le x_s \le L = 2j + c$, we have $1 \le v \le j + c$.
+Let $\epsilon_x := \1_{\{x_s = L\}}$, $\epsilon_y := \1_{\{y_0 = L\}}$, and $e := \epsilon_x + \epsilon_y \in \{0, 1, 2\}$.
+Because $x_i$ strictly increases and $y_i$ strictly decreases inside $[0, L]$, for every $0 \le i \le s$ we have the envelope inequalities
+\begin{equation}\label{eq:anti-bounds}
+  i \le x_i \le L - 1 + \epsilon_x - (s - i), \qquad
+  s - i \le y_i \le L - 1 + \epsilon_y - i.
+\end{equation}
+Define the three constants
+\[
+  \alpha := m + c\epsilon_y, \qquad
+  \beta := m + c\epsilon_x, \qquad
+  P := 2m - 3s + \pos{2c - 3(2 - e)}.
+\]
+We verify that for every $0 \le i \le s$,
+\begin{equation}\label{eq:six-bounds}
+  \max\bigl\{|3x_i - m|,\; |3y_i - m|,\; |3z_i - m|\bigr\} \le \max\bigl\{\alpha - 3i,\; \beta - 3(s - i),\; P\bigr\}.
+\end{equation}
+Indeed, recalling $M = 3L - m = m + c$ and $c \le 2$:
+\begin{itemize}
+  \item $m - 3x_i \le m - 3i \le \alpha - 3i$, and $3x_i - m \le M - 3 + 3\epsilon_x - 3(s-i) \le \beta - 3(s-i)$ (checking $\epsilon_x = 0$: $M - 3 = m + c - 3 < m = \beta$; and $\epsilon_x = 1$: $M = m + c = \beta$);
+  \item symmetrically, $m - 3y_i \le m - 3(s-i) \le \beta - 3(s-i)$ and $3y_i - m \le M - 3 + 3\epsilon_y - 3i \le \alpha - 3i$;
+  \item using $z_i = m - x_i - y_i$ and \eqref{eq:anti-bounds}, we have $3z_i - m = 2m - 3(x_i + y_i) \le 2m - 3s \le P$, and
+  \[
+    m - 3z_i = 3(x_i + y_i) - 2m \le 3(2L - 2 + e - s) - 2m = 2m - 3s + 2c - 3(2 - e) \le P.
+  \]
+\end{itemize}
+This establishes \eqref{eq:six-bounds}.
+
+Using $\max(q_1, q_2, P) \le P + \pos{q_1 - P} + \pos{q_2 - P}$ together with \eqref{eq:Q-max-form} and the fact that $x_s = L$ occurs at $i = s$ (when $\epsilon_x = 1$) while $y_0 = L$ occurs at $i = 0$ (when $\epsilon_y = 1$), summing over $i = 0, \dots, s$ yields
+\begin{equation}\label{eq:psi-sum}
+  \sum_{i=0}^{s} Q(x_i, y_i) \le (s + 1)P + \Psi(\alpha - P) + \Psi(\beta - P) - e\delta,
+\end{equation}
+where $\Psi(T) := \sum_{a \ge 0} \pos{T - 3a}$.
+Observe that for every integer $v \ge 1$ and $r \in \{0,1,2\}$, $\Psi(3v - r) = \frac{3v(v+1)}{2} - rv$ (and at $r = 3$, $\Psi(3v - 3) = \frac{3v(v-1)}{2}$; at $r = 4$, $\Psi(3v - 4) = \frac{3(v-1)^2 + (v-1)}{2}$ for all $v \ge 1$).
+Evaluating the right-hand side of \eqref{eq:psi-sum} minus $W = (j+1)(3j+2c)$ across all nine combinations $(c, e) \in \{0,1,2\}^2$ (for $e = 1$, symmetry between $\epsilon_x$ and $\epsilon_y$ makes the two orientations identical) gives the exact algebraic values displayed in \Cref{tab:endpoint-slack} (whose line-by-line verification is recorded in \Cref{app:endpoint-table}).
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}cccc@{}}
+    \toprule
+    $c$ & $e = 0$ & $e = 1$ & $e = 2$ \\
+    \midrule
+    $0$ & $0$ & $0$ & $0$ \\
+    $1$ & $0$ & $v - j - 1$ & $0$ \\
+    $2$ & $0$ & $v - j - 2$ & $0$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Exact values of $(s+1)P + \Psi(\alpha - P) + \Psi(\beta - P) - e\delta - W$ with $s = j + v$ ($1 \le v \le j + c$). Every entry is nonpositive.}
+  \label{tab:endpoint-slack}
+\end{table}
+
+Since $v \le j + c$, every entry of \Cref{tab:endpoint-slack} is at most~$0$, proving \eqref{eq:monotone-mass} in all cases.
+Multiplying the weighted $k$-covering inequality at each point $(a_x, b_y) \in H$ by $Q(x, y) / W$ and summing over $H$ gives
+\[
+  k C_n = k \sum_{(x,y) \in T_2(n)} \frac{Q(x,y)}{W}
+  \le \sum_{\ell} u_\ell \sum_{(x,y) : (a_x, b_y) \in \ell} \frac{Q(x,y)}{W}
+  \le \sum_{\ell} u_\ell.
+\]
+The strict inequality $C_n > \frac{2}{3}n$ was verified in \Cref{subsec:params}, giving $k C_n > \frac{2}{3}nk$ whenever $k > 0$.
+Finally, part~(ii) follows immediately by combining part~(i) at $k = 1$ with the equidistant fractional cover of weight $C_n$ constructed in \Cref{prop:fractional}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:mn-halfgrid}]
+Let $H$ be an $m \times n$ half-grid ($1 \le m \le n$) on $a_0 < \dots < a_{n-1}$ and $b_0 < \dots < b_{m-1}$.
+For any integers $x, y \ge 0$ with $x + y \le m - 1$, we have $x \le m - 1 \le n - 1$, $y \le m - 1$, and
+\[
+  (m - 1)x + (n - 1)y \le (n - 1)x + (n - 1)y = (n - 1)(x + y) \le (n - 1)(m - 1).
+\]
+Thus $H$ contains the non-equidistant $m \times m$ half-grid $H' := \{(a_x, b_y) : x, y \ge 0,\; x + y \le m - 1\}$.
+Any weighted $k$-cover of $H$ restricts to a weighted $k$-cover of $H'$, so \Cref{thm:halfgrid}(i) yields total weight at least $k C_m$ (which strictly exceeds $\frac{2}{3}mk$ whenever $k > 0$).
+\end{proof}
+
+\subsection{General Conical Grids and Quantitative Incidence Defect}\label{subsec:conical-defect}
+
+We now prove \Cref{thm:conical} for completely arbitrary conical grids (\Cref{def:conical}), where no vertical or diagonal alignment between rows is assumed.
+
+\thmconical*
+
+\begin{proof}
+Discard any horizontal lines that miss all rows $R_1, \dots, R_n$ (which cannot increase $N$), and merge identical geometric lines by summing their weights.
+For each $i \in \{1, \dots, n\}$, let $h_i \ge 0$ be the normalized weight (weight divided by~$k$) of the horizontal line containing the $i$-th row $R_i$.
+List all distinct non-horizontal lines in $\mathcal{L}$ in non-increasing order of normalized weight as $\ell_1, \ell_2, \dots, \ell_s$ with normalized weights $w_1 \ge w_2 \ge \dots \ge w_s > 0$, and pad the sequence with dummy empty sets $\ell_t := \emptyset$ and weights $w_t := 0$ for all $t > s$.
+Then
+\[
+  \frac{N}{k} \ge \sum_{i=1}^{n} h_i + \sum_{t=1}^{\infty} w_t.
+\]
+When $n = 1$, we have $b = \lceil 1/3 \rceil = 1$ and $\lfloor 2n/3 \rfloor = 0$, so \eqref{eq:conical-defect} reduces to $N \ge 0$, which holds trivially.
+Assume $n \ge 2$, and fix any row index $i \in \{b + 1, \dots, n\}$.
+
+Consider first the initial $i - b - 1 \ge 0$ non-horizontal lines $\ell_1, \dots, \ell_{i-b-1}$.
+Because each non-horizontal line meets the horizontal row $R_i$ in at most one point, deleting every point of $R_i$ hit by $\{\ell_1, \dots, \ell_{i-b-1}\}$ leaves a subset $U_i \subseteq R_i$ of size
+\[
+  |U_i| \ge |R_i| - (i - b - 1) = i - (i - b - 1) = b + 1.
+\]
+Next consider the $2b$ non-horizontal lines with indices $t \in \{i - b, i - b + 1, \dots, i + b - 1\}$ (all indices are positive since $i \ge b + 1$).
+Each of these $2b$ lines intersects $U_i$ in at most one point, so the total number of point-line incidences between $U_i$ and $\{\ell_t : i - b \le t \le i + b - 1\}$ is at most $2b$.
+Because $2b < 2(b + 1) \le 2|U_i|$, averaging over $U_i$ produces a point $p^* \in U_i$ incident to \emph{at most one} line $\ell_t$ with $t \in [i - b, i + b - 1]$.
+
+Let $t_1 < t_2 < t_3 < \dots$ be the indices of all distinct non-horizontal lines in $\{\ell_1, \dots, \ell_s\}$ passing through $p^*$.
+Since the weights are non-increasing, $w_{t_1} \ge w_{t_2} \ge w_{t_3} \ge \dots$, so $\ell_{t_1}$ and $\ell_{t_2}$ are two heaviest distinct non-horizontal lines through $p^*$ (regardless of tie-breaking among equal weights) and $\sum_{r \ge 3} w_{t_r} = e(p^*) \le E_i$.
+By construction of $U_i$ and choice of $p^*$:
+\begin{itemize}
+  \item no index $t \le i - b - 1$ hits $p^*$, so $t_1 \ge i - b$ (whenever $t_1$ exists) and hence $w_{t_1} \le w_{i-b}$;
+  \item at most one index in $[i - b, i + b - 1]$ hits $p^*$, so $t_2 \ge i + b$ (whenever $t_2$ exists) and hence $w_{t_2} \le w_{i+b}$.
+\end{itemize}
+Since $p^*$ receives total normalized weight at least~$1$ from $\mathcal{L}$ (and $w_t \ge 0$ for all $t$), we obtain
+\[
+  1 \le h_i + \sum_{r \ge 1} w_{t_r} \le h_i + w_{i-b} + w_{i+b} + e(p^*) \le h_i + w_{i-b} + w_{i+b} + E_i,
+\]
+that is,
+\begin{equation}\label{eq:row-i-bound}
+  1 - E_i \le h_i + w_{i-b} + w_{i+b} \qquad (b + 1 \le i \le n).
+\end{equation}
+
+Now sum \eqref{eq:row-i-bound} over $i = b + 1, b + 2, \dots, n$.
+The number of summands is $n - b = n - \lceil n/3 \rceil = \lfloor 2n/3 \rfloor$.
+As $i$ ranges over $\{b + 1, \dots, n\}$, the index $i - b$ ranges over $[1, n - b]$ and $i + b$ ranges over $[2b + 1, n + b]$.
+Because $b = \lceil n/3 \rceil$ satisfies $3b \ge n$, we have $n - b \le 2b < 2b + 1$, so the two intervals $[1, n - b]$ and $[2b + 1, n + b]$ are disjoint subsets of $\Z_{\ge 1}$.
+Consequently,
+\[
+  \left\lfloor \frac{2n}{3} \right\rfloor - \sum_{i=b+1}^{n} E_i
+  \le \sum_{i=b+1}^{n} h_i + \sum_{i=b+1}^{n} (w_{i-b} + w_{i+b})
+  \le \sum_{i=1}^{n} h_i + \sum_{t=1}^{\infty} w_t
+  \le \frac{N}{k}.
+\]
+Multiplying by $k$ establishes \eqref{eq:conical-defect}.
+If every point of $\Gamma$ meets at most two distinct non-horizontal lines of $\mathcal{L}$, then $e(p) = 0$ for all $p \in \Gamma$, hence $E_i = 0$ for all $i$ and $N \ge k \lfloor 2n/3 \rfloor \ge \frac{2}{3}nk - \frac{2}{3}k$.
+\end{proof}

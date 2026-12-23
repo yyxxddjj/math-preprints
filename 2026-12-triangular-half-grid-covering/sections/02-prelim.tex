@@ -1,0 +1,111 @@
+% ==============================================================================
+\section{Preliminaries and Notation}\label{sec:prelim}
+% ==============================================================================
+
+Throughout this paper, we write $\Z_{\ge 0} = \{0,1,2,\dots\}$, $\Z_{\ge 1} = \{1,2,\dots\}$, and $[z]_+ := \max(z,0)$ for $z \in \R$.
+All lines are affine lines in $\R^2$, represented as $\ell = \{(x,y) \in \R^2 : ax + by = c\}$ with $(a,b) \in \R^2 \setminus \{(0,0)\}$ and $c \in \R$.
+A \emph{$k$-cover} of a finite point set $P \subset \R^2$ is a finite multiset $\mathcal{L}$ of affine lines such that every point $p \in P$ lies on at least $k$ lines of $\mathcal{L}$ (counting multiplicity).
+More generally, for a real number $k \ge 0$, a \emph{weighted $k$-cover} of $P$ is a finite indexed family $\{\ell_s\}_{s \in S}$ of affine lines together with weights $u_s \ge 0$ such that $\sum_{s \in S : p \in \ell_s} u_s \ge k$ for every $p \in P$; its \emph{total weight} is $\sum_{s \in S} u_s$.
+A \emph{fractional cover} of $P$ is a weighted $1$-cover of $P$.
+
+\subsection{Barycentric Model of the Triangular Grid}\label{subsec:barycentric}
+
+For an integer $n \ge 1$, it is convenient to identify the two-dimensional triangular grid $T_2(n) = \{(x_1, x_2) \in \Z_{\ge 0}^2 : x_1 + x_2 \le n-1\}$ with the symmetric simplex slice
+\[
+  T(n) := \bigl\{(x_1, x_2, x_3) \in \Z_{\ge 0}^3 : x_1 + x_2 + x_3 = n-1\bigr\}
+\]
+via $(x_1, x_2) \mapsto (x_1, x_2, n-1-x_1-x_2)$.
+Under this affine bijection, the affine plane $\{(x_1, x_2, x_3) \in \R^3 : x_1 + x_2 + x_3 = n-1\}$ carries three cyclic families of \emph{standard lines}, defined by $x_i = a$ for $i \in \{1,2,3\}$ and $a \in \{0, 1, \dots, n-1\}$.
+In planar coordinates $(x_1, x_2)$, these are precisely the vertical lines $x_1 = a$, the horizontal lines $x_2 = a$, and the diagonal lines $x_1 + x_2 = n-1-a$ of slope $-1$.
+Every affine line intersecting $T(n)$ that is not parallel to any of these three directions has an equation $a x_1 + b x_2 = c$ with $a \neq 0$, $b \neq 0$, and $a \neq b$; we call such a line \emph{non-standard} (or \emph{skew}).
+Every non-standard line meets any standard line $x_i = a$ in at most one point of $\R^2$.
+
+We write $f(n,2,k)$---or $f_k(n)$ for brevity---for the minimum cardinality of a $k$-cover of $T(n)$, and $f^*(k,2)$ for the minimum total weight of a fractional cover of $T(k)$.
+Given any $k$-cover $\mathcal{L}$ of $T(n)$ of size $N = |\mathcal{L}|$, let $h_i(a) \in \Z_{\ge 0}$ denote the multiplicity of the standard line $x_i = a$ in $\mathcal{L}$ ($i \in \{1,2,3\}$, $0 \le a \le n-1$), with the convention $h_i(n) := 0$, and let $B \in \Z_{\ge 0}$ denote the number of non-standard lines in $\mathcal{L}$ (counting multiplicity) that intersect $T(n)$.
+Discarding any lines disjoint from $T(n)$ leaves a $k$-cover of size at most~$N$, so
+\begin{equation}\label{eq:N-decomp}
+  N \ge B + \sum_{i=1}^{3} \sum_{a=0}^{n-1} h_i(a),
+\end{equation}
+with equality whenever $\mathcal{L}$ contains no lines disjoint from $T(n)$.
+In particular, once \Cref{thm:general} is established, any $k$-cover of $T(n)$ of size $N = \lceil C_k n \rceil$ cannot contain a line disjoint from $T(n)$ (as discarding it would violate $f(n,2,k) \ge \lceil C_k n \rceil$), so \eqref{eq:N-decomp} holds with equality for every such cover.
+Crucially, we impose \emph{no} monotonicity restriction on $h_i(a)$ as a function of $a$.
+
+\subsection{Layer Counts, First-Deficit Anchors, and Deficit Functionals}\label{subsec:deficits}
+
+Fix integers $n, k \ge 1$ and set $m := k-1$.
+For each direction $i \in \{1,2,3\}$ and each threshold $r \in \Z_{\ge 0}$, define the \emph{layer count} and the \emph{first-deficit anchor} by
+\begin{equation}\label{eq:Au-def}
+  A_i(r) := \#\{0 \le a < n : h_i(a) > r\}, \qquad
+  u_i(r) := \min\{0 \le a \le n : h_i(a) \le r\}.
+\end{equation}
+Because $h_i(n) = 0 \le r$, the minimum defining $u_i(r)$ always exists and satisfies $0 \le u_i(r) \le n$.
+Moreover, every index $a \in \{0, \dots, u_i(r)-1\}$ satisfies $h_i(a) > r$, so we have the unconditional inequality
+\begin{equation}\label{eq:u-le-A}
+  u_i(r) \le A_i(r)
+\end{equation}
+without any monotonicity assumption on $h_i$.
+Similarly, summing $A_i(r)$ over $r$ truncates multiplicities at $k$:
+\begin{equation}\label{eq:cap-le-cost}
+  \sum_{r=0}^{t-1} A_i(r) = \sum_{a=0}^{n-1} \min\bigl(t, h_i(a)\bigr) \le \sum_{a=0}^{n-1} h_i(a) \qquad \text{for every } t \ge 0.
+\end{equation}
+In particular, $\sum_{i=1}^{3} \sum_{r=0}^{m} A_i(r) \le N - B$, with equality whenever every standard line has multiplicity at most~$k$.
+For each $r \ge 0$, we abbreviate the total layer count across the three directions by
+\[
+  A(r) := A_1(r) + A_2(r) + A_3(r),
+\]
+and for each $t \ge 0$ we write the excess multiplicity above threshold~$t$ as
+\[
+  \Delta_t := \sum_{i=1}^{3} \left(\sum_{a=0}^{n-1} h_i(a) - \sum_{r=0}^{t-1} A_i(r)\right) = \sum_{i=1}^{3} \sum_{a=0}^{n-1} \pos{h_i(a) - t} \ge 0.
+\]
+
+For any cyclic permutation $(i, j, \ell)$ of $(1,2,3)$ and any $r \in \{0, 1, \dots, m\}$, define the \emph{positive-part deficit} $D_i(r)$ and the \emph{raw linear deficit} $F_i(r)$ by
+\begin{align}
+  D_i(r) &:= \sum_{\substack{s+t = m-r \\ s,t \ge 0}} \pos{n - A_i(r) - A_j(s) - A_\ell(t)}, \label{eq:D-def} \\
+  F_i(r) &:= \sum_{\substack{s+t = m-r \\ s,t \ge 0}} \bigl(n - A_i(r) - A_j(s) - A_\ell(t)\bigr)
+           = (k-r)\bigl(n - A_i(r)\bigr) - \sum_{s=0}^{m-r} \bigl(A_j(s) + A_\ell(s)\bigr). \label{eq:F-def}
+\end{align}
+Clearly $F_i(r) \le D_i(r)$ always holds, since $z \le [z]_+$ for every $z \in \Z$.
+
+\subsection{Parameter Dictionary for \texorpdfstring{$C_k$}{Ck}}\label{subsec:params}
+
+For every integer $k \ge 2$, we decompose $m := k-1$ uniquely as
+\begin{equation}\label{eq:m-decomp}
+  m = 3j + c, \qquad j \in \Z_{\ge 0}, \qquad c \in \{0,1,2\}, \qquad j + c \ge 1.
+\end{equation}
+Throughout the paper, we attach to $k \ge 2$ the positive integers
+\begin{equation}\label{eq:param-dict}
+  h := j + c, \quad L := \left\lceil \frac{2m}{3} \right\rceil = 2j + c, \quad
+  M := 3L - m = 3j + 2c, \quad W := (j+1)M = (j+1)(3j+2c),
+\end{equation}
+together with the rational constant $C_k := \frac{3L(L+1)}{2M}$ from \eqref{eq:Ck-intro}.
+Note that $L < M$ for every $k \ge 2$ (since $M - L = j + c = h \ge 1$).
+Substituting $c \in \{0,1,2\}$ directly verifies the algebraic equivalence with Basit, Clifton, and Horn's formulas~\cite[Theorems~2.1--2.2]{BCH23}:
+\begin{center}
+\small
+\begin{tabular}{@{}cccccc@{}}
+  \toprule
+  Residue & $k = m+1$ & $h$ & $L$ & $M = 3L-m$ & $C_k = \frac{3L(L+1)}{2M}$ \\
+  \midrule
+  $c = 0$ ($j \ge 1$) & $3j+1$ & $j$ & $2j$ & $3j$ & $2j+1$ \\
+  $c = 1$ ($j \ge 0$) & $3j+2$ & $j+1$ & $2j+1$ & $3j+2$ & $2j+1 + \frac{2j+1}{3j+2}$ \\
+  $c = 2$ ($j \ge 0$) & $3j+3$ & $j+2$ & $2j+2$ & $3j+4$ & $2j+2 + \frac{j+1}{3j+4}$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+Finally, a routine check shows that $C_n > \frac{2}{3}n$ strictly for every $n \ge 1$: indeed $C_1 = 1 > \frac{2}{3}$, $C_{3j+1} = 2j+1 = \frac{2}{3}(3j+1) + \frac{1}{3}$, $C_{3j+2} - \frac{2}{3}(3j+2) = \frac{3j+1}{3(3j+2)} > 0$, and $C_{3j+3} - \frac{2}{3}(3j+3) = \frac{j+1}{3j+4} > 0$.
+
+\subsection{Conical Grids and Non-Equidistant Half-Grids}\label{subsec:conical-def}
+
+We adopt the exact definitions of Bishnoi and Nene~\cite[Definitions~1--2]{BN26}.
+\begin{definition}[Conical Grid]\label{def:conical}
+For an integer $n \ge 1$, a finite set $\Gamma \subset \R^2$ of cardinality $\binom{n+1}{2}$ is a \emph{conical grid of order $n$} if there exist real numbers $a_0 < a_1 < \dots < a_{n-1}$ such that the horizontal line $y = a_{n-i}$ intersects $\Gamma$ in exactly $i$ points for each $i \in \{1, 2, \dots, n\}$.
+We refer to $R_i := \Gamma \cap \{y = a_{n-i}\}$ as the \emph{$i$-th row} of $\Gamma$, so $|R_i| = i$.
+\end{definition}
+
+\begin{definition}[Half-Grid]\label{def:halfgrid}
+For integers $1 \le m \le n$ and strictly increasing real sequences $a_0 < a_1 < \dots < a_{n-1}$ and $b_0 < b_1 < \dots < b_{m-1}$, the \emph{$m \times n$ half-grid} determined by $(a_x)$ and $(b_y)$ is
+\[
+  H := \bigl\{(a_x, b_y) : 0 \le x \le n-1,\; 0 \le y \le m-1,\; (m-1)x + (n-1)y \le (m-1)(n-1)\bigr\}.
+\]
+When $m = n$, this specializes to the \emph{non-equidistant $n \times n$ half-grid} $\{(a_x, b_y) : x, y \in \Z_{\ge 0},\; x + y \le n-1\}$, which is a conical grid of order~$n$.
+\end{definition}

@@ -1,0 +1,192 @@
+% ==============================================================================
+\section{Exact Equality Criterion for \texorpdfstring{$k = 3j + 1$}{k = 3j + 1}}\label{sec:equality}
+% ==============================================================================
+
+When $k = 3j + 1$ ($j \ge 1$), the asymptotic slope is the integer $C_{3j+1} = 2j + 1$, and \Cref{thm:general} gives $f_{3j+1}(n) \ge (2j+1)n$ for all $n \ge 1$.
+In this section we prove \Cref{thm:equality}, which characterizes the exact set of orders $n \ge 1$ where this lower bound is attained for every $j \ge 2$.
+
+\thmequality*
+
+We prove sufficiency first via an explicit ladder profile (\Cref{prop:ladder}), which also supplied the $n \ge 6, n \notin \{10,11\}$ upper bounds for $k=7$ in \Cref{sec:exact}.
+We then prove necessity for all $j \ge 3$ in three modular steps (\Cref{subsec:eq-step1,subsec:eq-step2,subsec:eq-step3}); the $j=2$ necessity follows directly from \Cref{thm:exact}.
+
+\begin{proposition}[Ladder Construction for Equality Windows]\label{prop:ladder}
+Let $j \ge 1$ and $n \ge 1$.
+If there exists an integer $t \ge 1$ such that $3jt \le n \le 3(j+1)t$, then $f_{3j+1}(n) = (2j+1)n$.
+\end{proposition}
+
+\begin{proof}
+Since $0 \le n - 3jt \le 3t$, we may write $n = 3jt + e_1 + e_2 + e_3$ with integers $0 \le e_1, e_2, e_3 \le t$.
+For each direction $i \in \{1,2,3\}$ and layer $r \in \{0, 1, \dots, 3j\}$, define
+\[
+  V_i(r) := \pos{(2j - r)t + e_i}.
+\]
+Each sequence $V_i$ is non-increasing, satisfies $V_i(0) = 2jt + e_i \le 3jt + e_i \le n$, and vanishes for all $r \ge 2j + 1$ (since $(2j - r)t + e_i \le -t + e_i \le 0$).
+Furthermore, because $e_i \le t$, the inequality $V_i(r) \ge (2j - r)t + e_i$ holds for \emph{all} $r \in \{0, \dots, 3j\}$: it is an equality for $r \le 2j$, and for $r \ge 2j + 1$ the right-hand side is at most $-t + e_i \le 0 = V_i(r)$.
+Hence for any $r_1, r_2, r_3 \in \Z_{\ge 0}$ with $r_1 + r_2 + r_3 = 3j$,
+\[
+  \sum_{i=1}^{3} V_i(r_i) \ge \sum_{i=1}^{3} \bigl((2j - r_i)t + e_i\bigr) = (6j - 3j)t + (e_1 + e_2 + e_3) = n.
+\]
+Thus $(V_1, V_2, V_3)$ satisfies \eqref{eq:profile-cond}, and by \Cref{lem:profile}(i) it defines a $(3j+1)$-cover of $T(n)$ of total size
+\[
+  \sum_{i=1}^{3} \sum_{r=0}^{2j} \bigl((2j - r)t + e_i\bigr)
+  = \sum_{i=1}^{3} \bigl(j(2j+1)t + (2j+1)e_i\bigr)
+  = (2j+1)(3jt + e_1 + e_2 + e_3) = (2j+1)n.
+\]
+Combined with the lower bound $f_{3j+1}(n) \ge (2j+1)n$ from \Cref{thm:general}, this yields $f_{3j+1}(n) = (2j+1)n$.
+\end{proof}
+
+\begin{remark}[Exact Threshold $3j^2$ and the $j=1$ Case]\label{rem:threshold}
+For $j \ge 1$, the intervals $[3jt, 3(j+1)t]$ and $[3j(t+1), 3(j+1)(t+1)]$ satisfy $3j(t+1) \le 3(j+1)t$ if and only if $t \ge j$.
+Consequently, $\bigcup_{t \ge j} [3jt, 3(j+1)t]$ covers every integer $n \ge 3j^2$.
+On the other hand, for $t \le j - 1$ we have $3(j+1)t \le 3(j+1)(j-1) = 3j^2 - 3$, so neither $n = 3j^2 - 2$ nor $n = 3j^2 - 1$ lies in any interval $[3jt, 3(j+1)t]$.
+Thus for every $j \ge 2$, the threshold $3j^2$ in \Cref{thm:equality} is exact.
+For $j = 1$ ($k = 4$), \Cref{prop:ladder} covers all $n \ge 3$, while $n = 2$ also satisfies $f_4(2) = 6 = 3 \cdot 2$~\cite[Theorem~2.3]{BCH23}, showing that the condition $j \ge 2$ in \Cref{thm:equality} cannot be relaxed.
+\end{remark}
+
+We now assume $j \ge 3$, $n \ge 1$, and that $\mathcal{L}$ is a $(3j+1)$-cover of $T(n)$ of size $N = (2j+1)n$, and prove in three steps that $3jt \le n \le 3(j+1)t$ for some $t \in \Z_{\ge 1}$.
+
+\subsection{Step 1: Strict Pairing Slack and Boundary Rigidity}\label{subsec:eq-step1}
+
+\begin{lemma}[Simultaneous Rigidity on $\{j+1, \dots, 2j\}$]\label{lem:eq-rigidity}
+Let $j \ge 3$ and $n \ge 1$, and suppose a $(3j+1)$-cover of $T(n)$ has size $N = (2j+1)n$.
+Then:
+\begin{enumerate}[label=(\roman*)]
+  \item $A_i(a) = 0$ for every $i \in \{1,2,3\}$ and every $a \ge 2j + 1$ (and $\Delta_{2j+1} = 0$).
+  \item There exist integers $z_1, z_2, z_3$ with $z_1 + z_2 + z_3 = 2B$ such that
+  \begin{equation}\label{eq:Fi-constant}
+    F_i(r) = z_i \qquad \text{for all } i \in \{1,2,3\} \text{ and all } j+1 \le r \le 2j.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Here $c = 0$, $h = j$, $L = 2j$, $M = 3j$, $W = 3j(j+1)$, and $b_v = 3v$ for $1 \le v \le j$.
+Let $\mathcal{T}$ be the finite set of all unordered triples $\{r_1, r_2, r_3\} \subset \{j+1, \dots, 2j\}$ (with repetition allowed) satisfying $r_a + r_b \ge 3j + 1$ for all pairs in the triple.
+By \Cref{lem:prefix-slack}(ii), for $c = 0$ and $j \ge 3$, every prefix inequality
+\[
+  \sum_{a=j+1-t}^{j} b_a - 2\sum_{a=1}^{t} b_a \ge 3 > 0 \qquad \bigl(1 \le t \le \lfloor j/2 \rfloor\bigr)
+\]
+is strictly positive, and every weight $b_v = 3v$ is strictly positive.
+Pick a sufficiently small rational number $\eta > 0$ and subtract mass $\eta$ symmetrically for each triple in $\mathcal{T}$ (i.e., allocate weight $\eta$ to each triple in $\mathcal{T}$, decrementing $b_{r-j}$ by $\eta$ times the number of occurrences of $r$ across $\mathcal{T}$, counted with multiplicity inside each triple so that each triple of weight $\eta$ removes total token mass $3\eta$ and contributes $\eta/3$ per occurrence to each coordinate's unnormalized marginal).
+Because $\mathcal{T}$ is finite and every weight and prefix gap is strictly positive, for sufficiently small rational $\eta > 0$ the residual weights $b'_v$ remain strictly positive and still satisfy $\sum_{a=j+1-t}^{j} b'_a > 2\sum_{a=1}^{t} b'_a$ for all $1 \le t \le \lfloor j/2 \rfloor$.
+Multiplying the residual rational weights $b'_v$ by their common denominator turns them into positive integers satisfying the exact same prefix inequalities, so the integer greedy pairing algorithm of \Cref{lem:pairing} pairs the residual mass completely.
+Dividing back by the common denominator and combining with the pre-allocated triples from $\mathcal{T}$, we obtain a symmetric random triple $(R_1, R_2, R_3)$ with marginals $2\lambda$ whose support \emph{contains every ordered permutation of every triple in $\mathcal{T}$}.
+
+Now recall from \Cref{lem:accounting}(i) that for $c = 0$, we have $p_a = 1$ for $0 \le a \le 2j$ and $p_a = 0$ for $a > 2j$.
+Since $N = C_{3j+1} n = (2j+1)n$, no line can be disjoint from $T(n)$ by \Cref{thm:general}, so \eqref{eq:N-decomp} holds with equality and $N = B + \sum_{i=1}^3 \sum_{a=0}^{2j} A_i(a) + \Delta_{2j+1}$.
+Repeating the accounting of \eqref{eq:expected-boundary}--\eqref{eq:linear-rearrange} with this full-support distribution $(R_1, R_2, R_3)$ gives
+\[
+  0 = N - (2j+1)n = \Delta_{2j+1} + \frac{1}{2}\,\E\left[2B - \sum_{i=1}^{3} F_i(R_i)\right].
+\]
+Both terms on the right-hand side are nonnegative (by \eqref{eq:cap-le-cost} and \Cref{lem:boundary}(ii)).
+Hence $\Delta_{2j+1} = 0$, which proves~(i) since $\Delta_{2j+1} = \sum_{i=1}^3 \sum_{b=0}^{n-1} \pos{h_i(b) - (2j+1)} = \sum_{i=1}^3 \sum_{a \ge 2j+1} A_i(a)$, and every ordered triple $(r_1, r_2, r_3)$ in the support of $(R_1, R_2, R_3)$ satisfies $F_1(r_1) + F_2(r_2) + F_3(r_3) = 2B$.
+In particular, setting $z_i := F_i(2j)$:
+\begin{itemize}
+  \item $(2j, 2j, 2j) \in \mathcal{T}$ yields $z_1 + z_2 + z_3 = 2B$;
+  \item for every $r \in \{j+1, \dots, 2j\}$, we have $r + 2j \ge 3j + 1$, so $\{r, 2j, 2j\} \in \mathcal{T}$, whence $F_i(r) + \sum_{v \neq i} z_v = 2B = z_i + \sum_{v \neq i} z_v$, giving $F_i(r) = z_i$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Step 2: Arithmetic Progression via Contractive Recurrence}\label{subsec:eq-step2}
+
+\begin{lemma}[Forced Arithmetic Segment]\label{lem:eq-ap}
+Under the hypotheses of \Cref{lem:eq-rigidity}, write $e_i := A_i(2j)$ and $E := e_1 + e_2 + e_3$.
+Then $t := (n - E)/(3j)$ is a nonnegative integer, and
+\begin{equation}\label{eq:Ai-ap}
+  A_i(r) = (2j - r)t + e_i \qquad \text{for all } i \in \{1,2,3\} \text{ and all } j+1 \le r \le 2j.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Treat $t := (n - E)/(3j) \in \Q$ initially as a rational number, and define $A_i^*(r) := (2j - r)t + e_i$ and $H_i(r) := A_i(r) - A_i^*(r)$ for $j+1 \le r \le 2j$.
+Clearly $H_i(2j) = 0$ for each $i \in \{1,2,3\}$.
+
+For any $r \in \{j+1, \dots, 2j - 1\}$, set $s := 3j - r \in \{j+1, \dots, 2j - 1\}$.
+Subtracting $F_i(r+1) = z_i$ from $F_i(r) = z_i$ (using \eqref{eq:Fi-constant} and \eqref{eq:F-def}) gives
+\[
+  0 = F_i(r) - F_i(r+1) = n - (s + 1)A_i(r) + s A_i(r+1) - \sum_{v \neq i} A_v(s),
+\]
+that is,
+\begin{equation}\label{eq:Ai-rec}
+  (s + 1)A_i(r) - s A_i(r+1) + \sum_{v \neq i} A_v(s) = n.
+\end{equation}
+We verify that $A_i^*(r)$ satisfies the exact same linear equation: using $2j - r = s - j$, $2j - (r+1) = s - j - 1$, and $2j - s = r - j$,
+\begin{align*}
+  (s + 1)A_i^*(r) - s A_i^*(r+1) + \sum_{v \neq i} A_v^*(s)
+  &= \bigl((s+1)(s-j) - s(s-j-1) + 2(2j - s)\bigr)t + e_i + \sum_{v \neq i} e_v \\
+  &= 3jt + E = n.
+\end{align*}
+Subtracting the two identities shows that $H_i(r)$ satisfies the homogeneous recurrence
+\begin{equation}\label{eq:Hi-rec}
+  (s + 1)H_i(r) = s H_i(r+1) - \sum_{v \neq i} H_v(s) \qquad (j+1 \le r \le 2j - 1,\; s = 3j - r).
+\end{equation}
+
+Let $M_{\max} := \max \{|H_i(r)| : i \in \{1,2,3\},\; j+1 \le r \le 2j\}$.
+We prove by backward induction on $r = 2j, 2j-1, \dots, j+1$ (so $s = 3j - r$ increases from $j$ to $2j - 1$) that
+\begin{equation}\label{eq:contraction-ind}
+  |H_i(r)| \le 2 M_{\max} \left(1 - \frac{j+1}{s+1}\right) \qquad \text{for all } i \in \{1,2,3\}.
+\end{equation}
+At the base case $r = 2j$ ($s = j$), both sides equal~$0$.
+For the inductive step from $r+1$ (where $3j - (r+1) = s - 1$) to $r$, \eqref{eq:Hi-rec} and the inductive hypothesis yield
+\[
+  |H_i(r)| \le \frac{s}{s+1}|H_i(r+1)| + \frac{2M_{\max}}{s+1}
+  \le \frac{s}{s+1}\cdot 2M_{\max}\left(1 - \frac{j+1}{s}\right) + \frac{2M_{\max}}{s+1}
+  = 2M_{\max}\left(1 - \frac{j+1}{s+1}\right),
+\]
+completing the induction.
+Since every $r \in \{j+1, \dots, 2j\}$ satisfies $s + 1 = 3j - r + 1 \le 2j$, \eqref{eq:contraction-ind} yields
+\[
+  |H_i(r)| \le 2M_{\max}\left(1 - \frac{j+1}{2j}\right) = \left(1 - \frac{1}{j}\right) M_{\max}.
+\]
+Taking the maximum over all $i$ and $r$ gives $M_{\max} \le (1 - 1/j) M_{\max}$, forcing $M_{\max} = 0$.
+Thus $A_i(r) = (2j - r)t + e_i$ for all $j+1 \le r \le 2j$.
+Since $2j - 1 \ge j + 1$ (as $j \ge 3$), evaluating at $r = 2j - 1$ gives $t = A_1(2j - 1) - A_1(2j) \in \Z_{\ge 0}$.
+\end{proof}
+
+\subsection{Step 3: Endpoint Coupling and Closure of \texorpdfstring{\Cref{thm:equality}}{Theorem 1.7}}\label{subsec:eq-step3}
+
+\begin{proof}[Proof of \Cref{thm:equality}]
+Sufficiency is \Cref{prop:ladder}.
+For necessity, suppose $f_{3j+1}(n) = (2j+1)n$ with $j \ge 2$ and $n \ge 1$.
+If $n = 1$, then $f_{3j+1}(1) = 3j+1 > 2j+1$, impossible.
+If $j = 2$ and $n \ge 2$, then \Cref{thm:exact} gives $f_7(n) = 5n$ if and only if $n \notin \{2,3,4,5,10,11\}$, which is equivalent to $\exists t \in \Z_{\ge 1},\; 6t \le n \le 9t$ (explicitly, $t = 1$ gives $[6,9]$ and $t \ge 2$ covers all $n \ge 12$).
+
+Now assume $j \ge 3$ and $n \ge 1$, and apply \Cref{lem:eq-rigidity,lem:eq-ap} to an optimal $(3j+1)$-cover of size $(2j+1)n$.
+We have $A_i(a) = 0$ for all $a \ge 2j + 1$, $F_i(r) = z_i$ for $j+1 \le r \le 2j$ with $\sum_i z_i = 2B$, and $A_i(r) = (2j - r)t + e_i$ for $j+1 \le r \le 2j$, where $t \in \Z_{\ge 0}$, $e_i = A_i(2j) \ge 0$, $E = e_1 + e_2 + e_3$, and $n = 3jt + E$.
+
+Define the deviations $b_i^* := jt + e_i - A_i(j) \in \Z$ (not assumed nonnegative) and $b^* := b_1^* + b_2^* + b_3^*$.
+We compute $F_i(j)$ and $F_i(2j + 1)$ by differencing from the known endpoints $F_i(j+1) = z_i$ and $F_i(2j) = z_i$ via \eqref{eq:F-def}:
+\begin{align*}
+  F_i(j) - F_i(j+1)
+  &= n - (2j+1)A_i(j) + 2j A_i(j+1) - \sum_{v \neq i} A_v(2j) \\
+  &= (3jt + E) - (2j+1)(jt + e_i - b_i^*) + 2j\bigl((j-1)t + e_i\bigr) - (E - e_i) \\
+  &= (2j+1)b_i^*, \\
+  F_i(2j+1) - F_i(2j)
+  &= -n - j A_i(2j+1) + (j+1)A_i(2j) + \sum_{v \neq i} A_v(j) \\
+  &= -(3jt + E) + (j+1)e_i + \sum_{v \neq i} (jt + e_v - b_v^*)
+   = j(e_i - t) - \sum_{v \neq i} b_v^*.
+\end{align*}
+Therefore,
+\[
+  F_i(j) = z_i + (2j+1)b_i^*, \qquad
+  F_i(2j+1) = z_i + j(e_i - t) - \sum_{v \neq i} b_v^*.
+\]
+We now apply the strict ($e=0$) case of \Cref{lem:boundary}(ii) to two cyclic families of threshold triples:
+\begin{enumerate}[label=(\arabic*)]
+  \item For the three cyclic permutations of $(2j+1, 2j, 2j)$ (every pair sums to at least $4j \ge 3j+1$, and $2j+1 \le 3j$ since $j \ge 1$), summing $F_i(2j+1) + \sum_{v \neq i} F_v(2j) \le 2B = \sum_v z_v$ over $i \in \{1,2,3\}$ gives
+  \[
+    \sum_{i=1}^{3} \bigl(F_i(2j+1) - z_i\bigr) \le 0 \implies j(E - 3t) - 2b^* \le 0, \quad\text{i.e.,}\quad j(E - 3t) \le 2b^*.
+  \]
+  \item For the three cyclic permutations of $(j, 2j+1, 2j+1)$ (every pair sums to at least $j + (2j+1) = 3j+1 = k$), summing $F_i(j) + \sum_{v \neq i} F_v(2j+1) \le 2B = \sum_v z_v$ over $i \in \{1,2,3\}$ gives
+  \[
+    \sum_{i=1}^{3} \bigl(F_i(j) - z_i\bigr) + 2\sum_{i=1}^{3} \bigl(F_i(2j+1) - z_i\bigr) \le 0
+    \implies (2j+1)b^* + 2\bigl(j(E - 3t) - 2b^*\bigr) \le 0,
+  \]
+  which simplifies to $(2j - 3)b^* + 2j(E - 3t) \le 0$.
+\end{enumerate}
+Because $j \ge 3$, both $j > 0$ and $2j - 3 > 0$.
+If $E > 3t$, the first inequality forces $b^* \ge \frac{j}{2}(E - 3t) > 0$, making $(2j-3)b^* + 2j(E - 3t) > 0$, contradicting the second inequality.
+Hence $0 \le E \le 3t$.
+Since $n = 3jt + E \ge 1$ and $E \le 3t$, we cannot have $t = 0$, so $t \in \Z_{\ge 1}$ and $3jt \le n = 3jt + E \le 3(j+1)t$.
+\end{proof}
