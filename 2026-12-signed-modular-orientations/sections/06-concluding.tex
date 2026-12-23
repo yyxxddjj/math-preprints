@@ -1,0 +1,39 @@
+\section{Concluding Remarks and Open Problems}\label{sec:concluding}
+
+\subsection{Accompanying Finite Verification}\label{subsec:verification}
+
+Although all proofs in this paper are purely analytical and do not depend on computer enumeration, we provide an accompanying standard-library Python script \texttt{verify\_signed\_orientations.py} that independently performs exact integer checks on small instances:
+\begin{itemize}
+  \item \emph{Minimal full-rank fragments:} exhaustive enumeration of all labelled rank-$r$ fragments satisfying~\eqref{eq:minimal-frag} (splitting axis multiplicities into all combinations of negative loops $2e_i$ and half-edges $e_i$), verifying via exact bitset dynamic programming that every boundary in $\Zq^r$ is realized across $56$ instances for $(r, q) = (2, 5)$, $1\,232$ instances for $(2, 7)$, $6\,488$ instances for $(2, 9)$, $111\,272$ instances for $(2, 15)$, and $260\,118$ instances for $(3, 5)$ (including composite moduli $q = 9, 15$ and mixed loop/half-edge configurations).
+  \item \emph{Tree plus two-component forest bridge bound:} exhaustive verification across all $14\,000$ pairs of a spanning tree and an $(n - 2)$-edge spanning forest on $2 \le n \le 5$ vertices that their multigraph union has at most one bridge.
+  \item \emph{Rounding obstructions and allowance sharpness:} verification of both examples in \Cref{prop:obstruction} (all $2^8 = 256$ and $2^5 = 32$ binary assignments), sharpness of the allowance $3$ for all odd $q \in [3, 45]$, and sample $4$-vertex instances of \Cref{thm:q-bases} with a Hamiltonian path or $3$-leaf spanning star below the $(q + 2)r - 3$ edge threshold.
+\end{itemize}
+
+\subsection{Open Problems}\label{subsec:open-problems}
+
+Our results narrow the gap toward Jafari's Signed Modular Nash--Williams Conjecture (\Cref{conj:jafari}) from $2q - 2$ bases (previously limited to odd primes $q$) down to $q + 2$ bases for all odd $q \ge 3$ with no restriction on $\nu_-(G)$, and to $q$ bases whenever a low-leaf spanning link subgraph is available.
+Several natural questions remain open.
+
+\begin{openproblem}[Closing the two-basis gap]\label{prob:two-bases}
+Does every signed graph with $q + 1$ edge-disjoint frame bases---or, as in \Cref{conj:jafari}, $q$ edge-disjoint frame bases---satisfy strong $\Zq$-connectivity for every odd integer $q \ge 5$, without bounding $\nu_-(G)$?
+\end{openproblem}
+
+A natural obstacle to improving \Cref{thm:main} from $q + 2$ to $q + 1$ bases via our method is already visible in \Cref{prop:obstruction}: extracting only $q$ frame bases plus a single spanning tree $T_1$ (rather than $T_1 \cup T_2$) can leave arbitrarily many leaves in $T_1$, which fails fixed-boundary rounding via \Cref{lem:rounding}.
+Closing the gap to $q + 1$ or $q$ bases will likely require either ensuring a low-leaf spanning tree in $R$ (note that \Cref{thm:q-bases}\textup{(i)} shows a Hamiltonian path or $3$-leaf spanning tree would already suffice without half-edges, though contractions can introduce half-edges), or selecting an integer lift $h \in Ba + q B\Z^E$ that simultaneously avoids the Lov\'asz cut obstructions across arbitrarily many anticomplete negative cycles.
+
+\begin{openproblem}[Optimal additive allowances]\label{prob:allowance}
+For odd $q \ge 5$, what is the largest constant $c(q)$ such that $|E \setminus A| \ge (q + 1)(r - r(A)) - c(q)$ (or $|E \setminus A| \ge q(r - r(A)) - c(q)$) implies strong $\Zq$-connectivity?
+At $p = q + 2$, \Cref{thm:main} and \Cref{cor:prescribe} determine the exact threshold $c = 3$, whereas at $p = q = 3$, Jafari~\cite[Theorem~1.2]{Jaf26signed} determined the exact threshold $c = 1$.
+\end{openproblem}
+
+\begin{openproblem}[Algorithmic realization]\label{prob:algorithmic}
+Is there a polynomial-time algorithm that, given a signed multigraph satisfying~\eqref{eq:density} (or containing $q + 2$ disjoint frame bases) and a compatible boundary $\beta \in \im(B \bmod q)$, constructs a realizing sign vector $s \in \{-1, 1\}^E$?
+\end{openproblem}
+
+Both the matroid union decomposition in \Cref{sec:main-proof} and finding a $(g,f)$-factor in \Cref{sec:rounding} admit polynomial-time algorithms; the only non-constructive step in our proof is passing to a convergent subsequence as $\mu \downarrow 0$ in \Cref{prop:conductance} (and solving the discrete closest-vector problem on the coset $Ba + q B_J \Z^J$ in arbitrary dimension).
+
+\section*{Acknowledgments and Verification Disclosure}
+
+AI-assisted mathematical reasoning tools (including structured proving workflows and independent fresh-context large language model referees) assisted with proof development, primary-source literature verification, finite verification scripting (\texttt{verify\_signed\_orientations.py}), manuscript drafting, and separate section-by-section and full-manuscript technical reviews under human mathematical supervision and responsibility.
+All proofs in this manuscript are paper-and-pencil arguments corroborated on small instances by the accompanying Python script; no part of this manuscript has been formally verified in a proof assistant, and the manuscript has not undergone external journal peer review.
+All directly cited recent preprints and classical sources---including Jafari's Hexagon preprint \texttt{hexagon:2612.05082v1}~\cite{Jaf26signed}, Jafari's \texttt{arXiv:2610.07034v4}~\cite{Jaf26mnw}, Lu, Miao, Tian, and Zhang's \texttt{arXiv:2610.42019v1}~\cite{LMTZ26}, and the survey~\cite{KV05}---were checked directly against their primary texts without independently re-proving external results.

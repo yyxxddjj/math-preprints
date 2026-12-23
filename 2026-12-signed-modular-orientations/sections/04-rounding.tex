@@ -1,0 +1,317 @@
+\section{Half-Integral Rounding via Factor Theory}\label{sec:rounding}
+
+We now show how a connected spanning subgraph $H$ of half-integral ordinary links enables exact $0$--$1$ rounding of $BX = h$ whenever the bridge-tree $T(H)$ has sufficiently few leaves.
+This rounding lemma directly yields \Cref{thm:q-bases} when combined with \Cref{prop:conductance}, and in \Cref{subsec:obstructions} we prove \Cref{prop:obstruction} showing that both leaf thresholds are exact.
+
+\begin{lemma}[Half-Integral Rounding Lemma]\label{lem:rounding}
+Let $G = (V, E, \sigma)$ be a connected finite signed multigraph (allowing parallel edges, loops, and half-edges) with incidence matrix $B \in \Z^{V \times E}$.
+Suppose $h \in B \Z^E$ and $X \in [0, 1]^E$ satisfy $BX = h$, and suppose that the set of ordinary links $e \in E$ with $X_e = 1/2$ contains a connected spanning subgraph $H$ of $G$.
+Let $T(H)$ denote the bridge-tree of $H$ (counted as having $0$ leaves if $H$ is bridgeless).
+Assume that either:
+\begin{enumerate}
+  \item $G$ has no half-edges and $T(H)$ has at most $3$ leaves; or
+  \item $G$ has at least one half-edge and at most one leaf of $T(H)$ contains no vertex incident to a half-edge (in particular, this holds whenever $H$ has at most $1$ bridge).
+\end{enumerate}
+Then there exists $y \in \{0, 1\}^E$ such that $By = h$.
+\end{lemma}
+
+\begin{proof}
+Positive loops (zero columns) affect neither $BX = h$, $h \in B\Z^E$, nor $\{0, 1\}$-solvability, so we omit them and set $y_e = 0$ on any positive loop at the end.
+
+\paragraph{Step 1: Reduction to a $(g,f)$-factor in a simple auxiliary graph.}
+Negating any column $b_e$ while replacing $X_e$ by $1 - X_e$ and $h$ by $h - b_e$ preserves $BX = h$, $X \in [0, 1]^E$, the half-integral condition $X_e = 1/2$, membership $h \in B\Z^E$, and the existence of a $\{0, 1\}$-solution (via $y_e \mapsto 1 - y_e$).
+We may therefore assume that every column of $B$ has the canonical sign of \Cref{tab:columns}: $e_u - e_v$ for a positive link oriented $u \to v$, $e_u + e_v$ for a negative link $uv$, $2e_v$ for a negative loop at $v$, and $e_v$ for a half-edge at $v$.
+
+Construct an ordinary graph $G' = (V', E')$ together with a fractional edge weighting $x \in [0, 1]^{E'}$ and integer degree bounds $g, f : V' \to \Z_{\ge 0}$ as follows (see \Cref{fig:gadgets}), using \emph{private} auxiliary vertices for each edge $e \in E$:
+\begin{itemize}
+  \item Each positive link $e = (u \to v)$ is replaced by a path $u - z_e - v$ of length $2$, with weights $x(u z_e) = X_e$ and $x(z_e v) = 1 - X_e$, and degree bounds $g(z_e) = f(z_e) = 1$.
+  \item Each negative link $e = uv$ ($u \neq v$) is replaced by a path $u - a_e - c_e - v$ of length $3$, with weights $x(u a_e) = X_e$, $x(a_e c_e) = 1 - X_e$, and $x(c_e v) = X_e$, and degree bounds $g(a_e) = f(a_e) = g(c_e) = f(c_e) = 1$.
+  \item Each negative loop $e$ at $v$ is replaced by the same three-edge gadget with $u = v$, namely the triangle $v - a_e - c_e - v$, with weights $x(v a_e) = x(c_e v) = X_e$ and $x(a_e c_e) = 1 - X_e$, and degree bounds $g(a_e) = f(a_e) = g(c_e) = f(c_e) = 1$.
+  \item Each half-edge $e$ at $v$ is replaced by an edge $v \ell_e$ to a private \emph{free leaf} $\ell_e$, with weight $x(v \ell_e) = X_e$ and degree bounds $g(\ell_e) = 0$ and $f(\ell_e) = 1$.
+\end{itemize}
+Because every edge of $G'$ is incident to at least one private auxiliary vertex and no auxiliary vertex has parallel edges, $G'$ is a \emph{strictly simple} graph (no loops and no parallel edges).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  x=0.92cm, y=0.92cm,
+  orig/.style={circle, draw=black!85, fill=SoftBlue, inner sep=1.5pt, minimum size=17pt, font=\small},
+  aux/.style={circle, draw=black!85, fill=SoftAmber, inner sep=1pt, minimum size=15pt, font=\footnotesize},
+  leaf/.style={rectangle, rounded corners=2pt, draw=black!85, fill=SoftGreen, inner sep=2.2pt, minimum size=15pt, font=\footnotesize},
+  el/.style={font=\scriptsize, inner sep=2.2pt},
+  edge/.style={thick, black!80}
+]
+  % Gadget 1: Positive link
+  \node[orig] (u1) at (0,0) {$u$};
+  \node[aux] (z1) at (1.75,0) {$z_e$};
+  \node[orig] (v1) at (3.5,0) {$v$};
+  \draw[edge] (u1) -- node[above=1pt,el] {$X_e$} (z1) -- node[above=1pt,el] {$1{-}X_e$} (v1);
+  \node[below=3pt of z1, font=\scriptsize, black!70] {$g=f=1$};
+  \node[font=\footnotesize\bfseries] at (1.75,1.52) {Positive link $e_u - e_v$};
+
+  % Gadget 2: Negative link
+  \node[orig] (u2) at (5.0,0) {$u$};
+  \node[aux] (a2) at (6.45,0) {$a_e$};
+  \node[aux] (b2) at (8.15,0) {$c_e$};
+  \node[orig] (v2) at (9.6,0) {$v$};
+  \draw[edge] (u2) -- node[above=1pt,el] {$X_e$} (a2) -- node[above=1pt,el] {$1{-}X_e$} (b2) -- node[above=1pt,el] {$X_e$} (v2);
+  \node[below=3pt of a2, font=\scriptsize, black!70] {$1$};
+  \node[below=3pt of b2, font=\scriptsize, black!70] {$1$};
+  \node[font=\footnotesize\bfseries] at (7.3,1.52) {Negative link $e_u + e_v$};
+
+  % Gadget 3: Negative loop
+  \node[orig] (v3) at (11.15,0) {$v$};
+  \node[aux] (a3) at (12.55,0.62) {$a_e$};
+  \node[aux] (b3) at (12.55,-0.62) {$c_e$};
+  \draw[edge] (v3) -- node[above left=0pt,el] {$X_e$} (a3);
+  \draw[edge] (v3) -- node[below left=0pt,el] {$X_e$} (b3);
+  \draw[edge] (a3) -- node[right=2pt,el] {$1{-}X_e$} (b3);
+  \node[above=1pt of a3, font=\scriptsize, black!70] {$1$};
+  \node[below=1pt of b3, font=\scriptsize, black!70] {$1$};
+  \node[font=\footnotesize\bfseries] at (12.15,1.52) {Negative loop $2e_v$};
+
+  % Gadget 4: Half-edge
+  \node[orig] (v4) at (14.45,0) {$v$};
+  \node[leaf] (l4) at (16.0,0) {$\ell_e$};
+  \draw[edge] (v4) -- node[above=1pt,el] {$X_e$} (l4);
+  \node[below=3pt of l4, font=\scriptsize, black!70] {$g=0,\,f=1$};
+  \node[font=\footnotesize\bfseries] at (15.225,1.52) {Half-edge $e_v$};
+\end{tikzpicture}
+\caption{The strictly simple auxiliary graph $G'$ in \Cref{lem:rounding}. Circles in blue are original vertices of $G$, circles in amber are private auxiliary vertices with $g=f=1$, and green squares are private free leaves with $g=0, f=1$. Edge labels show the fractional edge weights $x \in [0,1]^{E'}$. Note that negative links and negative loops share the same two-auxiliary-vertex gadget.}
+\label{fig:gadgets}
+\end{figure}
+
+For each original vertex $v \in V$, let $d_+^-(v)$ be the number of positive links $u \to v$ entering $v$ (i.e., with entry $-1$ in row $v$), and prescribe
+\[
+  g(v) = f(v) := h_v + d_+^-(v).
+\]
+Let $d_x(w) := \sum_{e' \in \delta_{G'}(w)} x_{e'}$ denote the fractional degree of $w \in V'$.
+Direct summation gives $d_x(v) = (BX)_v + d_+^-(v) = h_v + d_+^-(v) = g(v) = f(v)$ for every $v \in V$, $d_x(w) = X_e + (1 - X_e) = 1 = g(w) = f(w)$ for every auxiliary vertex $w \in \{z_e, a_e, c_e\}$, and $d_x(\ell_e) = X_e \in [0, 1] = [g(\ell_e), f(\ell_e)]$ for every free leaf $\ell_e$.
+In particular, $0 \le g(w) \le d_x(w) \le f(w) \le \deg_{G'}(w)$ for every $w \in V'$, so $g, f$ are valid nonnegative integer degree bounds.
+
+We claim that $(g,f)$-factors $F$ of $G'$ correspond bijectively to solutions $y \in \{0, 1\}^E$ of $By = h$:
+\begin{itemize}
+  \item For a positive link $e = (u \to v)$, $\deg_F(z_e) = 1$ forces exactly one of $u z_e, z_e v$ to lie in $F$; setting $y_e = \mathbf{1}_{u z_e \in F}$ contributes $y_e$ to $\deg_F(u)$ and $1 - y_e$ to $\deg_F(v)$.
+  \item For a negative link $e = uv$ (or negative loop with $u = v$), $\deg_F(a_e) = \deg_F(c_e) = 1$ forces either $a_e c_e \in F$ and $u a_e, c_e v \notin F$ (setting $y_e = 0$, contributing $0$ to $u$ and $v$), or $a_e c_e \notin F$ and $u a_e, c_e v \in F$ (setting $y_e = 1$, contributing $1$ to $u$ and $1$ to $v$, hence $2$ to $v$ when $u = v$).
+  \item For a half-edge $e$ at $v$, $\deg_F(\ell_e) \in \{0, 1\}$ is unrestricted; setting $y_e = \mathbf{1}_{v \ell_e \in F}$ contributes $y_e$ to $\deg_F(v)$.
+\end{itemize}
+Summing at each $v \in V$ yields $\deg_F(v) = (By)_v + d_+^-(v)$, which equals $f(v) = h_v + d_+^-(v)$ if and only if $(By)_v = h_v$.
+
+\paragraph{Step 2: Deficiency decomposition and payment allocation.}
+By Lov\'asz's $(g,f)$-factor theorem (\Cref{thm:lovasz}), it suffices to verify $D(S, T) \ge o(S, T)$ for every pair of disjoint subsets $S, T \subseteq V'$.
+Fix disjoint $S, T \subseteq V'$, set $W := V' \setminus (S \cup T)$, let $\mathcal{K}$ be the family of counted components of $G'[W]$ (components $K$ containing no free leaf $\ell_e$, since only free leaves have $g < f$, and satisfying $f(K) + e_{G'}(K, T) \equiv 1 \pmod 2$), and write $o := |\mathcal{K}|$ and $D := D(S, T)$.
+
+For any edge set $A \subseteq E'$, write $x(A) := \sum_{e' \in A} x_{e'}$ and $(1 - x)(A) := \sum_{e' \in A} (1 - x_{e'})$.
+Since $G'$ is loopless, we have the identities
+\begin{align*}
+  d_x(S) &= 2 x(E'(S)) + x(E'(S, T)) + x(E'(S, W)), \\
+  d_x(T) &= 2 x(E'(T)) + x(E'(S, T)) + x(E'(T, W)), \\
+  \deg_{G' - S}(T) &= 2 |E'(T)| + |E'(T, W)|.
+\end{align*}
+Substituting these into $D = f(S) - g(T) + \deg_{G' - S}(T)$ cancels $x(E'(S, T))$ and yields
+\begin{equation}\label{eq:D-decomp}
+\begin{aligned}
+  D &= (f - d_x)(S) + (d_x - g)(T) + 2 x(E'(S)) + 2(1 - x)(E'(T)) \\
+    &\quad + x(E'(S, W)) + (1 - x)(E'(T, W)).
+\end{aligned}
+\end{equation}
+Every term on the right-hand side of~\eqref{eq:D-decomp} is nonnegative because $g \le d_x \le f$ and $x \in [0, 1]^{E'}$.
+
+For each counted component $K \in \mathcal{K}$, define $L(K)$ to be the set of free leaves $\ell_e$ whose unique neighbor $v \in V$ belongs to $V(K)$.
+Because $K$ is a connected component of $G'[W]$ and contains no free leaf, every $\ell_e \in L(K)$ must lie in $S \cup T$.
+Moreover, because each free leaf $\ell_e$ has degree $1$ in $G'$, the sets $L(K)$ ($K \in \mathcal{K}$) are pairwise disjoint, and the boundary edge sets $E'(S, K)$ (resp.\ $E'(T, K)$) are pairwise disjoint across $K \in \mathcal{K}$.
+We assign to each $K \in \mathcal{K}$ the payment
+\[
+  c(K) := x(E'(S, K)) + (1 - x)(E'(T, K)) + (f - d_x)(L(K) \cap S) + (d_x - g)(L(K) \cap T).
+\]
+By disjointness and nonnegativity of all terms in~\eqref{eq:D-decomp},
+\begin{equation}\label{eq:D-sum}
+  D \ge \sum_{K \in \mathcal{K}} c(K).
+\end{equation}
+Observe immediately that whenever $L(K) \neq \emptyset$ (i.e., $K$ contains an original vertex incident with at least one half-edge $e$), picking any $\ell_e \in L(K)$ yields
+\begin{equation}\label{eq:half-edge-pay}
+  c(K) \ge \begin{cases}
+    x(v \ell_e) + (f - d_x)(\ell_e) = X_e + (1 - X_e) = 1, & \text{if } \ell_e \in S, \\
+    (1 - x(v \ell_e)) + (d_x - g)(\ell_e) = (1 - X_e) + X_e = 1, & \text{if } \ell_e \in T.
+  \end{cases}
+\end{equation}
+
+\paragraph{Step 3: Counted components avoiding $V$.}
+Suppose $K \in \mathcal{K}$ satisfies $V(K) \cap V = \emptyset$.
+In $G' - V$, every connected component is either a single vertex $\{z_e\}$, a free leaf $\{\ell_e\}$ (forbidden in $\mathcal{K}$), or an edge $\{a_e, c_e\}$.
+Hence $K$ is one of two types:
+\begin{itemize}
+  \item \emph{Single auxiliary vertex:} $K = \{w\}$ with $w \in \{z_e, a_e, c_e\}$.
+  Here $f(K) = 1$, and $w$ has degree $2$ in $G'$ with incident edge weights $X_e$ and $1 - X_e$, both going to $S \cup T$.
+  Since $f(K) + e_{G'}(K, T)$ is odd, $e_{G'}(K, T)$ is even, hence $0$ or $2$.
+  If $e_{G'}(K, T) = 0$, both edges belong to $E'(S, K)$ and $c(K) = X_e + (1 - X_e) = 1$; if $e_{G'}(K, T) = 2$, both belong to $E'(T, K)$ and $c(K) = (1 - X_e) + X_e = 1$.
+  \item \emph{Auxiliary pair:} $K = \{a_e, c_e\}$ for a negative link $uv$ or negative loop at $v$.
+  Here $f(K) = 2$, and the two edges leaving $K$ are $u a_e$ and $c_e v$, both of weight $X_e$ and both going to $S \cup T$.
+  For $f(K) + e_{G'}(K, T) = 2 + e_{G'}(K, T)$ to be odd, we must have $e_{G'}(K, T) = 1$ (which is impossible for a negative loop since $u = v$).
+  Thus one of $u a_e, c_e v$ lies in $E'(S, K)$ (contributing $X_e$) and the other lies in $E'(T, K)$ (contributing $1 - X_e$), again giving $c(K) = X_e + (1 - X_e) = 1$.
+\end{itemize}
+Therefore $c(K) = 1$ for every $K \in \mathcal{K}$ with $V(K) \cap V = \emptyset$.
+
+\paragraph{Step 4: Counted components meeting $V$, bridge-tree leaves, and parity.}
+Let $\mathcal{K}_0 := \{K \in \mathcal{K} : V(K) \cap V \neq \emptyset\}$, and for each $K \in \mathcal{K}_0$ put $U_K := V(K) \cap V$.
+The nonempty sets $\{U_K : K \in \mathcal{K}_0\}$ are pairwise disjoint subsets of $V$.
+
+\smallskip
+\noindent\emph{Case A: Some $K_0 \in \mathcal{K}_0$ satisfies $U_{K_0} = V$.}
+By disjointness, $\mathcal{K}_0 = \{K_0\}$, so $c(K) = 1$ for all $K \in \mathcal{K} \setminus \{K_0\}$.
+Under hypothesis~\textup{(ii)}, $G$ has a half-edge at some vertex $v \in V = U_{K_0}$, so $L(K_0) \neq \emptyset$ and~\eqref{eq:half-edge-pay} gives $c(K_0) \ge 1$; hence $D \ge o$ by~\eqref{eq:D-sum}.
+Under hypothesis~\textup{(i)}, $D \ge o - 1$ by~\eqref{eq:D-sum}, which we upgrade to $D \ge o$ by the parity check below.
+
+\smallskip
+\noindent\emph{Case B: Every $K \in \mathcal{K}_0$ satisfies $\emptyset \neq U_K \subsetneq V$.}
+For each $K \in \mathcal{K}_0$ and each ordinary link $e = uv \in \delta_H(U_K)$ with $u \in U_K$ and $v \in V \setminus U_K$, we have $X_e = 1/2$, so every edge along the auxiliary path $P_e$ joining $u$ to $v$ in $G'$ ($u - z_e - v$ or $u - a_e - c_e - v$) has weight $x = 1/2$.
+Starting at $u \in V(K)$ and walking along $P_e$ toward $v \notin V(K)$, let $w_1 w_2$ be the first edge leaving $V(K)$.
+Since $K$ is a connected component of $G'[W]$, we must have $w_2 \in S \cup T$, so $w_1 w_2 \in E'(S, K) \cup E'(T, K)$ contributes $1/2$ to $c(K)$ (whether $w_2 \in S$ or $w_2 \in T$).
+Because the paths $P_e$ ($e \in \delta_H(U_K)$) are pairwise edge-disjoint, this yields
+\[
+  c(K) \ge \frac{1}{2} |\delta_H(U_K)| \qquad \text{for every } K \in \mathcal{K}_0.
+\]
+Since $H$ is connected and spanning on $V$, $|\delta_H(U_K)| \ge 1$ for every $K \in \mathcal{K}_0$.
+Every $K \in \mathcal{K}_0$ with $|\delta_H(U_K)| \ge 2$ satisfies $c(K) \ge 1$.
+
+Let $\mathcal{K}_1 := \{K \in \mathcal{K}_0 : |\delta_H(U_K)| = 1\}$.
+For each $K \in \mathcal{K}_1$, the unique edge $e_K \in \delta_H(U_K)$ is a bridge of $H$ and hence an edge of the bridge-tree $T(H)$.
+Every $2$-edge-connected component of $H$ has no cut of size $1$, so it lies entirely inside $U_K$ or entirely outside $U_K$.
+Therefore $U_K$ is the union of the vertex sets of the bridge-blocks forming one connected component $C_K$ of $T(H) - e_K$.
+Because $C_K$ is a nonempty subtree of $T(H)$ attached to $T(H) \setminus C_K$ by the single edge $e_K$, $C_K$ contains at least one leaf $\Lambda_K$ of $T(H)$ (if $|V(C_K)| = 1$, its unique vertex has degree $1$ in $T(H)$; if $|V(C_K)| \ge 2$, the tree $C_K$ has at least two leaves of its own, at most one of which is incident with $e_K$).
+Since the sets $U_K$ ($K \in \mathcal{K}_1$) are pairwise disjoint, the subtrees $C_K$ are vertex-disjoint in $T(H)$, and hence the leaves $\Lambda_K$ ($K \in \mathcal{K}_1$) are \emph{pairwise distinct} leaves of $T(H)$.
+
+We now compare hypotheses~\textup{(i)} and~\textup{(ii)}:
+\begin{itemize}
+  \item Under hypothesis~\textup{(ii)}, at most one leaf of $T(H)$ avoids half-edge endpoints.
+  For every $K \in \mathcal{K}_1$ whose leaf $\Lambda_K$ contains a half-edge endpoint $v$, we have $v \in U_K \subseteq V(K)$, so $L(K) \neq \emptyset$ and $c(K) \ge 1$ by~\eqref{eq:half-edge-pay}.
+  Thus at most one $K \in \mathcal{K}_1$ can satisfy $c(K) < 1$, and that single component still has $c(K) \ge 1/2$.
+  By~\eqref{eq:D-sum}, $D \ge o - 1/2$; since both $D$ and $o$ are integers, $D \ge o$.
+  Notice that whenever $H$ has at most $1$ bridge, $T(H)$ has either $1$ vertex ($0$ leaves, so $\mathcal{K}_1 = \emptyset$) or $2$ vertices (both leaves, partitioning $V$), so any half-edge in $G$ lies in one of the two leaves, leaving at most one leaf without a half-edge.
+  \item Under hypothesis~\textup{(i)}, $|\mathcal{K}_1|$ is bounded by the number of leaves of $T(H)$, which is at most $3$.
+  Each $K \in \mathcal{K}_1$ has $c(K) \ge 1/2$, while every $K \in \mathcal{K} \setminus \mathcal{K}_1$ has $c(K) \ge 1$.
+  By~\eqref{eq:D-sum}, $D \ge o - |\mathcal{K}_1|/2 \ge o - 3/2$.
+  Since $D$ and $o$ are integers, this gives $D \ge o - 1$.
+\end{itemize}
+
+\paragraph{Parity upgrade when $G$ has no half-edges.}
+Under hypothesis~\textup{(i)}, $G'$ has no free leaves, so $g = f$ everywhere on $V'$, and every component $K$ of $G'[W]$ is counted precisely when $f(K) + e_{G'}(K, T) \equiv 1 \pmod 2$.
+Summing over all components of $G'[W]$ gives
+\[
+  o \equiv f(W) + e_{G'}(W, T) \pmod 2,
+\]
+whereas
+\[
+  D = f(S) - f(T) + 2|E'(T)| + e_{G'}(W, T) \equiv f(S) + f(T) + e_{G'}(W, T) \pmod 2.
+\]
+Subtracting yields $D - o \equiv f(S) + f(T) + f(W) = f(V') \pmod 2$.
+Counting the demands in $G'$, we have
+\[
+  f(V') = \sum_{v \in V} h_v + \sum_{v \in V} d_+^-(v) + (\#\text{pos.\ links}) + 2(\#\text{neg.\ links}) + 2(\#\text{neg.\ loops})
+  \equiv \sum_{v \in V} h_v \pmod 2,
+\]
+since $\sum_{v \in V} d_+^-(v)$ equals the number of positive links.
+Because $G$ has no half-edges, every column of $B$ has even coordinate sum (in $\{0, \pm 2\}$), and $h \in B \Z^E$ implies $\sum_{v \in V} h_v \equiv 0 \pmod 2$.
+Thus $D \equiv o \pmod 2$, upgrading $D \ge o - 1$ to $D \ge o$ in both Case~A and Case~B.
+Hence~\eqref{eq:lovasz} holds for all disjoint $S, T \subseteq V'$, completing the proof.
+\end{proof}
+
+Before deducing \Cref{thm:q-bases}, we record the elementary bridge bound for the edge-disjoint union of a spanning tree and a two-component spanning forest, which we will also use in \Cref{sec:main-proof}.
+
+\begin{observation}[Bridge Bound for $T_1 \sqcup T_2$]\label{obs:tree-forest-bridge}
+Let $V$ be a finite vertex set with $|V| \ge 2$, let $T_1$ be a spanning tree on $V$, and let $T_2$ be an edge-disjoint spanning forest on $V$ with $|V| - 2$ edges.
+Then the connected multigraph $H := (V, T_1 \sqcup T_2)$ (retaining parallel links between the same endpoints with multiplicity) has at most one bridge.
+\end{observation}
+
+\begin{proof}
+Because $T_2$ is a forest on $|V|$ vertices with $|V| - 2$ edges, $(V, T_2)$ has exactly $|V| - (|V| - 2) = 2$ connected components (including possibly isolated vertices; when $|V| = 2$, $T_2 = \emptyset$ has two singleton components), say with vertex sets $C_1$ and $C_2$ ($V = C_1 \sqcup C_2$).
+Suppose $e \in E(H)$ is a bridge of $H$, and let $V = X \sqcup Y$ be the vertex partition into the two components of $H - e$, so $\delta_H(X) = \{e\}$.
+Notice that $e$ cannot belong to $T_2$: otherwise $\delta_{T_1}(X) \subseteq \delta_H(X) \setminus \{e\} = \emptyset$, contradicting that $T_1$ is a spanning tree of $V$.
+Hence $e \in T_1$ and $\delta_{T_2}(X) = \emptyset$, so $X$ is a union of connected components of $(V, T_2)$.
+Since $(V, T_2)$ has only two components $C_1, C_2$ and $\emptyset \neq X \subsetneq V$, we must have $\{X, Y\} = \{C_1, C_2\}$.
+Consequently, every bridge of $H$ belongs to $\delta_H(C_1)$; if there were two distinct bridges, then $|\delta_H(C_1)| \ge 2$, contradicting $|\delta_H(X)| = 1$.
+\end{proof}
+
+Combining \Cref{prop:conductance}, \Cref{lem:rounding}, and \Cref{obs:tree-forest-bridge} yields \Cref{thm:q-bases} immediately.
+
+\thmqbases*
+
+\begin{proof}[Proof of \Cref{thm:q-bases}]
+If $r(E) = 0$, every column of $B$ is zero and $\im(B \bmod q) = \{0\}$, so any $s \in \{-1, 1\}^E$ realizes $\beta = 0$.
+Assume now $r(E) \ge 1$.
+Given $\beta \in \im(B \bmod q)$, \Cref{lem:rank-image}\textup{(iv)} supplies $a \in \Z^E$ such that $B(2a - \one) \equiv \beta \pmod q$.
+Applying \Cref{prop:conductance} to the $q$ disjoint frame bases $J = \bigsqcup_{i=1}^q B_i$ yields $h \in Ba + q B_J \Z^J \subseteq B \Z^E$ and $X \in [0, 1]^E$ satisfying $BX = h$ and $X_e = 1/2$ for every $e \in E \setminus J$, hence in particular for every $e \in E(H)$.
+By \Cref{lem:rounding}, there exists $y \in \{0, 1\}^E$ with $By = h \equiv Ba \pmod q$.
+By \Cref{lem:rank-image}\textup{(iv)}, $s := 2y - \one \in \{-1, 1\}^E$ satisfies $Bs \equiv \beta \pmod q$.
+
+For the parenthetical sufficient conditions in~\textup{(i)}, note first that a tree with at most $3$ edges has at most $3$ leaves (if $H$ has at most $3$ bridges, $T(H)$ has at most $3$ edges).
+Second, if $H$ contains a spanning tree $T_0$ with at most $3$ leaves, then every bridge of $H$ belongs to $T_0$; for each leaf $\Lambda$ of $T(H)$ with unique incident bridge $e_\Lambda$, the induced subgraph $T_0[V(\Lambda)]$ is a nonempty tree attached to $T_0 - V(\Lambda)$ solely via $e_\Lambda$, so either $|V(\Lambda)| = 1$ (a leaf of $T_0$) or $T_0[V(\Lambda)]$ has at least two leaves of its own, at least one not incident with $e_\Lambda$ (hence a leaf of $T_0$).
+Since distinct leaves of $T(H)$ have disjoint vertex sets, $T(H)$ has at most as many leaves as $T_0$, namely at most $3$.
+Third, if $|V| \ge 2$ and $H = T_1 \sqcup T_2$ is the edge-disjoint union of a spanning tree and an $(|V|-2)$-edge spanning forest, then \Cref{obs:tree-forest-bridge} shows that $H$ has at most $1$ bridge (hence at most $2$ leaves in $T(H)$).
+\end{proof}
+
+\subsection{Sharpness of the Leaf Thresholds}\label{subsec:obstructions}
+
+We now verify \Cref{prop:obstruction}, demonstrating that relaxing the leaf threshold from $3$ to $4$ (without half-edges) or from $1$ half-edge-free leaf / $1$ bridge to $2$ bridges (with half-edges) breaks \Cref{lem:rounding}.
+
+\propobstruction*
+
+\begin{proof}[Proof of \Cref{prop:obstruction}]
+Both constructions are depicted in \Cref{fig:obstructions}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  vtx/.style={circle, draw=black!85, fill=SoftBlue, inner sep=1.5pt, minimum size=18pt, font=\small},
+  poslink/.style={thick, DarkBlue, -{Latex[length=2mm]}},
+  negloop/.style={thick, DarkRed, dashed},
+  halfedge/.style={thick, ForestGreen},
+  lbl/.style={font=\scriptsize}
+]
+  % Left: 4-leaf star + 4 negative loops
+  \node[vtx] (c1) at (0,0) {$0$};
+  \foreach \i/\ang in {1/135, 2/45, 3/-45, 4/-135}{
+    \node[vtx] (l\i) at (\ang:1.75) {$\i$};
+    \draw[poslink] (c1) -- node[lbl, fill=white, inner sep=1.2pt] {$\tfrac12$} (l\i);
+    \draw[negloop] (l\i) to[out=\ang+36, in=\ang-36, looseness=5.5] (l\i);
+    \node[lbl, DarkRed] at (\ang:2.95) {$\tfrac14$};
+  }
+  \node[font=\footnotesize\bfseries, align=center] at (0,-3.05) {(i) $4$-leaf star + $4$ negative loops\\$h=(2,0,0,0,0)^\top$, no half-edges};
+
+  % Right: 2-leaf star + 2 negative loops + 1 central half-edge
+  \begin{scope}[xshift=7.8cm]
+    \node[vtx] (c2) at (0,0) {$0$};
+    \node[vtx] (a1) at (-1.9,0) {$1$};
+    \node[vtx] (a2) at (1.9,0) {$2$};
+    \draw[poslink] (c2) -- node[above=1pt,lbl] {$\tfrac12$} (a1);
+    \draw[poslink] (c2) -- node[above=1pt,lbl] {$\tfrac12$} (a2);
+    \draw[negloop] (a1) to[out=144, in=216, looseness=5.5] (a1);
+    \node[lbl, DarkRed] at (-3.1,0) {$\tfrac14$};
+    \draw[negloop] (a2) to[out=36, in=-36, looseness=5.5] (a2);
+    \node[lbl, DarkRed] at (3.1,0) {$\tfrac14$};
+    \draw[halfedge] (c2) -- node[right=2pt,lbl,ForestGreen] {$1$} (0,1.25);
+    \fill[ForestGreen] (0,1.25) circle (1.6pt);
+    \node[font=\footnotesize\bfseries, align=center] at (0,-3.05) {(ii) $2$-leaf star + $2$ negative loops + half-edge\\$h=(2,0,0)^\top$, $2$ bridges};
+  \end{scope}
+\end{tikzpicture}
+\caption{Sharp rounding obstructions of \Cref{prop:obstruction}. Blue solid edges are positive links oriented away from vertex $0$ (weight $1/2$), red dashed loops are negative loops $2e_i$ (weight $1/4$), and the green segment is a half-edge $e_0$ (weight $1$). In both graphs $h = BX$ lies in $B\Z^E$ yet admits no solution $y \in \{0,1\}^E$.}
+\label{fig:obstructions}
+\end{figure}
+
+\smallskip
+\noindent\textup{(i)} Write $y_1, \dots, y_4$ for the variables on the positive links $e_0 - e_i$ and $z_1, \dots, z_4$ for the variables on the negative loops $2e_i$.
+Then
+\[
+  B(y, z) = \left(\sum_{i=1}^4 y_i,\; -y_1 + 2z_1,\; -y_2 + 2z_2,\; -y_3 + 2z_3,\; -y_4 + 2z_4\right)^\top.
+\]
+Setting $y_i = 1/2$ and $z_i = 1/4$ for $i = 1, 2, 3, 4$ gives $h = (2, 0, 0, 0, 0)^\top$.
+This vector lies in $B\Z^E$, as witnessed by the integer assignment $y = (2, 0, 0, 0)$ and $z = (1, 0, 0, 0)$.
+However, for any $(y, z) \in \{0, 1\}^4 \times \{0, 1\}^4$ satisfying $B(y, z) = h$, each leaf equation $-y_i + 2z_i = 0$ forces $y_i = 2z_i$, which in $\{0, 1\}$ has the unique solution $y_i = z_i = 0$.
+This gives $\sum_{i=1}^4 y_i = 0 \neq 2$, a contradiction.
+
+\smallskip
+\noindent\textup{(ii)} Write $y_1, y_2$ for the positive links $e_0 - e_1, e_0 - e_2$, $z_1, z_2$ for the negative loops $2e_1, 2e_2$, and $w$ for the half-edge $e_0$.
+Then $B(y_1, y_2, z_1, z_2, w) = (y_1 + y_2 + w,\; -y_1 + 2z_1,\; -y_2 + 2z_2)^\top$.
+Setting $y_1 = y_2 = 1/2$, $z_1 = z_2 = 1/4$, and $w = 1$ yields $h = (2, 0, 0)^\top$, which belongs to $B\Z^E$ (witnessed by $y_1 = y_2 = z_1 = z_2 = 0$, $w = 2$).
+In $\{0, 1\}^5$, the leaf equations $-y_i + 2z_i = 0$ again force $y_1 = y_2 = 0$, leaving $y_1 + y_2 + w = w \le 1 < 2$, a contradiction.
+\end{proof}

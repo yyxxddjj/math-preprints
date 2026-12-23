@@ -1,0 +1,137 @@
+\section{Selective Conductance Balancing on \texorpdfstring{$q$}{q} Bases}\label{sec:conductance}
+
+In this section we prove the analytic core of our argument: given $q$ pairwise disjoint frame bases $J$ in a signed multigraph $G$, we can select an integer lift $h$ in the coset $Ba + q B_J \Z^J$ together with a fractional solution $X \in [0, 1]^E$ to $BX = h$ that keeps every edge outside $J$ anchored at exact half-value $1/2$.
+Unlike~\cite[Lemma~4.6]{Jaf26signed}, which distributes conductances across all edges and relies on strict rank-density inequalities to ensure coercivity, we restrict conductances to $J$ and add a quadratic regularization $\mu \|t\|_2^2$ ($\mu > 0$) so that no strict rank assumption is needed.
+The scaling method connects to Barthe's log-determinant minimization~\cite{Bar98}.
+
+\begin{proposition}[Half-Integral Anchored Real Lift]\label{prop:conductance}
+Let $q \ge 1$ be an integer, and let $G = (V, E, \sigma)$ be a finite signed multigraph with incidence matrix $B \in \Z^{V \times E}$ of real rank $r = r(E) \ge 1$.
+Suppose $J = B_1 \sqcup \dots \sqcup B_q \subseteq E$ is the disjoint union of $q$ frame bases of $G$, and set $R := E \setminus J$.
+Then for every $a \in \Z^E$, there exist an integer vector $h \in Ba + q B_J \Z^J$ and a real vector $X \in [0, 1]^E$ such that
+\begin{equation}\label{eq:anchored-lift}
+  BX = h \qquad \text{and} \qquad X_e = \frac{1}{2} \quad \text{for all } e \in R.
+\end{equation}
+In particular, $h \in B \Z^E$ and $h \equiv Ba \pmod q$.
+\end{proposition}
+
+\begin{proof}
+Choose a subset $V_0 \subseteq V$ of $r$ linearly independent rows of $B$, and let $\tilde{B} \in \Z^{V_0 \times E}$ denote the restriction of $B$ to $V_0$, with columns $\tilde{b}_e \in \Z^r$ ($e \in E$).
+Because every row of $B$ is a real linear combination of the rows in $V_0$, a vector $u \in \R^E$ satisfies $Bu = 0$ if and only if $\tilde{B} u = 0$.
+
+\paragraph{Step 1: Uniform lower bound on the log-determinant potential.}
+For $t = (t_e)_{e \in J} \in \R^J$, set $c_e := e^{t_e} > 0$ and define the $r \times r$ symmetric matrix
+\[
+  M(t) := \sum_{e \in J} c_e \, \tilde{b}_e \tilde{b}_e^\top = \tilde{B}_J \diag(e^{t_e})_{e \in J} \tilde{B}_J^\top.
+\]
+Since $J$ contains a basis of $\R^r$ and every $c_e > 0$, we have $v^\top M(t) v = \sum_{e \in J} c_e (\tilde{b}_e^\top v)^2 > 0$ for every nonzero $v \in \R^r$, so $M(t)$ is positive definite.
+Define
+\[
+  \Phi(t) := \log \det M(t) - \frac{1}{q} \sum_{e \in J} t_e.
+\]
+By the Cauchy--Binet formula,
+\[
+  \det M(t) = \sum_{\substack{I \subseteq J \\ |I| = r}} (\det \tilde{B}_I)^2 \exp\left(\sum_{e \in I} t_e\right).
+\]
+Every term in this sum is nonnegative.
+For each of the $q$ disjoint bases $B_1, \dots, B_q \subseteq J$, the $r \times r$ integer matrix $\tilde{B}_{B_i}$ is nonsingular, so $(\det \tilde{B}_{B_i})^2 \ge 1$.
+Retaining only the $q$ terms indexed by $B_1, \dots, B_q$ and applying the AM--GM inequality gives
+\[
+  \det M(t) \ge \sum_{i=1}^q \exp\left(\sum_{e \in B_i} t_e\right)
+  \ge q \left(\prod_{i=1}^q \exp\left(\sum_{e \in B_i} t_e\right)\right)^{1/q}
+  = q \exp\left(\frac{1}{q} \sum_{e \in J} t_e\right).
+\]
+Taking logarithms yields the uniform lower bound
+\begin{equation}\label{eq:phi-lower}
+  \Phi(t) \ge \log q \qquad \text{for all } t \in \R^J.
+\end{equation}
+
+\paragraph{Step 2: Regularized minimization and leverage-score convergence.}
+For each $\mu > 0$, consider the smooth function $\Phi_\mu(t) := \Phi(t) + \mu \|t\|_2^2$ on $\R^J$.
+By~\eqref{eq:phi-lower}, $\Phi_\mu(t) \ge \log q + \mu \|t\|_2^2 \to +\infty$ as $\|t\|_2 \to \infty$, so $\Phi_\mu$ attains a global minimum at some point $t^{(\mu)} \in \R^J$.
+Comparing $\Phi_\mu(t^{(\mu)})$ with $\Phi_\mu(0) = \log \det M(0)$ gives
+\[
+  \log q + \mu \|t^{(\mu)}\|_2^2 \le \Phi_\mu(t^{(\mu)}) \le \log \det M(0),
+\]
+and hence
+\begin{equation}\label{eq:reg-bound}
+  \mu \|t^{(\mu)}\|_2^2 \le C_0 := \log \det M(0) - \log q,
+\end{equation}
+where $C_0 \ge 0$ is independent of $\mu$.
+
+Write $c_e^{(\mu)} := \exp(t_e^{(\mu)})$, $M^{(\mu)} := M(t^{(\mu)})$, and define the leverage scores
+\[
+  \ell_e^{(\mu)} := c_e^{(\mu)} \, \tilde{b}_e^\top (M^{(\mu)})^{-1} \tilde{b}_e \qquad (e \in J).
+\]
+Since $\frac{\partial}{\partial t_e} \log \det M(t) = \tr\bigl(M(t)^{-1} c_e \tilde{b}_e \tilde{b}_e^\top\bigr) = c_e \tilde{b}_e^\top M(t)^{-1} \tilde{b}_e$, the first-order optimality condition $\nabla \Phi_\mu(t^{(\mu)}) = 0$ reads
+\[
+  \ell_e^{(\mu)} - \frac{1}{q} + 2\mu t_e^{(\mu)} = 0 \qquad \text{for all } e \in J.
+\]
+Using~\eqref{eq:reg-bound}, we obtain for every $e \in J$,
+\begin{equation}\label{eq:leverage-conv}
+  \left|\ell_e^{(\mu)} - \frac{1}{q}\right| = 2\mu |t_e^{(\mu)}| \le 2\mu \|t^{(\mu)}\|_2 = 2\sqrt{\mu} \cdot \sqrt{\mu \|t^{(\mu)}\|_2^2} \le 2\sqrt{C_0 \mu} \longrightarrow 0 \qquad (\mu \downarrow 0).
+\end{equation}
+
+\paragraph{Step 3: Discrete coset minimization for fixed $\mu > 0$.}
+Fix $\mu > 0$ and abbreviate $c_e = c_e^{(\mu)}$ and $M = M^{(\mu)}$.
+Consider the nonempty discrete set
+\[
+  \widetilde{\mathcal{L}} := \tilde{B} a + q \tilde{B}_J \Z^J \subseteq \Z^r.
+\]
+Because $M^{-1}$ is symmetric positive definite, the quadratic form $\tilde{h} \mapsto (\tilde{h} - \frac{1}{2}\tilde{B}\one)^\top M^{-1} (\tilde{h} - \frac{1}{2}\tilde{B}\one)$ has bounded sublevel sets in $\R^r$, and every bounded subset of $\Z^r$ is finite.
+Hence it attains a global minimum on $\widetilde{\mathcal{L}}$ at some vector $\tilde{h}^{(\mu)} = \tilde{B} a + q \tilde{B}_J w^{(\mu)}$ with $w^{(\mu)} \in \Z^J$.
+Set $h^{(\mu)} := Ba + q B_J w^{(\mu)} \in Ba + q B_J \Z^J$ and $z^{(\mu)} := \tilde{h}^{(\mu)} - \frac{1}{2}\tilde{B}\one$.
+
+For every $e \in J$, both $\tilde{h}^{(\mu)} + q \tilde{b}_e$ and $\tilde{h}^{(\mu)} - q \tilde{b}_e$ belong to $\widetilde{\mathcal{L}}$.
+Minimality of $z^{(\mu)}$ yields
+\[
+  (z^{(\mu)} \pm q \tilde{b}_e)^\top M^{-1} (z^{(\mu)} \pm q \tilde{b}_e) \ge (z^{(\mu)})^\top M^{-1} z^{(\mu)},
+\]
+which simplifies to $\pm 2q \, \tilde{b}_e^\top M^{-1} z^{(\mu)} + q^2 \tilde{b}_e^\top M^{-1} \tilde{b}_e \ge 0$, or equivalently
+\[
+  \left|\tilde{b}_e^\top M^{-1} z^{(\mu)}\right| \le \frac{q}{2} \, \tilde{b}_e^\top M^{-1} \tilde{b}_e.
+\]
+Multiplying by $c_e > 0$ gives
+\begin{equation}\label{eq:coord-bound}
+  \left|c_e \tilde{b}_e^\top M^{-1} z^{(\mu)}\right| \le \frac{q}{2} \ell_e^{(\mu)} \qquad \text{for all } e \in J.
+\end{equation}
+Define $X^{(\mu)} \in \R^E$ by
+\[
+  X_e^{(\mu)} := \begin{cases}
+    \dfrac{1}{2} + c_e \tilde{b}_e^\top M^{-1} z^{(\mu)}, & e \in J, \\[6pt]
+    \dfrac{1}{2}, & e \in R.
+  \end{cases}
+\]
+In the selected rows $V_0$, we compute directly:
+\[
+  \tilde{B} X^{(\mu)}
+  = \frac{1}{2} \tilde{B} \one + \sum_{e \in J} \tilde{b}_e \bigl(c_e \tilde{b}_e^\top M^{-1} z^{(\mu)}\bigr)
+  = \frac{1}{2} \tilde{B} \one + \left(\sum_{e \in J} c_e \tilde{b}_e \tilde{b}_e^\top\right) M^{-1} z^{(\mu)}
+  = \frac{1}{2} \tilde{B} \one + z^{(\mu)}
+  = \tilde{h}^{(\mu)}.
+\]
+Writing $\iota_J(w^{(\mu)}) \in \Z^E$ for $w^{(\mu)}$ padded with zeros on $R$, we have $\tilde{B}\bigl(X^{(\mu)} - a - q \iota_J(w^{(\mu)})\bigr) = \tilde{B} X^{(\mu)} - \tilde{h}^{(\mu)} = 0$.
+Since the rows in $V_0$ span the row space of $B$, it follows that $B X^{(\mu)} = Ba + q B_J w^{(\mu)} = h^{(\mu)}$ in \emph{all} rows of $B$.
+
+\paragraph{Step 4: Passing to a convergent subsequence.}
+By~\eqref{eq:leverage-conv} and~\eqref{eq:coord-bound}, there exists $\mu_0 > 0$ such that for all $0 < \mu \le \mu_0$ and all $e \in J$,
+\[
+  \left|X_e^{(\mu)} - \frac{1}{2}\right| \le \frac{q}{2} \ell_e^{(\mu)} \le 1,
+\]
+so $X^{(\mu)}$ lies in the compact box $[-1/2, 3/2]^E$.
+Consequently, $h^{(\mu)} = B X^{(\mu)}$ stays within a fixed bounded region of $\R^V$ as $\mu \downarrow 0$.
+Because every $h^{(\mu)}$ belongs to the discrete subset $Ba + q B_J \Z^J \subseteq \Z^V$, the vectors $h^{(\mu)}$ ($0 < \mu \le \mu_0$) take only \emph{finitely many} distinct values.
+
+Take a sequence $\mu_n \downarrow 0$ with $\mu_n \le \mu_0$.
+By the pigeonhole principle, there is a subsequence along which $h^{(\mu_n)} = h$ is constant, for some fixed $h \in Ba + q B_J \Z^J$.
+By compactness of $[-1/2, 3/2]^E$, passing to a further subsequence ensures $X^{(\mu_n)} \to X$ for some $X \in \R^E$.
+Then $BX = \lim_{n \to \infty} B X^{(\mu_n)} = h$, $X_e = \lim_{n \to \infty} X_e^{(\mu_n)} = 1/2$ for every $e \in R$, and for every $e \in J$,
+\[
+  \left|X_e - \frac{1}{2}\right|
+  = \lim_{n \to \infty} \left|X_e^{(\mu_n)} - \frac{1}{2}\right|
+  \le \lim_{n \to \infty} \frac{q}{2} \ell_e^{(\mu_n)}
+  = \frac{q}{2} \cdot \frac{1}{q}
+  = \frac{1}{2},
+\]
+so $0 \le X_e \le 1$.
+This establishes~\eqref{eq:anchored-lift}.
+\end{proof}

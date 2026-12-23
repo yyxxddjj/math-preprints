@@ -1,0 +1,185 @@
+% ==============================================================================
+% Signed Modular Orientations from q+2 Frame Bases
+% Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
+% ==============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% --- 1. Typography and Page Layout ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\ifdefined\pdfglyphtounicode
+  \pdfglyphtounicode{parenleftbig}{0028}
+  \pdfglyphtounicode{parenrightbig}{0029}
+  \pdfglyphtounicode{parenleftBig}{0028}
+  \pdfglyphtounicode{parenrightBig}{0029}
+  \pdfglyphtounicode{parenleftbigg}{0028}
+  \pdfglyphtounicode{parenrightbigg}{0029}
+  \pdfglyphtounicode{parenleftBigg}{0028}
+  \pdfglyphtounicode{parenrightBigg}{0029}
+  \pdfgentounicode=1
+\fi
+
+% --- 2. Core Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks[2]
+
+% --- 3. Lists, Tables, Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2.5pt,topsep=3.5pt}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2.5pt,topsep=3.5pt}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+
+% --- 4. Colors, Hyperref, Cleveref ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.52,0.10,0.11}
+\definecolor{DarkBlue}{rgb}{0.08,0.20,0.48}
+\definecolor{ForestGreen}{rgb}{0.07,0.39,0.23}
+\definecolor{SoftBlue}{rgb}{0.93,0.96,0.99}
+\definecolor{SoftGreen}{rgb}{0.92,0.97,0.94}
+\definecolor{SoftAmber}{rgb}{0.99,0.96,0.90}
+\definecolor{SoftRose}{rgb}{0.99,0.93,0.93}
+\definecolor{SoftSlate}{rgb}{0.95,0.96,0.97}
+
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2,
+  bookmarksnumbered=true,
+  pdftitle={Signed Modular Orientations from q+2 Frame Bases},
+  pdfauthor={Kun He and Wenjie Jian},
+  pdfsubject={Signed graphs, modular orientations, frame matroid bases, matroid union, Lovasz factor theorem},
+  pdfkeywords={Signed graphs, modulo orientations, frame matroid, Nash-Williams conjecture, conductance balancing, Lovasz factor theorem, matroid union}
+]{hyperref}
+
+\renewcommand*{\backref}[1]{}
+\renewcommand*{\backrefalt}[4]{%
+  \ifcase #1\relax
+  \or \textcolor{gray}{\footnotesize (Cited on p.~#2.)}%
+  \else \textcolor{gray}{\footnotesize (Cited on pp.~#2.)}%
+  \fi
+}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\crefname{claim}{Claim}{Claims}
+\crefname{observation}{Observation}{Observations}
+\crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- 5. Theorem Environments (shared per-section counter + restatable) ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\renewcommand*{\theHequation}{\theHsection.\arabic{equation}}
+\renewcommand*{\theHtheorem}{\theHsection.\arabic{theorem}}
+\providecommand*{\theHlemma}{}
+\providecommand*{\theHproposition}{}
+\providecommand*{\theHcorollary}{}
+\providecommand*{\theHclaim}{}
+\providecommand*{\theHobservation}{}
+\providecommand*{\theHconjecture}{}
+\providecommand*{\theHdefinition}{}
+\providecommand*{\theHopenproblem}{}
+\providecommand*{\theHexample}{}
+\providecommand*{\theHremark}{}
+\renewcommand*{\theHlemma}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHproposition}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHcorollary}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHclaim}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHobservation}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHconjecture}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHdefinition}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHopenproblem}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHexample}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHremark}{\theHsection.\arabic{theorem}}
+
+% --- 6. Macros ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Zq}{\mathbb{Z}_q}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Mfr}{M_{\mathrm{fr}}}
+\newcommand{\Mg}{M_{\mathrm{g}}}
+\newcommand{\rg}{r_{\mathrm{g}}}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\spn}{span}
+
+\setlength{\emergencystretch}{1.4em}
+\clubpenalty=8000
+\widowpenalty=8000
+\raggedbottom
+
+% --- 7. Title and Authors ---
+\title{\textbf{Signed Modular Orientations from \texorpdfstring{$q+2$}{q+2} Frame Bases}}
+
+\author{
+  Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and
+  Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}
+}
+\date{}
+
+% ==============================================================================
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Jafari recently conjectured that for every odd integer $q \ge 3$, every signed graph containing $q$ edge-disjoint frame bases admits a bidirection realizing every compatible boundary modulo $q$ (the signed modular Nash--Williams conjecture).
+Prior work settled the case $q=3$, the case of at most two pairwise anticomplete negative cycles for general odd $q$, and $2(q-1)$ bases for odd primes $q$.
+In this paper, we prove that for every odd integer $q \ge 3$---without any primality assumption or restriction on the number of pairwise anticomplete negative cycles---$q+2$ edge-disjoint frame bases always suffice, and moreover the signs of up to three edges may be prescribed arbitrarily.
+More generally, allowing parallel edges, loops, and half-edges, we show that if the integer incidence matrix $B$ of a signed graph with frame-matroid rank function $r$ satisfies $|E \setminus A| \ge (q+2)(r(E) - r(A)) - 3$ for every $A \subseteq E$, then every boundary in $\im(B \bmod q)$ is realized by a sign vector in $\{-1,1\}^E$; the additive allowance $3$ is sharp for every odd $q \ge 3$.
+At the conjectured basis count $q$, we further show that $q$ disjoint frame bases already suffice whenever the remaining ordinary links contain a connected spanning subgraph whose bridge-tree has at most three leaves (for graphs without half-edges, including any Hamiltonian path or subgraph with at most three bridges), or at most one bridge when half-edges are permitted.
+Our proof is completely self-contained and combines three ingredients: regularized conductance balancing restricted to $q$ bases so that all remaining edges are anchored at exact half-value $1/2$, a sharp half-integral rounding lemma via Lov\'asz's $(g,f)$-factor theorem on a simple auxiliary graph, and a matroid-union decomposition of a minimal deficient fragment using a truncated graphic matroid.
+\end{abstract}
+
+\input{sections/01-intro}
+\input{sections/02-prelim}
+\input{sections/03-conductance}
+\input{sections/04-rounding}
+\input{sections/05-main-proof}
+\input{sections/06-concluding}
+
+{\emergencystretch=3em
+\bibliographystyle{alpha}
+\bibliography{refs}
+}
+
+\end{document}

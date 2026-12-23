@@ -1,0 +1,127 @@
+\section{Preliminaries}\label{sec:prelim}
+
+In this section we fix our conventions for signed multigraphs, establish the exact relationship between real rank, the integer column lattice, and the column space modulo an odd integer $q$, and recall the two classical combinatorial theorems invoked in the proof: the matroid union theorem and Lov\'asz's $(g,f)$-factor theorem.
+
+\subsection{Signed Multigraphs, Incidence Matrices, and Switching}\label{subsec:signed-prelim}
+
+A \emph{signed multigraph} $G = (V, E, \sigma)$ consists of a finite vertex set $V$, a finite edge set $E$, and edge types allowing parallel edges, loops, and half-edges.
+Specifically, each edge $e \in E$ is one of five types: a \emph{positive link} or \emph{negative link} joining two distinct vertices $u, v \in V$, a \emph{positive loop} or \emph{negative loop} at a vertex $u \in V$, or a \emph{half-edge} incident with a single vertex $u \in V$.
+We refer to positive and negative links collectively as \emph{ordinary links}.
+
+Choosing a reference bidirection for each edge yields an integer incidence matrix $B \in \Z^{V \times E}$ whose column $b_e \in \Z^V$ takes one of the forms in \Cref{tab:columns}, up to multiplying $b_e$ by $-1$.
+Here $e_u \in \Z^V$ denotes the standard basis vector at $u \in V$.
+Reversing the reference bidirection of an edge $e$ negates $b_e$; accordingly, a sign vector $s \in \{-1, 1\}^E$ selects a bidirection of $G$ with boundary $Bs \in \Z^V$.
+A \emph{switching} at a vertex $v \in V$ negates row $v$ of $B$, which reverses the signs of all ordinary links incident with $v$ while preserving loops, half-edges, real ranks, and strong $\Zq$-connectivity (up to negating coordinate $v$ of the boundary).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Canonical columns of the integer incidence matrix $B \in \Z^{V \times E}$ (up to an overall sign $\pm 1$ on each column).}
+\label{tab:columns}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Edge type & Endpoints & Column $b_e$ (up to $\pm 1$) \\
+\midrule
+Positive link & $u \neq v$ & $e_u - e_v$ \\
+Negative link & $u \neq v$ & $e_u + e_v$ \\
+Negative loop & $u$ & $2 e_u$ \\
+Half-edge & $u$ & $e_u$ \\
+Positive loop & $u$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For any edge subset $A \subseteq E$, let $B_A \in \Z^{V \times A}$ denote the submatrix formed by the columns in $A$, and let $r(A) := \rank_\R(B_A)$ be its real column rank.
+The matroid $\Mfr(G)$ on ground set $E$ represented over $\R$ by the columns of $B$ is the \emph{frame matroid} of $G$~\cite{Zas82}; its bases are called \emph{frame bases} of $G$.
+A cycle of $G$ (including a loop as a cycle of length $1$ and a pair of parallel links as a cycle of length $2$) is \emph{negative} if it contains an odd number of negative edges.
+For $A \subseteq E$, the \emph{link-components} of $(V, A)$ are the connected components of the underlying graph formed by the ordinary links in $A$ (note that every loop and half-edge in $A$ is incident with a unique link-component); for a link-component $C$, we write $A|_C$ for the set of edges in $A$ incident with vertices of $C$, and we identify $B_{A|_C}$ with its $C \times A|_C$ submatrix (rows restricted to $C$).
+A link-component $C$ of $(V, A)$ is called \emph{balanced} (in $(V, A)$) if $(C, A|_C)$ contains no negative cycle and no half-edge; otherwise we say $C$ has \emph{full row rank}.
+Let $b(A)$ denote the number of balanced link-components of $(V, A)$ (including isolated vertices carrying neither a negative loop nor a half-edge).
+
+We now record the basic structural properties of $B$ over $\R$, $\Z$, and $\Zq$ for odd $q \ge 3$ (see~\cite{Zas82} and~\cite[Section~1]{Jaf26signed}).
+
+\begin{lemma}[Rank, Integer Lattice, and Odd-Modulus Image]\label{lem:rank-image}
+Let $G = (V, E, \sigma)$ be a signed multigraph with incidence matrix $B \in \Z^{V \times E}$, and let $q \ge 3$ be an odd integer (not necessarily prime).
+\begin{enumerate}
+  \item For every $A \subseteq E$, we have $r(A) = |V| - b(A)$.
+  \item Let $C$ be a link-component of $(V, A)$, and switch rows in $C$ so that a spanning tree $T_C$ of $C$ consists solely of positive links.
+  \begin{itemize}
+    \item If $C$ is balanced in $(V, A)$, then $r(A|_C) = |C| - 1$, $B_{A|_C} \Z^{A|_C} = \{x \in \Z^C : \sum_{v \in C} x_v = 0\}$, and $\im(B_{A|_C} \bmod q) = \{x \in \Zq^C : \sum_{v \in C} x_v = 0\}$.
+    \item If $C$ has full row rank in $(V, A)$, then $r(A|_C) = |C|$ and $\im(B_{A|_C} \bmod q) = \Zq^C$.
+    Moreover, $B_{A|_C} \Z^{A|_C} = \Z^C$ if $(C, A|_C)$ contains a half-edge, and $B_{A|_C} \Z^{A|_C} = \{x \in \Z^C : \sum_{v \in C} x_v \equiv 0 \pmod 2\}$ otherwise.
+  \end{itemize}
+  \item If $E' \subseteq E$ satisfies $r(E') = r(E)$, then $\im(B_{E'} \bmod q) = \im(B \bmod q)$.
+  \item For every $\beta \in \im(B \bmod q)$, there exists $a \in \Z^E$ such that $B(2a - \one) \equiv \beta \pmod q$.
+  For any such $a$, a vector $y \in \{0, 1\}^E$ satisfies $By \equiv Ba \pmod q$ if and only if $s := 2y - \one \in \{-1, 1\}^E$ satisfies $Bs \equiv \beta \pmod q$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix $A \subseteq E$ and a link-component $C$ of $(V, A)$, and switch vertices in $C$ so that a spanning tree $T_C$ of $(C, A|_C)$ has only positive links.
+Routing along $T_C$ from leaves to an arbitrary root shows that the $|C| - 1$ columns of $T_C$ are linearly independent over $\R$ and span the full zero-sum integer lattice $\{x \in \Z^C : \sum_{v \in C} x_v = 0\}$, hence also the zero-sum spaces over $\R$ and $\Zq$.
+
+If $C$ is balanced in $(V, A)$, then every link of $A|_C$ must be positive after switching (otherwise its fundamental cycle with $T_C$ would be negative), and $A|_C$ contains no negative loops or half-edges.
+Thus every column of $A|_C$ has coordinate sum $0$, proving the balanced case of~\textup{(ii)} and giving $r(A|_C) = |C| - 1$.
+
+If $C$ has full row rank in $(V, A)$, then after switching $T_C$ positive, $A|_C$ contains a column $b_f$ that is either a negative link ($\pm(e_u + e_v)$, coordinate sum $\pm 2$), a negative loop ($\pm 2 e_u$, coordinate sum $\pm 2$), or a half-edge ($\pm e_u$, coordinate sum $\pm 1$).
+Because $b_f$ has nonzero coordinate sum, $T_C \cup \{f\}$ has $|C|$ linearly independent columns over $\R$, so $r(A|_C) = |C|$.
+Over $\Zq$, both $\pm 1$ and $\pm 2$ are units since $q$ is odd; given any $\gamma \in \Zq^C$, choosing $t \in \Zq$ with $t \sum_{v \in C} (b_f)_v \equiv \sum_{v \in C} \gamma_v \pmod q$ makes $\gamma - t b_f$ zero-sum and therefore in the $\Zq$-span of $T_C$, so $\im(B_{A|_C} \bmod q) = \Zq^C$.
+Over $\Z$, if a half-edge is present, choosing $f$ to be a half-edge gives $b_f$ coordinate sum $\pm 1$, generating $\Z^C$ together with $T_C$; if no half-edge is present, every column of $A|_C$ has even coordinate sum (in $\{0, \pm 2\}$) while $b_f$ has sum $\pm 2$, generating $\{x \in \Z^C : \sum_{v \in C} x_v \equiv 0 \pmod 2\}$.
+Summing $r(A|_C)$ over all link-components $C$ of $(V, A)$ yields $r(A) = \sum_C |C| - b(A) = |V| - b(A)$, proving~\textup{(i)} and~\textup{(ii)}.
+
+For~\textup{(iii)}, let $E' \subseteq E$ have $r(E') = r(E)$.
+Clearly $\im(B_{E'} \bmod q) \subseteq \im(B \bmod q)$, and since ranks add over the link-components $C$ of $(V, E)$, equality $r(E') = r(E)$ forces $r(E'|_C) = r(E|_C)$ on every link-component $C$ of $(V, E)$.
+If $C$ is balanced in $(V, E)$, then $(C, E'|_C)$ is also balanced and has rank $|C| - 1$, so by~\textup{(i)} it has only one link-component on $C$; switching $E|_C$ positive switches $E'|_C$ positive as well, so both have the same zero-sum image modulo $q$.
+If $C$ has full row rank in $(V, E)$, then $r(E'|_C) = |C|$, so by~\textup{(i)} every link-component of $(C, E'|_C)$ has full row rank and hence by~\textup{(ii)} spans all of $\Zq$ on its vertices; thus $\im(B_{E'|_C} \bmod q) = \Zq^C = \im(B_{E|_C} \bmod q)$.
+
+For~\textup{(iv)}, given $\beta \in \im(B \bmod q)$, write $\beta \equiv Bx \pmod q$ for some $x \in \Z^E$.
+Since $q$ is odd, $2$ has a multiplicative inverse $m \in \Z$ modulo $q$ (for instance $m = (q+1)/2$).
+Setting $a := m(x + \one) \in \Z^E$ gives $2a - \one \equiv x \pmod q$, so $B(2a - \one) \equiv \beta \pmod q$.
+Then $B(2y - \one) - \beta \equiv 2B(y - a) \pmod q$, and invertibility of $2$ modulo $q$ shows this vanishes modulo $q$ if and only if $By \equiv Ba \pmod q$.
+\end{proof}
+
+Note also that deleting a positive loop (zero column) $e_0$ from $E$ preserves $r(E)$, $\im(B \bmod q)$, and condition~\eqref{eq:density}: for any $A' \subseteq E' := E \setminus \{e_0\}$, applying~\eqref{eq:density} to $A = A' \cup \{e_0\}$ gives
+\[
+  |E' \setminus A'| = |E \setminus A| \ge p\bigl(r(E) - r(A)\bigr) - 3 = p\bigl(r(E') - r(A')\bigr) - 3.
+\]
+Zero columns can be assigned arbitrary signs in $\{-1, 1\}$ without affecting $Bs$.
+
+\subsection{Matroid Union and Lov\'asz's Factor Theorem}\label{subsec:external-tools}
+
+We recall the matroid union theorem due to Edmonds and Fulkerson~\cite{EF65} and Nash-Williams~\cite{NW67} (see also Edmonds~\cite{Edm65} for the equal-matroid packing and covering corollaries).
+
+\begin{theorem}[Matroid Union Theorem~{\cite{EF65,NW67}}]\label{thm:matroid-union}
+Let $M_1, \dots, M_k$ be matroids on a common finite ground set $E$ with rank functions $r_1, \dots, r_k$.
+Then the collection
+\[
+  \mathcal{I} := \bigl\{ I_1 \cup \dots \cup I_k : I_j \text{ is independent in } M_j \text{ for } 1 \le j \le k \bigr\}
+\]
+is the family of independent sets of a matroid $M_1 \vee \dots \vee M_k$ on $E$, whose rank function is given for every $X \subseteq E$ by
+\begin{equation}\label{eq:union-rank}
+  r_{M_1 \vee \dots \vee M_k}(X) = \min_{A \subseteq X} \left( \sum_{j=1}^k r_j(A) + |X \setminus A| \right).
+\end{equation}
+In particular:
+\begin{enumerate}
+  \item $E$ is the union of independent sets $I_j$ of $M_j$ ($1 \le j \le k$) if and only if $|A| \le \sum_{j=1}^k r_j(A)$ for every $A \subseteq E$.
+  \item A single matroid $M$ on $E$ with rank function $r$ contains $k$ pairwise disjoint bases if and only if $|E \setminus A| \ge k\bigl(r(E) - r(A)\bigr)$ for every $A \subseteq E$.
+\end{enumerate}
+\end{theorem}
+
+We will also use the \emph{$k$-truncation} $M^{(k)}$ of a matroid $M = (E, \mathcal{I})$ with rank function $r_M$, for an integer $k \ge 0$, defined by $\mathcal{I}^{(k)} := \{I \in \mathcal{I} : |I| \le k\}$.
+It is a standard elementary fact that $M^{(k)}$ is a matroid with rank function $r_M^{(k)}(A) = \min\{r_M(A), k\}$: nonnegativity, boundedness by $|A|$, and monotonicity are immediate, and submodularity
+\[
+  \min\{r_M(A \cup B), k\} + \min\{r_M(A \cap B), k\} \le \min\{r_M(A), k\} + \min\{r_M(B), k\}
+\]
+follows directly by splitting on whether $r_M(A), r_M(B)$ are at least $k$ or less than $k$ (using submodularity of $r_M$ when both are $< k$, and $r_M(A \cap B) \le \min\{r_M(A), r_M(B)\}$ otherwise).
+
+Our rounding lemma uses Lov\'asz's $(g,f)$-factor theorem~\cite{Lov70} (see also~\cite[Research Report R-2005-25, Theorem~29]{KV05}).
+Because our auxiliary graph $G'$ in \Cref{sec:rounding} is constructed to be strictly simple (no loops and no parallel edges), only the simple-graph form is required.
+
+\begin{theorem}[Lov\'asz's $(g,f)$-Factor Theorem~{\cite{Lov70}}]\label{thm:lovasz}
+Let $G' = (V', E')$ be a finite simple graph, and let $g, f : V' \to \Z_{\ge 0}$ satisfy $g(v) \le f(v)$ for every $v \in V'$.
+Then $G'$ has a spanning subgraph $F$ with $g(v) \le \deg_F(v) \le f(v)$ for every $v \in V'$ if and only if for every pair of disjoint subsets $S, T \subseteq V'$,
+\begin{equation}\label{eq:lovasz}
+  D(S, T) := f(S) - g(T) + \deg_{G' - S}(T) \ge o(S, T),
+\end{equation}
+where $f(S) = \sum_{v \in S} f(v)$, $g(T) = \sum_{v \in T} g(v)$, $\deg_{G' - S}(T) = \sum_{v \in T} \deg_{G' - S}(v)$, and $o(S, T)$ is the number of connected components $K$ of $G' - (S \cup T)$ such that $g(v) = f(v)$ for all $v \in V(K)$ and $f(K) + e_{G'}(K, T)$ is odd.
+\end{theorem}

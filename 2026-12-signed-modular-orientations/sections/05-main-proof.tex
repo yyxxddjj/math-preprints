@@ -1,0 +1,286 @@
+\section{Proof of the Main Theorem}\label{sec:main-proof}
+
+In this section we prove \Cref{thm:main} and \Cref{cor:prescribe}.
+We organize the proof top-down around two modular structural results: \Cref{prop:fragment}, which resolves a minimal deficient fragment via a truncated graphic matroid union, and \Cref{lem:contraction}, which contracts such a fragment while preserving the signed-graph column structure, the modulo-$q$ column space, and the rank-density condition~\eqref{eq:density}.
+
+\thmmain*
+
+\subsection{Minimal Deficient Fragments}\label{subsec:fragment}
+
+\begin{proposition}[Strong $\Zq$-Connectivity of Minimal Deficient Fragments]\label{prop:fragment}
+Let $q \ge 3$ be an odd integer and set $p = q + 2$.
+Let $(V, F, \sigma)$ be a finite signed multigraph with no positive loops (no zero columns) and rank $s := r(F) \ge 1$.
+Suppose that
+\begin{equation}\label{eq:minimal-frag}
+  |F| = ps - 3 \qquad \text{and} \qquad |A| \le p \, r(A) - 4 \quad \text{for every nonempty proper } A \subsetneq F.
+\end{equation}
+Then all edges of $F$ lie in a single link-component of $(V, F)$, and $(V, F, \sigma)$ is strongly $\Zq$-connected.
+\end{proposition}
+
+\begin{proof}
+We first note that all edges of $F$ lie in a single link-component of $(V, F)$.
+Indeed, if the link-components of $(V, F)$ containing at least one edge (link, negative loop, or half-edge) partitioned $F$ into two nonempty sets $F = F_1 \sqcup F_2$ on disjoint vertex sets, then $r(F) = r(F_1) + r(F_2)$, and~\eqref{eq:minimal-frag} applied to the nonempty proper subsets $F_1, F_2 \subsetneq F$ would give
+\[
+  |F| = |F_1| + |F_2| \le \bigl(p \, r(F_1) - 4\bigr) + \bigl(p \, r(F_2) - 4\bigr) = ps - 8 < ps - 3 = |F|,
+\]
+a contradiction.
+Discarding isolated vertices, we may assume that $V = V_F$ is a single connected link-component of $(V, F)$.
+We split into three exhaustive cases according to the rank $s$ and balance of $(V_F, F)$.
+
+\paragraph{Case 1: Rank $s = 1$.}
+Here $|F| = p \cdot 1 - 3 = q - 1 \ge 2$.
+Since $r(F) = |V_F| - b(F) = 1$ by \Cref{lem:rank-image}\textup{(i)}, either $|V_F| = 1$ (so every edge in $F$ is a negative loop $\pm 2e_v$ or a half-edge $\pm e_v$) or $|V_F| = 2$ and $(V_F, F)$ is balanced (so after switching one vertex if necessary, every edge in $F$ is a positive link $\pm(e_u - e_v)$).
+In either subcase, after switching if necessary, there is a fixed nonzero integer vector $w_0 \in \Z^{V_F}$ ($w_0 = e_v$ or $w_0 = e_u - e_v$) such that $b_e = c_e w_0$ with $c_e \in \{\pm 1, \pm 2\}$ for every $e \in F$, and $\im(B_F \bmod q) = \Zq \cdot w_0$.
+
+It suffices to show that the sumset
+\[
+  \Sigma := \sum_{e \in F} \{-c_e, c_e\} \subseteq \Zq
+\]
+equals all of $\Zq$.
+Write $\{-c_e, c_e\} = -c_e + \{0, d_e\}$ where $d_e := 2 c_e \bmod q$.
+Because $c_e \in \{\pm 1, \pm 2\}$ and $q$ is odd, $\gcd(2c_e, q) = 1$, so $d_e$ is a unit and hence a generator of the additive group $\Zq$ (even when $q$ is composite).
+For any nonempty proper subset $S \subsetneq \Zq$, we must have $|S + \{0, d_e\}| \ge |S| + 1$: otherwise $S + d_e = S$, whence $S + k d_e = S$ for all $k \in \Z$, forcing $S = \Zq$ because $d_e$ generates $\Zq$.
+Starting from $\{0\}$ and adding the $|F| = q - 1$ two-element sets $\{-c_e, c_e\}$ one by one increases the cardinality by at least $1$ at each step until all of $\Zq$ is covered.
+Thus $\Sigma = \Zq$, so $(V_F, F)$ is strongly $\Zq$-connected.
+
+\paragraph{Case 2: Balanced component with $s \ge 2$.}
+Here $(V_F, F)$ is connected, balanced, and has no half-edges, so $|V_F| = s + 1 \ge 3$.
+We claim that $F$ contains $q$ pairwise disjoint frame bases (here, spanning trees of $V_F$).
+By \Cref{thm:matroid-union}\textup{(ii)}, it suffices to verify $|F \setminus A| \ge q(s - r(A))$ for every $A \subseteq F$.
+For $A = F$ both sides are $0$.
+For $A = \emptyset$, since $s \ge 2$,
+\[
+  |F| = (q + 2)s - 3 = qs + (2s - 3) \ge qs + 1 > qs.
+\]
+For every nonempty proper $A \subsetneq F$, \eqref{eq:minimal-frag} yields
+\[
+  |F \setminus A| = |F| - |A| \ge (ps - 3) - \bigl(p \, r(A) - 4\bigr) = p\bigl(s - r(A)\bigr) + 1 > q\bigl(s - r(A)\bigr).
+\]
+Hence $F$ contains $q$ disjoint spanning trees $J = B_1 \sqcup \dots \sqcup B_q$.
+
+Switch $(V_F, F)$ so that every edge in $F$ is a positive link.
+Given $\beta \in \im(B_F \bmod q)$, pick $a \in \Z^F$ via \Cref{lem:rank-image}\textup{(iv)} with $B_F(2a - \one) \equiv \beta \pmod q$, and apply \Cref{prop:conductance} to $J$ to obtain $h \in B_F a + q B_J \Z^J$ and $X \in [0, 1]^F$ with $B_F X = h$.
+We round $X$ to $y \in \{0, 1\}^F$ preserving $B_F y = h$ by elementary cycle cancellation: let $F_{\mathrm{frac}} := \{e \in F : 0 < X_e < 1\}$.
+While $F_{\mathrm{frac}} \neq \emptyset$, no vertex $v \in V_F$ can have degree $1$ in $(V_F, F_{\mathrm{frac}})$: because $(B_F X)_v = h_v \in \Z$ and all edges outside $F_{\mathrm{frac}}$ contribute integers at $v$, a single incident edge with value in $(0, 1)$ would leave a non-integer boundary at $v$.
+Hence the non-isolated vertices of $(V_F, F_{\mathrm{frac}})$ have minimum degree at least $2$, so $F_{\mathrm{frac}}$ contains a cycle $C$ (possibly a $2$-cycle of parallel positive links).
+Orienting $C$ cyclically produces a nonzero circulation $\chi_C \in \{-1, 0, 1\}^F$ supported on $C$ with $B_F \chi_C = 0$.
+Replacing $X$ by $X + \theta \chi_C$ with the largest $\theta > 0$ keeping $X + \theta \chi_C \in [0, 1]^F$ preserves $B_F X = h$ while driving at least one edge of $C$ to $0$ or $1$, strictly decreasing $|F_{\mathrm{frac}}|$.
+Repeating at most $|F|$ times yields $y \in \{0, 1\}^F$ with $B_F y = h \equiv B_F a \pmod q$, and $\tau := 2y - \one \in \{-1, 1\}^F$ realizes $\beta$.
+
+\paragraph{Case 3: Full-row-rank component with $s \ge 2$.}
+Here $(V_F, F)$ is connected (in its link graph) and contains a negative cycle or a half-edge, so $|V_F| = r(F) = s \ge 2$.
+Let $\Mg$ be the graphic matroid on ground set $F$ of the underlying link graph of $(V_F, F)$ (ignoring edge signs, and treating every loop and every half-edge as a matroid loop of rank $0$).
+For any $A \subseteq F$, its graphic rank is $\rg(A) = s - c(A)$, where $c(A)$ is the number of connected components of the link graph $(V_F, A_{\mathrm{link}})$, including isolated vertices.
+Since $(V_F, F_{\mathrm{link}})$ is connected, $\rg(F) = s - 1$.
+Since $s \ge 2$, we have $s - 2 \ge 0$, so the $(s - 2)$-truncation $\Mg^{(s - 2)}$ is a well-defined matroid on $F$ with rank function $\min\{\rg(A), s - 2\}$.
+
+\begin{claim}\label{claim:trunc-ineq}
+For every subset $A \subseteq F$,
+\begin{equation}\label{eq:trunc-ineq}
+  |A| \le q \, r(A) + \rg(A) + \min\{\rg(A),\, s - 2\}.
+\end{equation}
+\end{claim}
+
+\begin{proof}[Proof of \Cref{claim:trunc-ineq}]
+\renewcommand{\qedsymbol}{$\triangleleft$}
+Note that $0 \le \rg(A) \le \rg(F) = s - 1$.
+We consider two exhaustive cases.
+
+\smallskip
+\noindent\emph{Subcase 3a: $\rg(A) = s - 1$.}
+Then $\min\{\rg(A), s - 2\} = s - 2$, so the right-hand side of~\eqref{eq:trunc-ineq} equals $q \, r(A) + 2s - 3$.
+Since $c(A) = s - \rg(A) = 1$, the link graph $(V_F, A_{\mathrm{link}})$ is connected and spans $V_F$, so $b(A) \in \{0, 1\}$ and hence $r(A) \in \{s - 1, s\}$.
+\begin{itemize}
+  \item If $r(A) = s$, the right-hand side is $qs + 2s - 3 = ps - 3 = |F| \ge |A|$.
+  \item If $r(A) = s - 1$, then $A \neq F$ (since $r(F) = s$) and $A \neq \emptyset$ (since $\rg(A) = s - 1 \ge 1$).
+  Thus $A$ is a nonempty proper subset of $F$, and~\eqref{eq:minimal-frag} gives
+  \[
+    |A| \le p(s - 1) - 4 = q(s - 1) + 2s - 6 < q(s - 1) + 2s - 3.
+  \]
+\end{itemize}
+
+\smallskip
+\noindent\emph{Subcase 3b: $\rg(A) \le s - 2$.}
+Then $\min\{\rg(A), s - 2\} = \rg(A)$, so the right-hand side of~\eqref{eq:trunc-ineq} equals $q \, r(A) + 2 \rg(A)$.
+If $A = \emptyset$, both sides are $0$.
+Assume $A \neq \emptyset$.
+Because $\rg(F) = s - 1 > \rg(A)$, we automatically have $A \subsetneq F$.
+
+Let $W_1, \dots, W_k$ be the vertex sets of the link-components of $(V_F, A)$ (with $k = c(A) = s - \rg(A) \ge 2$), and let $A_i \subseteq A$ be the set of edges of $A$ (links, negative loops, and half-edges) incident with $W_i$.
+Then $A = A_1 \sqcup \dots \sqcup A_k$, and both rank functions are additive across these vertex-disjoint components:
+\[
+  r(A) = \sum_{i=1}^k r(A_i) \qquad \text{and} \qquad \rg(A) = s - k = \sum_{i=1}^k (|W_i| - 1) = \sum_{i=1}^k \rg(A_i),
+\]
+because the link graph of $(W_i, A_i)$ is connected on $W_i$ (so $\rg(A_i) = |W_i| - 1$, even when $|W_i| = 1$ and $\rg(A_i) = 0$).
+It therefore suffices to verify $|A_i| \le q \, r(A_i) + 2 \rg(A_i)$ for each $i \in \{1, \dots, k\}$.
+Since $A_i \subseteq A \subsetneq F$, every nonempty $A_i$ is a nonempty proper subset of $F$ and thus obeys $|A_i| \le p \, r(A_i) - 4$ by~\eqref{eq:minimal-frag}:
+\begin{itemize}
+  \item If $A_i = \emptyset$, then $|A_i| = 0 = q \, r(A_i) + 2 \rg(A_i)$.
+  \item If $A_i \neq \emptyset$ and $(W_i, A_i)$ is balanced, then $r(A_i) = |W_i| - 1 = \rg(A_i)$ and
+  \[
+    |A_i| \le (q + 2) r(A_i) - 4 = q \, r(A_i) + 2 \rg(A_i) - 4 < q \, r(A_i) + 2 \rg(A_i).
+  \]
+  \item If $A_i \neq \emptyset$ and $(W_i, A_i)$ has full row rank (including the boundary case $|W_i| = 1$, where $A_i$ consists solely of negative loops and/or half-edges at a single vertex, so $r(A_i) = 1$ and $\rg(A_i) = 0$), then $r(A_i) = |W_i|$ and $\rg(A_i) = |W_i| - 1 = r(A_i) - 1$, whence
+  \[
+    |A_i| \le (q + 2) r(A_i) - 4 = q \, r(A_i) + 2\bigl(r(A_i) - 1\bigr) - 2 = q \, r(A_i) + 2 \rg(A_i) - 2 < q \, r(A_i) + 2 \rg(A_i).
+  \]
+\end{itemize}
+Summing over $i = 1, \dots, k$ establishes~\eqref{eq:trunc-ineq}.
+\end{proof}
+
+We now apply the matroid union theorem (\Cref{thm:matroid-union}\textup{(i)}) to the $q + 2$ matroids on $F$ consisting of $q$ copies of the frame matroid $\Mfr$, one copy of $\Mg$, and one copy of $\Mg^{(s - 2)}$.
+By \Cref{claim:trunc-ineq}, $F$ can be written as a union
+\[
+  F = I_1 \cup \dots \cup I_q \cup T_1 \cup T_2,
+\]
+where each $I_j$ is independent in $\Mfr$ (so $|I_j| \le s$), $T_1$ is independent in $\Mg$ (a forest of ordinary links on $V_F$, so $|T_1| \le s - 1$), and $T_2$ is independent in $\Mg^{(s - 2)}$ (a forest of ordinary links on $V_F$ with $|T_2| \le s - 2$).
+Comparing the sum of these upper bounds with $|F|$ gives
+\[
+  |F| \le \sum_{j=1}^q |I_j| + |T_1| + |T_2| \le qs + (s - 1) + (s - 2) = (q + 2)s - 3 = |F|.
+\]
+Equality must hold throughout: the sets $I_1, \dots, I_q, T_1, T_2$ are \emph{pairwise disjoint}, each $I_j$ is a frame basis of $(V_F, F)$, $T_1$ is a spanning tree of ordinary links on $V_F$ (size $s - 1$), and $T_2$ is an $(s - 2)$-edge spanning forest of ordinary links on $V_F$.
+
+Let $H := (V_F, T_1 \sqcup T_2)$ (retaining parallel links between the same pair of vertices if one belongs to $T_1$ and the other to $T_2$).
+Because $T_1 \subseteq H$, $H$ is a connected spanning subgraph of ordinary links on $V_F$ disjoint from $J := \bigsqcup_{j=1}^q I_j$.
+By \Cref{obs:tree-forest-bridge}, $H$ has at most one bridge, so both hypotheses~\textup{(i)} and~\textup{(ii)} of \Cref{thm:q-bases} are satisfied (depending on whether $(V_F, F)$ has half-edges or not).
+Applying \Cref{thm:q-bases} shows that $(V_F, F)$ is strongly $\Zq$-connected.
+\end{proof}
+
+\subsection{Quotient Contraction and Inductive Completion}\label{subsec:contraction}
+
+\begin{lemma}[Quotient Contraction]\label{lem:contraction}
+Let $q \ge 3$ be an odd integer, let $G = (V, E, \sigma)$ be a finite signed multigraph with incidence matrix $B \in \Z^{V \times E}$, and let $F \subseteq E$ be a nonempty edge subset whose edges lie in a single link-component $V_F \subseteq V$ of $(V, F)$, with rank $s := r(F) \ge 1$.
+Set $E' := E \setminus F$.
+Then there exist a finite vertex set $V'$, a linear map $\pi : \Z^V \to \Z^{V'}$ (with modulo-$q$ reduction $\bar{\pi} : \Zq^V \to \Zq^{V'}$), and a signed multigraph $G' = (V', E', \sigma')$ with incidence matrix $B' \in \Z^{V' \times E'}$ whose column for each $e \in E'$ is $\pi(b_e)$ (allowing parallel edges, loops, and half-edges), such that:
+\begin{enumerate}
+  \item $\ker(\pi_\R) = \im_\R(B_F)$ and $\ker(\bar{\pi}) = \im(B_F \bmod q)$;
+  \item for every $A \subseteq E'$, the frame-matroid rank $r'(A) := \rank_\R(B'_A)$ satisfies $r'(A) = r(F \cup A) - s$; in particular $r'(E') = r(E) - s < r(E)$;
+  \item if $G$ satisfies~\eqref{eq:density} for some integer $p$, then $G'$ satisfies $|E' \setminus A| \ge p\bigl(r'(E') - r'(A)\bigr) - 3$ for every $A \subseteq E'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We distinguish whether $(V_F, F)$ is balanced or has full row rank.
+
+\smallskip
+\noindent\emph{Case 1: $(V_F, F)$ is balanced (no negative cycle and no half-edge).}
+Here $|V_F| = s + 1 \ge 2$.
+Choose a switching signature $\eta \in \{-1, 1\}^{V_F}$ so that the invertible diagonal matrix $D := \diag(\eta, \one_{V \setminus V_F}) \in \Z^{V \times V}$ switches every ordinary link in $F$ to a positive link (leaving any positive loops in $F$ as zero columns).
+Define $V' := (V \setminus V_F) \cup \{v^*\}$ by merging $V_F$ into a single new vertex $v^*$, let $\pi_0 : \Z^V \to \Z^{V'}$ be the summing map $(\pi_0 y)_u := y_u$ ($u \in V \setminus V_F$), $(\pi_0 y)_{v^*} := \sum_{v \in V_F} y_v$, and set $\pi := \pi_0 \circ D$, i.e.,
+\[
+  (\pi x)_u := x_u \quad (u \in V \setminus V_F), \qquad (\pi x)_{v^*} := \sum_{v \in V_F} \eta_v x_v.
+\]
+By \Cref{lem:rank-image}\textup{(ii)} applied to the switched matrix $D B_F$, we have $\ker((\pi_0)_\R) = \im_\R(D B_F)$ and $\ker(\bar{\pi}_0) = \im(D B_F \bmod q)$.
+Because $D$ is invertible over $\Z$, composing with $D$ gives
+\begin{align*}
+  \ker(\pi_\R) &= D^{-1} \im_\R(D B_F) = \im_\R(B_F), \\
+  \ker(\bar{\pi}) &= D^{-1} \im(D B_F \bmod q) = \im(B_F \bmod q).
+\end{align*}
+For every $e \in E'$, the switched column $D b_e$ is again a valid signed-graph incidence column on $V$ (since $D$ only negates rows in $V_F$), and its image $\pi(b_e) = \pi_0(D b_e)$ takes one of the following forms (up to overall column sign):
+\begin{itemize}
+  \item If $e$ has no endpoint in $V_F$, then $\pi(b_e) = b_e$ is unchanged.
+  \item If $D b_e$ is a link with $u \in V_F$ and $v \notin V_F$, then $\pi_0(e_u \mp e_v) = e_{v^*} \mp e_v$ (a positive or negative link between $v^*$ and $v$).
+  \item If $D b_e$ is a positive link with both endpoints in $V_F$, then $\pi_0(e_u - e_v) = e_{v^*} - e_{v^*} = 0$ (a positive loop at $v^*$).
+  \item If $D b_e$ is a negative link with both endpoints in $V_F$, or a negative loop at $u \in V_F$, then $\pi_0(e_u + e_v) = 2e_{v^*}$ or $\pi_0(2e_u) = 2e_{v^*}$ (a negative loop at $v^*$).
+  \item If $D b_e$ is a half-edge at $u \in V_F$, then $\pi_0(e_u) = e_{v^*}$ (a half-edge at $v^*$).
+  \item If $D b_e = 0$ (a positive loop), then $\pi_0(0) = 0$.
+\end{itemize}
+Every column $\pi(b_e)$ ($e \in E'$) is therefore a valid signed-graph incidence column in $G'$ on $V'$.
+
+\smallskip
+\noindent\emph{Case 2: $(V_F, F)$ has full row rank (contains a negative cycle or a half-edge).}
+Here $|V_F| = s \ge 1$.
+If $V_F = V$, set $V' := \{v^*\}$ (a single vertex) and $\pi := 0 : \Z^V \to \Z^{V'}$; then $\ker(\pi_\R) = \R^V = \im_\R(B_F)$, $\ker(\bar{\pi}) = \Zq^V = \im(B_F \bmod q)$ by \Cref{lem:rank-image}\textup{(ii)}, and every column $\pi(b_e) = 0$ ($e \in E'$) is a positive loop at $v^*$.
+Otherwise $V' := V \setminus V_F$ is nonempty; define $\pi : \Z^V \to \Z^{V'}$ to be the coordinate projection deleting all rows in $V_F$, i.e., $(\pi x)_u := x_u$ for $u \in V'$.
+By \Cref{lem:rank-image}\textup{(ii)} and oddness of $q$, we have $\ker(\pi_\R) = \R^{V_F} \times \{0\}^{V'} = \im_\R(B_F)$ and $\ker(\bar{\pi}) = \Zq^{V_F} \times \{0\}^{V'} = \im(B_F \bmod q)$.
+For every $e \in E'$ (up to column sign):
+\begin{itemize}
+  \item If $e$ has no endpoint in $V_F$, then $\pi(b_e) = b_e$ is unchanged.
+  \item If $e$ is a link (positive or negative) with $u \in V_F$ and $v \notin V_F$, then $\pi(e_u \mp e_v) = \mp e_v$ (a half-edge at $v$).
+  \item If $e$ has all endpoints in $V_F$ (any link inside $V_F$, loop at $V_F$, or half-edge at $V_F$), then $\pi(b_e) = 0$ (a zero column, realized as a positive loop at an arbitrary vertex of $V'$).
+\end{itemize}
+Again every column $\pi(b_e)$ ($e \in E'$) is a valid signed-graph incidence column in $G'$ on the nonempty vertex set $V'$.
+
+\smallskip
+In both cases,~\textup{(i)} holds.
+To verify~\textup{(ii)}, fix $A \subseteq E'$ and apply the rank--nullity theorem to $\pi_\R$ restricted to $U := \spn_\R(B_{F \cup A})$.
+Since $\pi_\R(B_F) = \{0\}$, the image $\pi_\R(U)$ equals $\spn_\R(B'_A)$, which has dimension $r'(A)$.
+The kernel $U \cap \ker(\pi_\R) = U \cap \im_\R(B_F)$ equals $\im_\R(B_F)$, which has dimension $s$.
+Hence $r'(A) = \dim(U) - s = r(F \cup A) - s$, regardless of whether $F$ is a flat (columns of $E'$ in $\spn_\R(B_F)$ become zero columns in $B'$ and contribute $0$ to both sides).
+Taking $A = E'$ gives $r'(E') = r(E) - s < r(E)$ because $s \ge 1$.
+
+Finally, if $G$ satisfies~\eqref{eq:density}, then for every $A \subseteq E'$, applying~\eqref{eq:density} to $F \cup A \subseteq E$ yields
+\[
+  |E' \setminus A| = |E \setminus (F \cup A)| \ge p\bigl(r(E) - r(F \cup A)\bigr) - 3 = p\bigl(r'(E') - r'(A)\bigr) - 3,
+\]
+proving~\textup{(iii)}.
+\end{proof}
+
+We can now complete the proofs of \Cref{thm:main} and \Cref{cor:prescribe}.
+
+\begin{proof}[Proof of \Cref{thm:main}]
+We induct on the rank $r = r(E) \ge 0$.
+First delete all positive loops (zero columns) from $E$, assigning them arbitrary signs in $\{-1, 1\}$ at the end; as observed after \Cref{lem:rank-image}, deleting zero columns preserves $r(E)$, $\im(B \bmod q)$, and~\eqref{eq:density}.
+If $r = 0$, then no columns remain, $\im(B \bmod q) = \{0\}$, and the assertion is vacuous.
+
+Assume $r \ge 1$, no zero columns remain, and the theorem holds for all signed multigraphs of strictly smaller rank.
+Setting $A = \emptyset$ in~\eqref{eq:density} gives $|E| \ge pr - 3$, so the collection of nonempty subsets $F \subseteq E$ satisfying $|F| \ge p \, r(F) - 3$ is nonempty.
+Choose an inclusion-minimal nonempty subset $F \subseteq E$ satisfying $|F| \ge p \, r(F) - 3$, and set $s := r(F)$.
+Since $F \neq \emptyset$ and there are no zero columns, we have $s \ge 1$.
+Because $p = q + 2 \ge 5$, we have
+\[
+  |F| \ge ps - 3 \ge 5s - 3 > s = r(F).
+\]
+Hence $F$ is linearly dependent, so some column $e \in F$ lies outside a basis of $F$, giving $r(F \setminus \{e\}) = s$ and $F \setminus \{e\} \neq \emptyset$ (as $|F| \ge 2$).
+By inclusion-minimality of $F$,
+\[
+  |F| - 1 = |F \setminus \{e\}| \le p \, r(F \setminus \{e\}) - 4 = ps - 4,
+\]
+which forces $|F| = ps - 3$ and $|A| \le p \, r(A) - 4$ for every nonempty proper $A \subsetneq F$.
+
+Thus $(V, F, \sigma)$ satisfies the hypotheses of \Cref{prop:fragment}, so all edges of $F$ lie in a single link-component $V_F$ of $(V, F)$, and $F$ is strongly $\Zq$-connected.
+
+Now apply \Cref{lem:contraction} to $F$, obtaining the quotient signed multigraph $G' = (V', E', \sigma')$ on $E' = E \setminus F$ with incidence matrix $B'$ and projection $\pi : \Z^V \to \Z^{V'}$ (mod-$q$ reduction $\bar{\pi}$).
+By \Cref{lem:contraction}\textup{(ii)--(iii)}, $G'$ satisfies~\eqref{eq:density} and has strictly smaller rank $r'(E') = r - s < r$.
+
+Fix any compatible boundary $\beta \in \im(B \bmod q)$, and write $\beta \equiv B_F x_F + B_{E'} x_{E'} \pmod q$ for some $x \in \Z^E$.
+Since $\bar{\pi}(B_F x_F) = 0$ by \Cref{lem:contraction}\textup{(i)}, we have $\bar{\pi}(\beta) \equiv B' x_{E'} \pmod q$, so $\bar{\pi}(\beta) \in \im(B' \bmod q)$.
+By the induction hypothesis applied to $G'$ (which automatically handles any zero columns produced in $B'$ when $F$ is not a flat), there exists $\tau_{E'} \in \{-1, 1\}^{E'}$ such that
+\[
+  B' \tau_{E'} \equiv \bar{\pi}(\beta) \pmod q.
+\]
+Consider the residual target $\gamma := \beta - B_{E'} \tau_{E'} \in \Zq^V$.
+Then
+\[
+  \bar{\pi}(\gamma) = \bar{\pi}(\beta) - \bar{\pi}(B_{E'} \tau_{E'}) = \bar{\pi}(\beta) - B' \tau_{E'} \equiv 0 \pmod q,
+\]
+so $\gamma \in \ker(\bar{\pi}) = \im(B_F \bmod q)$ by \Cref{lem:contraction}\textup{(i)}.
+By \Cref{prop:fragment}, there exists $\tau_F \in \{-1, 1\}^F$ such that $B_F \tau_F \equiv \gamma \pmod q$.
+Combining $\tau := (\tau_F, \tau_{E'}) \in \{-1, 1\}^E$ gives
+\[
+  B\tau = B_F \tau_F + B_{E'} \tau_{E'} \equiv \gamma + B_{E'} \tau_{E'} = \beta \pmod q,
+\]
+completing the induction.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:prescribe}]
+Suppose $G$ contains $p = q + 2 \ge 5$ edge-disjoint frame bases, and let $D \subseteq E$ have $|D| \le 3$ with prescribed signs $s^0 \in \{-1, 1\}^D$.
+Set $E' := E \setminus D$.
+Since $p - |D| \ge 2$, at least two of the $p$ disjoint frame bases are contained in $E'$, so $r(E') = r(E) = r$.
+By \Cref{lem:rank-image}\textup{(iii)}, $\im(B_{E'} \bmod q) = \im(B \bmod q)$.
+Moreover, by \Cref{thm:matroid-union}\textup{(ii)}, every $A \subseteq E'$ satisfies $|E \setminus A| \ge p(r - r(A))$, whence
+\[
+  |E' \setminus A| = |E \setminus (A \cup D)| \ge |E \setminus A| - |D| \ge p\bigl(r(E') - r(A)\bigr) - 3.
+\]
+For any $\beta \in \im(B \bmod q)$, the residual boundary $\beta' := \beta - B_D s^0$ lies in $\im(B \bmod q) = \im(B_{E'} \bmod q)$.
+Applying \Cref{thm:main} to $(V, E', \sigma)$ produces $s_{E'} \in \{-1, 1\}^{E'}$ with $B_{E'} s_{E'} \equiv \beta' \pmod q$, so $(s^0, s_{E'})$ realizes $\beta$.
+
+For sharpness of the constant $3$, let $G_1$ consist of two vertices $u, v$ joined by $q - 2$ parallel positive links ($e_u - e_v$).
+Then $r(G_1) = 1$ and $|E(G_1)| = q - 2 = p \cdot 1 - 4$, so $|E(G_1) \setminus A| \ge p(1 - r(A)) - 4$ holds for $A = \emptyset$ (with equality) and trivially for every nonempty $A$ (since $r(A) = 1$).
+For any $s \in \{-1, 1\}^{q-2}$ having $k \in \{0, 1, \dots, q - 2\}$ entries equal to $+1$, the resulting boundary is $(2k - (q - 2))(e_u - e_v)$.
+Because $2k - (q - 2) \equiv 0 \pmod q$ requires $k \equiv q - 1 \pmod q$, which never occurs for $0 \le k \le q - 2$, $G_1$ realizes only $q - 1$ of the $q$ compatible boundaries and in particular fails to realize the zero boundary.
+
+Finally, to obtain connected unbalanced counterexamples of arbitrarily large rank and $\nu_-(G)$, take any connected unbalanced signed graph $G_2$ containing $p$ disjoint frame bases and identify vertex $u$ of $G_1$ with a vertex of $G_2$ (leaving $v$ attached only to $u$ by the $q - 2$ parallel positive links of $G_1$).
+For any $A = A_1 \sqcup A_2 \subseteq E(G_1) \sqcup E(G_2)$, adding $v$ and $A_1$ increases the rank of $A_2$ by $1$ if $A_1 \neq \emptyset$ and by $0$ if $A_1 = \emptyset$, so $r(A) = r(A_1) + r(A_2)$.
+Adding $|E(G_1) \setminus A_1| \ge p(1 - r(A_1)) - 4$ and $|E(G_2) \setminus A_2| \ge p(r(G_2) - r(A_2))$ yields $|E \setminus A| \ge p(r(G) - r(A)) - 4$ for every $A \subseteq E$, while the degree-$(q - 2)$ vertex $v$ can still never achieve boundary $0 \pmod q$.
+\end{proof}
