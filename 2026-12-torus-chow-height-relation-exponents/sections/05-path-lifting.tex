@@ -1,0 +1,317 @@
+\section{Uniform Power Path Lifting for Arbitrarily Long Test Tables}\label{sec:path-lifting}
+
+In this section we prove \Cref{thm:path-lifting} and \Cref{prop:hausdorff}.
+We work in the restricted elementary structure $\cR = (\R, +, \cdot, 0, 1, <, \exp|_{[0,1]}, \sin|_{[0,1]}, \cos|_{[0,1]})$, which is a reduct of the globally subanalytic structure $\R_{\mathrm{an}}$ and is therefore o-minimal and power-bounded with field of exponents $\Q$~\cite{vdD86,vdDM94,vdDM96,Val25}.
+\Cref{subsec:dyadic-sep} establishes linear dependence on dyadic exponents via Wilkie's valuation inequality (\Cref{thm:dyadic-sep}) and proves \Cref{prop:hausdorff}.
+\Cref{subsec:arity-elim} proves the $3^b$-arity boundary-point reduction for arbitrarily long Boolean formulas (\Cref{lem:arity-elim,thm:boundary-bound}).
+\Cref{subsec:radial-flow} establishes the radial condition and Zorn $1$-Lipschitz path extension (\Cref{lem:radial-path}), and \Cref{subsec:proof-path} assembles the proof of \Cref{thm:path-lifting}.
+
+\subsection{Linear Dyadic-Exponent Separation and Exceptional Parameters}\label{subsec:dyadic-sep}
+
+Fix a real parameter tuple $p \in \R^{d_p}$ ($d_p \ge 0$) satisfying the polynomial $\cR$-separation property~\eqref{eq:param-sep}.
+Recall that for fixed format constants $C_0 \ge 1$ and $C_{\mathrm{bud}} \ge 1$ and any budget $L \ge 2$, a fixed-length tuple $u$ is a \emph{low-bit-length parameter of budget $L$} (relative to $p$, with exponent $C_0$) if its coordinates are obtained by evaluating fixed $\varnothing$-definable partial $\cR$-functions at $(p, x)$ where $x$ is an integer tuple of bit-length at most $C_{\mathrm{bud}} L^{C_0}$ (equivalently, real algebraic numbers of fixed absolute degree and logarithmic height at most $O(L^{C_0})$, encoded by their primitive minimal integer polynomials and real-root ordinal ranks; the case $C_0 = 1$ corresponds to linear budget $O(L)$).
+When $d_p = 0$, compactifying all unbounded internal variables and inputs into $(-1, 1)$ via $v = u / (1 - u^2)$ and clearing denominators turns the defining formula for $|y|/(1+|y|) \in (0, 1)$ into a bounded first-order formula on $[-1, 1]$ of bit-length $O(L^{C_0})$, so \Cref{in:qeg3-sep} with $P_1(T) = T$ and $P_2(T) = 1 - T$ immediately yields~\eqref{eq:param-sep} unconditionally.
+
+\begin{theorem}[Linear Dependence on Dyadic Exponents]\label{thm:dyadic-sep}
+Fix $p \in \R^{d_p}$ satisfying~\eqref{eq:param-sep}, an integer $s \ge 0$, a fixed low-bit-length parameter format (with budget exponent $C_0 \ge 1$ and constant $C_{\mathrm{bud}} \ge 1$), and a fixed $\varnothing$-definable partial function $F(p, u, v_1, \dots, v_s)$ in $\cR$.
+There exist constants $C, D \ge 1$ depending only on $p, s, C_0, C_{\mathrm{bud}}, F$ such that for every $L \ge 2$, every low-bit-length parameter $u$ of budget $L$, and every tuple of integers $a_1, \dots, a_s \in \Z$, whenever $y := F(p, u, 2^{a_1}, \dots, 2^{a_s})$ is defined and nonzero,
+\begin{equation}\label{eq:dyadic-sep}
+  \bigl|\log |y|\bigr| \le C\Bigl(\max_{1 \le j \le s} |a_j| + L^D\Bigr)
+\end{equation}
+(with the maximum understood as $0$ when $s = 0$).
+If $p$ satisfies the linear $\cR$-separation property, one may take $D = C_0$ (in particular, $D = 1$ when $u$ has linear budget $O(L)$).
+\end{theorem}
+
+\begin{proof}
+If $p$ satisfies linear $\cR$-separation, each $2^{a_j}$ is a rational number of logarithmic height $|a_j| \log 2$ and $u$ is specified from integer inputs of bit-length at most $C_{\mathrm{bud}} L^{C_0}$, so~\eqref{eq:param-sep} with $B = 1$ yields~\eqref{eq:dyadic-sep} directly with $D = C_0$.
+
+In the general polynomial-separation case, suppose for contradiction that~\eqref{eq:dyadic-sep} fails.
+Then for every integer $i \ge 2$, there exist $L_i \ge 2$, a low-bit-length parameter $u^{(i)}$ of budget $L_i$, integers $a^{(i)} = (a_1^{(i)}, \dots, a_s^{(i)}) \in \Z^s$, and $y^{(i)} = F(p, u^{(i)}, 2^{a_1^{(i)}}, \dots, 2^{a_s^{(i)}}) \ne 0$ such that
+\[
+  \bigl|\log |y^{(i)}|\bigr| > i \Bigl(\max_{1 \le j \le s} |a_j^{(i)}| + L_i^{i^2}\Bigr) \ge i \max_{1 \le j \le s} |a_j^{(i)}| + L_i^{i^2}.
+\]
+Set $\widetilde{L}_i := i L_i$.
+Because $L_i \ge 2$ and $2^{i-1} \ge i$ for all $i \ge 2$, we have $L_i^{i^2} = (L_i^{i-1} L_i)^i \ge (i L_i)^i = \widetilde{L}_i^i$.
+Thus $\widetilde{L}_i \to \infty$ as $i \to \infty$, $u^{(i)}$ has integer inputs of bit-length $C_{\mathrm{bud}} L_i^{C_0} \le \widetilde{L}_i^{\lceil C_0 \rceil + 1}$ for all large $i$, and
+\begin{equation}\label{eq:dyadic-contra}
+  \bigl|\log |y^{(i)}|\bigr| > i \max_{1 \le j \le s} |a_j^{(i)}| + \widetilde{L}_i^i \qquad (i \ge 2).
+\end{equation}
+
+Fix a non-principal ultrafilter $\mathscr{U}$ on $\N$, and pass to the ultrapower $\cR^* := \prod_{\mathscr{U}} \cR \succeq \cR$.
+Write $\widetilde{L} := [(\widetilde{L}_i)] \in \cR^*$ (an infinite element), $u := [(u^{(i)})]$, $a_j := [(a_j^{(i)})] \in \Z^*$, $v_j := [(2^{a_j^{(i)}})] \in (\cR^*)_{>0}$, and $y := [(y^{(i)})] = F(p, u, v_1, \dots, v_s) \in (\cR^*)^\times$.
+Let $A_{\widetilde{L}} \subset \cR^*$ be the set of all nonstandard integers $m = [(m_i)] \in \Z^*$ of binary bit-length at most $\widetilde{L}_i^k$ for some standard $k \in \N$ and $\mathscr{U}$-a.e.\ $i$, and set $K := \dcl_{\cR^*}(\{p\} \cup A_{\widetilde{L}})$.
+Since $\cR$ has definable Skolem functions~\cite[Chapter~6, Proposition~1.2]{vdD98}, $K$ is an elementary substructure of $\cR^*$.
+By~\eqref{eq:param-sep}, every nonzero element $z = [(z_i)] \in K^\times$ satisfies $|\log |z_i|| \le C_z \widetilde{L}_i^{B_z}$ for standard constants $B_z, C_z$ and $\mathscr{U}$-a.e.\ $i$.
+Conversely, for every nonstandard integer $b = [(b_i)] \in \Z^*$ with $|b_i| \le \widetilde{L}_i^k$ (for a standard $k$), the positive integer $2^{|b_i|}$ has binary bit-length $|b_i| + 1 = O(\widetilde{L}_i^k)$, so $2^{|b|} \in K_{>0}$ and (since $K$ is a field) $2^b = (2^{|b|})^{\pm 1} \in K_{>0}$.
+
+Equip $\cR^*$ with its natural convex subring $\cO := \{x \in \cR^* : |x| \le n \text{ for some } n \in \N\}$, with induced valuation $v_{\mathrm{nat}} : (\cR^*)^\times \to \Gamma_{\cR^*}$.
+Every $\varnothing$-definable continuous function $f : \R \to \R$ is bounded on each $[-n, n]$ by a standard integer, which transfers to $\cR^*$, so $\cO$ is a $T$-convex valuation ring for $T := \operatorname{Th}(\cR)$~\cite{vdDL95}.
+Since $\lfloor \widetilde{L} \rfloor \in K \setminus \cO$, $\cO_K := \cO \cap K$ is a nontrivial $T$-convex valuation ring of $K$.
+
+Consider the $\Q$-subspace $S_{\widetilde{L}} := \{w \in \cR^* : |w| \le \widetilde{L}^k \text{ for some } k \in \N\} \subset \cR^*$, and select a maximal subset $\{a_{j_1}, \dots, a_{j_d}\} \subseteq \{a_1, \dots, a_s\}$ whose images in $\cR^* / S_{\widetilde{L}}$ are $\Q$-linearly independent.
+Then for every $1 \le j \le s$, there exist standard integers $N_j \ge 1$ and $m_{j,1}, \dots, m_{j,d} \in \Z$ such that $b_j := N_j a_j - \sum_{\nu=1}^d m_{j,\nu} a_{j_\nu} \in \Z^* \cap S_{\widetilde{L}}$.
+Exponentiating indexwise gives $v_j^{N_j} = 2^{b_j} \prod_{\nu=1}^d v_{j_\nu}^{m_{j,\nu}}$ with $2^{b_j} \in K_{>0}$, so every $v_j$ lies in the elementary substructure
+\[
+  M := \dcl_{\cR^*}(K \cup \{v_{j_1}, \dots, v_{j_d}\}) \preceq \cR^*.
+\]
+Putting $\cO_M := \cO \cap M$, $(M, \cO_M)$ is a $T_{\mathrm{conv}}$-extension of $(K, \cO_K)$ with $\rk_T(M \mid K) \le d$.
+
+We claim that $v_{\mathrm{nat}}(v_{j_1}), \dots, v_{\mathrm{nat}}(v_{j_d}) \in \Gamma_M$ are $\Q$-linearly independent modulo $\Gamma_K$.
+Otherwise, clearing standard denominators produces standard integers $n_1, \dots, n_d \in \Z$, not all zero, and $z \in K_{>0}$ such that $z^{-1} \prod_{\nu=1}^d v_{j_\nu}^{n_\nu} \in \cO^\times$, meaning there is a standard $C_* \ge 1$ such that
+\[
+  \Bigl|\Bigl(\sum_{\nu=1}^d n_\nu a_{j_\nu}^{(i)}\Bigr)\log 2 - \log z_i\Bigr| \le \log C_* \qquad\text{for }\mathscr{U}\text{-a.e.\ } i.
+\]
+Since $|\log z_i| \le C_z \widetilde{L}_i^{B_z}$, this forces $\sum_{\nu=1}^d n_\nu a_{j_\nu} \in S_{\widetilde{L}}$, contradicting the $\Q$-independence of $a_{j_1}, \dots, a_{j_d}$ modulo $S_{\widetilde{L}}$.
+
+Applying \Cref{in:wilkie-val} (with exponent field $\Lambda = \Q$) yields $\dim_\Q(\Gamma_M / \Gamma_K) \le \rk_T(M \mid K) \le d$.
+Therefore $v_{\mathrm{nat}}(v_{j_1}), \dots, v_{\mathrm{nat}}(v_{j_d})$ form a $\Q$-basis of $\Gamma_M / \Gamma_K$.
+Because $u \in K$ and all $v_j \in M$, we have $y \in M^\times$, so there exist standard integers $N \ge 1$ and $p_1, \dots, p_d \in \Z$ together with $z \in K_{>0}$ such that $|y|^N / (z^N \prod_{\nu=1}^d v_{j_\nu}^{p_\nu}) \in \cO^\times$.
+Hence for some standard constant $C_1 \ge 1$ and $\mathscr{U}$-a.e.\ $i$,
+\[
+  \bigl|\log |y^{(i)}|\bigr| \le \Bigl(\frac{\log 2}{N} \sum_{\nu=1}^d |p_\nu|\Bigr) \max_{1 \le j \le s} |a_j^{(i)}| + C_z \widetilde{L}_i^{B_z} + \frac{\log C_1}{N},
+\]
+which contradicts~\eqref{eq:dyadic-contra} for all sufficiently large $i$ in this $\mathscr{U}$-large set (which is infinite since $\mathscr{U}$ is non-principal).
+\end{proof}
+
+We next prove \Cref{prop:hausdorff}, confirming that polynomial $\cR$-separation holds outside a set of Hausdorff dimension at most $d_p - 1$.
+
+\prophausdorff*
+
+\begin{proof}
+By encoding real algebraic inputs of bounded degree $d_0$ and logarithmic height at most $L$ via the integer coefficients of their primitive minimal polynomials and their real-root ordinal ranks, polynomial $\cR$-separation~\eqref{eq:param-sep} reduces to integer inputs $x \in \Z^m$ with $\|x\|_\infty \le 2^L$.
+Since there are only countably many $\varnothing$-definable partial functions $f(p, x)$, arities $m \ge 1$, and positive integers $M_0$, it suffices by countable stability of Hausdorff dimension (and applying the same argument to $1/f$) to fix $f, m, M_0$ and show that the set of $p \in [-M_0, M_0]^{d_p}$ violating a lower bound $|f(p, x)| \ge e^{-C L^B}$ across all integer tuples $x \in \Z^m$ with $\|x\|_\infty \le 2^L$ has Hausdorff dimension at most $d_p - 1$.
+
+For $x \in \Z^m$ and $\eta > 0$, set $B(x, \eta) := \{p \in [-M_0, M_0]^{d_p} : 0 < |f(p, x)| < \eta\}$.
+For any $\rho > 0$, there exists $\eta \in (0, 1]$ such that $B(x, \eta)$ contains no open ball of radius $\rho$: otherwise, taking centers $c_k \in [-M_0, M_0]^{d_p}$ with $B(c_k, \rho) \subset B(x, 1/k)$ and passing to a convergent subsequence $c_{k_j} \to c_*$ would give $B(c_*, \rho/2) \subset B(x, 1/k_j)$ for all large $j$, forcing $0 < |f(p, x)| < 1/k_j$ for all $j$ at every $p \in B(c_*, \rho/2)$, a contradiction.
+Let $\eta_0(x, \rho)$ be half the supremum of all $\eta \in (0, 1]$ for which $B(x, \eta)$ contains no open $\rho$-ball.
+Then $\eta_0(x, \rho) \in (0, 1/2]$ is uniquely defined by a fixed $\varnothing$-definable $\cR$-formula from $(x, \rho)$.
+For $L \ge 2$, $\|x\|_\infty \le 2^L$, and $\rho_L := 2^{-L^2}$, rescaling $p$ by $M_0$, compactifying any unbounded internal variables of $f$ to $[-1, 1]$, and specifying $\rho_L$ via the dense integer atom $2^{L^2}\rho - 1 = 0$ yields a bounded first-order formula on $[-1, 1]$ of binary bit-length $O(L^2)$; hence \Cref{in:qeg3-sep} yields constants $B, C \ge 1$ (independent of $x$ and $L$) such that $\eta_0(x, \rho_L) \ge e^{-C L^B}$.
+Thus $B(x, e^{-C L^B})$ contains no open ball of radius $\rho_L$.
+
+We next claim that for any fixed bounded $\cR$-definable family $\{S_y\}_{y}$ of subsets of $[-M_0, M_0]^{d}$ of dimension at most $d - 1$, every fiber $S_y$ can be covered by at most $C_1 \rho^{-(d-1)}$ closed cubes of side length $\rho$ (for all $\rho \in (0, 1]$), with $C_1$ independent of $y$ and $\rho$.
+We induct on $d \ge 1$.
+For $d = 1$, $\dim S_y \le 0$ implies $|S_y| \le N_0$ uniformly by o-minimal uniform finiteness, so at most $N_0$ intervals of length $\rho$ cover $S_y$.
+For $d \ge 2$, because $\dim S_y \le d - 1$, for each coordinate $1 \le j \le d$ only finitely many slices $S_y \cap \{p_j = t\}$ have dimension $d - 1$.
+Hence there exists a grid shift $a \in (0, \rho)^d$ such that every grid hyperplane $H_{j,k} := \{p_j = a_j + k \rho\}$ intersecting $[-M_0, M_0]^d$ satisfies $\dim(S_y \cap H_{j,k}) \le d - 2$.
+Consider the closed $\rho$-cubes $Q$ of the $a$-shifted $\rho$-grid that intersect $S_y$:
+\begin{itemize}
+  \item If $Q$ meets $S_y$ in its interior $Q^\circ$ but not on $\partial Q$, then $S_y \cap Q^\circ$ is a nonempty union of connected components of $S_y$; by o-minimal uniform finiteness~\cite{vdDM96}, there are at most $C_2$ such cubes.
+  \item Otherwise, $Q$ meets $S_y$ on one of the $2d$ hyperplanes $H_{j,k}$ bounding $Q$.
+  For each fixed $j \in \{1, \dots, d\}$ and each of the $O(\rho^{-1})$ values of $k$ meeting $[-M_0, M_0]^d$, the slice $S_y \cap H_{j,k}$ belongs to a fixed bounded definable family in $\R^{d-1}$ of dimension at most $d - 2$; by the inductive hypothesis, it is covered by $O(\rho^{-(d-2)})$ closed $(d-1)$-cubes $Q'$ of side $\rho$ in $H_{j,k}$.
+  Each such $(d-1)$-cube $Q'$ meets at most $3$ grid intervals along each of the $d - 1$ coordinate directions of $H_{j,k}$, hence meets at most $3^{d-1}$ grid faces of the $a$-shifted grid on $H_{j,k}$ and therefore intersects at most $2 \cdot 3^{d-1}$ closed $\rho$-cubes of the ambient $a$-shifted $\rho$-grid in $\R^d$.
+  Summing over $j$ and $k$ gives $O_d(\rho^{-1} \cdot \rho^{-(d-2)}) = O_d(\rho^{-(d-1)})$ cubes of the second type.
+\end{itemize}
+This completes the induction.
+
+Now apply this covering bound to the boundary $\partial B(x, e^{-C L^B})$, which belongs to a fixed bounded definable family of dimension at most $d_p - 1$.
+Because $B(x, e^{-C L^B})$ contains no open ball of radius $\rho_L$, every point of $B(x, e^{-C L^B})$ lies within distance $\rho_L$ of $\partial B(x, e^{-C L^B})$.
+Inflating each covering $\rho_L$-cube of $\partial B(x, e^{-C L^B})$ to a ball of radius $2\sqrt{d_p}\, \rho_L$ covers $B(x, e^{-C L^B})$ by $O(\rho_L^{-(d_p - 1)})$ balls of radius $O(\rho_L)$.
+For every real $s > d_p - 1$, summing the $s$-dimensional Hausdorff cover cost over all $L \ge 2$ and all $\|x\|_\infty \le 2^L$ yields
+\[
+  \sum_{L \ge 2} (2 \cdot 2^L + 1)^m \cdot O\bigl(\rho_L^{-(d_p - 1)}\bigr) \cdot O(\rho_L^s)
+  \ll_s \sum_{L \ge 2} 2^{m L}\, 2^{-L^2 (s - d_p + 1)} < \infty.
+\]
+By the Hausdorff Borel--Cantelli lemma, the limsup set of $p \in [-M_0, M_0]^{d_p}$ belonging to $B(x, e^{-C L^B})$ for infinitely many $L$ has $\mathcal{H}^s$-measure $0$ for every $s > d_p - 1$, hence Hausdorff dimension at most $d_p - 1$.
+Finitely many exceptional $L$ affect only the multiplicative constant $C$.
+
+For sharpness, let $N_1 := 2$, $N_{j+1} := 2^{N_j}$, and $\xi := \sum_{j=1}^\infty 2^{-N_j}$.
+The partial sum $x_j := \sum_{\nu=1}^j 2^{-N_\nu}$ is a rational number of logarithmic height $O(N_j)$, yet $0 < \xi - x_j < 2^{1 - N_{j+1}} = 2^{1 - 2^{N_j}}$.
+With $f(p, x) := p_1 - x$, every point on the $(d_p - 1)$-dimensional hyperplane $\{p_1 = \xi\}$ violates~\eqref{eq:param-sep}.
+\end{proof}
+
+\subsection{Bounded-Arity Finite Boundary Endpoints}\label{subsec:arity-elim}
+
+We now prove that in any o-minimal expansion of $(\R, +, \cdot, <)$, eliminating a fixed number $b$ of shared quantifiers from an arbitrarily long Boolean combination of bounded-arity atoms yields boundary points depending on at most $3^{b-1}$ atomic parameter tuples.
+
+\begin{lemma}[$3^b$-Arity Quantifier Elimination and Boundary Endpoints]\label{lem:arity-elim}
+Let $\mathcal{M}$ be an o-minimal expansion of $(\R, +, \cdot, <)$, let $b \ge 1$ be an integer, and let $\mathscr{F}$ be a finite collection of definable relation families $R_\nu(a; x_1, \dots, x_b)$ (allowing fixed internal quantifiers inside each $R_\nu$).
+Consider any formula $\Phi(x_1, \dots, x_r)$ ($r \in \{0, 1\}$) formed by applying a quantifier prefix $Q_{r+1} x_{r+1} \cdots Q_b x_b$ ($Q_k \in \{\forall, \exists\}$) to an arbitrarily long finite Boolean combination $\Psi(x_1, \dots, x_b)$ of atoms $R_{\nu_j}(a_j; x_1, \dots, x_b)$ ($1 \le j \le M_{\mathrm{len}}$) from $\mathscr{F}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $r = 0$, there exists a finite collection $\mathscr{G}$ of definable relations (depending only on $\mathscr{F}$ and $b$) such that $\Phi$ is equivalent to a finite Boolean combination of ground instances $G(a_{j_1}, \dots, a_{j_N})$ with $G \in \mathscr{G}$ and $N \le 3^b$.
+  \item If $r = 1$, there exists a finite collection $\mathscr{H}$ of definable partial functions (depending only on $\mathscr{F}$ and $b$) such that every finite boundary point $t \in \partial\{x_1 \in \R : \Phi(x_1)\}$ equals $h(a_{j_1}, \dots, a_{j_N})$ for some $h \in \mathscr{H}$ and some $N \le 3^{b-1}$ atomic parameter tuples.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Apply the fixed semialgebraic homeomorphism $\sigma : (-1, 1) \xrightarrow{\sim} \R$, $\sigma(u) = u / (1 - u^2)$, to every shared variable $x_1, \dots, x_b$, reducing to variables ranging over $(-1, 1)$ while replacing $\mathscr{F}$ by a new finite definable collection $\mathscr{F}_0$.
+
+We eliminate the innermost quantifier $Q_b t$ ($t \in (-1, 1)$) with remaining shared variables $x = (x_1, \dots, x_{b-1})$.
+Replacing $\forall t$ by $\neg \exists t\, \neg$, assume the quantifier is $\exists t \in (-1, 1)\, \Psi(x, t)$.
+By o-minimal uniform finiteness~\cite[\S4.2]{vdDM96}, for each $R \in \mathscr{F}_0$ there exists an integer $m_R \ge 0$ such that for all $(a, x)$ the set $\{t \in (-1, 1) : R(a; x, t)\}$ has at most $m_R$ boundary points in $(-1, 1)$, picked out in increasing order by definable partial functions $e_{R,1}(a, x) < \cdots < e_{R, m_R}(a, x)$.
+Let $\mathcal{E}(x)$ be the finite set consisting of $-1$, $+1$, and all defined values $e_{R_{\nu_j}, k}(a_j, x)$ across $1 \le j \le M_{\mathrm{len}}$ and $1 \le k \le m_{R_{\nu_j}}$, and define the candidate set
+\[
+  \mathcal{C}(x) := \bigl(\mathcal{E}(x) \cap (-1, 1)\bigr) \cup \Bigl\{\frac{e + e'}{2} : e, e' \in \mathcal{E}(x),\; e < e'\Bigr\} \subset (-1, 1).
+\]
+We claim that $\exists t \in (-1, 1)\, \Psi(x, t)$ holds if and only if $\bigvee_{c \in \mathcal{C}(x)} \Psi(x, c)$ holds.
+Indeed, every $c \in \mathcal{C}(x)$ lies in $(-1, 1)$, so the right-hand side implies the left-hand side with no false positives.
+Conversely, if $\Psi(x, t_0)$ holds for some $t_0 \in (-1, 1)$: if $t_0 \in \mathcal{E}(x) \cap (-1, 1)$ then $t_0 \in \mathcal{C}(x)$ directly; otherwise $t_0 \in (-1, 1) \setminus \mathcal{E}(x)$, and setting $e_- := \max\{e \in \mathcal{E}(x) : e < t_0\}$ and $e_+ := \min\{e \in \mathcal{E}(x) : e > t_0\}$ (both exist since $\pm 1 \in \mathcal{E}(x)$), no atom $R_{\nu_j}(a_j; x, t)$ has a boundary point on $(e_-, e_+)$, so every atom---and hence $\Psi(x, t)$---has constant truth value on $(e_-, e_+)$.
+Since $(e_- + e_+)/2 \in (e_-, e_+) \cap \mathcal{C}(x)$, $\Psi(x, (e_- + e_+)/2)$ holds.
+
+Each candidate template $c_\tau(a_{j_1}, a_{j_2}, x)$ is a definable partial function of at most $2$ atomic parameter tuples and $x$, with definable domain predicate $D_\tau(a_{j_1}, a_{j_2}, x)$ (recording that the endpoint(s) defining $c_\tau$ are defined, lie in $(-1, 1)$ or $\{-1, 1\}$ as appropriate, and satisfy $e < e'$ for midpoints).
+Guarding each substituted atom as $R^{\mathrm{guard}}_{\tau, \nu}(a_{j_1}, a_{j_2}, a_{j_3}; x) := D_\tau(a_{j_1}, a_{j_2}, x) \wedge R_\nu(a_{j_3}; x, c_\tau(a_{j_1}, a_{j_2}, x))$ and conjoining $D_\tau$ \emph{outside} $\Psi$, the formula $\exists t \in (-1, 1)\, \Psi(x, t)$ is equivalent to
+\[
+  \bigvee_{\tau,\, j_1,\, j_2} \Bigl(D_\tau(a_{j_1}, a_{j_2}, x) \;\wedge\; \Psi\bigl[R_{\nu_{j_3}}(a_{j_3}; x, t) \mapsto R^{\mathrm{guard}}_{\tau, \nu_{j_3}}(a_{j_1}, a_{j_2}, a_{j_3}; x)\bigr]\Bigr).
+\]
+Whenever $D_\tau$ fails, the outer conjunction falsifies the disjunct regardless of negations inside $\Psi$; whenever $D_\tau$ holds, every guarded atom agrees with $R_{\nu_{j_3}}(a_{j_3}; x, c_\tau)$.
+Thus the entire formula becomes a finite Boolean combination of atoms from a new finite definable collection $\mathscr{F}_1$ depending only on $\mathscr{F}_0$ (including the $D_\tau$), each reading at most $3$ original parameter tuples.
+
+Iterating $b - r$ times reduces $\Phi$ to a finite Boolean combination $\Phi_r$ of atoms from a finite family $\mathscr{F}_{b-r}$, each reading at most $3^{b-r}$ original parameter tuples.
+When $r = 0$, this directly gives~\textup{(i)}.
+When $r = 1$, since $\sigma : (-1, 1) \xrightarrow{\sim} \R$ is a homeomorphism, the finite boundary points $t \in \partial_\R\{x_1 \in \R : \Phi(x_1)\}$ correspond bijectively via $t = \sigma(u)$ to the boundary points $u \in \partial_{(-1,1)}\{u \in (-1, 1) : \Phi_1(u)\} = (-1, 1) \cap \partial_\R\{u \in (-1, 1) : \Phi_1(u)\}$.
+Every such $u \in (-1, 1)$ must be a boundary point in $(-1, 1)$ of at least one constituent atom $B_\ell(u)$ of $\Phi_1$ (otherwise every atom would be locally constant near $u$, making $\Phi_1$ locally constant near $u$).
+Applying the finitely many ordered-boundary partial functions of $\mathscr{F}_{b-1}$ followed by $\sigma$ therefore recovers every finite boundary point $t = \sigma(u)$ of $\{x_1 \in \R : \Phi(x_1)\}$ from at most $3^{b-1}$ atomic parameter tuples, proving~\textup{(ii)}.
+\end{proof}
+
+Combining \Cref{thm:dyadic-sep} and \Cref{lem:arity-elim}\textup{(ii)} yields immediate, table-length-independent boundary bounds.
+
+\begin{theorem}[Table-Length-Independent Boundary Bounds]\label{thm:boundary-bound}
+In the setting of \Cref{lem:arity-elim}\textup{(ii)} over $\mathcal{M} = \cR$, fix $p \in \R^{d_p}$ satisfying~\eqref{eq:param-sep}, and assume every atomic parameter tuple $a_j$ has budget $(L, M)$ ($L \ge 2$, $M \ge 0$) as in \Cref{subsec:results}.
+There exist constants $C, D_0 \ge 1$ depending only on $p, b, \mathscr{F}$ and the fixed budget-generation constants (independent of the Boolean table length $M_{\mathrm{len}}$) such that every nonzero finite boundary point $t \in \partial\{x_1 \in \R : \Phi(x_1)\}$ satisfies
+\begin{equation}\label{eq:boundary-bound}
+  \bigl|\log |t|\bigr| \le C\bigl(M + L^{D_0}\bigr).
+\end{equation}
+If $p$ satisfies the linear $\cR$-separation property, one may take $D_0 = 1$.
+In particular, adjoining an extra dyadic scale $\rho = 2^{-l}$ ($l \in \Z_{\ge 0}$) as an additional parameter slot gives $|\log |t|| \le C'(M + L^{D_0} + l)$ with $C'$ independent of $M_{\mathrm{len}}$ and $l$.
+\end{theorem}
+
+\begin{proof}
+By \Cref{lem:arity-elim}\textup{(ii)}, $t = h(a_{j_1}, \dots, a_{j_N})$ for one of finitely many fixed $\cR$-definable partial functions $h$ (with parameter $p$) and at most $N \le 3^{b-1}$ atomic parameter tuples.
+Because $N$ is fixed, the concatenated inputs to $h$ consist of a fixed number of low-bit-length parameters of budget $O(L)$ and a fixed number of dyadic powers $2^{m_\nu}$ with $|m_\nu| \le M$ (and $|m_\nu| \le \max(M, l) \le M + l$ when $\rho = 2^{-l}$ is adjoined).
+Applying \Cref{thm:dyadic-sep} to each of the finitely many functions $h \in \mathscr{H}$ and taking the maximum constants gives~\eqref{eq:boundary-bound}.
+\end{proof}
+
+\subsection{The Radial Condition and Maximal \texorpdfstring{$1$}{1}-Lipschitz Path Extension}\label{subsec:radial-flow}
+
+Let $\mathcal{M}$ be an o-minimal expansion of $(\R, +, \cdot, <)$.
+In $\R^N$ with Euclidean norm $\|\cdot\|_2$, let $D \subset \R^N$ be a nonempty compact definable set and let $A_1, \dots, A_m \subseteq D$ be finitely many relatively closed definable subsets of $D$.
+Set $d_y(x) := \|x - y\|_2$.
+For $y, x \in D$ with $x \ne y$, define the first-order \emph{radial condition}
+\begin{equation}\label{eq:radial-cond}
+\begin{split}
+  C(y, x) :\quad \forall h > 0\;\; \exists w \in D,\quad &0 < \|x - w\|_2 < h,\;\; d_y(x) - d_y(w) > \tfrac{3}{4}\|x - w\|_2,\\
+  &\bigwedge_{j=1}^m (x \in A_j \Rightarrow w \in A_j).
+\end{split}
+\end{equation}
+
+\begin{lemma}[Radial Condition and $1$-Lipschitz Path Extension]\label{lem:radial-path}
+Let $D \subset \R^N$ and $A_1, \dots, A_m \subseteq D$ be as above.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $y \in D$, there exists $r_y > 0$ such that $C(y, x)$ holds for all $x \in D$ with $0 < d_y(x) < r_y$.
+  \item Conversely, suppose $y \in D$ and $r > 0$ are such that $C(y, x)$ holds for all $x \in D$ with $0 < d_y(x) < r$.
+  Then every $v \in D$ with $d_y(v) < r$ can be joined to $y$ by a $1$-Lipschitz path $\gamma : [0, T] \to D$ with $T \le 2 d_y(v)$ such that $d_y(\gamma(s)) - d_y(\gamma(t)) \ge \frac{1}{2}(t - s)$ for all $0 \le s \le t \le T$, and for every $1 \le j \le m$, $\gamma(s) \in A_j$ implies $\gamma(t) \in A_j$ for all $t \in [s, T]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(i)}, suppose for contradiction that $y \in D$ lies in the closure of the definable set $E_y := \{x \in D \setminus \{y\} : \neg C(y, x)\}$.
+By the o-minimal curve selection lemma~\cite[Chapter~6, \S1.5]{vdD98}, there exists a definable curve $\alpha : (0, \eps_0) \to E_y$ with $\lim_{s \to 0^+} \alpha(s) = y$.
+By o-minimal monotonicity and differentiability, after shrinking $\eps_0 > 0$, $\alpha$ is $C^1$ and $(d_y \circ \alpha)'(s) > 0$ on $(0, \eps_0)$; reparametrizing by the $C^1$ inverse of $d_y \circ \alpha$ yields a $C^1$ definable curve $x : (0, \delta_0) \to E_y$ with $d_y(x(t)) = t$ on $(0, \delta_0)$.
+Shrinking $\delta_0 > 0$ further, o-minimality and finiteness of $\{A_1, \dots, A_m\}$ ensure that each membership predicate $x(t) \in A_j$ is constant on $(0, \delta_0)$ and that every derivative coordinate $x'_k(t)$ has a limit in $[-\infty, +\infty]$ as $t \to 0^+$.
+Since $|(x(t) - y)_k / t| \le 1$, each secant slope $L_k := \lim_{t \to 0^+} (x_k(t) - y_k)/t \in [-1, 1]$ exists, and $\|L\|_2 = 1$ because $\sum_{k=1}^N ((x_k(t) - y_k)/t)^2 = 1$.
+For every $t \in (0, \delta_0)$, the mean value theorem gives $\xi_t \in (t/2, t)$ with
+\[
+  x'_k(\xi_t) = \frac{x_k(t) - x_k(t/2)}{t/2} = 2\frac{x_k(t) - y_k}{t} - \frac{x_k(t/2) - y_k}{t/2} \longrightarrow 2 L_k - L_k = L_k \qquad (t \to 0^+).
+\]
+Hence $\lim_{t \to 0^+} x'(t) = L$ and $\lim_{t \to 0^+} \|x'(t)\|_2 = 1$.
+Pick $t_1 \in (0, \delta_0)$ such that $\|x'(t)\|_2 < 4/3$ for all $t \in (0, t_1]$.
+For every $s \in (0, t_1)$, putting $w := x(s) \in D$ gives $0 < \|x(t_1) - w\|_2 \le \int_s^{t_1} \|x'(\tau)\|_2\, d\tau < \frac{4}{3}(t_1 - s) = \frac{4}{3}(d_y(x(t_1)) - d_y(w))$, with $\|x(t_1) - w\|_2 \to 0$ as $s \to t_1^-$, while $x(t_1) \in A_j \Rightarrow w \in A_j$ holds for every $j$.
+Thus $C(y, x(t_1))$ holds, contradicting $x(t_1) \in E_y$.
+
+For~\textup{(ii)}, if $v = y$ we take the constant path on $[0, 0]$; assume $0 < d_y(v) < r$.
+We first construct a local extending arc from any $x \in D$ with $0 < d_y(x) < r$.
+By $C(y, x)$, $x$ lies in the closure of the definable set
+\[
+  W_x := \Bigl\{w \in D \setminus \{x\} : d_y(x) - d_y(w) > \tfrac{3}{4}\|x - w\|_2,\;\; \bigwedge_{j : x \in A_j} w \in A_j\Bigr\}.
+\]
+Applying curve selection and reparametrizing by distance to $x$ produces a definable $C^1$ curve $\beta : (0, \eta_0) \to W_x$ with $\|\beta(t) - x\|_2 = t$, where we shrink $\eta_0 \in (0, d_y(x))$ so that $\beta(t) \ne y$ on $(0, \eta_0)$.
+By the same derivative-limit calculation as in~\textup{(i)} (with $x$ in place of $y$), $\lim_{t \to 0^+} \|\beta'(t)\|_2 = 1$.
+Then $g(t) := d_y(\beta(t))$ is continuous on $[0, \eta_0)$ with $g(0) = d_y(x) > 0$ and $C^1$ on $(0, \eta_0)$.
+Then $(g(t) - g(0)) / t < -3/4$ for all $t \in (0, \eta_0)$, so by the mean value theorem and o-minimal existence of $\lim_{t \to 0^+} g'(t)$, we have $\lim_{t \to 0^+} g'(t) \le -3/4 < -2/3$.
+Moreover, for each $j$ with $x \notin A_j$, because $A_j$ is closed in $D$ and $\beta(t) \to x$, we have $\beta(t) \notin A_j$ for all sufficiently small $t > 0$.
+Since $\{A_1, \dots, A_m\}$ is finite, choose $\eta_1 \in (0, \min(\eta_0, d_y(x)))$ such that on $(0, \eta_1]$ we have $\|\beta'(t)\|_2 \le 4/3$, $(d_y \circ \beta)'(t) \le -2/3$, and $\beta(t) \notin A_j$ for every $j$ with $x \notin A_j$ (while $\beta(t) \in A_j$ for every $j$ with $x \in A_j$ by definition of $W_x$).
+Reparametrizing by $\tilde{\beta}(s) := \beta(\frac{3}{4} s)$ for $s \in [0, \sigma]$ ($\sigma := \frac{4}{3}\eta_1 > 0$, $\tilde{\beta}(0) := x$) yields a $1$-Lipschitz arc in $D$ satisfying $d_y(\tilde{\beta}(s_1)) - d_y(\tilde{\beta}(s_2)) \ge \frac{1}{2}(s_2 - s_1)$ for all $0 \le s_1 \le s_2 \le \sigma$, along which membership in every $A_j$ is constant.
+
+Now let $\cP$ be the partially ordered set of all pairs $(T, \gamma)$, where $T \ge 0$ and $\gamma : [0, T] \to D$ is a $1$-Lipschitz path with $\gamma(0) = v$ satisfying:
+\begin{enumerate}[label=(\alph*)]
+  \item $d_y(\gamma(s)) - d_y(\gamma(t)) \ge \frac{1}{2}(t - s)$ for all $0 \le s \le t \le T$;
+  \item for every $1 \le j \le m$ and all $0 \le s \le t \le T$, $\gamma(s) \in A_j \Rightarrow \gamma(t) \in A_j$,
+\end{enumerate}
+ordered by initial-segment extension: $(T_1, \gamma_1) \preceq (T_2, \gamma_2)$ iff $T_1 \le T_2$ and $\gamma_2|_{[0, T_1]} = \gamma_1$.
+Clearly $(0, v) \in \cP$, and condition~(a) forces $T \le 2(d_y(v) - d_y(\gamma(T))) \le 2 d_y(v)$ for every $(T, \gamma) \in \cP$.
+Given any nonempty totally ordered chain $\{(T_\iota, \gamma_\iota)\}$ in $\cP$, put $T_* := \sup_\iota T_\iota \le 2 d_y(v)$.
+If the supremum is attained, that element is an upper bound; otherwise, the union defines a $1$-Lipschitz map $\gamma_* : [0, T_*) \to D$, which extends uniquely by completeness of the compact set $D$ to a $1$-Lipschitz map $\gamma_* : [0, T_*] \to D$.
+Condition~(a) extends to $t = T_*$ by continuity of $d_y \circ \gamma_*$, and condition~(b) extends to $t = T_*$ because each $A_j$ is closed in $D$.
+Thus $(T_*, \gamma_*) \in \cP$ is an upper bound for the chain.
+
+By Zorn's lemma, $\cP$ admits a maximal element $(T_{\max}, \gamma_{\max})$.
+If $x := \gamma_{\max}(T_{\max}) \ne y$, then $0 < d_y(x) \le d_y(v) < r$, so concatenating $\gamma_{\max}$ with the local extending arc $\tilde{\beta} : [0, \sigma] \to D$ constructed above produces a strictly longer element of $\cP$ (since membership in each $A_j$ is constant along $\tilde{\beta}$, condition~(b) persists across the junction $T_{\max}$), contradicting maximality.
+Hence $\gamma_{\max}(T_{\max}) = y$ and $T_{\max} \le 2 d_y(v)$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:path-lifting}}{Theorem 1.3}}\label{subsec:proof-path}
+
+We now assemble \Cref{thm:boundary-bound} and \Cref{lem:radial-path} to prove \Cref{thm:path-lifting}.
+
+\thmpathlifting*
+
+\begin{proof}
+Augment the finite list of relatively closed sets $\{A_j\}_{j \in J}$ by appending the closed sets $\{x \in D : f_i(x) \ge 0\}$ and $\{x \in D : f_i(x) \le 0\}$ for every $i \in I$, and (for the distance statement) append the continuous distance functions $x \mapsto \dist_2(x, A_j) = \inf_{u \in A_j} \|x - u\|_2$ for all nonempty $A_j$ to $\{f_i\}_{i \in I}$ (each drawn from a fixed definable family with a fixed number of internal quantifiers).
+Denote the augmented finite lists again by $\{A_j\}_{j \in J}$ and $\{f_i\}_{i \in I}$.
+
+Fix a dyadic scale $\rho := 2^{-l} \in (0, 1/8)$ ($l \in \Z_{\ge 4}$).
+For $y \in D$ and $r \in (0, \rho)$, call $r$ \emph{usable} at $y$ if:
+\begin{enumerate}[label=(u\arabic*)]
+  \item $C(y, x)$ (as in~\eqref{eq:radial-cond}) holds for all $x \in D$ with $0 < \|x - y\|_2 < r$;
+  \item $\|G(x) - G(y)\|_2 < \rho$ and $|f_i(x) - f_i(y)| < \rho$ for all $i \in I$ and all $x \in D$ with $\|x - y\|_2 < r$;
+  \item for every $i \in I$ with $f_i(y) \ne 0$, one has $|f_i(x)| > r$ for all $x \in D$ with $\|x - y\|_2 < r$.
+\end{enumerate}
+For every $y \in D$, \Cref{lem:radial-path}\textup{(i)}, continuity of $G$ and each $f_i$, and finiteness of $I$ yield a usable radius $r_y \in (0, \rho)$.
+Consider the $1$-free-variable formula $\Phi(\delta)$ given by
+\begin{equation}\label{eq:delta-formula}
+\begin{split}
+  \Phi(\delta) :\quad 0 < \delta < \rho \;\wedge\; \forall z \in D\;\; \exists y \in D\;\; \exists r \in (0, \rho),\quad &\|z - y\|_2 < \tfrac{r}{4} \;\wedge\; \delta < \tfrac{r}{4} \\
+  &\wedge\; \mathrm{Usable}(y, r).
+\end{split}
+\end{equation}
+Because $D$ is nonempty, pulling the shared quantifiers $\forall x \in D\;\forall h > 0\;\exists w \in D$ out of the conjunction of (u1)--(u3) (and past $\|z - y\|_2 < r/4 \wedge \delta < r/4$, rewriting bounded quantifiers over $D$ and $(0, \rho)$ via guards over $\R$) expresses $\mathrm{Usable}(y, r)$ as
+\begin{align*}
+  \forall x \in D\;\; \forall h > 0\;\; \exists w \in D,\quad
+  &\Bigl[\bigl(\|x - y\|_2 < r\bigr) \Rightarrow \Bigl(\|G(x)-G(y)\|_2 < \rho \;\wedge\; \bigwedge_{i \in I} |f_i(x) - f_i(y)| < \rho \\
+  &\qquad\quad \wedge\; \bigwedge_{i \in I} \bigl(f_i(y) = 0 \;\vee\; |f_i(x)| > r\bigr)\Bigr)\Bigr] \\
+  &\wedge\; \Bigl[\bigl(0 < \|x - y\|_2 < r\bigr) \Rightarrow \Bigl(0 < \|x - w\|_2 < h \\
+  &\qquad\quad \wedge\; d_y(x) - d_y(w) > \tfrac{3}{4}\|x - w\|_2 \;\wedge\; \bigwedge_{j \in J} (x \in A_j \Rightarrow w \in A_j)\Bigr)\Bigr].
+\end{align*}
+Crucially, $\Phi(\delta)$ has exactly $b := 4N + 3$ shared real variables ($\delta, z, y, r, x, h, w$), and the entire test and constraint lists $\{f_i\}_{i \in I}, \{A_j\}_{j \in J}$ enter purely as a finite Boolean combination of atoms from fixed definable families; no path ever appears as a quantifier.
+
+By compactness of $D$, the open cover $\{B(y, r_y/4) : y \in D\}$ has a finite subcover $\{B(y_k, r_{y_k}/4)\}_{k=1}^K$, so $\Phi(\delta)$ holds for all $0 < \delta \le \frac{1}{2}\min_{1 \le k \le K} (r_{y_k}/4)$.
+Moreover, $\Phi(\delta)$ is downward closed on $(0, \rho)$ and false for $\delta \ge \rho/4$.
+Thus $a := \sup\{\delta \in (0, \rho) : \Phi(\delta)\}$ satisfies $0 < a \le \rho/4 < 1$ and is a nonzero finite boundary point of $\{\delta \in \R : \Phi(\delta)\}$.
+By \Cref{thm:boundary-bound} (with the extra dyadic scale $\rho = 2^{-l}$), there exist constants $C_0, D_0 \ge 1$ independent of $|I|, |J|, l$ (with $D_0 = 1$ under linear $\cR$-separation) such that
+\[
+  -\log a \le C_0\bigl(M + L^{D_0} + l\bigr).
+\]
+
+Put $\delta := a/2$, so $\Phi(\delta)$ holds by downward closure.
+Fix $c := (16 C_0)^{-1}$, set $\beta := 1/2$ and $\alpha := \frac{1}{2} c \log 2 \in (0, \beta)$, and choose $C \ge \max\{16 C_0, 4/c, (\log 4)/\alpha\}$.
+Given $T \ge C(M + L^{D_0})$ (note $T \ge 2 C$ since $L \ge 2$), put $l := \lfloor c T \rfloor \ge 4$, so $\rho = 2^{-l} \in (0, 1/8)$ satisfies
+\[
+  2 \rho = 2^{1 - \lfloor c T \rfloor} \le 4 \cdot 2^{-c T} = 4 e^{-2\alpha T} \le e^{-\alpha T},
+\]
+and
+\[
+  -\log \delta = \log 2 - \log a \le \log 2 + C_0(M + L^{D_0}) + C_0 c T \le \log 2 + \tfrac{1}{16} T + \tfrac{1}{16} T < \tfrac{1}{2} T = \beta T,
+\]
+ensuring $\delta > e^{-\beta T} = e^{-T/2} > e^{-T} = \eps$.
+
+Now let $z \in D$ be arbitrary.
+By $\Phi(\delta)$, there exist $y \in D$ and a usable radius $r \in (0, \rho)$ at $y$ with $\|z - y\|_2 < r/4$ and $\delta < r/4$.
+For every starting point $v \in D$ with $\|v - z\|_2 \le \eps$, since $\eps < \delta < r/4$, we have $\|v - y\|_2 \le \|v - z\|_2 + \|z - y\|_2 < r/2 < r$.
+By (u1) and \Cref{lem:radial-path}\textup{(ii)}, there exists a $1$-Lipschitz path $\gamma_v : [0, \ell_v] \to D$ from $v$ to $y$ of length $\ell_v \le 2 d_y(v) < r < \rho \le e^{-\alpha T}$, remaining inside $B(y, r/2) \cap D$ and preserving every augmented closed set $A_j$.
+Consequently:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item along $\gamma_v$, we have $\|\gamma_v(t) - z\|_2 \le \|\gamma_v(t) - y\|_2 + \|y - z\|_2 < 3r/4 < \rho \le e^{-\alpha T}$, and by (u2), $\|G(\gamma_v(t)) - G(z)\|_2 \le \|G(\gamma_v(t)) - G(y)\|_2 + \|G(y) - G(z)\|_2 < 2\rho \le e^{-\alpha T}$;
+  \item every $A_j$ is preserved along $\gamma_v$, and preservation of the appended closed sets $\{f_i \ge 0\}$ and $\{f_i \le 0\}$ ensures that no $f_i$ reverses sign and once $f_i$ vanishes it remains zero;
+  \item if $f_i(y) \ne 0$, then (u3) gives $\min\{|f_i(v)|, |f_i(y)|\} > r > 4\delta > e^{-\beta T}$ (in particular $|f_i(v)| > e^{-T}$); contrapositively, $|f_i(v)| \le e^{-T}$ forces $f_i(y) = 0$; and whenever $f_i(y) = 0$, (u2) yields $|f_i(v)| = |f_i(v) - f_i(y)| < \rho \le e^{-\alpha T}$.
+\end{enumerate}
+This completes the proof of \Cref{thm:path-lifting}.
+\end{proof}

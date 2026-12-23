@@ -1,0 +1,414 @@
+\section{Linear Chow Heights of Optimal Torus Subvarieties}\label{sec:torus-chow}
+
+In this section we prove \Cref{thm:torus-chow} and \Cref{cor:log-tower}.
+We begin in \Cref{subsec:s-unit} by deducing a uniform bounded-degree $S$-unit height bound from OpenAI's truncated Vojta inequality (\Cref{in:vojta}).
+In \Cref{subsec:ultrapower} we construct the algebraically closed small-height ultrapower field $k \subset \Omega$ and prove the locus dimension budget $s(Z_i) - \dim Z_i \le s(P_i)$ (\Cref{lem:locus-budget}).
+In \Cref{subsec:proof-chow} we assemble these ingredients via the coset quotient $\pi : T^m \to T^b$ and flatness-free generic-point enlargement to prove \Cref{thm:torus-chow}.
+Finally, \Cref{subsec:log-towers} treats logarithmic parameter towers and proves \Cref{cor:log-tower} alongside its polynomial-height counterpart (which does not invoke \Cref{in:vojta} and feeds into \Cref{sec:fixed-exponent}).
+
+\subsection{Nondegenerate \texorpdfstring{$S$}{S}-Unit Equations from Truncated Vojta}\label{subsec:s-unit}
+
+\begin{lemma}[Bounded-Degree Nondegenerate $S$-Unit Height]\label{lem:s-unit-vojta}
+Fix integers $a \ge 1$ and $d_0 \ge 1$.
+There exists a constant $C = C(a, d_0) \ge 1$ with the following property.
+Let $F \subset \C$ be a number field with $[F : \Q] \le d_0$, let $S$ be a finite set of finite prime ideals of $\cO_F$, and let $x_1, \dots, x_a \in \cO_{F, S}^\times$ be $S$-units satisfying
+\[
+  1 + x_1 + \cdots + x_a = 0
+\]
+with no nonempty proper subsum vanishing.
+Then
+\begin{equation}\label{eq:s-unit-height}
+  h(1 : x_1 : \cdots : x_a) \le C\bigl(1 + d_F + \sigma_F(S)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+When $a = 1$, we have $x_1 = -1$ and $h(1 : -1) = 0$, so~\eqref{eq:s-unit-height} is immediate.
+Assume $a \ge 2$.
+In $\PP^a_\Q$ with homogeneous coordinates $[X_0 : X_1 : \cdots : X_a]$, consider the smooth geometrically integral projective hyperplane
+\[
+  X := \Bigl\{[X_0 : \cdots : X_a] \in \PP^a_\Q : \sum_{j=0}^a X_j = 0\Bigr\} \cong \PP^{a-1}_\Q
+\]
+of dimension $a - 1 \ge 1$, together with the reduced boundary divisor $D := \bigcup_{j=0}^a (\{X_j = 0\} \cap X)$ and the ample hyperplane line bundle $H := \cO_X(1)$.
+On $X \cong \PP^{a-1}_\Q$, $D$ consists of $a + 1$ hyperplanes in general position, so $K_X + D \cong \cO_X(-a + a + 1) = \cO_X(1)$ is ample and $(X, D)$ is a projective pair of log general type.
+Identify $\PP^a \setminus \{X_0 \cdots X_a = 0\}$ with the torus $T^a$ via $[X_0 : \cdots : X_a] \mapsto (y_1, \dots, y_a) := (X_1/X_0, \dots, X_a/X_0)$.
+
+We verify that every nondegenerate point $P = [1 : x_1 : \cdots : x_a] \in (X \setminus D)(\Qbar)$ lies outside the geometric exceptional locus $E(X, D)$ of \Cref{in:vojta}.
+Let $Z \subset X_{\Qbar}$ be any positive-dimensional integral closed subvariety passing through $P$, and put $Z^\circ := Z \setminus D = Z \cap T^a$ (nonempty since $P \in Z^\circ$) and $k := \dim Z \ge 1$.
+\begin{enumerate}[label=\textbf{Step \arabic*:},leftmargin=*,align=left]
+  \item \emph{Trivial connected stabilizer.}
+  We claim that no positive-dimensional connected subtorus $G \subset T^a$ satisfies $G \cdot Z^\circ = Z^\circ$.
+  Suppose for contradiction that $G \cdot Z^\circ = Z^\circ$ with $\dim G \ge 1$.
+  Then $G \cdot P \subseteq X \cap T^a$, so setting $x_0 := 1$ and $\chi_0 := 1$, the coordinate characters $\chi_1, \dots, \chi_a$ of $T^a$ satisfy $\sum_{j=0}^a x_j \chi_j(g) = 0$ for all $g \in G(\C)$.
+  Partition $\{0, \dots, a\}$ into equivalence classes $I_1, \dots, I_q$ according to equality of the restricted characters $\chi_j|_G \in X^*(G)$.
+  By Dedekind's linear independence of distinct characters on $G$, we have $\sum_{j \in I_r} x_j = 0$ for every $1 \le r \le q$.
+  Since $\dim G \ge 1$ and $\chi_1, \dots, \chi_a$ generate $X^*(T^a)$, not all $\chi_j|_G$ can equal $\chi_0|_G = 1$, so $q \ge 2$.
+  Choosing an equivalence class $I_r$ not containing $0$ yields a nonempty proper subset of $\{0, 1, \dots, a\}$ with vanishing subsum $\sum_{j \in I_r} x_j = 0$ (while the class containing $0$ also has vanishing subsum, so it cannot be $\{0\}$ since $x_0 = 1$, forcing $I_r \subsetneq \{1, \dots, a\}$), contradicting nondegeneracy.
+
+  \item \emph{Generic finiteness of the logarithmic Gauss map.}
+  Consider the logarithmic Gauss map $\gamma : Z^{\circ, \mathrm{sm}} \to \Gr(k, \Lie T^a) = \Gr(k, \C^a)$ sending $z \in Z^{\circ, \mathrm{sm}}$ to the translated tangent space $L_{z^{-1}*}(T_z Z^\circ) \subset T_1 T^a = \C^a$.
+  Suppose for contradiction that $\gamma$ is not generically finite.
+  Then every fiber of $\gamma$ on $Z^{\circ, \mathrm{sm}}$ has positive dimension.
+  For any $z \in Z^{\circ, \mathrm{sm}}$, let $C$ be a positive-dimensional irreducible component of $\gamma^{-1}(\gamma(z))$ through $z$, and put $L := \gamma(z) \in \Gr(k, \C^a)$.
+  For every $\lambda = (\lambda_1, \dots, \lambda_a) \in L^\perp \subset (\C^a)^*$, the $T^a$-invariant $1$-form $\omega_\lambda := \sum_{j=1}^a \lambda_j \frac{d y_j}{y_j}$ vanishes on $L_{w*}(L) = T_w Z^\circ \supseteq T_w C$ at all smooth points $w \in C$, hence pulls back to $0$ on a smooth projective resolution $\widetilde{C} \to \overline{C}$.
+  Taking the Poincar\'e residue of $\sum_{j=1}^a \lambda_j \frac{dy_j}{y_j} = 0$ along every prime divisor $E$ of $\widetilde{C}$ gives $\sum_{j=1}^a \lambda_j \ord_E(y_j) = 0$.
+  Hence $L^\perp$ lies in the complex right kernel of the integer matrix $M_C := (\ord_E(y_j))_{E, j}$.
+  Writing $K_C := \ker_\Z(M_C) \subseteq \Z^a$, we have $L^\perp \subseteq K_C \otimes_\Z \C$, so taking orthogonal complements in $\C^a = \Lie T^a$ yields $\Lie(H_C) = (K_C \otimes_\Z \C)^\perp \subseteq L$, where $H_C := \bigl(\bigcap_{m \in K_C} \ker \chi^m\bigr)^\circ \subseteq T^a$.
+  Because $\widetilde{C}$ is normal and projective, $m \in K_C$ if and only if $y^m$ is constant on $C$; since $\dim C \ge 1$, the coordinates $y_1, \dots, y_a$ are not all constant on $C$, so $\rk K_C \le a - 1$ and hence $\dim H_C = a - \rk K_C \ge 1$.
+
+  Thus every $z \in Z^{\circ, \mathrm{sm}}$ belongs to $Z_G := \{w \in Z^{\circ, \mathrm{sm}} : \Lie G \subseteq \gamma(w)\}$ for some positive-dimensional connected subtorus $G \subset T^a$.
+  Since each $Z_G$ is Zariski closed in the irreducible complex variety $Z^{\circ, \mathrm{sm}}$ and $T^a$ has only countably many subtori $G$, the Baire category theorem (or uncountability of $\C$) produces a single positive-dimensional connected subtorus $G \subset T^a$ with $Z_G = Z^{\circ, \mathrm{sm}}$.
+  Every $T^a$-invariant holomorphic vector field in $\Lie G$ is therefore tangent to $Z^{\circ, \mathrm{sm}}$.
+  Its local flow preserves $Z^{\circ, \mathrm{sm}}$, and by analytic continuation along the connected group $G$ we obtain $G \cdot z \subseteq Z^\circ$ for every $z \in Z^{\circ, \mathrm{sm}}$, hence $G \cdot Z^\circ = Z^\circ$ by Zariski density, contradicting Step~1.
+  Therefore $\gamma$ is generically finite (cf.~\cite{Abr94}).
+
+  \item \emph{Bigness of $K_V + \Delta$ and application of \Cref{in:vojta}.}
+  Let $f : V \to Z \hookrightarrow X_{\Qbar}$ be a projective resolution of singularities such that $\Delta := (f^{-1} D)_{\mathrm{red}}$ is simple normal crossings.
+  Since every coordinate ratio $y_j = X_j / X_0$ has zeros and poles supported only on $D$, each pullback $\omega_j := f^*(dy_j / y_j)$ defines a global section of $\Omega^1_V(\log \Delta)$.
+  For every $k$-element subset $I = \{i_1 < \cdots < i_k\} \subseteq \{1, \dots, a\}$, the wedge product $\eta_I := \omega_{i_1} \wedge \cdots \wedge \omega_{i_k}$ is a global section of $\bigwedge^k \Omega^1_V(\log \Delta) = \cO_V(K_V + \Delta)$.
+  On the nonempty dense open subset of $f^{-1}(Z^{\circ, \mathrm{sm}}) \subseteq V \setminus \Delta$ over which $f$ is an isomorphism, the rational map $V \dashrightarrow \PP^{\binom{a}{k}-1}$ defined by the linear series $\spn_\C\{\eta_I : |I| = k\} \subseteq H^0(V, \cO_V(K_V + \Delta))$ coincides with the composition of $f$, the logarithmic Gauss map $\gamma$, and the Pl\"ucker embedding $\Gr(k, \C^a) \hookrightarrow \PP^{\binom{a}{k}-1}$, hence is generically finite by Step~2.
+  Resolving the base locus of this linear series writes $\mu^*(K_V + \Delta) = M + E_{\mathrm{exc}}$ with $E_{\mathrm{exc}} \ge 0$ effective and $M$ basepoint-free with $M^k > 0$, so $K_V + \Delta$ is big~\cite[Corollary~2.2.7]{Laz04}.
+  Thus $Z$ is of log general type relative to $D$, proving $P \in U(\Qbar) = (X \setminus E(X, D))(\Qbar)$.
+\end{enumerate}
+
+Now apply \Cref{in:vojta} to $(X, D)$ over $K = \Q$ with its standard integral model $\cX = \{\sum_{j=0}^a X_j = 0\} \subset \PP^a_\Z$ and $\cD = \bigcup_{j=0}^a (\{X_j = 0\} \cap \cX)$ (with $S_0 = \{\infty\}$), ample bundle $H = \cO_X(1)$, degree bound $r = d_0$, and fixed $c := \tau/2 \in (0, \tau)$.
+Putting $F_0 := \Q(P) \subseteq F$ (so $[F_0 : \Q] \le d_0$), we obtain
+\[
+  \tfrac{\tau}{2}\, h(1 : x_1 : \cdots : x_a) \le d_{F_0} + N^{(1)}_{\{\infty\}}(D, P) + O_{a, d_0}(1).
+\]
+By transitivity of discriminants for $F / F_0$, $|\Disc(F)| \ge |\Disc(F_0)|^{[F:F_0]}$, so $d_{F_0} \le d_F$.
+At any finite place $v$ of $F_0$, reducing locally primitive coordinates of $P = [1 : x_1 : \cdots : x_a]$ lands in $\cD$ if and only if not all $|x_j|_v$ ($0 \le j \le a$, $x_0 = 1$) are equal, i.e., $|x_j|_v \ne 1$ for some $1 \le j \le a$.
+Since $x_1, \dots, x_a \in \cO_{F, S}^\times$, every prime ideal $\mathfrak{p}$ of $F$ lying over such a place $v$ must belong to $S$.
+Picking one prime $\mathfrak{p}_v \mid v$ in $S$ for each contact place $v$ (distinct $v$ yield distinct $\mathfrak{p}_v$, with $\kappa(v) \subseteq \kappa(\mathfrak{p}_v)$) gives
+\[
+  N^{(1)}_{\{\infty\}}(D, P) = \frac{1}{[F_0:\Q]} \sum_{P \bmod v \in \cD} \log \#\kappa(v)
+  \le \frac{[F : F_0]}{[F : \Q]} \sum_{\mathfrak{p} \in S} \log N_{F/\Q}(\mathfrak{p})
+  \le d_0\, \sigma_F(S).
+\]
+Dividing by $\tau / 2$ yields~\eqref{eq:s-unit-height} with $C = C(a, d_0)$.
+\end{proof}
+
+\subsection{The Small-Height Ultrapower Field and Locus Dimension Budget}\label{subsec:ultrapower}
+
+Fix a non-principal ultrafilter $\mathscr{U}$ on $\N$ and a sequence of real numbers $H_i \ge 1$ with $\lim_{\mathscr{U}} H_i = \infty$.
+Write $o_{\mathscr{U}}(H_i)$ for sequences $a_i$ satisfying $\lim_{\mathscr{U}} a_i / H_i = 0$.
+Let $\Omega := \prod_{\mathscr{U}} \Qbar$ be the ultrapower of $\Qbar$, which is an algebraically closed field of characteristic zero by \L o\'s's theorem.
+Define the subset $k \subseteq \Omega$ consisting of all classes $\alpha = [(\alpha_i)] \in \Omega$ such that:
+\begin{enumerate}[label=(\alph*)]
+  \item there exists a standard integer $d \ge 1$ with $[\Q(\alpha_i) : \Q] \le d$ for $\mathscr{U}$-a.e.\ $i$; and
+  \item $h(\alpha_i) = o_{\mathscr{U}}(H_i)$.
+\end{enumerate}
+
+Observe that $k$ is an \emph{algebraically closed subfield} of $\Omega$ containing $\Qbar$: closure under field operations follows from $h(\alpha \pm \beta), h(\alpha\beta), h(\alpha^{-1}) \le h(\alpha) + h(\beta) + \log 2$ and multiplicativity of field degrees, while algebraic closure follows from~\eqref{eq:root-height} because every root $\alpha_i$ of a monic polynomial of standard degree $e$ with coefficients in $k$ satisfies $[\Q(\alpha_i):\Q] \le e D$ and $h(\alpha_i) \le \sum_r h(c_{r,i}) + \log 2 = o_{\mathscr{U}}(H_i)$.
+
+\begin{lemma}[Multiplicative Independence over $k$]\label{lem:ultrapower-mult-ind}
+Fix standard elements $g_1, \dots, g_u \in k^\times$.
+Let $w_1, \dots, w_s \in \Omega^\times$ be elements for which there exist a standard integer $N \ge 1$ and, for $\mathscr{U}$-a.e.\ $i$, roots of unity $\zeta_{r,i} \in \Qbar^\times$ of uniformly bounded degree over $\Q$ and arbitrary (possibly unbounded) integers $e_{r,\nu,i} \in \Z$ such that
+\[
+  w_{r,i}^N = \zeta_{r,i} \prod_{\nu=1}^u g_{\nu,i}^{e_{r,\nu,i}} \qquad (1 \le r \le s).
+\]
+Then
+\begin{equation}\label{eq:ultrapower-trdeg}
+  \trdeg_k k(w_1, \dots, w_s) = \dim_\Q \bigl(\langle w_1, \dots, w_s \bmod k^\times \rangle \otimes_\Z \Q\bigr),
+\end{equation}
+where multiplicative relations on the right-hand side use standard integer exponents.
+\end{lemma}
+
+\begin{proof}
+Since $k$ is algebraically closed, replacing each $w_r$ by $w_r^N$ preserves both sides of~\eqref{eq:ultrapower-trdeg}, so we may assume $N = 1$.
+The inequality $\le$ is immediate because any standard relation $w^n \in k^\times$ ($0 \ne n \in \Z^s$) creates an algebraic relation over $k$.
+For the reverse inequality, choose a maximal subset of $\{w_1, \dots, w_s\}$ that is multiplicatively independent modulo $k^\times$ over $\Z$; relabeling, assume $w_1, \dots, w_t$ are multiplicatively independent modulo $k^\times$, and suppose for contradiction that they are algebraically dependent over $k$.
+
+Choose a nonzero polynomial $P(X_1, \dots, X_t) = \sum_{j=0}^{m-1} c_j X^{\alpha^{(j)}} \in k[X_1, \dots, X_t]$ vanishing at $(w_1, \dots, w_t)$ with the minimal number $m \ge 2$ of nonzero monomials (so $c_j \in k^\times$ and the exponent vectors $\alpha^{(j)} \in \Z_{\ge 0}^t$ are pairwise distinct).
+Dividing by $c_0 w^{\alpha^{(0)}}$ gives
+\[
+  1 + \sum_{j=1}^{m-1} x_j = 0, \qquad x_j := \frac{c_j}{c_0} w^{\alpha^{(j)} - \alpha^{(0)}} \in \Omega^\times,
+\]
+with no nonempty proper subsum vanishing by minimality of $m$.
+For $\mathscr{U}$-a.e.\ $i$, let $F_i := \Q(g_{1,i}, \dots, g_{u,i}, \zeta_{1,i}, \dots, \zeta_{t,i}, c_{0,i}, \dots, c_{m-1,i})$.
+Because $u, t, m$ are standard and every generator has bounded degree over $\Q$, there is a standard constant $d_0$ with $[F_i : \Q] \le d_0$.
+Furthermore, writing $\beta_1, \dots, \beta_M$ for these generators (each with $h(\beta_\ell) = o_{\mathscr{U}}(H_i)$), the primitive element theorem yields standard integers $0 \le n_\ell \le d_0^2$ such that $\theta_i := \sum_{\ell=1}^M n_\ell \beta_\ell$ generates $F_i = \Q(\theta_i)$, with $h(\theta_i) = o_{\mathscr{U}}(H_i)$.
+Multiplying $\theta_i$ by the positive leading coefficient $a_{0,i}$ of its primitive minimal polynomial over $\Z$ (where $\log a_{0,i} \le d_0 h(\theta_i)$) produces an algebraic integer $\eta_i = a_{0,i}\theta_i \in \cO_{F_i}$ generating $F_i$ whose conjugates satisfy $\log^+|\sigma(\eta_i)| \le 2 d_0 h(\theta_i) = o_{\mathscr{U}}(H_i)$.
+Since $|\Disc(F_i)|$ divides $|\Disc(\Z[\eta_i])| = \prod_{a < b} |\sigma_a(\eta_i) - \sigma_b(\eta_i)|^2$, we obtain $d_{F_i} = o_{\mathscr{U}}(H_i)$.
+
+Let $S_i$ be the set of finite prime ideals $\mathfrak{p}$ of $\cO_{F_i}$ at which at least one of $g_{1,i}, \dots, g_{u,i}, c_{0,i}, \dots, c_{m-1,i}$ has nonzero valuation.
+Roots of unity are units at every finite prime, and raising $g_{\nu,i}$ to arbitrary integer powers $e_{r,\nu,i}$ never leaves $\cO_{F_i, S_i}^\times$, so every $x_{j,i} \in \cO_{F_i, S_i}^\times$.
+For any single $\beta \in F_i^\times$, every prime $\mathfrak{p}$ with $v_{\mathfrak{p}}(\beta) \ne 0$ contributes at least $\frac{1}{[F_i:\Q]} \log N_{F_i/\Q}(\mathfrak{p})$ to $h(\beta) + h(\beta^{-1}) = 2 h(\beta)$, whence
+\[
+  \sigma_{F_i}(S_i) \le 2 \sum_{\nu=1}^u h(g_{\nu,i}) + 2 \sum_{j=0}^{m-1} h(c_{j,i}) = o_{\mathscr{U}}(H_i).
+\]
+Applying \Cref{lem:s-unit-vojta} to $1 + x_{1,i} + \cdots + x_{m-1,i} = 0$ gives
+\[
+  h(x_{1,i}) \le h(1 : x_{1,i} : \cdots : x_{m-1,i}) \le C(m - 1, d_0)\bigl(1 + d_{F_i} + \sigma_{F_i}(S_i)\bigr) = o_{\mathscr{U}}(H_i).
+\]
+Since $[\Q(x_{1,i}) : \Q] \le [F_i : \Q] \le d_0$, we conclude that $x_1 = [(x_{1,i})] \in k^\times$.
+Hence $w^{\alpha^{(1)} - \alpha^{(0)}} = (c_0 / c_1) x_1 \in k^\times$ with $\alpha^{(1)} - \alpha^{(0)} \in \Z^t \setminus \{0\}$, contradicting the multiplicative independence of $w_1, \dots, w_t$ modulo $k^\times$.
+\end{proof}
+
+\begin{lemma}[Dimension Budget for the Small-Height Locus]\label{lem:locus-budget}
+Let $P_i = (P_{i,1}, \dots, P_{i,m}) \in T^m(\Qbar)$ be a sequence of points of uniformly bounded field degree $[\Q(P_i) : \Q] \le d_0$ and height $\max_{1 \le \ell \le m} h(P_{i,\ell}) = O(H_i)$.
+Let $P := [(P_i)] \in T^m(\Omega)$, let $Z := \loc_k(P) \subseteq T^m_k$ be the smallest irreducible closed $k$-subvariety containing $P$, and let $Z_i \subseteq T^m_{\Qbar}$ be the indexwise varieties obtained by choosing a finite set of defining equations for $Z$ over $k$.
+Then for $\mathscr{U}$-a.e.\ $i$, $Z_i$ is irreducible of dimension $\dim Z$ containing $P_i$, and
+\begin{equation}\label{eq:locus-budget}
+  s(Z_i) - \dim Z_i \le s(P_i),
+\end{equation}
+where $s(Z_i)$ and $s(P_i)$ denote the dimensions of the smallest torsion cosets at each individual index $i$.
+\end{lemma}
+
+\begin{proof}
+Because $k$ is algebraically closed, $Z_\Omega \subseteq T^m_\Omega$ is irreducible of dimension $\dim Z$ and contains $P$.
+Since irreducibility and dimension of a bounded-degree algebraic set are first-order properties in $\mathrm{ACF}_0$~\cite{vdDS84}, \L o\'s's theorem transfers these properties to $Z_i \subseteq T^m_{\Qbar}$ for $\mathscr{U}$-a.e.\ $i$.
+
+Fix a constant $M_0 \ge 1$ such that $\max_{1 \le \ell \le m} h(P_{i,\ell}) \le M_0 H_i$ for $\mathscr{U}$-a.e.\ $i$.
+At each index $i$, put $F_i := \Q(P_i)$ (so $[F_i : \Q] \le d_0$), let $\Gamma_i := \langle P_{i,1}, \dots, P_{i,m} \rangle \subset F_i^\times$, and note that $r_i := \rk(\Gamma_i / \Gamma_{i,\mathrm{tors}}) = s(P_i) \in \{0, \dots, m\}$, so $r_i = r$ is constant along $\mathscr{U}$.
+Consider the logarithmic place map $\iota_i : \Gamma_i \to \R^{M_{F_i}}$ sending $\gamma \mapsto \bigl(\frac{d_v}{[F_i:\Q]} \log |\gamma|_v\bigr)_{v \in M_{F_i}}$ equipped with the $\ell^1$-norm $\|\cdot\|_1$.
+By the product formula, $\|\iota_i(\gamma)\|_1 = 2 h(\gamma)$ for all $\gamma \in \Gamma_i$.
+By Northcott's theorem, there exists $c_0(d_0) > 0$ such that every non-torsion $\gamma \in F_i^\times$ satisfies $h(\gamma) \ge c_0(d_0)$, so $\Lambda_i := \iota_i(\Gamma_i)$ is a discrete lattice of rank $r$ in the finite-dimensional normed space $(\R \Lambda_i, \|\cdot\|_1)$.
+By \Cref{lem:reduced-basis}\textup{(i)}, choose a $\Z$-basis $b_{i,1}, \dots, b_{i,r}$ of $\Lambda_i$ obeying~\eqref{eq:reduced-basis} with constant $C_r$, and lift $b_{i,j}$ to elements $\gamma_{i,j} \in \Gamma_i \subset F_i^\times$.
+Then for every $1 \le \ell \le m$,
+\[
+  P_{i,\ell} = \zeta_{i,\ell} \prod_{j=1}^r \gamma_{i,j}^{e_{i,\ell,j}}
+\]
+with $\zeta_{i,\ell} \in \Gamma_{i,\mathrm{tors}} \subset F_i^\times$ (hence of uniformly bounded order depending only on $d_0$) and integers $e_{i,\ell,j} \in \Z$ satisfying
+\begin{equation}\label{eq:exp-control}
+  |e_{i,\ell,j}|\, h(\gamma_{i,j}) \le C_r h(P_{i,\ell}) \le C_r M_0 H_i.
+\end{equation}
+Because $\iota_i(P_{i,1}), \dots, \iota_i(P_{i,m})$ generate $\Lambda_i$, for each $j \in \{1, \dots, r\}$ there exists at least one $\ell$ with $e_{i,\ell,j} \ne 0$, whence~\eqref{eq:exp-control} gives $h(\gamma_{i,j}) \le C_r M_0 H_i$.
+
+Relabeling $1, \dots, r$ (constant along $\mathscr{U}$), there exists $0 \le g \le r$ such that $\lim_{\mathscr{U}} h(\gamma_{i,j}) / H_i > 0$ for $1 \le j \le g$ and $h(\gamma_{i,j}) = o_{\mathscr{U}}(H_i)$ for $g + 1 \le j \le r$.
+In particular, $\gamma_j := [(\gamma_{i,j})] \in k^\times$ for $g + 1 \le j \le r$.
+For $1 \le j \le g$, \eqref{eq:exp-control} bounds $|e_{i,\ell,j}|$ by a standard constant for $\mathscr{U}$-a.e.\ $i$, so the $m \times g$ integer matrix $E := (e_{\ell,j})_{1 \le \ell \le m,\, 1 \le j \le g}$ is constant along $\mathscr{U}$.
+Because the $m$ rows of the full $m \times r$ exponent matrix span $\Z^r$, the submatrix $E$ has full column rank $g$.
+
+If $g = m$, then $r = m$ and $s(Z_i) - \dim Z_i \le m = r = s(P_i)$ holds trivially.
+Assume $g < m$, and choose a fixed $(m - g) \times m$ integer matrix $A$ of full row rank $m - g$ spanning the left integer kernel of $E$ (so $A E = 0$).
+Set $Q_i := P_i^A \in T^{m-g}(\Qbar)$ and $Q := P^A = [(Q_i)] \in T^{m-g}(\Omega)$.
+Because $A E = 0$, the generators $\gamma_{i,1}, \dots, \gamma_{i,g}$ cancel in $Q_i$, so every coordinate of $Q_i$ is a product of a bounded-order root of unity and integer powers of $\gamma_{i,g+1}, \dots, \gamma_{i,r}$.
+Put $t := \trdeg_k k(Q)$; clearly $\dim Z = \trdeg_k k(P) \ge t$.
+By \Cref{lem:ultrapower-mult-ind}, $\dim_\Q\bigl(\langle Q_1, \dots, Q_{m-g} \bmod k^\times \rangle \otimes \Q\bigr) = t$.
+If $m - g - t = 0$, then $s(Z_i) \le m = t + g \le t + r$ already gives $s(Z_i) - \dim Z_i \le r = s(P_i)$.
+Otherwise $m - g - t \ge 1$, and there exists a standard $(m - g - t) \times (m - g)$ integer matrix $B$ of full row rank $m - g - t$ such that $c := Q^B = P^{BA} \in (k^\times)^{m-g-t}$.
+Since $P$ is generic in $Z$ over $k$, the character tuple $X^{BA}$ is identically equal to $c$ on $Z$.
+Representing $c = [(c_i)]$ by $c_i := P_i^{BA} = Q_i^B$, \L o\'s's theorem implies that $X^{BA} \equiv c_i$ on $Z_i$ for $\mathscr{U}$-a.e.\ $i$.
+
+At each such index $i$, every coordinate of $c_i = Q_i^B$ belongs to $\langle \Gamma_{i,\mathrm{tors}}, \gamma_{i,g+1}, \dots, \gamma_{i,r} \rangle$, which has rank at most $r - g$ modulo torsion.
+Hence the kernel of $\Z^{m-g-t} \to \langle c_{i,1}, \dots, c_{i,m-g-t} \rangle / \text{tors}$ has rank at least $\max(0, (m - g - t) - (r - g)) = \max(0, m - t - r)$.
+Choosing an integer matrix $D_i$ whose rows span this kernel, the character tuple $X^{D_i B A}$ takes constant torsion values on $Z_i$, and because $B A$ has full row rank $m - g - t$, the matrix $D_i B A$ has rank at least $\max(0, m - t - r)$.
+Therefore $s(Z_i) \le m - \max(0, m - t - r) \le t + r$.
+Subtracting $\dim Z_i = \dim Z \ge t$ gives $s(Z_i) - \dim Z_i \le r = s(P_i)$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:torus-chow}}{Theorem 1.1}}\label{subsec:proof-chow}
+
+We now restate and prove \Cref{thm:torus-chow}.
+
+\thmtoruschow*
+
+\begin{proof}
+Fix an optimal subvariety $W \in \Opt(Y)$, and let $Y_0$ be an irreducible component of $Y$ containing $W$.
+Because $Y$ is locally closed in $T^m$ and $Y_0$ is closed in $Y$, $Y_0$ is locally closed in $T^m$ (hence open in $\overline{Y_0}^{T^m}$) and $W$ is optimal in $Y_0$.
+Replacing $Y_0$ and $W$ by their Zariski closures $\overline{Y_0}^{T^m}$ and $\overline{W}^{T^m}$ in $T^m$ preserves optimality: any irreducible closed strict enlargement $\overline{W}^{T^m} \subsetneq V \subseteq \overline{Y_0}^{T^m}$ meets the nonempty open subset $Y_0 \subseteq \overline{Y_0}^{T^m}$ in an irreducible relatively closed strict enlargement $V \cap Y_0$ of $W$ inside $Y_0$ with $\dim(V \cap Y_0) = \dim V$ and $s(V \cap Y_0) = s(V)$, so $\delta(V) = \delta(V \cap Y_0) > \delta(W) = \delta(\overline{W}^{T^m})$.
+By \Cref{lem:param-strat}\textup{(i)}, $\overline{Y_0}^{T^m}$ is defined over a number field $K_0$ of bounded degree $[K_0:\Q] \le d'_0$ by boundedly many equations of bounded degree and coefficient height $O(L)$.
+Passing to each irreducible component of $Y$ separately (whose count is bounded by $(m, N_0, D_0)$), we may assume without loss of generality that $Y$ and $W$ are irreducible and closed in $T^m$, defined over a number field $K_0$ with $[K_0 : \Q] \le d'_0$.
+
+\paragraph{Step 1: Uniform degree, count, field-degree, and coset-quotient finiteness.}
+By \Cref{subsec:heights}, $T^m \hookrightarrow \PP^m$ is a connected mixed Shimura variety at congruence level on its canonical model.
+Since $\deg(\overline{Y})$ is bounded by a constant depending only on $(m, N_0, D_0)$, \Cref{in:ezp}\textup{(i)} bounds both $|\Opt(Y)|$ and $\deg(\overline{W})$ by a constant $D_1 = D_1(m, N_0, D_0)$, proving~\textup{(i)}.
+Each $W \in \Opt(Y)$ is an irreducible component of $Y \cap \langle W \rangle$, hence is defined over $\Qbar$ by \Cref{in:ezp}\textup{(ii)}.
+Moreover, for every $\sigma \in \Gal(\Qbar / K_0)$, $W^\sigma$ lies in $\Opt(Y^\sigma) = \Opt(Y)$, so the Galois orbit of the normalized Chow point $\Ch(\overline{W})$ over $K_0$ has size at most $|\Opt(Y)| \le D_1$.
+Thus the Chow coordinates of $\overline{W}$ lie in a number field of degree at most $d_1 := d'_0 D_1$, proving~\textup{(ii)}.
+
+Now consider the saturated constant-character lattice $M_W := \{v \in \Z^m : y^v \text{ is constant on } W\}$ of rank $b \in \{0, \dots, m\}$.
+By \Cref{lem:divisor-finite}, $M_W$ belongs to the finite set $\mathscr{M}(m, D_1)$.
+For each lattice $M \in \mathscr{M}(m, D_1)$ of rank $b$, fix once and for all a $\Z$-basis forming a $b \times m$ integer matrix whose rows extend to $\GL_m(\Z)$, defining a surjective torus homomorphism $\pi_M : T^m \to T^b$ with connected kernel $\ker \pi_M$ of dimension $m - b$.
+Write $\pi := \pi_{M_W} : T^m \to T^b$, so that $\pi(W) = \{\xi\}$ for a single point $\xi \in T^b(\Qbar)$.
+Since $\pi$ is defined over $\Q$ and $W$ is defined over its Chow field of degree at most $d_1$, we have $[\Q(\xi) : \Q] \le d_1$.
+Every character taking a torsion value on $W$ is in particular constant on $W$, hence lies in $M_W$ and factors uniquely through $\pi$, which yields
+\begin{equation}\label{eq:s-coset}
+  s(W) = m - b + s(\xi).
+\end{equation}
+Furthermore, $W$ must be an irreducible component of $Y \cap \pi^{-1}(\xi)$: any irreducible closed $V$ with $W \subsetneq V \subseteq Y \cap \pi^{-1}(\xi)$ satisfies $\pi(V) = \{\xi\}$, hence $s(V) \le m - b + s(\xi) = s(W)$ while $\dim V > \dim W$, contradicting optimality of $W$ in $Y$.
+If $b = 0$, then $W = Y$ and~\textup{(iii)} follows from \Cref{lem:param-strat}\textup{(i)}.
+For $b \ge 1$, once we prove $h(\xi) = \max_{1 \le j \le b} h(\xi_j) \le C_0 L$, \Cref{lem:param-strat}\textup{(i)} applied to $Y \cap \pi^{-1}(\xi)$ (with $\pi$ from the finite set $\mathscr{M}(m, D_1)$) immediately yields $h_{\mathrm{Chow}}(\overline{W}) \le C L$.
+
+\paragraph{Step 2: Ultrapower enlargement and defect contradiction.}
+Suppose for contradiction that no constant $C_0$ bounds $h(\xi) / L$.
+Then there exists a sequence of inputs $(Y_i, W_i, \xi_i, \pi_i, L_i)$ with $L_i \ge 2$ and $H_i := h(\xi_i)$ satisfying $H_i / L_i \to \infty$ (in particular $H_i \to \infty$ and $L_i = o(H_i)$).
+Fix a non-principal ultrafilter $\mathscr{U}$ on $\N$, and work in the small-height subfield $k \subset \Omega = \prod_{\mathscr{U}} \Qbar$ of \Cref{subsec:ultrapower} at scale $H_i$.
+Because $\pi_i$ ranges over a finite set, $\pi_i = \pi : T^m \to T^b$ ($b \ge 1$) is constant along $\mathscr{U}$.
+Because $Y_i$ and $W_i$ have uniformly bounded degrees $\deg(\overline{W}_i) \le D_1$ (hence uniformly bounded defining equation counts and degrees, e.g., via Chow equations), their ultrapowers define irreducible closed subvarieties $W \subseteq Y \subseteq T^m_\Omega$ of dimensions $\dim W = \dim W_i$ and $\dim Y = \dim Y_i$, with $\pi(W) = \{\xi\}$ where $\xi := [(\xi_i)] \in T^b(\Omega)$.
+Crucially, because $Y_i$ has bounded number-field degree and coefficient height $L_i = o_{\mathscr{U}}(H_i)$, the variety $Y$ is \emph{defined over $k$} (and $\pi$ is defined over $\Q \subset k$).
+
+Set $Z := \loc_k(\xi) \subseteq T^b_k$.
+Because $h(\xi_i) = H_i$, some fixed coordinate $\xi_{i,j}$ satisfies $h(\xi_{i,j}) = H_i$ along $\mathscr{U}$, so $\xi_j \notin k$; since $k$ is algebraically closed, $\xi_j$ is transcendental over $k$, giving $\dim Z = \trdeg_k k(\xi) \ge 1$.
+Now embed $\Omega$ into a larger algebraically closed field $\widetilde{\Omega}$ and choose a generic point $w \in W(\widetilde{\Omega})$ of $W$ over $\Omega$ (so $\trdeg_\Omega \Omega(w) = \dim W$).
+Put $U := \loc_k(w) \subseteq T^m_k$.
+Then:
+\begin{itemize}
+  \item $W \subseteq U_\Omega \subseteq Y$ (since $w \in W \subseteq Y$, $Y$ is defined over $k$, and $w$ is generic in $W$ over $\Omega$);
+  \item $\overline{\pi(U)} = Z$ (since $\pi(w) = \xi$ and $\pi$ is defined over $k$);
+  \item since $k(\xi) \subseteq k(w)$ and $k(\xi) \subseteq \Omega$, additivity of transcendence degree gives, without any flatness hypothesis on $Y \to \pi(Y)$,
+  \begin{equation}\label{eq:flatness-free}
+    \dim U = \trdeg_k k(w) = \trdeg_k k(\xi) + \trdeg_{k(\xi)} k(\xi, w) \ge \dim Z + \trdeg_\Omega \Omega(w) = \dim Z + \dim W.
+  \end{equation}
+\end{itemize}
+In particular, $\dim U \ge \dim W + 1 > \dim W$, so $W \subsetneq U_\Omega \subseteq Y$.
+
+Choose finite systems of defining equations over $k$ for $Z$ and $U$, yielding indexwise varieties $Z_i \subseteq T^b_{\Qbar}$ and $U_i \subseteq T^m_{\Qbar}$.
+By \L o\'s's theorem in $\mathrm{ACF}_0$, for $\mathscr{U}$-a.e.\ $i$ the varieties $Z_i$ and $U_i$ are irreducible, satisfy $W_i \subsetneq U_i \subseteq Y_i$ and $\pi(U_i) \subseteq Z_i$, and obey $\dim U_i = \dim U \ge \dim W_i + \dim Z_i$.
+Because $\pi(U_i) \subseteq Z_i$ and $\dim \ker \pi = m - b$, pulling back the minimal torsion coset of $Z_i$ gives $s(U_i) \le m - b + s(Z_i)$.
+Applying \Cref{lem:locus-budget} to $\xi_i \in T^b(\Qbar)$ (which has $[\Q(\xi_i):\Q] \le d_1$ and $h(\xi_i) = H_i$) yields $s(Z_i) - \dim Z_i \le s(\xi_i)$ for $\mathscr{U}$-a.e.\ $i$.
+Combining these inequalities with~\eqref{eq:s-coset} gives, for $\mathscr{U}$-a.e.\ $i$,
+\[
+  \delta(U_i) = s(U_i) - \dim U_i \le \bigl(m - b + s(Z_i)\bigr) - (\dim W_i + \dim Z_i) \le m - b + s(\xi_i) - \dim W_i = \delta(W_i).
+\]
+Since $W_i \subsetneq U_i \subseteq Y_i$, this contradicts the optimality of $W_i$ in $Y_i$ and completes the proof of \Cref{thm:torus-chow}.
+\end{proof}
+
+\subsection{Logarithmic Parameter Towers and Dual Height Formats}\label{subsec:log-towers}
+
+To apply \Cref{thm:torus-chow} (and, for \Cref{sec:fixed-exponent}, the Vojta-free polynomial bound \Cref{in:poly-enum}) in the presence of transcendental logarithmic parameters, we formalize the notion of a logarithmic parameter tower in both \emph{linear-height} and \emph{polynomial-height} formats.
+
+\begin{definition}[Logarithmic Parameter Tower and Height Formats]\label{def:tower-format}
+Let $b \ge 0$ be an integer, and let $T = (\pi, \theta_1, \dots, \theta_b) \in \C^{b+1}$ be a tuple of $\Q$-linearly independent complex numbers with $|\RePart \theta_j| \le \pi$ ($1 \le j \le b$) and $\lambda_j := e^{i\theta_j} \in \overline{\Q(\pi, \theta_1, \dots, \theta_{j-1})}$.
+By \Cref{in:schanuel} applied to $i\pi, i\theta_1, \dots, i\theta_b$, the entries of $T$ are algebraically independent over $\Q$, and $\lambda_1, \dots, \lambda_b$ are multiplicatively independent modulo roots of unity.
+
+Fix format parameters $(b_0, N_0, D_0, d_0, C_{\mathrm{fmt}})$ with $b \le b_0$, and let $L \ge 2$.
+We say that a finite tuple $c = (c_1, \dots, c_q) \in \overline{\Q(T)}^q$ is in \emph{linear-height format} (resp.\ \emph{polynomial-height format}) of budget $L$ over $T$ if $(T, c)$ lies on a \emph{generically finite dominant} irreducible algebraic correspondence $\cP \subset \A^{b+1} \times \A^q$ (meaning $\dim \cP = b + 1$ and $\pr_1(\cP)$ is Zariski dense in $\A^{b+1}$) defined over a number field $K$ ($[K:\Q] \le d_0$) by at most $N_0$ equations of degree at most $D_0$ and coefficient height at most $C_{\mathrm{fmt}} L$ (resp.\ $L^{C_{\mathrm{fmt}}}$), and similarly each $\lambda_j$ is given in this format over $(\pi, \theta_1, \dots, \theta_{j-1})$.
+A constructible or locally closed algebraic set $Y \subseteq \C^{m_1} \times T^{m_2}$ is in linear-height (resp.\ polynomial-height) format over $T$ of budget $L$ if it is defined by a Boolean formula of length at most $N_0$ whose atoms are Laurent polynomial equations of degree at most $D_0$ with coefficient tuple in linear-height (resp.\ polynomial-height) format of budget $L$ over $T$.
+\end{definition}
+
+We record explicitly how the number-field parameter stratification (\Cref{lem:param-strat}) transfers to varieties defined over $K_T := \overline{\Q(T)}$.
+
+\begin{corollary}[Format Preservation over Logarithmic Towers]\label{cor:tower-strat}
+Fix format parameters and a fixed $\Q$-morphism $\pi : \A^{m_1} \times T^{m_2} \to \A^{k_1} \times T^{k_2}$.
+If $Y \subseteq \C^{m_1} \times T^{m_2}$ is in linear-height (resp.\ polynomial-height) format of budget $L \ge 2$ over $T$, then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item every geometric irreducible component $Y_0$ of $Y$ over $K_T$ and its Zariski closure in $\C^{m_1} \times T^{m_2}$ or $\PP^{m_1+m_2}$ lie in linear-height (resp.\ polynomial-height) format of budget $L$ over $T$;
+  \item every fiber-dimension stratum $S_f := \{y \in \pi(Y) : \dim(\pi^{-1}(y) \cap Y) = f\}$ is a union of boundedly many locally closed subsets in $\C^{k_1} \times T^{k_2}$, each in linear-height (resp.\ polynomial-height) format of budget $L$ over $T$;
+  \item evaluating a bounded-degree polynomial map with coefficients in a bounded-degree number field of height $O(L)$ (resp.\ $L^{O(1)}$) at a tuple in linear-height (resp.\ polynomial-height) format over $T$, or evaluating a constant monomial character $y^v$ on an irreducible $W \subseteq T^m$ in that format over $K_T$, produces a tuple in linear-height (resp.\ polynomial-height) format of budget $L$ over $T$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Let $(T, c) \in \cP \subset \A^{b+1} \times \A^N$ be the generically finite dominant correspondence over $K$ ($[K:\Q] \le d_0$, height $O(L)$, resp.\ $L^{O(1)}$) carrying the coefficient tuple $c$ of $Y$.
+Since the entries of $T$ are algebraically independent over $\Q$, $(T, c)$ is a generic point of $\cP$ over $\Qbar$.
+Pull back the fixed finite $\Q$-defined Noetherian stratification $(U_\alpha, \varphi_\alpha : \widetilde{U}_\alpha \to U_\alpha, g_\alpha)$ of $\A^N_\Q$ constructed in the proof of \Cref{lem:param-strat} along the projection $\cP \to \A^N$: let $U_\alpha$ be the unique stratum containing $c \in \A^N(K_T)$ and pick a lift $\tilde{c} \in \widetilde{U}_\alpha(K_T)$ with $\varphi_\alpha(\tilde{c}) = c$, so the output coefficients of $Y_0$, its closure, or the locally closed DNF pieces of $S_f$ are given by $g_\alpha(\tilde{c})$.
+Because $(T, c)$ is generic in the irreducible variety $\cP$ over $\Qbar$, the preimage $\cP_\alpha := \cP \cap (\A^{b+1} \times U_\alpha)$ is a nonempty Zariski-open subset of $\cP$ (even if $U_\alpha$ is a lower-dimensional stratum).
+Form the fiber-product graph
+\[
+  \mathcal{Q} := \bigl\{(t, x, \tilde{x}, z) \in \cP_\alpha \times \widetilde{U}_\alpha \times \A^M : \varphi_\alpha(\tilde{x}) = x,\; z = g_\alpha(\tilde{x})\bigr\},
+\]
+which is defined over $K$ with bounded degree and height $O(L)$ (resp.\ $L^{O(1)}$); since $\varphi_\alpha : \widetilde{U}_\alpha \to U_\alpha$ is finite \'etale and $z = g_\alpha(\tilde{x})$ is a morphism graph, $\mathcal{Q} \to \cP_\alpha$ is finite \'etale, so every irreducible component $\mathcal{Q}_0$ of $\mathcal{Q}$ has $\dim \mathcal{Q}_0 = \dim \cP = b + 1$.
+Applying the number-field \Cref{lem:param-strat}\textup{(i)} to $\mathcal{Q}$ produces the irreducible component $\mathcal{Q}_0$ containing $(T, c, \tilde{c}, g_\alpha(\tilde{c}))$, and projecting $\mathcal{Q}_0$ to $\A^{b+1} \times \A^M$ via \Cref{lem:param-strat}\textup{(iii)} yields an irreducible closure $\overline{\pr(\mathcal{Q}_0)}$ over a bounded-degree number field of height $O(L)$ (resp.\ $L^{O(1)}$) carrying $(T, g_\alpha(\tilde{c}))$; since $\dim \overline{\pr(\mathcal{Q}_0)} \le \dim \mathcal{Q}_0 = b + 1$ while $\trdeg_{\Qbar}\Qbar(T) = b + 1$, we have $\dim \overline{\pr(\mathcal{Q}_0)} = b + 1$ and $\overline{\pr(\mathcal{Q}_0)}$ is generically finite dominant over $\A^{b+1}$.
+For~\textup{(iii)}, the graph $z = F(x)$ over $\cP$ of a bounded-degree polynomial map $F$ with coefficients in a bounded-degree number field of height $O(L)$ (resp.\ $L^{O(1)}$) is isomorphic to $\cP$ of dimension $b + 1$, so its projection closure in $\A^{b+1} \times \A^{q'}$ is generically finite dominant over $\A^{b+1}$ in the same height format by \Cref{lem:param-strat}\textup{(i),(iii)}.
+Likewise, if $y^v$ takes a constant value $\eta \in K_T$ on an irreducible $W \subseteq T^m$ with generic point $w$ over $K_T$, spread $W$ out to the unique irreducible dominant component $\cW := \loc_{\Qbar}(T, c, w) \subseteq \cP \times T^m$ (via \Cref{lem:param-strat}\textup{(i)}); then the image of $\cW$ under $((t, x), y) \mapsto (t, y^v)$ in $\A^{b+1} \times \A^1$ is irreducible with generic point $(T, \eta)$, so its Zariski closure has dimension $\trdeg_{\Qbar}\Qbar(T, \eta) = b + 1$, is generically finite dominant over $\A^{b+1}$, and equals the closure of the generic fiber-dimension stratum $S_{\dim W}$ in the same height format by number-field \Cref{lem:param-strat}\textup{(iii)}.
+\end{proof}
+We first verify that adjoining a new principal logarithm either extends the tower or expresses it as a rational combination of $T$ with polynomial-size integer coefficients---crucially, using \emph{only} $|\RePart \theta| \le \pi$ and requiring no bound on $|\ImPart \theta|$ (hence completely independent of \Cref{in:qeg3-sep}).
+
+\begin{lemma}[Adjoining a Logarithm to a Tower]\label{lem:add-log}
+Fix format parameters and a logarithmic parameter tower $T = (\pi, \theta_1, \dots, \theta_b)$ in linear-height (resp.\ polynomial-height) format of budget $L \ge 2$.
+Let $c \in \overline{\Q(T)}^\times$ be in the same format of budget $L$, and let $\theta \in \C$ satisfy $e^{i\theta} = c$ and $|\RePart \theta| \le \pi$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $\theta \notin \spn_\Q(\pi, \theta_1, \dots, \theta_b)$, then $T' := (\pi, \theta_1, \dots, \theta_b, \theta)$ is a logarithmic parameter tower in the same format of budget $L$.
+  \item If $\theta \in \spn_\Q(\pi, \theta_1, \dots, \theta_b)$, then there exist integers $a \in \Z_{\ge 1}$ and $a_0, a_1, \dots, a_b \in \Z$ satisfying
+  \[
+    a \theta = 2 a_0 \pi - \sum_{j=1}^b a_j \theta_j \qquad\text{with}\qquad \max\bigl(a, |a_0|, |a_1|, \dots, |a_b|\bigr) \le C L^{C_1},
+  \]
+  where $C, C_1$ depend only on the fixed format (with $C_1 = b$ in the linear-height format).
+  In particular, the logarithmic heights of the rational coefficients $2a_0/a, -a_j/a$ are $O(\log L)$, so for every $k \in \Z$, the branch $t = \theta + 2\pi k$ lies in linear-height (resp.\ polynomial-height) format over $T$ of budget $L + \log(2 + |k|)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~\textup{(i)} is immediate from \Cref{def:tower-format}.
+For~\textup{(ii)}, assume $\theta \in \spn_\Q(\pi, \theta_1, \dots, \theta_b)$, and write $H_* := C_0 L$ in linear-height format (resp.\ $H_* := L^{C_0}$ in polynomial-height format).
+Let $V := \loc_{\Qbar}(T, \lambda_1, \dots, \lambda_b, c) \subset \A^{b+1} \times T^{b+1}$.
+Since $T$ is algebraically independent over $\Q$ and $\lambda_1, \dots, \lambda_b, c$ are carried by generically finite dominant correspondences over bounded-degree number fields of height $O(H_*)$, forming their fiber product over $\A^{b+1}$ over the compositum number field and applying number-field \Cref{lem:param-strat}\textup{(i)} implies that $\overline{V}$ has bounded degree $D_1$, bounded field-of-definition degree $d_1$, and defining height $O(H_*)$.
+Apply \Cref{lem:divisor-finite} to the closure $\overline{\pr_{T^{b+1}}(V)}^{T^{b+1}}$: the saturated lattice $N := \{v \in \Z^{b+1} : (\lambda_1, \dots, \lambda_b, c)^v \in \Qbar^\times\}$ belongs to a fixed finite list of lattices, with a fixed bounded $\Z$-basis $v_1, \dots, v_\ell \in \Z^{b+1}$ ($\ell \le b + 1$).
+For each $1 \le r \le \ell$, the monomial $\mu_r := (\lambda_1, \dots, \lambda_b, c)^{v_r} \in \Qbar^\times$ is constant on $V$; evaluating at a bounded-format sample point of $V$ (\Cref{lem:param-strat}\textup{(iv)}) shows that $\mu_1, \dots, \mu_\ell$ lie in a common number field $K_1$ of bounded degree $[K_1 : \Q] \le d_2$ and satisfy $h(\mu_r) = O(H_*)$.
+
+Because $\pi, \theta_1, \dots, \theta_b$ are $\Q$-linearly independent while $\theta \in \spn_\Q(\pi, \theta_1, \dots, \theta_b)$, the lattice of multiplicative relations among $(\lambda_1, \dots, \lambda_b, c)$ modulo torsion has rank exactly $1$, and every such relation lies in $N = \spn_\Z\{v_1, \dots, v_\ell\}$.
+Thus $\Gamma_\mu := \langle \mu_1, \dots, \mu_\ell \rangle \subset K_1^\times$ has rank exactly $\ell - 1$ modulo torsion (in particular $\ell \ge 1$).
+If $\ell = 1$, then $\mu_1$ is already a root of unity in $K_1^\times$, so $u := (1)$ gives a nonzero relation with $\|u\|_\infty = 1$.
+Assume $\ell \ge 2$. Under the logarithmic place embedding $\iota : \Gamma_\mu \to \R^{M_{K_1}}$ with $\ell^1$-norm $= 2 h(\cdot)$, Northcott's theorem gives a positive lower bound $2\eps_0 = 2 c_0(d_2) > 0$ on the norm of every non-torsion element, while $\|\iota(\mu_r)\|_1 \le C_2 H_*$.
+For any integer $M \ge 1$, the $(M + 1)^\ell$ combinations $\sum_{r=1}^\ell n_r \iota(\mu_r)$ ($n_r \in \{0, \dots, M\}$) lie in a ball of radius $\ell M C_2 H_*$ inside the $(\ell - 1)$-dimensional normed space $\R \iota(\Gamma_\mu)$.
+If all $(M+1)^\ell$ vectors were distinct, the balls of radius $\eps_0$ around them would be pairwise disjoint inside the ball of radius $\ell M C_2 H_* + \eps_0$, forcing $(M+1)^\ell \eps_0^{\ell-1} \le (\ell M C_2 H_* + \eps_0)^{\ell-1}$ by volume comparison.
+Taking $M := \lceil (2 \ell C_2 H_* / \eps_0)^{\ell - 1} \rceil = O(H_*^{\ell - 1})$ yields a contradiction, so two distinct tuples collide, producing a nonzero vector $u \in \Z^\ell$ with $\|u\|_\infty \le M$ such that $\prod_{r=1}^\ell \mu_r^{u_r}$ is a root of unity in $K_1^\times$.
+
+Raising to the uniformly bounded torsion exponent $N_1(d_2)$ of $K_1^\times$ and substituting back the bounded basis $v_1, \dots, v_\ell$ yields integers $a, a_1, \dots, a_b \in \Z$ with $c^a \prod_{j=1}^b \lambda_j^{a_j} = 1$ and $\max(|a|, |a_j|) = O(H_*^{\ell - 1}) = O(H_*^b)$.
+Since $\lambda_1, \dots, \lambda_b$ are multiplicatively independent modulo torsion, we must have $a \ne 0$; negating if necessary gives $a \ge 1$.
+Taking logarithms yields $a \theta + \sum_{j=1}^b a_j \theta_j = 2 a_0 \pi$ for some $a_0 \in \Z$.
+Finally, taking real parts and using $|\RePart \theta| \le \pi$ and $|\RePart \theta_j| \le \pi$ gives
+\[
+  2\pi |a_0| \le \Bigl(a + \sum_{j=1}^b |a_j|\Bigr) \pi \implies |a_0| \le \tfrac{1}{2}\Bigl(a + \sum_{j=1}^b |a_j|\Bigr) = O(H_*^b).
+\]
+Adding $2\pi k$ shifts the $\pi$-coefficient by $2k$, whose logarithmic height is $O(\log(2 + |k|))$, completing the proof.
+\end{proof}
+
+We now prove the transcendental parameter expansion theorem simultaneously for both linear-height format (yielding \Cref{cor:log-tower}, via \Cref{thm:torus-chow}) and polynomial-height format (using only \Cref{in:ezp,in:poly-enum}, without \Cref{in:vojta}).
+
+\begin{theorem}[Optimal Subvarieties over Logarithmic Parameter Towers]\label{thm:tower-opt}
+Fix format parameters $(b_0, m, N_0, D_0, d_0)$, let $T = (\pi, \theta_1, \dots, \theta_b)$ ($b \le b_0$) be a logarithmic parameter tower, and let $Y \subseteq T^m$ be a locally closed subset in linear-height (resp.\ polynomial-height) format of budget $L \ge 2$ over $T$.
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $|\Opt(Y)|$ and $\deg(\overline{W})$ for all $W \in \Opt(Y)$ are bounded by a constant $D_1$ independent of $L$;
+  \item every $\overline{W}$ ($W \in \Opt(Y)$) is defined over $\overline{\Q(T)}$ by equations in linear-height (resp.\ polynomial-height) format of budget $L$;
+  \item whenever a coordinate projection of $W$ admits a constant nonzero character, there exists a nonzero primitive character in a fixed finite list (independent of $L$) that is constant on that projection, and its constant value is in linear-height (resp.\ polynomial-height) format of budget $L$ over $T$.
+\end{enumerate}
+The polynomial-height version uses only \Cref{in:ezp,in:poly-enum,in:schanuel} and does not invoke \Cref{in:vojta}.
+\end{theorem}
+
+\begin{proof}
+Set $r := b + 1 = \trdeg_\Q \Q(T)$ and $K_T := \overline{\Q(T)}$.
+As in the opening of the proof of \Cref{thm:torus-chow}, passing to each irreducible component $Y_0$ of $Y$ over $K_T$ and taking Zariski closures $\overline{W}^{T^m} \subseteq \overline{Y_0}^{T^m}$ preserves optimality and height format (\Cref{cor:tower-strat}\textup{(i)}); hence we may assume $Y$ and $W$ are irreducible and closed in $T^m$.
+Part~\textup{(i)} follows directly from \Cref{in:ezp}\textup{(i)} over $\C$.
+Since $Y$ is defined over $K_T$ and $\langle W \rangle$ is defined over $\Qbar \subset K_T$, the component $W$ of $Y \cap \langle W \rangle$ is defined over $K_T$.
+
+Collect $T = (t_1, \dots, t_r)$ together with all nonconstant (i.e., transcendental over $\Qbar$) defining coefficients of $Y$ into a tuple $s = (s_1, \dots, s_f) \in K_T^f$ (note that $f$ is bounded solely by the fixed format parameters, and any omitted $\Qbar$-coefficients of $Y$ have bounded degree and height $O(L)$, resp.\ $L^{O(1)}$, by evaluating at a sample point of the correspondence $\cP$ via \Cref{lem:param-strat}\textup{(iv)}).
+Let $P_{\mathrm{param}} := \loc_{\Qbar}(s) \subset \A^f_{\Qbar}$.
+Then $\dim P_{\mathrm{param}} = r$, every coordinate $s_j$ is nonconstant on $P_{\mathrm{param}}$, and $Y$ is defined and geometrically irreducible over $\Qbar(P_{\mathrm{param}}) = \Qbar(s)$.
+Pick generic points $y$ of $Y$ and $w$ of $W$ over $K_T$ (in a larger algebraically closed field), and define the $\Qbar$-spreadings
+\[
+  \cY := \loc_{\Qbar}(y, s) \subseteq T^m \times P_{\mathrm{param}}, \qquad \cW := \loc_{\Qbar}(w, s) \subseteq \cY.
+\]
+By construction, $\dim \cY = \dim Y + r$, $\dim \cW = \dim W + r$, and the geometric generic fiber $\cY_s$ of $\cY \to P_{\mathrm{param}}$ is the single irreducible variety $Y$ itself (with no extra conjugate components, because $Y$ is geometrically irreducible over $\Qbar(s)$).
+By forming the fiber product over the compositum number field and applying number-field \Cref{lem:param-strat}\textup{(i)}, $\cY$ is defined over a number field $K_{\cY}$ of bounded degree $d'$ by bounded-degree equations of coefficient height $O(L)$ (resp.\ $L^{O(1)}$).
+
+Next, we embed the parameter coordinates $s_1, \dots, s_f$ into an enlarged torus via bounded integer shifts so that they introduce no new torsion relations on $\cW$.
+We claim that there exist integers $c_1, \dots, c_f \in \{0, 1, \dots, m + f\}$ such that $s_1 + c_1, \dots, s_f + c_f$ are multiplicatively independent in $\C(\cW)^\times$ modulo torsion and modulo $\langle y_1, \dots, y_m \rangle$.
+Inductively, suppose $c_1, \dots, c_{j-1}$ have been chosen, and let $G_{j-1} := \langle y_1, \dots, y_m, s_1+c_1, \dots, s_{j-1}+c_{j-1} \rangle \subseteq \C(\cW)^\times$, which has $\Q$-rank at most $m + j - 1 \le m + f - 1$ modulo torsion.
+Because $s_j$ is nonconstant on $P_{\mathrm{param}}$ and $\cW$ dominates $P_{\mathrm{param}}$, the element $s_j$ is transcendental over $\C$ inside $\C(\cW)$, so the $m + f + 1$ linear polynomials $s_j + c$ ($c = 0, 1, \dots, m + f$) are pairwise non-associate irreducibles in $\C[s_j]$ and hence multiplicatively independent modulo $\C^\times$ (in particular modulo torsion).
+At most $m + f - 1$ of them can lie in the $\Q$-span of $G_{j-1}$ modulo torsion, leaving a valid choice $c_j \in \{0, 1, \dots, m + f\}$.
+
+Fix such a shift tuple $c = (c_1, \dots, c_f) \in \{0, \dots, m+f\}^f$, delete the proper closed locus $\bigcup_{j=1}^f \{s_j + c_j = 0\}$ from $\cY$ and $\cW$, and regard the resulting closed subvarieties (still denoted $\cW \subseteq \cY$) inside the torus $T^{m+f}$ with coordinates $(y_1, \dots, y_m, s_1 + c_1, \dots, s_f + c_f)$.
+By our choice of $c$, every torsion-character relation $y^u (s + c)^v = \zeta$ on $\cW$ forces $v = 0$, and $y^u = \zeta$ holds on $\cW = \loc_{\Qbar}(w, s)$ if and only if $y^u = \zeta$ on $W$ (since $\zeta \in \Qbar \subset K_T$).
+Hence $s(\cW) = s(W) + f$ and
+\[
+  \delta(\cW) = s(\cW) - \dim \cW = \bigl(s(W) + f\bigr) - (\dim W + r) = \delta(W) + f - r.
+\]
+
+We claim that $\cW \in \Opt(\cY)$ inside $T^{m+f}$.
+Let $\cZ \subseteq \cY$ be any irreducible closed strict enlargement $\cW \subsetneq \cZ \subseteq \cY$ (possibly defined over $\C$).
+Replacing $\cZ$ by an irreducible component $\cZ'$ of $\cY \cap \langle \cZ \rangle$ containing $\cZ$ does not increase the defect ($\delta(\cZ') \le \delta(\cZ)$) and ensures that $\cZ'$ is defined over $\Qbar$ (since both $\cY$ and $\langle \cZ \rangle$ are defined over $\Qbar$).
+Hence we may assume $\cZ$ is defined over $\Qbar$.
+Since $\cW \subsetneq \cZ \subseteq \cY$, $\cZ$ dominates $P_{\mathrm{param}}$, and every torsion-character relation on $\cZ$ restricts to one on $\cW$, hence has $v = 0$.
+Consider the geometric generic fiber $\cZ_s \subseteq \cY_s = Y$ over $s \in P_{\mathrm{param}}$.
+Because $\cZ$ is irreducible over $\Qbar$ and dominates $P_{\mathrm{param}}$, every irreducible component of $\cZ_s$ has dimension $\dim \cZ - r$, and all irreducible components of $\cZ_s$ are conjugate under $\Gal(K_T / \Qbar(s))$.
+Since $w \in \cZ_s$, there is an irreducible component $Z$ of $\cZ_s$ containing $W = \loc_{K_T}(w)$, with $\dim Z = \dim \cZ - r > \dim \cW - r = \dim W$, so $W \subsetneq Z \subseteq Y$.
+Crucially, if a pure $y$-character relation $y^u = \zeta$ ($\zeta$ a root of unity) holds on $Z$, then because $y^u$ and $\zeta \in \Qbar$ are fixed by $\Gal(K_T / \Qbar(s))$, the relation $y^u = \zeta$ holds on every conjugate component of $\cZ_s$, hence on all of $\cZ_s$, and therefore on all of $\cZ$ by Zariski density.
+Consequently, the torsion-relation lattice of $\cZ$ in $\Z^{m+f}$ is $L(Z) \times \{0\}^f$, giving $s(\cZ) = s(Z) + f$ and
+\[
+  \delta(\cZ) = \bigl(s(Z) + f\bigr) - (\dim Z + r) = \delta(Z) + f - r > \delta(W) + f - r = \delta(\cW),
+\]
+by optimality of $W$ in $Y$.
+Therefore $\cW \in \Opt(\cY)$.
+
+Now apply \Cref{thm:torus-chow} (in linear-height format) or \Cref{in:ezp}\textup{(i)} together with \Cref{in:poly-enum} (in polynomial-height format) to $\cY \subset T^{m+f}$ for each of the finitely many shift tuples $c \in \{0, \dots, m+f\}^f$ (since $f$ is bounded solely by the fixed format parameters, \Cref{in:poly-enum} is invoked only on finitely many fixed tori $T^{m+f}$).
+In the polynomial-height branch, note two points: first, the equations of $\cY$ over $K_{\cY}$ ($[K_{\cY}:\Q] \le d'$, height $L^{O(1)}$) convert into dense number-field format of binary bit-length $L^{O(1)}$ by choosing a primitive element $\theta = \sum n_j \alpha_j$ with $0 \le n_j \le (d')^2$ and solving the bounded-size Vandermonde system for the power-basis representation of each coefficient; second, while \Cref{in:poly-enum} bounds $h_{\mathrm{Chow}}(\overline{\cW}) \le L^{O(1)}$, the $L$-independent bound $[K_{\cW} : \Q] \le d' D'_1$ on the Chow field degree comes from the $\Gal(\Qbar / K_{\cY})$-orbit of $\Ch(\overline{\cW})$ having size at most $|\Opt(\cY)| \le D'_1$ by \Cref{in:ezp}\textup{(i)}.
+In both branches, \Cref{lem:param-strat}\textup{(ii)} yields bounded degree, bounded number-field degree, and defining equations of height $O(L)$ (resp.\ $L^{O(1)}$) for $\cW$.
+Substituting $s$ and extracting the geometric irreducible component $W$ of the fiber $\cW_s$ over $K_T$ preserves linear-height (resp.\ polynomial-height) format by \Cref{cor:tower-strat}\textup{(i),(iii)}, proving~\textup{(ii)}.
+Finally, for~\textup{(iii)}, the Zariski closure of any coordinate projection of $W$ in the projected torus has bounded projective degree, so \Cref{lem:divisor-finite} provides a nonzero primitive constant character $v$ from a fixed finite list, and \Cref{cor:tower-strat}\textup{(iii)} certifies that its constant value $y^v|_W$ lies in linear-height (resp.\ polynomial-height) format of budget $L$ over $T$.
+\end{proof}
+
+\Cref{cor:log-tower} is precisely the linear-height case of \Cref{thm:tower-opt}.

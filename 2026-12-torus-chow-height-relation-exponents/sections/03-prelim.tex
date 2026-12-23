@@ -1,0 +1,257 @@
+\section{Preliminaries, External Inputs, and Reusable Tools}\label{sec:prelim}
+
+In this section we fix our height, Chow-form, and torus conventions (\Cref{subsec:heights}), record the exact verified statements of the external theorems invoked as black boxes (\Cref{subsec:external}), and prove three reusable technical lemmas (\Cref{subsec:tools}): norm-independent reduced lattice bases with complementary-minor covolumes, linear-height preservation under bounded algebraic operations via Noetherian parameter stratification, and divisor-matrix finiteness of constant-character lattices.
+
+\subsection{Heights, Chow Forms, and Algebraic Tori as Mixed Shimura Varieties}\label{subsec:heights}
+
+\paragraph{Absolute logarithmic Weil heights.}
+Let $K \subset \C$ be a number field with set of places $M_K$, normalized so that for each $v \in M_K$ the local degree is $d_v := [K_v : \Q_v]$ and $|\cdot|_v$ restricts to the standard archimedean or $p$-adic absolute value on $\Q$.
+For a projective point $x = [x_0 : \cdots : x_n] \in \PP^n(K)$, its \emph{absolute logarithmic Weil height} is
+\[
+  h(x) := \frac{1}{[K:\Q]} \sum_{v \in M_K} d_v \log \max_{0 \le j \le n} |x_j|_v,
+\]
+which is independent of the choice of $K$ and homogeneous representatives by the product formula~\cite[\S1.5]{BG06}.
+For an algebraic number $\alpha \in K$, we write $h(\alpha) := h([1:\alpha])$; for a tuple $\alpha = (\alpha_1, \dots, \alpha_m) \in K^m$, we write $h(\alpha) := \max_{1 \le j \le m} h(\alpha_j)$ (or $h(1 : \alpha_1 : \cdots : \alpha_m)$ when projective height is indicated explicitly; the two satisfy $h(\alpha) \le h(1:\alpha_1:\cdots:\alpha_m) \le \sum_{j=1}^m h(\alpha_j)$).
+Every root $\alpha \in \Qbar$ of a polynomial $a_0 T^e + a_1 T^{e-1} + \cdots + a_e = 0$ ($a_0 \ne 0$) over $K$ satisfies the standard Cauchy--ultrametric height bound (cf.~\cite[\S1.6]{BG06}):
+\begin{equation}\label{eq:root-height}
+  h(\alpha) \le h(a_0 : a_1 : \cdots : a_e) + \log 2.
+\end{equation}
+Indeed, at every archimedean place $v$ of $K(\alpha)$, if $|\alpha|_v > 1$ then
+\[
+  |a_0|_v |\alpha|_v^e \le \max_{1 \le j \le e} |a_j|_v \sum_{j=1}^e |\alpha|_v^{e-j} \le \Bigl(\max_{1 \le j \le e} |a_j|_v\Bigr) \frac{|\alpha|_v^e}{|\alpha|_v - 1},
+\]
+yielding $\max(1, |\alpha|_v) \le 2 \max_{0 \le j \le e} |a_j|_v / |a_0|_v$ (which also holds trivially when $|\alpha|_v \le 1$), while at every finite place $v$ the ultrametric inequality yields $\max(1, |\alpha|_v) \le \max_{0 \le j \le e} |a_j|_v / |a_0|_v$; averaging over places and applying the product formula to $a_0$ gives~\eqref{eq:root-height}.
+For a number field $F$, we write $d(F) = d_F := \frac{\log |\Disc(F)|}{[F:\Q]}$ for its logarithmic root discriminant, and for a finite set $S$ of finite prime ideals of $\cO_F$ we write
+\[
+  \sigma_F(S) := \frac{1}{[F:\Q]} \sum_{\mathfrak{p} \in S} \log N_{F/\Q}(\mathfrak{p}).
+\]
+For a point $x$ in an affine space or torus over an extension of a field $F$, we write $\loc_F(x)$ for the Zariski closure of $\{x\}$ over $F$ (the smallest irreducible closed $F$-subvariety containing $x$).
+For a Laurent polynomial $f(y) = \sum_{\alpha \in \Z^m} c_\alpha y^\alpha$, we define its \emph{degree} as $\max\{\sum_{j=1}^m |\alpha_j| : c_\alpha \ne 0\}$; multiplying by $(y_1 \cdots y_m)^{D_0}$ converts any Laurent polynomial of degree at most $D_0$ on $T^m$ into an ordinary polynomial of total degree at most $(m + 1) D_0$ with the identical coefficient tuple and height.
+
+\paragraph{Chow forms and Chow heights.}
+Let $\overline{W} \subseteq \PP^m$ be an irreducible projective variety of dimension $k \ge 0$ and degree $D$ defined over $\Qbar$.
+Its reduced Chow form $\Ch_{\overline{W}}(u^{(0)}, \dots, u^{(k)})$ is a multihomogeneous polynomial of degree $D$ in each of $k + 1$ dual hyperplane coordinate tuples $u^{(j)} = (u^{(j)}_0, \dots, u^{(j)}_m)$, uniquely determined up to a nonzero scalar by the condition that $\Ch_{\overline{W}}(u^{(0)}, \dots, u^{(k)}) = 0$ if and only if $\overline{W} \cap \bigcap_{j=0}^k \{u^{(j)} \cdot X = 0\} \ne \varnothing$.
+We define the \emph{projective Chow height} $h_{\mathrm{Chow}}(\overline{W})$ to be the absolute logarithmic projective Weil height of the coefficient vector of $\Ch_{\overline{W}}$ (the normalized Chow coordinates are the ratios of these coefficients by a chosen nonzero entry).
+Up to an additive constant depending only on $(m, D)$, this agrees with the canonical/alternative Chow heights of Philippon~\cite{Phi91,Phi95} and~\cite{BG06}.
+
+\paragraph{Tori as connected mixed Shimura varieties at congruence level.}
+We verify that the split algebraic torus $T^m = (\C^\times)^m$ equipped with its standard projective embedding $T^m \hookrightarrow \PP^m$, $(y_1, \dots, y_m) \mapsto [1 : y_1 : \cdots : y_m]$, is a connected mixed Shimura variety at neat congruence level whose special subvarieties are precisely the torsion cosets and whose canonical model over $\Qbar$ agrees with the standard torus coordinates.
+Following Pink~\cite[Definitions~2.1 and~2.4, Facts~2.6]{Pink90}, let $P := \Ga^m \rtimes \Gm$ over $\Q$ with $\Gm$ acting on $\Ga^m$ by scalar multiplication, so that the unipotent radical is $W = U = \Ga^m$ of weight $-2$ and the reductive quotient is $R = \Gm$.
+Take the base homomorphism $h_0 : \mathbb{S} = \Res_{\C/\R}\Gm \to \Gm{}_{,\R} \subset P_\R$ given by the norm character $z \mapsto z\bar{z}$ (on $\mathbb{S}_\C \cong \Gm \times \Gm$, $(z, w) \mapsto zw$, which in Pink's convention $z^{-p}w^{-q}$ gives Hodge type $(-1,-1)$ on $\Lie U$).
+Conjugating $h_0$ by $U(\C) = \C^m$ produces the connected domain $\cX^+ \cong \C^m$ with $P(\R)^+ = \R^m \rtimes \R_{>0}$.
+Choose the neat congruence subgroup $K_f := \Zhat^m \rtimes \{a \in \Zhat^\times : a \equiv 1 \pmod 3\} \subset P(\Af)$.
+Then $P(\Q) \cap K_f = \Z^m \rtimes \{1\}$ (the congruence modulo $3$ eliminates $-1$), so the connected component is $S = \Z^m \backslash \C^m \cong (\C^\times)^m$ via $u \mapsto e^{2\pi i u}$.
+
+For any mixed Shimura subdatum $(Q, \cY) \hookrightarrow (P, \cX)$, the group $Q \subset P$ surjects onto $\Gm$; setting $V := Q \cap \Ga^m \subseteq \Ga^m$, any Levi lift $\Gm \hookrightarrow Q$ is uniquely determined modulo $V$ by its image $(v_0, 2)$ at $2 \in \Q^\times$, since commutation with $(v_0, 2)$ forces the lift to be $t \mapsto ((t-1)v_0, t)$ for $v_0 \in \Q^m$.
+Conjugating $h_0$ by $(-v_0, 1)$ gives the $V(\C)$-orbit $-v_0 + V(\C) \subset \C^m$, whose image under $u \mapsto e^{2\pi i u}$ is the torsion coset $e^{-2\pi i v_0} \exp(2\pi i V(\C)) \subset T^m$; any Hecke translate $g \in P(\Af)$ mapping a connected component of a subdatum into the identity component $S$ lies in $P(\Q)_+ K_f$ and is absorbed by conjugating $(Q, \cY)$ inside $P(\Q)_+$, so conversely every torsion coset arises in this way.
+Finally, each coordinate projection $P \to \Ga \rtimes \Gm$ (with the same scalar level $\{a \equiv 1 \pmod 3\}$) is a morphism of mixed Shimura data, inducing a morphism of canonical models over $\Qbar$~\cite[Theorem~11.18]{Pink90}.
+The resulting product $\Qbar$-morphism $S \to S_1^m$ is a biholomorphism on $\C$-points between smooth algebraic varieties, hence an algebraic isomorphism over $\Qbar$.
+For $m = 1$, $S_1 \cong \C^\times$ has smooth projective compactification $\PP^1$ over $\Qbar$ with two boundary cusps and the special point $1 \in S_1(\Qbar)$ (\Cref{in:ezp} below); sending the two cusps to $0, \infty$ and $1$ to $1$ identifies $S_1 \cong \Gm$ over $\Qbar$ up to $y \mapsto y^{\pm 1}$ (the only holomorphic automorphisms of $\C^\times$ fixing $1$).
+Thus the standard projective embedding $T^m \hookrightarrow \PP^m$ is defined over $\Qbar$ on the canonical model.
+
+\subsection{Verified External Inputs}\label{subsec:external}
+
+We record the exact external theorems invoked in this paper; all hypotheses and numbering have been verified directly against the cited primary texts.
+
+\begin{theorem}[Truncated Vojta Inequality on the Geometric Open Locus; {\cite[Theorem~B and \S1.3]{OAI26-Vojta}}]\label{in:vojta}
+Let $(X, D)$ be a projective pair of log general type over a number field $K$, where $X$ is geometrically integral of positive dimension, $D \subsetneq X$ is a proper closed subset, and $H$ is an ample line bundle on $X$.
+Let $E(X, D) \subsetneq X$ be the union of $D$ and all positive-dimensional integral closed subvarieties $Z \subset X_{\overline{K}}$ not contained in $D$ that fail to be of log general type relative to $D$ (meaning that for a projective resolution $f : V \to Z \hookrightarrow X_{\overline{K}}$ with $\Delta := (f^{-1}D)_{\mathrm{red}}$ simple normal crossings, $K_V + \Delta$ is not big).
+Put $U := X \setminus E(X, D)$, and let
+\[
+  \tau := \inf_{Z, f} \sup\bigl\{t \ge 0 : K_V + \Delta - t f^* H \text{ is pseudoeffective}\bigr\} > 0,
+\]
+where the infimum runs over all positive-dimensional $Z$ meeting $U$ and all resolutions as above.
+Fix a proper model of $(X, D)$ over $\cO_{K, S_0}$ for a finite set of places $S_0$ containing all archimedean places.
+Then for every integer $r \ge 1$ and every real number $0 < c < \tau$,
+\[
+  c\, h_H(x) \le d(F) + N^{(1)}_{S_0}(D, x) + O_{X, D, H, S_0, r, c}(1)
+\]
+for every $x \in U(\overline{K})$ with $F = K(x)$ and $[F : K] \le r$, where
+\[
+  N^{(1)}_{S_0}(D, x) := \frac{1}{[F:\Q]} \sum_{\substack{w \nmid S_0 \\ x \bmod w \in D}} \log \#\kappa(w).
+\]
+\end{theorem}
+
+\begin{theorem}[Effective Degree Bound and Special-Closure Algebraicity; {\cite[Theorem~1.1 and Lemma~2.3]{OAI26-EZP}}]\label{in:ezp}
+Fix a complex mixed Shimura variety $S$ and a locally closed projective embedding $S \hookrightarrow \PP^N$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item There exists a recursive function $F_S : \N \to \N$ such that for every irreducible locally closed complex subvariety $Y \subseteq S$ of degree at most $d$,
+  \[
+    \sum_{W \in \Opt(Y)} \deg(\overline{W}) \le F_S(d).
+  \]
+  \item On a connected component at congruence level, every special subvariety is an irreducible closed algebraic subvariety defined over $\Qbar$ on the canonical model.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Polynomial Chow-Height Bound on Fixed Mixed Shimura Varieties; {\cite[Theorem~1.1]{HJ26-PolyEnum}}]\label{in:poly-enum}
+Fix a connected mixed Shimura variety $S$ at congruence level with a locally closed projective embedding $S \hookrightarrow \PP^N$ over $\Qbar$ on its canonical model.
+Given any locally closed subset $X \subseteq S$ (possibly reducible) encoded in dense number-field format of total binary bit-length $L \ge 2$, the number of optimal subvarieties $W \in \Opt(X)$, the degrees of $\overline{W}$, the field degrees $[K_W : \Q]$ of their normalized reduced Chow forms, and the logarithmic heights $h_{\mathrm{Chow}}(\overline{W})$ are all bounded by $\poly_S(L)$ (with exponent and constants depending only on $S$ and its embedding).
+\end{theorem}
+
+\begin{theorem}[Schanuel's Inequality; {\cite[Corollary~1.10]{QEGI}}, cf.\ {\cite[Theorem~1.1]{OAI26-Schanuel}}]\label{in:schanuel}
+For any complex numbers $z_1, \dots, z_m \in \C$,
+\[
+  \trdeg_\Q \Q(z_1, \dots, z_m, e^{z_1}, \dots, e^{z_m}) \ge \dim_\Q \spn_\Q\{z_1, \dots, z_m\}.
+\]
+\end{theorem}
+
+\begin{theorem}[Definable-Constant Separation in $\cR$; {\cite[Corollary~19.10(i)]{QEGIII}}]\label{in:qeg3-sep}
+For any fixed compact rational box $I = [-1,1]$, fixed number of restricted elementary coordinate graphs (exponential, sine, and cosine on fixed rational intervals), and fixed total variable count $s \ge 1$, there exists a polynomial $P_0$ such that whenever $c \in I$ is uniquely specified by a bounded first-order formula $\Phi_c(x)$ of total input bit-length $H \ge 2$ over dense integer polynomial atoms, every nonzero dense integer polynomial $P \in \Z[X]$ satisfies either $P(c) = 0$ or $|P(c)| > 2^{-P_0(H + \mathrm{size}(P))}$.
+\end{theorem}
+
+\begin{theorem}[Wilkie's Valuation Inequality for $T$-Convex Extensions; {\cite[\S5, Corollary~5.6]{vdD97}}, cf.\ {\cite[Fact~5.19]{Kap22}}]\label{in:wilkie-val}
+Let $T$ be a power-bounded o-minimal theory expanding the theory of real closed fields, with field of exponents $\Lambda$.
+Let $(K, \cO_K) \subseteq (M, \cO_M)$ be an extension of models of $T_{\mathrm{conv}}$ (where $\cO_K, \cO_M$ are $T$-convex valuation rings with value groups $\Gamma_K, \Gamma_M$), and suppose the $\dcl$-rank $\rk_T(M \mid K)$ is finite.
+Then
+\[
+  \dim_\Lambda(\Gamma_M / \Gamma_K) \le \rk_T(M \mid K).
+\]
+\end{theorem}
+
+\subsection{Three Reusable Technical Tools}\label{subsec:tools}
+
+We now prove three elementary, self-contained lemmas that will be invoked across \Cref{sec:torus-chow,sec:varying-relations,sec:fixed-exponent}.
+
+\begin{lemma}[Norm-Independent Reduced Lattice Basis and Complementary-Minor Covolumes]\label{lem:reduced-basis}
+Let $r \ge 0$ be an integer.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Reduced basis in any normed space.)}
+  There exists a constant $C_r \ge 1$ depending only on $r$ such that every discrete lattice $\Lambda$ of rank $r$ in a finite-dimensional real normed space $(W, \|\cdot\|)$ admits a $\Z$-basis $b_1, \dots, b_r$ satisfying
+  \begin{equation}\label{eq:reduced-basis}
+    |a_j|\, \|b_j\| \le C_r \|v\| \qquad \text{for all } v = \sum_{j=1}^r a_j b_j \in \Lambda \;\; (a_j \in \Z,\; 1 \le j \le r).
+  \end{equation}
+  \item \textup{(Basis length product in Euclidean space.)}
+  If $(W, \|\cdot\|_2)$ is Euclidean and $b_1, \dots, b_r$ satisfies~\eqref{eq:reduced-basis}, then $\prod_{j=1}^r \|b_j\|_2 \le (\sqrt{r}\, C_r)^r \det(\Lambda)$, where $\det(\Lambda)$ denotes the Euclidean covolume of $\Lambda$ in $\R\Lambda$ (with $\det(\{0\}) = 1$).
+  In particular, ordering $\|b_1\|_2 \le \cdots \le \|b_r\|_2$, for any $1 \le k \le r$ we have $\prod_{j=1}^k \|b_j\|_2 \le (\sqrt{r}\, C_r)^k \det(\Lambda)^{k/r}$.
+  \item \textup{(Complementary-minor covolume and orthogonal duality.)}
+  Let $E \in \Z^{\ell \times t}$ have full column rank $t$, and let $\Lambda_E := \{u \in \Z^\ell : u E = 0\}$ be its saturated left integer kernel of rank $\ell - t$.
+  Then
+  \[
+    \det(\Lambda_E) \le \Bigl(\sum_{|J| = t} (\det E_J)^2\Bigr)^{1/2},
+  \]
+  where $J$ ranges over all $t$-element row subsets of $E$.
+  Moreover, for every saturated sublattice $\Lambda \subseteq \Z^j$ and its orthogonal lattice $\Lambda^\perp := \{v \in \Z^j : m \cdot v = 0 \text{ for all } m \in \Lambda\}$, one has $\det(\Lambda^\perp) = \det(\Lambda) = \|\tilde{p}\|_2$, where $\tilde{p} \in \bigwedge^{\rk \Lambda^\perp} \Z^j$ is a primitive Pl\"ucker exterior product of a $\Z$-basis of $\Lambda^\perp$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(i)}, we induct on $r$.
+The cases $r = 0$ (vacuous) and $r = 1$ ($C_1 = 1$) are immediate.
+Suppose $r \ge 2$ and the claim holds for $r - 1$ with constant $C_{r-1}$.
+Since $\Lambda$ is discrete, choose a nonzero $b_1 \in \Lambda$ of minimal norm $\|b_1\|$.
+Then $b_1$ is primitive in $\Lambda$.
+Equip $\overline{W} := W / \R b_1$ with the quotient norm $\|\bar{w}\|_{\mathrm{q}} := \inf_{t \in \R} \|w - t b_1\|$, and set $\overline{\Lambda} := \Lambda / \Z b_1 \subset \overline{W}$.
+For any $w \in \Lambda \setminus \Z b_1$ and any $t \in \R$, choosing $n \in \Z$ with $|t - n| \le 1/2$ gives $w - n b_1 \in \Lambda \setminus \{0\}$, so
+\[
+  \|w - t b_1\| \ge \|w - n b_1\| - |t - n|\, \|b_1\| \ge \|b_1\| - \tfrac{1}{2}\|b_1\| = \tfrac{1}{2}\|b_1\|.
+\]
+Hence $\|\bar{w}\|_{\mathrm{q}} \ge \frac{1}{2}\|b_1\| > 0$, so $\overline{\Lambda}$ is a discrete lattice of rank $r - 1$ in $\overline{W}$.
+By the inductive hypothesis, $\overline{\Lambda}$ has a $\Z$-basis $\bar{b}_2, \dots, \bar{b}_r$ satisfying $|a_j|\, \|\bar{b}_j\|_{\mathrm{q}} \le C_{r-1}\|\bar{v}\|_{\mathrm{q}}$ for all $\bar{v} = \sum_{j=2}^r a_j \bar{b}_j \in \overline{\Lambda}$.
+For each $2 \le j \le r$, choose a lift $\tilde{b}_j \in \Lambda$ and $t_j \in \R$ attaining $\|\tilde{b}_j - t_j b_1\| = \|\bar{b}_j\|_{\mathrm{q}}$ (attained since $\R b_1$ is finite-dimensional), pick $n_j \in \Z$ with $|t_j - n_j| \le 1/2$, and set $b_j := \tilde{b}_j - n_j b_1 \in \Lambda$.
+Then
+\[
+  \|b_j\| \le \|\tilde{b}_j - t_j b_1\| + |t_j - n_j|\, \|b_1\| \le \|\bar{b}_j\|_{\mathrm{q}} + \tfrac{1}{2}\|b_1\| \le 2\|\bar{b}_j\|_{\mathrm{q}}.
+\]
+Now $b_1, \dots, b_r$ is a $\Z$-basis of $\Lambda$.
+For any $v = \sum_{j=1}^r a_j b_j \in \Lambda$ and $2 \le j \le r$, we have $|a_j|\, \|b_j\| \le 2 |a_j|\, \|\bar{b}_j\|_{\mathrm{q}} \le 2 C_{r-1} \|\bar{v}\|_{\mathrm{q}} \le 2 C_{r-1} \|v\|$.
+For $j = 1$, the triangle inequality gives
+\[
+  |a_1|\, \|b_1\| = \Bigl\|v - \sum_{j=2}^r a_j b_j\Bigr\| \le \|v\| + \sum_{j=2}^r |a_j|\, \|b_j\| \le \bigl(1 + 2(r-1)C_{r-1}\bigr)\|v\|.
+\]
+Setting $C_r := 1 + 2(r-1)C_{r-1}$ completes the induction.
+
+For~\textup{(ii)}, assume $r \ge 1$ and put $u_j := b_j / \|b_j\|_2$.
+By homogeneity,~\eqref{eq:reduced-basis} extends from $a \in \Z^r$ to $a \in \Q^r$, and by continuity to all $a \in \R^r$.
+Writing $x_j := a_j \|b_j\|_2$, we obtain $\|x\|_\infty \le C_r \|\sum_{j=1}^r x_j u_j\|_2$ for all $x \in \R^r$.
+Let $U \in \R^{r \times r}$ be the matrix with columns $u_1, \dots, u_r$ in an orthonormal basis of $\R\Lambda$.
+Then $\|x\|_2 \le \sqrt{r}\|x\|_\infty \le \sqrt{r}\, C_r \|U x\|_2$ for all $x \in \R^r$, so every singular value of $U$ is at least $(\sqrt{r}\, C_r)^{-1}$, giving $|\det U| \ge (\sqrt{r}\, C_r)^{-r}$.
+Consequently $\prod_{j=1}^r \|b_j\|_2 = |\det U|^{-1} \det(\Lambda) \le (\sqrt{r}\, C_r)^r \det(\Lambda)$.
+If $\|b_1\|_2 \le \cdots \le \|b_r\|_2$, then $\bigl(\prod_{j=1}^k \|b_j\|_2\bigr)^{1/k} \le \bigl(\prod_{j=1}^r \|b_j\|_2\bigr)^{1/r}$, proving the second assertion.
+
+For~\textup{(iii)}, let $B \in \Z^{(\ell-t) \times \ell}$ be a $\Z$-basis matrix of the saturated lattice $\Lambda_E$.
+Since $\Lambda_E$ is saturated in $\Z^\ell$, $B$ extends to a unimodular matrix $\widetilde{B} = \binom{B}{B'} \in \GL_\ell(\Z)$ with inverse $\widetilde{B}^{-1} = (C \;\; C') \in \GL_\ell(\Z)$, where $C' \in \Z^{\ell \times t}$.
+Because $B E = 0$, we have $\widetilde{B} E = \binom{0}{B' E}$, so $E = C' (B' E)$ with $B' E \in \Z^{t \times t}$ nonsingular (hence $|\det(B' E)| \ge 1$).
+For every $(\ell - t)$-element subset $I \subseteq \{1, \dots, \ell\}$ with complement $I^c$ of size $t$, Jacobi's complementary-minor identity for $\widetilde{B}\widetilde{B}^{-1} = I_\ell$ gives $|\det B_I| = |\det C'_{I^c}|$.
+Since $\det E_{I^c} = (\det C'_{I^c})\det(B' E)$ and $|\det(B' E)| \ge 1$, we get $|\det B_I| \le |\det E_{I^c}|$.
+By Cauchy--Binet,
+\[
+  \det(\Lambda_E) = \Bigl(\sum_{|I|=\ell-t} (\det B_I)^2\Bigr)^{1/2} \le \Bigl(\sum_{|J|=t} (\det E_J)^2\Bigr)^{1/2}.
+\]
+Applying the same unimodular extension $\widetilde{B} = \binom{B}{B'}$ to a $\Z$-basis $B$ of any saturated $\Lambda \subseteq \Z^j$ shows that the columns of $C'$ form a $\Z$-basis of $\Lambda^\perp$.
+Hence the Pl\"ucker coordinates of $\tilde{p} := \bigwedge_{k} (C')_{\bullet, k}$ are precisely the maximal minors $\det C'_{I^c}$ (which are coprime since $C'$ extends to $\GL_j(\Z)$), and $|\det B_I| = |\det C'_{I^c}|$ yields $\det(\Lambda) = \det(\Lambda^\perp) = \|\tilde{p}\|_2$.
+\end{proof}
+
+Our second reusable tool ensures that bounded-degree algebraic operations (passing to irreducible components, Zariski closures, Chow forms, defining equations, fiber-dimension strata, and sample points) preserve both bounded number-field degree and \emph{linear} logarithmic height $O(L)$.
+
+\begin{lemma}[Linear-Height Preservation via Parameter Stratification]\label{lem:param-strat}
+Fix nonnegative integers $m_1, m_2, k_1, k_2 \ge 0$ with $m := m_1 + m_2 \ge 1$ and positive integers $(N_0, D_0, d_0)$, together with a fixed algebraic morphism $\pi : \A^{m_1} \times T^{m_2} \to \A^{k_1} \times T^{k_2}$ defined over $\Q$ (e.g., any coordinate projection or fixed-matrix monomial map).
+Consider constructible algebraic families $Y_s \subseteq \A^{m_1} \times T^{m_2}$ parameterized by the affine space $\A^N_\Q$ of coefficient tuples $s$ of a Boolean formula of length at most $N_0$ whose atoms are Laurent polynomial equations of degree at most $D_0$.
+There exist constants $C, D_1, d_1 \ge 1$ depending only on $(m_1, m_2, N_0, D_0, d_0, \pi)$ such that whenever $s \in \A^N(K)$ with $[K:\Q] \le d_0$ and $h(s) \le L$ ($L \ge 2$):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item every geometric irreducible component $Y_0$ of $Y_s$, its Zariski closure in $\A^{m_1} \times T^{m_2}$ or $\PP^m$, and its normalized reduced Chow form are defined over a number field of degree at most $d_1$, have geometric degree and equation count at most $D_1$, and have defining equations and Chow coordinates of absolute logarithmic Weil height at most $C L$;
+  \item conversely, given the normalized Chow coordinates of a projective variety $\overline{W} \subseteq \PP^m$ of degree at most $D_0$ over a field $K$ with $h_{\mathrm{Chow}}(\overline{W}) \le L$, $\overline{W}$ is cut out set-theoretically by at most $D_1$ homogeneous equations of degree at most $D_1$ over the \emph{same} field $K$ with coefficient height at most $C L$;
+  \item every fiber-dimension stratum $S_f := \{y \in \pi(Y_s) : \dim(\pi^{-1}(y) \cap Y_s) = f\}$ can be written as a union of at most $D_1$ locally closed subsets in $\A^{k_1} \times T^{k_2}$, and every such locally closed piece as well as every geometric irreducible component of $\overline{S_f}$ obeys the same bounds $(D_1, d_1, C L)$;
+  \item if $Y_s$ is nonempty, there exists an algebraic sample point $x \in Y_s(\Qbar)$ with $[\Q(x):\Q] \le d_1$ and $h(x) \le C L$.
+\end{enumerate}
+The analogous bounds hold with $L^C$ in place of $C L$ when the input satisfies $h(s) \le L^{C_0}$ (polynomial-height format).
+\end{lemma}
+
+\begin{proof}
+We first prove~\textup{(ii)} directly via the classical Chow equations (without any field extension or stratification).
+Let $k := \dim \overline{W} \le m$ and $D := \deg \overline{W} \le D_0$, and let $\Ch_{\overline{W}}(u^{(0)}, \dots, u^{(k)})$ be the normalized reduced Chow form over $K$ (with one coefficient equal to $1$ and all coefficients of height at most $h_{\mathrm{Chow}}(\overline{W}) \le L$).
+Substitute $u^{(j)} := S^{(j)} X$ ($0 \le j \le k$), where $S^{(0)}, \dots, S^{(k)}$ are indeterminate skew-symmetric $(m + 1) \times (m + 1)$ matrices and $X = (X_0, \dots, X_m)^\top$.
+For any $x \in \PP^m(\C)$, the hyperplanes $\{S^{(j)} x \cdot Y = 0\}$ range over all $(k + 1)$-tuples of hyperplanes passing through $x$, so $\Ch_{\overline{W}}(S^{(0)} x, \dots, S^{(k)} x)$ vanishes identically in $S^{(0)}, \dots, S^{(k)}$ if and only if $x \in \overline{W}$.
+Extracting the coefficients of all monomials in the entries of $S^{(0)}, \dots, S^{(k)}$ yields a fixed-size system of homogeneous polynomials in $X$ of degree $(k + 1) D \le (m + 1) D_0$ cutting out $\overline{W}$ set-theoretically.
+Every coefficient of these polynomials is a fixed $\Z$-linear combination of the normalized Chow coordinates (with bounded number and size of integer weights depending only on $(m, D_0)$), hence lies in the \emph{exact same} field $K$ and has absolute logarithmic height at most $h_{\mathrm{Chow}}(\overline{W}) + O_{m, D_0}(1) \le C L$.
+
+Parts~\textup{(i)}, \textup{(iii)}, and~\textup{(iv)} follow from a single Noetherian stratification on the parameter space $\A^N_\Q$ (for each of the finitely many Boolean formula templates of length at most $N_0$, after clearing Laurent denominators on $T^{m_2}$).
+For any irreducible locally closed $\Q$-subvariety $S \subseteq \A^N_\Q$ with generic point $\eta$, pass first by generic flatness to a nonempty open subset on which the family is flat, and perform the desired construction over $\Q(\eta)$:
+\begin{itemize}
+  \item for~\textup{(i)}, compute the geometric irreducible components of $Y_\eta$, their closures, and their normalized reduced Chow forms (normalized so one designated nonzero coefficient equals $1$) over a finite algebraic extension $E / \Q(\eta)$;
+  \item for~\textup{(iii)}, compute the constructible fiber-dimension strata $S_{f,\eta}$, write each $S_{f,\eta}$ in disjunctive normal form as a finite union of locally closed subsets, and compute the geometric irreducible components of $\overline{S_{f,\eta}}$ over a finite extension $E / \Q(\eta)$;
+  \item for~\textup{(iv)}, if $Y_\eta \ne \varnothing$, choose a closed point $x_\eta \in Y_\eta(E)$ in a finite extension $E / \Q(\eta)$ (e.g., by intersecting with general affine hyperplanes over $\Q$).
+\end{itemize}
+By constructibility of geometric irreducibility, Zariski closure, Chow forms, and fiber dimension in flat finite-type families over $\Q$, there exist a nonempty Zariski-open subset $U \subseteq S$ and a finite \'etale cover $\varphi : \widetilde{U} \to U$ (spreading out $E / \Q(\eta)$) such that over $U$ all output coefficients (or sample coordinates) are given by fixed regular functions $g_1, \dots, g_M \in \cO(\widetilde{U})$ defined over $\Q$, and every coordinate $y_j$ of $\widetilde{U}$ and output value $g_r$ satisfies a fixed nontrivial polynomial equation $A_{j,0}(X) y_j^{e_j} + \cdots + A_{j,e_j}(X) = 0$ with $A_{j,k} \in \Z[X_1, \dots, X_N]$ in the ambient coordinates of $\A^N_\Q$ and $A_{j,0} \notin I(\overline{S})$.
+Shrinking $U$ to the open locus where every leading coefficient $A_{j,0}$ is nonvanishing, and decomposing $S \setminus U$ into finitely many irreducible $\Q$-components of dimension strictly less than $\dim S$, Noetherian induction partitions $\A^N_\Q$ into finitely many locally closed $\Q$-strata $U_1, \dots, U_J$.
+
+Now fix a stratum $U = U_\alpha$ and a point $s \in U(K)$ with $[K:\Q] \le d_0$ and $h(s) \le L$.
+Choose a lift $\tilde{s} \in \widetilde{U}(\Qbar)$ with $\varphi(\tilde{s}) = s$.
+Then $[K(\tilde{s}) : K] \le \deg(\varphi)$, so $[\Q(\tilde{s}) : \Q] \le [K(\tilde{s}) : \Q] \le \deg(\varphi)\, d_0$.
+For every fixed polynomial $P \in \Z[X_1, \dots, X_N]$, standard Weil height arithmetic~\cite[\S1.5]{BG06} gives $h(P(s)) \le (\deg P) N h(s) + O_P(1) \le C_P L$.
+Hence $h(A_{j,k}(s) / A_{j,0}(s)) \le C'_j L$, and~\eqref{eq:root-height} gives $h(y_j) \le C''_j L$ and $h(g_r(\tilde{s})) \le C'''_r L$.
+In~\textup{(i)}, because one regular Chow coordinate is identically $1$, bounding each normalized coordinate by $C'''_r L$ gives $h_{\mathrm{Chow}}(\overline{Y_0}) \le \sum_r h(g_r(\tilde{s})) \le C L$.
+Taking maxima over the finitely many strata $U_1, \dots, U_J$ yields uniform constants $(C, D_1, d_1)$ depending only on $(m_1, m_2, N_0, D_0, d_0, \pi)$.
+Replacing $L$ by $L^{C_0}$ yields the polynomial-height variant.
+\end{proof}
+
+Our third reusable tool bounds the lattice of constant characters on a bounded-degree torus subvariety into a fixed finite table.
+
+\begin{lemma}[Uniform Finiteness of Constant-Character Lattices]\label{lem:divisor-finite}
+Fix integers $m \ge 1$ and $D_1 \ge 1$.
+There exists a finite set $\mathscr{M}(m, D_1)$ of saturated sublattices of $\Z^m$ (depending only on $m$ and $D_1$) such that for every irreducible closed subvariety $W \subseteq T^m$ whose projective closure $\overline{W} \subseteq \PP^m$ satisfies $\deg(\overline{W}) \le D_1$, the saturated lattice
+\[
+  M_W := \bigl\{v \in \Z^m : y^v \text{ is constant on } W\bigr\}
+\]
+belongs to $\mathscr{M}(m, D_1)$.
+In particular, if $M_W \ne \{0\}$, then $M_W$ contains a nonzero primitive vector from a fixed finite subset of $\Z^m \setminus \{0\}$ depending only on $(m, D_1)$.
+\end{lemma}
+
+\begin{proof}
+If $\dim W = 0$, then $W$ is a point and $M_W = \Z^m$, giving a single lattice.
+Assume $k := \dim W \ge 1$, and let $\nu : \widetilde{W} \to \overline{W} \subset \PP^m$ be the normalization of $\overline{W}$, with pullback hyperplane class $H_{\mathrm{pol}} := \nu^* \cO_{\PP^m}(1)$.
+Because $\nu$ is finite and birational, every prime Weil divisor $E$ on $\widetilde{W}$ maps onto a $(k-1)$-dimensional closed subvariety $\nu(E) \subset \PP^m$, so by the projection formula its polarized degree satisfies
+\[
+  \deg_{H_{\mathrm{pol}}}(E) := E \cdot H_{\mathrm{pol}}^{k-1} = [\C(E) : \C(\nu(E))]\, \deg_{\PP^m}(\nu(E)) \in \Z_{\ge 1}.
+\]
+For each $j \in \{0, 1, \dots, m\}$, the coordinate hyperplane $\{X_j = 0\}$ does not contain $\overline{W}$ (since $W \subset T^m$ is nonempty), so the effective Cartier divisor $\nu^*(\{X_j = 0\}|_{\overline{W}})$ satisfies
+\[
+  \sum_E \ord_E(\nu^* X_j)\, \deg_{H_{\mathrm{pol}}}(E) = \deg(\overline{W}) \le D_1.
+\]
+Hence at most $(m + 1) D_1$ prime divisors $E_1, \dots, E_q$ on $\widetilde{W}$ lie in the support of $\nu^{-1}(\{X_0 X_1 \cdots X_m = 0\})$, and for every coordinate function $\tilde{y}_j := \nu^*(X_j / X_0)$ ($1 \le j \le m$) and every $1 \le i \le q$, we have $|\ord_{E_i}(\tilde{y}_j)| \le D_1$.
+Because $\widetilde{W}$ is normal and projective, a rational function $\tilde{y}^v$ ($v \in \Z^m$) is constant on $\widetilde{W}$ (equivalently on $W$) if and only if $\divi(\tilde{y}^v) = 0$, which is equivalent to
+\[
+  \sum_{j=1}^m v_j \ord_{E_i}(\tilde{y}_j) = 0 \qquad (1 \le i \le q).
+\]
+Thus $M_W$ is the right integer kernel of an integer matrix with $m$ columns, at most $(m + 1) D_1$ rows, and all entries in $[-D_1, D_1] \cap \Z$.
+There are at most $(2 D_1 + 1)^{m(m+1)D_1}$ such matrices, so $M_W$ belongs to a finite set $\mathscr{M}(m, D_1)$ depending solely on $(m, D_1)$.
+\end{proof}

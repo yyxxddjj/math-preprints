@@ -1,0 +1,275 @@
+\section{Sharp Integer-Relation Exponents on Varying Exponential Graphs}\label{sec:varying-relations}
+
+In this section we prove \Cref{thm:varying-relations} and \Cref{cor:exp-graph-lift}.
+We first establish the point-case character-detection engine over logarithmic parameter towers in both linear-height and polynomial-height formats (\Cref{subsec:char-detect}).
+In \Cref{subsec:covolume} we execute the unimodular recording loop with the non-deficient-fiber stopping rule and derive the real-part-only covolume bound $\det \Lambda' \ll B^e H^{b-e}$ (completely free of $\|\RePart w\|_\infty$).
+In \Cref{subsec:proof-varying} we prove \Cref{thm:varying-relations} via the case split $a > r$ versus $a = r$ (recalculating the constant-character lattice on the height-$O(L)$ fiber-dimension stratum when $a = r$) and verify the two matching lower-bound families.
+Finally, \Cref{subsec:proof-graph-lift} proves \Cref{cor:exp-graph-lift}.
+
+Throughout \Cref{sec:varying-relations,sec:fixed-exponent}, for $x = (x_1, \dots, x_k) \in \C^k$ we write $E(x) := (e^{i x_1}, \dots, e^{i x_k}) \in T^k$.
+Note that setting $x = -i w$ converts $e^w$ into $E(x)$ with $\RePart x = \ImPart w$ and $\ImPart x = -\RePart w$, so $\|\RePart x\|_\infty = \|\ImPart w\|_\infty \le B(w)$.
+
+\subsection{Character Detection over Logarithmic Parameter Towers}\label{subsec:char-detect}
+
+\begin{proposition}[Point Character Detection over Logarithmic Towers]\label{prop:char-detect}
+Fix format parameters $(b_0, k, N_0, D_0, d_0)$ with $k \ge 1$.
+Let $T = (\pi, \theta_1, \dots, \theta_b)$ ($b \le b_0$) be a logarithmic parameter tower in linear-height (resp.\ polynomial-height) format of budget $H \ge 2$, and let $X' \subseteq \C^k \times T^k$ be a closed algebraic subset in linear-height (resp.\ polynomial-height) format of budget $H$ over $T$ with $\dim X' \le k - 1$.
+If $x \in \C^k$ satisfies $(x, E(x)) \in X'$, then there exists a nonzero primitive integer vector $m \in \Z^k \setminus \{0\}$ belonging to a fixed finite list (depending only on the format, independent of $H$ and $x$) such that $\eta := E(x)^m \in \C^\times$ is in linear-height (resp.\ polynomial-height) format of budget $H$ over $T$.
+The polynomial-height version does not invoke \Cref{in:vojta}; neither version invokes \Cref{in:qeg3-sep}.
+\end{proposition}
+
+\begin{proof}
+Put $K_T := \overline{\Q(T)}$, so $\trdeg_\Q K_T = b + 1$, and write $\lambda := (\lambda_1, \dots, \lambda_b) = (e^{i\theta_1}, \dots, e^{i\theta_b}) \in T^b(K_T)$.
+Define the $\Q$-subspace $V_{\mathrm{rel}} := \{u \in \Q^k : u \cdot x \in \spn_\Q(\pi, \theta_1, \dots, \theta_b)\}$ and put $j_0 := \dim_\Q V_{\mathrm{rel}} \in \{0, \dots, k\}$.
+Choosing a $\Q$-basis of $V_{\mathrm{rel}}$, extending it to a $\Q$-basis of $\Q^k$, and clearing denominators produces $k - j_0$ linearly independent rows $u_1, \dots, u_{k - j_0} \in \Z^k$ such that $i\pi, i\theta_1, \dots, i\theta_b, i(u_1 \cdot x), \dots, i(u_{k-j_0} \cdot x)$ are $\Q$-linearly independent.
+Since $e^{i\pi} = -1$, $e^{i\theta_\nu} = \lambda_\nu \in K_T$, and $e^{i(u_\alpha \cdot x)} = E(x)^{u_\alpha} \in K_T(x, E(x))$, \Cref{in:schanuel} yields
+\[
+  \trdeg_\Q K_T(x, E(x)) \ge (b + 1) + (k - j_0),
+\]
+and subtracting $\trdeg_\Q K_T = b + 1$ gives
+\begin{equation}\label{eq:trdeg-tower}
+  \trdeg_{K_T} K_T(x, E(x)) \ge k - j_0.
+\end{equation}
+
+Let $\pr_Y : X' \to T^k$ be the projection forgetting the additive coordinates, and stratify $\pr_Y(X')$ by fiber dimension: $Y_f := \{y \in \pr_Y(X') : \dim \pr_Y^{-1}(y) = f\}$ for $0 \le f \le k$.
+By \Cref{cor:tower-strat}\textup{(ii)}, each constructible stratum $Y_f$ is a union of boundedly many \emph{locally closed} subsets $Y_{f, 1}, \dots, Y_{f, M} \subseteq T^k$ in linear-height (resp.\ polynomial-height) format of budget $H$ over $T$.
+Let $f$ be the fiber dimension at $E(x)$ and pick a locally closed piece $Y_* := Y_{f, \alpha}$ containing $E(x)$, so that $\dim Y_* + f \le \dim Y_f + f \le \dim X' \le k - 1$.
+Because $(x, E(x))$ lies in the fiber $\pr_Y^{-1}(E(x))$ of dimension $f$ (defined over $K_T(E(x))$), we have $\trdeg_{K_T(E(x))} K_T(x, E(x)) \le f$.
+Let $P := \loc_{K_T}(E(x)) \cap Y_*$ be the irreducible relatively closed locus of $E(x)$ in $Y_*$.
+Combining~\eqref{eq:trdeg-tower} with $\dim Y_* + f \le k - 1$ gives
+\begin{equation}\label{eq:dim-P-lower}
+  \dim P = \trdeg_{K_T} K_T(E(x)) \ge (k - j_0) - f \ge \dim Y_* + 1 - j_0 > \dim Y_* - j_0.
+\end{equation}
+
+Now consider $P \times \{\lambda\} \subseteq Y_* \times \{\lambda\} \subset T^{k+b}$ (with torus coordinates $(Y, Z) \in T^k \times T^b$).
+A character $Y^m Z^n$ ($(m, n) \in \Z^k \times \Z^b$) takes a root-of-unity value on $P \times \{\lambda\}$ if and only if $E(x)^m \lambda^n$ is a root of unity (since $E(x)$ is generic in $P$ over $K_T$ and every root of unity lies in $\Qbar \subset K_T$), i.e., if and only if $m \cdot x + \sum_{\nu=1}^b n_\nu \theta_\nu \in \pi \Q$.
+Because $\pi, \theta_1, \dots, \theta_b$ are $\Q$-linearly independent, the projection $(m, n) \mapsto m$ maps the torsion-relation lattice $L(P \times \{\lambda\}) \subseteq \Z^{k+b}$ injectively into $\Z^k$, with $\Q$-image precisely $V_{\mathrm{rel}}$.
+Hence $\rk L(P \times \{\lambda\}) = j_0$, so $s(P \times \{\lambda\}) = k + b - j_0$, and~\eqref{eq:dim-P-lower} gives
+\[
+  \delta\bigl(P \times \{\lambda\}\bigr) = (k + b - j_0) - \dim P < k + b - \dim Y_*.
+\]
+Choose an irreducible relatively closed subvariety $W \subseteq Y_* \times \{\lambda\}$ containing $P \times \{\lambda\}$ of minimal defect $\delta(W)$, and of maximal dimension among those of minimal defect.
+Then $W \in \Opt(Y_* \times \{\lambda\})$ and $\delta(W) \le \delta(P \times \{\lambda\}) < k + b - \dim Y_*$.
+Since $\dim W \le \dim(Y_* \times \{\lambda\}) = \dim Y_*$, we obtain
+\[
+  s(W) = \delta(W) + \dim W < k + b.
+\]
+Thus some nonzero character $Y^{m_0} Z^{n_0}$ takes a constant torsion value on $W$.
+We must have $m_0 \ne 0$, for otherwise $\lambda^{n_0}$ would be a root of unity, contradicting the multiplicative independence of $\lambda_1, \dots, \lambda_b$ modulo torsion.
+Hence the nonzero character $Y^{m_0}$ is constant on the projection $\pr_{T^k}(W) \subseteq Y_* \subset T^k$.
+Because $Y_* \times \{\lambda\}$ is locally closed in $T^{k+b}$, applying \Cref{thm:tower-opt}\textup{(iii)} to $Y_* \times \{\lambda\}$ yields a nonzero primitive vector $m \in \Z^k \setminus \{0\}$ from a fixed finite list such that $Y^m$ is constant on $\pr_{T^k}(W)$ and its constant value $\eta = E(x)^m$ lies in linear-height (resp.\ polynomial-height) format of budget $H$ over $T$.
+\end{proof}
+
+\subsection{Stopping-Rule Recording and Real-Part-Only Covolume Estimates}\label{subsec:covolume}
+
+We now set up the inductive coordinate-recording loop used in both \Cref{thm:varying-relations} (in linear-height format) and \Cref{thm:fixed-exponent} (in polynomial-height format).
+
+\begin{proposition}[Stopping-Rule Recording and Real-Part-Only Covolumes]\label{prop:covolume}
+Fix integers $1 \le d < n$ ($r := n - d \ge 1$) and format parameters $(N_0, D_0, d_0)$.
+Let $X \subseteq \C^n \times T^n$ be a closed algebraic subset of dimension at most $d$ defined over a number field $K$ ($[K:\Q] \le d_0$) by at most $N_0$ equations of degree at most $D_0$ and coefficient height at most $L \ge 2$.
+Fix any point $(w, e^w) \in X$, set $x^{(0)} := -i w$, $X_0 := \{(z, y) \in \C^n \times T^n : (i z, y) \in X\}$ (defined over $K(i)$ with $[K(i):\Q] \le 2 d_0$ and coefficient height at most $L$, so $(x^{(0)}, E(x^{(0)})) \in X_0$), $B := B(w) = 2 + \|\ImPart w\|_\infty$, and $H := L + \log B$.
+For any $U \in \GL_n(\Z)$ and $y \in T^n$, write $(y^U)_a := \prod_{b=1}^n y_b^{U_{a,b}}$ ($1 \le a \le n$).
+Running the recording loop in linear-height format (resp.\ polynomial-height format, which does not invoke \Cref{in:vojta}) produces an integer $j \in \{r, \dots, n\}$, a unimodular matrix $U_j \in \GL_n(\Z)$ belonging to a fixed finite list $\mathscr{U}_{\mathrm{fin}}$ (depending only on the format), and a logarithmic parameter tower $T_j = (\pi, \theta_{i_1}, \dots, \theta_{i_{b'}})$ such that, writing $x = (x_1, \dots, x_j)$ for the first $j$ coordinates of $U_j x^{(0)}$, $\eta := E(x) \in T^j$, $X_j := \{(U_j z,\, y^{U_j}) : (z, y) \in X_0\} \subseteq \C^n \times T^n$, and $\pr_j : X_j \to \C^j \times T^j$ for the projection to the first $j$ pairs:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Every $x_\nu$ ($1 \le \nu \le j$) decomposes as $x_\nu = \theta_\nu + 2\pi k_\nu$ with $|\RePart \theta_\nu| \le \pi$, $k_\nu \in \Z$, $|k_\nu| = O(B)$, and $\eta_\nu = e^{i\theta_\nu}$ lies in linear-height (resp.\ polynomial-height) format of budget $O(H)$ over $T_j$.
+  \item Let $f := \dim \pr_j^{-1}(x, \eta)$ be the fiber dimension at $(x, \eta)$, let $S_f := \{p \in \pr_j(X_j) : \dim \pr_j^{-1}(p) = f\}$ be the corresponding fiber-dimension stratum of $X_j$, set $b := \dim_\Q \spn_\Q\{x_1, \dots, x_j\}$, and put $a := j - b$.
+  Then $f \ge n - j$ and
+  \begin{equation}\label{eq:stopping-chain}
+    b \le \trdeg_{\Qbar} \Qbar(x, \eta) \le \dim S_f \le d - f \le j - r, \qquad a = j - b \ge r.
+  \end{equation}
+  \item Define the saturated lattices $\Lambda := \{m \in \Z^j : \eta^m \text{ is a root of unity}\}$ and $\Lambda' := \{m \in \Z^j : m \cdot x = 0\} \subseteq \Lambda$, let $e \in \{0, 1\}$ indicate whether $\pi \in \spn_\Q\{x_1, \dots, x_j\}$, and put $s := b - e$.
+  Then $\rk \Lambda' = a$, $\rk \Lambda = a + e$, and there exists a full-row-rank integer matrix $M \in \Z^{\ell \times j}$ from a fixed finite list (depending only on the format) whose rows span $\{m \in \Z^j : \eta^m \in \Qbar^\times\}$, such that $c := \eta^M \in (K_1^\times)^\ell$ lies in a number field $K_1$ of uniformly bounded degree $[K_1 : \Q] \le d_1$ and satisfies $h(c) = O(H)$ (resp.\ $h(c) = O(H^{C_1})$).
+  Moreover,
+  \begin{equation}\label{eq:covol-bounds}
+    \det(\Lambda) \ll H^s \quad\text{(resp.\ } H^{C_2}\text{)}, \qquad
+    \det(\Lambda') \ll B^e \det(\Lambda),
+  \end{equation}
+  and there exist $r$ linearly independent integer vectors $q_1, \dots, q_r \in \Z^n$ with $q_i \cdot w = 0$ and
+  \begin{equation}\label{eq:product-from-covol}
+    \prod_{i=1}^r (2 + \|q_i\|_\infty) \ll \det(\Lambda')^{r/a} \ll \bigl(B^e \det(\Lambda)\bigr)^{r/a},
+  \end{equation}
+  where all implied constants depend only on the fixed format (and not on $\|\RePart w\|_\infty$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Initialize $j = 0$, $U_0 = I_n$, $X_0 = \{(z, y) \in \C^n \times T^n : (i z, y) \in X\}$, and $T_0 = (\pi)$.
+At stage $j \ge 0$, suppose we have recorded $x_1, \dots, x_j$ and $\eta_1, \dots, \eta_j$ with $U_j \in \GL_n(\Z)$ from a fixed finite list and all $x_\nu, \eta_\nu$ in linear-height (resp.\ polynomial-height) format of budget $O(H)$ over the current tower $T_j$, so that $(U_j x^{(0)}, E(U_j x^{(0)})) \in X_j$.
+Note that $\|\RePart(U_j x^{(0)})\|_\infty \le \|U_j\|_{\mathrm{op},\infty} \|\ImPart w\|_\infty = O(B)$ (where $\|U_j\|_{\mathrm{op},\infty}$ is the maximum row $\ell^1$-norm).
+Consider the fiber $X'_j := \pr_j^{-1}(x_1, \dots, x_j; \eta_1, \dots, \eta_j) \subseteq \C^{n-j} \times T^{n-j}$, which is defined in linear-height (resp.\ polynomial-height) format of budget $O(H)$ over $T_j$.
+\begin{itemize}
+  \item If $j = n$ or $\dim X'_j \ge n - j$, we \emph{stop}.
+  \item Otherwise, $j < n$ and $\dim X'_j \le (n - j) - 1$.
+  Applying \Cref{prop:char-detect} to $X'_j$ yields a nonzero primitive vector $m \in \Z^{n-j}$ from a fixed finite table such that $E(x_{j+1:n})^m = \eta_{j+1}$ is in linear-height (resp.\ polynomial-height) format of budget $O(H)$ over $T_j$.
+  For each primitive $m$ in this finite table, fix once and for all a unimodular matrix $V_m \in \GL_{n-j}(\Z)$ with first row $m$, update $U_{j+1} := \diag(I_j, V_m) U_j$, record the new coordinate $x_{j+1} = m \cdot x_{j+1:n} = \theta_{j+1} + 2\pi k_{j+1}$ ($|\RePart \theta_{j+1}| \le \pi$, $|k_{j+1}| = O(B)$), update the tower via \Cref{lem:add-log} (preserving linear-height, resp.\ polynomial-height, format of budget $O(H + \log(2+|k_{j+1}|)) = O(H)$), and increment $j \mapsto j + 1$.
+\end{itemize}
+Because $j$ increases by $1$ at each step and stops at $j \le n$, the loop terminates after at most $n$ steps with $U_j$ in a fixed finite list $\mathscr{U}_{\mathrm{fin}}$, establishing~\textup{(i)}.
+
+At stopping time $j$, either $j = n$ (so $f = 0 = n - j$) or $f = \dim X'_j \ge n - j$; in both cases $f \ge n - j$.
+Note that $j \ge 1$ because $j = 0$ would force $\dim X = f \ge n$, contradicting $\dim X \le d < n$.
+Since $S_f$ is defined over $K \subset \Qbar$ and contains $(x, \eta)$, we have $\trdeg_{\Qbar} \Qbar(x, \eta) \le \dim S_f$, while $\dim S_f + f \le \dim X_j \le d$ and \Cref{in:schanuel} gives $b \le \trdeg_{\Qbar} \Qbar(x, \eta)$.
+Chaining these inequalities yields~\eqref{eq:stopping-chain}, proving~\textup{(ii)} (and in particular $j \ge a \ge r$).
+
+For~\textup{(iii)}, both $\Lambda$ and $\Lambda'$ are clearly saturated in $\Z^j$, with $\rk \Lambda' = j - b = a$.
+Since $m \in \Lambda$ iff $m \cdot x \in \pi \Q$, the quotient $\spn_\Q\{x_1, \dots, x_j\} / (\pi\Q \cap \spn_\Q\{x_1, \dots, x_j\})$ has dimension $s = b - e$, so $\rk \Lambda = j - s = a + e$.
+Set $H_* := H$ in linear-height format (resp.\ $H_* := H^{C_0}$ in polynomial-height format).
+By \Cref{lem:param-strat}\textup{(i)}, the $\Qbar$-locus $V := \loc_{\Qbar}(T_j, \eta) \subset \A^{b'+1} \times T^j$ has bounded degree $D_1$, bounded field-of-definition degree $d_1$, and defining height $O(H_*)$.
+Applying \Cref{lem:divisor-finite} to the closure $\overline{\pr_{T^j}(V)}^{T^j}$ shows that the saturated lattice $M_{\mathrm{const}} := \{m \in \Z^j : \eta^m \in \Qbar^\times\}$ belongs to a fixed finite list of saturated lattices.
+Fix a $\Z$-basis matrix $M \in \Z^{\ell \times j}$ of full row rank $\ell$ for $M_{\mathrm{const}}$ from this finite list, and set $c := \eta^M \in (\Qbar^\times)^\ell$.
+Evaluating $Y^M$ at a bounded-format sample point of $V$ (\Cref{lem:param-strat}\textup{(iv)}) puts $c \in (K_1^\times)^\ell$ in a number field $K_1$ of bounded degree $[K_1:\Q] \le d_2$ with $h(c) = O(H_*)$.
+
+Because every root of unity lies in $\Qbar^\times$, we have $\Lambda = \{u M : u \in \Lambda_c\}$ where $\Lambda_c := \{u \in \Z^\ell : c^u \text{ is a root of unity}\}$.
+Put $t := \rk(\langle c_1, \dots, c_\ell \rangle / \text{tors})$; then $\rk \Lambda_c = \ell - t = \rk \Lambda = j - s$, so $t = s - (j - \ell) \le s$.
+Equip $\iota(\langle c_1, \dots, c_\ell \rangle) \subset \R^{M_{K_1}}$ with the $\ell^1$-norm $= 2 h(\cdot)$, whose minimum nonzero vector length is bounded below by $2 c_0(d_2) > 0$ (Northcott's theorem), and take a reduced $\Z$-basis $b_1, \dots, b_t$ via \Cref{lem:reduced-basis}\textup{(i)}.
+Expressing each $\iota(c_\nu) = \sum_{p=1}^t E_{\nu, p} b_p$ yields an $\ell \times t$ integer matrix $E$ of full column rank $t$ with $|E_{\nu, p}| \le C_t \|\iota(c_\nu)\|_1 / \|b_p\|_1 = O(H_*)$ whose left integer kernel is precisely $\Lambda_c$.
+By \Cref{lem:reduced-basis}\textup{(iii)}, $\det(\Lambda_c) \ll H_*^t \le H_*^s$ (when $t = 0$, $\Lambda_c = \Z^\ell$ and $\det(\Lambda_c) = 1$).
+Since $M$ belongs to a fixed finite list of full-row-rank matrices, the linear map $u \mapsto u M$ expands Euclidean covolumes by at most a constant factor, giving $\det(\Lambda) \ll H_*^t \le H_*^s$.
+
+Next we prove $\det(\Lambda') \ll B^e \det(\Lambda)$.
+If $e = 0$, then $\pi \notin \spn_\Q\{x_1, \dots, x_j\}$, so $m \in \Lambda \Rightarrow m \cdot x \in \pi\Q \cap \spn_\Q\{x_1, \dots, x_j\} = \{0\}$, giving $\Lambda' = \Lambda$ and $\det(\Lambda') = \det(\Lambda)$.
+Assume $e = 1$.
+For every $m = u M \in \Lambda$, the value $\eta^m = c^u$ is a root of unity in $K_1^\times$.
+Since $[K_1 : \Q] \le d_2$, there is a uniform positive integer $N_1 = N_1(d_2)$ such that every root of unity in $K_1^\times$ has order dividing $N_1$.
+Hence the linear functional $\psi : \Lambda \to \Z$ defined by
+\[
+  \psi(m) := \frac{N_1}{2\pi} (m \cdot x)
+\]
+is a nonzero homomorphism from $\Lambda$ to $\Z$ with $\ker \psi = \Lambda'$.
+Crucially, because $\psi(m) \in \Z \subset \R$ for all $m \in \Lambda$, taking real parts gives
+\[
+  \psi(m) = \frac{N_1}{2\pi} (m \cdot \RePart x) \qquad (m \in \Lambda),
+\]
+which is completely independent of $\ImPart x = -\RePart w$.
+Write $\psi(\Lambda) = g \Z$ ($g \in \Z_{\ge 1}$) and pick $v_0 \in \Lambda$ with $\psi(v_0) = g$, so $\Lambda = \Lambda' \oplus \Z v_0$.
+Let $v_0^\perp$ be the orthogonal projection of $v_0$ onto $(\R\Lambda')^\perp \cap \R\Lambda$, and set $h_\perp := \|v_0^\perp\|_2 > 0$.
+Since $u \mapsto \frac{N_1}{2\pi}(u \cdot \RePart x)$ vanishes on $\R\Lambda'$, we have
+\[
+  1 \le g = |\psi(v_0)| = \Bigl|\frac{N_1}{2\pi}(v_0^\perp \cdot \RePart x)\Bigr| \le \frac{N_1}{2\pi} h_\perp \|\RePart x\|_2.
+\]
+Therefore $h_\perp \ge \frac{2\pi}{N_1 \|\RePart x\|_2}$, and the base-times-height formula $\det(\Lambda) = h_\perp \det(\Lambda')$ gives
+\[
+  \det(\Lambda') = \frac{\det(\Lambda)}{h_\perp} \le \frac{N_1}{2\pi} \|\RePart x\|_2 \det(\Lambda) \ll B \det(\Lambda).
+\]
+
+Finally, apply \Cref{lem:reduced-basis}\textup{(i)--(ii)} to the Euclidean lattice $\Lambda'$ of rank $a \ge r$ to obtain a $\Z$-basis $v_1, \dots, v_a$ with $\|v_1\|_2 \le \cdots \le \|v_a\|_2$ and $\prod_{k=1}^r \|v_k\|_2 \ll \det(\Lambda')^{r/a}$.
+Since each nonzero $v_k \in \Z^j$ has $\|v_k\|_2 \ge 1$, we have $2 + \|v_k\|_\infty \le 3 \|v_k\|_2$.
+Padding each $v_k$ ($1 \le k \le r$) with $n - j$ zeros to $\tilde{v}_k \in \Z^n$ and setting $q_k := \tilde{v}_k U_j \in \Z^n$ yields $r$ linearly independent integer vectors satisfying $q_k \cdot w = (\tilde{v}_k U_j)(i x^{(0)}) = i (v_k \cdot x) = 0$ and $\prod_{k=1}^r (2 + \|q_k\|_\infty) \ll \det(\Lambda')^{r/a}$, proving~\eqref{eq:product-from-covol}.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:varying-relations}}{Theorem 1.5} and Sharp Lower-Bound Families}\label{subsec:proof-varying}
+
+We now prove \Cref{thm:varying-relations}.
+
+\thmvaryingrelations*
+
+\begin{proof}
+When $d = 0$, every $(w, e^w) \in X$ satisfies $\trdeg_\Q \Q(w, e^w) = 0$, so \Cref{in:schanuel} forces $w = 0$ and the standard coordinate basis $q_i = e_i$ gives $\prod_{i=1}^n (2 + \|q_i\|_\infty) = 3^n$.
+
+Assume now $1 \le d < n$ ($r = n - d \ge 1$), and apply \Cref{prop:covolume} in \emph{linear-height format} (using \Cref{thm:torus-chow} and \Cref{cor:log-tower}).
+We obtain $j \in \{r, \dots, n\}$, $b = \dim_\Q \spn_\Q\{x_1, \dots, x_j\}$, $a = j - b \ge r$, $e \in \{0, 1\}$, and~\eqref{eq:stopping-chain}--\eqref{eq:product-from-covol}.
+We split into two cases according to whether $a > r$ or $a = r$.
+
+\paragraph{Case 1: $a > r$.}
+Then $a \ge r + 1$, so $r / a \le r / (r + 1)$ and $b = j - a \le n - (r + 1) = d - 1$.
+If $d = 1$, then $b = 0$, so $x_1 = \cdots = x_j = 0$ and taking the first $r$ coordinate rows pulled back by $U_j$ gives $\prod_{i=1}^r (2 + \|q_i\|_\infty) = O(1) \le C L^{d-1}(L + B)$.
+Assume $d \ge 2$.
+\begin{itemize}
+  \item If $e = 1$, then $s = b - 1 \le d - 2$, so~\eqref{eq:covol-bounds}--\eqref{eq:product-from-covol} give
+  \[
+    \prod_{i=1}^r (2 + \|q_i\|_\infty) \ll B^{r/(r+1)} H^{(d-2) r/(r+1)}.
+  \]
+  Since $L \ge 2$ and $B \ge 2$, we have $H = L + \log B \le L(1 + \log B)$, whence
+  \begin{align*}
+    B^{r/(r+1)} H^{(d-2)r/(r+1)}
+    &\le \bigl(B^{-1/(r+1)}(1 + \log B)^{(d-2)r/(r+1)}\bigr) B L^{(d-2)r/(r+1)} \\
+    &\ll B L^{d-2} \le L^{d-1}(L + B),
+  \end{align*}
+  because $B^{-1/(r+1)} (1 + \log B)^d = O_{d,r}(1)$ for all $B \ge 2$.
+  \item If $e = 0$, then $s = b \le d - 1$, so~\eqref{eq:covol-bounds}--\eqref{eq:product-from-covol} give
+  \[
+    \prod_{i=1}^r (2 + \|q_i\|_\infty) \ll H^{(d-1)r/(r+1)} \le (L + \log B)^{d-1} \ll L^{d-1} + (\log B)^{d-1} \ll L^{d-1}(L + B).
+  \]
+\end{itemize}
+
+\paragraph{Case 2: $a = r$.}
+When $a = r$, we have $b = j - r$, so every inequality in~\eqref{eq:stopping-chain} is an equality:
+\[
+  b = \trdeg_{\Qbar} \Qbar(x, \eta) = \dim S_f = d - f = j - r.
+\]
+Hence $W_0 := \loc_{\Qbar}(x, \eta) \subseteq \overline{S_f}$ is an irreducible component of $\overline{S_f}$.
+Crucially, the stratum $S_f$ is defined solely by fiber-dimension stratification of the coordinate projection $\pr_j : X_j \to \C^j \times T^j$ of the \emph{original} variety $X$ under the fixed-table unimodular matrix $U_j \in \mathscr{U}_{\mathrm{fin}}$---completely independent of the windings $k_\nu$, the period scale $B$, or the tower budget $H$.
+By \Cref{lem:param-strat}\textup{(iii)}, $W_0$ has bounded degree, bounded field-of-definition degree, and defining height $O(L)$ (not $O(H)$).
+
+We now repeat the divisor-matrix calculation of \Cref{prop:covolume}\textup{(iii)} on $W_0 = \loc_{\Qbar}(x, \eta)$ instead of $\loc_{\Qbar}(T_j, \eta)$.
+A character $\eta^m$ ($m \in \Z^j$) lies in $\Qbar^\times$ if and only if $Y^m$ is constant on $W_0$.
+By \Cref{lem:divisor-finite} applied to the closure $\overline{\pr_{T^j}(W_0)}^{T^j}$, the saturated lattice $M_{\mathrm{const}} = \{m \in \Z^j : \eta^m \in \Qbar^\times\}$ has a fixed-table basis $M$, and evaluating $Y^M$ at a bounded-format sample point of $W_0$ (\Cref{lem:param-strat}\textup{(iv)}) yields $c = \eta^M \in (K_2^\times)^\ell$ with $[K_2 : \Q] \le d_2$ and $h(c) = O(L)$.
+The exact same reduced-basis and complementary-minor argument gives $\det(\Lambda) \ll L^s = L^{b - e}$, and hence $\det(\Lambda') \ll B^e L^{b - e}$.
+Since $a = r$ ($r / a = 1$) and $b = d - f \le d$,~\eqref{eq:product-from-covol} gives
+\[
+  \prod_{i=1}^r (2 + \|q_i\|_\infty) \ll B^e L^{b - e} \le \begin{cases} L^d, & e = 0,\\ B L^{d-1}, & e = 1,\end{cases}
+  \quad\le\quad L^{d-1}(L + B).
+\]
+This establishes~\eqref{eq:varying-bound} in all cases.
+
+\paragraph{Sharp lower-bound family (a): attaining $L^d$ at $B = 2$.}
+Fix $1 \le d < n$ and choose $d$ pairwise distinct primes $p_1, \dots, p_d$.
+Set $u_k := \log p_k \in \R$ ($1 \le k \le d$).
+For each integer $N \ge 2$, define $w^{(N)} \in \R^n$ by
+\[
+  w_1 = u_1, \qquad w_j = N u_{j-1} + u_j \;\; (2 \le j \le d), \qquad w_{d+1} = N u_d, \qquad w_j = 0 \;\; (d + 2 \le j \le n).
+\]
+Let $X_N \subset \C^n \times T^n$ be cut out by fixing all multiplicative coordinates $Y_1 = p_1$, $Y_j = p_{j-1}^N p_j$ ($2 \le j \le d$), $Y_{d+1} = p_d^N$, $Y_j = 1$ ($d + 2 \le j \le n$), setting $W_j = 0$ ($d + 2 \le j \le n$), and imposing the single linear equation
+\[
+  \sum_{j=1}^{d+1} (-N)^{d + 1 - j} W_j = 0.
+\]
+Then $\dim X_N = d$, and $(w^{(N)}, e^{w^{(N)}}) \in X_N$ because the linear sum telescopes identically:
+\begin{align*}
+  (-N)^d u_1 &+ \sum_{j=2}^d (-N)^{d+1-j}(N u_{j-1} + u_j) + N u_d \\
+  &= (-N)^d u_1 + \sum_{j=2}^d \bigl[-(-N)^{d+2-j} u_{j-1} + (-N)^{d+1-j} u_j\bigr] + N u_d = 0.
+\end{align*}
+The multiplicative equations have height $\Theta_d(N)$ and the linear equation has height $d \log N$, so $L_N \asymp_d N$, while $B(w^{(N)}) = 2$.
+For any $q \in \Z^n$ with $q \cdot w^{(N)} = 0$, the $\Q$-linear independence of $\log p_1, \dots, \log p_d$ forces $q_k + N q_{k+1} = 0$ for $1 \le k \le d$, so $q_k = (-N)^{d+1-k} q_{d+1}$.
+Hence the relation lattice is spanned by $q^* := ((-N)^d, \dots, -N, 1, 0, \dots, 0)$ together with $e_{d+2}, \dots, e_n$ ($r - 1$ vectors).
+Any $r$ linearly independent relations must include at least one vector with $q_{d+1} \ne 0$, hence $\|q\|_\infty \ge N^d$, giving $\prod_{i=1}^r (2 + \|q_i\|_\infty) \ge 3^{r-1} (2 + N^d) \gg_{n,d} L_N^d$.
+
+\paragraph{Sharp lower-bound family (b): attaining $B L^{d-1}$.}
+Given integers $M \ge N \ge 2$ with $\log M = O(N)$, modify the above construction as follows.
+For $d = 1$, set $w_1 = 2\pi i$, $w_2 = 2\pi i M$, $w_j = 0$ ($j \ge 3$), and define $X_{N,M}$ by $Y_1 = \cdots = Y_n = 1$, $W_j = 0$ ($j \ge 3$), and $W_2 - M W_1 = 0$ (whose coefficient height is $\log M = O(N)$, hence at most $L \asymp N$, with $B \asymp M$, unique first-block relation $(-M, 1)$, and product $\ge 3^{r-1} M \asymp B L^0$).
+For $d \ge 2$, choose $d - 1$ distinct primes $p_1, \dots, p_{d-1}$, put $u_k := \log p_k$ ($1 \le k \le d - 1$) and $u_d := 2\pi i$, and define $w^{(N,M)} \in \C^n$ by
+\[
+  w_1 = u_1, \quad w_j = N u_{j-1} + u_j \;\; (2 \le j \le d), \quad w_{d+1} = M u_d = 2\pi i M, \quad w_j = 0 \;\; (d + 2 \le j \le n).
+\]
+Define $X_{N,M}$ by fixing $Y_1 = p_1$, $Y_j = p_{j-1}^N p_j$ ($2 \le j \le d - 1$), $Y_d = p_{d-1}^N$, $Y_j = 1$ ($j \ge d + 1$), $W_j = 0$ ($j \ge d + 2$), and the single linear equation $q^* \cdot W = 0$, where $q^*_{d+1} := 1$, $q^*_k := (-1)^{d+1-k} M N^{d-k}$ ($1 \le k \le d$), and $q^*_j := 0$ ($j \ge d + 2$).
+Then $\dim X_{N,M} = d$ and $(w^{(N,M)}, e^{w^{(N,M)}}) \in X_{N,M}$ since $q^*_d + M q^*_{d+1} = -M + M = 0$ and $q^*_k + N q^*_{k+1} = 0$ ($1 \le k \le d - 1$).
+The coefficient height is $L \asymp_d N + \log M \asymp_d N$, and $B(w^{(N,M)}) = 2 + 2\pi M \asymp M$.
+Separating real and imaginary parts in $q \cdot w^{(N,M)} = 0$ forces $q_d = -M q_{d+1}$ and $q_k = (-N)^{d-k} q_d$ ($1 \le k \le d - 1$), so any $r$ independent relations include a vector with $q_{d+1} \ne 0$, whence $\|q\|_\infty \ge M N^{d-1}$ and $\prod_{i=1}^r (2 + \|q_i\|_\infty) \ge 3^{r-1} M N^{d-1} \gg_{n,d} B(w^{(N,M)}) L^{d-1}$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{cor:exp-graph-lift}}{Corollary 1.6}}\label{subsec:proof-graph-lift}
+
+\corexpgraphlift*
+
+\begin{proof}
+Choose a Gaussian integer center $c \in \Z[i]^n$ such that $\tilde{w} := w - c$ satisfies $\|\RePart \tilde{w}\|_\infty \le 1/2$ and $\|\ImPart \tilde{w}\|_\infty \le 1/2$, and work on the compact domain $D := [-2, 2]^{2n}$ for the shifted variable $\xi = u - c$ (identified with $\R^{2n}$).
+For each coordinate $1 \le j \le n$, choose integers $m_j, k_j \in \Z$ so that the real and imaginary parts of $c_j - m_j \log 2 - 2\pi i k_j$ lie in $[-\pi, \pi]$, writing
+\[
+  e^{u_j} = e^{c_j} e^{\xi_j} = 2^{m_j} \exp(c_j - m_j \log 2 - 2\pi i k_j) \exp(\xi_j).
+\]
+Then $|m_j| \le C_0(1 + |\RePart c_j|) \le C_0(2 + R)$, while $\RePart c_j, \ImPart c_j, m_j, k_j$ all have binary bit-length $O(\log(2 + \|w\|_\infty)) = O(L)$.
+Because both $c_j - m_j \log 2 - 2\pi i k_j$ and $\xi_j$ lie in fixed compact rational boxes (with $\pi$ and $\log 2$ $\varnothing$-definable in $\cR$), and splitting each complex algebraic coefficient $\beta$ into $\RePart \beta, \ImPart \beta$ produces real algebraic numbers of degree at most $2 d_0^2$ and height at most $2 L + 2\log 2 = O(L)$, the observation map $G(\xi) := (c + \xi, e^{c + \xi})$ and the pullbacks of all complex polynomials $P(u, e^u, \bar{u}, e^{\bar{u}})$ (taking $\RePart P, \ImPart P, |P|$) and all tests and closed constraints from our fixed finite bounded-arity families on $\C^n \times T^n$ are drawn from fixed finite $\varnothing$-definable $\cR$-families (with $p = \varnothing$) of individual parameter budget $(O(L), M)$ where $M := \lceil C_0(2 + R) \rceil = O(1 + R)$.
+By Northcott's theorem, there are only finitely many algebraic numbers of degree at most $d_0$ and logarithmic height at most $L$, so the collection of all such polynomials, tests, and constraints forms a single finite list.
+
+In $\R^{2n}$, $\|v - w\|_\infty \le e^{-T}$ implies $\|v - w\|_2 \le \sqrt{2n}\, e^{-T} \le e^{-T'}$ where $T' := T - \log\sqrt{2n}$.
+Applying \Cref{thm:path-lifting} (with $p = \varnothing$) to $D = [-2, 2]^{2n}$, $G$, and this finite list at threshold $T'$ produces a single endpoint $w' \in \C^n$ and $1$-Lipschitz paths $\gamma_v$ from every $v$ with $\|v - w\|_\infty \le e^{-T}$ to $w'$; since $T' < T$ already implies $e^{-\beta_1 T'} > e^{-\beta_1 T}$, choosing $\alpha := \alpha_1 / 2$, $\beta := \beta_1$, and $C$ sufficiently large that $T' \ge \max(T/2, C_1(M + L^{D_0}))$ establishes all path, constraint, sign, and polynomial dichotomy assertions (using $\|\cdot\|_\infty \le \|\cdot\|_2$).
+
+Now suppose the $(d+1)$-subtuple covering hypothesis holds for some $0 \le d < n$.
+For each $I \subseteq \{1, \dots, 2n\}$ with $|I| = d + 1$, the test $P_I$ satisfies $|P_I((v_I, e^{v_I})_I)| \le e^{-T}$ at a point $v_I$ with $\|v_I - w\|_\infty \le e^{-T}$, so by the first part of the corollary $P_I((w', e^{w'})_I) = 0$ at the common endpoint $w'$.
+Set
+\[
+  X := \bigcap_{\substack{I \subseteq \{1, \dots, 2n\} \\ |I| = d + 1}} \bigl\{(Z, Y) \in \C^n \times T^n : P_I((Z, Y)_I) = 0\bigr\}.
+\]
+Then $(w', e^{w'}) \in X$, and $\dim X \le d$: if some irreducible component $X_0$ of $X$ had $\dim X_0 \ge d + 1$, then $\trdeg_\C \C(X_0) \ge d + 1$ would supply a $(d+1)$-element subset $I \subseteq \{1, \dots, 2n\}$ of algebraically independent coordinate functions on $X_0$, contradicting $P_I((Z, Y)_I) \equiv 0$ on $X_0$.
+Because there are $\binom{2n}{d+1}$ equations $P_I$ and each polynomial in $d + 1$ variables of degree at most $D_{\mathrm{poly}}$ has at most $\binom{D_{\mathrm{poly}} + d + 1}{d + 1}$ coefficients, the compositum $K$ of all coefficient fields of all $P_I$ has uniformly bounded degree $[K : \Q] \le d_0^{\binom{2n}{d+1} \binom{D_{\mathrm{poly}} + d + 1}{d + 1}}$, and all coefficient heights are at most $L$.
+Applying \Cref{thm:varying-relations} to $(w', e^{w'}) \in X$ (taking the maximum constant $C'$ over $0 \le d < n$) yields $r = n - d$ linearly independent integer relations $q_1, \dots, q_r \in \Z^n$ with $q_i \cdot w' = 0$ and $\prod_{i=1}^r (2 + \|q_i\|_\infty) \ll L^{d-1}(L + B(w'))$ (or $O(1)$ when $d = 0$).
+Since $\|w' - w\|_\infty \le e^{-\alpha T} \le 1$, we have $B(w') \le B(w) + 1 \le 2 B(w)$, completing the proof.
+\end{proof}

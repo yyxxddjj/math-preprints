@@ -1,0 +1,160 @@
+\section{Technical Overview}\label{sec:overview}
+
+This section gives a self-contained roadmap to the proofs of our four main theorems (\Cref{thm:torus-chow,thm:path-lifting,thm:varying-relations,thm:fixed-exponent}).
+For each of the three pillars, we isolate the concrete barrier where standard methods stall, name the core mechanism that overcomes it, and show how the pieces assemble.
+\Cref{fig:architecture} displays the overall modular architecture and highlights the clean separation of arithmetic inputs.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.85cm and 0.85cm,
+    ext/.style={draw=ForestGreen!75!black, rounded corners=3pt, fill=ForestGreen!7, align=center, inner sep=4.5pt, font=\footnotesize, minimum width=3.3cm, minimum height=1.05cm},
+    mech/.style={draw=black!75, rounded corners=3pt, fill=gray!8, align=center, inner sep=4.5pt, font=\footnotesize, minimum width=3.3cm, minimum height=1.05cm},
+    mainbox/.style={draw=DarkBlue, line width=0.9pt, rounded corners=3pt, fill=DarkBlue!7, align=center, inner sep=5pt, font=\footnotesize, minimum width=3.45cm, minimum height=1.05cm},
+    arr/.style={-{Latex[length=2.2mm]}, thick},
+    dasharr/.style={-{Latex[length=2.2mm]}, thick, dashed, DarkRed!75!black}
+  ]
+    % Top row: External inputs
+    \node[ext] (vojta) {\textbf{Truncated Vojta}\\OpenAI~\cite[Thm.~B]{OAI26-Vojta}\\(\Cref{in:vojta})};
+    \node[ext, right=of vojta] (ezp) {\textbf{Degree \& Poly Height}\\OpenAI~\cite[Thm.~1.1]{OAI26-EZP}\\He--Jian~\cite[Thm.~1.1]{HJ26-PolyEnum}};
+    \node[ext, right=of ezp] (schanuel) {\textbf{Schanuel \& QEG~III}\\QEG~I~\cite[Cor.~1.10]{QEGI}\\QEG~III~\cite[Cor.~19.10]{QEGIII}};
+
+    % Row 2: Core mechanisms
+    \node[mech, below=0.95cm of vojta] (ultra) {\textbf{Small-Height Ultrapower}\\$S$-unit height + $k \subset \Omega$\\$s(Z_i)-\dim Z_i \le s(P_i)$\\(\Cref{sec:torus-chow})};
+    \node[mech, below=0.95cm of ezp] (towers) {\textbf{Log Towers \& Stratification}\\Dual linear / poly formats\\(\Cref{subsec:log-towers,subsec:char-detect})};
+    \node[mech, below=0.95cm of schanuel] (radial) {\textbf{Radial Flow \& $3^b$ Arity}\\Wilkie val.\ ineq.\ + Zorn\\$1$-Lipschitz path extension\\(\Cref{sec:path-lifting})};
+
+    % Row 3: Main Theorems
+    \node[mainbox, below=0.95cm of ultra] (t1) {\textbf{\Cref{thm:torus-chow}}\\Linear Chow height $O(L)$\\(all optimal $W \in \Opt(Y)$)};
+    \node[mainbox, below=0.95cm of towers] (t3) {\textbf{\Cref{cor:log-tower}, \Cref{thm:varying-relations,thm:fixed-exponent}}\\Sharp $L^{d-1}(L+B)$ (varying)\\Exact $B^{r/(r+1)}$ (fixed, no Vojta)};
+    \node[mainbox, below=0.95cm of radial] (t2) {\textbf{\Cref{thm:path-lifting} \& \Cref{cor:exp-graph-lift}}\\Fixed exponents $0<\alpha<\beta<1$\\Arbitrarily long test tables};
+
+    % Arrows
+    \draw[arr] (vojta) -- (ultra);
+    \draw[arr] (ezp) -- (towers);
+    \draw[arr] (ezp.south west) -- ++(0,-0.25) -| ([xshift=0.6cm]ultra.north);
+    \draw[arr] (schanuel.south west) -- ++(0,-0.25) -| ([xshift=0.65cm]towers.north);
+    \draw[arr] (schanuel) -- (radial);
+
+    \draw[arr] (ultra) -- (t1);
+    \draw[arr] (t1.east) -- ++(0.32,0) |- ([yshift=-0.2cm]towers.west);
+    \draw[arr] (towers) -- (t3);
+    \draw[arr] (radial) -- (t2);
+    \draw[dasharr] (t3.east) -- (t2.west);
+  \end{tikzpicture}
+  \caption{Modular dependency structure of the paper.
+  Top row: verified external arithmetic inputs (\Cref{subsec:external}).
+  Middle row: our three core technical engines.
+  Bottom row: our four main theorems and two main corollaries.
+  The dashed arrow feeds \Cref{thm:varying-relations} into the $(d+1)$-subtuple covering part of \Cref{cor:exp-graph-lift}.
+  Note that \Cref{thm:fixed-exponent} enters \Cref{sec:fixed-exponent} exclusively through the polynomial-height branch of the logarithmic tower engine (from~\cite{OAI26-EZP,HJ26-PolyEnum,QEGI}) and completely bypasses the left-hand Vojta column and~\cite{QEGIII}.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Pillar 1: Linear Chow Heights via the Small-Height Ultrapower}\label{subsec:ov-chow}
+
+\paragraph{Concrete barrier.}
+Consider an optimal subvariety $W \in \Opt(Y)$ of a closed irreducible variety $Y \subseteq T^m$ defined over a number field $K$ ($[K:\Q] \le d_0$) with coefficient height at most $L$.
+If $W$ happens to be a point lying outside the anomalous locus $Y^{\mathrm{oa},[s]}$, Habegger's effective theorem~\cite{Hab17} bounds $h(W)$ linearly in $L$.
+However, as illustrated in \Cref{subsec:results} by the $3$-prime $S$-unit curve $X = \{(p_1, p_2, p_3, t, t+1)\} \subset T^5$, optimal points routinely lie inside proper non-torsion cosets where $X^{\mathrm{oa},[s]} = \varnothing$.
+In that regime, bounding $h(W)$ linearly in $L$ already entails bounding solutions of fixed-support $S$-unit equations $1 + x_1 + \cdots + x_a = 0$ linearly in the logarithmic radical $\sigma_F(S) + d_F$, which lies strictly beyond Baker's logarithmic forms and requires a Vojta-type height inequality.
+Moreover, $W$ may have positive dimension, and $Y \to \pi(Y)$ need not be flat or equidimensional along the coset quotient $\pi : T^m \to T^b$ collapsing $W$ to a point $\xi$.
+
+\paragraph{Mechanism 1: Nondegenerate $S$-unit heights and the small-height ultrapower $k \subset \Omega$.}
+We turn Vojta's truncated inequality~\cite[Theorem~B]{OAI26-Vojta} into a purely algebraic-geometric dimension engine inside a non-principal ultrapower $\Omega = \prod_{\mathscr{U}} \Qbar$.
+First (\Cref{lem:s-unit-vojta}), on the projective hyperplane $X = \{\sum_{j=0}^a X_j = 0\} \subset \PP^a$ with coordinate-hyperplane boundary $D$, any positive-dimensional subvariety $Z \subset X$ containing a nondegenerate point $[1:x_1:\cdots:x_a]$ has trivial connected translation stabilizer in $T^a$; its logarithmic Gauss map is therefore generically finite, making $K_V + \Delta$ big on any log resolution $V \to Z$.
+Hence every nondegenerate point lies outside the geometric exceptional locus $E(X, D)$, and~\cite[Theorem~B]{OAI26-Vojta} yields
+\[
+  h(1 : x_1 : \cdots : x_a) \le C(a, d_0)\bigl(1 + d_F + \sigma_F(S)\bigr).
+\]
+
+Now suppose for contradiction that there exists a sequence $(Y_i, W_i)$ with minimal arbitrary coset quotient $\pi_i : T^m \to T^b$ (from a fixed finite table by divisor-matrix finiteness, \Cref{lem:divisor-finite}) sending $W_i$ to a point $\xi_i \in T^b(\Qbar)$ of height $H_i := h(\xi_i)$ obeying $H_i / L_i \to \infty$.
+Define the \emph{small-height subfield} $k \subset \Omega$ consisting of ultrapower classes of bounded algebraic degree and height $o_{\mathscr{U}}(H_i)$.
+Then $k$ is algebraically closed, and $Y = [(Y_i)]$ is defined over $k$ because $L_i = o(H_i)$.
+Because taking arbitrary (even unbounded) integer powers of elements of $k^\times$ does not enlarge the finite prime support $S_i$ or discriminant $d_{F_i}$, the $S$-unit bound forces every minimal vanishing polynomial over $k$ among such power products to have ratio in $k^\times$ (\Cref{lem:ultrapower-mult-ind}).
+Combining this with a norm-independent reduced lattice basis on the logarithmic place embedding (\Cref{lem:reduced-basis}) splits the multiplicative group of $\xi_i$ into a large-height block (with bounded standard exponents, killed by a fixed integer matrix $A$) and a small-height block (generating $k^\times$-supported power products), yielding the \emph{dimension budget} (\Cref{lem:locus-budget}):
+\[
+  s(Z_i) - \dim Z_i \le s(\xi_i) \qquad\text{for } Z := \loc_k(\xi)
+\]
+(where $\loc_F(\cdot)$ denotes the Zariski locus over a field $F$, \Cref{subsec:heights}).
+
+\paragraph{Mechanism 2: Flatness-free generic-point enlargement.}
+Since $h(\xi_i) = H_i$ and $k$ is algebraically closed, $\xi \notin T^b(k)$, so $\dim Z \ge 1$.
+Pick a generic point $w$ of $W$ over $\Omega$ in a larger algebraically closed field and set $U := \loc_k(w) \subseteq Y$.
+Without assuming flatness or fiber-dimension constancy of $Y \to \pi(Y)$, additivity of transcendence degree gives in one line
+\[
+  \dim U = \trdeg_k k(\xi) + \trdeg_{k(\xi)} k(\xi, w) \ge \dim Z + \trdeg_\Omega \Omega(w) = \dim Z + \dim W > \dim W.
+\]
+Transferring $W_i \subsetneq U_i \subseteq Y_i$ and $\pi(U_i) \subseteq Z_i$ back to $\Qbar$ via \L o\'s's theorem in $\mathrm{ACF}_0$, the dimension budget yields
+\[
+  \delta(U_i) \le (m - b + s(Z_i)) - (\dim W_i + \dim Z_i) \le m - b + s(\xi_i) - \dim W_i = \delta(W_i),
+\]
+contradicting optimality of $W_i$ in $Y_i$.
+Thus $h(\xi) = O(L)$, and a Noetherian parameter-stratification lemma (\Cref{lem:param-strat}) transfers $h(\xi) = O(L)$ to $h_{\mathrm{Chow}}(\overline{W}) = O(L)$.
+Finally, to establish \Cref{cor:log-tower}, we encode all nonconstant algebraic coefficients of $Y$ into extra torus coordinates shifted by bounded integers $c_j \in \{0, \dots, m+f\}$ so that no new mixed torsion relations arise, apply \Cref{thm:torus-chow} to the expanded number-field variety $\cY \subset T^{m+f}$, and recover $\overline{W}$ from the geometric generic fiber.
+
+\subsection{Pillar 2: Uniform Power Path Lifting via Radial Flow and Bounded Arity}\label{subsec:ov-path}
+
+\paragraph{Concrete barriers.}
+Attempting to construct a uniform-exponent path-lifting theorem for an arbitrarily long test list $\{f_i, A_j\}$ hits three simultaneous walls:
+(1) writing out the entire test list as a single dense input makes its bit-length grow with the list length, destroying uniformity;
+(2) putting dyadic scales $2^{m_j}$ (arising from $e^{\RePart w_j}$) directly into polynomial separation bounds raises $M \asymp \|\RePart w\|_\infty$ to a power $M^{D_0}$ instead of keeping linear dependence $O(M)$;
+(3) quantifying over continuous paths $\gamma : [0,1] \to D$ is second-order and cannot be fed into o-minimal definable-constant separation.
+
+\paragraph{Mechanism 3: Linear dyadic separation, $3^b$-arity elimination, and the radial condition.}
+We dismantle the three walls in order:
+\begin{itemize}
+  \item \emph{Linear dyadic exponent control (\Cref{thm:dyadic-sep}).}
+  In an ultrapower $\cR^* = \prod_{\mathscr{U}} \cR$, let $K$ be the definable closure of $\{p\}$ and all $L^{O(1)}$-bit inputs, equipped with the natural $T$-convex valuation ring $\cO$ of finite elements.
+  By polynomial $\cR$-separation~\eqref{eq:param-sep}, every $z \in K^\times$ has $|\log |z|| \le L^{O(1)}$, while $2^b \in K$ for every $|b| \le L^{O(1)}$.
+  Choosing a maximal $\Q$-independent subset of the dyadic exponents $a_1, \dots, a_s$ modulo $L^{O(1)}$, Wilkie's valuation inequality~\cite{vdD97,Kap22} forces $\dim_\Q(\Gamma_M / \Gamma_K) \le d$, so the valuation of any output $y = F(u, 2^{a_1}, \dots, 2^{a_s})$ is a standard rational combination of the basis exponents plus an element of $\Gamma_K$, giving $|\log |y|| \le C \max_j |a_j| + L^D$ with \emph{linear} dependence on $\max_j |a_j|$.
+
+  \item \emph{Bounded-arity boundary elimination (\Cref{lem:arity-elim,thm:boundary-bound}).}
+  Compactifying all $b$ shared real variables to $(-1, 1)$ and eliminating one quantifier at a time by testing all atomic fiber endpoints and their pairwise midpoints replaces every quantifier without false positives, increasing the number of atomic parameter tuples read per new atom by a factor of at most $3$.
+  Hence every finite boundary point of a $1$-free-variable formula with $b$ shared variables and \emph{arbitrarily many} atoms is given by a fixed definable function of at most $3^{b-1}$ atomic parameter tuples, yielding $|\log|t|| \le C(M + L^{D_0})$ completely independent of the table length.
+
+  \item \emph{Pointwise radial condition and Zorn $1$-Lipschitz extension (\Cref{lem:radial-path}).}
+  To eliminate second-order path quantification, we replace path existence by the first-order pointwise radial cone condition
+  \begin{multline*}
+    C(y, x) :\quad \forall h > 0\;\exists w \in D,\quad 0 < \|x - w\|_2 < h, \\
+    d_y(x) - d_y(w) > \tfrac{3}{4}\|x - w\|_2,\qquad \bigwedge_j (x \in A_j \Rightarrow w \in A_j).
+  \end{multline*}
+  O-minimal curve selection shows that $C(y, x)$ holds in a neighborhood of every $y \in D$; conversely, wherever $C(y, x)$ holds, curve selection produces a local $1$-Lipschitz arc decreasing $d_y$ at rate $\ge 1/2$ while holding every $A_j$-membership constant (shrinking to avoid $A_j$ when $x \notin A_j$), and Zorn's lemma extends it to a $1$-Lipschitz path reaching $y$ of length $\le 2 d_y(v)$.
+  Pulling the shared quantifiers $(\forall z, \exists y, \exists r, \forall x, \forall h, \exists w)$ outside the arbitrary-length conjunction over $\{f_i, A_j\}$ yields a $1$-free-variable formula for the uniform covering radius $\delta$ with exactly $4N + 3$ shared variables.
+  Choosing dyadic target tolerance $\rho = 2^{-\lfloor c T \rfloor}$ with $c$ small enough that $C_0 c < 1/8$ gives $\delta > e^{-T/2}$, directly yielding \Cref{thm:path-lifting} with $\beta = 1/2$ and $\alpha = \frac{1}{2} c \log 2$.
+\end{itemize}
+
+\subsection{Pillar 3: Sharp Relation Exponents and Grassmannian Curve Slicing}\label{subsec:ov-relations}
+
+\paragraph{Concrete barriers.}
+Passing to $x = -i w$ (so $\RePart x = \ImPart w$ has norm $\le B$ while $\ImPart x = -\RePart w$ is unrestricted), we sequentially apply unimodular coordinate changes from a fixed finite table to record pairs $(x_\nu, \eta_\nu = e^{i x_\nu})$ whenever the remaining coordinate fiber $X'_j$ has dimension $< n - j$, using character detection over logarithmic towers (\Cref{prop:char-detect}).
+At stopping time $j$, we have $a := j - b \ge r$ independent exact additive relations $\Lambda' = \{m \in \Z^j : m \cdot x = 0\}$ inside the torsion-relation lattice $\Lambda = \{m \in \Z^j : \eta^m \text{ is torsion}\}$ of rank $a + e$ ($e \in \{0, 1\}$ indicating whether $\pi \in \operatorname{span}_\Q\{x_1, \dots, x_j\}$).
+Three barriers then emerge:
+(1) How do we bound $\det \Lambda'$ without ever touching $\ImPart x = -\RePart w$?
+(2) When $a = r$, the recorded tower has height budget $H = L + \log B$, which naively gives $B H^{d-1}$ instead of $B L^{d-1}$;
+(3) On a fixed variety $X$, when $a = r + 1$ and $e = 1$, the covolume estimate gives $\det \Lambda' \ll_X B (1 + \log B)^{C_X}$, leaving a stubborn $(1 + \log B)^{O(1)}$ factor above the optimal $B^{r/(r+1)}$.
+
+\paragraph{Mechanism 4: Real-part-only covolume descent, stratum recalculation, and Grassmannian curve slicing.}
+Each barrier falls to a targeted geometric mechanism:
+\begin{itemize}
+  \item \emph{Real-part-only covolume descent (\Cref{prop:covolume}).}
+  On the $\Qbar$-locus of $(T_j, \eta)$, divisor-matrix finiteness extracts a fixed matrix $M$ with $c = \eta^M \in (K_1^\times)^\ell$ of height $O(H)$ (linear format) or $H^{O(1)}$ (polynomial format).
+  A reduced basis on $\iota(\langle c \rangle)$ expresses $\Lambda$ as the left integer kernel of an integer matrix with entries $O(H)$, giving $\det \Lambda \ll H^s$ ($s = b - e$) by Jacobi's complementary-minor identity.
+  To pass from $\Lambda$ to $\Lambda'$ when $e = 1$, the homomorphism $\psi(m) = \frac{N_1}{2\pi}(m \cdot x)$ takes \emph{integer} values (hence is purely real), so $\psi(m) = \frac{N_1}{2\pi}(m \cdot \RePart x)$ depends \emph{only} on $\RePart x = \ImPart w$.
+  A four-line base-times-height calculation gives $\det \Lambda' \ll B^e \det \Lambda \ll B^e H^{b-e}$, completely free of $\|\RePart w\|_\infty$.
+
+  \item \emph{Fiber-stratum recalculation when $a = r$ (\Cref{sec:varying-relations}).}
+  When $a > r$, we have $r/a \le r/(r+1)$ and $b \le d - 1$, so the power $B^{-1/(r+1)}$ absorbs every $(\log B)^d$ factor, immediately giving $O(L^{d-1}(L+B))$.
+  When $a = r$, Schanuel's inequality and the stopping rule force every inequality in $b \le \trdeg_{\Qbar}\Qbar(x, \eta) \le \dim S_f \le d - f \le j - r = b$ to be an \emph{equality}.
+  Hence $\loc_{\Qbar}(x, \eta)$ is an irreducible component of $\overline{S_f}$, where the fiber-dimension stratum $S_f$ of the \emph{original} variety $X$ (under a finite-table unimodular map) knows nothing about the windings $k_\nu$ or $B$ and has height $O(L)$.
+  Recomputing $c = \eta^M$ on $\overline{S_f}$ replaces $H$ by $L$, yielding $B^e L^{b-e} \le L^{d-1}(L + B)$ (and a fixed finite set of lattices $\Lambda'$ for fixed $X$).
+
+  \item \emph{Grassmannian curve slicing for $(a = r + 1, e = 1)$ (\Cref{sec:fixed-exponent}).}
+  For a fixed variety $X$, every case except $a = r + 1$, $e = 1$, $b \ge 2$ already gives $\ll_X B^{r/(r+1)}$ using \emph{only} polynomial height control $\det \Lambda \ll_X (1 + \log B)^{C_X}$ (hence no Vojta input).
+  In the sole critical case $a = r + 1$, $e = 1$, $b \ge 2$, the condition $\pi \in \Q x$ pulls all principal logarithms $\theta_\nu = x_\nu - 2\pi k_\nu$ into $\Q x$, making $\eta$ algebraic over $\Qbar(x)$ and forcing $\loc_{\Qbar}(x) = U_\C$ where $U := (\Q\Lambda')^\perp$ ($\dim U = b$) contains $V := (\Q\Lambda)^\perp$ ($\dim V = b - 1$).
+  Because $\dim W \le j - r = b + 1$ for every component $W$ of $\overline{S_f}$, slicing $W$ by $y^A = c$ either fixes $\Lambda$ outright (if $y^A$ is constant on $W$) or produces a $b$-dimensional fiber $W_c$ over an at-most-$1$-dimensional parameter locus, confining all possible $U_\C$ to a fixed finite union of $\Qbar$-points and $\Qbar$-projective curves $C \subset \Gr(b, j)$.
+  For any curve $C$, setting $L_0 := \bigcap_{L \in C} L$ ($\dim L_0 \le b - 1$):
+  either $V_\C = L_0$ (fixing $\Lambda$, so $\det \Lambda' \ll_X B$), or one of the short basis vectors $v \in V \cap \Z^j$ with $\|v\|_\infty \ll_X (1 + \log B)^{C_X}$ misses $L_0$, cutting $C$ properly by a Pl\"ucker hyperplane $v \wedge p_L = 0$ of height $O_X(1 + \log(1 + \log B))$.
+  Intersecting a fixed curve with a hyperplane of height $O_X(1 + \log(1 + \log B))$ bounds $h(p_U) \ll_X 1 + \log(1 + \log B)$, whence $\det \Lambda' = \|\tilde{p}_U\|_2 \ll_X (1 + \log B)^{C'_X} \ll_X B$.
+  In both branches $\det \Lambda' \ll_X B$ on a rank-$(r+1)$ lattice, so the $r$ shortest basis vectors satisfy $\prod_{i=1}^r (2 + \|q_i\|_\infty) \ll_X B^{r/(r+1)}$ with \emph{zero} logarithmic factors.
+\end{itemize}
