@@ -1,0 +1,176 @@
+\section{Technical Overview}\label{sec:overview}
+
+This section gives a high-level roadmap of our proofs.
+Rather than treating discrete recurrences, continuous flows, and Markov chains as separate problems, our proofs revolve around four interlocking mechanisms that together bridge the gap between qualitative decidability and sharp Turing bit-complexity dichotomies (\Cref{fig:architecture}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  scale=0.94, transform shape,
+  font=\footnotesize,
+  node distance=8.5mm and 9mm,
+  base/.style={draw=DarkBlue!70, fill=SoftBlue, rounded corners=3pt, align=center, inner sep=4.5pt, minimum width=3.3cm},
+  eng/.style={draw=ForestGreen!70, fill=SoftGreen, rounded corners=3pt, align=center, inner sep=4.5pt, minimum width=3.45cm},
+  hard/.style={draw=DarkRed!70, fill=SoftRose, rounded corners=3pt, align=center, inner sep=4.5pt, minimum width=3.4cm},
+  res/.style={draw=black!75, fill=SoftAmber, rounded corners=3pt, align=center, inner sep=4.5pt, minimum width=3.45cm, font=\footnotesize\bfseries},
+  arr/.style={-{Latex[length=2.2mm]}, thick, color=black!70}
+]
+  % Row 1: Foundations
+  \node[base] (qeg) {Imported Arithmetic Core\\QEG I--III, DMM, Lenstra\\(\Cref{sec:prelim})};
+  \node[eng, right=of qeg] (rays) {Engine I: $\cS_{\exp}$ Decision,\\Ray Stabilization \& Waiting\\(\Cref{sec:analytic-rays})};
+  \node[hard, right=of rays] (ma) {Elementary Binary-Quadratic\\Hardness \& 1-Query Red.\\(\Cref{sec:hardness})};
+
+  % Row 2: Geometric Engine & Intermediate Results
+  \node[eng, below=of qeg] (geom2d) {Engine II: $\dim\cD \le 5$, $\nu_+ \le 3$\\Curved Strips \& 2D IP\\(\Cref{sec:geom-engine})};
+  \node[eng, below=of rays] (geom3d) {Engine III: 7D Critical Curves,\\Tilting Schur Compl.\ \& Proj.\ IP\\(\Cref{sec:geom-engine})};
+  \node[hard, below=of ma] (thm34) {\Cref{thm:periodic-hard} (11D / 15D)\\\Cref{thm:bidirectional} ($\ProbZ \leftrightarrow \ProbNeg$)\\Hardness Halves of 1.1 \& 1.2};
+
+  % Row 3: Dichotomies
+  \node[res, below=of geom2d] (disc) {\Cref{thm:disc-dichotomy}\\Discrete $5 \to 6$ Dichotomy\\\& Real Alg.\ Zeros $\in \FP$\\(\Cref{sec:discrete})};
+  \node[res, below=of geom3d] (cont) {\Cref{thm:cont-dichotomy}\\Continuous $7 \to 8$ Dichotomy\\\& Order-8 Separation\\(\Cref{sec:continuous})};
+  \node[res, below=of thm34] (markov) {\Cref{thm:markov-dichotomy,thm:markov-nonlimit}\\Markov $6 \to 7$, $8 \to 9$,\\Non-Limit $\PTIME$ \& CTMC Approx.\\(\Cref{sec:markov})};
+
+  % Arrows (routed cleanly through gutters without crossing box text)
+  \draw[arr] (qeg) -- (rays);
+  \draw[arr] (qeg) -- (geom2d);
+  \draw[arr] (rays) -- (geom3d);
+  \draw[arr] (rays) -- (ma);
+  \draw[arr] (geom2d) -- (geom3d);
+  \draw[arr] (geom2d) -- (disc);
+  \draw[arr] (qeg.west) to[out=-155,in=155,looseness=0.72] (disc.west);
+  \draw[arr] (geom3d) -- (cont);
+  \draw[arr] ([xshift=-1.5mm]rays.south east) .. controls +(0.72,-0.55) and +(0.72,0.55) .. ([xshift=-1.5mm]cont.north east);
+  \draw[arr] (ma) -- (thm34);
+  \draw[arr, rounded corners=4pt] ([xshift=-6mm]thm34.south) -- ++(0,-4.2mm) -| ([xshift=7mm]disc.north);
+  \draw[arr] (thm34.south west) -- ([xshift=5mm]cont.north);
+  \draw[arr] (disc.south) to[out=-18,in=-162] (markov.south);
+  \draw[arr] (cont) -- (markov);
+  \draw[arr] (thm34) -- (markov);
+\end{tikzpicture}
+\caption{Modular architecture of the paper. Blue indicates imported arithmetic and model-theoretic inputs; green indicates the three analytical and geometric engines; rose indicates elementary hardness constructions (which are QEG-free) and continuous reductions; amber indicates the six flagship theorems. Note that the arbitrary-dimension CTMC approximation in \Cref{thm:markov-nonlimit}(iii) is completely elementary and does not depend on QEG.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Why Prior Approaches Stall at Both Ends}
+
+To see what new ideas are required, consider the concrete barriers facing both upper and lower bounds.
+
+\paragraph{Barrier 1: Exponentially long prefixes and phase winding.}
+In Ouaknine--Worrell~\cite{OW14-SODA}, order-$\le 5$ discrete Positivity reduces to searching a finite prefix $[0, N]$ where $N = 2^{\poly(L)}$.
+Simply guessing $n \le N$ and checking $u_n < 0$ already takes nondeterminism ($\coNP$, once sign evaluation is placed in $\PTIME$ via QEG~II~\cite{HJ26-QEGII}, improving on $\PosSLP$).
+To achieve \emph{deterministic} $\PTIME$, one must decide whether a trigonometric exponential sum $F(n) < 0$ has an \emph{integer} solution $n \in [0, N]$ without enumerating $n$ or even enumerating the exponentially many winding numbers $k_i = \lfloor (\theta_i n + \phi_i)/(2\pi) \rceil$.
+In continuous time, the situation is even subtler: even deciding whether a $7$th-order exponential polynomial $f(t)$ has a negative value on a \emph{bounded} window $[0, 2^{\poly(L)}]$ involves exponentially many oscillations of up to three frequencies $\omega_1, \omega_2, \omega_3$, and projecting out the continuous variable $t$ produces a \emph{non-convex} open region $S \subset \R^2$ in the winding-number plane whose connected strips can be exponentially thin and curved.
+
+\paragraph{Barrier 2: Exponentially large frequency relations in continuous time.}
+Even placing fixed-dimension diagonalizable Continuous Skolem in $\NP$ is obstructed by a hidden issue: although the number of frequencies $k$ is fixed, an integer relation basis $\Lambda = \{q \in \Z^k : q \cdot \omega = 0\}$ can have \emph{exponentially large} integer coefficients (of polynomial bit-length $L^{O(1)}$).
+Expanding $z^q = 1$ as a dense polynomial on the phase torus $\T^k$ would blow up exponentially, destroying polynomial-bit bounds on the waiting time $B = 2^{L^C}$ and the target ball radius $R = 2^{-L^C}$.
+
+\paragraph{Barrier 3: Why elementary hardness appears precisely at discrete order $6$ and continuous order $8$.}
+Standard $\NP$-hardness reductions for Skolem~\cite{BP02,ABV17} use Chinese-remainder encodings whose order grows with the input size.
+To obtain $\coNP$-hardness at \emph{fixed} order $6$ (discrete) or $\NP$-hardness at \emph{fixed} order $8$ (continuous), one must pack a hard binary Diophantine equation into a constant number of roots---while respecting the fact that at discrete order $\le 5$ and continuous order $\le 7$, curved thin negative strips \emph{cannot exist} and deterministic $\PTIME$ algorithms succeed.
+
+\subsection{Four Core Mechanisms}
+
+\paragraph{Mechanism 1: $\cS_{\exp}$ decision, exponential-ray stabilization, and small-angle torus slicing (\Cref{sec:analytic-rays}).}
+Let $\cS$ be the ordered real field expanded by $\exp, \sin, \cos$ restricted to $[-8,8]$ (extended by $0$ outside), and let $\cS_{\exp}$ additionally include \emph{global} real exponentiation.
+Combining the van den Dries--Macintyre--Marker value-group and quantifier-elimination theorems~\cite{DMM94} with QEG~III's deterministic polynomial-bit-time compact-box decision and definable-constant separation theorems~\cite[Theorem~19.7 and Corollary~19.10]{HJ26-QEGIII} yields a deterministic $\PTIME$ oracle for every fixed $\cS_{\exp}$ formula on variable-degree real algebraic inputs, together with exponential separation $2^{-L^c} \le |x| \le 2^{L^c}$ for every uniquely $\cS$-definable nonzero real $x$ (\Cref{lem:Sexp-decide}).
+Crucially, using Stone-space compactness on pure-scale tuples and an ultraproduct argument, any fixed $\cS$-formula $\Phi(u, e^{\alpha_1 t}, \dots, e^{\alpha_k t})$ stabilizes to its eventual truth value $\cE_\Phi(u, \alpha)$ at a uniform single-exponential time $t \ge 2^{L^C}$ \emph{even when the frozen parameter tuple $u$ is allowed to depend on $t$ with bit-length $\poly(L + \log(2+t))$}, such as the winding numbers at time $t$ (\Cref{thm:ray-stab}).
+
+To overcome Barrier~2 without ever expanding high-degree torus equations $z^q = 1$, we construct a small-bit rational basis matrix $A$ of $\Lambda_{\Q}$ via embedding-matrix Cramer's rule and work on a single angle slice $A\eta = 2\pi v$ inside $[-\pi, \pi]^k$ (fixing the shift $v$ keeps $(e^{\ii\eta_\nu})$ inside the connected torus $T$ even when $A$ is not saturated).
+Ray stabilization and definable choice inside $\cS$ extract a target ball in $T$ of radius $R \ge 2^{-L^{O(1)}}$ that stays inside the hitting window for all $s \ge 2^{L^{O(1)}}$; Fej{\'e}r-kernel Fourier smoothing combined with QEG~III isolated-point separation for $|1 - e^{\ii q \cdot \omega}|$ yields a single-exponential uniform waiting time $B = 2^{L^C}$ (\Cref{thm:single-exp-wait}).
+For frequency $\Q$-rank $\le 1$, a $1$-dimensional periodic orbit catches any piecewise-continuous moving target on $S^1$ by the intermediate value theorem, extending $B = 2^{L^C}$ to arbitrary Jordan blocks (\Cref{thm:rank1-wait}).
+Guessing winding numbers $(q_1, \dots, q_k) \in [-Q_{\max}, Q_{\max}]^k$ covering $t \in [0, 2B]$ (where $Q_{\max} = 2^{L^{O(1)}}$) and verifying via $\cS_{\exp}$ immediately puts fixed-dimension Continuous Skolem in $\NP$ and zero counting in $\sharpP$ (\Cref{thm:cont-NP-sharpP}).
+
+\paragraph{Mechanism 2: Elementary binary-quadratic encoding of a parabolic strip (\Cref{sec:hardness}).}
+To hit the exact thresholds $6$ (discrete) and $8$ (continuous), we reduce from Manders and Adleman's $\NP$-complete binary quadratic Diophantine problem $ap^2 + bq = c$ ($p, q \in \Z_{\ge 0}$)~\cite{MA78}, setting $H := 2 + \max(a,b,c) \ge 3$ and taking a small-bit rational approximation $R \approx 1/(2\pi)$ and a large integer modulus $L = H^{16}$ (or $2H^{16}$).
+The algebraic miracle is to encode \emph{both} the constant offset $-c$ and the linear quotient term $bq$ into a single slow positive real exponential, and the quadratic remainder $ap^2$ into a single conjugate pair of frequencies:
+\begin{itemize}
+  \item \textbf{Discrete order $6$:} Set $h_n = V r^n - U \RePart(z^n)$ with $U = 2a R^2 L^2$, $V = U - c$, $r = 1 + b/(LV)$, and $z \in \Q(\ii)$ a rational unit-circle approximation to $e^{2\pi\ii/L}$ (so $z$ is non-torsion). Expanding $v_n = h_n^2 - \eta$ ($\eta = 2H^{-8} \notin \Q^2$) uses \emph{only six roots}: $r^2$, $rz$, $r\bar z$, $z^2$, $\bar z^2$, and $1$ (and clearing denominators turns them into six distinct Gaussian-integer roots of an integer LRS). At $n = Lq + p$, $h_n \approx ap^2 + bq - c$, so $v_n < 0$ iff $ap^2 + bq = c$ has a solution, $v_n$ is never zero, and $v_n > 0$ for all $n \ge L(c+1)$.
+  \item \textbf{Continuous order $8$:} Replace $r^n$ by $e^{\lambda t}$, $z^n$ by $\cos(t/L)$, and add a fast integer-locking cosine penalty $K(1 - \cos t)$: $F(t) = (Ve^{\lambda t} - U\cos(t/L))^2 + K(1 - \cos t) - \eta$ has \emph{exactly eight} distinct eigenvalues $2\lambda, 0, \lambda \pm \ii/L, \pm 2\ii/L, \pm\ii$ (becoming distinct Gaussian integers after an integer time rescaling covering the active range on $[0, 1]$), matching the $7 \to 8$ dichotomy sharply.
+  \item \textbf{Skew-symmetric $11$-dimensional periodic systems:} Replacing $e^{\lambda t}$ with $\cos t$ and $RM\sin t$ at odd $M$ and even $L$ makes $G(t+\pi) = -G(t)$, killing odd frequencies and leaving only the $5$ nonzero frequencies $2, M-1, M+1, 2M, LM$ plus $0$---an $11$-dimensional skew-symmetric purely periodic matrix.
+\end{itemize}
+Notice why $v_n = (V r^n - U\cos\theta n)^2 - \eta$ produces a \emph{thin curved parabolic strip} $(x - y^2)^2 < \eta$ in phase-time space: its derivative space has dimension $6$ and its translation kernel has positive inertia $4$---the exact geometric obstruction that \emph{cannot} occur at discrete order $\le 5$ or continuous order $\le 7$.
+
+\paragraph{Mechanism 3: Translation-kernel positive inertia, tilted Schur complements, and 2D Lenstra slicing (\Cref{sec:geom-engine}).}
+This geometric engine is the heart of our $\PTIME$ algorithms for discrete order $\le 5$ and continuous order $\le 7$ (and $8$th-order ultimate sign).
+For any real entire function $F$ on $\R^d$, let $\cD(F) = \operatorname{span}_{\R}\{\partial^\alpha F\}$ be its derivative space and define its \emph{translation-kernel positive inertia}
+\[
+  \nu_+(F) := \sup_{N,\, z_1,\dots,z_N \in \R^d} n_+\bigl([F(z_i + z_j)]_{i,j=1}^N\bigr),
+\]
+where $n_+$ counts strictly positive eigenvalues.
+Every real exponential polynomial $e^{\lambda n} P(n)$ ($s = \deg P + 1$) contributes at most $\lfloor s/2\rfloor + \ind{s\text{ odd},\,\lc(P)>0}$ to $\nu_+$, while every conjugate pair $2e^{\mu n}\RePart(P(n)e^{\ii x})$ contributes at most $s$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[scale=0.92, font=\footnotesize]
+  % Left panel: 2D curved strip forbidden when dim D <= 5 or nu_+ <= 3
+  \begin{scope}[shift={(0,0)}]
+    \draw[->, gray] (-0.2, -0.2) -- (4.8, -0.2) node[right, black] {$x$};
+    \draw[->, gray] (-0.2, -0.2) -- (-0.2, 3.2) node[above, black] {$y$};
+    % Thin curved strip around x = 0.6 + 0.45 (y - 1.4)^2
+    \fill[SoftBlue] plot[domain=0.15:2.75, samples=40] ({0.9 + 0.65*(\x-1.45)^2}, \x)
+      -- plot[domain=2.75:0.15, samples=40] ({1.45 + 0.65*(\x-1.45)^2}, \x) -- cycle;
+    \draw[DarkBlue, thick] plot[domain=0.15:2.75, samples=40] ({0.9 + 0.65*(\x-1.45)^2}, \x) node[above left] {$l(y)$};
+    \draw[DarkBlue, thick] plot[domain=0.15:2.75, samples=40] ({1.45 + 0.65*(\x-1.45)^2}, \x) node[above right] {$r(y)$};
+    % Tangent line & inner parallelogram on subinterval
+    \draw[ForestGreen!80!black, dashed] (0.55, 0.7) -- (1.85, 2.25);
+    \fill[SoftGreen, draw=ForestGreen, thick] (1.03, 1.12) -- (1.28, 1.12) -- (1.35, 1.78) -- (1.10, 1.78) -- cycle;
+    \draw[DarkRed, dotted, thick] (0.65, 0.78) -- (1.72, 0.78) -- (1.88, 2.15) -- (0.81, 2.15) -- cycle;
+    \node[align=center, anchor=north] at (2.25, -0.55) {\textbf{(a) 2D Straightening ($\nu_+ \le 3$)}\\$K\ell^2 \le C w \implies$ inner box $\subset U$,\\$O(1)$-blowup covers strip $\implies$ Lenstra};
+  \end{scope}
+
+  % Right panel: 3D projected-time tilting for 7th-order continuous
+  \begin{scope}[shift={(6.6,0)}]
+    \draw[->, gray] (-0.2, -0.2) -- (5.8, -0.2) node[right, black] {$u$};
+    \draw[->, gray] (-0.2, -0.2) -- (-0.2, 3.2) node[above, black] {$v$};
+    % Limit curve u = phi(v)
+    \fill[SoftRose!90] plot[domain=0.2:2.7, samples=40] ({0.42 + 0.45*(\x-1.45)^2}, \x)
+      -- plot[domain=2.7:0.2, samples=40] ({0.74 + 0.45*(\x-1.45)^2}, \x) -- cycle;
+    \draw[DarkRed, thick] plot[domain=0.2:2.7, samples=40] ({0.58 + 0.45*(\x-1.45)^2}, \x);
+    \node[DarkRed, right] at (1.55, 2.7) {$C(v)=(u(v),v,r(v))$};
+    \node[align=left, font=\scriptsize, draw=DarkRed!60, fill=white, rounded corners=2pt, inner sep=4pt] at (3.85, 1.15) {
+      Tilt $\widehat F_j = e^{p_j u} F_j$\\
+      $c_j \partial_p U_j = m_j \le \sqrt{\eps_j}\, c_j$\\
+      Schur compl.\ $c_j - o(c_j) > 0$\\
+      $\implies \nu_+(\widehat F_j) \ge 5$ (contradiction)
+    };
+    \node[align=center, anchor=north] at (2.8, -0.55) {\textbf{(b) Projected-Time Tilting ($\dim\cD \le 7, \nu_+ \le 4$)}\\Eliminating real $t$: $r = \tau_j(u,v)$ minimizes $F_j$;\\$6 \times 6$ pairing + $\partial_{T_j}$ forces $5$th positive direction};
+  \end{scope}
+\end{tikzpicture}
+\caption{Geometric straightening and positive-inertia obstructions. \textbf{(a)} In dimension $2$, when $\dim\cD(F) \le 5$ (or $\nu_+(F) \le 3$ with $F < 0$ inside), no non-straightenable thin curved negative strip can exist: rescaling a putative counterexample yields a double-zero curved arc forcing $6$ independent derivatives (resp.\ $4$ positive translation-kernel directions). Hence $K\ell^2 \le C w$, allowing a fixed-ratio inner/outer parallelogram pair fed into Lenstra's fixed-dimension lattice slicing. \textbf{(b)} For $7$th-order continuous systems, projecting out real time $t$ lifts a putative thin curved strip to a $3$D critical curve $C(v)$ of a $7$-dimensional derivative space with $\nu_+ \le 4$; tilting by $e^{p_j u}$ locates a slice with $0 < m_j \le \sqrt{\eps_j} c_j$, where adjoining the Schur-orthogonal operator $\partial_{T_j}$ to a $6$-operator pairing matrix produces a $5$th positive direction.}
+\label{fig:curved-strip}
+\end{figure}
+
+In $2$D, if an open negative strip $l(y) < x < r(y)$ of width $w$ and curvature $K \le |l''| \le 2K$ on an interval of length $\ell$ violated $K\ell^2 \le C w$, affine rescaling produces a limiting real entire function $F_*$ vanishing to order $p \ge 2$ along a non-affine curve $x = \phi(y)$.
+Weighted homogeneity ($\mathrm{wt}(x)=2, \mathrm{wt}(y)=1$) around $(x - ay^2)^p$ immediately forces $\dim\cD(F_*) \ge 6$ and $\nu_+(F_*) \ge 4$ (\Cref{lem:5d-curvature}), contradicting $\dim\cD \le 5$ or $\nu_+ \le 3$.
+Consequently, every negative strip satisfies $K\ell^2 \le Cw$ and decomposes into boundedly many straightenable pieces, each possessing an inner parallelogram inside $\{F < 0\}$ whose $O(1)$-blowup covers the piece (\Cref{fig:curved-strip}(a)).
+Lenstra's fixed-dimension lattice reduction~\cite{Len83} then either returns an integer point inside the inner parallelogram (instant witness) or covers all integer points of the outer parallelogram by $O(1)$ integer lines, each solved in $\PTIME$ by $1$D o-minimal decomposition and binary search (\Cref{thm:2d-ip}).
+
+In $7$th-order continuous systems, a single real term plus three oscillation slots (either three simple pairs or one double pair and one simple pair) gives $\dim\cD(F) \le 7$ and $\nu_+(F) \le 4$ on the $3$D space $(x, y, t)$ of two winding coordinates and continuous time.
+Projecting out $t$ gives a $2$D open set $S = \{z : \exists t \in I,\, F(z,t) < 0\}$.
+If $S$ contained a non-straightenable thin curved strip, rescaling $(x,y)$ and choosing the critical time-scaling factor $\sigma_j = \max(s_j, \delta_j)$ lifts the strip to a $3$D curve $C(v) = (u(v), v, r(v))$ along which $F_* \ge 0$ vanishes.
+Here we prove a remarkable three-step obstruction (\Cref{fig:curved-strip}(b)):
+\begin{enumerate}
+  \item First, on any non-coplanar (or planar-restriction) critical curve of a $7$D derivative space with $\nu_+ \le 4$, the Hessian $H = \Hess F_*(C(v))$ has rank $1$ and $h = C''^{\mathsf{T}} H C'' > 0$, because $s = \rank H$ positive Hessian directions plus $3$ directions from $(1, \partial_Y, \partial_Y^2, \partial_Y^3, \partial_Y^4)$ already consume $s+3 \le 4$ positive directions (\Cref{lem:7d-rank1,lem:7d-nonplanar}).
+  \item Second, if $H_{rr} = 0$, commutative algebra in $\R[\partial_u, \partial_v, \partial_r]/\Ann(F_*)$ forces $\partial_r F_* = a F_*$; polynomial Chinese remainder projection on the $r$-annihilating operator then strips at least one positive-inertia unit, dropping $\nu_+(F_*)$ to $\le 3$ and contradicting $h > 0$ (\Cref{lem:7d-flat-r,lem:proj-cover}).
+  \item Third, if $H_{rr} > 0$, we cannot treat the continuous minimum $g_j(u,v) = \min_r F_j(u,v,r)$ as finite-dimensional; instead, we tilt by $\widehat F_j = e^{p_j u} F_j$ for a Fubini-selected $p_j \in [0,1]$, where monotonicity of the minimizer $U_j(p,v)$ yields $c_j \partial_p U_j = m_j \le \sqrt{\eps_j}\, c_j$ ($m_j = -\widehat F_j > 0$, $c_j$ the transverse Schur complement). Adjoining the Schur-orthogonal operator $\partial_{T_j}$ to a $6$-operator block matrix $M_j$ yields a Schur complement $c_j - O(m_j + c_j^2) = c_j(1 - o(1)) > 0$, forcing $\nu_+(\widehat F_j) \ge 5$ (\Cref{lem:tilting-5th}).
+\end{enumerate}
+Hence every projected strip has a constant-ratio inner/outer parallelogram cover, putting $2$D projected-time integer-point search in $\PTIME$ (\Cref{thm:proj-ip})---and an inverse-free variant of Lenstra's lemma (\Cref{lem:lenstra-slice}(ii)) together with endpoint-distance dyadic cutting (\Cref{lem:dyadic-cut}) even extends this engine to parameters defined by \emph{global} real exponentials without any prior separation lower bound.
+
+\paragraph{Mechanism 4: Spectral stratification, Schanuel tangency, and the Markov spectral sector (\Cref{sec:discrete,sec:continuous,sec:markov}).}
+To apply our geometric engines to arbitrary real algebraic inputs:
+\begin{itemize}
+  \item In discrete time (order $\le 5$, \Cref{sec:discrete}), we compute the fixed-order real algebraic zero set in $\FP$ directly from QEG~II's minimal-block diameter bound~\cite[Lemma~34.2]{HJ26-QEGII} and Voutier's height bound~\cite{Vou96}, stratify any binary prefix into modulus blocks whose exact zeros are isolated and sign-checked, and handle $2$ non-real pairs by $3$D dyadic-width box slicing into $O(1)$ integer planes fed into \Cref{thm:2d-ip}.
+  \item In continuous time (order $\le 7$, \Cref{sec:continuous}), we separate real growth rates via a pigeonhole budget gap $D_{j+1} = (2D_j)^M$; when the retained block is nonnegative with a tangent zero, Schanuel's inequality via square-freeness of the Laurent symbol forces the retained block to have zero real growth rates and commensurable frequencies, pinpointing all tangent zeros into arithmetic progressions $t_n = t_0 + T n$ and resolving competing decaying tails via a discrete $2$-pair helper and a semicircle affine phase lift (\Cref{lem:tangency-table,prop:two-tail}). At order $8$, all ultimate/unbounded queries reduce to the separation-free $3$-commensurable-frequency theorem, the single-relation simple-system projection, and an exhaustive $2$-frequency polynomial-amplitude analysis (identifying the unique $9$th-order exceptional window).
+  \item For Markov chains (\Cref{sec:markov}), we prove via nonnegative circulation cycle decomposition that every eigenvalue $\lambda$ of a $d \times d$ stochastic matrix satisfies $|\ImPart \lambda| \le 2d(1 - \RePart\lambda)$ and $|\Arg(\lambda^T)| \le C_d(-\log|\lambda^T|)$ (and $|\ImPart\zeta| \le 2d(-\RePart\zeta)$ for generators $Q$, \Cref{lem:markov-sector}). Whenever $\theta$ avoids all periodic limits, the surviving constant $A = l_r - \theta \ne 0$ forces every retained block to have only \emph{polynomially many} oscillations in its active window. Hence all retained-block zeros are enumerated deterministically, and the full sum is evaluated exactly inside tiny rational windows around those zeros (\Cref{thm:markov-nonlimit}(i)). The same sector bound keeps $\RePart(z\lambda) \le 0$ on Cauchy disks of radius $a/(4d+4)$ around $[a,b]$, enabling an elementary, QEG-free $\poly(L+m)$-bit piecewise-polynomial approximation of $e^{tQ}$ on $[0,\infty)$ in arbitrary dimension $d$ (\Cref{thm:markov-nonlimit}(iii)).
+\end{itemize}
+
+\subsection{Top-Down Assembly of the Main Theorems}
+
+Assuming the modular engines built in \Cref{sec:analytic-rays,sec:hardness,sec:geom-engine}, the six flagship theorems assemble directly:
+\begin{itemize}
+  \item \textbf{\Cref{thm:disc-dichotomy}} combines the fixed-order real algebraic zero-set algorithm (\Cref{thm:fixed-order-zeros}), binary-prefix spectral stratification (\Cref{lem:disc-strat}) with $2$D/$3$D slicing via \Cref{thm:2d-ip}, the order-$\le 5$ ultimate sign classification (\Cref{sec:discrete}), the elementary $6$th-order hardness construction (\Cref{thm:disc6-hard}), and the QEG~II $\coNP$ upper bound (\Cref{fact:qeg12}(v)).
+  \item \textbf{\Cref{thm:cont-dichotomy}} combines the fixed-dimension $\NP$/$\coNP$/$\sharpP$ upper bounds (\Cref{thm:cont-NP-sharpP,thm:rank1-wait}), the $8$D hardness construction (\Cref{thm:cont8-hard}), the order-$\le 6$ and order-$\le 7$ bounded/half-line $\PTIME$ algorithms (\Cref{thm:cont6-P,thm:cont7-P} built on \Cref{thm:proj-ip,lem:tangency-table,prop:two-tail}), and the order-$8$ ultimate-sign $\PTIME$ classification (proved in \Cref{subsec:cont8-proof} via \Cref{thm:three-comm,prop:one-rel,lem:two-freq-exhaust}).
+  \item \textbf{\Cref{thm:periodic-hard}} and \textbf{\Cref{thm:bidirectional}} are proved directly in \Cref{sec:hardness} (with \Cref{thm:bidirectional} using the uniform recursive extremal gap of \Cref{lem:ext-gap} and \Cref{cor:monomial-gap} from \Cref{sec:analytic-rays}).
+  \item \textbf{\Cref{thm:markov-dichotomy}} and \textbf{\Cref{thm:markov-nonlimit}} combine the order-preserving strictly positive ergodic similarity embedding (\Cref{prop:markov-embed}), the spectral-sector non-limit algorithm (\Cref{thm:nonlimit-P}), the $\ker \Pi$ dimension drop into \Cref{thm:disc-dichotomy,thm:cont-dichotomy}, trisection value approximation, and the elementary Schur--Duhamel/Cauchy--Lagrange approximation (\Cref{sec:markov}).
+\end{itemize}

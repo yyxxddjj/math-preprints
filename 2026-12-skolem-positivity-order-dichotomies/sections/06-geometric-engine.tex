@@ -1,0 +1,425 @@
+\section{Low-Dimensional Curved-Strip Geometry and 2D Integer-Point Algorithms}\label{sec:geom-engine}
+
+This section builds our unified geometric engine for deciding whether low-dimensional open regions defined by exponential sums contain integer points.
+We proceed in four modular stages: (1) box-definable real arithmetic and both bounded-inverse and inverse-free Lenstra parallelepiped slicing (\Cref{subsec:box-lenstra}); (2) five-dimensional derivative spaces and translation-kernel positive inertia $\nu_+ \le 3$, yielding the $2$D open-region integer-point algorithm (\Cref{subsec:2d-curved}); (3) seven-dimensional critical curves and the tilting Schur-complement theorem for $\nu_+ \le 4$ (\Cref{subsec:7d-tilting}); and (4) the projected-time $2$D integer-point algorithm and its separation-free extension to global-exponential parameters (\Cref{subsec:proj-ip}).
+
+\subsection{Box-Definable Real Arithmetic and Lenstra Parallelepiped Slicing}\label{subsec:box-lenstra}
+
+Let $L \ge 2$ denote the primary input bit-length.
+A fixed-length tuple of real parameters is said to have a \emph{unique box description} if the $\iota$-encodings $\iota(x) = x/(1+|x|) \in (-1,1)$ of its entries are uniquely specified by a fixed-variable compact-box formula in $\cS$ (in the sense of \Cref{lem:Sexp-decide}(i), using fixed torus charts and dense integer polynomials of total bit-length $L^{O(1)}$).
+All instances of ``fixed'' mean independent of $L$.
+By QEG~III (\Cref{fact:qeg3}(iii)) and \Cref{lem:Sexp-decide}(i)--(ii), unique box descriptions support three deterministic $\poly(L)$-bit-time primitives:
+\begin{enumerate}
+  \item \emph{Exact first-order evaluation and fixed-depth composition:} any fixed $\cS$-formula on a uniquely box-described tuple (together with additional $\poly(L)$-bit integers or rationals) is decidable in $\PTIME$, and any uniquely $\cS$-defined tuple can be adjoined while keeping variable count fixed and bit-length $\poly(L)$.
+  \item \emph{Uniform exponential separation and binary rounding:} every nonzero box-described quantity $x$ obeys $2^{-L^{O(1)}} \le |x| \le 2^{L^{O(1)}}$ (including matrix inverses, slopes, strip widths, and smooth curve derivatives defined via first-order limits), allowing arbitrary $\poly(L)$-bit dyadic approximation and exact integer rounding via binary search.
+  \item \emph{Uniform $1$D decomposition:} for any fixed $1$D $\cS$-definable family, o-minimal cell decomposition yields a uniform bound on the number of isolated points and open intervals; their endpoints (and $C^2$-smoothness breakpoints of $2$D section boundaries) are specified in order by fixed $\cS$-formulas and obtained as unique box descriptions.
+\end{enumerate}
+
+\begin{lemma}[Bounded-inverse and inverse-free parallelepiped slicing]\label{lem:lenstra-slice}
+Fix a dimension $d \ge 1$ and an amplification factor $C \ge 1$.
+\begin{enumerate}
+  \item \textup{(Bounded-inverse version.)} Given an invertible affine map $z = a + B u$ ($a \in \R^d$, $B \in \operatorname{GL}_d(\R)$) with a unique box description (of bit-length $L^{O(1)}$), a deterministic $\poly(L)$-bit-time algorithm either returns an integer point in $a + B[-1, 1]^d$, or outputs $O_{d,C}(1)$ rational affine hyperplanes (with $\poly(L)$-bit integer coefficients) whose union contains all integer points in $a + B[-C, C]^d$.
+  \item \textup{(Inverse-free version for global-exponential parameters.)} The exact same conclusion holds if $a$ and $B$ are uniquely specified by a fixed $\cS_{\exp}$-formula on $L^{O(1)}$-bit real algebraic inputs, assuming only a known upper bound $H \ge 2$ ($\log H = L^{O(1)}$) on all coordinates of $a$ and entries of $B$, with \emph{no} prior lower bound on $|\det B|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(i)}, primitive~(ii) gives $\log\|B^{-1}\| = L^{O(1)}$, so binary search computes rational $\tilde a$ and invertible $\tilde B$ satisfying $\|B^{-1}(\tilde a - a)\|_\infty \le 1/8$ and $\|B^{-1}(\tilde B - B)\|_{\infty \to \infty} \le 1/8$.
+Then $\tilde a + \tilde B[-1/2, 1/2]^d \subseteq a + B[-1, 1]^d$ (since $1/8 + (1+1/8)/2 = 11/16 < 1$) and $a + B[-C, C]^d \subseteq \tilde a + \tilde B[-2C, 2C]^d$ (since $(C + 1/8)/(1 - 1/8) = (8C+1)/7 < 2C$).
+Apply Lenstra's fixed-dimension lattice reduction (\Cref{fact:classical}(ii), \cite{Len83}) to $\Lambda := \tilde B^{-1} \Z^d$ to obtain a rational basis $b_1, \dots, b_d$ with $\prod_j \|b_j\|_2 \le c_d |\det(b_1, \dots, b_d)|$.
+If $\|b_j\|_2 \le 1/d$ for all $j$, expand $\tilde B^{-1} \tilde a$ in this basis and round each coordinate to the nearest integer; the Euclidean error is at most $\frac{1}{2}\sum_j \|b_j\|_2 \le 1/2$, producing an integer point in $\tilde a + \tilde B[-1/2, 1/2]^d \subseteq a + B[-1, 1]^d$.
+Otherwise, choose $j$ with $\|b_j\|_2 > 1/d$; the $j$-th dual basis vector $w$ obeys $\|w\|_2 \le c_d / \|b_j\|_2 \le d c_d$.
+For every $z \in \Z^d \cap (\tilde a + \tilde B[-2C, 2C]^d)$, the linear form $z \mapsto w^{\mathsf{T}} \tilde B^{-1} z$ has integer coefficients (taking integer values on standard basis vectors) and satisfies
+\[
+  \bigl|w^{\mathsf{T}} \tilde B^{-1} (z - \tilde a)\bigr| \le 2C\sqrt{d}\, d c_d,
+\]
+cutting out $O_{d,C}(1)$ integer hyperplanes whose equations are computed in $\poly(L)$ bit time.
+
+For~\textup{(ii)}, test $|\det B| \ge 1/4$ via \Cref{lem:Sexp-decide}(iii).
+If $|\det B| \ge 1/4$, the adjugate formula yields a known $\poly(L)$ bit-bound on $\|B^{-1}\|$, and the proof of~\textup{(i)} applies verbatim using \Cref{lem:Sexp-decide}(iii) for rational approximation.
+If $|\det B| < 1/4$, pick a dyadic $\delta > 0$ with $10(d+1)!(2H+2)^d \delta < 1$ and $\log(1/\delta) = O_d(1 + \log H)$, and compute rational approximations $a', B'$ to $a, B$ with entrywise error $< \delta$.
+From the $d \times 2d$ matrix $[B'\ \ \delta I_d]$, choose $d$ columns maximizing $|\det|$ to form $W \in \operatorname{GL}_d(\Q)$.
+If $W$ uses at least one column of $\delta I_d$, $|\det W| \le d!(H+1)^{d-1}\delta < 1$; if $W = B'$, multilinear column-by-column replacement gives $|\det B' - \det B| < 1/4$, so $|\det W| < 1/2 < 1$.
+By Cramer's rule, every column of $[B'\ \ \delta I_d]$ has coordinates of modulus $\le 1$ in the basis $W$.
+Writing $z - a' = (a - a') + (B - B')u + B' u$ for $|u|_\infty \le C$ and absorbing $(a - a') + (B - B')u$ (each coordinate of modulus $\le (1 + dC)\delta$) into the $\delta I_d$ columns yields
+\[
+  a + B[-C, C]^d \subseteq a' + W[-C', C']^d, \qquad C' := dC + d(1 + dC).
+\]
+Since $|\det(W^{-1})| > 1$, every reduced basis of $W^{-1}\Z^d$ has a vector of Euclidean length $> 1$, whose dual vector has length $\le c_d$, slicing $a' + W[-C', C']^d$ into $O_{d,C}(1)$ integer hyperplanes covering $a + B[-C, C]^d$.
+\end{proof}
+
+Note that any rational affine hyperplane with integer normal vector is parameterized in $\poly(L)$ bit time by an integer particular solution plus an integer lattice basis of its kernel via extended Euclidean unimodular transformations.
+
+\subsection{Derivative Dimension, Positive Inertia, and the 2D Open-Region Algorithm}\label{subsec:2d-curved}
+
+For a real entire function $F : \R^d \to \R$, define its \emph{derivative space} and \emph{translation-kernel positive inertia}:
+\begin{equation}\label{eq:D-and-nu}
+  \cD(F) := \operatorname{span}_{\R}\{\partial^\alpha F : \alpha \in \Z_{\ge 0}^d\}, \qquad
+  \nu_+(F) := \sup_{N \ge 1,\ z_1,\dots,z_N \in \R^d} n_+\bigl([F(z_i + z_j)]_{i,j=1}^N\bigr),
+\end{equation}
+where $n_+(M)$ counts strictly positive eigenvalues of a real symmetric matrix $M$.
+
+\begin{lemma}[Properties and spectral bounds of $\nu_+$]\label{lem:nu-props}
+\begin{enumerate}
+  \item $\nu_+(F)$ is invariant under invertible real affine coordinate changes and multiplication by positive constants or positive real affine exponentials $e^{\ell(z)}$, is nonincreasing under restriction to real affine subspaces, is subadditive ($\nu_+(F + G) \le \nu_+(F) + \nu_+(G)$), and is lower semicontinuous under pointwise convergence ($\nu_+(\lim F_j) \le \liminf \nu_+(F_j)$).
+  \item \textup{(Differential pairing bound.)} For any $z \in \R^d$ and any finite list of real constant-coefficient differential operators $D_1, \dots, D_N$,
+  \begin{equation}\label{eq:diff-pairing}
+    n_+\bigl([(D_i D_j F)(z)]_{i,j=1}^N\bigr) \le \nu_+(F).
+  \end{equation}
+  \item \textup{(Spectral positive-inertia bounds.)} For any real affine functions $n(z)$ and $x(z)$:
+  \begin{itemize}
+    \item if $G(z) = e^{\lambda n} P(n)$ with $\lambda \in \R$ and $P \in \R[n]$ of degree $d_0$ ($s := d_0 + 1$), then $\nu_+(G) \le \lfloor s/2 \rfloor + \ind{s\text{ odd},\,\lc(P) > 0}$;
+    \item if $G(z) = 2 e^{\mu n} \RePart(P(n) e^{\ii x})$ with $\mu \in \R$ and $P \in \C[n]$ of degree $d_0$ ($s := d_0 + 1$), then $\nu_+(G) \le s$.
+  \end{itemize}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~\textup{(i)} follows directly from congruence invariance of $n_+$ (for a translation $z \mapsto z + c$, split $c = c/2 + c/2$; for $e^{\ell(z)}$, factor $e^{\ell(z_i)+\ell(z_j)}$ as a positive diagonal congruence; for pointwise limits, any positive-definite subspace persists under small perturbation).
+For~\textup{(ii)}, approximate each $D_i$ by real finite-difference operators acting on $z/2$ in each slot of $F(z_i + z_j)$; the resulting matrix is a real congruence compression of a finite matrix in~\eqref{eq:D-and-nu}, so taking the limit preserves~\eqref{eq:diff-pairing}.
+
+For~\textup{(iii)}, strip the positive real exponential and absorb any constant shift of $n$ or $x$ into $P$ (preserving $\sgn(\lc(P))$).
+Write $P(n_1 + n_2) = \sum_{a,b=0}^{d_0} c_{a+b}\binom{a+b}{a} n_1^a n_2^b$, a symmetric bilinear form in $(1, n, \dots, n^{d_0})$ that is upper-left anti-triangular with nonzero anti-diagonal entries $\lc(P)\binom{d_0}{a}$.
+Deforming lower-degree coefficients continuously to $0$ keeps the determinant nonzero, preserving inertia.
+In the real case, the anti-diagonal matrix splits into $\lfloor s/2 \rfloor$ hyperbolic blocks $\left(\begin{smallmatrix}0&1\\1&0\end{smallmatrix}\right)$ (each of inertia $(1,1)$) plus, when $s$ is odd, one central entry of sign $\sgn(\lc(P))$.
+In the complex case, absorbing $e^{\ii x_1}, e^{\ii x_2}$ into the basis yields a non-degenerate complex symmetric bilinear form $Q_{\C}$ on $\C^s$; its real part $Q_{\R}(u, v) := 2\RePart Q_{\C}(u, v)$ on $\R^{2s}$ satisfies $Q_{\R}(\ii u, \ii v) = -Q_{\R}(u, v)$, forcing $n_+(Q_{\R}) = n_-(Q_{\R}) = s$.
+Evaluating at sample points $z_1, \dots, z_N$ compresses the form and can only decrease $n_+$.
+\end{proof}
+
+Consider a real-valued planar exponential polynomial of fixed format (bound $p$ on term count and all degrees):
+\begin{equation}\label{eq:planar-exp-poly}
+  F(x, y) = \sum_{\nu=1}^{s} P_\nu(x, y)\, \exp(a_\nu x + b_\nu y), \qquad P_\nu \in \C[x,y],\ a_\nu, b_\nu \in \C.
+\end{equation}
+
+\begin{lemma}[Compactness of normalized exponential polynomials]\label{lem:exp-compact}
+Fix $p$ and $B > 0$.
+Every sequence of nonzero functions $F_j$ of the form~\eqref{eq:planar-exp-poly} with $|a_\nu|, |b_\nu| \le B$ admits positive real normalizers $\lambda_j > 0$ and a subsequence $\lambda_{j_k} F_{j_k}$ converging, together with all partial derivatives, uniformly on compact subsets of $\C^2$ to a nonzero real-valued entire function $F_*$.
+Moreover, along any such convergent subsequence, $\dim\cD(F_*) \le \liminf_{k \to \infty} \dim\cD(F_{j_k})$ and $\nu_+(F_*) \le \liminf_{k \to \infty} \nu_+(F_{j_k})$ (in particular, any uniform upper bound on $\dim\cD(F_j)$ or $\nu_+(F_j)$ passes to $F_*$).
+(The same holds in any fixed dimension $d \ge 1$.)
+\end{lemma}
+
+\begin{proof}
+Each coordinate satisfies a monic constant-coefficient homogeneous ODE of fixed order $m = p(p+1)$ (e.g., $\prod_\nu(\partial_x - a_\nu)^{p+1}$, padded with $\partial_x$ powers) with coefficients bounded uniformly in terms of $p, B$.
+Normalize each $F_j$ by the positive maximum $\max_{0 \le \alpha_1, \dots, \alpha_d < m} |\partial^\alpha F_j(0)| > 0$ (nonvanishing by the ODE recurrences).
+Passing to a subsequence where all initial derivatives and ODE coefficients converge, the coordinatewise recurrences inductively yield convergence of all Taylor coefficients with uniform geometric bounds $C^{|\alpha|+1}$, so the $1/\alpha!$ denominators force uniform convergence on all compact subsets of $\C^d$ to a nonzero real entire limit $F_*$.
+If $F_*$ had $k$ linearly independent partial derivatives, their evaluation matrix at some $k$ real points would be nonsingular, contradicting $\dim\cD(F_j) < k$ for large $j$; the $\nu_+$ bound is \Cref{lem:nu-props}(i).
+\end{proof}
+
+\begin{lemma}[Curvature exclusion for $\dim\cD \le 5$ and for $\nu_+ \le 3$]\label{lem:5d-curvature}
+Fix $p$ and $B > 0$.
+Let $F$ be a nonzero function of the form~\eqref{eq:planar-exp-poly}, let $I$ be a bounded open interval of length $\ell > 0$, and let $l, r : I \to \R$ be $C^2$ functions with $0 < r(y) - l(y) \le w$ and $K \le |l''(y)| \le 2K$ ($K > 0$) on $I$.
+Suppose that on the strip $\{(x,y) : y \in I,\, l(y) \le x \le r(y)\}$, every exponent $a_\nu x + b_\nu y$ has image diameter at most $B$.
+Assume further that either:
+\begin{enumerate}
+  \item $r$ is affine (no zero condition on $r$ needed); or
+  \item $F(l(y), y) = F(r(y), y) = 0$ on $I$, and $\dim\cD(F) \le 5$; or
+  \item $F(l(y), y) = F(r(y), y) = 0$ on $I$, $F(x, y) < 0$ strictly between $l(y)$ and $r(y)$, and $\nu_+(F) \le 3$.
+\end{enumerate}
+Then there exists a constant $C = C(p, B) > 0$ such that
+\begin{equation}\label{eq:curv-bound}
+  K \ell^2 \le C w.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In case~\textup{(i)}, taking the centered second difference of $l - r$ at step $\ell/4$ gives $K(\ell/4)^2 \le 4w$, so $K\ell^2 \le 64w$.
+For cases~\textup{(ii)} and~\textup{(iii)}, suppose for contradiction there is a sequence of counterexamples with $K\ell^2/w \to \infty$ and fixed sign of $l''$.
+Let $y_0$ be the midpoint of $I$ and perform the invertible real affine change of variables
+\[
+  y = y_0 + \ell v, \qquad x = l(y_0) + l'(y_0)\ell v + K\ell^2 u.
+\]
+The lower boundary becomes $u = \phi_j(v)$ ($|v| < 1/2$) with $\phi_j(0) = \phi_j'(0) = 0$ and $1 \le |\phi_j''| \le 2$ of constant sign; the upper boundary is $\phi_j(v) + \eps_j(v)$ with $0 < \eps_j(v) \le w/(K\ell^2) \to 0$ uniformly.
+Extracting a $C^1$-convergent subsequence on $|v| \le 1/4$ gives a limit $\phi_*$ obeying $|\phi_*'(v_2) - \phi_*'(v_1)| \ge |v_2 - v_1|$, hence non-affine on every nonempty open subinterval.
+
+The transformed exponents have uniformly bounded frequencies: taking the centered second difference of $a_\nu x + b_\nu y$ along the lower boundary at $v = -1/4, 0, 1/4$ bounds $|a_\nu K\ell^2| \cdot (1/16) \le 2B$, so $|a_\nu K\ell^2| \le 32B$; comparing $v = 0$ and $v = 1/4$ then bounds $|(a_\nu l'(y_0) + b_\nu)\ell| \le 12B$.
+Absorbing constant exponent offsets into the polynomial coefficients and invoking \Cref{lem:exp-compact} yields a nonzero real entire limit $F_*$ with $\dim\cD(F_*) \le 5$ (in case~\textup{(ii)}) or $\nu_+(F_*) \le 3$ (in case~\textup{(iii)}).
+On every $v$, both boundaries are zeros of $F_j$, so Rolle's theorem and uniform $C^1$-convergence yield $F_*(\phi_*(v), v) = (F_*)_u(\phi_*(v), v) = 0$.
+
+Let $p \ge 2$ be minimal such that $\partial_u^p F_*$ does not vanish identically along $u = \phi_*(v)$ (such $p$ exists, else $F_* \equiv 0$ on a rectangle by analyticity).
+By the real-analytic implicit function theorem on $\partial_u^{p-1} F_* = 0$, $\phi_*$ is real-analytic near a point where $\partial_u^p F_* \ne 0$; pick such a point with $\phi_*'' \ne 0$.
+Translating this point to $(0,0)$ and shearing out its tangent line preserves pure $u$-derivatives and gives $\phi_*(v) = a v^2 + O(v^3)$ ($a \ne 0$) and
+\[
+  F_*(u, v) = (u - \phi_*(v))^p U(u, v), \qquad \lambda := U(0,0) \ne 0.
+\]
+Assign weights $\operatorname{wt}(u) = 2$ and $\operatorname{wt}(v) = 1$, so the lowest weighted homogeneous part of $F_*$ is $\lambda(u - a v^2)^p$.
+
+In case~\textup{(ii)}, set $G := \partial_u^{p-2} F_* \in \cD(F_*)$, whose lowest weighted term is $c(u - a v^2)^2$ ($c \ne 0$).
+Dividing by $c$, the lowest weighted terms of $G, G_v, G_u, G_{vv}, G_{uv}, G_{uu}$ are
+\[
+  (u - av^2)^2,\quad -4av(u - av^2),\quad 2u - 2av^2,\quad -4au + 12a^2 v^2,\quad -4av,\quad 2,
+\]
+of weights $4, 3, 2, 2, 1, 0$, with the two weight-$2$ terms linearly independent ($\det = 16a^2 \ne 0$).
+Hence $\dim\cD(F_*) \ge 6$, a contradiction.
+
+In case~\textup{(iii)}, write $X := \partial_u$ and $Y := \partial_v$.
+If $p = 2$, we must have $\lambda > 0$: otherwise $(F_*)_{uu}(0,0) < 0$ would make $F_j$ strictly concave between its two horizontal zeros for large $j$, contradicting $F_j < 0$ inside the strip.
+In the differential pairing~\eqref{eq:diff-pairing} at $(0,0)$: $(X, Y^2)$ yields $\lambda\left(\begin{smallmatrix}2 & -4a \\ -4a & 24a^2\end{smallmatrix}\right) \succ 0$ ($\det = 32a^2\lambda^2 > 0$); $(1, Y)$ is isotropic and orthogonal to $(X, Y^2)$, while its cross-block with $(Y^4, Y^3)$ is lower-triangular with diagonal entries $24a^2\lambda \ne 0$.
+Subtracting the $2 \times 2$ positive block leaves a $4 \times 4$ hyperbolic block of inertia $(2,2)$, giving $n_+ \ge 4$.
+If $p \ge 3$, the four operators $(1, Y, X, Y^2)$ are mutually isotropic (max weight $4 < 2p$), and their cross-block with $(Y^{2p}, Y^{2p-1}, X^{p-1}, X^{p-2}Y^2)$ is block lower-triangular with diagonal entries $(2p)!(-a)^p\lambda$ (twice) and $p!\lambda\left(\begin{smallmatrix}1 & -2a \\ -2a & 12a^2\end{smallmatrix}\right)$ ($\det = 8a^2(p!\lambda)^2 \ne 0$), which is invertible and yields inertia $(4,4)$.
+In both cases $n_+ \ge 4$, contradicting $\nu_+(F_*) \le 3$ via~\eqref{eq:diff-pairing}.
+\end{proof}
+
+Notice that \Cref{lem:5d-curvature} is sharp in both parameters: $F_\eps(x, y) = (x - y^2)^2 - \eps^2$ has $\dim\cD = 6$ and $\nu_+ = 4$ and exhibits arbitrarily thin curved negative strips, while $G_\eps(x, y) = \eps^2 - (x - y^2)^2$ has $\nu_+ \le 3$ and arbitrarily thin curved \emph{positive} strips.
+
+\begin{theorem}[2D open-region integer-point algorithm]\label{thm:2d-ip}
+Let $\cP \subset \R^2$ be a bounded open convex polygon defined by a fixed number of strict linear inequalities, and let $F$ be a real-valued function of the form~\eqref{eq:planar-exp-poly} of fixed format satisfying $\diam((a_\nu x + b_\nu y)(\cP)) \le B_0$ (for a fixed $B_0$) and either $\dim\cD(F) \le 5$ or $\nu_+(F) \le 3$.
+Assume $\cP$ and $F|_{\cP}$ are given by a fixed $\cS$-formula and uniquely box-described parameters of bit-length $L^{O(1)}$.
+Then a deterministic $\poly(L)$-bit-time algorithm decides whether
+\begin{equation}\label{eq:2d-ip}
+  \exists (x, y) \in \Z^2 \cap \cP :\quad F(x, y) < 0,
+\end{equation}
+and returns an integer witness if one exists.
+\end{theorem}
+
+\begin{proof}
+If $U := \cP \cap \{F < 0\}$ is empty, return false; otherwise all coordinates in $\cP$ are bounded by $2^{L^{O(1)}}$.
+By primitive~(iii) of \Cref{subsec:box-lenstra}, decompose the $y$-projection into $O(1)$ isolated points and open intervals such that on each open interval, the actual connected components $(l(y), r(y))$ of $\{x : (x,y) \in U\}$ are $C^2$ functions of $y$, with each endpoint either tracking a fixed polygon edge or identically satisfying $F = 0$.
+Any isolated $y$-breakpoint that is an integer is checked directly by $1$D integer testing on its horizontal section.
+
+Fix an open interval and a component $(l, r)$.
+Every candidate \emph{integer} $y$ has bit-length $\poly(L)$, so by primitive~(ii), whenever $r(y) - l(y) > 0$ or $l''(y) \ne 0$, these quantities and their reciprocals lie in $[2^{-L^{O(1)}}, 2^{L^{O(1)}}]$.
+Find the smallest $M \in \{1, 2, 4, \dots\}$ (necessarily $M = L^{O(1)}$) such that no integer $y$ in the interval has $r(y) - l(y)$ or nonzero $|l''(y)|$ outside $[2^{-M}, 2^M]$ (tested for each $M$ by applying primitive~(iii) to the $1$D $\cS$-definable locus where $r - l$ or nonzero $|l''|$ lies outside $[2^{-M}, 2^M]$ and checking its $O(1)$ points and open intervals for integers via primitive~(ii) exact rounding).
+Partition into $\poly(L)$ sub-cases by dyadic width $w/2 \le r - l \le w$ ($w \in \{2^{-M}, \dots, 2^M\}$), paired either with $l'' = 0$ or with dyadic curvature $K \le |l''| \le 2K$ ($K \in \{2^{-M}, \dots, 2^M\}$, with fixed sign of $l''$), subdividing each into $O(1)$ open intervals and checking any integer endpoints directly.
+
+On each surviving open subinterval $I$ of length $\ell$: if $l'' = 0$, $l$ is already affine; otherwise \Cref{lem:5d-curvature} yields $K\ell^2 \le C w$.
+Subdivide $I$ into $N_0 \in \{1, 2, 4, \dots\}$ equal subintervals until on every piece $I'$, $l$ deviates from its midpoint tangent line $T(y)$ by at most $w/64$ (tested directly by a fixed $\cS$-formula; \Cref{lem:5d-curvature} guarantees $N_0 = O(1)$).
+Check any integer subdivision points directly.
+On each piece $I'$, shifting $T(y)$ right by $w/8$ as centerline with horizontal half-width $w/16$ and the middle closed half of $I'$ forms a closed parallelogram $Q \subset U$ whose concentric $16$-fold blowup covers the entire sub-strip (as the horizontal offset from the centerline is at most $(1 - 1/8 + 1/64)w = 57w/64 < 16(w/16)$).
+Apply \Cref{lem:lenstra-slice}(i) to $Q$: an inner integer point solves~\eqref{eq:2d-ip}; otherwise, parameterize each of the $O(1)$ covering integer lines and test~\eqref{eq:2d-ip} directly on the original open set $U$ via $1$D decomposition and exact integer rounding.
+Returning to the original set $U$ never introduces false positives and covers every integer point not found in an inner parallelogram.
+\end{proof}
+
+\subsection{Seven-Dimensional Critical Curves and the Tilting Schur-Complement Lemma}\label{subsec:7d-tilting}
+
+To handle $7$th-order continuous systems, we eliminate continuous time $t$ and analyze the $3$D space $(u, v, r)$ where $r$ is the scaled continuous coordinate.
+Let $F(u, v, r)$ be a nonzero real entire function satisfying
+\begin{equation}\label{eq:7d-hyp}
+  \dim\cD(F) \le 7, \qquad \nu_+(F) \le 4.
+\end{equation}
+Let $\cA := \R[D_u, D_v, D_r]/\Ann(F) \cong \cD(F)$, and let $W \subseteq \cA$ be the image of constant and degree-$1$ differential operators.
+If $\dim W < 4$, there is a nonzero direction $T$ and $a \in \R$ with $\partial_T F = aF$; eliminating all such exponential-invariant directions leaves $\dim W - 1$ \emph{effective variables}.
+Let $C(v) = (u(v), v, r(v))$ be a $C^5$ curve on an open interval with $u'' \ne 0$ everywhere, such that $F(C(v)) = 0$ and $F \ge 0$ in a neighborhood of every point of $C$.
+Write $Y := C'(v)$, $R := C''(v)$, and $H := \Hess F(C(v))$; then $\nabla F(C(v)) = 0$, $H \succeq 0$, and $HY = 0$.
+
+\begin{lemma}[Curvature forces rank-$1$ Hessian]\label{lem:7d-rank1}
+Under~\eqref{eq:7d-hyp}, if $h := R^{\mathsf{T}} H R > 0$ at a point $C(v)$, then $\rank H = 1$ at that point.
+\end{lemma}
+
+\begin{proof}
+Differentiating $\nabla F(C(v)) \equiv 0$ twice along $C$ (with vectors frozen at $v$ after differentiation) yields $F_{YYX} = -X^{\mathsf{T}} H R$ for every vector $X$, and $F_{YYY} = -Y^{\mathsf{T}} H R = 0$ identically along $C$; differentiating $F_{YYY} \equiv 0$ once more gives $F_{YYYY} = -3 F_{RYY} = 3h$.
+Let $X_1, \dots, X_s$ ($s = \rank H$) span a subspace on which $H$ is positive definite.
+In the differential pairing $(D, E) \mapsto (DEF)(C(v))$, the $s+1$ operators $\partial_{X_1}, \dots, \partial_{X_s}, \partial_Y^2$ form a positive-definite block: writing $R = R_\parallel + R_0$ ($R_\parallel \in \operatorname{span}\{X_i\}$, $R_0 \in \ker H$), the Schur complement of $[X_i^{\mathsf{T}} H X_j]$ is $3h - R_\parallel^{\mathsf{T}} H R_\parallel = 2h > 0$.
+The isotropic pair $(1, \partial_Y)$ is orthogonal to this block and pairs with $(\partial_Y^4, \partial_Y^3)$ via a lower-triangular $2 \times 2$ matrix with diagonal entries $3h > 0$.
+Hence $n_+ \ge (s+1) + 2 = s + 3$; by~\eqref{eq:diff-pairing} and~\eqref{eq:7d-hyp}, $s \le 1$.
+\end{proof}
+
+\begin{lemma}[Non-coplanar critical curves force $R^{\mathsf{T}} H R > 0$]\label{lem:7d-nonplanar}
+Under~\eqref{eq:7d-hyp}, if $\det(C', C'', C''') \ne 0$ everywhere on $C$, then there is a nonempty open subinterval on which $R^{\mathsf{T}} H R > 0$ and $\rank H = 1$.
+\end{lemma}
+
+\begin{proof}
+The effective dimension cannot be $\le 1$ (else a nonconstant real-analytic $1$D projection would vanish on an interval, or a constant projection would violate $\det(C',C'',C''') \ne 0$).
+If the effective dimension is $2$, the projected curve in the effective plane is nowhere affine; taking the minimal transverse vanishing order $p \ge 2$ on a regular subarc, if $p \ge 3$ then the $8$-operator pairing block from \Cref{lem:5d-curvature} is nonsingular, forcing $\dim\cD(F) \ge 8 > 7$.
+Thus $p = 2$, giving $R^{\mathsf{T}} H R > 0$ at nonzero curvature.
+
+Assume now the effective dimension is $3$ ($\dim W = 4$).
+The restriction map $\rho : \cA \to C^\infty(C)$, $D \mapsto (DF)|_C$, kills $W$, so $\dim(\operatorname{im}\rho) \le 3$ on every subarc.
+First, $H$ cannot vanish identically on $C$: if $H \equiv 0$, nonnegativity forces all third derivatives $D^3 F|_C \equiv 0$ (as a nonzero cubic leading term along any line changes sign).
+Let $W_j \subseteq \cA$ be the image of operators of degree $\le j$; if $W_j = W_{j+1}$ then $W_j = \cA$, so $\dim W_3 \ge \min(6, \dim\cA)$, leaving $\dim(\operatorname{im}\rho) \le 1$.
+It cannot be $0$ (else $F \equiv 0$); if $\dim(\operatorname{im}\rho) = 1$, then Taylor expansions along $C$ are proportional: $F(Z + C(v)) = a(v) F(Z + C(v_0))$ for a $C^1$ function $a(v)$ with $a(v_0) = 1$, whence $\partial_{C'(v_0)} F = a'(v_0) F$, contradicting effective dimension $3$.
+
+Thus $H \ne 0$ on a subarc.
+Suppose for contradiction that $R^{\mathsf{T}} H R \equiv 0$ on this subarc.
+Then $H \succeq 0$ kills both $Y$ and $R$, so $\rank H = 1$ with normal $n(v) := C' \times C'' \ne 0$.
+The vectors $n(v)$ span $\R^3$: if a fixed $a \ne 0$ were orthogonal to all $n(v)$, then $a = b(v)C' + c(v)C''$, and differentiating against $\det(C',C'',C''') \ne 0$ forces $c \equiv 0$ and then $b \equiv 0$, contradiction.
+Hence there exist three points with linearly independent normals $n_1, n_2, n_3$; putting them as columns of $N$, $N^{-1} H(v) N^{-\mathsf{T}}$ yields three linearly independent rank-$1$ diagonal matrices.
+Because $\dim\operatorname{span}\{H(v)\} = \dim\operatorname{span}\{H_{ij}|_C\} \le \dim(\operatorname{im}\rho) \le 3$, every $N^{-1} H(v) N^{-\mathsf{T}}$ lies in the $3$D space of diagonal matrices; since nonzero rank-$1$ diagonal matrices lie in three discrete projective lines, continuity forces $n(v)$ to stay projectively constant, a contradiction.
+Therefore $R^{\mathsf{T}} H R > 0$ on an open subinterval, and \Cref{lem:7d-rank1} gives $\rank H = 1$.
+\end{proof}
+
+\begin{lemma}[Flatness in the continuous direction forces $r$-invariance]\label{lem:7d-flat-r}
+Under~\eqref{eq:7d-hyp} (without assuming $\det(C', C'', C''') \ne 0$), if on a nonempty open subarc we have $R^{\mathsf{T}} H R > 0$ and $H_{rr} = 0$, then there exists $a \in \R$ such that $\partial_r F = a F$ on all of $\R^3$.
+\end{lemma}
+
+\begin{proof}
+By \Cref{lem:7d-rank1}, $H \succeq 0$ has rank $1$ and zero $r$-row/column, so its plane normal is $(1, -u'(v), 0)$.
+Because $u'' \ne 0$, the functions $1, -u', (u')^2$ are linearly independent, so $F_{uu}|_C, F_{uv}|_C, F_{vv}|_C$ are linearly independent.
+Any exponential-invariant direction must lie in $\ker H(C(v))$ for all $v$, whose intersection is $\R e_r$, proving $\partial_r F = aF$ whenever effective dimension $< 3$.
+Assume for contradiction that effective dimension is $3$.
+Write $X = D_u, Y = D_v, Z = D_r$ in $\cA$.
+Since $\dim W = 4$ and $\dim(\operatorname{im}\rho) \ge 3$, \eqref{eq:7d-hyp} forces $\ker\rho = W$ and $\{X^2, XY, Y^2\}$ to be a basis of $\cA/W$, whence $ZX, ZY, Z^2 \in W$.
+Comparing degree-$2$ terms modulo $W$ in $Y(ZX) = X(ZY)$ shows that $ZX \equiv aX \pmod{\R + \R Z}$ and $ZY \equiv aY \pmod{\R + \R Z}$ for a common $a \in \R$; comparing $XZ^2 = Z(ZX) \in W$ shows $Z^2$ has zero $X, Y$-coefficients.
+Setting $T := Z - a \in \cA$, we get
+\[
+  TX = b_1 + c_1 T, \qquad TY = b_2 + c_2 T, \qquad T^2 = b_3 + c_3 T.
+\]
+Comparing $X, Y$ coefficients in $Y(TX) = X(TY)$ forces $b_1 = b_2 = 0$, and $XT^2 = T(TX)$ forces $b_3 = 0$.
+Thus every coordinate derivative of $TF$ is a scalar multiple of $TF$; since $TF$ vanishes on $C$, we get $TF \equiv 0$, contradicting effective dimension $3$.
+\end{proof}
+
+Note also that if $C$ lies in the plane $r = 0$ and $F(u,v,0) \not\equiv 0$, restricting $F$ to $r = 0$ keeps $\dim\cD \le 7$ and gives $p = 2$ (hence $R^{\mathsf{T}} H R > 0$ on a subarc) by the same $p \ge 3$ pairing obstruction as in \Cref{lem:7d-nonplanar}.
+
+We now address the remaining regime $H_{rr} > 0$ via o-minimal uniform subinterval selection and exponential tilting.
+
+\begin{lemma}[Uniform $\Ran$ subinterval regularity]\label{lem:Ran-subint}
+Fix a finite list of $\Ran$-definable families of functions on $(0, 1)$ and an integer $k \ge 1$.
+There exist constants $c_0 > 0$ and $M_0 > 0$ (independent of the real parameters) such that for every parameter tuple, there is a subinterval $J \subseteq (0, 1)$ of length at least $c_0$ on which every function $f$ in the list is $C^k$, is either identically zero or of constant strict sign with $\sup_J |f| \le 2\inf_J |f|$, and satisfies $\sup_J |f^{(j)}| \le M_0 \sup_J |f|$ for all $1 \le j \le k$.
+\end{lemma}
+
+\begin{proof}
+Treat the functions sequentially, rescaling the current subinterval to $(0, 1)$ at each step.
+By o-minimality and $C^k$ cell decomposition in $\Ran$ (\Cref{fact:classical}(iv), \cite[\S4]{vDM96}), first pass to a subinterval of uniform positive length on which $f$ is $C^k$, monotone, and of constant sign (or identically zero), and pass to its middle half.
+If $f \ne 0$ had no subinterval of uniform length $s > 0$ with $\max/\min \le 2$, definable choice would yield parameters for every small $s > 0$ whose ratio of endpoints exceeds $2^{\lfloor 1/s \rfloor}$, contradicting polynomial boundedness of $\Ran$.
+Subdividing further by the signs and monotonicity of $f', \dots, f^{(k)}$ and shrinking iteratively to middle halves bounds $|f^{(j)}|$ by $O(\sup|f^{(j-1)}| / \text{length})$, proving the derivative estimates.
+\end{proof}
+
+\begin{lemma}[Tilting Schur-complement obstruction]\label{lem:tilting-5th}
+Let $F_j(u,v,r)$ be real entire functions with $\nu_+(F_j) \le 4$ arising on a fixed box from a single $\Ran$-definable family, converging locally with all fixed-order derivatives to $F_*$ satisfying~\eqref{eq:7d-hyp}.
+Suppose $C(v) = (u(v), v, r(v))$ is a $C^5$ curve ($u'' \ne 0$) along which $F_* \ge 0$ locally, $F_*(C(v)) = 0$, and both $R^{\mathsf{T}} H R > 0$ and $H_{rr} > 0$ hold on $C$.
+Then there cannot exist uniformly $\Ran$-definable boundaries $l_j(v) < b_j(v)$ converging uniformly to $u(v)$, a fixed open interval $J \ni r(v)$, and witnesses $u_j^0(v) \in (l_j(v), b_j(v))$, $r_j^0(v) \to r(v)$ uniformly such that $F_j(u_j^0, v, r_j^0) < 0$ while $F_j(l_j(v), v, r) \ge 0$ and $F_j(b_j(v), v, r) \ge 0$ for all $r \in J$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction such a sequence exists.
+Shrink the $v$-interval to a compact subarc where $F_{j,rr}$ is uniformly strictly positive and $r(v)$ stays at a fixed positive distance from $\partial J$.
+For large $j$ and nearby $(u, v)$, $F_{j,r}(u,v,r) = 0$ defines a unique smooth interior minimizer $r = \tau_j(u, v) \in J$.
+Set $g_j(u, v) := F_j(u, v, \tau_j(u, v))$, which is nonnegative at $l_j(v), b_j(v)$ and strictly negative at $u_j^0(v)$.
+
+For each tilt parameter $p \in [0, 1]$, let $U_j(p, v) \in (l_j(v), b_j(v))$ be the leftmost minimizer of $e^{pu} g_j(u, v)$ on $[l_j(v), b_j(v)]$.
+For $p_1 < p_2$ and $u_i := U_j(p_i, v)$, multiplying the two maximizing inequalities $e^{p_1 u_1}(-g_j(u_1)) \ge e^{p_1 u_2}(-g_j(u_2)) > 0$ and $e^{p_2 u_2}(-g_j(u_2)) \ge e^{p_2 u_1}(-g_j(u_1)) > 0$ gives $(p_2 - p_1)(u_2 - u_1) \ge 0$, so $p \mapsto U_j(p, v)$ is nondecreasing.
+Set $\eps_j := \sup_v (b_j(v) - l_j(v)) \to 0$.
+For each $v$, the total variation of $p \mapsto U_j(p, v)$ on $[0, 1]$ is at most $\eps_j$, so $\partial_p U_j$ exists and is $\le \sqrt{\eps_j}$ off a set of measure $\le \sqrt{\eps_j}$.
+By Fubini's theorem, there exists $p_j \in [0, 1]$ for which this holds on at least half the $v$-interval; by uniform o-minimal finiteness, pick a subinterval of uniform positive length on which it holds everywhere, and pass to a subsequence where $p_j \to p_* \in [0,1]$.
+
+Set $\widehat F_j := e^{p_j u} F_j$ (which still obeys $\nu_+(\widehat F_j) \le 4$ by \Cref{lem:nu-props}(i)), $U_j(v) := U_j(p_j, v)$, $r_j(v) := \tau_j(U_j(v), v)$, and $m_j(v) := -\widehat F_j(U_j(v), v, r_j(v)) > 0$.
+Let $B_j$ be the $2 \times 2$ Hessian of $\widehat F_j$ in $(u, r)$ at $P_j(v) := (U_j(v), v, r_j(v))$, and let $c_j := (B_j)_{uu} - (B_j)_{ur}^2 / (B_j)_{rr}$ be its Schur complement with respect to $(B_j)_{rr} > 0$.
+Writing $G(u, p) := e^{pu} g_j(u, v)$, we have $G_u(U_j(p, v), p) \equiv 0$; differentiating in $p$ at $p_j$ gives $G_{uu}\,\partial_p U_j + G_{up} = 0$.
+Since $\widehat F_{j,r} \equiv 0$ along $\tau_j$, we have $G_{uu} = c_j$ and $G_{up} = G + u G_u = -m_j$, whence
+\begin{equation}\label{eq:tilt-key}
+  c_j\, \partial_p U_j = m_j \qquad\Longrightarrow\qquad 0 < m_j \le \sqrt{\eps_j}\, c_j.
+\end{equation}
+In particular $c_j > 0$, while $c_j \to 0$ because the limiting Hessian $H$ of $e^{p_* u} F_*$ has rank $1$ (\Cref{lem:7d-rank1}) with $H_{rr} > 0$.
+
+Apply \Cref{lem:Ran-subint} (with $k = 5$) to $(U_j, r_j, m_j)$ to pass to a uniform-length overlap subinterval on which $P_j$ converges in $C^4$ to $C$ (by uniform $C^5$ bounds and Arzel\`a--Ascoli) and $|m_j^{(r)}| = O(m_j)$ for $1 \le r \le 4$.
+Fix an interior point $v$.
+At $P_j(v)$, freeze the tangent vector $Y_j := P_j'(v)$ and the transverse vectors $X := e_r$ and $T_j := e_u - \frac{(B_j)_{ur}}{(B_j)_{rr}} e_r$ (which obeys $B_j T_j = (c_j, 0)^{\mathsf{T}}$).
+Consider the $6 \times 6$ pairing matrix $M_j$ of $\widehat F_j$ at $P_j(v)$ on the three blocks
+\[
+  (1, \partial_{Y_j}), \qquad (\partial_X, \partial_{Y_j}^2), \qquad (\partial_{Y_j}^4, \partial_{Y_j}^3).
+\]
+By \Cref{lem:7d-rank1} ($s = 1$), $\lim M_j$ is nonsingular of inertia $(4, 2)$, so $\|M_j^{-1}\| = O(1)$.
+Along $P_j(v)$, the transverse gradient $(\widehat F_{j,u}, \widehat F_{j,r})$ vanishes identically, so $\widehat F_{j, W Y_j} \equiv 0$ for every $W \in \operatorname{span}(e_u, e_r)$ (including $X$, $T_j$, and $P_j''$), whence $\widehat F_{j, Y_j} = -m_j'$, $\widehat F_{j, Y_j Y_j} = -m_j''$, and $\widehat F_{j, Y_j Y_j Y_j} = -m_j'''$.
+Thus the $(1,1)$, $(1,2)$, and $(2,1)$ blocks of $M_j$ are all $O(m_j)$.
+Zeroing those blocks gives a block matrix $\widetilde M_j = \left(\begin{smallmatrix} 0 & 0 & E_1 \\ 0 & E_2 & E_3 \\ E_1^{\mathsf{T}} & E_3^{\mathsf{T}} & E_4 \end{smallmatrix}\right)$ with $E_1, E_2$ invertible of bounded inverse; solving $\widetilde M_j x = (0, 0, w)^{\mathsf{T}}$ yields $E_1 x_3 = 0 \implies x_3 = 0$ and $E_2 x_2 = 0 \implies x_2 = 0$, so the $(2,3)$, $(3,2)$, and $(3,3)$ blocks of $\widetilde M_j^{-1}$ are identically zero.
+By the resolvent identity $M_j^{-1} - \widetilde M_j^{-1} = -M_j^{-1}(M_j - \widetilde M_j)\widetilde M_j^{-1}$, the $(2,3)$, $(3,2)$, and $(3,3)$ blocks of $M_j^{-1}$ are $O(m_j)$.
+
+Now adjoin $\partial_{T_j}$ as a $7$th operator.
+Its self-pairing is $T_j^{\mathsf{T}} B_j T_j = c_j$.
+Its pairings with the first four operators $(1, \partial_{Y_j}, \partial_X, \partial_{Y_j}^2)$ are $(0, 0, 0, -c_j U_j'')$ (for $\partial_{Y_j}^2$, differentiating $\widehat F_{j, T_j}(P_j(v)) \equiv 0$ twice gives $\widehat F_{j, T_j Y_j Y_j} = -T_j^{\mathsf{T}} B_j P_j'' = -c_j U_j''$, since $(B_j T_j)_r = 0$), while its pairings with $(\partial_{Y_j}^4, \partial_{Y_j}^3)$ are $O(1)$.
+Writing the cross-pairing column as $b = (0, b_2, b_3)^{\mathsf{T}}$ with $b_2 = O(c_j)$ and $b_3 = O(1)$, expanding every block of $b^{\mathsf{T}} M_j^{-1} b$ gives
+\[
+  \bigl|b^{\mathsf{T}} M_j^{-1} b\bigr| \le O(c_j^2)\cdot O(1) + O(c_j)\cdot O(m_j)\cdot O(1) + O(1)\cdot O(m_j)\cdot O(1) = O(m_j + c_j^2).
+\]
+By~\eqref{eq:tilt-key} and $c_j \to 0$, $O(m_j + c_j^2) = o(c_j)$, so the Schur complement $c_j - b^{\mathsf{T}} M_j^{-1} b > 0$ produces a $5$th strictly positive eigenvalue for large $j$, contradicting $\nu_+(\widehat F_j) \le 4$ via~\eqref{eq:diff-pairing}.
+\end{proof}
+
+\subsection{Projected-Time 2D Integer Points and Separation-Free Extension}\label{subsec:proj-ip}
+
+Let $z = (x, y) \in \R^2$, let $I \subset \R$ be a bounded open interval, and consider
+\begin{equation}\label{eq:proj-F}
+  F(z, t) = A + \sum_{i=1}^{q} e^{a_i t}\RePart\bigl(P_i(t)\, e^{\ii(\omega_i t + L_i(z))}\bigr), \qquad \sum_{i=1}^{q} (1 + \deg P_i) \le 3,
+\end{equation}
+where $A, a_i, \omega_i \in \R$, $P_i \in \C[t] \setminus \{0\}$, $L_i$ are real affine forms on $\R^2$ such that $z \mapsto (L_i(z))_{i=1}^q$ has linear rank $2$, $\Omega := \max_i\{|a_i|, |\omega_i|\} > 0$, and $\diam(a_i I) \le B$ for a fixed $B > 0$.
+Set $\beta_i(z, t) := \omega_i t + L_i(z)$ and define the open and interior-buffered projections
+\begin{equation}\label{eq:S-S0}
+\begin{aligned}
+  S &:= \bigl\{z \in \R^2 : \exists t \in I,\ |\beta_i(z,t)| < 4\ (\forall i),\ F(z,t) < 0\bigr\}, \\
+  S_0 &:= \bigl\{z \in \R^2 : \exists t \in I,\ \dist(t, \partial I) \ge 1/\Omega,\ |\beta_i(z,t)| \le \pi\ (\forall i),\ F(z,t) < 0\bigr\}.
+\end{aligned}
+\end{equation}
+Shifting each $e^{a_i t}$ around the midpoint $t_c$ of $I$ keeps all exponentials inside bounded charts, making $S, S_0$ a fixed $\Ran$-definable family.
+
+\begin{lemma}[Constant-ratio parallelogram covering of projected strips]\label{lem:proj-cover}
+Let $J$ be a bounded open interval of length $\ell > 0$, and let $l(y) < b(y)$ be $C^2$ endpoints of an actual connected component of the horizontal section of $S$ that intersects $S_0$ at every $y \in J$, satisfying $w/2 \le b - l \le w$ and $K \le |l''| \le 2K$ ($K > 0$).
+There exists a constant $C$ depending only on the fixed format of~\eqref{eq:proj-F} and $B$ such that there is a closed parallelogram $Q \subset S$ (possibly in another component of $S$) whose concentric $C$-fold blowup covers the strip $\{(x,y) : y \in J,\, l(y) \le x \le b(y)\}$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that counterexamples exist with optimal blowup ratio tending to $\infty$; necessarily $K\ell^2/w \to \infty$ (else midpoint-tangent boxes already cover with constant ratio).
+Apply the affine rescaling $y = y_0 + \ell v$, $x = l(y_0) + l'(y_0)\ell v + K\ell^2 u$ as in \Cref{lem:5d-curvature}, so the strip has $1 \le |l_j''| \le 2$ and width $\le \eps_j := w/(K\ell^2) \to 0$.
+By definable choice, select an $S_0$-witness $(u_j(v), t_j(v))$ at each $v$.
+Choose an index $h$ attaining $\Omega = \max_i\{|a_i|, |\omega_i|\}$, and define the scaled time coordinate $r_0 := \Omega(t - t_c)$ if $\Omega = |a_h|$, or $r_0 := \sgn(\omega_h)\beta_h$ if $\Omega = |\omega_h|$.
+Then $r_0$ is bounded on the witnesses, and every other shifted exponent $a_i(t - t_c)$ and phase $\beta_i$ has uniformly bounded linear coefficients and constant term in $(u, v, r_0)$ (their $r_0$-coefficients have modulus $\le 1$, and subtracting them leaves an affine form bounded on the curved arc $(u_j(v), v)$, whose values at $v = -1/4, 0, 1/4$ form a triangle of uniformly positive area $\ge 1/256$ for large $j$).
+
+Applying \Cref{lem:Ran-subint} to $(u_j, r_{0,j})$ yields a uniform-length subinterval and a $C^6$-convergent subsequence with $u_j \to u$ ($1 \le |u''| \le 2$).
+Applying \Cref{lem:Ran-subint} again to $(r_{0,j}''/u_j'')'$ shrinks to a subinterval where it is either identically $0$ or of constant sign in $[\delta_j, 2\delta_j]$; subtracting a bounded-coefficient affine form $L_j^*(u, v)$ matching the $0, 1, 2$-jets at an interior point yields
+\[
+  r' := r_0 - L_j^*(u, v), \qquad r'_j(v) = \delta_j \psi_j(v),
+\]
+where either $\delta_j = 0, \psi_j \equiv 0$, or $\psi_j \to \psi$ in $C^5$ with $|(\psi''/u'')'| \ge 1$ and bounded $\delta_j$.
+
+In $(u, v, r')$, all exponents have bounded frequencies, so each coordinate satisfies a bounded-coefficient monic ODE of order $\le 7$.
+Let $A_k := \max_{0 \le i, h < 7} |\partial_u^i \partial_v^h \partial_{r'}^k F_j(0,0,0)|$ ($0 \le k < 7$).
+Define $s_j := 0$ if $A_0 = 0$, else the largest $s_j \in [0, 1]$ with $\max_{1 \le k < 7} A_k s_j^k \le A_0$, and set $\sigma_j := \max(s_j, \delta_j) > 0$ (if $\sigma_j = 0$, then $A_0 = \delta_j = 0$ forces $F_j(u, v, 0) \equiv 0$, contradicting $F_j < 0$ at witnesses).
+Rescale $r' = \sigma_j r$ and normalize $F_j$ by $\max_k A_k \sigma_j^k > 0$.
+By \Cref{lem:exp-compact}, a subsequence converges on compact sets with all derivatives to a nonzero real entire function $F_*$ satisfying~\eqref{eq:7d-hyp} (each term in~\eqref{eq:proj-F} contributes at most $2s_i$ to $\dim\cD$ and $s_i$ to $\nu_+$, plus $1$ for $A$, giving $\dim\cD \le 7$ and $\nu_+ \le 4$), and $\sigma_j \to \sigma_*$, $\delta_j/\sigma_j \to \rho_*$.
+Observe two dichotomies:
+\begin{itemize}
+  \item If $\rho_* > 0$, the limit witness curve $C(v) = (u(v), v, \rho_* \psi(v))$ satisfies $\det(C', C'', C''') \ne 0$; if $\rho_* = 0$, then eventually $\sigma_j = s_j > 0$, so $A_0 = \max_k A_k \sigma_j^k$ and $F_*(u, v, 0) \not\equiv 0$ on the planar curve $r = 0$.
+  \item If $\sigma_* = 0$, then eventually $s_j < 1$, so the normalization maximum is attained at some $k \ge 1$ and $\partial_r F_* \not\equiv 0$.
+\end{itemize}
+
+Around a shrunk open subarc of $C$, all angle constraints $|\beta_i| < 4$ have uniform slack $4 - \pi > 0$, and both open interval inequalities $\Omega(t - \inf I) > 0$ and $\Omega(\sup I - t) > 0$ hold on a fixed open box around a shrunk subarc (each is $\ge 1$ on witnesses; if its $(u,v)$-coefficients are unbounded, dividing by the maximum modulus yields a nonzero affine form nonnegative on the non-affine arc $(u(v), v)$, hence strictly positive on a subarc).
+Inside this open box, we must have $F_* \ge 0$: if $F_* < 0$ at some point, then $F_j < 0$ on a fixed-size cube, whose $(u, v)$-projection gives a fixed-size closed square in $S$ whose $O(1)$-blowup covers the bounded rescaled strip, contradicting the choice of sequence.
+Since $F_j < 0$ at witnesses converging to $C$, we get $F_*(C(v)) = 0$.
+
+By \Cref{lem:7d-nonplanar} (if $\rho_* > 0$) or the planar remark after \Cref{lem:7d-flat-r} (if $\rho_* = 0$), there is an open subarc on which $R^{\mathsf{T}} H R > 0$.
+If $H_{rr} > 0$ at any point of this subarc, then \Cref{lem:tilting-5th} gives a contradiction (since points on the actual section boundaries $l_j, b_j$ lie outside $S$, forcing $F_j \ge 0$ for all admissible $r \in J$).
+Thus $H_{rr} \equiv 0$, so \Cref{lem:7d-flat-r} gives $\partial_r F_* = a F_*$ for some $a \in \R$.
+Along $r$, $F_j$ is annihilated by
+\[
+  Q_j(Z) := Z \prod_{i=1}^{q} \biggl[\Bigl(Z - \frac{\sigma_j a_i}{\Omega}\Bigr)^2 + \frac{\sigma_j^2 \omega_i^2}{\Omega^2}\biggr]^{s_i}.
+\]
+If $\sigma_* = 0$, the limit operator is $Z^{\deg Q_j}$, forcing $a = 0$ and contradicting $\partial_r F_* \not\equiv 0$.
+Thus $\sigma_* > 0$, and $a$ is a limit root of $Q_j$.
+Partition the factors of $Q_j$ into Group~1 (roots converging to $a$) and Group~2 (roots bounded away from $a$).
+By polynomial Chinese Remainder Theorem, there exist real polynomials $R_j(Z)$ ($\deg R_j < \deg Q_j$) with converging coefficients congruent to $1$ modulo Group~1 and $0$ modulo Group~2; then $R_j(\partial_r) F_j$ retains precisely Group~1's spectral terms while converging to $F_*$.
+If $a \ne 0$, Group~1 drops the constant term $A$ (root $0$), leaving $\nu_+(R_j(\partial_r) F_j) \le \sum s_i \le 3$.
+If $a = 0$, the $\Omega$-attaining term $h$ has limit root(s) of modulus at least $\sigma_* > 0$ (since $\max(|a_h|, |\omega_h|)/\Omega = 1$ along the sequence), so the entire $h$-th term lies in Group~2 (whether $\omega_h \ne 0$ or $\omega_h = 0$), dropping at least $s_h \ge 1$ from the positive-inertia budget and leaving $\nu_+(R_j(\partial_r) F_j) \le 1 + \sum_{i \ne h} s_i \le 3$.
+In both cases $\nu_+(F_*) \le 3$, contradicting \Cref{lem:7d-rank1}'s proof that $R^{\mathsf{T}} H R > 0$ already produces at least $4$ positive directions.
+\end{proof}
+
+We next supply the separation-free dyadic cutting lemma that eliminates all numerical lower bounds on strip widths and curvatures when parameters are defined in $\cS_{\exp}$.
+
+\begin{lemma}[Separation-free endpoint-distance dyadic cutting]\label{lem:dyadic-cut}
+Let $H \ge 2$ be a binary integer with $\log H = L^{O(1)}$, and let $I \subseteq [-H, H]$ be a subinterval specified by a fixed $\cS_{\exp}$-formula on $L^{O(1)}$-bit algebraic inputs.
+Given a fixed finite list of positive univariate functions $f_1, \dots, f_r$ on $I$ coming from a fixed $\Ran$-definable family (implemented in $\cS$ with real parameters uniquely specified by a fixed $\cS_{\exp}$-formula on $L^{O(1)}$-bit algebraic inputs), a deterministic $\poly(L)$-bit-time algorithm partitions $I$ into $\poly(L)$ points and open intervals such that every open interval either contains at most two integers, or obeys $\sup f_i \le 2\inf f_i$ simultaneously for all $i$.
+\end{lemma}
+
+\begin{proof}
+Via \Cref{lem:Sexp-decide}(iii), decompose $I$ into $O(1)$ points and open intervals on which each $f_i$ is $C^2$, $f_i'/f_i$ has constant sign, and $|f_i'/f_i|$ is monotone.
+On a resulting open interval $(a, b)$, if $|f_i'/f_i|$ is nondecreasing, apply \Cref{lem:Ran-subint} on $(y, b)$ (treating the global-exp values as free real parameters of the fixed $\Ran$ family) to find a subinterval of length $\ge c_0(b-y)$ where $\sup f_i \le 2\inf f_i$; integrating $|f_i'/f_i|$ gives $|f_i'(y)/f_i(y)| \cdot c_0(b-y) \le \log 2$, so $|f_i'(y)/f_i(y)| \le C_0/(b-y)$.
+Symmetrically, nonincreasing $|f_i'/f_i|$ obeys $|f_i'(y)/f_i(y)| \le C_0/(y-a)$.
+Cut $(a, b)$ inward from both endpoints at dyadic distances $1, 2, 4, \dots$ up to $(a+b)/2$ ($O(\log H)$ pieces).
+The two outermost pieces of length $\le 1$ contain at most two integers.
+On every remaining piece, the length is at most the distance to the nearer endpoint, so subdividing into $N_0 \in \{1, 2, 4, \dots\}$ equal parts (doubling until \Cref{lem:Sexp-decide}(iii) confirms $\sup f_i \le 2\inf f_i$ on all parts) terminates in $N_0 = O(1)$ rounds.
+\end{proof}
+
+\begin{theorem}[Projected-time 2D integer-point algorithm, including $\cS_{\exp}$-parameters]\label{thm:proj-ip}
+Consider~\eqref{eq:proj-F}--\eqref{eq:S-S0}, where the geometric family is fixed in $\cS$, the parameters (including shifted exponential coefficients) are uniquely specified by a fixed $\cS_{\exp}$-formula on $L^{O(1)}$-bit algebraic inputs, and $S \subseteq [-H, H]^2$ for a known binary $H \ge 2$ with $\log H = L^{O(1)}$.
+Then a deterministic $\poly(L)$-bit-time algorithm either returns an integer point in $S$, or certifies that $S_0 \cap \Z^2 = \varnothing$.
+(The identical $\cS_{\exp}$-parameter extension holds for \Cref{thm:2d-ip} whenever $\cP \subseteq [-H, H]^2$.)
+\end{theorem}
+
+\begin{proof}
+Decompose the $y$-projection of $S$ into $O(1)$ points and open intervals on which each actual section component $(l(y), b(y))$ of $S$ meeting $S_0$ is $C^2$ with constant sign of $l''$ (checking any integer breakpoints directly in $S$).
+On each open interval, apply \Cref{lem:dyadic-cut} to the positive functions $b - l$ and (if $l'' \not\equiv 0$) $|l''|$, obtaining $\poly(L)$ pieces.
+Isolated cut points and open pieces containing at most two integers are checked directly via $1$D integer testing on $S$.
+On each remaining piece $J$: if $l'' \equiv 0$, construct the inner/outer straight parallelograms directly along the affine boundary $l$.
+If $l'' \ne 0$, then $w := \sup_J(b-l)$ and $K := \inf_J |l''| > 0$ satisfy $w/2 \le b - l \le w$ and $K \le |l''| \le 2K$ on $J$.
+Iteratively test $C = 1, 2, 4, \dots$ via \Cref{lem:Sexp-decide}(iii) for the existence of $a \in \R^2$ and $B \in \operatorname{GL}_2(\R)$ such that $a + B[-1, 1]^2 \subset S$ and $a + B[-C, C]^2$ covers the piece; \Cref{lem:proj-cover} guarantees termination at $C = O(1)$.
+Select $(a, B)$ uniquely by $\cS_{\exp}$-definable choice (coordinatewise $\iota$-midpoint of the first connected component).
+Because $a + B[-1, 1]^2 \subset S \subseteq [-H, H]^2$, every coordinate of $a$ and entry of $B$ has modulus $\le 2H$.
+Apply the inverse-free \Cref{lem:lenstra-slice}(ii) to $(a, B, C)$: an inner integer point lies in $S$; otherwise, check each of the $O(1)$ covering integer lines directly in $S$ via $1$D integer testing (\Cref{lem:Sexp-decide}(iii) + binary search on the $O(1)$ component endpoints).
+The exact same argument gives the $\cS_{\exp}$-parameter extension of \Cref{thm:2d-ip}.
+\end{proof}

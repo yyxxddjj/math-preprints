@@ -1,0 +1,376 @@
+\section{Continuous Skolem and Positivity up to Order Seven and the Order-Eight Dichotomy}\label{sec:continuous}
+
+This section proves \Cref{thm:cont-dichotomy}.
+We progress in four clean stages: (1) single-integer projection, two-frequency collinearity, and the positive-weight shift lemma, solving continuous order $\le 6$ in $\PTIME$ (\Cref{subsec:cont6}); (2) Schanuel critical tangency, real-rate layer separation, and two-tail phase splitting (\Cref{subsec:tangency-twotail}); (3) the order-$\le 7$ bounded and half-line $\PTIME$ algorithm combining $3$D slicing with the projected-time engine \Cref{thm:proj-ip} (\Cref{subsec:cont7}); and (4) the separation-free three-commensurable-frequency theorem, single-relation simple systems, two-frequency polynomial amplitudes, and the order-$8$ half-line dichotomy (\Cref{subsec:cont8}).
+
+\subsection{One-Integer Projection, Two-Angle Collinearity, and Order Six in \texorpdfstring{$\PTIME$}{P}}\label{subsec:cont6}
+
+We begin with a workhorse univariate primitive: given any fixed $\cS_{\exp}$-formula $\Psi(k)$ in one real variable $k$ (with $L^{O(1)}$-bit algebraic parameters, possibly quantifying over an inner real time $t$) and a binary bound $K_{\max} = 2^{L^{O(1)}}$, deciding whether $\exists k \in \Z \cap [-K_{\max}, K_{\max}],\, \Psi(k)$ runs in deterministic $\poly(L)$ bit time: o-minimality of $\cS_{\exp}$ bounds the number of connected components of $\{k \in \R : \Psi(k)\}$ by a fixed constant, and each component endpoint is specified in order by a fixed $\cS_{\exp}$-formula and located to integer precision (with exact open/closed endpoint tests) via binary search calling \Cref{lem:Sexp-decide}(iii).
+
+\begin{lemma}[Two-angle fixed-center finite-window test]\label{lem:two-angle}
+Let $I$ be a bounded rational-endpoint interval (open, closed, or half-open), let $T(t)$ be a fixed $\cS_{\exp}$-condition with $L^{O(1)}$-bit real algebraic parameters, and consider
+\begin{equation}\label{eq:two-angle}
+  f(t) = A(t) - B_1(t)\cos(\omega_1 t + \phi_1) - B_2(t)\cos(\omega_2 t + \phi_2),
+\end{equation}
+where $\omega_1, \omega_2 \in \Ralg \setminus \{0\}$, $A(t)$ and $B_i(t) \ge 0$ are defined by fixed $\cS_{\exp}$-formulas, and $\phi_1, \phi_2$ are constants uniquely defined by fixed $\cS$-formulas (without global $\exp$, e.g., arguments of algebraic numbers).
+Then deciding $\exists t \in I,\, (T(t) \land f(t) \mathrel{\bowtie} 0)$ for $\bowtie \,\in \{<, \le, >, \ge\}$ lies in deterministic $\PTIME$.
+\end{lemma}
+
+\begin{proof}
+By replacing $f$ with $-f$ (shifting $\phi_i \mapsto \phi_i + \pi$), it suffices to treat $\bowtie \,\in \{<, \le\}$.
+Restricting to $\{t : B_1(t) = 0\}$ or $\{t : B_2(t) = 0\}$ leaves at most one non-real frequency $\omega_j$, which is decided in $\PTIME$ by introducing a single integer winding number $k$ ($|k| \le 2^{L^{O(1)}}$) with $|\omega_j t + \phi_j - 2\pi k| \le \pi$, existentially quantifying $t \in I$ inside a fixed $\cS_{\exp}$-formula, and applying the $1$-integer primitive above.
+Assume now $B_1(t), B_2(t) > 0$, set $D(t) := B_1(t) + B_2(t) - A(t)$, and for $D(t) \ge 0$ set $w_i(t) := \min(1, \sqrt{D(t)/B_i(t)})$.
+Rewriting $f(t) \mathrel{\bowtie} 0$ as $\sum_{i=1}^2 B_i(t)(1 - \cos x_i) \mathrel{\bowtie} D(t)$ with $x_i := \omega_i t + \phi_i - 2\pi k_i \in [-\pi, \pi]$, every solution satisfies $|x_i| \le \pi w_i(t)$, while whenever $D(t) > 0$, $|x_i| \le w_i(t)/2$ suffices for $f(t) < 0$.
+
+\paragraph{Step 1: Ultra-narrow collinearity regime.}
+All candidate integers satisfy $|k_i| \le K_{\max} = 2^{L^{O(1)}}$.
+Consider the linear combination
+\[
+  Q(k_1, k_2) := \omega_2(2\pi k_1 - \phi_1) - \omega_1(2\pi k_2 - \phi_2) = -\omega_2 x_1 + \omega_1 x_2.
+\]
+Crucially, $Q(k_1, k_2)$ involves only short integers and $\cS$-definable constants (no global $\exp$), so \Cref{lem:Sexp-decide}(ii) provides a fixed $c$ such that every nonzero $Q(k_1, k_2)$ with $|k_i| \le K_{\max}$ satisfies $|Q(k_1, k_2)| \ge 2^{-L^c}$.
+Pick a dyadic $\kappa \in (0, 1)$ with $\pi\kappa(|\omega_1| + |\omega_2|) < 2^{-L^c}/2$ and $\log(1/\kappa) = L^{O(1)}$.
+Whenever $w_1(t), w_2(t) < \kappa$ (including $D(t) = 0$) and $f(t) \mathrel{\bowtie} 0$, we get $|Q(k_1, k_2)| < 2^{-L^c}/2$, forcing $Q(k_1, k_2) = 0$.
+\begin{itemize}
+  \item If $\omega_2/\omega_1 = p/q \in \Q$ ($\gcd(p,q)=1$, $q > 0$, bit-length $\poly(L)$), then $Q = 0 \iff qk_2 - pk_1 = (q\phi_2 - p\phi_1)/(2\pi)$. Test integrality of the right-hand side via \Cref{lem:Sexp-decide}(i); if integral, parameterize all integer pairs by $(k_1^0, k_2^0) + j(q, p)$ and decide $\exists t \in I$ satisfying $T(t)$, $|x_i| \le \pi$, and $f(t) \mathrel{\bowtie} 0$ via the $1$-integer primitive in $j$.
+  \item If $\omega_2/\omega_1 \notin \Q$, then $Q(k_1, k_2) = 0$ has at most one solution in $[-K_{\max}, K_{\max}]^2$. Approximate the coefficients of $Q$ via \Cref{lem:Sexp-decide}(i) to form a rational linear form $Q_0$ differing from $Q$ by $< 2^{-L^c}/4$ throughout $[-K_{\max}, K_{\max}]^2$; then $Q(k_1,k_2) = 0 \iff |Q_0(k_1,k_2)| \le 2^{-L^c}/2$. Lenstra's $2$D integer programming (\Cref{fact:classical}(ii), \cite{Len83}) finds the unique pair (if any), which is then verified exactly via \Cref{lem:Sexp-decide}(iii).
+\end{itemize}
+
+\paragraph{Step 2: Non-narrow regime $D(t) > 0$ and $\max_i w_i(t) \ge \kappa$.}
+Set $W := 1 + \max(|\omega_1|, |\omega_2|)$, pick dyadic $h \le 1/(4W)$ and $\kappa_1 < \min(\kappa/4,\ \min_i|\omega_i|\min(h, \kappa/W)/100)$ with $\log(1/h), \log(1/\kappa_1) = L^{O(1)}$.
+Cover $\{t \in I : T(t) \land D(t) > 0 \land \max_i w_i(t) \ge \kappa\}$ by $\poly(L)$ dyadic-scale buckets: either both $w_i \ge \kappa_1$ (bucketing each $r_i \le w_i \le 2r_i$) or only one $w_i \ge \kappa_1$ (forcing $w_i \ge \kappa$ and bucketing only $r_i \le w_i \le 2r_i$).
+Decompose each bucket into $O(1)$ points and open intervals $J$ (of midpoint $t_0$ and length $\ell$).
+On isolated points and short intervals ($\ell < h$), each angle $\omega_i t$ varies by $< 1$, leaving $O(1)$ candidate integer winding pairs found by binary search against $\pi$ and tested directly via \Cref{lem:Sexp-decide}(iii).
+On any long interval $J$ ($\ell \ge h$), define in $\R^2$ the center $z_0 := (\omega t_0 + \phi)/(2\pi)$ and vectors $v_0 := \ell\omega/(8\pi)$ and $v_i := r_i e_i / (8\pi)$ (for bucketed $i$).
+Every integer point in $z_0 + [-1,1]v_0 + \sum_{\text{bucketed } i} [-1,1]v_i$ gives $t = t_0 + s\ell/4 \in J$ with $|x_i| \le r_i/4 \le w_i/2$ (and $x_j = 0$ for an unbucketed $j$), hence $f(t) < 0$.
+Select two vectors of maximum $|\det|$ as the basis $B$ of an inner parallelogram $Q_{\mathrm{in}}$:
+\begin{itemize}
+  \item If both $v_1, v_2$ are bucketed, $|\det B| \ge r_1 r_2 / (8\pi)^2 \ge 2^{-L^{O(1)}}$, the third vector has $B$-coordinates in $[-1, 1]$, and every witness representative obeys $|x_i| \le 2\pi r_i$, so the concentric $64$-fold blowup of $Q_{\mathrm{in}}$ covers all representatives.
+  \item If only $v_i$ is bucketed (so $r_i \ge \kappa/2$ while the other width $w_j < \kappa_1$), $B = [v_0\ v_i]$ has $|\det B| = \ell r_i |\omega_j| / (8\pi)^2 \ge 2^{-L^{O(1)}}$; expressing the unbucketed angle offset $\le \kappa_1/2$ along $e_j$ in the basis $[v_0\ v_i]$ gives coordinates bounded by $\frac{4\pi\kappa_1}{\ell|\omega_j|} < 1$ and $\frac{4\pi\kappa_1|\omega_i|}{r_i|\omega_j|} < 1$, so the $64$-fold blowup again covers all representatives.
+\end{itemize}
+Because all entries of $z_0$ and $B$ are bounded by $2^{L^{O(1)}}$ (and $\|B^{-1}\| \le 2^{L^{O(1)}}$), applying \Cref{lem:lenstra-slice}(ii) (using \Cref{lem:Sexp-decide}(iii) to approximate $z_0, B$) either finds an inner integer point or returns $O(1)$ integer lines, each verified directly against $T(t) \land |x_i| \le \pi \land f(t) \mathrel{\bowtie} 0$ via the $1$-integer primitive.
+\end{proof}
+
+\begin{lemma}[Positive-weight shift lemma for pure oscillatory sums]\label{lem:pos-shift}
+Let
+\[
+  f(t) = \sum_{j=1}^s e^{a_j t}\bigl(P_j(t)\cos(\omega_j t) + Q_j(t)\sin(\omega_j t)\bigr) \not\equiv 0
+\]
+with all $\omega_j > 0$ and $m_j := 1 + \max(\deg P_j, \deg Q_j)$.
+Then every open interval of length strictly greater than $L_0 := \sum_{j=1}^s m_j \pi / \omega_j$ contains both a strictly positive value and a strictly negative value of $f$.
+\end{lemma}
+
+\begin{proof}
+Let $(S_h g)(t) := g(t + h)$ and $h_j := \pi / \omega_j$.
+Since $S_{h_j} + e^{a_j h_j}$ decreases the polynomial degree of the $j$-th mode by $1$, the commuting product $\prod_{j=1}^s (S_{h_j} + e^{a_j h_j})^{m_j}$ annihilates $f$.
+Expanding gives a strictly positive-weight linear combination $\sum_\alpha c_\alpha f(t + \tau_\alpha) \equiv 0$ with $c_\alpha > 0$, $\tau_\alpha \in [0, L_0]$, and a positive zero-shift term ($\tau_0 = 0$).
+If $f \ge 0$ on an open interval of length $> L_0$, then on a nonempty open subinterval every term $c_\alpha f(t + \tau_\alpha)$ is nonnegative and sums to $0$, forcing $f \equiv 0$ on an open interval and hence identically by analyticity.
+Replacing $f$ by $-f$ rules out $f \le 0$.
+\end{proof}
+
+\begin{theorem}[Continuous Skolem and Positivity up to order $6$ in $\PTIME$]\label{thm:cont6-P}
+All conclusions of \Cref{thm:cont-dichotomy}(i) hold for every real algebraic continuous linear system of order at most $6$ (allowing arbitrary Jordan blocks).
+\end{theorem}
+
+\begin{proof}
+Compute the spectral form~\eqref{eq:cont-spectral}, merge equal modes, and test $f \equiv 0$ in $\PTIME$.
+On any connected interval $I$, $\exists t \in I,\, f(t) = 0 \iff (\exists t \in I,\, f(t) \le 0) \land (\exists t \in I,\, -f(t) \le 0)$ by the intermediate value theorem; likewise unbounded zeros $\iff$ unbounded $\{f \le 0\}$ and unbounded $\{-f \le 0\}$.
+Thus it suffices to decide $f < 0$ and $f \le 0$ (and their unboundedness).
+
+If there is at most one non-real conjugate pair, \Cref{thm:rank1-wait} decides unboundedness of $f \mathrel{\bowtie} 0$ via the bounded interval $[B, 2B]$ and reduces any rational-start half-line $I \subseteq \R_{\ge 0}$ (open or closed) via the exact equivalence
+\begin{equation}\label{eq:halfline-red}
+  \bigl(\exists t \in I,\, f(t) \mathrel{\bowtie} 0\bigr) \;\Longleftrightarrow\; \bigl(\text{unbounded } \{t \ge 0 : f(t) \mathrel{\bowtie} 0\}\bigr) \;\lor\; \bigl(\exists t \in I \cap [0, B],\, f(t) \mathrel{\bowtie} 0\bigr),
+\end{equation}
+where $I \cap [0, B]$ (if nonempty) is a bounded rational interval on which the $1$-integer projection primitive decides $f < 0$ and $f \le 0$ in $\PTIME$.
+Assume now there are at least two distinct non-real pairs (so $2$ or $3$ pairs).
+\begin{itemize}
+  \item \emph{Case 1: No real roots.} \Cref{lem:pos-shift} immediately decides all half-line, unbounded, and ultimate queries (both signs occur in every interval of length $> L_0$), as well as any bounded interval of length $> L_0$. On a bounded interval of length $\le L_0$, the slowest frequency $\omega_*$ varies by at most $\sum m_j \pi \le 3\pi$, leaving $O(1)$ candidate winding numbers $k_*$. Fixing $k_*$ absorbs the $\omega_*$-mode into the $\cS_{\exp}$-definable term $A(t)$: if there were $3$ simple pairs, $2$ fixed-center pairs remain and \Cref{lem:two-angle} applies; if there were $2$ pairs (at most one double), only $1$ winding number remains and the $1$-integer primitive applies.
+  \item \emph{Case 2: At least one real root.} Since two non-real pairs already occupy $4$ slots, both pairs are simple and at most $2$ real slots remain. Every bounded-interval query is therefore directly of the form~\eqref{eq:two-angle} and solved in $\PTIME$ by \Cref{lem:two-angle}.
+  For half-line and unbounded queries: if the real roots are simple, \Cref{thm:single-exp-wait} decides unboundedness on $[B, 2B]$ and reduces any rational-start half-line $I \subseteq \R_{\ge 0}$ via~\eqref{eq:halfline-red} to $I \cap [0, B]$. The sole remaining repeated-root case is a double real root $(A + Bt)e^{at}$ ($B \ne 0$) plus two simple pairs with real parts $b_1, b_2$; set $b := \max(b_1, b_2)$.
+  If $a \ge b$, then for all $t > (|A| + B_1 + B_2 + 1)/|B|$ (a polynomial-bit binary threshold $T_1$), $f(t)$ has the strict sign of $B$, reducing any rational-start half-line $I \subseteq \R_{\ge 0}$ to the bounded interval $I \cap [0, T_1]$ (and testing ultimate sign directly).
+  If $a < b$, dividing by $e^{bt}$ leaves a nonzero pure oscillatory leading sum (zero Haar mean on its dense phase torus) plus a decaying tail, so both strict signs occur arbitrarily late (and all half-line existence queries are immediately true).
+\end{itemize}
+\end{proof}
+
+\subsection{Critical Tangency, Layer Separation, and Two-Tail Phase Splitting}\label{subsec:tangency-twotail}
+
+At order $7$, \Cref{thm:cont6-P} leaves only two new bounded-window configurations (after dividing out the unique simple real exponential): $A \ne 0$ plus either \emph{three simple non-real pairs} or \emph{one double non-real pair and one simple non-real pair}.
+When the real growth rates split into a dominant retained block and a much smaller tail, we must detect exact \emph{critical tangencies} $g(t) = g'(t) = 0$ of the retained block.
+
+\begin{lemma}[Schanuel characterization of critical tangencies]\label{lem:tangency-table}
+Consider
+\begin{equation}\label{eq:tangency-g}
+  g(t) = A + \sum_{i=1}^{q} e^{a_i t}\RePart\bigl(P_i(t) e^{\ii\omega_i t}\bigr), \qquad A \in \Ralg \setminus \{0\},\ a_i \in \Ralg,\ \omega_i \in \Ralgpos,
+\end{equation}
+with pairwise distinct $(a_i, \omega_i)$, nonzero $P_i \in \Qbar[t]$, and $\sum_{i=1}^q (1 + \deg P_i) \le 2$.
+\begin{enumerate}
+  \item $g(t) \ne 0$ at every positive algebraic $t > 0$ (this holds for any fixed number of terms with $A \ne 0$).
+  \item If $t > 0$ satisfies $g(t) = g'(t) = 0$, then every $P_i$ is constant, every $a_i = 0$, and if $q = 2$ then $\omega_2/\omega_1 \in \Q$.
+  \item On any positive rational closed interval $I = [d, e]$ ($d > 0$), all tangent zeros of $g$ in $I$ are computable in deterministic $\PTIME$ as $O(1)$ arithmetic progressions
+  \begin{equation}\label{eq:tangency-ap}
+    t_n = t_0 + T n, \qquad n_{\min} \le n \le n_{\max},\quad n \in \Z,
+  \end{equation}
+  with $T > 0$, $\poly(L)$-bit integer endpoints $n_{\min}, n_{\max}$, and uniquely box-described $t_0, T$ such that on each progression, $e^{\ii\omega_i t_n}$ is a fixed algebraic number and $g(t_n + \tau)$ is independent of $n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(i)}, if $t > 0$ is algebraic, choose a $\Q$-basis of the nonzero eigenvalues and clear denominators so all nonzero eigenvalues are integer combinations of basis elements $\mu_1, \dots, \mu_r$; by Schanuel's inequality (\Cref{fact:qeg12}(i)), $e^{\mu_1 t}, \dots, e^{\mu_r t}$ are algebraically independent over $\Qbar$, so the nonzero constant $A$ cannot cancel distinct nonconstant Laurent monomials.
+
+For~\textup{(ii)}, suppose $t > 0$ satisfies $g(t) = g'(t) = 0$; by~\textup{(i)}, $t$ is transcendental.
+\begin{itemize}
+  \item \emph{Case $q = 1$, $P(t) = c_0 + c_1 t$:} Set $Z := P(t)e^{(a+\ii\omega)t}$ and $W := a + \ii\omega + c_1/P(t)$. Since $\RePart Z = -A \ne 0$, $P(t) \ne 0$; $\RePart(WZ) = 0$ and $\ImPart W \ne 0$ (as $\ImPart W$ is a $\Qbar$-rational function tending to $\omega > 0$ evaluated at transcendental $t$) yield $\ImPart Z = -A\RePart W/\ImPart W \in \Qbar(t)$, hence $e^{at}, e^{\ii\omega t} \in \overline{\Qbar(t)}$. If $a \ne 0$, applying Schanuel (\Cref{fact:qeg12}(i)) to $(at, \ii\omega t)$ gives $\trdeg_{\Qbar}\Qbar(t, e^{at}, e^{\ii\omega t}) \ge 2$, contradicting $\trdeg \le 1$. If $a = 0$ and $c_1 \ne 0$, then $|P(t)|^2 = A^2 + A^2(\RePart W/\ImPart W)^2$ is a nontrivial rational identity (LHS $\to \infty$, RHS $\to A^2$), forcing $t \in \Qbar$, a contradiction.
+  \item \emph{Case $q = 2$ (both $P_i$ constant):} Choose cleared $\Q$-bases for $\{a_1, a_2\}$ and $\{\omega_1, \omega_2\}$ to write $g(t)$ as a Laurent polynomial
+  \[
+    G(X, Y) = A + X^{e_1} B(Y) + X^{e_2} C(Y), \qquad B = b Y^v + \bar b Y^{-v},\quad C = c Y^w + \bar c Y^{-w},
+  \]
+  in $r$ torus variables $(X, Y)$ whose logarithms are $\Q$-linearly independent multiples of $t$. The time derivative acts as a diagonal derivation $\cD$ multiplying distinct Laurent monomials by distinct nonzero scalars.
+  If $G$ is squarefree, then $\gcd(G, \cD G) = 1$: any irreducible non-unit factor $H \mid \gcd(G, \cD G)$ satisfies $H \mid \cD H$, forcing $\cD H = \kappa H$ (comparing Newton polytope vertices in generic directions), hence $H$ is a monomial, contradiction.
+  Coprimality gives $\trdeg_{\Qbar}\Qbar(X, Y) \le r - 2$ at a common zero (no common zeros if $r = 1$), so $\trdeg_{\Qbar}\Qbar(t, X, Y) \le r - 1$, contradicting Schanuel's lower bound $r$.
+  We verify that $G$ is squarefree in every case except $a_1 = a_2 = 0$ and $\omega_2/\omega_1 \in \Q$ (note $B, C$ are each squarefree binomials):
+  (a) $a_1, a_2$ $\Q$-independent ($X_1, X_2$): $G$ is linear in $X_1$, and $B$ cannot divide $A \ne 0$;
+  (b) $a_1, a_2$ of $\Q$-rank $1$ ($e_1, e_2 \in \Z$): if $e_1 = e_2 \ne 0$ then $X G_X = e_1(G - A)$ rules out repeated factors; if $e_2 = 0, e_1 \ne 0$ then $X G_X = e_1 B X^{e_1}$ has no nonzero $X$-roots and $B$ is squarefree; if $e_1, e_2 \ne 0$ and $e_1 \ne e_2$, then $A \ne 0$ rules out $Y$-only factors, while $G = X G_X = 0$ over $\overline{\C(Y)}$ forces $B X^{e_1}, C X^{e_2}$ to be nonzero constants and hence $B^{e_2}/C^{e_1} \in \C^\times$, so at any irreducible factor $\pi \mid B$ we get $e_2 \cdot 1 = e_1 \cdot \ord_\pi(C) \in \{0, e_1\}$ (note $\ord_\pi(C) \ge 0$ also rules out $e_2 = -e_1$), contradiction;
+  (c) $a_1 = a_2 = 0$ and $\omega_1, \omega_2$ $\Q$-independent ($Y_1, Y_2$): the partial log-derivatives $Y_1 G_{Y_1}$ and $Y_2 G_{Y_2}$ are coprime univariate polynomials.
+  (Notice all four subcases hold even when $\omega_1 = \omega_2$ with $a_1 \ne a_2$.)
+\end{itemize}
+
+For~\textup{(iii)}, when $q = 1$ ($a_1 = 0$, $P_1$ constant), tangency occurs at extrema of $\cos(\omega_1 t + \phi_1)$ where $g = 0$, giving a single arithmetic progression.
+When $q = 2$ ($a_1 = a_2 = 0$, $\omega_2/\omega_1 = r_1/r_2 \in \Q_{>0}$ reduced, $\omega_1 \ne \omega_2$), write $g = A + B_1\cos\theta_1 + B_2\cos\theta_2$; setting $X = \cos\theta_1$ and eliminating $(\cos\theta_2, \sin\theta_2)$ from $g = g' = 0$ gives
+\[
+  (A + B_1 X)^2 + B_1^2 (\omega_1/\omega_2)^2 (1 - X^2) = B_2^2,
+\]
+whose $X^2$-coefficient $B_1^2(1 - \omega_1^2/\omega_2^2)$ is nonzero, yielding at most $2$ values of $X$ and hence $O(1)$ $\cS$-defined target phase pairs $(\gamma_1, \gamma_2)$ with exact algebraic exponentials $e^{\ii\gamma_i}$.
+Solving $\omega_i t \equiv \gamma_i \pmod{2\pi}$ reduces to the integer Diophantine equation $r_2 k_2 - r_1 k_1 = (r_1\gamma_1 - r_2\gamma_2)/(2\pi)$ (tested for integrality via \Cref{lem:Sexp-decide}(i) and solved by extended Euclid), yielding~\eqref{eq:tangency-ap} in $\PTIME$.
+\end{proof}
+
+Next, fix a budget $D \ge L$ and call a real number \emph{$D$-controlled} if it has a unique box description of total bit-length $D^{O(1)}$.
+
+\begin{lemma}[Controlled extremal separation on bounded-growth windows]\label{lem:ctrl-sep}
+Let
+\[
+  g(t) = \sum_\nu e^{a_\nu t}\RePart\bigl(P_\nu(t)e^{\ii\omega_\nu t}\bigr)
+\]
+be a fixed-order real exponential polynomial whose parameters $(a_\nu, \omega_\nu, P_\nu)$ are $L$-bit algebraic or $D$-controlled uniquely $\cS$-box-described reals ($D \ge L$), on a closed rational interval $I$ whose endpoints and winding numbers are bounded by $2^{D^{O(1)}}$, satisfying $|a_\nu t| \le D$ for all $t \in I$.
+\begin{enumerate}
+  \item Every nonzero minimum, maximum, or fixed-order derivative extremum of $g$ on $I$ has modulus at least $2^{-D^{O(1)}}$ (and at most $2^{D^{O(1)}}$).
+  \item If $\eta \in (0, 1]$ is a dyadic rational with $\log(1/\eta) \le D^{O(1)}$, then $|g(t)| \ge 2^{-D^{O(1)}}$ at every $t \in I$ lying at distance at least $\eta$ from all zeros of $g$ in $I$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Represent $e^{a_\nu t} = (\exp(a_\nu t / D))^D$ as a dense degree-$D$ polynomial of a restricted $\exp$ chart, and restrict each frequency to its local closed angular patch $|\omega_\nu t - 2\pi k_\nu| \le 4$ around its nearest short winding number $k_\nu$.
+Any global extremum on $I$ is an extremum on the closed patch containing it, uniquely defined by a fixed $\cS$-formula of dense bit-length $D^{O(1)}$; QEG~III (\Cref{fact:qeg3}(iii)) gives~\textup{(i)}.
+For~\textup{(ii)}, shrink $\eta$ if needed so $\eta\max|\omega_\nu| < 1/4$: on the closed patch $|\omega_\nu t - 2\pi k_\nu| \le \pi$, the condition $\forall t' \in I\,(|t - t'| < \eta \implies g(t') \ne 0)$ stays inside the enlarged angular patch $|\omega_\nu t' - 2\pi k_\nu| \le 4$ and defines a compact set on which $\min |g| > 0$ (equivalently $\min g^2 > 0$) is uniquely specified by a fixed $\cS$-formula of bit-length $D^{O(1)}$, giving~\textup{(ii)}.
+\end{proof}
+
+\paragraph{Pigeonhole layer separation.}
+Given real growth rates $\lambda_1 > \dots > \lambda_s$ on a bounded closed window $I \subset (0, \infty)$: first handle a short initial window $[0, h]$ (where $|\lambda_i t|, |\omega_i t| \le 1$) directly via \Cref{lem:Sexp-decide}(i), and split the remaining positive window into $\poly(L)$ dyadic subwindows $I = [a, b]$ with $0 < a \le b \le 2a$.
+Fix a large integer constant $M$ (chosen \emph{after} fixing all finite-layer separation exponents below) and set the polynomial budget tower
+\begin{equation}\label{eq:budget-tower}
+  D_0 := L, \qquad D_{j+1} := (2 D_j)^M \qquad (0 \le j < s).
+\end{equation}
+On each $I = [a, b]$, by pigeonhole some gap $(D_j, D_{j+1}]$ contains none of the $s - 1$ numbers $(\lambda_i - \lambda_{i+1})a$.
+Retain the maximal top prefix block whose consecutive gaps are all $\le D_j$, and set $D := 2s D_j = L^{O(1)}$.
+On $I$, within the retained block every pairwise rate difference times $t$ is at most $D$, whereas every rate difference between the retained block and the discarded tail times $t$ is at least $D_{j+1}$; hence after dividing by any positive real exponential in the retained block, the discarded tail and its fixed-order derivatives are bounded by $2^{L^{O(1)}} e^{-D_{j+1}}$, which for large fixed $M$ is strictly smaller than any $2^{-D^{O(1)}}$ bound arising at budget $D$.
+
+\begin{lemma}[Discrete two-pair controlled helper]\label{lem:disc-two-pair}
+Let $n$ range over a binary integer interval of bit-length $\poly(L)$, and let $H(n) = \sum_i e^{a_i n + b_i}\RePart(P_i(n)e^{\ii(\theta_i n + \phi_i)})$ have $D$-controlled parameters (without requiring $e^{\ii\theta_i}$ algebraic), $|a_i n + b_i| \le D^{O(1)}$ on the interval, and $\sum_i (1 + \deg P_i) \le 2$.
+Then deciding $\exists n,\, H(n) < 0$ and $\exists n,\, H(n) \le 0$ runs in deterministic $\poly(D)$ bit time.
+\end{lemma}
+
+\begin{proof}
+At any integer $n$ in the interval, taking nearest winding numbers puts $|H(n)| \ge 2^{-D^{O(1)}}$ whenever $H(n) \ne 0$, so $H(n) \le 0$ reduces to $H(n) - \eps < 0$ for a smaller $D$-controlled dyadic $\eps > 0$ (adding at most a constant term, keeping $\dim\cD \le 5$).
+Translating each real exponential by integer shifts into $[-1, 1]$ (using dense powers of $\exp(1)$) yields $\poly(D)$ subintervals; $1$ angle is solved directly by \Cref{thm:2d-ip} ($\dim\cD \le 5$), and $2$ simple angles are solved by the $3$D dyadic-width box slicing of \Cref{sec:discrete} into $O(1)$ planes fed into \Cref{thm:2d-ip}.
+\end{proof}
+
+\begin{proposition}[Two-tail phase splitting at critical tangencies]\label{prop:two-tail}
+On a dyadic subwindow $I = [a, b]$ ($a > 0$) produced by~\eqref{eq:budget-tower}, suppose the normalized $7$th-order function takes the form
+\begin{equation}\label{eq:two-tail-f}
+  f(t) = g(t) + e^{-\lambda t} H(t), \qquad \lambda > 0,
+\end{equation}
+where $g$ is the retained block containing a nonzero real constant $A \ne 0$, $g \ge 0$ on $I$ with at least one zero in $I$, the total oscillation length of $g$ and $H$ is at most $3$ (with no other real terms), $e^{-\lambda t} \le e^{-D_{j+1}}$, and $H$ consists of $1$ or $2$ oscillatory modes with nonpositive real growth rates (at least one equal to $0$).
+Then deciding $\exists t \in I,\, f(t) < 0$ and $\exists t \in I,\, f(t) \le 0$ runs in deterministic $\PTIME$.
+\end{proposition}
+
+\begin{proof}
+By \Cref{lem:tangency-table}, $g$ has no zeros at endpoints $a, b$, all zeros of $g$ in $I$ are interior tangent zeros organized into $O(1)$ progressions $t_n = t_0 + T n$ ($n_{\min} \le n \le n_{\max}$), and $g$ has $1$ or $2$ simple constant-amplitude pure rotations.
+When $g$ has $1$ pair, $g(t_n + \tau) = B(1 - \cos(\omega\tau))$ ($B > 0$, $T = 2\pi/\omega$).
+Fix a uniform $D$-controlled radius $\eta = 2^{-D^{O(1)}}$ small enough that $[t_n - \eta, t_n + \eta] \subset I$ and all angles vary by $\le 1/4$ on $|\tau| \le \eta$; then choosing $M$ in~\eqref{eq:budget-tower} large ensures by \Cref{lem:ctrl-sep}(ii) that $f > 0$ outside $\bigcup_n [t_n - \eta, t_n + \eta]$.
+On each neighborhood $[t_n - \eta, t_n + \eta]$:
+\begin{itemize}
+  \item if $H(t_n) < 0$, or if $H(t_n) = 0$ and $H'(t_n) \ne 0$, then $f$ takes strictly negative values;
+  \item if $H(t_n) \ge 2^{-D^{O(1)}}$, shrinking $\eta$ against $|H'| \le 2^{L^{O(1)}}$ keeps $H > 0$ and hence $f > 0$ on $[t_n - \eta, t_n + \eta]$;
+  \item if $H(t_n) = H'(t_n) = 0$ and $g(t_n+\tau) = B(1 - \cos(\omega\tau))$, then $g(t_n+\tau) \ge 2B\omega^2\tau^2/\pi^2$ beats $e^{-\lambda(t_n+\tau)}|H(t_n+\tau)| \le e^{-D_{j+1}} 2^{L^{O(1)}} \tau^2$, so $f \ge 0$ on the neighborhood with a unique zero at $t_n$.
+\end{itemize}
+We exhaust the three possible forms of the tail $H$:
+\begin{enumerate}
+  \item \emph{Single tail pair $H(t) = \RePart(P(t) e^{\ii\nu t})$, $\deg P \le 1$:} Apply \Cref{lem:disc-two-pair} to test $\exists n,\, H(t_n) \le 0$. If all $H(t_n) > 0$, then $H(t_n) \ge 2^{-D^{O(1)}}$ and $f > 0$ throughout $I$. If $H(t_n) = 0$ at some $t_n$, then $H'(t_n) \ne 0$: since $t_n > 0$ is transcendental, $P(t_n) \ne 0$, and $H(t_n) = H'(t_n) = 0$ would force $\ImPart(\ii\nu + P'(t_n)/P(t_n)) = 0$, impossible for a rational function tending to $\nu > 0$ at a transcendental point. Thus $\exists n,\, H(t_n) \le 0$ implies both $f < 0$ and $f \le 0$ (even if $g$ has $2$ pairs).
+  \item \emph{Two tail pairs $H(t) = B_1\cos(\nu_1 t + \phi_1) + B_2 e^{-\mu t}\cos(\nu_2 t + \phi_2)$ ($B_i > 0, \mu \ge 0$) with $\mu t \le D$ on $I$:} (Note that since $g$ has only rate $0$ and $H$ has rates $-\lambda$ and $-\lambda - \mu$ with no other real terms, $\mu$ is itself a consecutive gap in~\eqref{eq:budget-tower}, so $\mu a \notin (D_j, D_{j+1}]$; hence either $\mu t \le 2\mu a \le 2D_j \le D$ throughout $I$ or $\mu t \ge \mu a > D_{j+1} > D$ throughout $I$.) Here $g$ has $1$ pair. Choose a $D$-controlled dyadic $\delta = 2^{-D^{O(1)}}$ smaller than half the ratio of the nonzero lower bound on $|H(t_n)|$ to the upper bound on $|H'(t_n)|$: then $H(t_n) \pm \delta H'(t_n)$ preserves the sign of nonzero $H(t_n)$, turns negative for one sign when $H(t_n) = 0 \ne H'(t_n)$, and stays $0$ when $H(t_n) = H'(t_n) = 0$. Applying \Cref{lem:disc-two-pair} to $H(t_n) \pm \delta H'(t_n) < 0$ decides $f < 0$, and to $H(t_n) \le 0$ decides $f \le 0$.
+  \item \emph{Two tail pairs with $\mu t > D$ on $I$ (hence $\mu t > D_{j+1}$ by the gap choice~\eqref{eq:budget-tower}):} First test $H_1(t_n) := B_1\cos(\nu_1 t_n + \phi_1) < 0$ via \Cref{lem:disc-two-pair}; a negative witness dominates the exponentially smaller second term and settles $f < 0$.
+  Otherwise $H_1(t_n) \ge 0$ everywhere; points with $H_1(t_n) > 0$ are safe ($f > 0$ on their $\eta$-neighborhoods).
+  Find all $n \in [n_{\min}, n_{\max}]$ with $H_1(t_n) = 0$, treating each of the two choices $\gamma \in \{+\pi/2, -\pi/2\}$ separately in $\nu_1(t_0 + Tn) + \phi_1 - \gamma = 2\pi k$: if $\nu_1/\omega \in \Q$, extended Euclid solves the linear equation directly; if $\nu_1/\omega \notin \Q$, Schanuel forbids any solution (or $2$D Lenstra integer programming checks the unique candidate via controlled separation), yielding an empty set, singleton, or arithmetic progression $s_j = s_* + j T_*$ ($0 \le j \le J$, $\bits(J) = \poly(L)$).
+  On this progression, test $\cos(\nu_2 s_j + \phi_2) \le 0$ via \Cref{lem:disc-two-pair}: a negative value gives $f(s_j) < 0$, while a zero gives $|H_1'(s_j)| = B_1\nu_1 \gg e^{-\mu s_j} B_2\nu_2$, so $f'(s_j) \ne 0$ and $f$ still goes strictly negative.
+  If instead $\cos(\nu_2 s_j + \phi_2) > 0$ for all $0 \le j \le J$, let $z_j \in (-\pi/2, \pi/2)$ be the unique representative of $\nu_2 s_j + \phi_2 \pmod{2\pi}$.
+  Then every consecutive difference $z_{j+1} - z_j$ lies in $(-\pi, \pi)$ and is congruent to $\nu_2 T_* \pmod{2\pi}$, so all differences are equal.
+  Computing $z_0$ and $\Delta := z_1 - z_0$ (with $\Delta = 0$ if $J = 0$) gives the exact affine formula $z_j = z_0 + j\Delta \in (-\pi/2, \pi/2)$ for all real $j \in [0, J]$.
+  Hence testing the exact unapproximated perturbation
+  \[
+    \exists |\tau| \le \eta,\quad B(1 - \cos(\omega\tau)) + e^{-\lambda(s_j+\tau)}\bigl[B_1\cos(\gamma + \nu_1\tau) + B_2 e^{-\mu(s_j+\tau)}\cos(z_0 + j\Delta + \nu_2\tau)\bigr] \mathrel{\bowtie} 0
+  \]
+  uses only restricted trig charts and global real $\exp$ in a single integer $j \in [0, J]$, decided in $\PTIME$ by the $1$-integer primitive.
+\end{enumerate}
+\end{proof}
+
+\subsection{Polynomial-Time Decision up to Order Seven}\label{subsec:cont7}
+
+\begin{theorem}[Continuous Skolem and Positivity up to order $7$ in $\PTIME$]\label{thm:cont7-P}
+All conclusions of \Cref{thm:cont-dichotomy}(i) hold for every real algebraic continuous linear system of order at most $7$ (allowing arbitrary Jordan blocks).
+\end{theorem}
+
+\begin{proof}
+As in \Cref{thm:cont6-P}, test $f \equiv 0$ first and reduce all queries to deciding $f < 0$ and $f \le 0$ (bounded and unbounded).
+
+\paragraph{Part 1: Bounded intervals.}
+If the minimal order is $\le 6$, apply \Cref{thm:cont6-P}; if there is $\le 1$ non-real pair, apply the $1$-integer primitive; if there are $2$ simple non-real pairs (leaving $\le 3$ real slots), apply \Cref{lem:two-angle}.
+Because no real terms leaves order $\le 6$, only two $7$th-order spectral shapes remain, both with a single simple real root: (a) three simple non-real pairs, or (b) one double non-real pair and one simple non-real pair.
+Divide by the positive real exponential of the simple real root to write $f$ in the form~\eqref{eq:tangency-g} with $A \ne 0$ and oscillation length sum $3$.
+By \Cref{lem:tangency-table}(i), $f$ never vanishes at positive rational endpoints, so after handling a short initial window $[0, h]$ (with original open/closed endpoint conditions) via \Cref{lem:Sexp-decide}(i), we may close all positive dyadic subwindows $I = [a, b]$ from~\eqref{eq:budget-tower} and treat the retained block $g$ and discarded tail:
+\begin{itemize}
+  \item \emph{Retained block omits $A$ (purely oscillatory):} Let $T_0 := \sum s_i\pi/\omega_i$. If $b - a > T_0$, \Cref{lem:pos-shift} makes $\min_I g < 0$, and \Cref{lem:ctrl-sep}(i) ensures $f < 0$ on $I$. If $b - a \le T_0$, the slowest frequency in $g$ varies by $\le 3\pi$; enumerating its $O(1)$ winding numbers absorbs it into $A(t)$ and restores the entire discarded tail, reducing case~(a) to $2$ fixed-center pairs (\Cref{lem:two-angle}) and case~(b) to $1$ winding number ($1$-integer primitive).
+  \item \emph{Retained block contains $A$, with nonempty discarded tail:} Then $g$ has order $\le 5$; test $\min_I g < 0$ and $\min_I g = 0$ via \Cref{thm:cont6-P}. If $\min_I g < 0$ or $\min_I g > 0$, \Cref{lem:ctrl-sep}(i) determines $f$ directly; if $\min_I g = 0$, apply \Cref{prop:two-tail}.
+  \item \emph{All modes in the single retained block ($|a_i t| \le D$ on $I$):} Convert $f \le 0$ to $f - \eps < 0$ using a $D$-controlled dyadic $\eps > 0$ strictly below both $|A|/2$ and the nonzero minimum bound of \Cref{lem:ctrl-sep}(i) (preserving $A - \eps \ne 0$ and the spectral shape). Cut $I$ at integer values of each $a_i t$ into $\poly(D)$ closed pieces $J$ with $\diam(a_i J) \le 1$, shifting each exponential into $[-1, 1]$ via dense powers of $\exp(1)$. Set $\Omega := \max_i(|a_i|, |\omega_i|)$; check the two end strips of width $1/\Omega$ on each piece directly by enumerating the $O(1)$ winding numbers.
+  In case~(b) (double + simple pair), setting $L_i(k_1, k_2) = -2\pi k_i$ puts the interior of $J$ directly into \Cref{thm:proj-ip}, deciding $f < 0$ in $\PTIME$.
+  In case~(a) (three simple pairs), write $f(t) = A - \sum_{i=1}^3 B_i(t)\cos(\omega_i t + \phi_i)$ ($B_i > 0$) and $D_*(t) := \sum B_i(t) - A$. If $f < 0$ on $I$ (not found in the end strips), then a global minimizer $t_*$ lies inside some $J$ at distance $\ge 1/\Omega$ from $\partial J$ and satisfies $D_*(t_*) \ge \xi = 2^{-D^{O(1)}}$ by \Cref{lem:ctrl-sep}(i), so all three widths $w_i(t_*) := \min(1, \sqrt{D_*(t_*)/B_i(t_*)})$ are $\ge 2^{-D^{O(1)}}$.
+  Bucket $r_i/2 < w_i < 2r_i$ over $\poly(D)$ dyadic triples $(r_1, r_2, r_3)$ and decompose each bucket into $O(1)$ open intervals $K \subset J$ (midpoint $t_c$, length $\ell$).
+  In $\R^3$, the $4$ vectors $v_0 = \ell\omega/(8\pi)$ and $v_i = r_i e_i/(8\pi)$ around $z_c = (\omega t_c + \phi)/(2\pi)$ yield a maximal-$|\det|$ $3$-vector inner parallelepiped inside $\{f < 0\}$ whose $64$-fold blowup covers all required witnesses ($16\pi < 64$).
+  \Cref{lem:lenstra-slice}(i) either finds an inner integer point or returns $O(1)$ integer affine planes $k(z)$ ($z \in \Z^2$); setting $L_i(z) := \phi_i - 2\pi k_i(z)$ (rank $2$) on the interior of $J$ and invoking \Cref{thm:proj-ip} decides every plane in $\PTIME$.
+\end{itemize}
+
+\paragraph{Part 2: Half-line and unboundedness.}
+Simple systems are reduced to bounded intervals via~\eqref{eq:halfline-red} and $[B, 2B]$ by \Cref{thm:single-exp-wait}, frequency rank $\le 1$ by \Cref{thm:rank1-wait}, and order $\le 6$ by \Cref{thm:cont6-P}.
+The only remaining $7$th-order case has repeated roots and two non-real pairs with $\omega_1/\omega_2 \notin \Q$.
+Order real growth rates descending and inspect the top real-part layer:
+\begin{itemize}
+  \item A dominant polynomial real term ($P(t) e^{at}$, $\deg P \ge 1$, two simple pairs) gives eventual strict sign of $\lc(P)$ past a polynomial-bit threshold.
+  \item A dominant polynomial oscillatory term (necessarily one double pair, plus one simple pair and one simple real root) or a dominant pure oscillatory constant-amplitude sum (zero Haar mean) produces both strict signs arbitrarily late.
+  \item A dominant nonzero real constant alone gives fixed eventual strict sign past a polynomial-bit threshold.
+  \item If the top layer is $A - \sum_{i=1}^s B_i \cos(\omega_i t + \phi_i)$ ($B_i > 0, s \in \{1, 2\}$): $|A| > \sum B_i$ gives fixed eventual sign past a polynomial-bit threshold; $|A| < \sum B_i$ gives both strict signs arbitrarily late. At equality (after sign flip, $A = \sum B_i$), both strict positive values occur arbitrarily late; we analyze the tail:
+  \begin{itemize}
+    \item \emph{$s = 2$:} The tail is $P(t) e^{-\lambda t}$ (or $0$) with $\lambda > 0$, $\deg P \le 1$, and $|P(t) e^{-\lambda t}| \le e^{-\lambda t/2}$ past a polynomial-bit threshold, so $f(t) \ge F_0(t)$ where the simple auxiliary function $F_0(t) := \sum_{i=1}^2 B_i(1 - \cos(\omega_i t + \phi_i)) - e^{-\lambda t/2}$ has a $0$-dimensional limit set $K$ for $F_0 \le 0$ inside a $2$-dimensional phase torus ($\omega_1/\omega_2 \notin \Q$); hence \Cref{clm:late-dim} gives a polynomial-bit threshold past which $F_0(t) > 0$, whence $f(t) > 0$.
+    \item \emph{$s = 1$:} The tail is $(Ct + D)e^{-\lambda t} + \RePart(Q(t) e^{(-\mu + \ii\omega')t})$ ($\lambda, \mu > 0$, $\omega'/\omega_1 \notin \Q$). If $C \ne 0$ and $\lambda \le \mu$, the real term dominates the tail past a polynomial-bit threshold, making $f$ eventually strictly positive ($C > 0$) or strictly negative at all sufficiently late peaks of $\cos(\omega_1 t + \phi_1)$ ($C < 0$). Otherwise ($\lambda > \mu$, or $C = 0$ in which case non-simplicity forces $\deg Q = 1$ and $C = D = 0$), the slower oscillatory pair dominates the tail; along the arithmetic progression of peaks of $\cos(\omega_1 t + \phi_1)$, irrationality of $\omega'/\omega_1$ makes the second phase dense on $S^1$, giving arbitrarily late strict negative values.
+  \end{itemize}
+\end{itemize}
+Every branch either certifies unboundedness immediately or produces a polynomial-bit cutoff $T$ reducing any rational-start half-line $I \subseteq \R_{\ge 0}$ via~\eqref{eq:halfline-red} to the bounded interval $I \cap [0, T]$ handled by Part~1.
+\end{proof}
+
+\subsection{Three Commensurable Frequencies, Two-Frequency Amplitudes, and the Order-Eight Dichotomy}\label{subsec:cont8}
+
+To handle arbitrary-multiplicity order-$8$ systems on the half-line, we first prove two fixed-order ultimate-decision results and an exhaustive $2$-frequency polynomial-amplitude analysis (which reaches through order $8$ and isolates the unique $9$th-order exceptional window).
+
+\begin{theorem}[Three commensurable frequencies in arbitrary fixed order]\label{thm:three-comm}
+Fix a total order bound $m \ge 1$ (variable algebraic degree, arbitrary multiplicities and real growth rates).
+If a real algebraic continuous system has at most $3$ distinct positive angular frequencies of $\Q$-rank at most $1$, then unbounded zeros, unbounded negativity, ultimate nonnegativity, and ultimate strict positivity are all decidable in deterministic $\PTIME$.
+\end{theorem}
+
+\begin{proof}
+Zero angular frequencies follow immediately from the time-augmented \Cref{thm:rank1-wait}.
+Otherwise, let $P = 2\pi D/|\omega_{\nu_0}| \le 2^{L^{O(1)}}$ be a common period, and pick a polynomial-bit integer $M \ge P$.
+By the proof of \Cref{thm:rank1-wait}, there exists $B = 2^{L^C}$ such that past $B$, the phase-slice truth values stabilize, so unboundedness of $f(t) \mathrel{\bowtie} 0$ ($\bowtie \,\in \{<, \le\}$) is equivalent to evaluating at the frozen amplitude time $s := 2B$:
+\begin{equation}\label{eq:frozen-period}
+  \exists x \in [0, M],\qquad G_s(x) := A(s) + \sum_{i=1}^{q} \RePart\bigl(C_i(s) e^{\ii\omega_i x}\bigr) \mathrel{\bowtie} 0 \qquad (q \le 3),
+\end{equation}
+where $C_i(s)$ sums all exponential-polynomial amplitudes at frequency $\omega_i$ and $A(s)$ sums all real-root terms.
+To reduce $\le$ to $<$, bind $(s, x, a_\nu s, \ii\omega_i x)$ on the closed graph of $\Gm^{O_m(1)}$ with $s = 2B$ and $0 \le x \le M$; all Lie coordinates have modulus $\le 2^{L^{O(1)}}$, so \Cref{lem:ext-gap} (with budget $X = 2^{L^{c_1}}$) bounds any nonzero $\min_{[0,M]} G_s$ below by $\exp(-2^{L^{C'}})$.
+Subtracting $\exp(-2^{L^{C'+1}})$ (defined in $\cS_{\exp}$) from $A(s)$ converts $\le$ to $<$ without changing the spectral shape.
+
+Test $C_i(s) = 0$ via \Cref{lem:Sexp-decide}(iii), drop zero terms, and write the remaining modes as $-B_i \cos(\omega_i x + \phi_i)$ ($B_i > 0$, $|\phi_i| \le \pi$, uniquely $\cS_{\exp}$-defined).
+If $q \le 1$, use the $1$-integer primitive.
+If $q = 2$, taking $I = (-1/\Omega, M + 1/\Omega)$ (since $G_s$ is $P$-periodic and $M \ge P$) places every point of $[0, M]$ in $S_0$ of \Cref{thm:proj-ip} (with zero real growth rates and $\cS_{\exp}$-parameters), solving~\eqref{eq:frozen-period} in $\PTIME$.
+If $q = 3$, set $D := \sum B_i - A(s)$ (if $D \le 0$, return false) and $w_i := \min(1, \sqrt{D/B_i}) > 0$ (constants in $x$).
+Form the $4$ vectors $v_0 = M\omega/(8\pi)$ and $v_i = w_i e_i/(8\pi)$ around $z_c = (\omega M/2 + \phi)/(2\pi)$ (all coordinates bounded by $2^{L^{O(1)}}$), select the $3$ vectors of maximum $|\det|$ (no width bucketing needed), and apply the inverse-free \Cref{lem:lenstra-slice}(ii) with $C = 64$.
+An inner integer point solves~\eqref{eq:frozen-period}; otherwise, each of the $O(1)$ covering integer planes is decided in $\PTIME$ via the $\cS_{\exp}$-parameter version of \Cref{thm:proj-ip} on $I = (-1/\Omega, M + 1/\Omega)$.
+\end{proof}
+
+\begin{proposition}[Simple systems with at most one frequency relation]\label{prop:one-rel}
+For any fixed order bound $m$, if a simple continuous system has $q$ distinct positive angular frequencies of $\Q$-rank $r$ satisfying $q - r \le 1$, then unbounded zeros, unbounded negativity, ultimate nonnegativity, and ultimate strict positivity are all decidable in deterministic $\PTIME$.
+\end{proposition}
+
+\begin{proof}
+If $r = 0$, apply \Cref{thm:ray-stab}.
+If $r \ge 1$, by \Cref{thm:single-exp-wait} (\Cref{clm:late-dim,clm:uniform-ball}), unbounded hitting of a target is equivalent to $\dim_{\R} K \ge r - 1$ for its phase limit set $K \subseteq T$.
+If $q = r$ (no relations), work on the single angle box $(-4, 4)^q$.
+If $q - r = 1$, compute the primitive integer relation vector $h \in \Z^q \setminus \{0\}$ ($\bits(h) = L^{O(1)}$) via embedding-matrix Cramer's rule divided by $\gcd$, and cover $T$ by angle slices $h \cdot \theta = 2\pi k$ ($|\theta_i| < 4$, $|k| \le 1 + 4\sum|h_i| = 2^{L^{O(1)}}$).
+On each slice, $\theta \mapsto (e^{\ii\theta_i})$ is a local diffeomorphism into $T$, so $\dim_{\R}(K \cap \text{slice } k) \ge r - 1$ is equivalent to some $(r-1)$-coordinate projection of the slice's limit points containing an open ball (or being nonempty if $r = 1$)---a fixed $\cS_{\exp}$-formula in the single parameter $k$.
+Applying the $1$-integer primitive over $|k| \le 1 + 4\sum|h_i|$ decides $\exists k$ in deterministic $\PTIME$.
+\end{proof}
+
+\begin{lemma}[Two-frequency polynomial-amplitude classification through order $9$]\label{lem:two-freq-exhaust}
+Consider a real algebraic exponential polynomial of total order at most $9$:
+\begin{equation}\label{eq:two-freq-poly}
+  f(t) = H(t) - \sum_{i=1}^{2} e^{a_i t}\RePart\bigl(P_i(t) e^{\ii\omega_i t}\bigr), \qquad H(t) = \sum_\nu e^{b_\nu t} Q_\nu(t),
+\end{equation}
+where $\omega_1, \omega_2 > 0$ satisfy $\omega_2/\omega_1 \notin \Q$, $P_i \in \Qbar[t] \setminus \{0\}$, $Q_\nu \in \Ralg[t]$, and each frequency carries a single real growth rate.
+Except for the unique order-$9$ configuration (after dividing by a positive real exponential and shifting phases)
+\begin{equation}\label{eq:order9-crit}
+  A e^{\lambda t}\bigl(1 - \cos(\omega t + \phi)\bigr) + B\bigl[(t + c)(1 - \cos(\nu t + \psi)) + d\sin(\nu t + \psi)\bigr]
+  \qquad (A, B, \lambda > 0,\ d \ne 0,\ \nu/\omega \notin \Q),
+\end{equation}
+either $f(t)$ is strictly positive past a computable single-exponential threshold $2^{L^{O(1)}}$, or $f(t)$ takes strictly negative values at arbitrarily large times; moreover, which case occurs is decidable in deterministic $\PTIME$.
+\end{lemma}
+
+\begin{proof}
+Set $U_i(t) := e^{a_i t}|P_i(t)|$, $V(t) := \min(U_1(t), U_2(t))$, and $E(t) := U_1(t) + U_2(t) - H(t)$.
+Past a single-exponential threshold exceeding all real roots of $P_1, P_2$, define $x_i(t)$ by $e^{\ii x_i} = e^{\ii\omega_i t} P_i(t)/|P_i(t)|$, so $f(t) = \sum_{i=1}^2 U_i(t)(1 - \cos x_i(t)) - E(t)$.
+We first establish three general criteria:
+\begin{enumerate}
+  \item \emph{If $E(t) \le 0$ past $2^{L^{O(1)}}$, then $f(t) > 0$ past $2^{L^{O(1)}}$:} Indeed, $x_1(t)$ and $x_2(t)$ cannot simultaneously be multiples of $2\pi$ for $t > 0$, else $e^{\ii\omega_1 t}, e^{\ii\omega_2 t} \in \overline{\Qbar(t)}$, contradicting Schanuel (\Cref{fact:qeg12}(i)) on $(\ii\omega_1 t, \ii\omega_2 t)$.
+  \item \emph{If $E(t) \le e^{-\delta t} V(t)$ past $2^{L^{O(1)}}$ with $\delta \ge 2^{-L^{O(1)}}$, then $f(t) > 0$ past $2^{L^{O(1)}}$:} Cover $[t_1, \infty)$ by grid intervals $[jh, (j+1)h]$ ($h = 2^{-L^{O(1)}}$) on which each $\omega_i t$ varies by $\le 1/4$. By~(i), $(1 - \cos x_1) + (1 - \cos x_2) > 0$ throughout each closed interval, and its minimum is uniquely $\cS$-defined from parameters of bit-length $(L + \log(2+t))^{O(1)}$ (expressing $\cos x_i$ via $|P_i| = \sqrt{(\RePart P_i)^2 + (\ImPart P_i)^2}$ without crossing any argument cut). \Cref{lem:Sexp-decide}(ii) gives $(1 - \cos x_1) + (1 - \cos x_2) \ge 2^{-(L + \log(2+t))^C} > e^{-\delta t}$ past a single-exponential threshold, whence $f(t) > 0$.
+  \item \emph{If $E(t) \ge c V(t)/t$ for all sufficiently large $t$ ($c > 0$), then $f(t) < 0$ arbitrarily late:} Assume without loss of generality $U_1(t) \ge U_2(t)$ eventually. Near $+\infty$, $\arg P_i(t) = \phi_i + O(1/t)$ with derivative $O(1/t^2)$, so for each large integer $n$ there is a unique $t_n = (2\pi n - \phi_1)/\omega_1 + O(1/n)$ with $x_1(t_n) = 2\pi n$.
+  Set $\alpha := \omega_2/\omega_1 \notin \Q$ and $\beta := -(\phi_2 - \phi_1\alpha)/(2\pi)$.
+  By elementary inhomogeneous Dirichlet approximation: take infinitely many coprime $p/q$ with $|\alpha - p/q| < 1/q^2$; for each $q$, pick $n \in \{q, q+1, \dots, 2q-1\}$ (a complete residue system modulo $q$) with $\dist(np/q - \beta, \Z) \le 1/(2q)$, giving $n \ge q \to \infty$ and $\dist(n\alpha - \beta, \Z) \le \frac{1}{2q} + \frac{2q}{q^2} = \frac{5}{2q} < \frac{5}{n}$.
+  This yields infinitely many $n \to \infty$ with $\dist(n\alpha - \beta, \Z) = O(1/n)$, hence $|x_2(t_n) \bmod 2\pi| = O(1/t_n)$, so $\sum U_i(t_n)(1 - \cos x_i(t_n)) = O(V(t_n)/t_n^2) < E(t_n)$ and $f(t_n) < 0$.
+\end{enumerate}
+
+Now let $d_1 \ge d_2$ be the degrees of $P_1, P_2$; since $2(d_1 + d_2 + 2) \le 9$, there are four pairs $(d_1, d_2)$:
+\begin{itemize}
+  \item $(0, 0)$: $E(t)$ is an ordinary real exponential polynomial; its leading term decides between criterion~(i), (ii), or (iii) in $\PTIME$.
+  \item $(1, 0)$: Write $U_1 = B e^{at}\sqrt{(t+c)^2 + d^2}$, $U_2 = A e^{bt}$ ($A, B > 0$), and $S := B(t+c)e^{at} + A e^{bt} - H(t)$, so for $t + c > 0$,
+  \[
+    E(t) = S(t) + e^{at}\,\frac{B d^2}{\sqrt{(t+c)^2 + d^2} + (t+c)}.
+  \]
+  If $d = 0$, or if $S \not\equiv 0$ has leading rate $\ge a$, the leading term of $S$ places $E$ into~(i), (ii), or (iii) (a positive leading term at rate $\ge \min(a,b)$ is $\ge c V/t$).
+  Otherwise $d \ne 0$ and $S$ is either $0$ or has leading rate $< a$, so $E(t) \sim B d^2 e^{at}/(2t)$.
+  If $a \ge b$, then $E(t) \ge c V(t)/t$ gives criterion~(iii).
+  If $a < b$, then $V = U_1$ and $E/V \sim d^2/(2t^2)$; because $S$ vanishes at both rates $a$ and $b$, $H$ must contain $B(t+c)e^{at} + A e^{bt}$, consuming all $3$ remaining real slots ($6 + 3 = 9$). This is precisely the order-$9$ exception~\eqref{eq:order9-crit}.
+  \item $(2, 0)$ or $(1, 1)$: The oscillatory pairs already consume $8$ slots, so $H$ is at most one simple real exponential $C e^{bt}$. If $H$ is absent, nonpositive, slower than $\max(a_1, a_2)$, or tied with a nonconstant oscillatory amplitude, $E \ge c V$ gives~(iii). If $C > 0$ and $b > \max(a_1, a_2)$, $E < 0$ eventually gives~(i). The only tie is $C e^{bt}$ matching a constant-amplitude pair (in case $(2,0)$ with $a_2 > a_1$): comparing $C$ against $B_2$ immediately resolves into~(i) ($C > B_2$), (iii) ($C < B_2$), or $E = U_1 \ge V$ giving~(iii) ($C = B_2$).
+\end{itemize}
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:cont-dichotomy}}{Theorem 1.2}}\label{subsec:cont8-proof}
+
+We now assemble \Cref{thm:cont-dichotomy}, restating it verbatim.
+
+\thmcontdichotomy*
+
+\begin{proof}
+Part~\textup{(i)} is \Cref{thm:cont7-P}.
+Part~\textup{(iii)} combines the upper bounds of \Cref{thm:cont-NP-sharpP} with the $8$-dimensional lower bound of \Cref{thm:cont8-hard}.
+
+It remains to prove part~\textup{(ii)} for order $d = 8$ (arbitrary Jordan blocks).
+Test $f \equiv 0$ first.
+As before, it suffices to decide in $\PTIME$ for both $f$ and $-f$ whether $\{t \ge 0 : f(t) < 0\}$ and $\{t \ge 0 : f(t) \le 0\}$ are unbounded, and to output a polynomial-bit binary upper bound $T$ whenever bounded: for then unbounded zeros $\iff$ both $f \le 0$ and $-f \le 0$ are unbounded; whenever bounded, the cutoff $T$ for whichever of $f \le 0$ or $-f \le 0$ is bounded bounds all zeros on $\R_{\ge 0}$; and for any rational-start half-line $I \subseteq \R_{\ge 0}$ (open or closed), \eqref{eq:halfline-red} together with \Cref{thm:cont-NP-sharpP}(i) on $I \cap [0, T]$ places half-line existence of a zero or negative value in $\NP$, matching \Cref{thm:cont8-hard}.
+
+Let $q$ be the number of distinct non-real spectral pairs $(a_i, \omega_i)$ ($\omega_i > 0$, allowing two pairs to share the same angular frequency $\omega_i$ with distinct real parts $a_i$).
+Since the order is at most $8$, we have $q \le 4$, and four exhaustive cases cover all inputs:
+\begin{enumerate}
+  \item \emph{No real roots (including $q = 4$):} By \Cref{lem:pos-shift}, both strict signs occur arbitrarily late.
+  \item \emph{Real roots present, and angular frequencies have $\Q$-rank at most $1$:} Then there are at most $3$ distinct positive angular frequencies, so \Cref{thm:three-comm} decides all unboundedness and ultimate-sign queries in $\PTIME$, and when bounded, \Cref{thm:rank1-wait} supplies the polynomial-bit cutoff $B = 2^{L^C}$.
+  \item \emph{Real roots present, angular frequencies have $\Q$-rank $\ge 2$, and $q = 2$:} Then the two pairs have $\omega_2/\omega_1 \notin \Q$. Because the total order is at most $8$, the order-$9$ exception~\eqref{eq:order9-crit} cannot occur, so \Cref{lem:two-freq-exhaust} decides both $f < 0$ and $f \le 0$ in $\PTIME$ (yielding either unbounded strict negativity or strict positivity past a polynomial-bit threshold).
+  \item \emph{Real roots present, angular frequencies have $\Q$-rank $\ge 2$, and $q = 3$:} All three non-real pairs must be simple ($6$ slots), leaving at most $2$ real slots.
+  \begin{itemize}
+    \item If all real roots are simple, the entire system is simple with $q_{\mathrm{freq}} \le 3$ distinct positive angular frequencies and $\Q$-rank $r \ge 2$ (note that if two of the three pairs share the same frequency $\omega_1 = \omega_2$ with $a_1 \ne a_2$, then $q_{\mathrm{freq}} = 2 = r$), so $q_{\mathrm{freq}} - r \le 1$ in every subcase. \Cref{prop:one-rel} decides all ultimate/unbounded queries in $\PTIME$, and \Cref{thm:single-exp-wait} provides the polynomial-bit cutoff $B = 2^{L^C}$ when bounded.
+    \item If the $2$ real slots form a double real root $(Ct + D)e^{bt}$ ($C \ne 0$), let $a_{\max} := \max_i a_i$. If $b \ge a_{\max}$, then $f(t)$ takes the strict sign of $C$ past a polynomial-bit threshold. If $b < a_{\max}$, dividing by $e^{a_{\max} t}$ leaves a nonzero pure oscillatory leading sum (note that if two pairs share $\omega_1 = \omega_2$ with $a_1 \ne a_2$, at most one lies in the top layer $a_{\max}$, so no cancellation occurs), whose zero Haar mean forces both strict signs arbitrarily late.
+  \end{itemize}
+\end{enumerate}
+This completes the proof of \Cref{thm:cont-dichotomy}.
+\end{proof}

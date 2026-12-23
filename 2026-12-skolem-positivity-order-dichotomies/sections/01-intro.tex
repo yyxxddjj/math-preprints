@@ -1,0 +1,200 @@
+\section{Introduction}\label{sec:intro}
+
+Reachability and positivity questions for linear dynamical systems sit at a classical crossroads of theoretical computer science, algorithmic verification, and Diophantine geometry.
+In discrete time, a linear recurrence sequence (LRS) of order $d$ satisfies
+\[
+  u_{n+d} = \sum_{j=0}^{d-1} a_j u_{n+j} \qquad (n \ge 0),
+\]
+and one asks whether it hits zero (\emph{Skolem Problem}: $\exists n \ge 0,\, u_n = 0$), remains nonnegative (\emph{Positivity Problem}: $\forall n \ge 0,\, u_n \ge 0$), or becomes eventually nonnegative (\emph{Ultimate Positivity}: $\exists N\,\forall n \ge N,\, u_n \ge 0$), along with strict-inequality counterparts.
+In continuous time, a $d$-dimensional linear ordinary differential equation $\dot x(t) = A x(t)$ with observation $f(t) = c^{\mathsf{T}} e^{tA} b$ gives rise to an exponential polynomial of order at most $d$, and one asks the analogous questions over a bounded interval $I \subseteq \R_{\ge 0}$ or the full half-line $\R_{\ge 0}$: \emph{Continuous Skolem} ($\exists t \in I,\, f(t)=0$), \emph{Continuous Positivity} ($\forall t \in I,\, f(t) \ge 0$), unboundedness of zeros, and ultimate sign.
+In probabilistic verification, the same questions manifest as threshold reachability for finite-state Markov chains: given a rational discrete-time transition matrix $P$ (or continuous-time generator matrix $Q$), an initial distribution $x$, a target state set indicator $b$, and a rational threshold $\theta$, does the marginal occupancy probability $p_n = x P^n b$ (or $p(t) = x e^{tQ} b$) ever equal, exceed, or reach $\theta$?
+
+For decades, even the \emph{decidability} of the general Skolem and Positivity problems was open beyond low orders: discrete Skolem was solved up to order~$4$~\cite{MST84,Ver85}; discrete Positivity was solved up to order~$5$~\cite{OW14-SODA} and for simple recurrences up to order~$9$~\cite{OW14-ICALP-Simple}; and continuous Infinite Zeros was solved up to order~$8$~\cite{COW23}, with order-$6$ discrete repeated-root Positivity~\cite{OW14-SODA} and order-$9$ continuous Infinite Zeros~\cite{COW23} tied to longstanding Diophantine-approximation obstacles concerning Lagrange constants.
+Recent breakthroughs in December 2026---spanning Lean-verified proofs via the effective Subspace Theorem~\cite{AAC26} and developments based on OpenAI's arithmetic-geometry preprints~\cite{OAI26-EZP,OAI26-Schanuel} including quantitative exponential geometry~\cite{HJ26-QEGI,HJ26-QEGII,HJ26-QEGIII} and companion decidability papers~\cite{JH26-Skolem,HJ26-Pos,HJ26-ContSkolem,HJ26-Mixed} (surveyed in~\cite[Section~10]{BKLNOPW26})---have transformed the decidability landscape for arbitrary-order discrete Skolem, arbitrary-order simple discrete Positivity, and arbitrary-dimension simple Continuous Skolem.
+
+Yet a central computational-complexity question remained open across both clocks and across Markov chains: \emph{for fixed order or fixed state count, where does deterministic polynomial bit time $\PTIME$ end and $\NP$/$\coNP$-completeness begin?}
+In discrete time, Ouaknine and Worrell~\cite{OW14-SODA} placed order-$\le 5$ integer Ultimate Positivity in $\PTIME$, but their algorithm for all-time Positivity sat in the fourth level of the Counting Hierarchy ($\coNP^{\mathsf{PP}^{\mathsf{PP}^{\mathsf{PP}}}}$ via $\PosSLP$~\cite{ABKM09}), omitted strict positivity at order~$5$, and left real algebraic complexity bounds open~\cite[Section~6]{OW14-SODA}; moreover, both Ouaknine--Worrell~\cite[p.~4]{OW14-ICALP-Simple} and Akshay--Balaji--Vyas~\cite[Section~5]{ABV17} explicitly asked whether any non-trivial complexity lower bound exists at \emph{fixed} order.
+In continuous time, Chonev, Ouaknine, and Worrell~\cite{COW23} proved decidability of Infinite Zeros up to order~$8$ (and Schanuel-conditional decidability of Bounded Continuous Skolem) without Turing bit-complexity bounds or any fixed-order $\NP$-hardness lower bound, while Bell, Delvenne, Jungers, and Blondel~\cite{BDJB10} established $\NP$-hardness only for variable-dimension continuous nonnegativity and asked whether Continuous Skolem is also hard and computationally equivalent to Continuous Positivity~\cite[Open Problem~18]{BDJB10}.
+In Markov chains, Vahanwala~\cite{Vah24} tightened the order-preserving embedding of an order-$k$ LRS into a $(k+1)$-state ergodic Markov chain, raising the natural question of exact state-count complexity thresholds and the precise role of stationary versus non-limit thresholds.
+
+In this paper, we resolve these fixed-order and fixed-state-count complexity questions completely, establishing \emph{exact} transitions between $\PTIME$ and $\NP$/$\coNP$-completeness across discrete Positivity ($5 \to 6$), continuous Skolem and Positivity ($7 \to 8$), discrete Markov-chain threshold reachability ($6 \to 7$), and continuous Markov-chain threshold reachability ($8 \to 9$).
+\Cref{tab:master-dichotomies} summarizes the complete complexity landscape established in this paper.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of sharp fixed-order and fixed-state-count Turing bit-complexity thresholds established in this paper (together with the imported QEG~II baseline in Row~3 for completeness). All inputs are encoded in binary; real algebraic inputs have variable number-field degree specified by dense integer defining polynomials and rational isolating intervals. ``Simple'' denotes squarefree characteristic polynomial (for scalar recurrences) and ``diag.'' denotes diagonalizable over $\C$ (squarefree minimal polynomial, for matrix systems); ``multi.'' indicates arbitrary root multiplicities / Jordan blocks.}
+\label{tab:master-dichotomies}
+\renewcommand{\arraystretch}{1.22}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.9cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.25cm}@{}}
+\toprule
+\textbf{Model \& Problem} & \textbf{In $\PTIME$ / $\FP$} & \textbf{Sharp $\NP$ / $\coNP$-Complete Threshold} & \textbf{Reference} \\
+\midrule
+Discrete Skolem (full zero set) & Every fixed $d$ (real alg., multi.) $\in \FP$ & \emph{None at fixed $d$} & \Cref{thm:disc-dichotomy} \\
+Discrete Positivity / Strict Pos. & $d \le 5$ (real alg., multi.) $\in \PTIME$ & Every fixed $d \ge 6$ (simple, $\Z$) $\coNP$-complete & \Cref{thm:disc-dichotomy} \\
+Discrete Ultimate Positivity & $d \le 5$ (multi.) \& fixed $d$ simple $\in \PTIME$ & Order $6$ multi.\ open (Diophantine barrier) & \Cref{thm:disc-dichotomy}; \cite{HJ26-QEGII} \\
+\midrule
+Cont.\ Skolem (bounded window) & $d \le 7$ (real alg., multi.) $\in \PTIME$ & Every fixed $d \ge 8$ (multi.; simple $\Z$ on $[0,1]$) $\NP$-c. & \Cref{thm:cont-dichotomy} \\
+Cont.\ Skolem (half-line $\R_{\ge 0}$) & $d \le 7$ (real alg., multi.) $\in \PTIME$ & $d = 8$ (multi.); fixed $d \ge 8$ (diag.\ or freq.\ rk.\ $\le 1$) $\NP$-c. & \Cref{thm:cont-dichotomy} \\
+Cont.\ Positivity (bounded / $\R_{\ge 0}$) & $d \le 7$ (real alg., multi.) $\in \PTIME$ & Exact complement regimes $\coNP$-complete & \Cref{thm:cont-dichotomy} \\
+Cont.\ Unbounded Zeros / Ult.\ Sign & $d \le 8$ (real alg., multi.) $\in \PTIME$ & $d = 11$ (skew-symmetric periodic $\Z$) $\NP$/$\coNP$-c. & \Cref{thm:cont-dichotomy,thm:periodic-hard} \\
+\midrule
+Discrete Markov ($>\theta$, $\ge\theta$) & $\le 6$ states (rational, multi.) $\in \PTIME$ & $7$ states (diag.\ half-line / multi.\ bounded) $\NP$-c. & \Cref{thm:markov-dichotomy} \\
+Discrete Markov ($=\theta$) & Every fixed $d$ states (multi.) $\in \PTIME$ & \emph{None at fixed $d$} & \Cref{thm:markov-dichotomy} \\
+Continuous Markov ($=$, $>$, $\ge\theta$) & $\le 8$ states (rational, multi.) $\in \PTIME$ & $9$ states (multi.\ half-line; simple $\Q$ suffices) $\NP$-c. & \Cref{thm:markov-dichotomy} \\
+Markov (non-limit threshold $\theta$) & Every fixed $d$ (disc.\ \& cont., multi.) $\in \PTIME$ & \emph{None at fixed $d$} (full sign structure in $\PTIME$) & \Cref{thm:markov-nonlimit} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Main Results}\label{subsec:results}
+
+Throughout the paper, bit complexity is measured in the standard deterministic or nondeterministic Turing machine model as a function of the total binary input length $L \ge 2$ (including any supplied interval endpoints).
+Real algebraic numbers are specified by dense integer defining polynomials and rational isolating intervals, with algebraic degree allowed to vary freely with the input.
+The complexity class $\FP$ denotes deterministic polynomial-bit-time computable functions.
+We now state our six main theorems; each is restated verbatim at the point of its proof.
+
+\begin{restatable}[Discrete Order Dichotomy and Fixed-Order Real Algebraic Zero Sets]{theorem}{thmdiscdichotomy}\label{thm:disc-dichotomy}
+Let $u = (u_n)_{n \ge 0}$ be a linear recurrence sequence specified by real algebraic recurrence coefficients and initial values (allowing repeated characteristic roots and variable number-field degree).
+\begin{enumerate}
+  \item \textup{(Fixed-order real algebraic zero set in $\FP$.)} For every fixed order bound $d \ge 1$, the complete zero set $\{n \in \N : u_n = 0\}$ is computable in deterministic polynomial bit time ($\FP$) as a finite union of individual indices and infinite arithmetic progressions.
+  \item \textup{(Order $\le 5$ Positivity in $\PTIME$.)} For every recurrence of order at most $5$ (allowing repeated roots), deterministic polynomial bit-time algorithms decide Positivity ($\forall n \ge 0,\, u_n \ge 0$), Strict Positivity ($\forall n \ge 0,\, u_n > 0$), Ultimate Positivity, and Ultimate Strict Positivity; return a binary threshold $N \in \N$ whenever the ultimate property holds; and, given any binary interval $[a,b] \subseteq \N$, decide whether a negative term exists in $[a,b]$ and output the earliest negative index if one exists.
+  \item \textup{(Order $\ge 6$ $\coNP$-completeness.)} For every fixed order bound $d \ge 6$, Positivity and Strict Positivity for simple integer recurrences are $\coNP$-complete under deterministic polynomial-time many-one reductions. Hardness already holds when simultaneously restricting to instances that have minimal order exactly $6$, are non-degenerate, have pairwise distinct Gaussian-integer characteristic roots with a unique positive real dominant root (of positive coefficient), have no zero terms ($u_n \ne 0$ for all $n \ge 0$), and are accompanied by a polynomial-bit binary cutoff $N$ guaranteeing $u_n > 0$ for all $n \ge N$. In particular, bounded-prefix Positivity is already $\coNP$-complete for this class.
+\end{enumerate}
+\end{restatable}
+
+Part~(iii) of \Cref{thm:disc-dichotomy} reveals a striking phenomenon: the $\coNP$-hardness of simple $6$th-order Positivity is \emph{purely a finite-prefix obstruction} (all hard instances are strictly positive beyond an explicit polynomial-bit cutoff), and its lower-bound construction is completely elementary and independent of quantitative exponential geometry (QEG), whereas the matching $\coNP$ upper bound comes from QEG~II~\cite{HJ26-QEGII}.
+By contrast, fixed-order discrete \emph{Skolem} lies in $\FP$ for every fixed $d$ by part~(i), so \Cref{thm:disc-dichotomy}(iii) cannot be transferred to fixed-order Skolem.
+
+In continuous time, the sharp threshold shifts upward by two orders---from $5 \to 6$ to $7 \to 8$---and exhibits a sharp complexity separation at order $8$ between existence of a single zero and existence of infinitely many zeros.
+
+\begin{restatable}[Continuous Order Dichotomy and Order-Eight Separation]{theorem}{thmcontdichotomy}\label{thm:cont-dichotomy}
+Let $f(t) = c^{\mathsf{T}} e^{tA} b$ (equivalently, a solution of a homogeneous constant-coefficient linear differential equation) be specified by real algebraic data of order/dimension at most $d$, allowing arbitrary Jordan blocks and variable number-field degree.
+\begin{enumerate}
+  \item \textup{(Order $\le 7$ in $\PTIME$.)} For $d \le 7$, deterministic polynomial bit-time algorithms decide, on any rational-endpoint bounded interval or half-line $I \subseteq \R_{\ge 0}$ (open, closed, or half-open), whether $f$ has a zero, attains a negative value, is everywhere nonnegative, or is everywhere strictly positive; and on $\R_{\ge 0}$, whether the zero set or negativity set is unbounded, whether $f$ is ultimately nonnegative, and whether $f$ is ultimately strictly positive.
+  \item \textup{(Order $8$ half-line dichotomy and separation.)} For $d = 8$ (still allowing arbitrary Jordan blocks), on $\R_{\ge 0}$ (or any open or closed rational-start half-line $I \subseteq \R_{\ge 0}$):
+  \begin{itemize}
+    \item Continuous Skolem ($\exists t,\, f(t)=0$) is $\NP$-complete, and both weak and strict Continuous Positivity are $\coNP$-complete;
+    \item Unbounded zeros, unbounded negativity, ultimate nonnegativity, and ultimate strict positivity remain in deterministic $\PTIME$; moreover, whenever the zero set is bounded, a polynomial-bit binary upper bound on all zeros is computable in $\PTIME$.
+  \end{itemize}
+  \item \textup{(Fixed dimension $d \ge 8$ scope and $\sharpP$ zero counting.)} For every fixed dimension bound $d \ge 8$:
+  \begin{itemize}
+    \item On bounded rational (or real algebraic) intervals, allowing arbitrary Jordan blocks, Continuous Skolem is $\NP$-complete, Continuous Positivity is $\coNP$-complete, identical-zero testing is in $\PTIME$, and for non-identically-zero inputs, counting distinct real zeros and counting real zeros with multiplicity are both in $\sharpP$.
+    \item On $\R_{\ge 0}$, for diagonalizable systems or for systems whose eigenvalues have imaginary parts of $\Q$-linear rank at most~$1$ (allowing arbitrary Jordan blocks), Continuous Skolem is $\NP$-complete, Continuous Positivity (weak and strict) is $\coNP$-complete, unboundedness of zeros (and of negativity) is in $\NP$, ultimate nonnegativity is in $\coNP$, and counting all zeros of bounded-zero-set diagonalizable instances is a $\sharpP$ promise function.
+  \end{itemize}
+  Hardness in parts~\textup{(ii)}--\textup{(iii)} already holds for $8$-dimensional integer matrices with $8$ distinct Gaussian-integer eigenvalues, imaginary parts of $\Q$-rank~$1$, a unique real eigenvalue of maximum real part (optionally shifted into the open left half-plane for asymptotic stability), and both on $[0,1]$ and on $\R_{\ge 0}$.
+\end{enumerate}
+\end{restatable}
+
+Notice the exact structural contrast at order~$8$: Chonev, Ouaknine, and Worrell~\cite[Theorem~5.9]{COW23} proved that unbounded zeros are \emph{decidable} up to order~$8$; \Cref{thm:cont-dichotomy}(ii) sharpens this to deterministic $\PTIME$ while proving that deciding whether \emph{at least one} zero exists is already $\NP$-complete at order~$8$, even though all zeros of the hard instances lie inside a bounded window.
+If one demands \emph{purely periodic}, norm-preserving dynamics (skew-symmetric matrices), then bounded-window and unbounded-return questions coincide, and $\NP$/$\coNP$-completeness persists in small fixed dimension.
+
+\begin{restatable}[Skew-Symmetric Periodic, Chebyshev, and Sparse Unit-Circle Hardness]{theorem}{thmperiodichard}\label{thm:periodic-hard}
+The following fixed-dimension completeness results hold:
+\begin{enumerate}
+  \item \textup{($11$-dimensional skew-symmetric periodic systems.)} Restricted to $11$-dimensional integer skew-symmetric matrices with $11$ distinct eigenvalues (hence norm-preserving and purely periodic, with frequency $\Q$-rank~$1$), Continuous Skolem (on $[0,1]$ and on $\R_{\ge 0}$) and unboundedness of zeros (on $\R_{\ge 0}$) are $\NP$-complete, while Continuous Positivity (on $[0,1]$ and on $\R_{\ge 0}$) and ultimate nonnegativity (on $\R_{\ge 0}$) are $\coNP$-complete.
+  \item \textup{($15$-dimensional pure cosine sums, Chebyshev polynomials, and sparse unit-circle polynomials.)} The same $\NP$-completeness and $\coNP$-completeness assertions hold for pure cosine sums $c_0 + \sum_{j=1}^{7} c_j \cos(n_j t)$ with binary integer coefficients $c_j$ and distinct positive binary integer frequencies $n_j$ (realized by $15$-dimensional integer skew-symmetric matrices). Consequently:
+  \begin{itemize}
+    \item deciding whether an $8$-term Chebyshev-basis integer polynomial $c_0 T_0(x) + \sum_{j=1}^{7} c_j T_{n_j}(x)$ (with binary degrees $n_j$) has a real root in $[-1,1]$ is $\NP$-complete, and deciding nonnegativity on $[-1,1]$ is $\coNP$-complete;
+    \item deciding whether a sparse integer polynomial with at most $15$ nonzero terms (and binary exponents) has a complex root on the unit circle $|z| = 1$ is $\NP$-complete.
+  \end{itemize}
+\end{enumerate}
+\end{restatable}
+
+Notice that the $8$-term Chebyshev result stands in crisp contrast to fixed-sparsity \emph{monomial-basis} polynomials, whose real roots are countable in deterministic $\PTIME$~\cite[Theorem~6.1]{HJ26-QEGII}; similarly, the $15$-term sparse unit-circle theorem tightens Plaisted's variable-sparsity unit-circle hardness~\cite{Pla84} to fixed sparsity~$15$.
+
+Addressing the computational-equivalence question of Bell, Delvenne, Jungers, and Blondel~\cite[Open Problem~18]{BDJB10} (numbered Problem~17 in the arXiv version), we establish bidirectional single-query many-one reductions between Continuous Skolem ($\ProbZ$: $\exists t \ge 0,\, f(t)=0$) and Continuous Negativity ($\ProbNeg$: $\exists t \ge 0,\, f(t) < 0$, the complement of Continuous Positivity $\ProbN$) valid for \emph{arbitrary} multiplicities, frequency relations, and tangent zeros.
+
+\begin{restatable}[Bidirectional Single-Query Continuous Reductions]{theorem}{thmbidirectional}\label{thm:bidirectional}
+There exist uniformly computable many-one reductions
+\[
+  \ProbZ \le_m \ProbNeg \qquad\text{and}\qquad \ProbNeg \le_m \ProbZ
+\]
+for real algebraic continuous linear systems $f(t) = c^{\mathsf{T}} e^{tA} b$ of arbitrary dimension $d$ and arbitrary Jordan block structure, mapping dimension $d$ to dimension at most $d^2 + 1$ and at most $d + 1$, respectively.
+In particular, $\ProbZ$ and $\ProbN$ reduce to each other via a single oracle query followed by Boolean negation.
+For every fixed input dimension bound $d$, both reductions run in deterministic polynomial bit time, and both preserve rational or integer input data.
+\end{restatable}
+
+We emphasize the boundary of \Cref{thm:bidirectional}: while it settles Turing equivalence and fixed-dimension polynomial-time single-query equivalence, it does \emph{not} yield a single polynomial time bound uniform across varying dimension $d$ (because the separation exponents depend recursively on $d$).
+
+Finally, we transfer our order dichotomies to finite-state Markov chains and unary probabilistic finite automata (PFAs).
+A discrete-time Markov chain is specified by a rational row-stochastic matrix $P \in \Q^{d \times d}$, initial distribution $x$, and target state-set indicator $b \in \{0,1\}^d$, with occupancy probability $p_n = x P^n b$; a continuous-time Markov chain (CTMC) is specified by a rational generator matrix $Q \in \Q^{d \times d}$ (nonnegative off-diagonal entries, zero row sums), with $p(t) = x e^{tQ} b$.
+Allowing arbitrary reducibility, periodicity, and repeated eigenvalues, the invariant subspace complementary to the stationary/periodic limit projection drops the effective order by at least~$1$, shifting both sharp thresholds upward by $1$.
+
+\begin{restatable}[Sharp State-Count Dichotomies for Markov Chains and Unary PFAs]{theorem}{thmmarkovdichotomy}\label{thm:markov-dichotomy}
+Consider threshold reachability queries asking whether there exists a time ($n \in \N$ or $t \in \R_{\ge 0}$, or within a given binary bounded window) at which $p_n \mathrel{\bowtie} \theta$ or $p(t) \mathrel{\bowtie} \theta$ for a given rational threshold $\theta \in \Q$ (allowing reducible and periodic chains and repeated eigenvalues).
+\begin{enumerate}
+  \item \textup{(Discrete time: $6 \to 7$ states.)} For $\bowtie \,\in \{>, \ge\}$:
+  \begin{itemize}
+    \item for every chain with at most $6$ states, the problem is in deterministic $\PTIME$;
+    \item at $7$ states, the problem is $\NP$-complete on the half-line for diagonalizable chains, and on bounded binary windows for arbitrary $7$-state chains.
+  \end{itemize}
+  For exact equality ($\bowtie$ is $=$), the problem lies in deterministic $\PTIME$ for every fixed state count $d$ (allowing arbitrary multiplicities).
+  \item \textup{(Continuous time: $8 \to 9$ states.)} For $\bowtie \,\in \{=, >, \ge\}$:
+  \begin{itemize}
+    \item for every CTMC with at most $8$ states, the problem is in deterministic $\PTIME$;
+    \item at $9$ states, the problem is $\NP$-complete on both bounded intervals and $\R_{\ge 0}$, even allowing arbitrary repeated eigenvalues on $\R_{\ge 0}$.
+  \end{itemize}
+  \item \textup{(Hardness strength and unary PFAs.)} Both lower bounds ($7$ discrete states, $9$ continuous states) already hold when all transition probabilities (resp.\ off-diagonal rates) are strictly positive, all eigenvalues are distinct, the initial and unique target states are distinct, and the threshold is fixed to the stationary probability $\theta = 1/2$ (or $\theta = 1/7$, resp.\ $\theta = 1/9$, for doubly stochastic / uniform stationary distributions).
+  Consequently, for $7$-state unary PFAs (with exponentially many accepting paths, simple strictly positive transition matrix, and fixed cutpoint $1/2$), strict and non-strict cutpoint nonemptiness are $\NP$-complete (emptiness is $\coNP$-complete), whereas for at most $6$ states (arbitrary multiplicities) both lie in $\PTIME$.
+\end{enumerate}
+\end{restatable}
+
+Notice that every hardness construction in \Cref{thm:markov-dichotomy} sets the threshold $\theta$ \emph{exactly equal} to the stationary probability.
+Our sixth theorem proves that this coincidence is indispensable: whenever $\theta$ avoids all periodic limit values, threshold reachability collapses to $\PTIME$ at \emph{every} fixed state count---and in continuous time, the value problem even admits a completely elementary, QEG-free polynomial-bit approximation in \emph{arbitrary} dimension.
+
+\begin{restatable}[Non-Limit Thresholds in $\PTIME$ and Polynomial-Bit Value Approximation]{theorem}{thmmarkovnonlimit}\label{thm:markov-nonlimit}
+For any $d$-state rational CTMC $Q$, the limit $l = \lim_{t \to \infty} p(t)$ exists and is computable in $\PTIME$; for any \emph{fixed} state count $d$ and $T = \lcm(1,\dots,d)$, all $T$ periodic limits $l_r = \lim_{n \to \infty} p_{Tn+r}$ ($0 \le r < T$) of a $d$-state rational discrete-time Markov chain $P$ likewise exist and are computable in $\PTIME$.
+\begin{enumerate}
+  \item \textup{(Fixed state count, non-limit thresholds in $\PTIME$.)} For every fixed state count $d$ (allowing arbitrary reducibility, periodicity, and multiplicities):
+  \begin{itemize}
+    \item in discrete time, on every residue class $r$ with $l_r \ne \theta$, the full sign pattern of $(p_{Tn+r} - \theta)_{n \ge 0}$ is computable in deterministic $\PTIME$ as a polynomial list of integer intervals (yielding all zeros, crossing intervals, earliest/latest bounded occurrences, and complete regular-language descriptions for unary PFAs);
+    \item in continuous time, whenever $l \ne \theta$, the exact number of zeros (distinct or with multiplicity) and the complete sign partition of $p(t) - \theta$ on $\R_{\ge 0}$ (with every zero uniquely specified and approximable to any requested bit precision) are computable in deterministic $\PTIME$.
+  \end{itemize}
+  \item \textup{(Fixed state count value approximation.)} For every fixed state count $d$, given $m \ge 1$, $\sup p$ and $\inf p$ (over $\N$ or $\R_{\ge 0}$) can be approximated to additive error $2^{-m}$ in $\poly(L + m)$ bit time, together with a $\poly(L+m)$-bit integer or rational witness time achieving the optimum within $2^{-m}$.
+  \item \textup{(Arbitrary-dimension CTMC uniform approximation---elementary and QEG-free.)} For an \emph{arbitrary} (unbounded) dimension $d$ rational generator matrix $Q$ of input bit-length $L$ and any $m \ge 1$, a deterministic algorithm running in $\poly(L+m)$ bit time (without invoking QEG) outputs a rational piecewise-polynomial matrix approximant $\cP(t)$ on $[0,\infty)$ (constant on the final unbounded segment) satisfying
+  \[
+    \sup_{t \in [0,\infty)} \bigl\|\cP(t) - e^{tQ}\bigr\|_\infty < 2^{-m},
+  \]
+  where $\|\cdot\|_\infty$ is the induced $\ell_\infty$ operator norm (maximum row $\ell_1$-sum).
+  Consequently, for arbitrary-size rational CTMCs and any rational-endpoint interval or half-line $I \subseteq \R_{\ge 0}$, $\sup_{t \in I} p(t)$, $\inf_{t \in I} p(t)$, $2^{-m}$-near-optimal rational witness times in $I$, and the infimal $\ell_2$-distance from the trajectory $x e^{tQ}$ ($t \in I$) to any rational target distribution are all computable to additive error $2^{-m}$ in $\poly(L+m)$ bit time.
+\end{enumerate}
+\end{restatable}
+
+\subsection{Priority, Scope Boundaries, and Related Work}\label{subsec:related}
+
+Because linear recurrence and exponential-polynomial reachability have seen intense recent activity, we record the exact boundaries of our contributions relative to both classical work and December 2026 developments.
+
+\paragraph{Discrete Skolem and Positivity.}
+Following Mignotte--Shorey--Tijdeman~\cite{MST84} and Vereshchagin~\cite{Ver85} for order-$\le 4$ Skolem (and Bacik--Ouaknine--Worrell~\cite{BOW26} placing low-order Skolem in $\mathsf{coRP}$), the December 2026 survey of Bacik et al.~\cite[Section~10]{BKLNOPW26} documents the Lean-verified decidability of arbitrary-order integer Skolem and arbitrary-order simple Positivity by Alp{\"o}ge, Anonymous, and Claude~\cite{AAC26} alongside independent proofs via arithmetic tensor geometry and Vojta's inequality~\cite{JH26-Skolem,HJ26-Pos,HJ26-QEGI,HJ26-QEGII}, and announces work in progress by Bacik, Karimov, Majumdar, Ouaknine, and Worrell (\cite[Theorem~56]{BKLNOPW26}) placing fixed-order integer zero sets in deterministic $\PTIME$ and fixed-group-count Skolem in $\NP$-complete.
+Accordingly, we make \emph{no} exclusivity claim for decidability of general integer Skolem, decidability of arbitrary-order simple Positivity, or deterministic $\PTIME$ computation of fixed-order \emph{integer} zero sets.
+Our discrete contributions in \Cref{thm:disc-dichotomy} are: (a) extending fixed-order $\FP$ zero sets to \emph{real algebraic inputs of variable number-field degree}; (b) collapsing all-time and strict Positivity at order $\le 5$ (with repeated roots and real algebraic inputs) from the fourth level of the Counting Hierarchy in Ouaknine--Worrell~\cite{OW14-SODA} down to deterministic $\PTIME$ (answering the low-order complexity and algebraic-input questions in~\cite[Section~6]{OW14-SODA}); and (c) matching this at order $6$ with $\coNP$-completeness for simple, non-degenerate, zero-free integer recurrences, answering the fixed-order lower-bound question raised in~\cite[p.~4]{OW14-ICALP-Simple} and~\cite[Section~5]{ABV17} for Positivity (while noting explicitly that fixed-order Skolem remains in $\FP$).
+
+\paragraph{Continuous Skolem, Positivity, and Equivalence.}
+Bell, Delvenne, Jungers, and Blondel~\cite{BDJB10} proved $\NP$-hardness for variable-dimension skew-symmetric Continuous Positivity (via polynomial nonnegativity on $[-1,1]^k$) and posed bounded Continuous Skolem, hardness of Continuous Skolem, and computational equivalence of Continuous Skolem and Positivity~\cite[Open Problems~16--18]{BDJB10}.
+Chonev, Ouaknine, and Worrell~\cite{COW16-ICALP,COW23} proved Schanuel-conditional decidability of Bounded Continuous Skolem (\cite[Theorem~3.5]{COW23}), decidability of Infinite Zeros up to order~$8$ with an effective bound on finite zero sets (\cite[Theorem~5.9]{COW23}), and Diophantine-approximation hardness at order~$9$ (\cite[Theorem~6.4]{COW23}).
+Our companion preprints~\cite{HJ26-ContSkolem,HJ26-Mixed,HJ26-QEGII} established arbitrary-dimension decidability for simple Continuous Skolem and diagonalizable mixed-orbit reachability without bit-complexity bounds.
+The new contributions here are: (a) exact Turing bit-complexity upper bounds ($\NP$/$\coNP$/$\sharpP$ in fixed dimension via single-exponential waiting times); (b) deterministic $\PTIME$ algorithms for all order-$\le 7$ problems (allowing arbitrary multiplicities); (c) the sharp $7 \to 8$ $\PTIME$ vs.\ $\NP$/$\coNP$-completeness transition together with the strict complexity separation at order~$8$ between zero existence ($\NP$-complete) and unbounded zeros / ultimate sign ($\PTIME$); (d) fixed-dimension ($11$ and $15$) skew-symmetric periodic, Chebyshev, and sparse unit-circle hardness; and (e) arbitrary-multiplicity single-query bidirectional reductions (\Cref{thm:bidirectional}).
+
+\paragraph{Markov Chains and Unary PFAs.}
+Reachability problems for Markov chains were connected to Skolem and Positivity by Akshay et al.~\cite{AAOW15} ($4k+5$ reducible states) and tightened to $k+1$ ergodic states by Vahanwala~\cite[Theorem~1]{Vah24}.
+Bell and Semukhin~\cite{BS23} characterized unary and binary PFAs by ambiguity degree (showing $\EXPTIME$ for polynomially ambiguous unary PFAs, $\NP$-hardness even for finitely ambiguous $\{0,1\}$-matrix unary PFAs, and Skolem-hardness for exponentially ambiguous unary PFAs).
+Our \Cref{thm:markov-dichotomy,thm:markov-nonlimit} operate in the orthogonal \emph{fixed state-count} regime (allowing full exponential ambiguity $7^{n-1}$), pinpointing the exact thresholds $6 \to 7$ (discrete) and $8 \to 9$ (continuous), isolating the stationary/limit threshold as the unique source of fixed-dimension hardness, and providing an elementary arbitrary-dimension CTMC uniform matrix-exponential approximation.
+
+\paragraph{Explicit Scope Boundaries.}
+We do \emph{not} claim to decide general order-$6$ discrete Positivity with repeated roots (which encounters the one-sided $O(1/n)$ Diophantine window of~\cite{OW14-SODA} and~\cite[Section~8.3]{BKLNOPW26}) or general order-$\ge 9$ continuous half-line Skolem with arbitrary Jordan blocks (which encounters the one-sided $O(1/t)$ window of~\cite{COW23}).
+We do \emph{not} claim a variable-dimension uniform polynomial-time reduction in \Cref{thm:bidirectional}.
+Finally, all polynomial-time exponents and constants inherited from QEG~I--III are existentially or recursively bounded and are \emph{not} claimed to be small enough for practical numerical execution; by contrast, the hardness reductions in \Cref{sec:hardness} and the arbitrary-dimension CTMC approximation in \Cref{sec:markov} are completely elementary and explicit.
+
+\subsection{Organization of the Paper}\label{subsec:org}
+
+\Cref{sec:overview} presents a self-contained technical overview explaining the concrete barriers, the four named core proof mechanisms, and the top-down assembly of \Cref{thm:disc-dichotomy,thm:cont-dichotomy,thm:periodic-hard,thm:bidirectional,thm:markov-dichotomy,thm:markov-nonlimit}.
+\Cref{sec:prelim} fixes encoding conventions and records the exact statements of imported external theorems.
+\Cref{sec:analytic-rays} develops the restricted-analytic and global-exponential decision engine, exponential-ray stabilization, uniform recursive extremal gaps on $\Gm^s$, single-exponential waiting times, and fixed-dimension $\NP$/$\coNP$/$\sharpP$ upper bounds.
+\Cref{sec:hardness} proves all elementary low-order hardness constructions (\Cref{thm:periodic-hard} and the lower-bound halves of \Cref{thm:disc-dichotomy,thm:cont-dichotomy}) together with the single-query bidirectional reductions (\Cref{thm:bidirectional}).
+\Cref{sec:geom-engine} builds the unified curved-strip geometry and two-dimensional integer-point algorithms via derivative dimension, translation-kernel positive inertia, tilted Schur complements, and Lenstra slicing.
+\Cref{sec:discrete} proves fixed-order real algebraic zero sets in $\FP$ and completes \Cref{thm:disc-dichotomy} for order-$\le 5$ discrete Positivity.
+\Cref{sec:continuous} establishes polynomial-time algorithms up to order~$7$ and the order-$8$ half-line dichotomy, completing \Cref{thm:cont-dichotomy}.
+\Cref{sec:markov} proves the Markov-chain state-count dichotomies, non-limit threshold theorem, and arbitrary-dimension CTMC approximation (\Cref{thm:markov-dichotomy,thm:markov-nonlimit}).
+\Cref{sec:concluding} discusses open problems, the two remaining critical windows, and our verification and AI-assistance disclosure.

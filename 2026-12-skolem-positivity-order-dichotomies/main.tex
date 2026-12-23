@@ -1,0 +1,256 @@
+% ==============================================================================
+% Sharp Order Thresholds for Discrete and Continuous Skolem, Positivity,
+% and Markov-Chain Reachability
+% Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
+% ==============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% --- 1. Typography and Page Layout ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\ifdefined\pdfglyphtounicode
+  \pdfglyphtounicode{parenleftbig}{0028}
+  \pdfglyphtounicode{parenrightbig}{0029}
+  \pdfglyphtounicode{parenleftBig}{0028}
+  \pdfglyphtounicode{parenrightBig}{0029}
+  \pdfglyphtounicode{parenleftbigg}{0028}
+  \pdfglyphtounicode{parenrightbigg}{0029}
+  \pdfglyphtounicode{parenleftBigg}{0028}
+  \pdfglyphtounicode{parenrightBigg}{0029}
+  \pdfgentounicode=1
+\fi
+
+% --- 2. Core Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\allowdisplaybreaks[2]
+
+% --- 3. Lists, Tables, Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2.5pt,topsep=3.5pt}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2.5pt,topsep=3.5pt}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+
+% --- 4. Colors, Hyperref, Cleveref ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.52,0.10,0.11}
+\definecolor{DarkBlue}{rgb}{0.08,0.20,0.48}
+\definecolor{ForestGreen}{rgb}{0.07,0.39,0.23}
+\definecolor{SoftBlue}{rgb}{0.93,0.96,0.99}
+\definecolor{SoftGreen}{rgb}{0.92,0.97,0.94}
+\definecolor{SoftAmber}{rgb}{0.99,0.96,0.90}
+\definecolor{SoftRose}{rgb}{0.99,0.93,0.93}
+\definecolor{SoftSlate}{rgb}{0.95,0.96,0.97}
+
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2,
+  bookmarksnumbered=true,
+  pdftitle={Sharp Order Thresholds for Discrete and Continuous Skolem, Positivity, and Markov-Chain Reachability},
+  pdfauthor={Kun He and Wenjie Jian},
+  pdfsubject={Skolem problem, Positivity problem, continuous linear dynamical systems, Markov chain reachability, bit complexity dichotomies},
+  pdfkeywords={Linear recurrence sequences, Skolem problem, Positivity problem, exponential polynomials, continuous linear dynamical systems, Markov chains, unary probabilistic automata, NP-completeness, coNP-completeness, quantitative exponential geometry}
+]{hyperref}
+
+\renewcommand*{\backref}[1]{}
+\renewcommand*{\backrefalt}[4]{%
+  \ifcase #1\relax
+  \or \textcolor{gray}{\footnotesize (Cited on p.~#2.)}%
+  \else \textcolor{gray}{\footnotesize (Cited on pp.~#2.)}%
+  \fi
+}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\crefname{claim}{Claim}{Claims}
+\crefname{fact}{Fact}{Facts}
+\crefname{observation}{Observation}{Observations}
+\crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- 5. Theorem Environments (shared per-section counter + restatable) ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\renewcommand*{\theHequation}{\theHsection.\arabic{equation}}
+\renewcommand*{\theHtheorem}{\theHsection.\arabic{theorem}}
+\providecommand*{\theHlemma}{}
+\providecommand*{\theHproposition}{}
+\providecommand*{\theHcorollary}{}
+\providecommand*{\theHclaim}{}
+\providecommand*{\theHfact}{}
+\providecommand*{\theHobservation}{}
+\providecommand*{\theHconjecture}{}
+\providecommand*{\theHdefinition}{}
+\providecommand*{\theHproblem}{}
+\providecommand*{\theHopenproblem}{}
+\providecommand*{\theHexample}{}
+\providecommand*{\theHremark}{}
+\renewcommand*{\theHlemma}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHproposition}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHcorollary}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHclaim}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHfact}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHobservation}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHconjecture}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHdefinition}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHproblem}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHopenproblem}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHexample}{\theHsection.\arabic{theorem}}
+\renewcommand*{\theHremark}{\theHsection.\arabic{theorem}}
+
+% --- 6. Macros ---
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\Gm}{\mathbb{G}_{\mathrm{m}}}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\Ralg}{\mathbb{R}_{\mathrm{alg}}}
+\newcommand{\Ralgpos}{\mathbb{R}_{\mathrm{alg},>0}}
+\newcommand{\Rexp}{\mathbb{R}_{\exp}}
+\newcommand{\Ran}{\mathbb{R}_{\mathrm{an}}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cD}{\mathscr{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\ind}[1]{\mathbf{1}_{#1}}
+
+% Complexity classes
+\newcommand{\PTIME}{\mathsf{P}}
+\newcommand{\FP}{\mathsf{FP}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\coNP}{\mathsf{coNP}}
+\newcommand{\sharpP}{\#\mathsf{P}}
+\newcommand{\PSPACE}{\mathsf{PSPACE}}
+\newcommand{\EXPTIME}{\mathsf{EXPTIME}}
+\newcommand{\PosSLP}{\mathsf{PosSLP}}
+\newcommand{\ProbZ}{\mathsf{Z}}
+\newcommand{\ProbN}{\mathsf{N}}
+\newcommand{\ProbNeg}{\mathsf{Neg}}
+
+% Operators
+\DeclareMathOperator{\poly}{poly}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\trdeg}{trdeg}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\Ann}{Ann}
+\DeclareMathOperator{\Hess}{Hess}
+\DeclareMathOperator{\Spec}{Spec}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\lc}{lc}
+\DeclareMathOperator{\dcl}{dcl}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\DeclareMathOperator{\Arg}{Arg}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\bits}{bits}
+
+\newcommand{\claimqed}{\hfill$\triangleleft$}
+
+\hyphenation{OpenAI Vandermonde Lenstra Positivity Skolem Markov}
+\setlength{\emergencystretch}{1.6em}
+\clubpenalty=8000
+\widowpenalty=8000
+\raggedbottom
+
+% --- 7. Title and Authors ---
+\title{\textbf{Sharp Order Thresholds for Discrete and Continuous Skolem, Positivity, and Markov-Chain Reachability}}
+
+\author{
+  Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and
+  Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}
+}
+\date{}
+
+% ==============================================================================
+\begin{document}
+
+\pagenumbering{roman}
+\maketitle
+
+\begin{abstract}
+We establish sharp deterministic Turing bit-complexity thresholds for low-order reachability and positivity problems in discrete and continuous linear dynamical systems and finite-state Markov chains.
+In discrete time, we prove that for real algebraic linear recurrence sequences of order at most $5$ (allowing repeated roots and variable number-field degree), Positivity, Strict Positivity, and Ultimate Positivity lie in deterministic polynomial bit time $\PTIME$, while effective binary thresholds, earliest negative indices in binary intervals, and the complete zero set of any fixed-order real algebraic recurrence lie in $\FP$; by contrast, for every fixed order bound $d \ge 6$, Positivity (and Strict Positivity) is already $\coNP$-complete for simple, non-degenerate, zero-free integer recurrences with a unique positive real dominant root and an explicit polynomial-bit positivity cutoff.
+In continuous time, we prove that for real algebraic exponential polynomials $f(t) = c^{\mathsf{T}} e^{tA} b$ of order at most $7$ (allowing arbitrary Jordan blocks), zero existence, negativity, weak and strict positivity, unboundedness, and ultimate sign on rational-endpoint bounded intervals and half-lines all lie in $\PTIME$; at order $8$ (still allowing arbitrary multiplicities), half-line Continuous Skolem is $\NP$-complete and half-line Continuous Positivity is $\coNP$-complete, whereas unbounded zeros, unbounded negativity, and ultimate sign remain in $\PTIME$.
+We further establish $\NP$/$\coNP$-completeness for $11$-dimensional skew-symmetric purely periodic systems (even for unbounded returns) and $15$-dimensional pure cosine sums (yielding $\NP$-completeness for $8$-term Chebyshev polynomials on $[-1,1]$ and $15$-term sparse integer polynomials on the unit circle), and construct single-query bidirectional many-one reductions between arbitrary-multiplicity Continuous Skolem and Continuous Negativity (polynomial-time in fixed dimension, uniformly computable in variable dimension).
+All upper bounds share a unified engine combining exponential-ray stabilization from quantitative exponential geometry with low-dimensional curved-strip geometry via translation-kernel positive inertia, tilted Schur-complement analysis, and two-dimensional Lenstra lattice slicing.
+Finally, applying these dichotomies together with a spectral-sector bound for stochastic and generator matrices yields sharp state-count thresholds for threshold reachability in finite rational Markov chains: $6 \to 7$ states in discrete time ($\PTIME$ vs.\ $\NP$-complete for diagonalizable chains, with exact equality in $\PTIME$ for every fixed state count) and $8 \to 9$ states in continuous time ($\PTIME$ vs.\ $\NP$-complete even with repeated eigenvalues), while every non-limit threshold is in $\PTIME$ at every fixed state count and the full-time matrix exponential of an arbitrary-dimension continuous-time Markov chain admits an elementary polynomial-bit piecewise-polynomial approximation.
+\end{abstract}
+
+\clearpage
+\setcounter{tocdepth}{2}
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{sections/01-intro}
+\input{sections/02-overview}
+\input{sections/03-prelim}
+\input{sections/04-analytic-rays}
+\input{sections/05-hardness-reductions}
+\input{sections/06-geometric-engine}
+\input{sections/07-discrete-order5}
+\input{sections/08-continuous-order78}
+\input{sections/09-markov-chains}
+\input{sections/10-concluding}
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\end{document}

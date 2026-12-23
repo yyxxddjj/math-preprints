@@ -1,0 +1,353 @@
+\section{Restricted-Analytic Decision, Exponential-Ray Stabilization, and Continuous Upper Bounds}\label{sec:analytic-rays}
+
+This section builds our first analytical engine.
+We establish: (1) deterministic polynomial bit-time decision for fixed first-order formulas with restricted elementary functions and global real exponentiation (\Cref{lem:Sexp-decide}); (2) uniform single-exponential stabilization along exponential rays with polylogarithmically growing frozen parameters (\Cref{thm:ray-stab}); (3) uniform recursive extremal gaps on $\Gm^s$ and effective finite monomial comparison tables (\Cref{lem:ext-gap,cor:monomial-gap}); and (4) single-exponential witness and waiting-time bounds yielding $\NP$/$\coNP$/$\sharpP$ upper bounds for fixed-dimension continuous linear systems (\Cref{thm:single-exp-wait,thm:rank1-wait,thm:cont-NP-sharpP}).
+
+\subsection{First-Order Decision in \texorpdfstring{$\cS$}{S} and \texorpdfstring{$\cS_{\exp}$}{S\_exp}}\label{subsec:Sexp-decide}
+
+Let $\cS$ denote the expansion of the ordered real field $(\R; 0, 1, +, -, \cdot, <)$ by the restricted functions $\exp|_{[-8,8]}$, $\sin|_{[-8,8]}$, and $\cos|_{[-8,8]}$, each extended by $0$ outside $[-8,8]$.
+Note that $\pi$ is parameter-free definable in $\cS$ as the unique zero of $\sin$ in $(3,4)$.
+Let $\cS_{\exp}$ denote the further expansion of $\cS$ by the \emph{global} real exponential function $\exp : \R \to \R_{>0}$.
+A \emph{fixed formula} in $\cS$ or $\cS_{\exp}$ contains only the fixed language symbols and fixed rational constants; varying real algebraic inputs enter as free variables encoded by dense integer defining polynomials and rational isolating intervals of total bit-length $L \ge 2$ (\Cref{subsec:encodings}), allowing algebraic degrees to vary freely with $L$.
+
+\begin{lemma}[Polynomial-bit-time decision in $\cS$ and $\cS_{\exp}$, and definable separation in $\cS$]\label{lem:Sexp-decide}
+For fixed formulas in $\cS$ and $\cS_{\exp}$:
+\begin{enumerate}
+  \item For every fixed $\cS$-formula $\varphi(a)$ with real algebraic inputs $a$ of total bit-length $L \ge 2$, the truth value of $\cS \models \varphi(a)$ is decidable in deterministic $\poly(L)$ bit time.
+  \item For every fixed $\cS$-formula $\psi(a, x)$ that uniquely specifies a nonzero real number $x$ from real algebraic inputs $a$ of bit-length $L \ge 2$, there exists a constant $c = c(\psi) \ge 1$ depending only on $\psi$ such that
+  \begin{equation}\label{eq:S-sep}
+    2^{-L^c} \le |x| \le 2^{L^c}.
+  \end{equation}
+  \item Part~\textup{(i)} extends verbatim to every fixed $\cS_{\exp}$-formula (allowing arbitrary fixed quantifier alternations and nesting of global real $\exp$).
+\end{enumerate}
+\end{lemma}
+
+Notice that~\eqref{eq:S-sep} applies only to $\cS$-definable reals, not to arbitrary $\cS_{\exp}$-definable reals (for instance, $\exp(2^L)$ violates~\eqref{eq:S-sep}).
+
+\begin{proof}
+For~\textup{(i)} and~\textup{(ii)}, realize $\exp|_{[-8,8]}$ via the fixed multiplicative torus $\Gm$ with Lie map $t \mapsto 8t$, and $\sin|_{[-8,8]}, \cos|_{[-8,8]}$ via $\Gm$ with Lie map $t \mapsto 8\ii t$, each equipped with the closed affine embedding $(w, w^{-1}) \in \A^2$ so that $\exp_{\Gm}(8I), \exp_{\Gm}(8\ii I) \subset \Gm$ everywhere on $I = [-1,1]$.
+Encode every unbounded real variable $r \in \R$ inside $(-1,1) \subset I$ via the order-preserving bijection $\iota(r) := r/(1+|r|)$, with inverse $\iota^{-1}(u) = u/(1-|u|)$ split into $u \ge 0$ and $u \le 0$.
+Clear all positive denominators $1 \mp u$ in polynomial relations and isolating intervals: for a real algebraic input $\alpha$ of degree $d \le L$ with defining polynomial $P$, the cleared polynomial $(1 - u)^d P(u/(1 - u))$ (for $u \ge 0$) or $(1 + u)^d P(u/(1 + u))$ (for $u \le 0$) is a dense integer polynomial of degree $d \le L$ and bit-length $O(L^2)$, with no spurious roots on $[0, 1)$ (resp.\ $(-1, 0]$).
+Each free algebraic input $\alpha$ is bound by an outermost quantifier $\exists u_\alpha \in I$ satisfying its sign-split cleared defining equation and isolating interval, so that every polynomial atom in the resulting compact-box formula has integer coefficients as required by \Cref{fact:qeg3}(iii).
+Each call to a restricted function $\exp, \sin, \cos$ is flattened by introducing a fresh auxiliary variable in $I$ bound to the input coordinate (when $|r| \le 8$) or forcing output $0$ (when $|r| > 8$).
+Quantifiers over $\R$ become quantifiers over $I$ restricted to $|u| < 1$.
+For a fixed formula $\varphi$, the total number of variables and torus charts is fixed, and the dense formula bit-length is $H = \poly(L)$.
+QEG~III (\Cref{fact:qeg3}(iii), \cite[Theorem~19.7]{HJ26-QEGIII}) immediately gives~\textup{(i)}.
+For~\textup{(ii)}, the encoded coordinate $u = \iota(x) \in (-1,1)$ is uniquely defined in this fixed compact-box format of bit-length $H = \poly(L)$; applying QEG~III definable-constant separation (\Cref{fact:qeg3}(iii), \cite[Corollary~19.10(i)]{HJ26-QEGIII}) to the dense polynomials $T$, $1-T$, and $1+T$ gives $\min(|u|, 1-u, 1+u) > 2^{-H^{O(1)}}$, yielding~\eqref{eq:S-sep}.
+
+For~\textup{(iii)}, let $L_{\cS}^*$ expand $\cS$ by function symbols for all parameter-free $\cS$-definable total functions, and interpret $\log$ as $0$ on $\R_{\le 0}$.
+We first verify that every $\cS_{\exp}$-formula is equivalent in $\operatorname{Th}(\cS_{\exp})$ to a quantifier-free $L_{\cS}^* \cup \{\log\}$-formula (without global $\exp$, adapting~\cite[(3.9), (4.9), (4.10)]{DMM94}).
+Let $M, N \models \operatorname{Th}(\cS_{\exp})$, let $F \subset M$ and $F' \subset N$ be $\log$-closed $L_{\cS}^*$-substructures, and let $\sigma : F \to F'$ be a $\log$-preserving $L_{\cS}^*$-isomorphism.
+Since $\cS$ is an o-minimal expansion of $(\R;+,\cdot,<)$ and $L_{\cS}^*$ names all parameter-free definable choice functions, the Tarski--Vaught test implies $F \prec_{\cS} M$ and $F' \prec_{\cS} N$, and $\sigma$ is a partial $\cS$-elementary map.
+Suppose $x \in F$ has $y := \exp(x) \notin F$; set $y' := \exp(\sigma x) \notin F'$.
+For every $c \in F_{>0}$, $c < y \iff \log c < x \iff \sigma(\log c) < \sigma x \iff \sigma c < y'$, so $y$ and $y'$ realize corresponding cuts over $F$ and $F'$.
+By o-minimality of $\cS$, $\sigma$ extends to an $\cS$-isomorphism (hence $L_{\cS}^*$-isomorphism) $\sigma_1 : E \to E'$ between $E := \dcl_{\cS}(F \cup \{y\})$ and $E' := \dcl_{\cS}(F' \cup \{y'\})$ sending $y \mapsto y'$.
+Let $v$ be the natural valuation (two positive elements have equal valuation iff their ratio and inverse ratio are bounded by a standard positive integer).
+If $v(y) = v(c)$ for some $c \in F_{>0}$, then $|x - \log c| < k$ for a standard integer $k \ge 1$, so $y = c \cdot (\exp((x-\log c)/k))^k \in F$, a contradiction.
+Thus $v(y) \notin v(F^\times)$; since $F \prec_{\cS} M$ is real closed, $v(F^\times)$ is divisible, so the value group of $F(y)$ is $v(F^\times) \oplus \Z v(y)$, and by~\cite[(3.9)]{DMM94} (\Cref{fact:classical}(iv)), $v(E^\times) = v(F^\times) \oplus \Q v(y)$.
+Every $w \in E_{>0}$ therefore writes as $w = c\, y^q u$ with $c \in F_{>0}$, $q \in \Q$, and $1/k < u < k$ for a standard integer $k \ge 2$; then $\log u$ is the unique $t \in (-k, k)$ with $(\exp(t/k))^k = u$, which is $\cS$-definable, so $\log w = \log c + qx + \log u \in E$ and $\sigma_1(\log w) = \log(\sigma_1 w)$.
+By Zorn's Lemma on the poset of partial $\log$-preserving $L_{\cS}^*$-isomorphisms extending $\sigma$ between $\log$-closed substructures of $M$ and $N$, choose a maximal extension $\tilde\sigma : \tilde F \to \tilde F'$; by the one-step extension above, $\tilde F$ must be closed under $\exp$, and since $\tilde\sigma$ is a $\log$-preserving bijection, $\tilde F'$ is likewise closed under $\exp$ and $\tilde\sigma$ preserves $\exp$.
+By quantifier elimination in $L_{\cS}^* \cup \{\exp, \log\}$~\cite[(4.10)]{DMM94}, $\tilde\sigma$ (and hence $\sigma$) already preserves all $\cS_{\exp}$-formulas.
+By compactness, every fixed $\cS_{\exp}$-formula is equivalent to a fixed quantifier-free $L_{\cS}^* \cup \{\log\}$-formula.
+
+To evaluate this fixed quantifier-free term tree on inputs $a$ of bit-length $L$, pre-allocate a fixed ambient tuple of compact-box variables in $I$ and fixed torus charts ($\Gm$ with Lie maps $t \mapsto 8t$ and $t \mapsto 8\ii t$) sufficient for all nodes of the term tree, including one dedicated variable and $\exp|_{[-8,8]}$-chart per $\log$-node.
+We maintain a single joint compact-box formula in this fixed ambient format (pinning not-yet-evaluated node coordinates to $0$) that uniquely specifies the $\iota$-encodings of all already-evaluated nodes, with dense integer-polynomial bit-length $H$ growing by at most a fixed polynomial per node.
+At an $L_{\cS}^*$-function node, we conjoin its fixed $\cS$-defining graph formula to the joint formula, binding its input coordinates to the already-unique encodings and releasing its pre-allocated output coordinate.
+At a $\log(r)$ node with already-unique encoding $u = \iota(r)$, we first decide $u > 0$ via \Cref{fact:qeg3}(iii) (\cite[Theorem~19.7]{HJ26-QEGIII}); if $u \le 0$, we bind the output to $0$.
+If $u > 0$, then $r = u/(1-u) > 0$, and applying QEG~III \cite[Corollary~19.10(i)]{HJ26-QEGIII} (\Cref{fact:qeg3}(iii)) to the existential projection of the current joint formula onto the single coordinate $u$ (of dense bit-length $H$) yields $\min(u, 1-u) > 2^{-H^{O(1)}}$, hence $|\log r| \le H^{O(1)}$.
+We double $M = 1, 2, 4, \dots$ until \Cref{fact:qeg3}(iii) (\cite[Theorem~19.7]{HJ26-QEGIII}) confirms the compact-box sentence asserting that the joint formula together with $\exists v \in [-1,1]\,((1-u)(\exp(v))^M = u)$ holds; this occurs at an integer value $M \le 2\max(1, |\log r|) = \poly(H)$, so the dense integer polynomial $(1-u)(\exp(v))^M - u$ has total degree $M + 1 = \poly(H)$ and dense bit-length $\poly(H)$ in the fixed ambient format.
+Conjoining this unique constraint with the piecewise cleared encoding of $\iota(Mv) = \iota(\log r)$ keeps the ambient variable count and Lie maps strictly fixed and blows up the bit-length by at most a fixed polynomial per node.
+Because the term tree has fixed size depending only on $\varphi$, the final Boolean combination of order comparisons on the $\iota$-encoded outputs is decided in deterministic $\poly(L)$ bit time by \Cref{fact:qeg3}(iii).
+\end{proof}
+
+\subsection{Pure-Scale Types and Exponential-Ray Stabilization}\label{subsec:ray-stab}
+
+Let $M \prec N$ be models of $\operatorname{Th}(\cS)$.
+We say that a tuple $a = (a_1,\dots,a_k) \in N_{>0}^k$ satisfies the \emph{pure-scale trichotomy} relative to $M$ if for every integer vector $q \in \Z^k$, the monomial $a^q = \prod_{i=1}^k a_i^{q_i}$ satisfies exactly one of
+\begin{equation}\label{eq:pure-scale}
+  a^q = 1, \qquad a^q > M_{>0}, \qquad\text{or}\qquad (a^q)^{-1} > M_{>0},
+\end{equation}
+where $x > M_{>0}$ means $x > m$ for every $m \in M_{>0}$.
+Write $\sigma_a(q) \in \{0, +, -\}$ for the three cases respectively.
+
+\begin{lemma}[Pure-scale type determination]\label{lem:pure-scale}
+If $u \in M^\ell$ and $a \in N_{>0}^k$ satisfies~\eqref{eq:pure-scale} relative to $M$, then the complete parameter-free $\cS$-type of $(u, a)$ is determined solely by the complete $\cS$-type of $u$ and the sign table $(\sigma_a(q))_{q \in \Z^k}$.
+\end{lemma}
+
+\begin{proof}
+Given two pairs $(u,a)$ in $M \prec N$ and $(u',a')$ in $M' \prec N'$ with the same $\cS$-type for $u, u'$ and the same sign table $\sigma_a = \sigma_{a'}$, start with the $\cS$-isomorphism $\tau_0 : F_0 := \dcl_{\cS}(u) \to F'_0 := \dcl_{\cS}(u')$ sending $u \mapsto u'$.
+Since $\cS$ is o-minimal with definable choice, $F_0 \prec M$ and $F'_0 \prec M'$.
+Let $V \subseteq \Q^k$ be the $\Q$-linear span of $\{q \in \Z^k : \sigma_a(q) = 0\}$, and select a subset of coordinates (after reindexing, $a_1, \dots, a_r$) whose images form a basis of $\Q^k / V$.
+Every remaining coordinate $a_j$ ($j > r$) is an exact rational-power monomial $\prod_{i=1}^r a_i^{q_{ji}}$ ($q_{ji} \in \Q$), uniquely determined in $N_{>0}$ by positive roots and reciprocals after clearing denominators; the identical identities hold for $a'$.
+
+Inductively, suppose $\tau_j : F_j := \dcl_{\cS}(F_0, a_1,\dots,a_j) \to F'_j := \dcl_{\cS}(F'_0, a'_1,\dots,a'_j)$ extends $\tau_0$ with $a_i \mapsto a'_i$ ($i \le j$), and that the natural value group of $F_j$ equals $v(F_0^\times) \oplus \bigoplus_{i=1}^j \Q v(a_i)$.
+Because $a_1, \dots, a_r$ are independent modulo $V$, no nontrivial rational monomial $a_1^{q_1}\cdots a_{j+1}^{q_{j+1}}$ can have valuation in $v(F_0^\times)$ (clearing denominators would make $a^q$ comparable to an element of $M_{>0}$ while $a^q \ne 1$, contradicting~\eqref{eq:pure-scale}).
+Hence $v(a_{j+1}) \notin v(F_j^\times)$ (and $v(F_j^\times)$ is divisible as $F_j$ is real closed), so by~\cite[(3.9)]{DMM94} (\Cref{fact:classical}(iv)) the value group of $F_{j+1} = \dcl_{\cS}(F_j, a_{j+1})$ is $v(F_j^\times) \oplus \Q v(a_{j+1})$.
+Moreover, for every positive $w \in F_j$, writing $v(w) = v(c) + \sum_{i=1}^j q_i v(a_i)$ with $c \in F_{0,>0}$ and $q_i \in \Q$, the ratio $a_{j+1}/w$ is determined to be $> 1$ or $< 1$ solely by the sign of $\sigma_a$ on the cleared integer vector for $a_{j+1} \prod_{i=1}^j a_i^{-q_i}$.
+Therefore $a_{j+1}$ and $a'_{j+1}$ realize corresponding cuts over $F_j$ and $F'_j$; o-minimality of $\cS$ extends $\tau_j$ to $\tau_{j+1} : F_{j+1} \to F'_{j+1}$.
+Completing the induction at $j = r$ yields an $\cS$-isomorphism sending $(u, a) \mapsto (u', a')$.
+\end{proof}
+
+\begin{proposition}[Finite growth comparisons along rays]\label{prop:ray-finite}
+For every fixed $\cS$-formula $\Phi(u, y_1,\dots,y_k)$, there exists a fixed $\cS$-formula $\cE_\Phi(u, \alpha)$ such that for all real tuples $u$ and $\alpha = (\alpha_1, \dots, \alpha_k) \in \R^k$,
+\begin{equation}\label{eq:ray-equiv}
+  \cE_\Phi(u, \alpha) \;\Longleftrightarrow\; \exists T \in \R\ \forall t > T,\quad \Phi\bigl(u, e^{\alpha_1 t}, \dots, e^{\alpha_k t}\bigr).
+\end{equation}
+Moreover, $\cE_\Phi$ depends on $\alpha$ (beyond any occurrence of $\alpha$ inside $u$) only through the signs $\sgn(q \cdot \alpha)$ for finitely many fixed integer vectors $q \in \Z^k$.
+\end{proposition}
+
+\begin{proof}
+Consider the first-order theory of pairs $(N, M)$ where $M \prec N \models \operatorname{Th}(\cS)$, together with the scheme asserting $u \in M^\ell$ and~\eqref{eq:pure-scale} for every $q \in \Z^k$.
+On the compact Stone space of complete types of $(u, a)$ in such models, the map sending $\operatorname{tp}(u,a)$ to $(\operatorname{tp}_{\cS}(u), (\sigma_a(q))_{q \in \Z^k})$ is continuous into a zero-dimensional Hausdorff product space.
+By \Cref{lem:pure-scale}, the compact images of the clopen sets $[\Phi(u,a)]$ and $[\neg\Phi(u,a)]$ are disjoint, so they are separated by a finite union of basic clopen cylinders, depending only on finitely many $\cS$-formulas in $u$ and finitely many $\sigma_a(q)$.
+Specializing $M$ to the real $\cS$-structure, $N$ to the $\cS$-reduct of an elementary extension $N^* \succ \cS_{\exp}$, and $a_i = e^{\alpha_i s}$ for an infinite $s > \R$ in $N^*$, we have $\sigma_a(q) = \sgn(q \cdot \alpha)$.
+By o-minimality of $\cS_{\exp}$, truth at $s > \R$ coincides with eventual truth for all sufficiently large real $t$, giving~\eqref{eq:ray-equiv}.
+\end{proof}
+
+\begin{theorem}[Uniform stabilization time with polylogarithmically growing frozen parameters]\label{thm:ray-stab}
+Fix an $\cS$-formula $\Phi(u, y_1, \dots, y_k)$, a finite list of $\cS$-formulas uniquely defining $u$ from auxiliary real algebraic parameters, and an integer $a \ge 1$.
+There exists a constant $C \ge 1$ depending only on these fixed data such that for every real algebraic vector $\alpha \in \Ralg^k$ of bit-length at most $L \ge 2$, every real time $t \ge 2^{L^C}$, and every tuple $u$ obtained via the fixed $\cS$-definitions from real algebraic parameters of total bit-length at most $(L + \log(2+t))^a$,
+\begin{equation}\label{eq:ray-stab}
+  \Phi\bigl(u, e^{\alpha_1 t}, \dots, e^{\alpha_k t}\bigr) \;\Longleftrightarrow\; \cE_\Phi(u, \alpha).
+\end{equation}
+\end{theorem}
+
+Here $\cE_\Phi(u, \alpha)$ tests the eventual truth value \emph{with $u$ frozen at its current value}.
+
+\begin{proof}
+Suppose for contradiction that for every integer $j \ge 1$ there exist $L_j \ge 2$, $\alpha^{(j)} \in \Ralg^k$ of bit-length $\le L_j$, time $t_j \ge 2^{L_j^j}$, and $u^{(j)}$ defined from parameters $\beta^{(j)}$ of bit-length $\le (L_j + \log(2+t_j))^a$ violating~\eqref{eq:ray-stab}.
+Pass to a non-principal ultraproduct $(N^*, \dots) = \prod_j \cS_{\exp} / \mathcal{U}$, writing $\alpha, \beta, u, t$ for the ultraproduct elements, and let $M := \dcl_{\cS}(\alpha, \beta) \prec_{\cS} N^*$.
+Every positive element $c \in M_{>0}$ is uniquely defined from $(\alpha, \beta)$ by some fixed $\cS$-formula (defaulting to $1$ on invalid parameters), so \Cref{lem:Sexp-decide}(ii) gives a standard integer $b_c \ge 1$ such that $|\log c_j| \le (L_j + \log(2+t_j))^{b_c}$ along $\mathcal{U}$.
+Meanwhile, for any fixed $q \in \Z^k$ with $q \cdot \alpha^{(j)} \ne 0$, the Liouville bound~\eqref{eq:liouville} gives a standard integer $b_q \ge 1$ such that $|q \cdot \alpha^{(j)}| \ge 2^{-L_j^{b_q}}$.
+Because $t_j \ge 2^{L_j^j}$ with $L_j \ge 2$, for all sufficiently large $j$ we have $2^{L_j^{b_q}} \le t_j^{1/2}$ and $L_j \le \log_2 t_j$, whence
+\[
+  \frac{|q \cdot \alpha^{(j)}|\, t_j}{(L_j + \log(2+t_j))^{b_c}}
+  \ge \frac{t_j^{1/2}}{(2 + 2\log_2 t_j)^{b_c}} \longrightarrow +\infty.
+\]
+Hence the tuple $e^{\alpha t} = (e^{\alpha_1 t}, \dots, e^{\alpha_k t})$ satisfies the pure-scale trichotomy~\eqref{eq:pure-scale} relative to $M$ with $\sigma_{e^{\alpha t}}(q) = \sgn(q \cdot \alpha)$.
+By the separating finite cylinder family of \Cref{prop:ray-finite}, $\Phi(u, e^{\alpha t}) \iff \cE_\Phi(u, \alpha)$ holds in $N^*$, contradicting \L{}o\'s's theorem.
+\end{proof}
+
+\subsection{Uniform Recursive Extremal Gaps and Finite Monomial Comparison Tables}\label{subsec:ext-gaps}
+
+For \Cref{thm:bidirectional} (and for weak-to-strict conversion in \Cref{sec:continuous}), we need extremal lower bounds on $\Gm^s$ whose exponents are \emph{recursively computable} in the dimension $s$ and formula code.
+Let $W(z) = (z, e^z, e^{-z})$ be the closed exponential graph on $\Gm^s$ ($z \in \C^s$), with realification $Y(z) = (\RePart W(z), \ImPart W(z))$.
+
+\begin{lemma}[Uniform recursive extremal gap on $\Gm^s$]\label{lem:ext-gap}
+There exists a total recursive function $s \mapsto b_s \in \Z_{\ge 8}$ with the following property.
+For any $s \ge 1$, any real $X \ge 2$, any nonempty compact subset $Z \subseteq \{z \in \C^s : \|W(z)\|_\infty \le e^X\}$ cut out by finitely many closed budget-$X$ real polynomial equalities and weak inequalities in $Y(z)$, and any real budget-$X$ polynomial $f(Y)$, every nonzero maximum or minimum value of $f(Y(z))$ on $Z$ has absolute value strictly greater than $e^{-X^{b_s}}$.
+Moreover, each such extremum is attained at a point $z_* \in Z$ at which \emph{every} real budget-$X$ polynomial $P$ satisfies either $P(Y(z_*)) = 0$ or $|P(Y(z_*))| > e^{-X^{b_s}}$.
+\end{lemma}
+
+\begin{proof}
+Work over the single fixed finite true background theory $T_0 := T_{\mathrm{Kum}} \cup T_{\mathrm{leaf}}$ obtained by combining the dimension-independent finite theory $T_{\mathrm{Kum}}$ of QEG~I (\Cref{fact:qeg12}(ii), \cite[Propositions~6.1 and~6.3]{HJ26-QEGI}) with the dimension-independent finite background theory $T_{\mathrm{leaf}}$ of QEG~III's leaf engine (\Cref{fact:qeg3}(i), \cite[Lemma~4.1 and Proposition~4.12]{HJ26-QEGIII}).
+Fix any standard $s \ge 1$ and any countably saturated model $\cR \models T_0$, and let $b \in \N^{\cR}$ be an infinite internal integer, setting $u := X^b$.
+Every budget-$X$ polynomial is low at scale $u$ (since $X = u^{1/b} \in u^{o(1)}$).
+Let $p = Y(z_{\max})$ be the image of an internal global maximizer $z_{\max} \in Z$ of $f(Y(z))$ on $Z$ (using $-f$ for minimizers).
+Because $\|W(z_{\max})\|_\infty \le e^X$ is $1$-moderate, QEG~I \cite[Propositions~6.1 and~6.3]{HJ26-QEGI} (\Cref{fact:qeg12}(ii)) supplies a $1$-congruent real $1$-gap graph point $a_0 = Y(z_*)$ on the local real analytic integral leaf of $\Gm^s$ centered at $p$ (whose defining equations $dw_j/w_j = dz_j$ and $w_j w_j^{-1} = 1$ have uniform $1$-gapped Jacobian bounds from $\|W\|_\infty \le e^X$).
+Since $p$ maximizes $f$ on $Y(Z)$, it maximizes $f$ on its internal path-connected component in $Y(Z)$.
+By QEG~III \cite[Proposition~4.12]{HJ26-QEGIII} (\Cref{fact:qeg3}(i)), $a_0$ lies in the same path-connected component of $Y(Z)$ (so $z_* \in Z$) and satisfies $f(a_0) = f(p)$.
+Because $a_0$ is a real $1$-gap point, every real budget-$X$ polynomial $P$ with $P(a_0) \ne 0$ satisfies $|P(a_0)| \ge e^{-u^{o(1)}} > e^{-u} = e^{-X^b}$; in particular, if $f(p) \ne 0$ then $|f(p)| = |f(a_0)| > e^{-X^b}$.
+Because $T_0$ is completely independent of $s$ and the internal assertion is a single first-order sentence $H(s, b)$, QEG~III's recursive threshold extraction (\cite[Lemma~4.1]{HJ26-QEGIII}, \Cref{fact:qeg3}(i)) yields a total recursive function $s \mapsto b_s$ valid in standard mathematics.
+\end{proof}
+
+\begin{corollary}[Effective separation exponent for $\cS$-definable reals]\label{cor:eff-S-sep}
+Given the syntax of any $\cS$-formula $\psi(z, x)$, one can effectively compute an integer $c_\psi \ge 1$ such that whenever $z$ is a tuple of real algebraic inputs of total bit-length $H \ge 2$ and $\psi(z, \cdot)$ uniquely defines a nonzero real number $x$, one has $|\log|x|| \le H^{c_\psi}$.
+\end{corollary}
+
+\begin{proof}
+The restricted functions $\exp, \sin, \cos$ on $[-8,8]$ (extended by $0$ outside) are closed under partial differentiation (up to signs, with analytic-extension derivatives at $\pm 8$), so $\cS$ is model complete by Miller~\cite[Theorem~16.2]{Mil10} (\Cref{fact:classical}(v)).
+Hence $\psi(z,x)$ is equivalent in $\operatorname{Th}(\cS)$ to an existential $\cS$-formula; enumerating existential formulas and testing universal equivalence via Goel's uniform decision procedure~\cite[Theorem~1.7(1)]{Goel26} (\Cref{fact:classical}(v)) effectively computes such an existential equivalent.
+Encode all real variables via $\iota(r) = r/(1+|r|) \in (-1,1)$ (writing $y := \iota(x)$ for the target variable and splitting each variable into the closed cases $u \ge 0$ and $u \le 0$), flatten all nested calls to restricted functions via auxiliary variables, split each restricted-function argument into closed $[-8,8]$ versus strict $|r| > 8$, and encode $\pi$ in a closed $\Gm$-slot via $v_\pi \in [3,4]$ and $\sin v_\pi = 0$.
+Disjunctively expanding into finitely many branches, each branch is a conjunction of polynomial equalities, closed box/graph bindings on a fixed number $s = s(\psi)$ of $\Gm$-slots, and finitely many strict inequalities $P_i > 0$ (including $1 \pm u_j > 0$ and $|r| > 8$), with coefficients in $\Q(z)$ of budget $X \le H^{c_0}$ for a computable $c_0 \ge 4$ (so $e^8 \le e^X$ already at $H = 2$).
+On an active branch, adjoin a real variable $t \in [0,1]$ (in a real $\Gm$-slot), replace every strict condition $P_i > 0$ by $P_i \ge t$, and maximize $t$.
+The feasible set is nonempty, compact, and lies in $\|W\|_\infty \le e^X$, with maximum $t_{\max} > 0$.
+By \Cref{lem:ext-gap}, the maximizing gap point $z_*$ satisfies $t(z_*) = t_{\max} > 0$, hence witnesses all strict inequalities, forces its $y$-coordinate to equal $\iota(x)$ by uniqueness, and obeys $\min(|y|, 1-y, 1+y) > e^{-X^{b_{s+1}}}$, yielding $|\log|x|| \le H^{c_\psi}$ with computable $c_\psi$.
+\end{proof}
+
+\begin{lemma}[Effective finite monomial comparison table]\label{lem:monomial-table}
+Given any parameter-free $\cS$-definable total function $F(z, y)$ ($y \in \R_{>0}^k$), one can effectively compute finitely many positive $\cS$-definable total functions $c_1(z), \dots, c_m(z)$, finitely many integer rows $v \in \Z^k$, finitely many rational rows $q \in \Q^k$, and a finite list of disjunctive guard conditions, each of the form
+\begin{equation}\label{eq:mon-guard}
+  (y^v = 1) \;\lor\; \bigl(y^v > c_j(z)\bigr) \;\lor\; \bigl(y^{-v} > c_j(z)\bigr),
+\end{equation}
+such that whenever all disjunctive guard conditions in the list hold and $F(z, y) \ne 0$, some pair $(c_j, q)$ in the list satisfies $|F(z, y)| \ge c_j(z)\, y^q$.
+\end{lemma}
+
+\begin{proof}
+In any model of $\operatorname{Th}(\cS)$, set $M := \dcl_{\cS}(z)$.
+If $y \in \R_{>0}^k$ satisfies~\eqref{eq:mon-guard} for \emph{all} $v \in \Z^k$ and \emph{all} positive $\cS$-definable total functions $c(z)$, then $y$ satisfies the pure-scale trichotomy~\eqref{eq:pure-scale} relative to $M$: indeed, for any $v \in \Z^k$ with $y^v \ne 1$, replacing $c(z)$ by $c^*(z) := \max(1, c(z))$ in~\eqref{eq:mon-guard} forces either $y^v > c^*(z) \ge 1$ (if $y^v > 1$) or $y^{-v} > c^*(z) \ge 1$ (if $y^v < 1$) consistently for every $c \in M_{>0}$.
+By the value-group induction of \Cref{lem:pure-scale}, every nonzero $F(z, y) \in \dcl_{\cS}(M, y)$ has valuation equal to $v(c(z) y^q)$ for some positive $c \in M$ and $q \in \Q^k$; absorbing a standard integer constant into $c$ gives $|F(z,y)| \ge c(z) y^q$.
+By compactness, a finite sublist of disjunctive guards~\eqref{eq:mon-guard} and lower bounds is already valid in $\operatorname{Th}(\cS)$.
+Because $\operatorname{Th}(\cS)$ is decidable (\cite[Theorem~1.7(1)]{Goel26}), we effectively enumerate candidate finite lists of positive total $\cS$-definable functions, integer/rational rows, and guard implications (expressing rational powers by unique positive roots after clearing denominators) and halt at the first universally valid list.
+\end{proof}
+
+\begin{corollary}[Effective single-exponential gap along a frozen ray]\label{cor:monomial-gap}
+Given the syntax of $F(z, y)$ as in \Cref{lem:monomial-table}, fixed $\cS$-definitions producing $z$ from real algebraic parameters of bit-length at most $(L + \log(2+t))^a$, and $a \ge 1$, one can effectively compute an integer $c \ge 1$ such that for every real algebraic $\alpha \in \Ralg^k$ of bit-length at most $L \ge 2$ and every $t \ge 2^{L^c}$,
+\begin{equation}\label{eq:mon-gap}
+  F(z, e^{\alpha t}) = 0 \qquad\text{or}\qquad \bigl|F(z, e^{\alpha t})\bigr| \ge \exp\bigl(-2^{L^c} t\bigr).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Compute the finite table of \Cref{lem:monomial-table}.
+By \Cref{cor:eff-S-sep}, we compute $C_0$ such that $|\log c_j(z)| \le (L + \log(2+t))^{C_0}$ for every $c_j$ in the table.
+By~\eqref{eq:liouville}, we compute $C_1$ such that $|v \cdot \alpha| \ge 2^{-L^{C_1}}$ whenever $v \cdot \alpha \ne 0$ and $|q \cdot \alpha| \le 2^{L^{C_1}}$ for all rows $v, q$ in the table.
+For $t \ge 2^{L^c}$ with $c$ chosen large enough that $2^{L^{C_1}} \le t^{1/4}$ and $s_0 := \log_2 t \ge 2^{10(C_0+1)^2}$ (which gives $(4 s_0)^{C_0} < 2^{s_0/2} = t^{1/2}$ since $L \le s_0$), every disjunctive guard in~\eqref{eq:mon-guard} holds for $y = e^{\alpha t}$ (via $y^v = 1$ if $v \cdot \alpha = 0$, $y^v > c_j(z)$ if $v \cdot \alpha > 0$, or $y^{-v} > c_j(z)$ if $v \cdot \alpha < 0$), and taking logarithms in $|F(z, e^{\alpha t})| \ge c_j(z) e^{(q\cdot\alpha)t}$ yields~\eqref{eq:mon-gap}.
+\end{proof}
+
+\subsection{Single-Exponential Witness, Uniform Waiting Time, and \texorpdfstring{$\NP$/$\coNP$/$\sharpP$}{NP/coNP/\#P} Upper Bounds}\label{subsec:cont-NP}
+
+Fix integers $k, j \ge 0$ and a first-order ordered-field formula $\Phi(b, u, y)$ (allowing real quantifiers, equalities, and strict inequalities).
+Given real algebraic inputs $\omega \in \Ralg^k$, $\alpha \in \Ralg^j$, and $b \in \Ralg^\ell$ of total bit-length $L \ge 2$, define
+\[
+  u(t) := (e^{\ii \omega_\nu t})_{\nu=1}^k, \qquad
+  y(t) := (e^{\alpha_\mu t})_{\mu=1}^j, \qquad
+  H_J := \bigl\{t \in J : \Phi(b, u(t), y(t))\bigr\},
+\]
+where complex coordinates are read via real and imaginary parts and $J \in \{\R_{\ge 0}, \N\}$.
+Note that no bare time variable $t$ or polynomial $t^p$ appears in $\Phi$.
+
+\begin{theorem}[Single-exponential witness and uniform waiting time]\label{thm:single-exp-wait}
+There exists an integer $C \ge 1$ depending only on the fixed formula $\Phi$ such that, setting $B := 2^{L^C}$, for both $J = \R_{\ge 0}$ and $J = \N$:
+\begin{enumerate}
+  \item if $H_J$ is bounded, then $H_J \subset [0, B)$;
+  \item if $H_J$ is unbounded, then $[s, s + B] \cap H_J \ne \varnothing$ for every $s \in J$ with $s \ge B$.
+\end{enumerate}
+In particular, $H_J \ne \varnothing \iff H_J \cap [0, 2B] \ne \varnothing$, and $H_J$ is unbounded $\iff H_J \cap [B, 2B] \ne \varnothing$.
+\end{theorem}
+
+\begin{proof}
+Let $\Lambda := \{q \in \Z^k : q \cdot \omega = 0\}$, and let
+\[
+  T := \{z \in (S^1)^k : z^q = 1\ \forall q \in \Lambda\}, \qquad r := \dim_{\R} T = \dim_{\Q} \operatorname{span}_{\Q}\{\omega_1, \dots, \omega_k\}.
+\]
+Since $\Lambda$ is saturated, $T$ is a connected real algebraic torus, and both $\{u(t) : t \in \R_{\ge 0}\}$ and $\{u(n) : n \in \N\}$ are dense in $T$ (as no nonzero algebraic number is a nonzero integer multiple of $2\pi$).
+If $r = 0$, then $u(t) \equiv \mathbf{1}$ and \Cref{thm:ray-stab} gives both assertions immediately; assume $r \ge 1$.
+Define $S_t := \{z \in T : \Phi(b, z, y(t))\}$ and the continuous-time limit set $K := \bigcap_{R > 0} \overline{\bigcup_{t \ge R} S_t} \subseteq T$ (with $\dim_{\R} \varnothing := -\infty$).
+For each fixed input, eliminating $z$ in $\exists z \in S_t\,(\|z - x\| < \eta)$ with $y_\mu$ treated as free real variables, substituting $e^{\alpha_\mu t}$, taking the eventual sign from the largest active growth rate, and quantifying over $\eta > 0$ defines $K$ as a $\Qbar$-semialgebraic subset of $T$.
+Thus every $z \in K$ obeys $\trdeg_{\Qbar}\Qbar(z) \le \dim_{\R} K$ (since $\bar z_\nu = z_\nu^{-1}$ on $(S^1)^k$).
+
+Choose a dyadic step $h = 2^{-m} \in (0, 1]$ with $h \max(1, \|\omega\|_\infty, \|\alpha\|_\infty) \le 1$ and $m = L^{O(1)}$.
+Set $B_t := \{x \in T : \exists \tau \in [0, h],\, x u(\tau) \in S_{t+\tau}\}$ when $J = \R_{\ge 0}$, and $B_t := S_t$ when $J = \N$.
+For $x \in T$, membership $x \in B_t$ is tested by a fixed $\cS$-formula with ray slots $y(t)$ (since $x u(\tau) \in T$ automatically and $|\omega_\nu \tau|, |\alpha_\mu \tau| \le 1$).
+
+\begin{claim}[Late hits force limit dimension]\label{clm:late-dim}
+There exists $C_1 = C_1(\Phi)$ such that if $H_J$ contains some $t \ge 2^{L^{C_1}}$, then $\dim_{\R} K \ge r - 1$ for $J = \R_{\ge 0}$ and $\dim_{\R} K = r$ for $J = \N$.
+\end{claim}
+
+\begin{proof}[Proof of \Cref{clm:late-dim}]
+Set $t_0 := h \lfloor t/h \rfloor$ (continuous) or $t_0 := t$ (integer); then $t_0 \ge t - 1 \ge 1$ has bit-length $O(L^{O(1)} + \log(2 + t_0))$.
+Pick integers $m_\nu$ with $|\omega_\nu t_0 - 2\pi m_\nu| \le \pi$; their bit-lengths satisfy the same bound, so $x_0 := u(t_0)$ is uniquely defined from these parameters by a fixed $\cS$-formula, and $x_0 \in B_{t_0}$.
+By \Cref{thm:ray-stab} with $C_1$ sufficiently large, freezing $x_0$ yields $x_0 \in B_s$ for all sufficiently large real $s$.
+Taking a limit along $s \to \infty$ (with a convergent shift subsequence $\tau_* \in [0, h]$, or $\tau_* = 0$ for $J = \N$) gives $u(t_*) = x_0 u(\tau_*) \in K$ with $t_* := t_0 + \tau_* > 0$.
+Applying Schanuel's inequality (\Cref{fact:qeg12}(i)) to $(\ii\omega_\nu t_*)_{\nu=1}^k$ gives
+\[
+  r \le \trdeg_{\Qbar}\Qbar(t_*, u(t_*)) \le \trdeg_{\Qbar}\Qbar(u(t_*)) + \ind{J=\R_{\ge 0}} \le \dim_{\R} K + \ind{J=\R_{\ge 0}},
+\]
+since $t_* \in \N \subset \Qbar$ when $J = \N$. \claimqed
+\end{proof}
+
+\begin{claim}[Uniform ball inside $B_s$]\label{clm:uniform-ball}
+Under the dimension conclusion of \Cref{clm:late-dim}, there exist $C_2 = C_2(\Phi)$ and $x_* \in T$ such that $\{x \in T : \|x - x_*\|_\infty < 2^{-L^{C_2}}\} \subseteq B_s$ for all $s \ge 2^{L^{C_2}}$.
+\end{claim}
+
+\begin{proof}[Proof of \Cref{clm:uniform-ball}]
+First, we show that $B_s$ eventually contains a fixed nonempty relative open subset $O \subseteq T$.
+For $\dim_{\R} K = r$, $K$ itself contains a relative open subset of $T$ and $K \subseteq K_{\mathrm{win}} := \bigcap_{R>0}\overline{\bigcup_{s \ge R} B_s}$.
+For $J = \R_{\ge 0}$ and $\dim_{\R} K = r - 1$, $K_{\mathrm{win}}$ contains $\bigcup_{\tau \in [0,h]} K u(-\tau)$.
+Take a smooth $(r-1)$-dimensional patch $P \subseteq K$; the flow vector field cannot be everywhere tangent to $P$, else a small flow arc lies in $P$, forcing a nonzero Laurent polynomial vanishing on $P$ (which exists as $\dim_{\R} P < r$) to vanish along the entire dense flow on $T$, a contradiction.
+At a transverse point, the inverse function theorem (or direct arc sweep when $r = 1$) gives a relative interior point of $K_{\mathrm{win}}$.
+By o-minimal cylindrical cell decomposition of $\{(x,s) : x \in B_s\}$ in $\cS_{\exp}$ with $s$ as the last coordinate, avoiding lower-dimensional base boundaries yields an $r$-dimensional base cell $C \subseteq T$ whose top $s$-boundary is continuous on $C$; shrinking to a nonempty relative open set $O$ with compact closure $\overline{O} \subset C$ bounds this threshold uniformly on $\overline{O}$ and guarantees $O \subseteq B_s$ for all sufficiently large $s$.
+
+Second, to avoid high-degree equations for $T$, compute via embedding-matrix Cramer's rule over the compositum field $\Q(\omega_1, \dots, \omega_k)$ an integer matrix $A \in \Z^{(k-r) \times k}$ whose rows form a $\Q$-basis of $\Lambda_{\Q}$ with entry bit-length $L^{O(1)}$ (zero-padded to a fixed $k \times k$ matrix so the formula format is independent of $r$).
+Pick $x^{(0)} \in O$ with arguments $\eta^{(0)} \in [-\pi, \pi]^k$ avoiding cut discontinuities (taking $0$ on constant coordinates); then $A\eta^{(0)} = 2\pi v$ for an integer vector $v \in \Z^k$ of bit-length $L^{O(1)}$.
+Because any $\eta \in \R^k$ with $A\eta = 2\pi v$ obeys $\eta - \eta^{(0)} \in \ker_{\R} A = \Lambda^\perp$, its exponential $(e^{\ii \eta_\nu})$ automatically lies in $T$ (even when $A$ is not saturated).
+Consider the fixed $\cS$-condition on $(z, R)$ at ray slot $y(s)$:
+\begin{equation}\label{eq:angle-ball}
+  Az = 2\pi v,\quad \|z\|_\infty \le \pi,\quad 0 < R < \tfrac{1}{4},\quad
+  \forall \eta\,\Bigl[\bigl(A\eta = 2\pi v \land \|\eta - z\|_\infty \le R\bigr) \implies (e^{\ii\eta_\nu})_\nu \in B_s\Bigr].
+\end{equation}
+Here $\|\eta\|_\infty < 4 < 8$, so~\eqref{eq:angle-ball} is a fixed $\cS$-formula in parameters $(b, \omega, \alpha, h, A, v)$ and ray slot $y(s)$, and is eventually satisfied for some $(z, R)$ inside $O$.
+By \Cref{prop:ray-finite}, eventual validity of~\eqref{eq:angle-ball} is a fixed $\cS$-formula in $(z, R)$ and the $L^{O(1)}$-bit parameters; by $\cS$-definable choice, pick a uniquely $\cS$-defined witness $(z, R)$.
+\Cref{lem:Sexp-decide}(ii) gives $R \ge 2^{-L^{O(1)}}$, and \Cref{thm:ray-stab} gives validity of~\eqref{eq:angle-ball} for all $s \ge 2^{L^{O(1)}}$.
+Setting $x_* := (e^{\ii z_\nu})_\nu \in T$, any $x = x_* e^{\ii \delta} \in T$ with $\|x - x_*\|_\infty < \min(R/4,\, (4k(1+\max|A_{ij}|))^{-1})$ has $\|\delta\|_\infty \le 2\|x - x_*\|_\infty < R/2$ and $\|A\delta\|_\infty < 1/2 < 2\pi$ while $A\delta \in 2\pi\Z^k$, forcing $A\delta = 0$ and hence $x \in B_s$. \claimqed
+\end{proof}
+
+\begin{claim}[Uniform waiting time to any ball in $T$]\label{clm:fejer-wait}
+If $R \in (0, 1)$ satisfies $R^{-1} \le 2^{L^{O(1)}}$, then for both $J = \R_{\ge 0}$ and $J = \N$, there exists $J_0 = 2^{L^{O(1)}}$ such that every interval $[s, s + J_0] \cap J$ visits $\{x \in T : \|x - x_*\|_\infty < R\}$ for every $x_* \in T$.
+\end{claim}
+
+\begin{proof}[Proof of \Cref{clm:fejer-wait}]
+Set $F(z) := \max(0, 1 - \|z - x_*\|_\infty / R)$ on $(S^1)^k$.
+Covering the angle cube by $O_k(R^{-k})$ subcubes of side $\le R/4$ and choosing one point of $T$ in each meeting subcube covers $T$ by $O_k(R^{-k})$ balls of radius $R/2$ centered in $T$; by translation invariance of Haar measure $\mu_T$, $\int_T F\,d\mu_T \ge c_k R^k$.
+Convolving $F$ coordinatewise with the normalized Fej{\'e}r kernel of order $D$ produces a trigonometric polynomial $P(z) = \sum_{\|q\|_\infty \le D} \hat P_q z^q$ with $|\hat P_q| \le 1$.
+Since the $1$D Fej{\'e}r kernel has first angular moment $O((1+\log D)/D)$ and $F$ is $(1/R)$-Lipschitz in angle, picking $D = \lceil (C_k / R)^{O(k+1)} \rceil$ ($\log D = L^{O(1)}$) yields $\sup_{(S^1)^k} |P - F| \le c_k R^k / 4$.
+Characters with $q \in \Lambda$ are identically $1$ on $T$ (matching their $T$-average).
+For each $q \notin \Lambda$ with $\|q\|_\infty \le D$, the continuous average of $e^{\ii(q\cdot\omega)t}$ over $[s, s+J_0]$ has modulus at most $2/(J_0 |q\cdot\omega|)$, while the integer average over $J_0$ consecutive integers has modulus at most $2/(J_0 |1 - e^{\ii q\cdot\omega}|)$.
+By~\eqref{eq:liouville}, $|q\cdot\omega| \ge 2^{-L^{O(1)}}$.
+For the integer case, apply QEG~III \cite[Theorem~8.4(iii)]{HJ26-QEGIII} (\Cref{fact:qeg3}(ii)) on $\Gm$ at the isolated point $z = \ii(q\cdot\omega)$ with budget $X = L^{O(1)}$ (as $|z| \le \exp(L^{O(1)})$ and $|e^{\pm z}| = 1$); since $e^z \ne 1$ (transcendence of $\pi$), we obtain $|1 - e^{\ii q\cdot\omega}| > 2^{-L^{O(1)}}$.
+Because there are only $(2D+1)^k = 2^{L^{O(1)}}$ frequencies, taking a positive integer $J_0 = 2^{L^{O(1)}}$ bounds the sum of all non-constant character averages (over $[s, s+J_0]$ in continuous time, or over the $J_0$ consecutive integers $\{s, \dots, s+J_0-1\} \subset [s, s+J_0] \cap \N$ in discrete time) by $c_k R^k / 4$, forcing the trajectory average of $F$ over $[s, s+J_0] \cap J$ to be at least $c_k R^k / 4 > 0$. \claimqed
+\end{proof}
+
+Combining \Cref{clm:late-dim,clm:uniform-ball,clm:fejer-wait} completes the proof: if the dimension condition fails, \Cref{clm:late-dim} bounds $H_J$ inside $[0, 2^{L^{C_1}})$; if it holds, \Cref{clm:uniform-ball,clm:fejer-wait} ensure that every interval $[s, s + J_0]$ ($s \ge 2^{L^{C_2}}$) contains a time $t$ with $u(t) \in B_t$, producing a hit $t + \tau \in [s, s + J_0 + 1]$.
+Choosing $C$ large enough so $B = 2^{L^C} \ge \max(2^{L^{C_1}}, 2^{L^{C_2}}, J_0 + 1)$ gives both assertions.
+\end{proof}
+
+When the angular frequencies have $\Q$-linear rank at most $1$, we can retain the bare time variable $t$ (and hence arbitrary Jordan blocks) in continuous time.
+
+\begin{theorem}[Frequency rank $\le 1$ with arbitrary Jordan blocks]\label{thm:rank1-wait}
+In the setting of \Cref{thm:single-exp-wait} for continuous time $J = \R_{\ge 0}$, allow $\Phi(b, t, u(t), y(t))$ to read $t$ explicitly, and assume $\dim_{\Q} \operatorname{span}_{\Q}\{\omega_1, \dots, \omega_k\} \le 1$ (real parts $\alpha_\mu$ need not be commensurate).
+Then there exists $C = C(\Phi)$ such that both conclusions of \Cref{thm:single-exp-wait} hold for $B = 2^{L^C}$.
+\end{theorem}
+
+\begin{proof}
+First, note that \Cref{thm:ray-stab} extends to include $t$ itself as an extra ray slot when the frozen parameters $u$ are defined solely from $L^{O(1)}$-bit algebraic parameters (not growing with $\log t$): in~\eqref{eq:pure-scale}, for any fixed $(p, q) \in \Z \times \Z^j$ and monomial $t^p e^{(q\cdot\alpha)t}$, if $q \cdot \alpha \ne 0$ then $|q\cdot\alpha| t \ge 2^{-L^{b_q}} t$ overwhelms $|p|\log t + L^{b_c}$, whereas if $q\cdot\alpha = 0$ then $t^p$ is strictly larger than all $M_{>0}$ for $p > 0$ (since $t_m \ge 2^{L_m^m}$ beats $2^{L_m^{b_c}}$).
+If $\omega = 0$, this stabilized ray bound immediately yields the theorem.
+
+Otherwise, $\dim_{\Q}\operatorname{span}_{\Q}\{\omega_\nu\} = 1$, so the phase torus $T$ is a connected circle with rational-basis relation matrix $A \in \Z^{(k-1) \times k}$ of entry bit-length $L^{O(1)}$.
+Partition $T$ into angle slices $A\theta = 2\pi v$ ($\|\theta\|_\infty \le \pi$, $v \in \Z^{k-1}$ of bit-length $L^{O(1)}$) that genuinely meet $T$ (since $\ker_{\R} A = \R\omega$, a slice meeting $T$ lies wholly in $T$).
+Testing $\exists \theta\,(A\theta = 2\pi v \land \|\theta\|_\infty \le \pi \land \Phi(b, t, e^{\ii\theta}, y(t)))$ is a fixed $\cS$-formula in ray slots $(t, y(t))$ and $L^{O(1)}$-bit parameters, so all slices stabilize simultaneously past a single $B_0 = 2^{L^{O(1)}}$.
+If $H_{\R_{\ge 0}}$ contains a hit $t \ge B_0$, its slice remains nonempty for all $t \ge B_0$.
+By $\cS_{\exp}$-definable choice on this fixed formula family, choose a slice witness $\theta(t)$ for $t \ge B_0$; by uniform o-minimal cell decomposition, $\theta(t)$ has at most a fixed constant $J_1$ of discontinuities on $[B_0, \infty)$.
+Choosing $\omega_{\nu_0} \ne 0$ and common denominator $D$ for $\{\omega_\nu / \omega_{\nu_0}\}$, the flow $u(t)$ has period $P_0 := 2\pi D / |\omega_{\nu_0}| \le 2^{L^{O(1)}}$.
+On any closed continuity interval of $\theta(t)$, write $\theta(t) = \theta_* + \omega s(t)$ where $\theta_*$ is fixed on the slice ($e^{\ii\theta_*} = u(\tau_0)$) and $s(t)$ is continuous with oscillation at most $2\pi / \|\omega\|_\infty \le P_0$.
+Hence on any continuous subinterval of length $3P_0$, the continuous function $t - s(t)$ increases by at least $2P_0$ and hits $\tau_0 + P_0\Z$ by the intermediate value theorem, giving $u(t) = e^{\ii\theta(t)}$ and thus $t \in H_{\R_{\ge 0}}$.
+By pigeonhole, every interval $[s, s + 4(J_1+1)P_0]$ ($s \ge B_0$) contains a continuity subinterval of length $3P_0$.
+\end{proof}
+
+\begin{theorem}[Fixed-dimension $\NP$, $\coNP$, and $\sharpP$ upper bounds for continuous systems]\label{thm:cont-NP-sharpP}
+Fix a dimension bound $m \ge 1$. For $d$-dimensional ($d \le m$) real algebraic continuous linear systems $f(t) = c^{\mathsf{T}} e^{tA} b$:
+\begin{enumerate}
+  \item \textup{(Bounded intervals, arbitrary Jordan blocks.)} On any bounded rational (or real algebraic) interval $I$ (open, closed, or half-open), Continuous Skolem is in $\NP$, Continuous Positivity (weak and strict) is in $\coNP$, identical-zero testing is in $\PTIME$, and (for $f \not\equiv 0$, returning $0$ if $f \equiv 0$) both the number of distinct real zeros in $I$ and the number of real zeros in $I$ counted with multiplicity are $\sharpP$ functions.
+  \item \textup{(Half-line $\R_{\ge 0}$, diagonalizable or frequency rank $\le 1$.)} If $A$ is diagonalizable over $\C$ or its eigenvalues have imaginary parts of $\Q$-rank at most $1$ (allowing arbitrary Jordan blocks), then on $\R_{\ge 0}$ Continuous Skolem and unboundedness of zeros (and of negativity) lie in $\NP$, while Continuous Positivity (weak and strict) and ultimate nonnegativity lie in $\coNP$. On diagonalizable (or frequency rank $\le 1$) instances promised to have bounded zero set, counting all zeros on $\R_{\ge 0}$ (distinct or with multiplicity) is in $\sharpP$.
+  \item \textup{(Semialgebraic reachability and integer sampling.)} The same $\NP$/$\coNP$ upper bounds hold for any fixed-format semialgebraic predicate $\Phi(e^{tA}, b)$ (with arbitrary Jordan blocks on bounded intervals, and diagonalizable $A$ on $\R_{\ge 0}$), as well as for integer sampling $e^{nA}$ ($n \in \N$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For fixed $m$, the compositum field of all $m^2 + 2m$ real algebraic entries of $(A, b, c)$ and all eigenvalues of $A$ has degree $\poly(L)$.
+Isolating the distinct eigenvalues $\lambda$ and multiplicities $m_\lambda$ and solving the confluent Vandermonde system against the initial derivatives $(A^j)_{uv}$ ($0 \le j < d$) computes, in deterministic $\poly(L)$ bit time, the real exponential-polynomial expansion
+\begin{equation}\label{eq:cont-spectral}
+  f(t) = \sum_{\nu=1}^{k} e^{a_\nu t}\bigl(P_\nu(t)\cos(b_\nu t) + Q_\nu(t)\sin(b_\nu t)\bigr),
+\end{equation}
+with $k \le m$, $\deg P_\nu, \deg Q_\nu < m$, and real algebraic data of bit-length $\poly(L)$ (and constant $P_\nu, Q_\nu$ when $A$ is diagonalizable); zero-padding~\eqref{eq:cont-spectral} with dummy modes ($P_\nu = Q_\nu = 0$, $a_\nu = b_\nu = 0$) fixes $k = m$ without altering diagonalizability, frequency rank, or cell counts (since $b_\nu = 0$ uniquely forces $q_\nu = 0$ in~\eqref{eq:winding-cell}).
+By Cayley--Hamilton, $f \equiv 0 \iff c^{\mathsf{T}} A^j b = 0$ for all $0 \le j < d$, testable in deterministic $\PTIME$.
+
+On a bounded interval $I$ of endpoint bit-length $\le L$, partition $\R$ into disjoint winding cells indexed by integer vectors $q = (q_1, \dots, q_k) \in \Z^k$ via the half-open rule
+\begin{equation}\label{eq:winding-cell}
+  -\pi \le b_\nu t - 2\pi q_\nu < \pi \qquad (1 \le \nu \le k),
+\end{equation}
+where $b_\nu = 0$ forces $q_\nu = 0$.
+Every $t \in I$ belongs to a unique cell with $\|q\|_\infty \le Q_{\max} = 2^{L^{O(1)}}$ (a computable polynomial-bit bound).
+Once $q$ is guessed in $\NP$, substituting $b_\nu t - 2\pi q_\nu \in [-\pi, \pi)$ into restricted $\cos, \sin$ and keeping $e^{a_\nu t}$ in global $\exp$ expresses $\exists t \in I$ satisfying~\eqref{eq:winding-cell} and $f(t) = 0$ (or $f(t) < 0$, or $f(t) \le 0$, or $\Phi(e^{tA}, b)$) as a fixed $\cS_{\exp}$-formula, verified in deterministic $\poly(L)$ bit time by \Cref{lem:Sexp-decide}(iii).
+For integer sampling $e^{nA}$, additionally guess the binary integer $n \in I \cap \N$ and verify directly.
+This proves the $\NP$/$\coNP$ assertions of~\textup{(i)} and the bounded part of~\textup{(iii)}.
+For~\textup{(ii)} and the half-line part of~\textup{(iii)}, \Cref{thm:single-exp-wait} (diagonalizable) and \Cref{thm:rank1-wait} (frequency rank $\le 1$) reduce half-line nonemptiness to $[0, 2B]$ and unboundedness to $[B, 2B]$ ($B = 2^{L^C}$), and complementation gives the $\coNP$ bounds.
+
+Finally, for $\sharpP$ counting in~\textup{(i)} (and bounded-zero-set instances in~\textup{(ii)} over $[0, 2B]$): filter $f \equiv 0$ first (returning $0$).
+When $f \not\equiv 0$, analyticity ensures $f$ has only finitely many zeros in $I$.
+In each winding cell~\eqref{eq:winding-cell}, the zero set is a fiber of a fixed $\cS_{\exp}$-definable family; by o-minimal uniform finiteness, there exists a constant $C_m$ depending only on $m$ such that every \emph{finite} fiber has cardinality at most $C_m$.
+A nondeterministic machine guesses a fixed-length biased binary encoding of $q \in [-Q_{\max}, Q_{\max}]^k$ and an index $j \in \{1, \dots, C_m\}$, and verifies via \Cref{lem:Sexp-decide}(iii) that cell $q$ contains at least $j$ distinct zeros $t_1 < \dots < t_j$ in $I$; a cell with $r$ distinct zeros yields exactly $r$ accepting paths.
+For counting with multiplicity, additionally guess $h \in \{1, \dots, m-1\}$ (for $m \ge 2$; if $m = 1$, a nonzero solution $c e^{at}$ has no zeros) and verify that cell $q$ contains at least $j$ distinct points $t_1 < \dots < t_j \in I$ at which $f(t_i) = f'(t_i) = \dots = f^{(h-1)}(t_i) = 0$.
+Because $f^{(r)}(t_*) = c^{\mathsf{T}} A^r (e^{t_* A} b)$ cannot vanish for $r = 0, \dots, m-1$ when $f \not\equiv 0$ (by Cayley--Hamilton), every zero has multiplicity $r \le m - 1$ and contributes $\sum_{h=1}^{r} 1 = r$ accepting paths.
+\end{proof}

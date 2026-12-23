@@ -1,0 +1,87 @@
+\section{Preliminaries, Encodings, and Imported Tools}\label{sec:prelim}
+
+We collect cross-section conventions, input encodings, and exact statements of the external theorems invoked across the paper.
+Specialized local notation is introduced when needed in later sections.
+
+\subsection{Computational Model and Algebraic Input Encodings}\label{subsec:encodings}
+
+We work in the standard Turing machine bit-complexity model.
+For an integer $m$, $\bits(m) := 1 + \lceil \log_2(1 + |m|) \rceil$; a rational $p/q$ in lowest terms ($q > 0$) has bit-length $\bits(p) + \bits(q)$.
+A \emph{real algebraic number} $\alpha \in \Ralg := \Qbar \cap \R$ is represented by a nonzero dense integer polynomial $P \in \Z[X]$ (with binary coefficients) and a rational isolating interval $[a, b] \subset \Q$ containing $\alpha$ as the unique real root of $P$.
+A complex algebraic number is represented by its real and imaginary parts as real algebraic numbers (or, inside a specified number field $K = \Q(\gamma)$ with dense minimal polynomial for $\gamma$ and a complex rational isolating disk, by its dense rational coordinates in the power basis $1, \gamma, \dots, \gamma^{[K:\Q]-1}$).
+Throughout, $L \ge 2$ denotes $2$ plus the total binary input bit-length of all recurrence/matrix/vector entries and any supplied interval endpoints.
+Crucially, the algebraic degrees of real algebraic input entries are \emph{not} assumed bounded; they may grow polynomially with $L$.
+For a fixed number of real algebraic inputs of total bit-length $L$, their compositum has degree $L^{O(1)}$, and standard field operations, equality/sign tests, conjugation, moduli, squarefree decomposition, root isolation, and fixed-dimension linear algebra run in deterministic $\poly(L)$ bit time via classical univariate/fixed-dimension real algebraic algorithms~\cite{Ren92,BPR06}.
+For any nonzero algebraic number $\alpha$ of degree $d_\alpha$ and absolute logarithmic Weil height $h(\alpha)$, the product formula yields the elementary Liouville bound
+\begin{equation}\label{eq:liouville}
+  |\log|\alpha|| \le d_\alpha\, h(\alpha), \qquad\text{so } e^{-d_\alpha h(\alpha)} \le |\alpha| \le e^{d_\alpha h(\alpha)}.
+\end{equation}
+
+\paragraph{Discrete and continuous inputs.}
+A \emph{discrete linear recurrence sequence} of order $d$ is given by coefficients $a_0,\dots,a_{d-1}$ and initial values $u_0,\dots,u_{d-1}$ (integers, rationals, or real algebraic numbers), defining $u_{n+d} = \sum_{j=0}^{d-1} a_j u_{n+j}$ for $n \ge 0$.
+If $a_0 = 0$, the multiplicity $e \le d$ of the root $0$ in the characteristic polynomial $X^d - \sum_{j=0}^{d-1} a_j X^j$ is detected directly; checking $u_0, \dots, u_{e-1}$ reduces all questions to the shifted sequence $(u_{n+e})_{n \ge 0}$ with nonzero trailing coefficient (or an identically zero tail).
+A recurrence is \emph{simple} if its characteristic polynomial has no repeated roots, and \emph{non-degenerate} if no ratio of two distinct nonzero characteristic roots is a root of unity.
+A \emph{continuous linear dynamical system} of dimension $d$ is specified by $(A, b, c) \in \Ralg^{d \times d} \times \Ralg^d \times \Ralg^d$, defining the exponential polynomial $f(t) = c^{\mathsf{T}} e^{tA} b$, or equivalently by a $d$th-order homogeneous constant-coefficient linear ODE with real algebraic coefficients and initial derivatives $f(0), \dots, f^{(d-1)}(0)$ (the two representations convert to each other in deterministic $\poly(L)$ bit time for fixed $d$ via the companion matrix and Cayley--Hamilton).
+Its \emph{order} is the minimal dimension of such a realization (equivalently, the sum of $1 + \deg P_\nu$ over all nonzero exponential-polynomial summands $P_\nu(t) e^{\lambda_\nu t}$).
+
+\paragraph{Markov-chain conventions.}
+Throughout \Cref{sec:markov}, distributions are \emph{row vectors}.
+A $d$-state discrete-time Markov chain is specified by a rational row-stochastic matrix $P \in \Q_{\ge 0}^{d \times d}$ ($P\one = \one$), a rational initial distribution $x \in \Q_{\ge 0}^{1 \times d}$ ($x\one = 1$), and a target indicator column vector $b \in \{0,1\}^d$ (or general rational $b \in \Q^d$), with $p_n = x P^n b$.
+A $d$-state continuous-time Markov chain (CTMC) is specified by a rational generator matrix $Q \in \Q^{d \times d}$ with $Q_{ij} \ge 0$ for $i \ne j$ and $Q\one = 0$, with $p(t) = x e^{tQ} b$.
+A \emph{unary probabilistic finite automaton (PFA)} with $d$ states over a singleton alphabet $\{a\}$ is given by $(x, P, b)$ with $b \in \{0,1\}^d$; the acceptance probability of $a^n$ is $p_n = x P^n b$, and for cutpoint $\theta \in \Q$, the strict and non-strict cutpoint languages are $\{a^n : p_n > \theta\}$ and $\{a^n : p_n \ge \theta\}$.
+
+\paragraph{Complexity-theoretic conventions.}
+Whenever a theorem asserts a deterministic $\PTIME$ or $\NP$ bit-complexity bound for a \emph{fixed} order, dimension, or formula format, fixed finite data (such as o-minimal finiteness bounds, quantifier-elimination trees, and lifting exponents depending solely on the fixed structural format) may be hardwired into the Turing machine; no uniform polynomial time bound in the variable format size is claimed unless stated explicitly.
+
+\subsection{Imported Classical and Quantitative Exponential-Geometry Theorems}\label{subsec:imported}
+
+We record the exact external theorems used in our proofs, grouped by provenance.
+All cited theorems from our prior QEG preprints~\cite{HJ26-QEGI,HJ26-QEGII,HJ26-QEGIII} ultimately rest on OpenAI's finite-precision mixed Shimura comparison theorem~\cite[Theorem~7.6]{OAI26-EZP} (and Schanuel's inequality~\cite[Theorem~1.1]{OAI26-Schanuel}), and are cited directly with verified theorem numbers and hypotheses.
+
+\begin{fact}[Classical algorithmic, number-theoretic, and model-theoretic inputs]\label{fact:classical}
+We rely on the following established results:
+\begin{enumerate}
+  \item \textup{(Binary quadratic Diophantine $\NP$-completeness; Manders--Adleman~\cite[Theorem~1]{MA78}.)} Given binary positive integers $a, b, c \in \Z_{>0}$, deciding whether there exist $p, q \in \Z_{\ge 0}$ satisfying $a p^2 + b q = c$ is $\NP$-complete.
+  \item \textup{(Fixed-dimension lattice reduction and integer programming; Lenstra~\cite[eq.~(7) and \S3]{Len83}.)} For every fixed dimension $d \ge 1$, there exists a constant $c_d \ge 1$ such that given a basis of a rational lattice $\Lambda \subset \Q^d$, a reduced basis $b_1, \dots, b_d$ satisfying $\prod_{j=1}^d \|b_j\|_2 \le c_d |\det(b_1, \dots, b_d)|$ can be computed in deterministic polynomial bit time; moreover, feasibility of a system of rational linear inequalities $Ax \le b$ over $x \in \Z^d$ (returning a witness when feasible) is decidable in deterministic polynomial bit time.
+  \item \textup{(Voutier's effective height lower bound~\cite[Corollary~2]{Vou96}.)} If $\alpha \in \Qbar^\times$ is not a root of unity and has degree $d_\alpha \ge 2$, then $d_\alpha h(\alpha) > 2 / (\log(3 d_\alpha))^3$ (while for $d_\alpha = 1$, $h(\alpha) \ge \log 2$). In particular, $h(\alpha) \ge 1/(27 d_\alpha^4)$ for every non-torsion $\alpha \in \Qbar^\times$.
+  \item \textup{(Restricted analytic structures with $\exp$; \cite[(3.9), (4.9), (4.10)]{DMM94} and \cite[\S4.1--\S4.5]{vDM96}.)} By van den Dries, Macintyre, and Marker~\cite{DMM94} and van den Dries and Miller~\cite{vDM96}, let $\cR$ be any restricted analytic expansion of $(\R; +, \cdot, <)$ containing $\exp|_{[-1,1]}$, with theory $T = \operatorname{Th}(\cR)$.
+  \begin{itemize}
+    \item \emph{Value-group theorem~\cite[(3.9)]{DMM94}:} If $M \prec N \models T$ and $y \in N \setminus M$, then the natural value group of $\dcl_{\cR}(M \cup \{y\})$ equals the divisible hull of the value group of the field $M(y)$.
+    \item \emph{Quantifier elimination~\cite[(4.10)]{DMM94}:} $(\cR, \exp)$ is o-minimal and admits quantifier elimination in the language naming $\log$ (extended by $0$ on $\R_{\le 0}$) and all parameter-free $\cR$-definable total functions (and, as in~\cite[(4.9)]{DMM94}, without naming global $\exp$; we verify the short deduction for our specific reduct $\cS$ in \Cref{lem:Sexp-decide}).
+    \item \emph{Tameness of $\Ran$~\cite[\S4]{vDM96}:} $\Ran$ is o-minimal and polynomially bounded, with $C^k$ cell decomposition, uniform finiteness of fibers, and definable choice.
+  \end{itemize}
+  \item \textup{(Model completeness and decidability of restricted elementary structures; Miller~\cite[Theorem~16.2]{Mil10} and Goel~\cite[Theorem~1.7(1)]{Goel26}.)} For a family $S$ of restricted real-analytic functions on compact rational boxes closed under all partial derivatives (evaluated via analytic extensions at faces and $0$ outside), the structure $\R_S$ is model complete~\cite[Theorem~16.2]{Mil10}. Moreover, the full first-order theory of $(\R; +, \cdot, <, \exp, \log, \arctan, \sin|_{[-M,M]}, \cos|_{[-M,M]})$ ($M \in \Q_{>0}$) is decidable~\cite[Theorem~1.7(1)]{Goel26}.
+\end{enumerate}
+\end{fact}
+
+Next, we record the exact QEG~I, QEG~II, and QEG~III theorems invoked in our upper bounds and reductions.
+In QEG~I and QEG~III, a \emph{budget-$X$ polynomial} ($X \ge 2$) in a fixed number of variables is one whose total degree, per-coefficient absolute logarithmic Weil height, and the degree of the number field generated by its coefficients are each at most $X$.
+Inside a countably saturated nonstandard model with infinite internal scale $u$, write $u^{o(1)} := \{d \ge 0 : d \le u^c\ \forall c \in \Q_{>0}\}$; an internal polynomial is \emph{low} if its budget lies in $u^{o(1)}$, an internal number $x$ is \emph{$1$-moderate} if $\log^+|x| \in u^{o(1)}$ and \emph{$1$-negligible} if $x = 0$ or $|x| \le e^{-d}$ for every $d \in u^{o(1)}$, two tuples are \emph{$1$-congruent} if their supremum-norm difference is $1$-negligible, and a $1$-moderate real tuple $a_0$ is a \emph{real $1$-gap point} if every real-coefficient low polynomial $P$ with $P(a_0)$ $1$-negligible satisfies $P(a_0) = 0$ (equivalently, whenever $P(a_0) \ne 0$, $|P(a_0)| \ge e^{-d}$ for some $d \in u^{o(1)}$).
+
+\begin{fact}[Imported theorems from QEG~I~\cite{HJ26-QEGI} and QEG~II~\cite{HJ26-QEGII}]\label{fact:qeg12}
+We invoke the following results from QEG~I and QEG~II:
+\begin{enumerate}
+  \item \textup{(Schanuel's inequality; OpenAI~\cite[Theorem~1.1]{OAI26-Schanuel} and QEG~I~\cite[Corollary~1.10]{HJ26-QEGI}, recalled in QEG~II~\cite[eq.~(3.1)]{HJ26-QEGII}.)} For any $z_1, \dots, z_s \in \C$,
+  \[
+    \trdeg_{\Q} \Q(z_1, \dots, z_s, e^{z_1}, \dots, e^{z_s}) \ge \dim_{\Q} \operatorname{span}_{\Q}\{z_1, \dots, z_s\}.
+  \]
+  \item \textup{(Uniform Kummer gap points across all dimensions; QEG~I~\cite[Propositions~6.1 and~6.3]{HJ26-QEGI}.)} There exists a single fixed finite list of true first-order set-theoretic sentences $T_{\mathrm{Kum}}$, independent of the dimension $s$, such that in every countably saturated model of $T_{\mathrm{Kum}}$, for every standard $s \ge 1$, every infinite internal scale $u$, and every $z \in \C^s$ with $z_j$ and $e^{\pm z_j}$ all $1$-moderate ($\log^+ \in u^{o(1)}$), there exists $z_0 \in \C^s$ such that $W(z_0) = (z_0, e^{z_0}, e^{-z_0})$ is $1$-congruent to $W(z)$ and its realification $(\RePart W(z_0), \ImPart W(z_0))$ is a real $1$-gap point.
+  \item \textup{(Relative separation of exponential sums; QEG~II~\cite[Theorem~4.2]{HJ26-QEGII}.)} For fixed $m \ge 1, r \ge 0$, there is a computable integer $C(m,r)$ such that for nonzero algebraic $c_i, a_j$, algebraic $\alpha_i$ (generating a joint number field of degree $\le D$ and having log-heights $\le h$), and $M \in \Z^{m \times r}$, setting $w_i = c_i e^{\alpha_i}\prod_{j=1}^r a_j^{M_{ij}}$, $S = \sum_{i=1}^m w_i$, and $B = 2 + D + h + \log(2 + \max|M_{ij}|)$ (with $\max|M_{ij}| := 0$ when $r = 0$), whenever $S \ne 0$ and $I \subseteq \{1,\dots,m\}$ is inclusion-minimal with $\sum_{i \in I} w_i = S$, one has $|S| > e^{-B^{C(m,r)}} \max_{i \in I} |w_i|$.
+  \item \textup{(Binary-index sign evaluation and fixed-order integer zero sets; QEG~II~\cite[Theorems~5.2 and~19.3]{HJ26-QEGII}.)} For every fixed order bound $d$, given an integer LRS $(u_n)$ and binary $n \in \N$, $\sgn(u_n)$ is computable in deterministic $\poly(L + \bits(n))$ bit time (and likewise $\sgn(f(M^n))$ for a fixed-dimension integer matrix $M$ and functional $f$); moreover, the full zero set $\{n \in \N : u_n = 0\}$ is computable in $\FP$.
+  \item \textup{(Fixed-order simple discrete Positivity upper bounds; QEG~II~\cite[Theorem~19.4, Corollary~19.5, Theorem~19.7]{HJ26-QEGII}.)} For every fixed order bound $d$ and every simple real algebraic LRS (with variable field degree, encoded as in \Cref{subsec:encodings}), Ultimate Positivity and Ultimate Strict Positivity are decidable in deterministic $\PTIME$ with a computable binary threshold when true, while Positivity and Strict Positivity belong to $\coNP$. For fixed-dimension diagonalizable rational matrices $A$ and explicit Boolean formulas $\Psi(A^n)$ in rational polynomial signs, nonemptiness is in $\NP$ and universality in $\coNP$.
+  \item \textup{(Minimal zero-block diameter; QEG~II~\cite[Lemma~34.2]{HJ26-QEGII}.)} Let $g_1, \dots, g_r \in \Qbar^\times$ be multiplicatively independent modulo roots of unity, let $M \in \Z^{s \times r}$, and suppose $\sum_{\nu \in E} c_\nu g^{\nu M} = 0$ is a minimal nonempty zero sum ($c_\nu \in \Qbar^\times$, $E \subset \Z^s$ finite). If $B \ge 2$ bounds $|E|$, $\max_{\nu \in E} \|\nu\|_\infty$, the logarithmic heights of all $c_\nu, g_j$, and the degree of their joint number field, then $\max_{\nu, \mu \in E} \|(\nu - \mu)M\|_\infty \le B^{C(s,r)}$ for a computable integer $C(s,r)$ depending only on $s$ and $r$.
+\end{enumerate}
+\end{fact}
+
+\begin{fact}[Imported theorems from QEG~III~\cite{HJ26-QEGIII}]\label{fact:qeg3}
+We invoke the following results from QEG~III:
+\begin{enumerate}
+  \item \textup{(Recursive threshold extraction and path-component extremal transfer; QEG~III~\cite[Lemma~4.1 and Proposition~4.12]{HJ26-QEGIII}.)} Let $T_0$ be a fixed finite true fragment of set theory. If for every standard valid code $a$ and every countably saturated model $\cR \models T_0$, every infinite internal $b \in \N^{\cR}$ satisfies a fixed first-order property $H(\bar a, b)$, then there is a computable function $B(a)$ on valid codes such that $H(a,b)$ holds for all standard $b \ge B(a)$. Furthermore, there exists a single fixed, input- and dimension-independent finite true fragment $T_{\mathrm{leaf}}$ of first-order set theory such that in every countably saturated model of $T_{\mathrm{leaf}}$ (for every standard ambient dimension), on any real analytic integral leaf centered at $p$ with a $1$-congruent real $1$-gap leaf point $a_0$, if a real low polynomial $f$ attains its maximum or minimum at $p$ on the path-connected component of $p$ in the intersection of the leaf with an internally finite family of closed per-polynomial low RCF-definable sets (of uniformly standardly bounded variable count), then $a_0$ lies in that path-connected component and $f(a_0) = f(p)$.
+  \item \textup{(Relative isolated-root nonvanishing on fixed tori; QEG~III~\cite[Theorem~8.4(iii)]{HJ26-QEGIII}.)} On $G = \Gm$ with closed chart $W(z) = (z, e^z, e^{-z})$, there exists a computable $b \ge 8$ such that for all $X \ge 2$, if $z \in \C$ satisfies $\|W(z)\|_\infty \le e^X$ and is relatively isolated in $\{w : \|W(w)\|_\infty \le e^X\}$ among common solutions of closed real budget-$X$ constraints and complex budget-$X$ polynomial equations, then every budget-$X$ polynomial test $Q$ nonvanishing at $z$ obeys $|Q(W(z))| > e^{-X^b}$.
+  \item \textup{(Compact-box first-order decision and definable-constant separation; QEG~III~\cite[Theorem~19.7 and Corollary~19.10(i)]{HJ26-QEGIII}.)} Fix the variable count $s \ge 1$, semiabelian varieties $G_1, \dots, G_r$ over $\Qbar$, algebraic Lie coordinates, closed affine embeddings $x_j : U_j \hookrightarrow \A^{N_j}$, and algebraic-coefficient real affine maps $L_j : \R^s \to \operatorname{Lie}(G_j)_{\C}$ with $\exp_{G_j}(L_j I^s) \subset U_j$, where $I = [-1,1]$, defining $F(t) = (\RePart x_j(\exp_{G_j}(L_j t)), \ImPart x_j(\exp_{G_j}(L_j t)))_{j=1}^r$.
+  \begin{itemize}
+    \item Given any quantifier prefix $Q_1 t_1 \in I \cdots Q_s t_s \in I$ and an explicit Boolean formula $\Phi(t, F(t))$ whose atoms are \emph{dense} binary integer-coefficient polynomial comparisons (of arbitrary degree) of total bit-length $H \ge 2$, its truth value is decidable in deterministic $\poly(H)$ bit time.
+    \item If a bounded first-order formula $\Phi_c(x)$ in this format of total bit-length $H \ge 2$ uniquely specifies $c \in I$, then for every dense $P \in \Z[X]$ of bit-size $\operatorname{size}(P)$, either $P(c) = 0$ or $|P(c)| > 2^{-\poly(H + \operatorname{size}(P))}$, where the exponent polynomial depends solely on $s$ and the fixed ambient data.
+  \end{itemize}
+\end{enumerate}
+\end{fact}

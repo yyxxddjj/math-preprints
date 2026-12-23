@@ -1,0 +1,295 @@
+\section{Elementary Low-Order Hardness Constructions and Bidirectional Continuous Reductions}\label{sec:hardness}
+
+In this section we prove all complexity lower bounds in the paper---establishing the hardness halves of \Cref{thm:disc-dichotomy,thm:cont-dichotomy} and the entirety of \Cref{thm:periodic-hard}---and establish the single-query bidirectional continuous reductions of \Cref{thm:bidirectional}.
+Crucially, every hardness construction in \Cref{subsec:disc6-hard,subsec:cont8-hard,subsec:periodic-hard} is \emph{completely elementary} (using only binary rational arithmetic and Taylor approximations, with zero dependence on QEG).
+
+All four lower bounds reduce from Manders and Adleman's $\NP$-complete binary quadratic Diophantine problem (\Cref{fact:classical}(i), \cite[Theorem~1]{MA78}): given binary positive integers $a, b, c \in \Z_{>0}$, decide whether there exist $p, q \in \Z_{\ge 0}$ such that
+\begin{equation}\label{eq:MA}
+  a p^2 + b q = c.
+\end{equation}
+Any solution satisfies $0 \le p \le \sqrt{c}$ and $0 \le q \le c$.
+Throughout \Cref{subsec:disc6-hard,subsec:cont8-hard,subsec:periodic-hard}, set
+\[
+  H := 2 + \max(a, b, c) \ge 3,
+\]
+and compute in deterministic $\poly(\log H)$ bit time (via Machin's formula and alternating arctangent series) a dyadic rational $R$ satisfying $|R - 1/(2\pi)| \le H^{-80}$, so in particular $1/8 < R < 1/5$.
+
+\subsection{Discrete Order-Six Simple Positivity Is \texorpdfstring{$\coNP$}{coNP}-Complete}\label{subsec:disc6-hard}
+
+\begin{theorem}[Order-$6$ simple discrete Positivity $\coNP$-completeness]\label{thm:disc6-hard}
+For every fixed order bound $d \ge 6$, Positivity and Strict Positivity for simple integer recurrences are $\coNP$-complete.
+Hardness already holds simultaneously for recurrences that have minimal order $6$, are non-degenerate, have six distinct Gaussian-integer characteristic roots with a unique positive real dominant root of positive coefficient, have $u_n \ne 0$ for all $n \ge 0$, and are paired with an explicit polynomial-bit cutoff $N$ guaranteeing $u_n > 0$ for all $n \ge N$.
+\end{theorem}
+
+\begin{proof}
+The $\coNP$ upper bound for every fixed order bound $d$ follows from QEG~II (\Cref{fact:qeg12}(v), \cite[Corollary~19.5 and Theorem~19.7]{HJ26-QEGII}; for bounded prefixes, guess $n \le N$ and invoke \Cref{fact:qeg12}(iv), \cite[Theorem~5.2]{HJ26-QEGII}).
+
+For $\coNP$-hardness, we reduce~\eqref{eq:MA} to the existence of a strictly negative term.
+Set
+\[
+  L := H^{16}, \qquad \eta := 2 H^{-8}, \qquad U := 2a R^2 L^2, \qquad V := U - c, \qquad r := 1 + \frac{b}{LV} > 1.
+\]
+Since $R > 1/8$ and $c < H \ll L^2/64$, we have $V \ge U/2 \ge L^2/64$.
+Compute a dyadic rational $v$ satisfying $|v - \tan(\pi/L)| \le L^{-5}/4$ (via origin Taylor series of $\sin$ and $\cos$ in $\poly(\log H)$ bit time), and set
+\[
+  z := \frac{1 + \ii v}{1 - \ii v} \in \Q(\ii).
+\]
+Then $|z| = 1$, and since the Cayley map $t \mapsto (1+\ii t)/(1-\ii t)$ has derivative modulus $2/(1+t^2) \le 2$ on $\R$,
+\begin{equation}\label{eq:z-approx}
+  \bigl|z - e^{2\pi\ii/L}\bigr| \le L^{-5}.
+\end{equation}
+Because $0 < \arg z < \pi/4$ and the only roots of unity in $\Q(\ii)$ are $\{\pm 1, \pm \ii\}$, $z$ is not a root of unity.
+
+Define the rational sequence
+\begin{equation}\label{eq:disc6-vn}
+  h_n := V r^n - U \RePart(z^n), \qquad v_n := h_n^2 - \eta \qquad (n \ge 0).
+\end{equation}
+Expanding $v_n$ yields
+\begin{equation}\label{eq:disc6-exp}
+  v_n = V^2 (r^2)^n - UV\bigl((rz)^n + (r\bar z)^n\bigr) + \frac{U^2}{4}\bigl((z^2)^n + (\bar z^2)^n\bigr) + \Bigl(\frac{U^2}{2} - \eta\Bigr)\cdot 1^n.
+\end{equation}
+The six roots $r^2, rz, r\bar z, z^2, \bar z^2, 1 \in \Q(\ii)$ fall into three distinct modulus layers $r^2 > r > 1$; intra-layer ratios are nonzero integer powers of $z$, none of which is a root of unity.
+All six coefficients are strictly nonzero (as $U^2/2 > \eta$), so by Vandermonde independence the minimal order is exactly $6$, the recurrence is simple and non-degenerate, and $r^2$ is the unique dominant root (with positive coefficient $V^2$).
+Moreover, $h_n \in \Q$ while $\eta = 2(H^{-4})^2 \notin \Q^2$ (since $\sqrt{2} \notin \Q$), so $v_n \ne 0$ for every $n \ge 0$.
+
+By Bernoulli's inequality, for every $n \ge 0$,
+\[
+  h_n \ge V\bigl(1 + n(r-1)\bigr) - U = \frac{bn}{L} - c.
+\]
+Hence for all $n \ge N := L(c+1)$, we have $h_n \ge 1$ and $v_n > 0$.
+On the prefix $0 \le n < N \le LH$, define $X_n := 2R^2 L^2(1 - \cos(2\pi n/L))$ and $D_n := a X_n + bn/L - c$.
+
+\begin{lemma}[Uniform prefix approximation]\label{lem:disc6-err}
+For all $0 \le n < N$, $|h_n - D_n| \le H^{-23}$.
+Writing $n = Lq + p$ with $q \in \Z_{\ge 0}$ and centered remainder $|p| \le L/2$, we have $X_n \ge p^2/4$; if in addition $|p| \le 4H$, then $|X_n - p^2| \le H^{-18}$.
+\end{lemma}
+
+\begin{proof}
+Set $w := r - 1 = b/(LV)$.
+For $0 \le n < N \le LH$, we have $0 \le nw \le H^2/V \le 64 H^2/L^2 < 1$.
+Since $(1+w)^n \le e^{nw}$ and $e^u - 1 - u \le u^2$ for $0 \le u \le 1$, we obtain
+\[
+  0 \le V\bigl((1+w)^n - 1 - nw\bigr) \le V(nw)^2 \le \frac{H^4}{V} \le \frac{64 H^4}{L^2} = 64 H^{-28}.
+\]
+By~\eqref{eq:z-approx} and telescoping on the unit circle, $U|\RePart(z^n) - \cos(2\pi n/L)| \le U n L^{-5} \le \frac{2}{25} H^2 L^{-2} = \frac{2}{25} H^{-30}$.
+Since $H \ge 3$ gives $H^5 = 243 > 65$, the sum is at most $H^{-23}$, proving $|h_n - D_n| \le H^{-23}$.
+Next, for $|\theta| \le \pi$, $1 - \cos\theta = 2\sin^2(\theta/2) \ge 2\theta^2/\pi^2$; at $\theta = 2\pi p/L$, this gives $1 - \cos(2\pi p/L) \ge 8 p^2/L^2$, hence $X_n \ge 16 R^2 p^2 \ge p^2/4$.
+Finally, by $|1 - \cos\theta - \theta^2/2| \le \theta^4/24$, for $|p| \le 4H$ we have
+\[
+  |X_n - p^2| \le \bigl|(2\pi R)^2 - 1\bigr| p^2 + \frac{2 R^2 (2\pi)^4 p^4}{24 L^2}
+  \le 20 H^{-80} (4H)^2 + 6(4H)^4 H^{-32} \le H^{-18},
+\]
+using $H \ge 3$ (so $H^{10} = 59049 > 1537$).
+\end{proof}
+
+We now verify the equivalence with~\eqref{eq:MA}.
+If $ap^2 + bq = c$ with $p, q \in \Z_{\ge 0}$, set $n := Lq + p$; then $0 \le n < N$ and $p \le \sqrt{c} < H$, so \Cref{lem:disc6-err} gives
+\[
+  |h_n| \le |h_n - D_n| + a|X_n - p^2| + \frac{bp}{L} \le H^{-23} + H^{-17} + H^{-14} \le 3H^{-14}.
+\]
+Thus $h_n^2 \le 9H^{-28} < 2H^{-8} = \eta$, giving $v_n < 0$.
+Conversely, suppose $v_n < 0$.
+Then $0 \le n < N$ and $|h_n| < \sqrt{2} H^{-4} < 2H^{-4}$, whence $|D_n| < 3H^{-4}$.
+Write $n = Lq + p$ with $|p| \le L/2$; since $n \ge 0$, we have $q \ge 0$.
+Because $bn/L \ge 0$, $a X_n \le c + 3H^{-4} < H$, so \Cref{lem:disc6-err} yields $|p| \le 2\sqrt{H} \le 4H$ and $|X_n - p^2| \le H^{-18}$.
+Therefore
+\[
+  |ap^2 + bq - c| \le |D_n| + a|X_n - p^2| + \frac{b|p|}{L} \le 3H^{-4} + H^{-17} + 4H^{-14} < 1.
+\]
+Since the left-hand side is an integer, $a|p|^2 + bq = c$, yielding a nonnegative integer solution $(|p|, q)$ to~\eqref{eq:MA}.
+
+To produce an integer recurrence, let $B \in \Z_{>0}$ clear all rational denominators of the real and imaginary parts of the six roots in~\eqref{eq:disc6-exp}, let $D \in \Z_{>0}$ clear the denominators of the six amplitudes, and set $u_n := D B^n v_n$.
+All six scaled roots are distinct Gaussian integers closed under conjugation, so their monic product lies in $\Z[X]$ with nonzero constant term; all terms $u_n$ are integers with the same sign as $v_n$, computable in $\poly(\log H)$ bit time.
+Finally, $u_0 = D(c^2 - 2H^{-8}) \in \Z$ forces $H^8 \mid 2D$, hence $u_0 \ge H^8/2 - 1$, so $\log N = O(\log(2 + |u_0|))$ is polynomial in the bit-length of the recurrence itself.
+\end{proof}
+
+\subsection{Continuous Order-Eight Skolem and Positivity Hardness}\label{subsec:cont8-hard}
+
+\begin{theorem}[$8$-dimensional simple continuous Skolem/Positivity hardness]\label{thm:cont8-hard}
+For every fixed dimension bound $d \ge 8$, on both $[0,1]$ and $\R_{\ge 0}$, Continuous Skolem is $\NP$-hard and Continuous Positivity (weak and strict) is $\coNP$-hard.
+Hardness already holds for $8$-dimensional integer matrices $A$ and integer vectors $b, c$ such that $A$ has $8$ distinct Gaussian-integer eigenvalues, imaginary parts of $\Q$-rank~$1$, and a unique real eigenvalue of largest real part (and optionally all eigenvalues in the open left half-plane, yielding asymptotic stability).
+\end{theorem}
+
+\begin{proof}
+Keep $H, R, L = H^{16}, U = 2aR^2L^2, V = U - c$ from \Cref{subsec:disc6-hard}, and set
+\[
+  \lambda := \frac{bR}{LV} > 0, \qquad K := H^{120}, \qquad \eta := H^{-8},
+\]
+\begin{equation}\label{eq:cont8-F}
+  G(t) := V e^{\lambda t} - U\cos(t/L), \qquad F(t) := G(t)^2 + K(1 - \cos t) - \eta.
+\end{equation}
+Since $e^{\lambda t} \ge 1 + \lambda t$, we have $G(t) \ge bRt/L - c$ for all $t \ge 0$, so $G(t) > 1$ and $F(t) > 0$ for all $t \ge 8LH$.
+On $[0, 8LH + 4]$, we have $\lambda(8LH+4) \le 2H^2/V < 1/2$, whence $|G(t)| \le 4HL^2$ and $|G'(t)| \le 4HL$.
+At every grid point $2\pi n \in [0, 8LH + 4]$ ($n \in \Z_{\ge 0}$), using $e^x - 1 - x \le x^2$ ($0 \le x \le 1$) and $|2\pi R - 1| \le 2\pi H^{-80}$ gives
+\begin{equation}\label{eq:cont8-grid}
+  \Bigl|G(2\pi n) - \bigl(2aR^2L^2(1 - \cos(2\pi n/L)) + bn/L - c\bigr)\Bigr| \le \frac{4H^4}{V} + 2H^2|2\pi R - 1| \le H^{-20}.
+\end{equation}
+Notice $F(0) = c^2 - \eta > 0$.
+
+If $ap^2 + bq = c$ ($p, q \in \Z_{\ge 0}$), set $n := Lq + p$ and $t := 2\pi n < 8LH$; by \Cref{lem:disc6-err} and~\eqref{eq:cont8-grid}, $|G(2\pi n)| \le 3H^{-14}$, so $F(2\pi n) < 0$.
+By the intermediate value theorem, $F$ has a zero (and negative values) in $[0, 8LH]$.
+Conversely, if $F(t) \le 0$ for some $t \ge 0$, then $t < 8LH$, $|G(t)| \le H^{-4}$, and $1 - \cos t \le \eta / K = H^{-128}$.
+Let $2\pi n$ ($n \in \Z_{\ge 0}$) be closest to $t$; since $1 - \cos(t - 2\pi n) \ge 2(t - 2\pi n)^2/\pi^2$, we have $|t - 2\pi n| \le \pi\sqrt{\eta/(2K)} < 3 H^{-64}$.
+By $|G'| \le 4HL$, $|G(2\pi n)| < 2H^{-4}$, so the bracket in~\eqref{eq:cont8-grid} has modulus $< 3H^{-4}$.
+Writing $n = Lq + z$ with $q \ge 0$ and $|z| \le L/2$, nonnegativity of $a X_n$ and $bn/L$ forces $bn/L < c + 1$ (so $n < L(c+1)$) and $a X_n < H$.
+\Cref{lem:disc6-err} then gives $|z| \le 4H$ and $|X_n - z^2| \le H^{-18}$, whence $|az^2 + bq - c| < 1$, yielding a solution $(|z|, q)$ to~\eqref{eq:MA}.
+
+Expanding~\eqref{eq:cont8-F} exhibits exactly eight distinct eigenvalues:
+\[
+  2\lambda, \quad 0, \quad \lambda \pm \ii/L, \quad \pm 2\ii/L, \quad \pm \ii,
+\]
+all with nonzero amplitudes and rational imaginary parts (rank~$1$).
+Realize $F$ by $2 \times 2$ real rotation-scaling blocks and two $1 \times 1$ real blocks.
+Choose an integer time-scale factor $T \ge 8LH + 4$ (of bit-length $O(\log H)$) clearing the denominators of $\lambda$ and $1/L$, and replace $F(t)$ by $F(Ts)$: then $[0, 1]$ covers $[0, T] \supset [0, 8LH]$ (so $[0,1]$ and $\R_{\ge 0}$ are equivalent), and all eight eigenvalues become distinct Gaussian integers.
+Clearing the common positive denominator of the amplitudes produces integer vectors $b, c$.
+Finally, replacing $A$ by $A - M_0 I_8$ for an integer $M_0 > 2\lambda T$ multiplies $F(Ts)$ by the strictly positive factor $e^{-M_0 s}$, shifting all eigenvalues into the open left half-plane without altering zeros or signs.
+\end{proof}
+
+\subsection{Skew-Symmetric Periodic, Pure Cosine, Chebyshev, and Sparse Unit-Circle Hardness}\label{subsec:periodic-hard}
+
+We now prove \Cref{thm:periodic-hard}, obtaining $\NP$/$\coNP$-completeness even for purely periodic norm-preserving dynamics (where bounded-window existence, half-line existence, and unbounded returns all coincide).
+
+\thmperiodichard*
+
+\begin{proof}
+Upper bounds follow from \Cref{thm:cont-NP-sharpP} (both systems are fixed-dimension diagonalizable with frequency $\Q$-rank~$1$).
+All lower bounds reduce from~\eqref{eq:MA} with $H = 2 + \max(a,b,c) \ge 3$ and $|R - 1/(2\pi)| \le H^{-80}$.
+
+\paragraph{Part (i): $11$-dimensional skew-symmetric purely periodic system.}
+Set the \emph{even} integer $L := 2H^{16}$, the \emph{odd} integer $M := 2H^{48} + 1$, $U := 2aR^2 L^2$, $V := U - c$, $K := H^{100}$, and $\eta := H^{-8}$.
+Define
+\begin{gather*}
+  Y(t) := R M \sin t, \qquad W(t) := Y(t) - \frac{c}{2}\cos t, \qquad G(t) := V\cos t - U\cos(Mt) + b Y(t), \\
+  F(t) := G(t)^2 + K\bigl(1 - \cos(LM t)\bigr) + \eta\Bigl(W(t)^2 - \frac{(c+1)^2}{4}\Bigr).
+\end{gather*}
+Because $M$ is odd and $L$ is even, $Y(t+\pi) = -Y(t)$, $W(t+\pi) = -W(t)$, $G(t+\pi) = -G(t)$, and $\cos(LM(t+\pi)) = \cos(LMt)$, so $F$ is $\pi$-periodic.
+Expanding products eliminates all odd frequencies, leaving only the constant term and the five distinct positive integer frequencies
+\[
+  2 < M - 1 < M + 1 < 2M < LM,
+\]
+with rational cosine and sine amplitudes.
+Five $2 \times 2$ skew-symmetric blocks $\left(\begin{smallmatrix}0 & -\omega \\ \omega & 0\end{smallmatrix}\right)$ plus a $1 \times 1$ zero block realize $F$ in dimension $11$ with $11$ distinct eigenvalues.
+
+Notice $F(0) = c^2 - \eta(2c+1)/4 > 0$.
+If $ap^2 + bq = c$ ($p,q \in \Z_{\ge 0}$), set $s := Lq + p$ and $t := 2\pi s/(LM)$; then $0 < t \le 8H/M$ and $\cos(LMt) = 1$.
+Since $|Y(t) - s/L| \le M|t| H^{-80} + RM|t|^3/6 \le H^{-40}$ and $|V(\cos t - 1)| \le HL^2 t^2/2 < H^{-40}$, we have $|Y(t) - q| \le 2H^{-15}$ and $G(t) = U(1-\cos(Mt)) + bY(t) - c + V(\cos t - 1)$, whence $|G(t)| \le 4H^{-14}$ by the same Taylor estimate as in \Cref{lem:disc6-err} (which holds verbatim for $L = 2H^{16} \ge H^{16}$).
+Moreover, $|W(t) - (q - c/2)| \le 3H^{-15}$, so $W(t)^2 - (c+1)^2/4 \le -1/4$ and hence $F(t) < 0$.
+Conversely, if $F(t) \le 0$, translate by $\pi$-periodicity into $[-\pi/2, \pi/2]$.
+Then $|W(t)| \le (c+1)/2$, $|Y(t)| \le c + 1/2 < H$, $|G(t)| \le H^{-3}$, and $1 - \cos(LMt) \le H^{-106}$.
+From $|\sin t| \ge 2|t|/\pi$ and $R > 1/8$, we get $|t| \le 13H/M$.
+Writing $s := LMt/(2\pi)$, we obtain $|Y - s/L| \le H^{-40}$, $|V(\cos t - 1)| \le H^{-40}$, and $|W - (Y - c/2)| \le H^{-40}$.
+Write $s = Lq + z + v$ with $q, z \in \Z$, $|z| \le L/2$, and $|v| \le H^{-53}$ (from $1 - \cos(2\pi s) \ge 8\dist(s, \Z)^2$).
+Since $Y \ge -1/2 - H^{-40}$, we have $U(1 - \cos(Mt)) \le 2H$; using $1 - \cos(2\pi(z+v)/L) \ge 8\dist(z+v, L\Z)^2/L^2$ and $1$-Lipschitzness of $\dist(\cdot, L\Z)$ gives $|z| \le 4H$.
+Taylor expansion (as in \Cref{lem:disc6-err}) gives $|U(1-\cos(Mt)) - az^2| \le H^{-17}$ and $|Y - q| \le 5H^{-15}$ (forcing $q \ge 0$), so $|az^2 + bq - c| < 1$ and hence $az^2 + bq = c$.
+Because every interval of length $\pi$ covers a full period, replacing $t$ by $4t$ and clearing positive rational denominators of amplitudes gives an $11$-dimensional integer skew-symmetric instance for both $[0,1]$ and $\R_{\ge 0}$ (with zero existence equivalent to unbounded zeros and nonnegativity equivalent to ultimate nonnegativity).
+
+\paragraph{Part (ii): $15$-dimensional pure cosine sum, Chebyshev, and sparse unit-circle polynomials.}
+Set $L := H^{16}$, $N := 4H^{24}$, $K := H^{80}$, $\eta := H^{-8}$, and define the pure cosine sum
+\[
+  Y(t) := -RN\cos t, \qquad X(t) := 2R^2 L^2\bigl(1 - \cos(Nt)\bigr),
+\]
+\[
+  f(t) := \bigl(a X(t) + b Y(t) - c\bigr)^2 + K\bigl(1 - \cos(LN t)\bigr) + \eta\Bigl(\bigl(Y(t) - \tfrac{c}{2}\bigr)^2 - \bigl(\tfrac{c+1}{2}\bigr)^2\Bigr).
+\]
+Writing $t = \pi/2 + u$ and $s = LNu/(2\pi)$, divisibility $4 \mid N$ yields the exact identities $Y = RN\sin u$, $X = 2R^2L^2(1 - \cos(2\pi s/L))$, and $\cos(LNt) = \cos(2\pi s)$.
+For $|u| \le 4H^{-23}$, we have $|Y - s/L| \le N|u|H^{-80} + RN|u|^3/6 \le H^{-36}$; and for $s = Lq + z + v$ with $|z| \le 4H$ and $|v| \le H^{-43}$, setting $w = z + v$ ($|w| \le 5H$) gives
+\[
+  |X - z^2| \le \bigl|(2\pi R)^2 - 1\bigr| w^2 + |v|(2|z|+|v|) + \frac{R^2(2\pi)^4 |w|^4}{12 L^2} \le H^{-18}.
+\]
+If $ap^2 + bq = c$ ($p,q \ge 0$), take $t = \frac{\pi}{2} + \frac{2\pi}{N}(q + p/L) \in [0,\pi]$ (so $s = Lq + p$, $|u| \le 4H^{-23}$).
+Then $|X - p^2| \le H^{-18}$, $|Y - q| \le 2H^{-15}$, $|aX + bY - c| \le 3H^{-14}$, and since $0 \le q \le c$ ($c \ge 1$) we have $|Y - c/2| \le c/2 + 2H^{-15}$, whence
+\[
+  \bigl(Y - \tfrac{c}{2}\bigr)^2 - \bigl(\tfrac{c+1}{2}\bigr)^2 \le -\frac{c}{2} - \frac{1}{4} + 2c H^{-15} + 4H^{-30} \le -\frac{3}{4} + 2H^{-14} + 4H^{-30} < -\frac{1}{4}.
+\]
+Thus $f(t) \le 9H^{-28} - \eta/4 < 0$, while $f(0) > 0$ (since $Y(0) = -RN < -1/2$), yielding a zero in $[0,4]$.
+Conversely, if $f(t) \le 0$, evenness and $2\pi$-periodicity move $t$ into $[0, \pi]$, giving $-1/2 \le Y \le c + 1/2$, $|aX + bY - c| \le H^{-3}$, and $1 - \cos(2\pi s) \le H^{-86}$.
+Hence $|u| \le 4H^{-23}$, $s = Lq + z + v$ with $|z| \le L/2$ and $|v| \le H^{-43}$, $aX < 2H \implies |z| \le |v| + \sqrt{8H} \le 4H$, $|X - z^2| \le H^{-18}$, $|Y - q| \le 5H^{-15}$ (forcing $q \ge 0$), and $|az^2 + bq - c| < 1$, yielding a solution $(|z|, q)$ to~\eqref{eq:MA}.
+
+Expanding $f$ via product-to-sum identities leaves only the constant term and the seven distinct positive integer cosine frequencies
+\[
+  1 < 2 < N - 1 < N < N + 1 < 2N < LN.
+\]
+Clearing the positive rational denominator of coefficients yields a $15$-dimensional integer skew-symmetric realization (with initial vectors $(1,0)$ in each $2 \times 2$ rotation block), and scaling $t \mapsto 4t$ covers $[0,\pi] \subset [0,4]$ on $[0,1]$.
+Substituting $T_n(\cos t) = \cos(nt)$ immediately gives the $8$-term Chebyshev completeness on $[-1,1]$.
+Finally, replacing each $\cos(n_j t)$ by $(z^{n_j} + z^{-n_j})/2$ and multiplying by $2z^{LN}$ produces a reciprocal sparse integer polynomial with at most $15$ nonzero terms whose unit-circle roots correspond bijectively to the real zeros of $f$; conversely, for any sparse integer polynomial $p(z)$ of at most $15$ terms, $|p(e^{\ii t})|^2$ is a fixed-frequency cosine sum (at most $\binom{15}{2} + 1$ frequencies), placing unit-circle root testing in $\NP$ by \Cref{thm:cont-NP-sharpP}.
+\end{proof}
+
+\subsection{Single-Query Bidirectional Reductions Between Continuous Skolem and Positivity}\label{subsec:bidirectional}
+
+We now prove \Cref{thm:bidirectional}, constructing an explicit decaying exponential margin $\gamma e^{-Mt}$ that separates zeros from strict negativity over the entire half-line $\R_{\ge 0}$ for arbitrary Jordan blocks.
+
+\thmbidirectional*
+
+\begin{proof}
+We establish two auxiliary lemmas: a uniform exponential lower bound on nonzero short-window minima across the whole half-line, and an explicit origin-protection interval.
+
+\begin{lemma}[Short-window extremal lower bound]\label{lem:short-min}
+There exists a recursively computable function $n \mapsto C_n \in \Z_{\ge 1}$ with the following property.
+Given a real algebraic continuous system $f(t) = c^{\mathsf{T}} e^{tA} b$ of dimension at most $n$ and total bit-length $L \ge 2$, one can compute a dyadic step $h = 2^{-b_{\mathrm{step}}} \in (0, 1]$ with $b_{\mathrm{step}} \le L^{C_n}$ such that for every integer $j \ge 0$ and $t_0 := jh$, setting
+\[
+  m_1(t_0) := \min_{t \in [t_0, t_0 + h]} f(t), \qquad m_2(t_0) := \min_{t \in [t_0, t_0 + h]} f(t)^2,
+\]
+whenever $m_i(t_0) \ne 0$ ($i \in \{1, 2\}$) we have
+\begin{equation}\label{eq:short-min}
+  |m_i(t_0)| \ge \exp\bigl(-2^{L^{C_n}}(1 + t_0)\bigr).
+\end{equation}
+More generally, for any recursively computable exponent $D_n \ge 1$, there is a recursively computable $C_n'$ such that~\eqref{eq:short-min} holds (with $C_n'$ in place of $C_n$) for any dyadic refinement $h' = 2^{-b'_{\mathrm{step}}} \le h$ satisfying $b'_{\mathrm{step}} \le L^{D_n}$.
+\end{lemma}
+
+\begin{proof}
+Compute the spectral representation~\eqref{eq:cont-spectral} of $f$ (preserving all polynomials $P_\nu, Q_\nu$ of degree $< n$) with real algebraic data of bit-length $\le L^{c_1(n)}$ for a computable $c_1(n)$, and pick $h = 2^{-b_{\mathrm{step}}} \le 1$ so that $|a_\nu| h, |b_\nu| h \le 1$ for all $\nu$ (achievable directly from $\|A\|_\infty \le n(1+2^L)$ with $b_{\mathrm{step}} = O(L + \log n)$).
+Write $t = t_0 + \tau$ with $\tau \in [0, h]$.
+Reduce each $b_\nu t_0$ modulo $2\pi$ to $[-\pi, \pi]$ via an integer $q_\nu$ of bit-length $O(L^{c_1(n)} + \log(2+t_0))$; then $\cos(b_\nu t_0), \sin(b_\nu t_0), \cos(b_\nu \tau), \sin(b_\nu \tau)$, and $e^{a_\nu \tau}$ are all restricted $\cS$-functions, while $t_0$ and $P_\nu(t_0+\tau), Q_\nu(t_0+\tau)$ are real algebraic operations.
+Treating $y_\nu := e^{a_\nu t_0}$ as positive ray variables, both $m_1(t_0)$ and $m_2(t_0)$ are given by fixed parameter-free $\cS$-definable total functions $F_i(z, y)$ (using the existential/universal definition of a minimum on $[0, h]$, defaulting to $0$ on invalid parameters) whose frozen parameters $z$ are defined from real algebraic inputs of bit-length $(L + \log(2+t_0))^{O_n(1)}$.
+By \Cref{cor:monomial-gap}, we effectively compute $b_0(n)$ such that~\eqref{eq:short-min} holds for all $t_0 \ge T_n := 2^{L^{b_0(n)}}$.
+
+For $0 \le t_0 \le T_n$, embed the problem directly into the closed exponential graph $W(\C^{n+1})$ of $\Gm^{n+1}$ with Lie coordinates $z_0 = t$ and $z_\nu = \lambda_\nu t$ (for each distinct eigenvalue $\lambda_\nu$ of $A$), bound by closed real linear relations and $t_0 \le t \le t_0 + h$.
+Then $f(t)$ and $f(t)^2$ are real polynomials of degree $\le 2n$ in $Y = (\RePart W, \ImPart W)$, and since $t \le T_n + 1$ and $|\lambda_\nu| \le 2^{L^{O_n(1)}}$, setting $X := 2^{L^{b_1(n)}}$ with a computable $b_1(n)$ ensures $\|W\|_\infty \le e^X$ and puts all constraint and objective polynomials within budget $X$ (note $h(t_0) = O(L^{b_0(n)} + b_{\mathrm{step}}) \ll X$).
+By \Cref{lem:ext-gap}, every nonzero $m_i(t_0)$ satisfies $|m_i(t_0)| > e^{-X^{b_{n+1}}} = \exp(-2^{b_{n+1} L^{b_1(n)}})$, which satisfies~\eqref{eq:short-min} upon taking $C_n$ large enough to dominate both regimes.
+\end{proof}
+
+\begin{lemma}[Origin protection]\label{lem:origin-prot}
+There exists a recursively computable function $n \mapsto d_n \in \Z_{\ge 1}$ such that for every non-identically-zero $f(t) = c^{\mathsf{T}} e^{tA} b$ of dimension $\le n$ and bit-length $L \ge 2$, one can compute $b_0 = 2^{-L^{d_n}}$ and a positive dyadic rational $\gamma \in (0, 1)$ of bit-length $L^{O_n(1)}$ such that $f$ has constant strict sign on $(0, b_0]$; moreover, if $f(0) \ne 0$, then $f(t)^2 > 2\gamma$ for all $t \in [0, b_0]$.
+\end{lemma}
+
+\begin{proof}
+By Cayley--Hamilton, some minimal $j < n$ has $u_j := c^{\mathsf{T}} A^j b \ne 0$.
+Standard algebraic norm bounds give a computable integer $H = L^{O_n(1)}$ such that $|u_j|/j! \ge 2^{-H}$ and $|u_k|/k! \le 2^{(k+1)H}$ for all $k \ge 0$.
+For $0 < t \le 2^{-(n+5)H}$, we have $2^H t < 1/2$, so
+\[
+  \biggl|\frac{f(t)}{t^j} - \frac{u_j}{j!}\biggr| \le \sum_{k > j} 2^{(k+1)H} t^{k-j} \le 2^{(j+2)H + 1} t \le 2^{-4H+1} < 2^{-H-1}.
+\]
+Thus $f$ maintains the strict sign of $u_j$ throughout $(0, 2^{-(n+5)H}]$, and when $j = 0$, $|f(t)| \ge 2^{-H-1}$ on $[0, 2^{-(n+5)H}]$.
+Taking $\gamma := 2^{-2H-4}$ and shrinking $b_0 \le 2^{-(n+5)H}$ to the form $2^{-L^{d_n}}$ completes the proof.
+\end{proof}
+
+\paragraph{Completion of \Cref{thm:bidirectional}.}
+Given $f(t) = c^{\mathsf{T}} e^{tA} b$ of dimension $d \le n$, first test $f \equiv 0$ (checking $c^{\mathsf{T}} A^j b = 0$ for $0 \le j < d$).
+For $f \not\equiv 0$, invoke \Cref{lem:origin-prot} to obtain $b_0 = 2^{-L^{d_n}}$ and $\gamma = 2^{-2H-4}$.
+Then invoke \Cref{lem:short-min} with the step refined to $h' := 2^{-\max(b_{\mathrm{step}}, L^{d_n})}$ (so $b_0$ is an exact integer multiple of $h'$; this creates no circularity since $b_0$ depends only on origin derivatives, and $b_{\mathrm{step}}' \le L^{C_n'}$ remains computable).
+Set $A_0 := 2^{L^{C_n'}}$ and the positive integer $M := \lceil 4 A_0 (1 + b_0^{-1}) \rceil$, so that $M t \ge 4 A_0 (1 + t)$ for every $t \ge b_0$, while $\log_2 M = L^{O_n(1)}$.
+
+\begin{itemize}
+  \item \emph{Reduction $\ProbZ \le_m \ProbNeg$:} If $f \equiv 0$, output the constant $-1$. Otherwise define
+  \[
+    g(t) := f(t)^2 - \gamma e^{-Mt}.
+  \]
+  If $f(t_*) = 0$ for some $t_* \ge 0$, then $g(t_*) = -\gamma e^{-M t_*} < 0$.
+  Conversely, if $f$ has no zeros on $\R_{\ge 0}$, then $f(0) \ne 0$, so $g(t) > 2\gamma - \gamma > 0$ on $[0, b_0]$ by \Cref{lem:origin-prot}; and every $t \ge b_0$ lies in a grid interval $[t_0, t_0 + h']$ ($t_0 = jh' \ge b_0$) on which $m_2(t_0) > 0$, so \Cref{lem:short-min} gives $f(t)^2 \ge e^{-A_0(1+t_0)} > \gamma e^{-Mt}$, hence $g(t) > 0$ everywhere.
+  \item \emph{Reduction $\ProbNeg \le_m \ProbZ$:} If $f \equiv 0$, output the constant $1$; if $f(0) < 0$, or if $f(0) = 0$ and the leading nonzero derivative $u_j < 0$ (detected in \Cref{lem:origin-prot}), output a fixed instance with a zero (e.g., constant $0$).
+  Otherwise $f(0) \ge 0$ and $f(t) > 0$ on $(0, b_0]$; define
+  \[
+    h_1(t) := f(t) + \gamma e^{-Mt}.
+  \]
+  Clearly $h_1(0) \ge \gamma > 0$.
+  If $f(t) \ge 0$ for all $t \ge 0$, then $h_1(t) > 0$ everywhere.
+  If $f$ attains a negative value, it must do so on $[b_0, \infty)$; pick a grid interval $[t_0, t_0 + h']$ ($t_0 = jh' \ge b_0$) with $m_1(t_0) < 0$ attained at $t_* \in [t_0, t_0 + h']$.
+  By \Cref{lem:short-min}, $f(t_*) \le -e^{-A_0(1+t_0)} < -\gamma e^{-Mt_*}$, so $h_1(t_*) < 0$, and the intermediate value theorem yields a zero of $h_1$ in $(0, t_*)$.
+\end{itemize}
+
+\paragraph{Matrix realization and bit complexity.}
+Because $A \otimes I_d$ and $I_d \otimes A$ always commute (for arbitrary Jordan blocks), $e^{t(A \otimes I_d + I_d \otimes A)} = e^{tA} \otimes e^{tA}$, whence $(c \otimes c)^{\mathsf{T}} e^{t(A \otimes I_d + I_d \otimes A)} (b \otimes b) = f(t)^2$.
+Taking the direct sum with a $1 \times 1$ block $[-M]$ realizes $g$ in dimension $d^2 + 1$ and $h_1$ in dimension $d + 1$, without ever writing irrational eigenvalues into the output matrices.
+Multiplying the output functional by the positive denominator $2^{2H+4}$ of $\gamma$ preserves rational or integer inputs; for real algebraic inputs in fixed dimension $d$, computing the entries of $A \otimes I_d + I_d \otimes A$, $b \otimes b$, and $c \otimes c$ via bivariate resultants and isolating-interval refinement takes deterministic $\poly(L)$ bit time.
+For variable $d$, all exponents and finite tables are recursively computable in $d$, giving uniform computability.
+\end{proof}

@@ -1,0 +1,236 @@
+\section{Sharp State-Count Thresholds and Value Approximation for Markov Chains}\label{sec:markov}
+
+In this section we prove \Cref{thm:markov-dichotomy,thm:markov-nonlimit}.
+Throughout this section, we adhere strictly to the \emph{row-distribution convention}: a discrete-time Markov chain has rational row-stochastic matrix $P \in \Q_{\ge 0}^{d \times d}$ ($P\one = \one$), a CTMC has rational generator matrix $Q \in \Q^{d \times d}$ (nonnegative off-diagonal entries, $Q\one = 0$), $x \in \Q_{\ge 0}^{1 \times d}$ is a row initial distribution ($x\one = 1$), $b \in \Q^d$ is a column observation vector (in particular $b \in \{0,1\}^d$ for a target state set), and $p_n = x P^n b$, $p(t) = x e^{tQ} b$.
+
+\subsection{Order-Preserving Strictly Positive Ergodic Realization}\label{subsec:markov-embed}
+
+Adapting Vahanwala's $k \mapsto k+1$ ergodic embedding~\cite[Theorem~1]{Vah24} via an explicit similarity transformation, we preserve simple spectra, exact initial steps ($n=0, t=0$), distinct source/target states, and uniform or fixed stationary thresholds in both discrete and continuous time.
+
+\begin{proposition}[Strictly positive ergodic realization of order-$k$ linear systems]\label{prop:markov-embed}
+Let $k \ge 1$, $A \in \Q^{k \times k}$, and $u, x_0 \in \Q^k$ with $u^{\mathsf{T}} x_0 > 0$.
+Let $\pi \in \Q_{>0}^{1 \times (k+1)}$ be any strictly positive rational row probability vector ($\pi \one = 1$), and fix source and target indices $i, j \in \{1, \dots, k+1\}$.
+Set $\alpha := (\ind{i=j} - \pi_j)/(u^{\mathsf{T}} x_0) \ne 0$.
+Then in deterministic polynomial bit time one can construct a rational strictly positive row-stochastic matrix $P \in \Q_{>0}^{(k+1) \times (k+1)}$ (with unique stationary distribution $\pi$), a rational generator matrix $Q \in \Q^{(k+1) \times (k+1)}$ with strictly positive off-diagonal entries (and stationary distribution $\pi$), a rational $\tau > 0$, and an integer $a > 0$ such that
+\begin{equation}\label{eq:markov-realize}
+  (P^n)_{ij} - \pi_j = \alpha \tau^n\, u^{\mathsf{T}} A^n x_0 \quad (\forall n \ge 0), \qquad
+  (e^{tQ})_{ij} - \pi_j = \alpha e^{-at}\, u^{\mathsf{T}} e^{tA} x_0 \quad (\forall t \ge 0).
+\end{equation}
+Moreover:
+\begin{enumerate}
+  \item $\Spec(P) = \{1\} \cup \tau\Spec(A)$ and $\Spec(Q) = \{0\} \cup (\Spec(A) - a)$, with the extra eigenvalue $1$ (resp.\ $0$) distinct from $\tau\Spec(A)$ (resp.\ $\Spec(A) - a$); in particular, simple spectrum of $A$ yields simple spectrum of $P$ and $Q$.
+  \item If $\pi = \frac{1}{k+1}\one^{\mathsf{T}}$ is uniform, then $P$ is doubly stochastic and $Q$ has zero column sums as well as zero row sums.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Set $J := \one \pi \in \Q^{(k+1) \times (k+1)}$ (so $J^2 = J$ and $J\one = \one$, $\pi J = \pi$) and $V := \ker(\pi) = \{w \in \Q^{k+1} : \pi w = 0\}$ (a $k$-dimensional column subspace complementary to $\Q\one$).
+Notice that $(e_j - \pi_j \one)$ has $\pi(e_j - \pi_j \one) = 0$ (so it lies in $V$) and $e_i^{\mathsf{T}}(e_j - \pi_j \one)/\alpha = u^{\mathsf{T}} x_0 \ne 0$, while $e_i^{\mathsf{T}}$ does not vanish on $V$ (since $\pi_i \in (0, 1)$).
+Construct a rational linear isomorphism $T : \Q^k \to V$ satisfying
+\[
+  T x_0 = \frac{e_j - \pi_j \one}{\alpha} \qquad\text{and}\qquad e_i^{\mathsf{T}} T = u^{\mathsf{T}}
+\]
+by mapping $x_0 \mapsto (e_j - \pi_j \one)/\alpha$ and mapping a rational basis of $\ker(u^{\mathsf{T}})$ bijectively onto a rational basis of $V \cap \ker(e_i^{\mathsf{T}})$ (both have dimension $k-1$ and intersect $\Q x_0$ and $\Q(e_j - \pi_j \one)$ trivially because $u^{\mathsf{T}} x_0 \ne 0$).
+Define $S := T^{-1}(I - J) : \Q^{k+1} \to \Q^k$; then $ST = I_k$, $TS = I_{k+1} - J$, $S\one = 0$, and $\pi T = 0$.
+
+Set $D := T A S \in \Q^{(k+1) \times (k+1)}$.
+Since $JT = \one \pi T = 0$ and $SJ = S\one \pi = 0$, we have $JD = DJ = 0$, and $D^n = T A^n S$ for every $n \ge 1$.
+Furthermore, $T(S e_j) = (I - J) e_j = e_j - \pi_j \one = \alpha T x_0$, and injectivity of $T$ yields $S e_j = \alpha x_0$.
+Therefore, for every $n \ge 1$,
+\[
+  e_i^{\mathsf{T}} D^n e_j = (e_i^{\mathsf{T}} T) A^n (S e_j) = u^{\mathsf{T}} A^n (\alpha x_0) = \alpha\, u^{\mathsf{T}} A^n x_0,
+\]
+and at $n = 0$ we likewise have $(I - J)_{ij} = \ind{i=j} - \pi_j = \alpha\, u^{\mathsf{T}} x_0$.
+Choose a small positive rational $\tau$ (bounded by $\frac{1}{2}\min_r \pi_r / (1 + \max|D_{rs}|)$ and smaller than $1/(1 + \|A\|_\infty)$) and set $P := J + \tau D$.
+Then every entry of $P$ is strictly positive, $P\one = J\one + \tau D\one = \one$, $\pi P = \pi J + \tau \pi D = \pi$, and $P^n = J + \tau^n D^n$ for $n \ge 1$ (and $P^0 - J = I - J$), proving the discrete identity in~\eqref{eq:markov-realize} and the spectrum assertion.
+Similarly, choose a large positive integer $a > \max(\|A\|_\infty, \max|D_{rs}|/\min_r\pi_r) + 1$ and set $Q := D - a(I - J)$.
+Then $Q\one = 0$, $\pi Q = 0$, and for $r \ne s$ we have $Q_{rs} = D_{rs} + a \pi_s > 0$.
+On $\Q\one \oplus V$, $Q$ acts as $0 \oplus (T(A - a I_k)S)$, so $e^{tQ} = J + e^{-at} T e^{tA} S$, yielding the continuous identity in~\eqref{eq:markov-realize} (including $t = 0$) and the spectrum assertion.
+Finally, when $\pi = \frac{1}{k+1}\one^{\mathsf{T}}$, we have $\one^{\mathsf{T}} J = \one^{\mathsf{T}}$ and $\one^{\mathsf{T}} T = (k+1)\pi T = 0$, so $\one^{\mathsf{T}} D = 0$, giving $\one^{\mathsf{T}} P = \one^{\mathsf{T}}$ and $\one^{\mathsf{T}} Q = 0$.
+\end{proof}
+
+\subsection{The Markov Spectral Sector and Non-Limit Thresholds in \texorpdfstring{$\PTIME$}{P}}\label{subsec:nonlimit}
+
+\begin{lemma}[Markov spectral sector inequality]\label{lem:markov-sector}
+Let $d \ge 1$ and $T := \lcm(1, \dots, d)$.
+\begin{enumerate}
+  \item Every eigenvalue $\lambda$ of a $d \times d$ row-stochastic matrix $P$ obeys
+  \begin{equation}\label{eq:sector-disc}
+    |\ImPart \lambda| \le 2d (1 - \RePart \lambda).
+  \end{equation}
+  Every eigenvalue $\zeta$ of a $d \times d$ generator matrix $Q$ obeys
+  \begin{equation}\label{eq:sector-cont}
+    |\ImPart \zeta| \le 2d (-\RePart \zeta).
+  \end{equation}
+  \item There exists a constant $C_d > 0$ depending only on $d$ such that every nonzero eigenvalue $\lambda$ of a $d \times d$ row-stochastic matrix satisfies (taking the principal argument $\Arg \in (-\pi, \pi]$)
+  \begin{equation}\label{eq:sector-power}
+    |\Arg(\lambda^T)| \le C_d (-\log|\lambda^T|).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First assume $P$ has strictly positive entries, so it has a strictly positive stationary distribution $\pi$ (e.g., any limit point of Ces{\`a}ro averages).
+Let $v \in \C^d$ be a right eigenvector $Pv = \lambda v$ normalized by $\sum_i \pi_i |v_i|^2 = 1$, and define the balanced nonnegative circulation $w_{ij} := \pi_i P_{ij}$ ($\sum_j w_{ij} = \sum_j w_{ji} = \pi_i$).
+Direct expansion gives
+\[
+  1 - \RePart \lambda = \frac{1}{2}\sum_{i,j} w_{ij} |v_j - v_i|^2, \qquad
+  \ImPart \lambda = \sum_{i,j} w_{ij} \ImPart(\bar v_i v_j).
+\]
+Decompose the balanced flow $w$ as a nonnegative linear combination of unit flows along simple directed cycles of length $k \le d$ (repeatedly subtracting the minimum edge weight of a positive cycle removes at least one edge).
+On any simple directed cycle $i_1 \to i_2 \to \dots \to i_k \to i_1$, shift $u_r := v_{i_r} - v_{i_1}$ (leaving the cycle sum $\sum_{r=1}^k \ImPart(\bar v_{i_r} v_{i_{r+1}})$ unchanged, as $\sum \ImPart(\bar v_{i_1}(v_{i_{r+1}} - v_{i_r})) = 0$).
+Note $u_1 = 0$, so $|u_r| \le S := \sum_{s=1}^k |u_{s+1} - u_s|$ for all $r$.
+Using the identity $\ImPart(\bar u_r u_{r+1}) = \ImPart(\bar u_r (u_{r+1} - u_r))$ and Cauchy--Schwarz gives
+\[
+  \biggl|\sum_{r=1}^k \ImPart(\bar u_r u_{r+1})\biggr|
+  \le \sum_{r=1}^k |u_r|\cdot |u_{r+1} - u_r|
+  \le S^2 \le k \sum_{r=1}^k |u_{r+1} - u_r|^2
+  \le d \sum_{r=1}^k |v_{i_{r+1}} - v_{i_r}|^2.
+\]
+Summing over the cycle decomposition yields $|\ImPart\lambda| \le 2d(1 - \RePart\lambda)$.
+Approximating a general row-stochastic matrix $P$ by $(1-\eps)P + \frac{\eps}{d}\one\one^{\mathsf{T}}$ and taking $\eps \downarrow 0$ yields~\eqref{eq:sector-disc} by continuity of roots.
+Applying~\eqref{eq:sector-disc} to the stochastic matrix $I + hQ$ ($h > 0$ small) at eigenvalue $1 + h\zeta$ and letting $h \downarrow 0$ yields~\eqref{eq:sector-cont}.
+
+For~\textup{(ii)}, if $|\lambda| = 1$, starting at a coordinate maximizing $|v_i|$ and following positive transitions forces $v_j = \lambda v_i$ at every step by the triangle equality; returning to a visited state within $d$ steps gives $\lambda^k = 1$ for some $1 \le k \le d$, hence $\lambda^T = 1$.
+Set $\eta := \lambda^T$, an eigenvalue of the stochastic matrix $P^T$.
+When $\RePart\eta > 1/2$ and $|\ImPart\eta| < 1/(8d)$, we have $1 - \RePart\eta = 1 - |\eta| + (\ImPart\eta)^2/(|\eta| + \RePart\eta) \le 1 - |\eta| + (\ImPart\eta)^2$, so~\eqref{eq:sector-disc} gives $|\ImPart\eta| \le 2d(1 - |\eta|) + \frac{1}{4}|\ImPart\eta|$, hence $|\ImPart\eta| \le 4d(1 - |\eta|)$ and $|\Arg\eta| \le \tan|\Arg\eta| = |\ImPart\eta|/\RePart\eta < 2|\ImPart\eta| \le 8d(-\log|\eta|)$.
+On the compact set of stochastic matrices whose eigenvalue $\eta$ lies in the closed complement $\{\RePart\eta \le 1/2 \lor |\ImPart\eta| \ge 1/(8d)\}$, we never have $|\eta| = 1$ (else $\eta = 1$), so $|\eta| \le 1 - c_d$ for a uniform constant $c_d > 0$, proving~\eqref{eq:sector-power} with $C_d := \max(8d, \pi/(-\log(1-c_d)))$.
+\end{proof}
+
+Notice that every eigenvalue of $P^T$ on the unit circle equals $1$, and every eigenvalue of $Q$ on the imaginary axis equals $0$; since the semigroups $\{P^n\}$ and $\{e^{tQ}\}$ are uniformly bounded ($\|e^{tQ}\|_\infty = 1$ as $Q = c(P_0 - I)$ with $P_0$ stochastic), these peripheral eigenvalues are semisimple (no nontrivial Jordan blocks).
+Thus $\Pi_{\mathrm{disc}} := \lim_{n \to \infty} P^{Tn}$ and $\Pi_{\mathrm{cont}} := \lim_{t \to \infty} e^{tQ}$ exist and are the exact rational spectral projections onto $\ker(P^T - I)$ along $\operatorname{im}(P^T - I)$ and onto $\ker(Q)$ along $\operatorname{im}(Q)$, computable in $\PTIME$ by rational linear algebra.
+In particular, $l_r = x P^r \Pi_{\mathrm{disc}} b$ ($0 \le r < T$) and $l = x \Pi_{\mathrm{cont}} b$ exist and are computable in $\PTIME$.
+
+\begin{theorem}[Complete sign structure for non-limit thresholds in $\PTIME$]\label{thm:nonlimit-P}
+Fix a state-count bound $d \ge 1$.
+For any $d$-state rational discrete-time Markov chain $P$ (resp.\ CTMC $Q$), rational $x, b$, and rational threshold $\theta$:
+\begin{enumerate}
+  \item On every residue class $0 \le r < T = \lcm(1,\dots,d)$ with $l_r \ne \theta$, the complete sign pattern of $(p_{Tn+r} - \theta)_{n \ge 0}$ is computable in deterministic $\PTIME$ as a polynomial list of integer intervals.
+  \item Whenever $l \ne \theta$, the exact number of zeros (distinct or with multiplicity) and the complete sign partition of $p(t) - \theta$ on $\R_{\ge 0}$ (with every zero uniquely $\cS_{\exp}$-described and approximable to any requested bit precision) are computable in deterministic $\PTIME$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In discrete time on residue class $r$, check and strip the at most $d$ initial indices affected by the eigenvalue $0$ of $P^T$.
+Writing $\lambda_i^T$ for the remaining nonzero eigenvalues of $P^T$ with $|\lambda_i^T| < 1$, interpolate along real $t \ge 0$ by setting $a_i := -\log|\lambda_i^T| > 0$ and $\omega_i := \Arg(\lambda_i^T) \in (-\pi, \pi]$ (a negative real $\lambda_i^T$ uses $\cos(\pi t)$, still obeying $\pi \le C_d a_i$ by \Cref{lem:markov-sector}(ii)).
+In continuous time, expand $x e^{tQ} b - \theta$ directly with $a_i := -\RePart\zeta_i > 0$ and $\omega_i := \ImPart\zeta_i$.
+In \emph{both} clocks, we obtain a fixed-order real exponential polynomial
+\begin{equation}\label{eq:sector-exp}
+  f(t) = A + \sum_{i} e^{-a_i t}\bigl(B_i(t)\cos(\omega_i t) + C_i(t)\sin(\omega_i t)\bigr),
+  \qquad A \ne 0,\quad a_i > 0,\quad |\omega_i| \le C a_i,
+\end{equation}
+with $C = \max(2d, C_d)$ fixed and polynomial-degree algebraic coefficients ($A = l_r - \theta$ or $l - \theta$).
+
+By~\eqref{eq:liouville} (and $-\log r \ge 1 - r$ for discrete moduli), every $a_i$ and $|A|$ lies in $[2^{-L^{O(1)}}, 2^{L^{O(1)}}]$, so past a computable polynomial-bit threshold $T_{\max} = 2^{L^{O(1)}}$, the decaying sum has modulus $< |A|/2$ and $\sgn(f(t)) = \sgn(A)$ permanently.
+On $[0, T_{\max}]$, handle a short initial window $[0, h]$ directly via \Cref{lem:Sexp-decide}(i), and apply the pigeonhole budget tower~\eqref{eq:budget-tower} (with top rate $0$) to split $[h, T_{\max}]$ into $\poly(L)$ dyadic closed subwindows $I = [a, b]$.
+On each $I$, let $g$ be the retained block (which always contains the nonzero constant $A$, since $0$ is the maximum rate) and $h_{\mathrm{tail}}$ the discarded tail, at budget $D = L^{O(1)}$.
+For every mode in the retained block $g$, we have $a_i t \le D$ and hence, \emph{crucially by the spectral sector bound} $|\omega_i| \le C a_i$,
+\[
+  |\omega_i t| \le C D = L^{O(1)} \qquad\text{(for every mode in $g$).}
+\]
+Thus $g$ undergoes only \emph{polynomially many} oscillations on $I$.
+
+\paragraph{Step 1: Enumerate all zeros of the retained block $g$.}
+Cut $I$ along integer multiples of $\pi$ for each retained angle $\omega_i t$ and integer values of each retained $a_i t$: this yields $\poly(D)$ closed patches on which $g$ is a fixed $\cS$-formula with uniquely box-described parameters (in discrete time, $a_i = -\log|\lambda_i^T|$ is uniquely box-described via $\exp(-a_i/M_0)^{M_0} = |\lambda_i^T|$ with $M_0 = L^{O(1)}$, and $\omega_i$ via restricted $\cos, \sin$).
+Because $\lim_{t \to +\infty} g(t) = A \ne 0$, $g \not\equiv 0$ on every patch, so o-minimality gives $O(1)$ zeros of $g$ per patch, all listed in order with signs and deduplicated across patch boundaries via \Cref{lem:Sexp-decide}(i).
+
+\paragraph{Step 2: Resolve the full function $f$ inside tiny rational windows around the zeros of $g$.}
+Choose a dyadic $\eta = 2^{-L^{O(1)}}$ with $10\eta \max_i(1, |\omega_i|) < 1$ (over \emph{all} modes, including the discarded tail).
+Around each zero $z$ of $g$ on $I$, approximate $z$ to error $< \eta/4$ by a rational $\hat z$ and form the rational window $W_z := [\hat z - 2\eta, \hat z + 2\eta] \cap I$.
+Outside $\bigcup_z W_z$, every point lies at distance $\ge \eta$ from all zeros of $g$ in $I$, so \Cref{lem:ctrl-sep}(ii) (applied directly to $g$ on the closed rational interval $I$, whose parameters $(a_i, \omega_i)$ are $D$-controlled uniquely $\cS$-box-described) gives $|g(t)| \ge 2^{-D^{O(1)}}$; choosing $M$ in~\eqref{eq:budget-tower} large enough forces $|h_{\mathrm{tail}}(t)| < \frac{1}{2}|g(t)|$, so $\sgn(f(t)) = \sgn(g(t))$ everywhere outside $\bigcup_z W_z$.
+Inside each rational window $W_z$, every frequency $\omega_i$ (including all tail frequencies) varies by $< 1/2$, so the nearest winding number $k_i$ at the rational midpoint $\hat z$ puts all angles simultaneously into restricted trig charts, while all real exponentials $e^{-a_i t}$ (and discrete $\exp(-a_i) = |\lambda_i^T|$) are evaluated directly in $\cS_{\exp}$ via \Cref{lem:Sexp-decide}(iii).
+Since $f \not\equiv 0$, $W_z$ contains $O(1)$ zeros of $f$, which are listed, ordered, deduplicated across overlapping windows, and sign-partitioned in $\PTIME$; multiplicities are checked up to derivative order $d - 1$ (since $f$ obeys a homogeneous ODE of order $\le d$, as $Z \mid m_Q(Z)$).
+Finally, in discrete time, exact integer rounding of the $\poly(L)$ real interval endpoints in $[0, T_{\max}]$ reads off the exact integer sign intervals in $\PTIME$.
+\end{proof}
+
+\subsection{Proofs of \texorpdfstring{\Cref{thm:markov-dichotomy,thm:markov-nonlimit}}{Theorems 1.5 and 1.6}}\label{subsec:markov-proofs}
+
+\thmmarkovdichotomy*
+
+\begin{proof}
+We establish the upper and lower bounds in turn.
+
+\paragraph{Upper bounds.}
+Compute the periodic limit matrix $\Pi_{\mathrm{disc}}$ (discrete, $R := P^T$, $T = \lcm(1,\dots,d)$) or $\Pi_{\mathrm{cont}}$ (continuous) and all limits $l_r = x P^r \Pi_{\mathrm{disc}} b$ (resp.\ $l = x \Pi_{\mathrm{cont}} b$) in $\PTIME$.
+On every branch with $l_r \ne \theta$ (resp.\ $l \ne \theta$), \Cref{thm:nonlimit-P} decides the query in $\PTIME$.
+On any branch with $l_r = \theta$ (resp.\ $l = \theta$), we have
+\[
+  p_{Tn+r} - \theta = x P^r R^n (I - \Pi_{\mathrm{disc}}) b \quad (\forall n \ge 0), \qquad
+  p(t) - \theta = x e^{tQ} (I - \Pi_{\mathrm{cont}}) b \quad (\forall t \ge 0).
+\]
+Because $\Pi_{\mathrm{disc}}\one = \one$ and $\Pi_{\mathrm{cont}}\one = \one$, both projections have rank at least $1$, so the rational invariant subspace $W := \ker \Pi = \operatorname{im}(I - \Pi)$ has dimension at most $d - 1$.
+Restricting $R$ (resp.\ $Q$) to a rational basis of $W$ represents the deviation as a rational linear dynamical system of order at most $d - 1$ (inheriting diagonalizability in discrete time when $P$ is diagonalizable, since $R = P^T$ and restrictions to invariant subspaces preserve diagonalizability).
+Hence:
+\begin{itemize}
+  \item For discrete $d \le 6$, order $\le 5$ puts $>$ and $\ge$ in $\PTIME$ by \Cref{thm:disc-dichotomy}(ii) (allowing arbitrary multiplicities); for any fixed $d$, discrete exact equality ($=$) lies in $\PTIME$ by \Cref{thm:disc-dichotomy}(i) (applied to $p_n - \theta$ of order $\le d + 1$); for discrete $d = 7$ diagonalizable half-line, QEG~II (\Cref{fact:qeg12}(v)) puts $>$ and $\ge$ in $\NP$, while on bounded binary windows, guessing $n$ and invoking \Cref{thm:fixed-order-zeros}(ii) puts arbitrary-multiplicity $7$-state chains in $\NP$.
+  \item For continuous $d \le 8$, order $\le 7$ puts $=, >, \ge$ in $\PTIME$ by \Cref{thm:cont-dichotomy}(i); for continuous $d = 9$, order $\le 8$ puts $=, >, \ge$ in $\NP$ on both bounded windows and $\R_{\ge 0}$ (even with arbitrary repeated eigenvalues) by \Cref{thm:cont-dichotomy}(ii).
+\end{itemize}
+
+\paragraph{Lower bounds and unary PFAs.}
+Take the $6$th-order simple integer recurrence $(u_n)$ from \Cref{thm:disc6-hard} (companion matrix $A \in \Z^{6 \times 6}$, $u_0 = u^{\mathsf{T}} x_0 > 0$, zero-free, strictly positive past a polynomial-bit cutoff) and apply \Cref{prop:markov-embed} with $i \ne j$ (so $\alpha = -\pi_j / u_0 < 0$) and either $\pi_j = 1/2$ (splitting the remaining $1/2$ evenly) or $\pi = \frac{1}{7}\one^{\mathsf{T}}$.
+Then~\eqref{eq:markov-realize} gives $(P^n)_{ij} > \pi_j \iff u_n < 0$, and $(P^n)_{ij} \ne \pi_j$ for all $n \ge 0$ (so $>$ and $\ge$ coincide, and the accepted language is finite with $7^{n-1}$ paths of length $n \ge 1$).
+For continuous time, apply \Cref{prop:markov-embed} to the $8$-dimensional simple integer system $(A, b, c)$ of \Cref{thm:cont8-hard} (which satisfies $F(0) > 0$, and has a zero iff it takes a strictly negative value) with $i \ne j$ and $\pi_j = 1/2$ or $\pi = \frac{1}{9}\one^{\mathsf{T}}$: then $(e^{tQ})_{ij}$ exceeds $\pi_j$ (equivalently, hits $\pi_j$ by the intermediate value theorem) iff $F$ hits zero (on $[0,1]$ or $\R_{\ge 0}$).
+\end{proof}
+
+\thmmarkovnonlimit*
+
+\begin{proof}
+Part~\textup{(i)} is \Cref{thm:nonlimit-P}.
+
+\paragraph{Part (ii): Fixed-dimension value approximation via non-limit trisection.}
+Let $E$ be the finite set of periodic limits ($|E| \le T = O_d(1)$), computable in $\PTIME$.
+Initialize $[\alpha, \beta] := [0, 1]$ (or $[-\|b\|_\infty, \|b\|_\infty]$ for general rational $b$) and maintain $\sup p \in [\alpha, \beta]$.
+In each iteration, pick $T + 1$ equally spaced rational points in the middle third of $[\alpha, \beta]$; at least one point $\theta \notin E$.
+Test $\exists \text{ time},\, p > \theta$ via \Cref{thm:nonlimit-P}: update $\alpha := \theta$ if true, else $\beta := \theta$.
+Each round shrinks $\beta - \alpha$ by a factor $\le 2/3$ and multiplies denominators by $O_d(1)$, so $O(m + 1 + \log(1+\|b\|_\infty))$ rounds achieve $\beta - \alpha < 2^{-m-2}$ in $\poly(L + m)$ bit time (never querying a limit value even when $\sup p \in E$).
+To extract a near-optimal witness time, pick a rational $\theta' \in (\alpha - 2^{-m-1}, \alpha) \setminus E$ (note \Cref{thm:nonlimit-P} accepts negative $\theta'$ when $\alpha = 0$).
+In discrete time, take the first integer reported by \Cref{thm:nonlimit-P} with $p_n > \theta'$.
+In continuous time, pick a real point $t_*$ inside a reported open interval where $p(t) > \theta'$ (midpoint if bounded, left endpoint plus $1$ if unbounded); since $|p'(t)| = |x e^{tQ} Q b| \le \|Qb\|_\infty$, bisecting $t_*$ via \Cref{lem:Sexp-decide}(iii) to error $< 2^{-m-3}/(1 + \|Qb\|_\infty)$ (clamped to $\R_{\ge 0}$) yields a $\poly(L+m)$-bit rational time $t$ with $p(t) > \sup p - 2^{-m}$.
+Infima follow identically via $1 - p$.
+
+\paragraph{Part (iii): Elementary arbitrary-dimension CTMC uniform approximation (QEG-free).}
+Let $Q \in \Q^{d \times d}$ be an arbitrary-size rational generator matrix of bit-length $L$.
+If $Q = 0$, return $\cP(t) \equiv I_d$.
+Set a $\poly(L)$-bit integer $R \ge 1 + \|Q\|_\infty$, so $\|Q\|_2 \le \sqrt{d}\, R$.
+Clear denominators of the characteristic polynomial of $Q$ and divide out all powers of $X$ (computed in $\poly(L)$ bit time via determinant evaluation and rational interpolation) to obtain a nonzero integer polynomial with nonzero constant term and max coefficient modulus $H$ ($\log H = \poly(L)$).
+Every nonzero eigenvalue $\lambda$ of $Q$ obeys $|\lambda| \ge (1 + H)^{-1}$ (Cauchy's inverse root bound) and $|\ImPart\lambda| \le 2d(-\RePart\lambda)$ (\Cref{lem:markov-sector}(i)), hence
+\[
+  -\RePart\lambda \ge g := \frac{1}{(1 + 2d)(1 + H)}, \qquad \bits(1/g) = \poly(L).
+\]
+Compute the rational limit projection $\Pi = \lim_{t \to \infty} e^{tQ}$ via rational linear algebra ($\|\Pi\|_2 \le \sqrt{d}$).
+
+Write a complex Schur unitary upper-triangularization $Q = U^*(D + N)U$, where $D$ is diagonal (containing the eigenvalues) and $N$ is strictly upper triangular with $\|N\|_2 \le \|Q\|_2 + \|D\|_2 \le 2dR$.
+For any $z \in \C$, iterating Duhamel's formula on $[0, 1]$ up to the nilpotency order $d$ of $N$ (with $k$-simplex volume $1/k!$) yields
+\begin{equation}\label{eq:schur-duhamel}
+  \|e^{zQ}\|_2 \le \exp\bigl(\max_{\lambda \in \Spec(Q)} \RePart(z\lambda)\bigr) \sum_{k=0}^{d-1} \frac{(2dR|z|)^k}{k!}.
+\end{equation}
+Applying~\eqref{eq:schur-duhamel} to the restriction of $Q$ to an orthonormal basis of $\operatorname{im}(Q)$ (where all eigenvalues have $\RePart\lambda \le -g$) gives, for all $t \ge 0$,
+\[
+  \|e^{tQ} - \Pi\|_\infty \le \sqrt{d}(1 + \sqrt{d})(1 + 2dRt)^d e^{-gt}.
+\]
+Choose a power-of-two integer $T \ge \max(1, 4C/g, (8d/g)^2)$ (with integer $C \ge 2$ bounding $\log(2^{m+4}\sqrt{d}(1+\sqrt{d})(1+2dR)^d)$, so $\log T = \poly(L + m)$); using $\log t \le 2\sqrt{t}$ yields $\|e^{tQ} - \Pi\|_\infty < 2^{-m-4}$ for all $t \ge T$, so we set $\cP(t) \equiv \Pi$ on $[T, \infty)$.
+
+On $[0, a_0]$ with $a_0 := 1/(4dR)$, $\|a_0 Q\|_\infty < 1/2$, so the order-$O(m+1)$ Taylor polynomial of $e^{tQ}$ achieves error $< 2^{-m-4}$.
+Cover $[a_0, T]$ by $O(d(1 + \log(T/a_0))) = \poly(L+m)$ geometric segments $[u, v]$ with $v/u \le 1 + 1/(16d + 16)$ (truncated at $T$).
+For any $s \in [u, v]$ and any complex $z$ in the disk $|z - s| \le u/(4d + 4)$, \Cref{lem:markov-sector}(i) gives $|\lambda| \le (1 + 2d)(-\RePart\lambda)$ and hence
+\[
+  \RePart(z\lambda) \le s\RePart\lambda + \frac{u}{4d + 4}|\lambda|
+  \le u(-\RePart\lambda)\Bigl(\frac{1 + 2d}{4d + 4} - 1\Bigr) \le 0.
+\]
+By~\eqref{eq:schur-duhamel}, every entry of $e^{zQ}$ on this disk has modulus at most $M := (1 + 4dRT)^d$.
+Interpolating each matrix entry at $k + 1$ equally spaced rational nodes on $[u, v]$, Cauchy's derivative estimate and the standard Lagrange remainder bound give uniform error on $[u, v]$ at most
+\[
+  M\biggl(\frac{(4d+4)(v-u)}{u}\biggr)^{k+1} \le M\, 4^{-(k+1)},
+\]
+which is $< 2^{-m-5}/d$ for $k = O(1 + m + \log d + \log M) = \poly(L + m)$.
+At equally spaced nodes, the Lagrange Lebesgue constant satisfies $\sum_{j=0}^k |\ell_j(t)| \le \sum_{j=0}^k \frac{k^k}{j!(k-j)!} = \frac{(2k)^k}{k!} \le (2e)^k < 6^k$ ($k \ge 1$).
+Thus computing each node matrix $e^{sQ}$ to entrywise error $< 2^{-m-5}/(d 6^k)$ guarantees $\|\cP(t) - e^{tQ}\|_\infty < 2^{-m}$ on $[u, v]$.
+
+To evaluate $e^{sQ}$ at a rational node $s \le T$ to accuracy $2^{-p}$ ($p = \poly(L+m)$), pick $j = O(1 + \log(1 + TR))$ so $sR/2^j \le 1/2$, approximate $e^{sQ/2^j}$ by its $O(p + j + 1)$-order Taylor polynomial, and square $j$ times while rounding entries to a dyadic grid.
+Because every true intermediate matrix $e^{sQ/2^{j-r}}$ is stochastic (row-sum norm $1$), an error $\delta_r \le 1$ grows upon squaring to at most $(2 + \delta_r)\delta_r + \eps_{\mathrm{round}} \le 3\delta_r + \eps_{\mathrm{round}}$; keeping the initial error and entrywise rounding grid below $2^{-p-3j-4}/d$ (so $\eps_{\mathrm{round}} \le 2^{-p-3j-4}$) achieves final accuracy $2^{-p}$ in $\poly(L+m)$ bit time.
+
+Finally, running the construction with $m + 5 + \lceil\log_2(1 + \|b\|_\infty)\rceil$ in place of $m$ yields a piecewise univariate polynomial $q(t) = x\cP(t)b$ of degree $k = \poly(L+m)$ approximating $p(t)$ uniformly to error $2^{-m-5}$.
+On each bounded segment $[u, v] \cap \overline{I}$, exact univariate Sturm sequences / real-root isolation of $q'(t)$ (running in $\poly(k, \text{bit-length}) = \poly(L+m)$ bit time~\cite{BPR06}) isolate all critical points $\alpha$ of $q$ (and endpoints).
+Since $|q - p| < 2^{-m-5}$ everywhere, the maximizing point $\alpha$ of $q$ satisfies $p(\alpha) > \sup_I p - 2^{-m-4}$; bisecting $\alpha$ to a rational $\hat t \in I$ (perturbing slightly inward when an endpoint of $I$ is open) with $|\hat t - \alpha| < 2^{-m-5}/(1 + R\|b\|_\infty)$ gives, by the true Lipschitz bound $|p'(t)| \le R\|b\|_\infty$, both $p(\hat t) > \sup_I p - 3\cdot 2^{-m-5}$ and $|q(\hat t) - \sup_I p| < 2^{-m-3}$ (never requiring a derivative bound on $q$).
+Identically, for the degree-$2k$ piecewise polynomial $q_{\mathrm{sq}}(t) := \|x\cP(t) - y_{\mathrm{target}}\|_2^2$, because the true distance $d_{\mathrm{true}}(t) := \|x e^{tQ} - y_{\mathrm{target}}\|_2$ obeys $|d_{\mathrm{true}}(t) - \sqrt{q_{\mathrm{sq}}(t)}| \le \|x(\cP(t) - e^{tQ})\|_2 \le \|x(\cP(t) - e^{tQ})\|_1 \le \|\cP(t) - e^{tQ}\|_\infty < 2^{-m-5}$ and has true Lipschitz constant at most $\|x e^{tQ} Q\|_2 \le \|x e^{tQ} Q\|_1 \le R$, bisecting the Sturm-isolated minimizer $\alpha$ of $q_{\mathrm{sq}}$ to $|\hat t - \alpha| < 2^{-m-5}/(1 + R)$ and evaluating $\sqrt{q_{\mathrm{sq}}(\hat t)}$ to error $2^{-m-5}$ computes $\inf_{t \in I} d_{\mathrm{true}}(t)$ to additive error $2^{-m}$ (avoiding any derivative blowup of $\sqrt{\cdot}$ near $0$).
+\end{proof}
