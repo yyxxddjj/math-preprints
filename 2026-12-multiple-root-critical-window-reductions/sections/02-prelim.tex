@@ -1,0 +1,130 @@
+% ==============================================================================
+\section{Preliminaries, Encodings, and Dependency Boundaries}\label{sec:prelim}
+% ==============================================================================
+
+Throughout the paper, $\N = \{0,1,2,\dots\}$ denotes the nonnegative integers, $\T = \{z \in \C : |z| = 1\}$ the unit circle, $\fracpart{x} = x - \lfloor x \rfloor \in [0,1)$ the fractional part, $\nint{x} = \min_{m\in\Z}|x - m|$ the distance to the nearest integer, $\log$ the natural logarithm, and $\log_2$ the binary logarithm.
+Unless stated otherwise, $\arg(z) \in [-\pi,\pi)$ for $z \in \T$ (in \Cref{sec:discrete-reductions,sec:continuous-order9} where explicitly specified, the half-open interval $(-\pi,\pi]$ is used so that $x_n \in (-\pi,\pi]$ matches the principal branch of $\log$; note that the critical inequalities are strict and avoid $\pm\pi$).
+The sign function is $\sgn(x) \in \{-1,0,1\}$.
+
+\subsection{Input Encodings and Recurrence Representations}\label{subsec:encodings}
+
+\paragraph{Algebraic numbers and bit length.}
+A real algebraic number $\alpha \in \R\cap\Qbar$ is represented by a nonzero primitive integer polynomial $P_\alpha \in \Z[X]$ vanishing at $\alpha$ together with an open rational isolating interval $(a,b)$ containing $\alpha$ as the unique real root of $P_\alpha$; a complex algebraic number is represented by its real and imaginary parts.
+Its \emph{degree} is $d(\alpha) = [\Q(\alpha):\Q]$, its \emph{naive height} $H(\alpha)$ is the maximum absolute value of the coefficients of its primitive integer minimal polynomial, and we write $\ell(\alpha) := \lfloor\log_2 \max(3, H(\alpha))\rfloor + 1$.
+For complexity bounds, the total input bit length is $L \ge 2$ (using dense binary encodings for integers, rationals, and defining polynomials; algebraic degrees are not assumed fixed unless explicitly stated).
+A positive quantity is called \emph{single-exponential} (in $L$) if it is bounded by $2^{L^{O(1)}}$ with an exponent depending only on the fixed order or formula format.
+
+\paragraph{Discrete LRS and detorsioning.}
+An integer (or real-algebraic) homogeneous LRS of order $d \ge 1$ is specified by $u_{n+d} = \sum_{j=0}^{d-1} a_j u_{n+j}$ and initial values $u_0,\dots,u_{d-1}$.
+Writing the rational generating function $\sum_{n\ge 0} u_n X^n = P(X)/Q(X)$ with $Q(X) = 1 - \sum_{j=0}^{d-1} a_j X^{d-j}$ and $\deg P < d$, reducing to lowest terms and taking partial fractions expresses
+\begin{equation}\label{eq:lrs-exp-poly}
+  u_n = \sum_{\gamma} P_\gamma(n)\,\gamma^n \qquad (n \ge e),
+\end{equation}
+where $e \le d$ is the multiplicity of $0$ as a characteristic root (affecting only the prefix $n < e$), the sum runs over distinct nonzero roots $\gamma$ of the reduced denominator, and $m_\gamma := 1 + \deg P_\gamma$ is the pole order of $1/\gamma$ (with $\sum_\gamma m_\gamma \le d - e$ and $P_\gamma \in \Q(\gamma)[X]$ nonzero).
+An LRS is \emph{simple} if every $m_\gamma = 1$, and \emph{non-degenerate} if $\gamma/\gamma'$ is not a root of unity for any two distinct roots $\gamma \ne \gamma'$.
+A tuple $\mu = (\mu_1,\dots,\mu_s) \in (\T\cap\Qbar)^s$ is \emph{mod-torsion independent} if $\mu^v := \prod_{j=1}^s \mu_j^{v_j}$ is never a root of unity for any $v \in \Z^s\setminus\{0\}$.
+For a unit-modulus element $\zeta \in \Q(\ii\sqrt{D})$ ($D > 0$ square-free), its \emph{reduced trace denominator} is $S(\zeta) := \den(2\Re\zeta) \in \Z_{>0}$.
+We record an elementary fact used repeatedly in \Cref{sec:discrete-reductions,sec:order7-tables,sec:sufficient-criteria}:
+
+\begin{lemma}[Exponential Growth of Trace Denominators]\label{lem:trace-denom}
+Let $\lambda \in \T\cap\Qbar$ have rational trace $2\Re\lambda = A/S$ in lowest terms ($A\in\Z, S\in\Z_{>0}$).
+Then $\lambda$ is a root of unity if and only if $S = 1$.
+When $S \ge 2$, the sequence $T_n := 2\Re(\lambda^n)$ satisfies $T_0 = 2$, $T_1 = A/S$, and $T_{n+2} = (A/S) T_{n+1} - T_n$, so $S^n T_n \in \Z$ with $S^n T_n \equiv A^n \pmod{S}$ for all $n \ge 1$; in particular, $\den(T_n) = S^n$ for all $n \ge 1$.
+\end{lemma}
+\begin{proof}
+Since $\lambda^2 - (A/S)\lambda + 1 = 0$ and $|\lambda| = 1$, we have $|A/S| \le 2$.
+If $S = 1$, then $A \in \{-2,-1,0,1,2\}$, giving $1, 2, 3, 4,$ or $6$-th roots of unity.
+Conversely, if $\lambda$ is a root of unity, then $2\Re\lambda = \lambda + \lambda^{-1}$ is a rational algebraic integer, forcing $S = 1$.
+For $S \ge 2$, induction on $n \ge 1$ using $S^{n+2} T_{n+2} = A(S^{n+1}T_{n+1}) - S^2(S^n T_n)$ yields $S^n T_n \in \Z$ and $S^n T_n \equiv A^n \pmod{S}$.
+Since $\gcd(A,S) = 1$, $\gcd(S^n T_n, S) = 1$, whence $\den(T_n) = S^n$.
+\end{proof}
+
+\paragraph{Continuous exponential polynomials.}
+A real-valued continuous exponential polynomial of order $d$ is a solution to $f^{(d)} + \sum_{j=0}^{d-1} c_j f^{(j)} = 0$ with real-algebraic $c_j$ and $f^{(j)}(0)$ (equivalently $f(t) = c^{\mathsf{T}} e^{tA} b$), expanded as
+\[
+  f(t) = \sum_{k} e^{b_k t} Q_k(t) + \sum_{j=1}^q e^{a_j t}\Re\bigl(P_j(t) e^{\ii\omega_j t}\bigr),
+\]
+where $b_k, a_j \in \R\cap\Qbar$, $\omega_j \in \R_{>0}\cap\Qbar$, $Q_k \in (\R\cap\Qbar)[t]$, and $P_j \in \Qbar[t]$ are nonzero, with total spectral budget $\sum_k (1+\deg Q_k) + 2\sum_{j=1}^q (1+\deg P_j) \le d$.
+
+\subsection{Classical Unconditional External Tools}\label{subsec:classical-tools}
+
+Sections~\ref{sec:discrete-reductions} (Theorems~\ref{thm:general-reduction}--\ref{thm:order7-single-query}), \ref{sec:order7-tables}, \ref{sec:sufficient-criteria} (except the sparse-quotient remark), \ref{sec:certified-example}, and \ref{subsec:quad-unit-waiting} rely \emph{exclusively} on the following classical unconditional results:
+
+\begin{theorem}[Effective Real Closed Field Quantifier Elimination~{\cite[Theorem~2.27]{Basu14}, \cite{BPR06}}]\label{thm:rcf-qe}
+Given any first-order formula over $(\R, +, -, \cdot, 0, 1, <)$ with real-algebraic coefficients, an equivalent quantifier-free formula can be effectively computed; in particular, closed sentences are decidable.
+\end{theorem}
+
+\begin{theorem}[Baker's Linear Independence and Quantitative Bounds~{\cite{Bak66,Bak75}, \cite[Theorems~5.1--5.2, Corollary~5.3]{EveNotes}}]\label{thm:baker-classical}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Qualitative independence.)} If $\alpha_1,\dots,\alpha_m \in \Qbar\setminus\{0,1\}$ have logarithms $\ell_1,\dots,\ell_m$ linearly independent over $\Q$, then $1, \ell_1,\dots,\ell_m$ are linearly independent over $\Qbar$.
+  \item \textup{(Algebraic coefficients.)} For fixed $\alpha_1,\dots,\alpha_r \in \Qbar\setminus\{0,1\}$ of degree $\le d$ and height $\le A$ with chosen logarithms $\ell_i$, there is an effectively computable constant $c = c(r,d,A,(\ell_i)) > 0$ such that for any $B \ge 2$ and algebraic $b_0,\dots,b_r$ of degree $\le d$ and height $\le B$, $\Lambda = b_0 + \sum_{i=1}^r b_i \ell_i \ne 0$ implies $|\Lambda| > (eB)^{-c}$.
+  \item \textup{(Multiplicative separation from $1$.)} For fixed $a_1,\dots,a_s \in \Qbar\setminus\{0,1\}$, there is a computable integer $D \ge 1$ such that $\prod_{j=1}^s a_j^{u_j} \ne 1$ ($u_j \in \Z$) implies $|\prod_{j=1}^s a_j^{u_j} - 1| > (2 + \max_j |u_j|)^{-D}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Baker--W\"ustholz Unit-Circle Separation~{\cite{BW93}, \cite[Theorem~7 \& Corollary~8]{OW14-simple}}]\label{thm:bw-unit}
+Let $\lambda, \zeta \in \T\cap\Qbar$ with $\lambda \ne 1$, let $D \ge [\Q(\lambda,\zeta):\Q]$, and let $H_1, H_2 \ge 3$ bound $H(\lambda), H(\zeta)$ respectively.
+Set $B = 2(48D)^{10} \log H_1 \log H_2$.
+Then for every integer $n \ge 2$ with $\lambda^n \ne \zeta$,
+\[
+  |\lambda^n - \zeta| > \frac{1}{2}(2n+1)^{-B}.
+\]
+More generally, for $\alpha_1,\dots,\alpha_m \in \Qbar\setminus\{0,1\}$ in a field of degree $d$ with heights $\le A_j$ ($A_j \ge e$) and integers $|b_j| \le B_0$ ($B_0 \ge e$), any nonzero principal-logarithm combination $\Lambda = \sum_{j=1}^m b_j \log \alpha_j$ satisfies $\log|\Lambda| > -(16md)^{2(m+2)} (\prod_{j=1}^m \log A_j)\log B_0$.
+\end{theorem}
+
+\begin{theorem}[Qualitative Non-Degenerate LRS Growth~{\cite[Appendix, Theorem~6]{FH20}}]\label{thm:fuchs-heintze}
+Let $G_n = \sum_{j=1}^t a_j(n)\alpha_j^n$ be a non-degenerate LRS over a number field $K \subset \C$ with nonzero $a_j \in K[X]$, nonzero algebraic integers $\alpha_j \in \cO_K$, and $\rho := \max_j |\alpha_j| > 1$.
+Then for every $\eps > 0$, $|G_n| \ge \rho^{n(1-\eps)}$ holds for all sufficiently large $n$.
+\end{theorem}
+
+\begin{theorem}[Schmidt's Subspace Theorem~{\cite{Sch72}, \cite[Theorem~10.1.2]{EveNotes}}]\label{thm:schmidt}
+Let $L_1,\dots,L_r$ ($r \ge 2$) be linearly independent linear forms in $r$ variables with algebraic coefficients.
+For every $\eps > 0$, all nonzero integer vectors $x \in \Z^r\setminus\{0\}$ satisfying $\prod_{j=1}^r |L_j(x)| \le \norm{x}_\infty^{-\eps}$ lie in a finite union of proper linear subspaces of $\Q^r$.
+\end{theorem}
+
+\begin{theorem}[Prime-Counting Bounds~{\cite[Propositions~3.2 and~5.1]{Dus10}}]\label{thm:dusart}
+With Chebyshev's functions $\vartheta(x) := \sum_{p\le x}\log p$ and $\psi(x) := \sum_{p^k \le x}\log p$, for every real $x > 0$, $\vartheta(x) < (1 + 1/36\,260)x$ and $\psi(x) - \vartheta(x) < 1.00007\sqrt{x} + 1.78\,x^{1/3}$.
+\end{theorem}
+
+\begin{theorem}[Multiplicative Markoff--Lagrange Spectrum for Quadratic Units~{\cite[Theorem~4.1 \& Corollary~4.5]{AK21}}]\label{thm:ak21}
+Let $\rho > 3$ be a quadratic unit with positive conjugate $\rho^{-1}$.
+Then for every real $\xi \notin \Q(\rho)$, $\limsup_{k\to\infty} \nint{\xi\rho^k} \ge (1+\rho)^{-1}$.
+\end{theorem}
+
+We also use Lenstra's fixed-dimension integer programming and basis reduction~\cite{Len83} and Dedekind-domain fractional ideal factorization in rings of integers $\cO_K$~\cite[Theorems~3.20 and~3.29]{MilneANT}.
+
+\subsection{QEG and Companion Low-Order Analytic Interfaces}\label{subsec:qeg-interfaces}
+
+Only \Cref{thm:order6-prefix-class} (\Cref{subsec:order6-prefix-class}) and \Cref{thm:order9-continuous} (\Cref{subsec:order9-class,subsec:order9-bidir,subsec:order9-quad}) invoke Quantitative Exponential Geometry~\cite{HJ26-QEG1,HJ26-QEG2,HJ26-QEG3} and the low-order geometric primitives from our companion manuscript~\cite{HJ26-dichotomies}.
+To keep the paper logically transparent and avoid cross-document ambiguity, we state the exact imported interfaces here.
+
+Let $\cS$ denote the real ordered field expanded by $\exp, \sin, \cos$ restricted to $[-8,8]$ (extended by $0$ outside), with $\pi$ definable as the unique zero of $\sin$ in $(3,4)$.
+Using the compact-box encoding $\iota(x) = x/(1+|x|) \in (-1,1)$, a tuple of real numbers has a \emph{unique restricted description} of bit size $L^{O(1)}$ if its encoded coordinates are uniquely pinned down by a fixed-format $\cS$-formula with $L^{O(1)}$-bit algebraic parameters.
+
+\begin{proposition}[QEG Transcendence, Restricted Decision, and Separation~{\cite{HJ26-QEG2,HJ26-QEG3}}]\label{prop:qeg-tools}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Schanuel transcendence inequality~{\cite[eq.~(3.1)]{HJ26-QEG2}}.)} For any $z_1,\dots,z_s \in \C$,
+  \[
+    \trdeg_{\Q}\Q(z_1,\dots,z_s, e^{z_1},\dots,e^{z_s}) \ge \dim_{\Q}\spn_{\Q}\{z_1,\dots,z_s\}.
+  \]
+  \item \textup{(Restricted-analytic decision and definable-constant separation~{\cite[Theorem~19.7 \& Corollary~19.10]{HJ26-QEG3}}.)} For every fixed $\cS$-formula, truth on algebraic inputs of bit length $L \ge 2$ is decidable in deterministic $\poly(L)$ bit time, and every nonzero real number $x$ with a unique restricted description satisfies $2^{-L^c} \le |x| \le 2^{L^c}$ for a constant $c$ depending only on the formula format.
+  Truth remains decidable in $\poly(L)$ bit time when global real exponentiation is added (via restricted-analytic elimination~\cite{DMM94}), though the $2^{\pm L^c}$ bound applies only to the restricted language $\cS$.
+  \item \textup{(Fixed-order discrete tools~{\cite[Theorems~4.2, 5.2, 19.3, and~19.7]{HJ26-QEG2}}.)} At fixed order, nonzero power-sum separation holds at exponential-polynomial precision, the sign of $u_n$ at a binary index $n$ is in $\ClassP$, the complete zero set of an integer LRS is in $\ClassFP$, and for fixed-order simple real-algebraic LRS, Ultimate Positivity (with binary threshold) is in $\ClassP$ and Positivity is in $\ClassCoNP$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Low-Order Geometric Interfaces~{\cite{HJ26-dichotomies}}]\label{prop:companion-interfaces}
+The following fixed-order deterministic polynomial-bit-time (or $\ClassNP$) primitives hold under \Cref{prop:qeg-tools}:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Parallelepiped slicing.)} For fixed dimension $d$ and factor $C \ge 1$, given an invertible affine map $z = a + Bu$ with unique restricted descriptions, one either finds an integer point in $a + B[-1,1]^d$ or outputs $O_{d,C}(1)$ polynomial-bit-length integer affine hyperplanes covering all integer points in $a + B[-C,C]^d$.
+  \item \textup{(Discrete prefix spectral blocking and order-$\le 5$ algorithms.)} For fixed order $m$ and real-algebraic LRS (unbounded algebraic degree), the full zero set lies in $\ClassFP$; for $m \le 5$ (allowing repeated roots), binary-interval search, Positivity, Ultimate Positivity (with threshold), and their strict variants lie in $\ClassP$.
+  For general fixed $m$, binary-interval negativity $\exists n \in [a,b],\, u_n < 0$ reduces in $\poly(L)$ bit time to polynomially many direct sign evaluations plus disjunctive queries $\exists (n,k_1,\dots,k_q) \in \Z^{1+q}$ in a bounded open phase polygon $n \in I$, $|x_i| = |\theta_i n + \phi_i - 2\pi k_i| < 4$ (with every retained block's zero points already pre-tested), where each complex exponential varies in diameter at most~$10$ on the polygon and every coordinate is bounded by $2^{L^{O_m(1)}}$.
+  \item \textup{(2D curved-band integer point search.)} On a bounded open convex polygon $\cP \subset \R^2$ with bounded complex-exponential diameter, if a real exponential-polynomial $F(x,y)$ has fixed term/degree counts and every smooth non-affine negative band $l(y) < x < r(y)$ between zero curves satisfies the width-curvature bound $K\ell^2 \le C w$ (with $w$ the band width and $K$ the curvature scale), then $\exists (x,y) \in \Z^2\cap\cP,\, F(x,y) < 0$ is decidable in deterministic $\poly(L)$ bit time.
+  \item \textup{(Continuous low-order and bounded-window algorithms.)}
+  For fixed order $d$ (allowing repeated roots): bounded-window Continuous Skolem lies in $\ClassNP$; for simple systems (arbitrary frequency rank $r$), unboundedness of a semi-algebraic phase-and-exponential predicate is equivalent to $\dim K \ge r - 1$ on its limit phase set $K$ in the $r$-dimensional phase torus, and both for simple systems and for arbitrary-multiplicity systems of frequency rational rank $\le 1$ there is a computable single-exponential cutoff $B = 2^{L^C}$ separating bounded from unbounded hit sets (with unboundedness in $\ClassNP$, and in $\ClassP$ for rank $\le 1$ with $\le 3$ frequencies or for simple systems with $q - r \le 1$).
+  For order $\le 7$ (allowing repeated roots), all bounded-window, half-line, and unboundedness predicates lie in $\ClassP$; for order $\le 8$ (allowing repeated roots), half-line existence lies in $\ClassNP$ and all unboundedness predicates lie in $\ClassP$.
+  Furthermore, any nonzero zero-real-term oscillatory function $f(t) = \sum_{j=1}^s e^{a_j t}(P_j(t)\cos\omega_j t + Q_j(t)\sin\omega_j t)$ (no $b_k$ terms, $\omega_j > 0$, $m_j = 1+\max(\deg P_j, \deg Q_j)$) takes both strict signs on every interval longer than $\sum_j m_j\pi/\omega_j$, and any tangential zero ($g = g' = 0$) at $t > 0$ of $g(t) = A + \sum_{i=1}^q e^{a_i t}\Re(P_i(t)e^{\ii\omega_i t})$ ($q \in \{1, 2\}$, distinct $(a_i,\omega_i)$, $\omega_i > 0$, $P_i \not\equiv 0$, $A \ne 0$, $\sum_{i=1}^q (1+\deg P_i) \le 2$) forces every $P_i$ constant, every $a_i = 0$, and (when $q = 2$) $\omega_2/\omega_1 \in \Q$.
+\end{enumerate}
+\end{proposition}

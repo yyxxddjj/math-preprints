@@ -1,0 +1,169 @@
+% ==============================================================================
+% Critical Shrinking-Window Reductions, Sufficient Criteria, and Certified
+% Long-Waiting Instances for Multiple-Root Positivity and Continuous Skolem
+% Compile: pdflatex main && bibtex main && pdflatex main && pdflatex main
+% ==============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% --- 1. Typography and Page Layout ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% --- 2. Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+
+% --- 3. Lists, Tables, and Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.9em,itemsep=2.5pt,topsep=3.5pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=2.1em,itemsep=2.5pt,topsep=3.5pt,parsep=0pt}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+
+% --- 4. Colors, Hyperlinks, and Cleveref ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.55,0.10,0.10}
+\definecolor{DarkBlue}{rgb}{0.10,0.20,0.52}
+\definecolor{ForestGreen}{rgb}{0.10,0.44,0.22}
+\definecolor{TealInk}{HTML}{006863}
+\definecolor{WarmBox}{HTML}{F4F7FB}
+\definecolor{BorderGray}{HTML}{A6BFCA}
+
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=1,
+  bookmarksnumbered=true,
+  pdfauthor={Kun He and Wenjie Jian},
+  pdftitle={Critical Shrinking-Window Reductions, Sufficient Criteria, and Certified Long-Waiting Instances for Multiple-Root Positivity and Continuous Skolem}
+]{hyperref}
+\usepackage{bookmark}
+
+\renewcommand*{\backref}[1]{}
+\renewcommand*{\backrefalt}[4]{%
+  \ifcase #1\relax
+  \or \textcolor{gray}{\small (Cited on p.~#2.)}%
+  \else \textcolor{gray}{\small (Cited on pp.~#2.)}%
+  \fi
+}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\crefname{claim}{Claim}{Claims}
+\crefname{observation}{Observation}{Observations}
+\crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- 5. Theorem Environments ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\declaretheorem[name=Theorem,numberwithin=section]{theorem}
+\declaretheorem[name=Lemma,sibling=theorem]{lemma}
+\declaretheorem[name=Proposition,sibling=theorem]{proposition}
+\declaretheorem[name=Corollary,sibling=theorem]{corollary}
+\declaretheorem[name=Claim,sibling=theorem]{claim}
+\declaretheorem[name=Fact,sibling=theorem]{fact}
+\declaretheorem[name=Observation,sibling=theorem]{observation}
+\declaretheorem[name=Conjecture,sibling=theorem]{conjecture}
+
+\declaretheorem[name=Definition,sibling=theorem,style=definition]{definition}
+\declaretheorem[name=Problem,sibling=theorem,style=definition]{problem}
+\declaretheorem[name=Open Problem,sibling=theorem,style=definition]{openproblem}
+\declaretheorem[name=Example,sibling=theorem,style=definition]{example}
+\declaretheorem[name=Remark,sibling=theorem,style=remark]{remark}
+
+% Distinct hyperref destinations for sibling theorem counters
+\renewcommand{\theHtheorem}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHlemma}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHproposition}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHcorollary}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHclaim}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHfact}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHobservation}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHconjecture}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHdefinition}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHproblem}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHopenproblem}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHexample}{\theHsection.\arabic{theorem}}
+\renewcommand{\theHremark}{\theHsection.\arabic{theorem}}
+
+\input{macros}
+
+\setlength{\emergencystretch}{1.6em}
+\clubpenalty=8000
+\widowpenalty=8000
+\raggedbottom
+
+% --- 6. Title and Authors ---
+\title{\textbf{Critical Shrinking-Window Reductions,\\
+Sufficient Criteria, and Certified Long-Waiting Instances\\
+for Multiple-Root Positivity and Continuous Skolem}}
+
+\author{%
+  Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and
+  Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}%
+}
+\date{}
+
+% ==============================================================================
+\begin{document}
+
+\pagenumbering{roman}
+\pdfbookmark[0]{Title and Abstract}{front}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+Although the Skolem Problem for arbitrary-order integer linear recurrence sequences (LRS) and the Positivity Problem for simple LRS (as well as simple Continuous Skolem) have recently become decidable, general \emph{multiple-root} discrete Positivity remains open already at order~$6$, and general multiple-root Continuous Skolem on $[0,\infty)$ remains open already at order~$9$.
+This paper isolates the exact arithmetic core of both open problems without claiming to resolve either in full generality.
+On the discrete side, we establish an unconditional bidirectional computable reduction between arbitrary-order integer Positivity and the threshold query $F(n) < 2^{-n}$ for conjugate-closed non-degenerate unimodular power sums; sharpen order-$\le 7$ integer Positivity to a single many-one query to a zero-free order-$6$ critical instance, equivalently an imaginary-quadratic one-sided shrinking window $0 < \arg(\lambda^n/\zeta) < 2\arctan(c/(2(n+b)))$; and prove that multiple-root order-$6$ real-algebraic recurrences admit deterministic polynomial-bit-time binary-interval sign search and complete unbounded classification outside this single critical window.
+We further obtain decidable subfamilies and verifiable unconditional sufficient criteria: order-$\le 7$ Positivity is decidable whenever the $\gcd$-normalized initial vector has norm at most~$15$; for general normalized initial bound~$M$, at most $O_\varepsilon(M^{5+\varepsilon})$ unresolved critical records arise and can be generated with certified $O(\log M)$-bit window queries in $O(M^6\log^{O(1)}(M+2))$ bit time; two mutually incomparable unconditional sufficient hierarchies (a seven-class criterion and an all-degree asymmetric-width criterion separated by an explicit order-$100$ family) certify Positivity in arbitrary order; and imaginary-quadratic centers admit effective density-one bit-length first-hit certification alongside polynomial-bit-time certification of exponentially late first negatives for $\gg H/\log H$ independent centers.
+We accompany these reductions with a dual-pipeline exact certificate for the norm-$7$ order-$6$ family $u_n(K) = 14^n[Kn(1-\Re\rho^n)-\Im(\rho^n)/\sqrt{3}]$ with $\rho = (11+5\ii\sqrt{3})/14$, establishing an $18$-regime table for $1 \le K \le 2{,}101{,}917$ whose final regime hits its first negative term at $q_{764\,710}$ of $1{,}309{,}551$ binary bits.
+On the continuous side, we classify order-$\le 9$ real-algebraic systems outside a single critical family, establish exact bidirectional equivalences for both existential and unbounded zeros with the continuous one-sided shrinking window, resolve the quadratic-irrational torsion-phase subfamily (explaining structurally why this algorithm does not transfer to discrete order~$6$), and prove unconditional uniform waiting bounds for three-frequency multiple-root families via quadratic units.
+\end{abstract}
+
+\clearpage
+\pdfbookmark[0]{Contents}{contents}
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{sections/01-intro}
+\input{sections/02-prelim}
+\input{sections/03-discrete-reductions}
+\input{sections/04-order7-tables}
+\input{sections/05-sufficient-criteria}
+\input{sections/06-certified-example}
+\input{sections/07-continuous-order9}
+\input{sections/08-concluding}
+
+\begingroup
+\linespread{0.96}\small
+\bibliographystyle{alpha}
+\bibliography{refs}
+\endgroup
+
+\clearpage
+\appendix
+\crefalias{section}{appendix}
+\input{sections/09-appendix}
+
+\end{document}

@@ -1,0 +1,369 @@
+% ==============================================================================
+\section{Introduction}\label{sec:intro}
+% ==============================================================================
+
+A homogeneous linear recurrence sequence (LRS) $(u_n)_{n\ge 0}$ of order $d \ge 1$ over $\Z$ (or over the field $\R\cap\Qbar$ of real algebraic numbers) is specified by $a_0,\dots,a_{d-1}$ and initial terms $u_0,\dots,u_{d-1}$ through $u_{n+d} = \sum_{j=0}^{d-1} a_j u_{n+j}$.
+Its continuous-time counterpart is a real-valued exponential polynomial $f(t) = c^{\mathsf{T}} e^{tA} b$ ($t \ge 0$), equivalently a solution to an order-$d$ homogeneous constant-coefficient linear differential equation with real algebraic coefficients and initial data.
+Three classical decision problems govern the global qualitative behavior of these systems:
+\begin{itemize}
+  \item \textbf{Skolem / Continuous Skolem:} decide whether there exists $n \in \N$ with $u_n = 0$ (respectively $t \ge 0$ with $f(t) = 0$), and more generally compute the zero set or decide whether zeros are unbounded;
+  \item \textbf{Positivity / Continuous Positivity:} decide whether $u_n \ge 0$ for all $n \ge 0$ (respectively $f(t) \ge 0$ for all $t \ge 0$), together with the strict variants $u_n > 0$ and $f(t) > 0$;
+  \item \textbf{Ultimate Positivity:} decide whether $u_n \ge 0$ for all sufficiently large $n$ (respectively $f(t) \ge 0$ for all sufficiently large $t$).
+\end{itemize}
+
+Recent breakthroughs in December 2026~\cite{AAC26,OAI26-padic,OAI26-vojta,JH26-skolem,HJ26-simple-pos,HJ26-simple-cont,HJ26-mixed,HJ26-QEG1,HJ26-QEG2,BKLNOPW26} have reshaped the decidability landscape for these questions: the full zero set of an arbitrary-order integer LRS (even with repeated characteristic roots) is now effectively computable, and Positivity is now decidable in arbitrary order for \emph{simple} LRS (those with square-free characteristic polynomial, extending the classical decidability of simple Ultimate Positivity~\cite{OW14-ult}), while Continuous Skolem and unbounded-zero detection are decidable in arbitrary dimension for diagonalizable real-algebraic systems.
+In parallel, low-order complexity dichotomies place fixed-order simple discrete Positivity in $\ClassP$ through order~$5$ and $\ClassCoNP$-complete at every fixed order $d \ge 6$, and place multiple-root half-line Continuous Skolem in $\ClassP$ through order~$7$ and $\ClassNP$-complete at order~$8$ (with unbounded zeros still in $\ClassP$ through order~$8$)~\cite{HJ26-dichotomies}.
+
+Yet a sharp fundamental frontier remains wide open.
+\emph{Both general multiple-root discrete Positivity (already at order~$6$) and general multiple-root Continuous Skolem on $[0,\infty)$ (already at order~$9$) remain open problems.}
+The obstruction is neither zero-set computation nor lower-modulus error control: even after removing periodic cancellations and dominating all smaller-modulus spectral layers, polynomial amplitudes in the dominant modulus layer can create a one-sided negative window whose angular width shrinks proportionally to $1/n$ (in discrete time) or $1/t$ (in continuous time).
+In pioneering hardness results, Ouaknine and Worrell~\cite[Theorems~5.1--5.2]{OW14-low} showed that decidability of order-$6$ discrete Positivity or Ultimate Positivity would make the Diophantine approximation type $L(t)$ and Lagrange constant $L_\infty(t)$ computable for transcendental numbers $t = \arg(\gamma)/(2\pi)$ ($\gamma \in \Q(i)$ unimodular), and Chonev, Ouaknine, and Worrell~\cite[Theorem~6.4]{COW23} proved that decidability of order-$9$ continuous Infinite Zeros would make the Lagrange constant $L_\infty(\alpha)$ computable for every real algebraic number $\alpha$.
+
+\paragraph{Strict scope of this paper.}
+We make \emph{no claim} to decide general order-$6$ multiple-root discrete Positivity, general arbitrary-order multiple-root Positivity, or general order-$9$ multiple-root Continuous Skolem.
+Instead, this paper isolates the exact arithmetic core of both open problems by proving \emph{converse} structural reductions showing that these one-sided $1/n$ and $1/t$ shrinking windows are the \emph{only} remaining obstruction at discrete orders $\le 7$ and continuous orders $\le 9$, by establishing decidable subfamilies and verifiable unconditional sufficient criteria in arbitrary order, by supplying a rigorously certified $1{,}309{,}551$-bit first-negative order-$6$ parameter family, and by contrasting the arithmetic geometry of the discrete and continuous critical windows.
+
+% ------------------------------------------------------------------------------
+\subsection{Summary of Main Results}\label{subsec:results}
+% ------------------------------------------------------------------------------
+
+We organize our results into five interlocking themes: discrete reductions and order-$6$ classification (\Cref{thm:general-reduction,thm:order7-single-query,thm:order6-prefix-class}), order-$\le 7$ bounded-initial-value decidability and table complexity (\Cref{thm:order7-tables}), arbitrary-order verifiable sufficient criteria and typical/late hitting families (\Cref{thm:sufficient-criteria,thm:density-and-late}), a certified million-bit first-negative family (\Cref{thm:certified-norm7}), and continuous order-$9$ bidirectional reductions, quadratic-irrational decidability, and three-frequency waiting bounds (\Cref{thm:order9-continuous,thm:quad-unit-waiting}).
+An overview of scope, exact dependency boundaries (distinguishing purely classical unconditional results from those invoking Quantitative Exponential Geometry~\cite{HJ26-QEG2,HJ26-QEG3}), and open status appears in \Cref{tab:master-overview}.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.18}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Result} & \textbf{Setting \& Order} & \textbf{Core Content} & \textbf{Dependencies} \\
+    \midrule
+    \Cref{thm:general-reduction} & Discrete, arbitrary $d$ & Integer Positivity $\equiv_T$ $F(n) < 2^{-n}$ (unimodular, non-deg.) & Classical (\cite{FH20}) \\
+    \Cref{thm:order7-single-query} & Discrete $\Z$, $d \le 7$ & Many-one to zero-free $d \le 6$ / imag.\ quad.\ $1/n$ window & Classical (Baker, RCF) \\
+    \Cref{thm:order6-prefix-class} & Discrete $\R\cap\Qbar$, $d=6$ mult. & Binary interval in $\ClassP$; full unbounded classification & QEG II/III + \cite{HJ26-dichotomies} \\
+    \Cref{thm:order7-tables}(i) & Discrete $\Z$, $d \le 7$, norm $\le 15$ & Decidable for arbitrary coeff.; extraction witness $< 2^{17377}$ & Classical + finite certs. \\
+    \Cref{thm:order7-tables}(ii) & Discrete $\Z$, $d \le 7$, norm $\le M$ & $O_\eps(M^{5+\eps})$ records; $O(M^6\log^{O(1)}M)$ query table & Classical + finite certs. \\
+    \Cref{thm:sufficient-criteria}(i) & Discrete $\Z$, arbitrary $d$ & $7$-class covering criterion; $\exp(-J\log^2 n)$ tail; strict gain & Classical\textsuperscript{$\dagger$} \\
+    \Cref{thm:sufficient-criteria}(ii) & Discrete $\Z$, arbitrary $d$ & All-degree asymmetric/drift criterion; poly thickening; $d=100$ & Classical (Baker, RCF) \\
+    \Cref{thm:density-and-late} & Discrete imag.\ quad., $d=6$ & Density-$1$ bit-length hit; poly-time $H^\eta$ hit ($\gg H/\log H$) & Classical (Baker) \\
+    \Cref{thm:certified-norm7} & Discrete $\Z$, $d=6$ norm-$7$ & $18$-regime table ($K \le 2{,}101{,}917$); $1{,}309{,}551$-bit $q_{764\,710}$ & Classical + dual code \\
+    \Cref{thm:order9-continuous} & Continuous $\R\cap\Qbar$, $d \le 9$ & Classification, $\Hexists$/$\Hinf$ $\equiv_T$, quad.-irr.\ + torsion alg. & QEG II/III + \cite{HJ26-dichotomies}\textsuperscript{$\ddagger$} \\
+    \Cref{thm:quad-unit-waiting} & Continuous $\R\cap\Qbar$, $3$-freq. & $(3+2\sqrt{2})^k$ encoding; uniform $[X,X^A]$ & Classical (\cite{AK21,Sch72}) \\
+    \bottomrule
+  \end{tabular}}
+  \caption{Summary of main results and exact dependency boundaries. \emph{Classical} denotes unconditional classical number theory and real algebraic geometry (independent of QEG and December 2026 Vojta/Schanuel preprints). \textsuperscript{$\dagger$}The seven-class criterion, its positive tail, and strict enlargement over six classes are purely classical; only the sparse-quotient corollary invokes \cite{HJ26-simple-pos}. \textsuperscript{$\ddagger$}In \Cref{thm:order9-continuous}(iii), the algebraic-offset characterization uses only Baker (1966). General multiple-root discrete Positivity ($d \ge 6$) and continuous Skolem ($d \ge 9$) remain \textbf{open}.}
+  \label{tab:master-overview}
+\end{table}
+
+\paragraph{1. Discrete critical shrinking-window reductions and order-$6$ classification.}
+Call a complex exponential polynomial $F(n) = \sum_{j=1}^s p_j(n) z_j^n$ an \emph{admissible unimodular power sum} if $s \ge 1$, every $p_j \in \Qbar[X]$ is nonzero, $|z_j| = 1$, $z_i/z_j$ is not a root of unity for $i \ne j$, and the list of pairs $(z_j, p_j)$ is closed under simultaneous complex conjugation (so $F(n) \in \R$ for all $n \in \Z$).
+
+\begin{restatable}[Arbitrary-Order Sign-Preserving Encoding and Threshold Equivalence]{theorem}{thmgeneralred}\label{thm:general-reduction}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Termwise sign-preserving integer-LRS construction.)} Given $s \ge 1$, arbitrary algebraic bases $\beta_1,\dots,\beta_s \in \Qbar$, and algebraic polynomials $p_1,\dots,p_s \in \Qbar[X]$ ($f_n = \sum_{l=1}^s p_l(n)\beta_l^n$, using the convention $0^0 = 1$), one can effectively construct a finite-order homogeneous integer LRS $(u_n)_{n\ge 0}$ such that $\sgn(u_n) = \sgn(\Re f_n)$ for every integer $n \ge 0$ (including zeros), without any noncancellation hypothesis.
+  \item \textup{(Bidirectional reduction to $F(n) < 2^{-n}$.)} The following three problems are uniformly Turing equivalent (unconditionally, using only classical qualitative growth bounds~\cite{FH20}):
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item \emph{General Integer Positivity:} decide whether an arbitrary-order integer LRS satisfies $u_n \ge 0$ for all $n \ge 0$.
+    \item \emph{Fixed Exponential Threshold:} given an admissible unimodular power sum $F$, decide whether there exists $n \ge 0$ with $F(n) < 2^{-n}$.
+    \item \emph{Simultaneous Phase Sign-Testing and $2^{-n}$ Cutoff:} simultaneously decide, for any real-algebraic polynomial $P$, unimodular algebraic $\lambda_1,\dots,\lambda_r$, and $N \ge 1$, whether $\exists n \ge N$ with $P(n, (\Re\lambda_i^n, \Im\lambda_i^n)_i) < 0$, and compute for any admissible unimodular power sum $F$ some valid cutoff $B \ge 0$ (not required to be minimal) such that $|F(n)| \ge 2^{-n}$ for all $n \ge B$.
+  \end{enumerate}
+\end{enumerate}
+\end{restatable}
+
+Specializing to integer inputs of order at most~$7$, the multiplicity budget collapses every genuinely unresolved branch to a single imaginary-quadratic one-sided shrinking window, and moreover removes all zeros from the reduced order-$6$ recurrence in a \emph{single} computable transformation.
+
+\begin{theorem}[Single-Query Order-$\le 7$ Reduction to Zero-Free Order-$6$ Critical Windows]\label{thm:order7-single-query}
+There is an unconditional, uniformly halting transformation that takes any integer LRS $(u_n)_{n\ge 0}$ of order $1 \le d \le 7$ (allowing zero roots, repeated roots, and degeneracies) and outputs an integer LRS $(w_j)_{j\ge 0}$ of order at most~$6$ such that
+\[
+  (\forall j \ge 0,\; w_j \ne 0) \qquad\text{and}\qquad
+  (\forall n \ge 0,\; u_n \ge 0) \iff (\forall j \ge 0,\; w_j \ge 0).
+\]
+Whenever $u$ is not directly decided (producing the constant sequence $1$ or $-1$), $w$ has three distinct nonzero double characteristic roots with no root-of-unity quotient, and deciding $\forall n \ge 0,\, u_n \ge 0$ reduces to the negation of a \emph{single} existence query: given a square-free integer $D > 0$, unimodular $\lambda, \zeta \in \Q(\ii\sqrt{D})$ with $\lambda$ not a root of unity, $b \in \Q_{\ge 0}$, and $c \in \sqrt{D}\,\Q_{>0}$, decide whether there exists an integer $n \ge 1$ such that
+\begin{equation}\label{eq:intro-disc-window}
+  0 < \arg(\lambda^n/\zeta) < 2\arctan\!\left(\frac{c}{2(n+b)}\right),
+  \qquad \arg(\cdot) \in [-\pi,\pi),
+\end{equation}
+under the effectively guaranteed promise that neither endpoint nor $-\pi$ is attained for any $n \ge 1$.
+Moreover, for every prescribed rational $\eps > 0$, \eqref{eq:intro-disc-window} is uniformly Turing equivalent to its standardization with $n \ge 1$, $0 \le b < 1$, $0 < c < \eps$ (retaining $D$ and endpoint avoidance), and every instance of \eqref{eq:intro-disc-window} encodes directly into the negation of a single order-$6$ integer Positivity query (which is zero-free under the endpoint-avoidance promise).
+\end{theorem}
+
+Note carefully that \Cref{thm:order7-single-query} preserves \emph{computability} rather than polynomial-time complexity (the prefix cutoff uses Baker--W\"ustholz and Tarski--Seidenberg quantifier elimination), does not collapse order-$7$ bit complexity to order-$6$, and does not extend to order~$8$ or higher.
+Complementing \Cref{thm:order7-single-query} on the complexity side, we show that for \emph{multiple-root} order-$6$ real-algebraic recurrences, any finite binary interval is solvable in deterministic polynomial bit time, and unbounded Positivity/Ultimate Positivity is likewise in $\ClassP$ outside the exact single-sided critical window.
+
+\begin{restatable}[Order-$6$ Multiple-Root Binary-Interval Search and Unbounded Classification]{theorem}{thmordersixclass}\label{thm:order6-prefix-class}
+Let $(u_n)_{n\ge 0}$ be a real-algebraic LRS of order at most~$6$ (arbitrary algebraic degree in the input representation) such that if the order equals~$6$, the given characteristic polynomial has at least one repeated root.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Finite binary intervals in $\ClassP$.)} Given a binary integer interval $[a,b] \subset \Z_{\ge 0}$, a deterministic polynomial-bit-time algorithm decides whether $[a,b]$ contains a negative, zero, or positive term and computes the earliest index of each class.
+  \item \textup{(Unbounded classification.)} Outside the single critical exception below, all four unbounded problems (Positivity, Ultimate Positivity, Strict Positivity, Ultimate Strict Positivity) lie in $\ClassP$, with binary thresholds computable in $\ClassP$ when ultimate properties hold.
+  After removing zero roots, detorsioning, and merging equal bases, the exact remaining exception occurs on a branch that, after dividing by a positive real exponential and positive constant, takes the form
+  \begin{equation}\label{eq:intro-order6-crit}
+    f_n = (n+c)(1-\cos x_n) + d\sin x_n, \qquad
+    e^{\ii x_n} = \eta z^n,\quad |\eta|=|z|=1,\quad d \ne 0,
+  \end{equation}
+  with $c, d \in \R\cap\Qbar$ and $\eta, z \in \T\cap\Qbar$ ($z$ not a root of unity).
+  For $n + c > 0$ and $x_n \in (-\pi,\pi]$, $f_n < 0$ holds if and only if $0 < -\sgn(d) x_n < 2\arctan(|d|/(n+c))$.
+  Conversely, every tuple \eqref{eq:intro-order6-crit} realizes a real-algebraic multiple-root order-$6$ recurrence; when the original input has rational coefficients and initial values, necessarily $z, \eta \in \Q(\ii\sqrt{D})$ for some square-free $D > 0$, $c \in \Q$, and $\ii d \in \Q(\ii\sqrt{D})$.
+\end{enumerate}
+\end{restatable}
+
+\paragraph{2. Decidable subfamilies and unresolved-table structure at orders $\le 7$.}
+Even without deciding general instances of \eqref{eq:intro-disc-window}, the algebraic structure of integer initial values strongly constrains the unresolved critical locus at orders $\le 7$.
+
+\begin{theorem}[Bounded-Initial-Value Decidability and Unresolved-Table Complexity at Orders $\le 7$]\label{thm:order7-tables}
+Consider integer-coefficient, integer-initial-value homogeneous LRS $(u_n)_{n\ge 0}$ of order $1 \le d \le 7$ (allowing arbitrary coefficients, zero roots, repeated roots, and degeneracies).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Decidability for normalized norm $\le 15$ and automatic extraction screening.)}
+  If $(u_0,\dots,u_{d-1})$ is identically zero, or if there exists some index $i \ge 0$ (not supplied as input) such that dividing $(u_i,\dots,u_{i+d-1})$ by its positive $\gcd$ yields entries of absolute value at most~$15$, then Positivity is uniformly decidable.
+  More generally, for any order-$\le 7$ input entering the unique unresolved critical normal form $v_n = u_{n+l} = R^n(An+C+\Re((Bn+E)\lambda^n)) + Hs^n$ ($l\in\{0,1\}$, with minimal order $d' = 6$ if $H=0$ and $d'=7$ otherwise, and trace parameter $t = R(\lambda+\bar\lambda) \in \Z$), one can effectively decide whether there exists an arithmetic extraction $(m,q,L)$ with $L(\lambda^q+\bar\lambda^q), L(s/R)^q \in \Z$ (respecting the critical parity when $s=-R$ and $q$ is even) whose scaled initial vector $((L/R^q)^j v_{m+qj})_{0\le j<d''}$ (where $d'' = 6$ if $H=0$ or $(s/R)^q = 1$, else $7$) is a positive rational multiple of an integer vector in $[-15,15]^{d''}$; whenever such an extraction exists, $u_{l+m+qj} < 0$ for some $0 \le j < 2^{17\,377}$.
+  \item \textup{(Unresolved record count and $O(M^6\log^{O(1)}(M+2))$ table generation.)}
+  For any integer $M \ge 1$, restrict to nonzero initial vectors whose $\gcd$-normalized max norm is at most~$M$.
+  After checking initial values and twelve fixed early indices ($n \in \{7,8,10,12,13,20,22,23,55,76,91,320\}$ when $s\ne 0$), the set of all distinct unresolved critical records $(R,t,s,v_0,\dots,v_{d'-1})$ (with $d' \in \{6,7\}$ and $t = R(\lambda+\bar\lambda)$) is covered by an effectively computable finite table of size $O_\eps(M^{5+\eps})$ for every rational $\eps > 0$, with at most $O(M^2)$ records satisfying $R > KM$ for an effective absolute constant $K$.
+  Moreover, given only $M$, a deterministic Turing machine running in bit time
+  \[
+    O\bigl(M^6 \log^{O(1)}(M+2)\bigr)
+  \]
+  outputs a covering table of size $O_\eps(M^{5+\eps})$ attaching to each record either a certified negative tag or an endpoint-free critical window query $\exists j \ge N:\, 0 < \arg(\mu^j/\xi) < 2\arctan(c/(2(j+b)))$ (the binary-start form of \eqref{eq:intro-disc-window} with $N \in \Z_{\ge 1}$ and $N+b > 0$) whose parameters $(D,\mu,\xi,b,c,N)$ all have bit length $O(\log(M+2))$, such that Positivity holds for every truly unresolved input if and only if its record is untagged and its attached query evaluates to false.
+\end{enumerate}
+\end{theorem}
+
+Both parts of \Cref{thm:order7-tables} are classical unconditional theorems backed by audited finite exact integer, interval, and linear-algebra verifications (catalogued explicitly in \Cref{sec:order7-tables}); the table-generation time excludes the cost of solving the emitted unresolved window queries.
+
+\paragraph{3. Arbitrary-order verifiable sufficient criteria and typical/late hitting families.}
+In arbitrary order, we develop two mutually incomparable, completely unconditional families of decidable sufficient criteria for Positivity (which never falsely certify a negative sequence, though failure of the tests does not imply negativity), together with typical-case and exponentially late first-negative algorithms on imaginary-quadratic critical windows.
+
+\begin{theorem}[Two Complementary Unconditional Sufficient Criteria in Arbitrary Order]\label{thm:sufficient-criteria}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Seven-class sufficient criterion and strict enlargement.)}
+  Given mod-torsion independent algebraic unit phases $\mu \in \T^s$ ($s\ge 1$), a real-algebraic semi-algebraic target family $S_t \subseteq \T^s$ ($t\ge 1$), and admissible parameters for the seven test classes defined in \Cref{subsec:seven-classes} (ordinary Baker--W\"ustholz tubes, single-character algebraic equations, the norm-$7$ special tube, common-shift and matrix-shift arctangent synchronous tubes, time-varying linear angular-difference combinations, and coprime pairs of degree-$d$ angular-difference polynomials), it is unconditionally decidable whether a finite union of these tests eventually covers $S_t$.
+  When it does (for $S_t = \{Z : F(t,Z) \le 0\}$), one effectively computes $N, J > 0$ such that $F(n,\mu^n) \ge \exp(-J(\log n)^2)$ for all $n \ge N$, yielding an unconditional Positivity decision procedure with effective positive tail on arbitrary-order integer LRS passing the test on every positive-rank branch.
+  This seven-class test strictly enlarges the first six classes, witnessed for every rank $p \ge 3$ by an explicit zero-free strictly positive integer LRS; assuming the noncancellation input of~\cite{HJ26-simple-pos}, excising passing inputs strictly narrows the locally sparse Turing-equivalent quotient of general Positivity without increasing recurrence order.
+  \item \textup{(All-degree asymmetric-width and drift criterion with order-$100$ separation.)}
+  On arbitrary-order monic integer LRS decomposed into branches $u_{Tk+r} = R_r^k(F_r(k,\mu^k) + E_r(k))$, it is unconditionally decidable whether some branch has a strictly negative leading $t$-coefficient (giving infinitely many negative terms and a computable first negative) or whether every nonzero branch's $\{F_r(t,Z)\le 0\}$ is strictly tail-covered by the all-degree down-closed asymmetric ordered-product and drift tests of \Cref{subsec:asymmetric-criteria}.
+  Single-branch covering satisfies exact \emph{polynomial-thickening stability}: $\{F_r \le 0\}$ is covered if and only if $\{F_r \le t^{-D}\}$ is covered by the same finite table for some computable $D \ge 1$; whenever every branch passes, the algorithm outputs \emph{all} negative terms and \emph{all} zero terms (as a finite set plus arithmetic tails).
+  This hierarchy is mutually incomparable with part~\textup{(i)} and strictly enlarges earlier drift criteria, witnessed by an explicit minimal order-$100$ integer family $u_{n-1} = Q^n[L(n^5(x_1+x_2)+n^4 x_3^7)-By_3]$ passing the new test while simultaneously defeating all earlier drift tests and all seven classes of part~\textup{(i)}.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Effective Density-One Bit-Length Certification and Polynomial-Time Late Witnesses]\label{thm:density-and-late}
+Fix a square-free integer $D > 0$, $F = \Q(\ii\sqrt{D})$, and a unimodular non-torsion $\lambda \in F$.
+For unimodular $\zeta \in F$, let $S(\zeta) := \den(2\Re\zeta)$ be its reduced trace denominator and $Z_H := \{\zeta \in F : |\zeta| = 1,\, S(\zeta) \le H\}$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Density-one first hit in bit length.)}
+  Given $N \in \Z_{>0}$, $b \in \Q$ with $N+b > 0$, $c > 0$, and $\sigma \in \{\pm 1\}$, let $T = 16 + N + \lceil |b|\rceil$.
+  There exist computable constants $C, \delta > 0$ depending only on $\lambda, D$ such that for all $H \ge 1$ and $Y \ge 2T$, $C^{-1}H \le |Z_H| \le CH$ and the number of centers $\zeta \in Z_H$ missing $0 < \sigma\arg(\lambda^n/\zeta) < 2\arctan(c/(2(n+b)))$ for all $n \in [N, Y]$ is at most
+  \[
+    CH\left(\frac{\log T}{\log(Y/2)}\right)^{\delta\min(1,c)} + CY,
+  \]
+  and the same holds restricted to centers mod-torsion independent of $\lambda$ (which number $\gg_{\lambda,D} H$).
+  Hence scanning only to $O(\log S(\zeta))$ certifies the exact first hit (and, when $c \in \sqrt{D}\,\Q_{>0}$, the first negative term of the associated minimal order-$6$ integer LRS) in $\poly(\log S(\zeta))$ bit time on a density-one subset of $Z_H$; on $\rho = (11+5\ii\sqrt{3})/14$, density one persists simultaneously for all $1 \le K \le k(H) = o(\log\log\log H)$ with $c = 2/(\sqrt{3}K)$.
+  \item \textup{(Polynomial-bit-time certification of exponentially late first negatives.)}
+  Fix $\rho = (11+5\ii\sqrt{3})/14$.
+  For $H \ge 2$, let $L = \lceil \log_2 H\rceil$ and $A = 256 L$.
+  There is a deterministic $\poly(L)$-bit-time algorithm that, on input $(H, \zeta)$ with $\zeta \in Z_H$, either abstains or outputs an integer $m$ with $H^\eta \le m \le \sqrt{H}$ ($\eta > 0$ a computable absolute constant) certified to be the \emph{exact first negative index} ($n \ge 1$) of $Kn(1-\Re(\rho^n/\zeta)) - \Im(\rho^n/\zeta)/\sqrt{3}$ simultaneously for every integer $A \le K \le 2A$.
+  For every sufficiently large $H$, at least $\gg H/L$ distinct centers with $\sqrt{H} < S(\zeta) \le H$ and mod-torsion independent of $\rho$ receive a certified output.
+\end{enumerate}
+\end{theorem}
+
+We emphasize explicitly that \Cref{thm:density-and-late}(i) is a counting statement over varying centers $\zeta \in Z_H$: a density-one guarantee says nothing about any fixed individual center such as $\zeta = 1$.
+
+\paragraph{4. A certified $1{,}309{,}551$-bit first-negative order-$6$ integer family.}
+Complementing the general theory, we study a concrete one-parameter family of minimal order-$6$ integer recurrences at $\zeta = 1$ over $\Q(\ii\sqrt{3})$:
+\begin{equation}\label{eq:intro-norm7}
+  \rho = \frac{11 + 5\ii\sqrt{3}}{14} = e^{2\pi\ii\alpha}, \quad
+  \alpha = \frac{\arctan(\sqrt{3}/5)}{\pi}, \qquad
+  u_n(K) = 14^n\!\left[K n(1-\Re\rho^n) - \frac{\Im(\rho^n)}{\sqrt{3}}\right] \in \Z
+\end{equation}
+($K \in \Z_{>0}$), with minimal characteristic polynomial $[(X-14)(X^2-22X+196)]^2$ and $u_0(K) = 0$.
+Let $p_j/q_j$ denote the regular continued-fraction convergents of $\alpha = [0; a_1, a_2, \dots]$ indexed from $p_0/q_0 = 0/1$, and let $n_-(K) := \min\{n \ge 0 : u_n(K) < 0\}$.
+
+\begin{theorem}[Exact Convergent Criterion and $1{,}309{,}551$-Bit First-Negative Certificate]\label{thm:certified-norm7}
+For the order-$6$ integer family \eqref{eq:intro-norm7}:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Convergent threshold and bounded-quotient equivalence.)} For every $K \in \Z_{>0}$, $u_n(K) < 0$ occurs for some $n \ge 0$ if and only if there is an even index $j \ge 0$ with $K < T_j := \bigl(\sqrt{3}\,q_j \tan(\pi(q_j\alpha - p_j))\bigr)^{-1}$, and when negative terms exist, $n_-(K) = q_j$ for the least such even $j$.
+  Moreover, there exists $K \in \Z_{>0}$ making $(u_n(K))_{n\ge 0}$ globally nonnegative if and only if the odd-indexed partial quotients $(a_{2m+1})_{m\ge 0}$ of $\alpha$ are bounded (equivalently, the adjacent fast-step gaps of the negative continued fraction of $\alpha$ are bounded).
+  \item \textup{(Certified $18$-regime table through $K = 2{,}101{,}917$.)}
+  Every integer $1 \le K \le 2{,}101{,}917$ fails Positivity with exact first negative index $n_-(K) = q_j$ given by the $18$-regime table in \Cref{tab:norm7-full}.
+  In particular:
+  \begin{itemize}
+    \item for every $127{,}351 \le K \le 196{,}118$, $n_-(K) = q_{562\,646}$, which has $963{,}781$ binary bits and $q_{562\,646} \equiv 236{,}432{,}109 \pmod{10^9+7}$;
+    \item for every $196{,}119 \le K \le 2{,}101{,}917$, $n_-(K) = q_{764\,710}$, which has $1{,}309{,}551$ binary bits ($\approx 394{,}214$ decimal digits) and $q_{764\,710} \equiv 556{,}269{,}907 \pmod{10^9+7}$;
+    \item for every $K \ge 2{,}101{,}918$, $u_n(K) \ge 0$ holds for all $0 \le n \le q_{764\,710}$ (behavior beyond $q_{764\,710}$ remains undecided).
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+We stress three methodological distinctions: (a) $u_0(K) = 0$, separating this family from the zero-free instances produced by \Cref{thm:order7-single-query}; (b) \Cref{thm:certified-norm7}(ii) is a finite computational fact for an explicit parameter family, not an asymptotic complexity lower bound; and (c) the family is distinct from Wildberger's $69$-digit Pythagorean witness ($\gamma = -7+24\ii$) and the $C = 10^{20}$ open challenge in Bacik et al.~\cite[Section~8.3]{BKLNOPW26}.
+All $18$ regimes have been independently certified byte-for-byte by two disjoint exact arithmetic pipelines (archived with this manuscript).
+
+\paragraph{5. Order-$9$ continuous Skolem critical windows and three-frequency waiting bounds.}
+In continuous time, we establish the exact analogue of \Cref{thm:order7-single-query,thm:order6-prefix-class} at order~$9$, together with a decidable quadratic-irrational subfamily and an unconditional three-frequency quadratic-unit waiting theorem.
+Given real-algebraic $\omega, \nu > 0$ with $\alpha = \nu/\omega \notin \Q$, phases $\phi, \psi \in (-\pi,\pi]$ with $e^{\ii\phi}, e^{\ii\psi} \in \Qbar$, real-algebraic $c, d$ with $d \ne 0$, and binary $N \in \Z$ such that $t_N > 0$ and $t_N + c > 0$ where $t_n := (2\pi n - \phi)/\omega$, let $x_n \in (-\pi,\pi]$ be the principal mod-$2\pi$ representative of $\nu t_n + \psi$.
+Define the two continuous shrinking-window problems:
+\begin{equation}\label{eq:intro-cont-window}
+  \begin{aligned}
+    \Hexists &:\quad \exists n \ge N \text{ such that } 0 < -\sgn(d) x_n < 2\arctan\!\left(\frac{|d|}{t_n + c}\right), \\
+    \Hinf    &:\quad \exists^\infty n \ge N \text{ such that } 0 < -\sgn(d) x_n < 2\arctan\!\left(\frac{|d|}{t_n + c}\right).
+  \end{aligned}
+\end{equation}
+
+\begin{theorem}[Order-$\le 9$ Continuous Skolem Classification, Bidirectional Equivalences, and Quadratic-Irrational Subfamily]\label{thm:order9-continuous}
+For real-algebraic continuous exponential polynomials $f(t)$ of order at most~$9$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Classification outside the critical family.)} Outside the single order-$9$ critical family (up to overall sign and positive real exponential scaling)
+  \begin{equation}\label{eq:intro-order9-crit}
+    F(t) = A e^{\lambda t}\bigl(1-\cos(\omega t+\phi)\bigr)
+           + B\bigl[(t+c)(1-\cos(\nu t+\psi)) + d\sin(\nu t+\psi)\bigr],
+  \end{equation}
+  with $A,B,\lambda,\omega,\nu > 0$, $\nu/\omega \notin \Q$, $d \ne 0$, and $e^{\ii\phi}, e^{\ii\psi} \in \Qbar$, every strictly negative or non-positive time set is either unbounded or admits a polynomial-bit-length binary upper bound; half-axis zero existence and zero unboundedness lie in $\ClassNP$, and on genuine multiple-root order-$9$ inputs outside \eqref{eq:intro-order9-crit}, all unboundedness predicates (including unbounded zeros and Ultimate Positivity) lie in $\ClassP$.
+  \item \textup{(Bidirectional critical-window equivalences and rational inputs.)}
+  Order-$\le 9$ Continuous Skolem on rational half-lines $[r,\infty)$ ($r \in \Q_{\ge 0}$) is uniformly Turing equivalent to $\Hexists$, and order-$\le 9$ Unbounded Zeros on $[0,\infty)$ is uniformly Turing equivalent to $\Hinf$ (with analogous equivalences for Continuous/Ultimate Positivity via complementation).
+  Both reverse reductions $\Hexists \to \text{order-}9\text{ Skolem}$ and $\Hinf \to \text{order-}9\text{ Unbounded Zeros}$ are deterministic polynomial-bit-time many-one reductions producing minimal order-$9$ ODEs.
+  For rational-coefficient, rational-initial-value order-$9$ inputs, the critical family forces $\omega^2, \nu^2 \in \Q_{>0}$ (hence $\nu/\omega$ is necessarily a \emph{quadratic irrational}) together with $\cos\phi, \omega\sin\phi, \cos\psi, \nu\sin\psi, c, \nu d \in \Q$.
+  \item \textup{(Algebraic offsets and quadratic-irrational torsion-phase decidability.)}
+  Let $\beta := (\psi - \alpha\phi)/(2\pi)$.
+  Then $\beta \in \Qbar$ if and only if $e^{\ii\phi}$ and $e^{\ii\psi}$ are both roots of unity (provable unconditionally via Baker~\cite{Bak66}), in which case $\beta \in \Q + \Q\alpha$, and membership is effectively decidable.
+  Whenever $\alpha = \nu/\omega$ is a real quadratic irrational and $\beta \in \Qbar$, both $\Hexists$ and $\Hinf$ are decidable, and when $\Hinf$ fails, an effective upper bound on the last hit is computable.
+  In particular, rational order-$9$ Continuous Skolem and Infinite Zeros are decidable whenever both critical initial phases are roots of unity (covering the unshifted functions \textup{(26)--(27)} of~\cite{COW23} for all quadratic irrationals $\alpha$).
+\end{enumerate}
+\end{theorem}
+
+Finally, to probe higher-frequency multiple-root continuous Skolem without QEG or Schanuel hypotheses, we establish an unconditional equivalence and quantitative waiting-time theorem governed by the quadratic Pisot unit $\rho = 3 + 2\sqrt{2}$.
+
+\begin{restatable}[Quadratic-Unit Encoding and Unconditional Three-Frequency Waiting Bounds]{theorem}{thmquadunit}\label{thm:quad-unit-waiting}
+Let $\rho = 3 + 2\sqrt{2}$, $\lambda = \rho^{-1} = 3 - 2\sqrt{2}$, and $a_* := (1+\rho)^{-1} = (2-\sqrt{2})/4$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Three-way equivalence and continuous encoding.)} For real-algebraic inputs and integer start $K \ge 0$, the three existence problems $\exists k \ge K:\, \lfloor \xi\rho^k\rfloor \equiv j \pmod q$, $\exists k \ge K:\, \fracpart{\xi\rho^k} \in (l,r)$, and $\exists k \ge K:\, \fracpart{(A^k z)_1} \in (l,r)$ for $A = \bigl(\begin{smallmatrix} 0 & 1 \\ -1 & 6 \end{smallmatrix}\bigr)$ are unconditionally Turing equivalent, and all three reduce to zero-growth-rate (imaginary-axis) Continuous Skolem $U(t) = \sum_j (P_j(t)\cos(b_j t) + Q_j(t)\sin(b_j t))$ ($b_j \in \R\cap\Qbar$, allowing $b_j = 0$, frequency rational rank at most~$3$, and $\deg P_j, \deg Q_j \le 1$).
+  \item \textup{(Uniform linear and $o(K)$ waiting bounds below $a_*$.)}
+  Given real-algebraic $u \notin \Q(\sqrt{2})$, $v \in \R\cap\Qbar$, and rational $0 < a < a_*$, set $h_k := u\rho^k + v\lambda^k$.
+  One can unconditionally compute an integer $B \ge 1$ such that every interval $[K, B(K+1)]$ ($K \ge 1$) contains an integer $k$ with $\nint{h_k} > a$; moreover, for every $\eps > 0$ and all sufficiently large $K$, such $k$ lies in $[K, (1+\eps)K]$.
+  \item \textup{(Three-frequency quadratic-amplitude zeros.)}
+  For every real-algebraic $\gamma \notin \Q(\sqrt{2})$, the three-frequency multiple-root exponential polynomial
+  \[
+    F_\gamma(t) = (t+2)^2\bigl(4 - 2\cos t + 2\cos(\sqrt{2}\,t)\bigr) - \frac{14}{3} + \cos(\gamma t)
+  \]
+  has unbounded zeros, with a computable integer $A \ge 1$ such that $[X, X^A]$ contains a zero for every $X \ge 2$, and for every $\eps > 0$ and sufficiently large $X$, $[X, X^{1+\eps}]$ contains a zero.
+\end{enumerate}
+\end{restatable}
+
+% ------------------------------------------------------------------------------
+\subsection{Technical Overview}\label{subsec:overview}
+% ------------------------------------------------------------------------------
+
+\paragraph{Why existing methods stall at discrete order~$6$ and continuous order~$9$.}
+For simple discrete LRS, after detorsioning and rescaling by the dominant modulus~$R$, the top spectral layer is a trigonometric polynomial $P(\mu^n)$ on a compact torus $\T^s$.
+If $\min_{\T^s} P < 0$, Kronecker density yields infinitely many negative terms; if $\min_{\T^s} P > 0$, lower-modulus layers are exponentially negligible; if $\min_{\T^s} P = 0$, effective noncancellation bounds (Baker--W\"ustholz for low rank or QEG/Vojta separation in arbitrary order) force $P(\mu^n)$ to dominate lower-modulus errors past a computable threshold.
+The moment repeated roots enter the dominant modulus layer, however, the normalized leading layer takes the form $n P_1(\mu^n) + P_0(\mu^n)$ with $\min P_1 = 0$ and $P_0 = 0$ at a zero $\zeta$ of $P_1$ where $P_0'(\zeta) \ne 0$.
+Because $n(1 - \cos v) \approx \frac{1}{2} n v^2$ vanishes quadratically while $-c\sin v \approx -cv$ vanishes linearly on one side $v > 0$, negative terms arise precisely in the shrinking one-sided arc $0 < v < 2\arctan(c/(2n)) \sim c/n$.
+At discrete order $\le 5$, a dominant real double root plus a dominant conjugate complex double pair requires $2 + 4 = 6$ roots, so this cancellation is impossible by degree counting; at order~$6$, it uses all six spectral slots.
+In continuous time, a single dominant frequency $\omega$ with $1-\cos(\omega t+\phi)$ has periodic zeros $t_n = (2\pi n-\phi)/\omega$ (3 spectral slots), and a second exponentially damped frequency $\nu$ with linear-plus-constant amplitude $(t+c)(1-\cos(\nu t+\psi))+d\sin(\nu t+\psi)$ uses $2+4 = 6$ additional slots, totaling $3+6 = 9$ slots---precisely matching the Chonev--Ouaknine--Worrell threshold~\cite{COW23}.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    box/.style={draw=BorderGray, rounded corners=3pt, fill=WarmBox, align=center, inner sep=5.5pt, font=\footnotesize},
+    crit/.style={draw=DarkRed, thick, rounded corners=3pt, fill=DarkRed!6, align=center, inner sep=5.5pt, font=\footnotesize},
+    dec/.style={draw=ForestGreen, thick, rounded corners=3pt, fill=ForestGreen!7, align=center, inner sep=5.5pt, font=\footnotesize},
+    arr/.style={-{Latex[length=2.2mm]}, thick, color=DarkBlue},
+    biarr/.style={{Latex[length=2.2mm]}-{Latex[length=2.2mm]}, thick, color=DarkRed}
+  ]
+    % Top row: Discrete
+    \node[box]  (dgen)  at (0.0,  3.8) {Arbitrary-Order\\Discrete $\Z$-Positivity};
+    \node[crit] (dthr)  at (4.5,  3.8) {$F(n) < 2^{-n}$\\Unimodular Power Sum\\(\Cref{thm:general-reduction})};
+    \node[box]  (d7)    at (9.2,  3.8) {Order-$\le 7$\\$\Z$-Positivity};
+    \node[crit] (d6win) at (14.4, 3.8) {Zero-Free Order-$6$\\Imag.\ Quad.\ $1/n$ Window\\(\Cref{thm:order7-single-query,thm:order6-prefix-class})};
+
+    % Middle row: Discrete decidable/certified
+    \node[dec]  (dsuf)  at (0.0,  1.8) {Sufficient Criteria:\\$7$-Class \& Asymmetric\\(\Cref{thm:sufficient-criteria})};
+    \node[dec]  (dtab)  at (9.2,  1.8) {Norm $\le 15$ Decidable;\\$O(M^6\log^{O(1)}M)$ Table\\(\Cref{thm:order7-tables})};
+    \node[dec]  (dcert) at (14.4, 1.8) {Density-$1$ / Late Hits (\Cref{thm:density-and-late});\\$1.31$M-Bit $q_{764\,710}$ (\Cref{thm:certified-norm7})};
+
+    % Bottom row: Continuous
+    \node[box]  (c9)    at (1.2, -0.5) {Order-$\le 9$ Continuous\\Skolem / Infinite Zeros};
+    \node[crit] (cwin)  at (6.7, -0.5) {Continuous $1/t$ Window\\$\Hexists$ and $\Hinf$\\(\Cref{thm:order9-continuous}(i)--(ii))};
+    \node[dec]  (cquad) at (12.6,-0.5) {Quad.\ Irrat.\ $\nu/\omega$\\+ Torsion Phases Decidable\\(\Cref{thm:order9-continuous}(iii))};
+
+    % Bottom banner: 3-freq continuous
+    \node[dec]  (c3f)   at (7.2, -2.1) {$3$-Frequency Multiple-Root Continuous Skolem: $(3+2\sqrt{2})^k$ Encoding \& Uniform Waiting Bounds (\Cref{thm:quad-unit-waiting})};
+
+    % Arrows: Discrete
+    \draw[biarr] (dgen) -- (dthr);
+    \draw[arr, color=ForestGreen] (dsuf) -- node[left, font=\scriptsize, text=ForestGreen]{certifies} (dgen);
+    \draw[arr] (d7.east) -- node[above, font=\scriptsize]{1-query} (d6win.west);
+    \draw[arr, dashed] (d6win.south west) to[bend left=18] node[below, font=\scriptsize, yshift=-1pt]{encodes} (d7.south east);
+    \draw[arr, color=ForestGreen] (dtab) -- (d7);
+    \draw[arr, color=ForestGreen] (dcert) -- (d6win);
+
+    % Arrows: Continuous & structural contrast
+    \draw[biarr] (c9) -- (cwin);
+    \draw[arr, color=ForestGreen] (cquad) -- (cwin);
+    \draw[arr, dashed, color=DarkBlue] (d6win.east) -- ++(0.7,0) |- node[pos=0.25, right, font=\scriptsize, align=left, text=DarkBlue]{Same $1/n$ shape,\\distinct arithmetic} (cquad.east);
+  \end{tikzpicture}}
+  \caption{Unified architecture of the paper. Red boxes isolate the two open critical one-sided shrinking-window cores; green boxes represent unconditional decidable subfamilies, verifiable sufficient criteria, and certified finite witnesses; solid double arrows mark exact bidirectional Turing equivalences.}
+  \label{fig:architecture}
+\end{figure}
+
+\paragraph{Mechanism 1: Eliminating zeros and lower-modulus noise without QEG.}
+To prove \Cref{thm:general-reduction}, we encode any algebraic power sum into an integer LRS while preserving every single sign (including zeros) by working in the regular representation of a number field $K \subset \C$ containing all input coordinates and $\ii$: the integer determinant of multiplication gives a norm lower bound $|w_n| \ge B^{-(D-1)(n+1)}$ whenever $w_n \ne 0$, and an explicit Lagrange interpolant $r \in K$ suppresses all non-conjugate embeddings by $\delta^{n+1}$, so $\tr(M_{r^{n+1} w_n})$ matches $\sgn(\Re f_n)$ term-by-term.
+Conversely, an oracle for $F(n) < 2^{-n}$ determines an effective cutoff for $|F(n)| \ge 2^{-n}$ by applying it to shifted squares $2^K F(Tk+r)^2$ (guaranteed to terminate by Fuchs--Heintze's qualitative growth lower bound~\cite{FH20}), which in turn decouples lower-modulus layers.
+For \Cref{thm:order7-single-query}, we bypass QEG entirely by interleaving direct negative-term search with a classical certificate search over torus phase bases and Tarski--Seidenberg quantifier elimination; whenever the raw order-$\le 7$ root table avoids three equal-modulus double roots, a positive certificate must eventually be found if the sequence is nonnegative, whereas in the three-double-root case the trace denominator of $\lambda^n$ grows exponentially as $S^n$ ($S \ge 2$), allowing us to eliminate every endpoint hit and produce a \emph{single} zero-free order-$6$ recurrence.
+
+\paragraph{Mechanism 2: Positive inertia, moving-phase determinants, and order-$\le 7$ table bounds.}
+For finite binary intervals of order-$6$ multiple-root recurrences (\Cref{thm:order6-prefix-class}), the $5$-dimensional derivative-space linearization of~\cite{HJ26-dichotomies} breaks down at dimension~$6$.
+We overcome this via two geometric mechanisms: (i) the \emph{translation-kernel positive inertia} $\nu_+(F) = \sup n_+([F(z_i+z_j)])$, which remains at most~$3$ for every two-pair or triple-pair order-$6$ multiple-root configuration and still rules out thin curved negative bands; and (ii) a \emph{$3\times 3$ moving-phase Hankel determinant} $\det[U^{(i+j)}(0)] = -4v^2(3u^4+v^4) \le 0$ that forces $|\phi''| = O(w/\ell^2)$ whenever a real order-$\le 2$ exponential sum approximates a double-pair amplitude $|p+qn|$ within $O(w^2)$.
+For \Cref{thm:order7-tables}, counting unresolved order-$\le 7$ integer records with normalized initial norm $\le M$ combines coefficient-independent binary-form divisibility ($O_\eps(|T|^\eps\log H)$), uniform cone-quadric counting ($O_\eps(M^\eps)$), sub-quadratic base bounds ($R \ll M^{13/9}$), sublinear decay scales ($T \ll M^{16/17}$), and a Bombieri--Pila/Khovanskii quasilinear prefix sign check that certifies $N = O(M^{16/17}\log^3 M)$ initial terms per key in $O(N\log^{O(1)} M)$ bit time.
+
+\paragraph{Mechanism 3: Dual sufficient hierarchies and center-height counting.}
+Our two arbitrary-order sufficient criteria (\Cref{thm:sufficient-criteria}) operate on orthogonal geometric features.
+The seven-class hierarchy pairs Baker--W\"ustholz tubes, single-character equations, a norm-$7$ explicit irrationality bound, synchronous arctangent Pad\'e tubes, time-varying linear angular forms, and Sylvester-resultant coprime angular polynomial pairs; covering decidability reduces to an analytic equation-stripping step plus sublattice linear-algebra oracles.
+The complementary asymmetric-width hierarchy uses a self-contained effective Subspace Theorem over $\arctan(b_j/H)$ and a P\'olya-urn truncation of down-closed weight sets to handle open boxes with unequal negative-power widths and $1/t^3$ or $t^{-1/(d-2)}$ algebraic drifts, where semi-algebraic compactness automatically upgrades $\{F_r \le 0\}$ coverage to $\{F_r \le t^{-D}\}$ stability.
+For \Cref{thm:density-and-late}, deleting disjoint trimmed arcs along sparse convergent-denominator blocks gives rapid density-one contraction over $Z_H$, while dyadic block exclusion via Euclidean floor-sum reciprocity certifies exponentially late first negatives $H^\eta \le m \le \sqrt{H}$ in $\poly(\log H)$ bit time.
+
+\paragraph{Mechanism 4: Continuous order-$9$ critical windows vs.\ discrete order~$6$.}
+In continuous time (\Cref{thm:order9-continuous}), exhausting all order-$\le 9$ spectral configurations with repeated roots requires tracking not only values $U(t_n)$ at the top-layer zeros $t_n$, but also derivatives $U'(t_n)$ against the doubled decay rate $2\lambda$ when $U(t_n) \equiv 0$.
+In the lone remaining family \eqref{eq:intro-order9-crit}, Schanuel transcendence prevents $H(t_n) = 0$ for all $t_n > 0$, so choosing an integer growth rate $\lambda = 2^{L^{C'}}$ forces the neighborhood minimization bound $F(t) \ge BH(t_n) - O(C_n^2 e^{-\lambda t_n/2})$ to lock the sign of $F$ around $t_n$ to $H(t_n)$ uniformly across all $n \ge N$, yielding polynomial-bit-time many-one reverse reductions for both $\Hexists$ and $\Hinf$.
+Crucially, although the discrete window \eqref{eq:intro-disc-window} and continuous window \eqref{eq:intro-cont-window} share the identical $1/n$ one-sided $\arctan$ geometry, their arithmetic is fundamentally different:
+\begin{itemize}
+  \item In continuous order~$9$, the turn increment is the \emph{algebraic irrational} $\alpha = \nu/\omega$ (automatically quadratic irrational for rational ODEs). When both initial phases are roots of unity, \eqref{eq:intro-cont-window} becomes a finite-norm Diophantine inequality $0 < \sigma(\alpha q - p) < K/q + O(q^{-2})$ on congruence classes of $\cL = \Z + \Z\alpha$, which is completely decided by multiplying by a Pell-type congruence unit $u = r + s\sqrt{\Delta} \equiv 1 \pmod{D\cL}$ to reduce any solution into a bounded fundamental box $1 \le |p-\alpha q| < u$.
+  \item In discrete order~$6$, the algebraic object is the unimodular base $\lambda = e^{2\pi\ii\alpha} \in \Q(\ii\sqrt{D})$ itself, so the turn increment $\alpha = \arg(\lambda)/(2\pi)$ is \emph{transcendental} by Gelfond--Schneider. There is no quadratic unit group acting on $\Z + \Z\alpha$, which explains precisely why the quadratic-field algorithm of \Cref{thm:order9-continuous}(iii) does not transfer to discrete order~$6$.
+\end{itemize}
+Finally, for \Cref{thm:quad-unit-waiting}, Akiyama and Kaneko's multiplicative Markoff--Lagrange spectrum theorem~\cite{AK21} forces every cyclic strongly connected component of the finite-shift graph below $a_* = (1+\rho)^{-1}$ to be a single directed cycle; on each periodic run, algebraic norm bounds yield linear waiting $[K, B(K+1)]$ and Schmidt's Subspace Theorem tightens the asymptotic gap to $o(K)$.
+
+% ------------------------------------------------------------------------------
+\subsection{Related Work and Priority Boundaries}\label{subsec:related}
+% ------------------------------------------------------------------------------
+
+We situate our contributions carefully with respect to prior and contemporaneous literature, explicitly avoiding overclaiming priority on problems solved elsewhere in December 2026.
+
+\paragraph{December 2026 decidability milestones.}
+As documented in the December~22, 2026 survey of Bacik, Karimov, Luca, Nieuwveld, Ouaknine, Purser, and Worrell~\cite[Section~10]{BKLNOPW26}, arbitrary-order integer Skolem decidability and arbitrary-order simple Positivity decidability were established in December 2026 through multiple independent developments: formal Lean proofs by Alp\"oge, Anonymous, and Claude~\cite{AAC26} (December~7, 2026), OpenAI's $p$-adic Schanuel and Vojta/strong Bombieri--Lang preprints~\cite{OAI26-padic,OAI26-vojta} (December~11, 2026), our earlier manuscripts~\cite{JH26-skolem,HJ26-simple-pos,HJ26-simple-cont,HJ26-mixed} and QEG~I--III~\cite{HJ26-QEG1,HJ26-QEG2,HJ26-QEG3}, and work in preparation by Bacik, Karimov, Majumdar, Ouaknine, and Worrell~\cite{BKMOW26} placing fixed-order integer zero sets in deterministic $\ClassP$ (see~\cite[Theorem~56]{BKLNOPW26}).
+Accordingly, we make \emph{no exclusive priority claim} for arbitrary-order integer Skolem decidability, arbitrary-order simple Positivity decidability, or fixed-order integer zero sets in $\ClassP/\ClassFP$.
+Instead, our paper addresses precisely what~\cite[Section~10.1]{BKLNOPW26} explicitly identifies as still open: \emph{multiple-root Positivity and Ultimate Positivity (starting at order~$6$)}, together with \emph{multiple-root Continuous Skolem (starting at order~$9$)}.
+
+\paragraph{Low-order discrete Positivity and order-$6$ witnesses.}
+Ouaknine and Worrell~\cite{OW14-low} proved decidability of Positivity (in the Counting Hierarchy) and Ultimate Positivity (in $\ClassP$) through order~$5$, proved decidability of Ultimate Positivity for all simple LRS~\cite{OW14-ult}, and established Diophantine hardness at order~$6$ (\cite[Theorems~5.1--5.2]{OW14-low}).
+Akshay, Balaji, and Vyas~\cite[Section~5]{ABV17} established $\ClassNP$/$\ClassCoNP$-completeness for unbounded-order root-of-unity LRS and asked for fixed-order complexity lower bounds; our companion paper~\cite{HJ26-dichotomies} establishes the sharp $\ClassP$ vs.\ $\ClassCoNP$-complete dichotomy for simple Positivity between orders~$5$ and~$6$, while the present paper treats \emph{multiple-root} order-$6$ finite-interval search and unbounded reductions (\Cref{thm:order7-single-query,thm:order6-prefix-class,thm:order7-tables}).
+On concrete long-waiting order-$6$ witnesses, Wildberger~\cite{Wil26} (December~21, 2026) gave a six-kernel Lean~4 proof that $u_n = 25n(25^n-\Re((-7+24\ii)^n)) + \Im((-7+24\ii)^n)$ has its first negative term at the $69$-digit convergent $q_{149}$ and analyzed the exact curved $\arctan$ threshold (including the $1{,}669$-digit borderline convergent $q_{3241}$), while Bacik et al.~\cite[Section~8.3]{BKLNOPW26} added the open $C = 10^{20}$ challenge verified positive through $10^{10\,000}$.
+Our \Cref{thm:certified-norm7} treats a distinct norm-$7$ family over $\Q(\ii\sqrt{3})$ and certifies a complete $18$-regime parameter table reaching $1{,}309{,}551$ binary bits ($\approx 394{,}214$ decimal digits).
+
+\paragraph{Continuous Skolem and order-$9$ barriers.}
+Bell, Delvenne, Jungers, and Blondel~\cite{BDJB10} initiated the systematic study of Continuous Skolem and posed the decidability of bounded Continuous Skolem and the equivalence of Continuous Skolem and Continuous Nonnegativity (\cite[Open Problems~17--18]{BDJB10}, numbered~16--17 in the arXiv preprint).
+Chonev, Ouaknine, and Worrell~\cite[Theorems~5.9 and~6.4]{COW23} proved unconditional decidability of Infinite Zeros (with effective thresholds) up to order~$8$ and showed that order-$9$ Infinite Zeros computes $L_\infty(\alpha)$ for every real algebraic $\alpha$.
+Our \Cref{thm:order9-continuous} supplies the converse exact bidirectional reductions at order~$9$ for both $\Hexists$ and $\Hinf$, places multiple-root order-$9$ unboundedness outside the critical family in $\ClassP$, and settles the quadratic-irrational torsion-phase case.
+
+% ------------------------------------------------------------------------------
+\subsection{Organization}\label{subsec:org}
+% ------------------------------------------------------------------------------
+
+\Cref{sec:prelim} establishes notation, algebraic representations, classical external tools, and the exact QEG/companion interfaces used in \Cref{thm:order6-prefix-class,thm:order9-continuous}.
+\Cref{sec:discrete-reductions} proves \Cref{thm:general-reduction,thm:order7-single-query,thm:order6-prefix-class}.
+\Cref{sec:order7-tables} proves \Cref{thm:order7-tables}, detailing the critical normal form, the norm-$15$ decidability certificates, and the $O(M^6\log^{O(1)}(M+2))$ table-generation architecture.
+\Cref{sec:sufficient-criteria} proves \Cref{thm:sufficient-criteria,thm:density-and-late}, including full definitions of all seven classes, the complementary asymmetric-width hierarchy, the explicit order-$100$ separating family, and the density-one and late-witness algorithms.
+\Cref{sec:certified-example} proves \Cref{thm:certified-norm7} and presents the $18$-regime table and dual verification pipelines.
+\Cref{sec:continuous-order9} proves \Cref{thm:order9-continuous,thm:quad-unit-waiting} and develops the discrete-versus-continuous structural contrast.
+\Cref{sec:concluding} records open problems, our audit boundary on conditional order-$8$ equivalences, and our verification and AI-assistance disclosure.
+Self-contained proofs of auxiliary counting and quasilinear prefix-verification lemmas for \Cref{sec:order7-tables} are placed in \Cref{app:order7-tech}.

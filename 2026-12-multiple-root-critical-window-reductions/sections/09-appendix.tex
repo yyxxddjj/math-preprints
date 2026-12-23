@@ -1,0 +1,189 @@
+% ==============================================================================
+\section{Technical Proofs for Order-\texorpdfstring{$\le 7$}{<= 7} Table Bounds and Quasilinear Prefix Verification}\label{app:order7-tech}
+% ==============================================================================
+
+This appendix supplies self-contained proofs of the core counting and algorithmic engines underlying \Cref{prop:count-bounds,prop:fast-key-gen,prop:quasilinear-prefix} in \Cref{sec:order7-tables}.
+
+% ------------------------------------------------------------------------------
+\subsection{Coefficient-Independent Binary-Form Divisibility and Uniform Cone-Quadric Counting}\label{app:counting-engines}
+% ------------------------------------------------------------------------------
+
+\begin{lemma}[Coefficient-Independent Binary-Form Divisibility]\label{lem:binary-form-div}
+Let $m \ge 2$ and $\eps \in (0,1]\cap\Q$ be fixed.
+There is an effectively computable constant $C_{m,\eps} > 0$ such that for every square-free homogeneous binary form $F(X,Y) \in \Z[X,Y]$ of degree $m$, every nonzero integer $T$, and every integer $H \ge 1$, the number of primitive pairs $(a, b) \in [-H, H]^2$ ($\gcd(a,b) = 1$) satisfying $0 \ne F(a,b) \mid T$ is at most
+\[
+  2 + 34m\bigl(1 + \lfloor\log_2((m+1)H)\rfloor\bigr)\tau(|T|)(2m)^{\omega(|T|)} \le C_{m,\eps} |T|^\eps \log(2H),
+\]
+\emph{independent of the coefficients of $F$}.
+\end{lemma}
+\begin{proof}
+Divide $F$ and $T$ by $\mathrm{cont}(F)$ (if $\mathrm{cont}(F) \nmid T$, there are no solutions), so $F$ is primitive.
+Pick $k \in \{0,\dots,m\}$ with $F(1, k) \ne 0$ and apply the unimodular shear $X = X'$, $Y = k X' + Y'$: then $F(1,0) \ne 0$, every pair has max coordinate at most $H' := (m+1)H$, and $Y' = 0$ contributes at most $2$ primitive pairs $(\pm 1, 0)$.
+We henceforth assume $q := F(1,0) \ne 0$ and count primitive pairs $(a,b) \in [-H', H']^2$ with $b \ne 0$ and $|F(a,b)| = n$ for each positive divisor $n \mid |T|$.
+
+First, for each prime power $p^e \parallel n$, we cover all primitive solutions to $p^e \mid F(a,b)$ by at most $2m$ full-rank sublattices $\Lambda_p = P_p \Z^2 \subseteq \Z^2$ on which $p^{-e} F(P_p(X,Y)^{\mathsf{T}}) \in \Z[X,Y]$.
+Consider solutions with $p \nmid b$, and set $f(Z) := F(Z,1) \not\equiv 0 \pmod p$.
+For each root $r \bmod p$ of $f$ of multiplicity $j \ge 1$, write $f(r + U) = \sum_{i=0}^m h_i U^i$ ($p \mid h_i$ for $i < j$, $p \nmid h_j$) and substitute $X = p X_1 + r Y_1, Y = Y_1$: the pulled-back form has coefficients $p^i h_i$, whose minimal $p$-adic valuation satisfies $1 \le h \le j$.
+If $h \ge e$, stop (yielding $1$ sublattice).
+Otherwise divide by $p^h$: because $p \mid p^{i-h} h_i$ for all $i > h$, the reduced form modulo $p$ is nonzero of degree at most $h \le j$, while the target exponent drops strictly to $e - h$ with $p \nmid Y_1$.
+By induction on $e$, each multiplicity-$j$ root produces at most $j$ terminal sublattices, giving at most $m$ sublattices for $p \nmid b$, and symmetrically at most $m$ for $p \nmid a$ (total $\le 2m$).
+Intersecting one sublattice per prime $p \mid n$ covers all primitive solutions to $|F(a,b)| = n$ by at most $(2m)^{\omega(n)}$ full-rank sublattices $\Lambda = P\Z^2$ satisfying $n^{-1} F(P(X,Y)^{\mathsf{T}}) \in \Z[X,Y]$.
+
+Fix one such sublattice $\Lambda = P\Z^2$ and set $D := |\det P| \ge 1$.
+For any binary form $U(X,Y) = \prod_{i=1}^m (a_i X + b_i Y)$ over $\C$, define its invariant discriminant $\mathcal{D}(U) := \prod_{1 \le i < j \le m} (a_i b_j - a_j b_i)^2$.
+Shearing so $U(1,0) \ne 0$ expresses $\mathcal{D}(U) = U(1,0)^{2m-2}\prod_{i<j}(\alpha_i - \alpha_j)^2$ as a symmetric polynomial of degree $\le 2m - 2$ in each root $\alpha_i$, so $\mathcal{D}(U) \in \Z\setminus\{0\}$ whenever $U \in \Z[X,Y]$ is square-free.
+Moreover, $\mathcal{D}(U \circ P) = (\det P)^{m(m-1)} \mathcal{D}(U)$ and $\mathcal{D}(r U) = r^{2m-2}\mathcal{D}(U)$.
+Applying integrality to the square-free integer form $n^{-1} F \circ P$ yields
+\[
+  1 \le |\mathcal{D}(n^{-1} F \circ P)| = n^{-(2m-2)} D^{m(m-1)} |\mathcal{D}(F)|
+  \implies |\mathcal{D}(F)|^{1/2} \ge n^{m-1} D^{-m(m-1)/2}.
+\]
+Now write $F(X,Y) = q \prod_{i=1}^m (X - \alpha_i Y)$.
+For any solution $(a,b) \in \Lambda$ ($b \ne 0$) to $|F(a,b)| = n$, put $z := a/b$, $d_i := |z - \alpha_i|$, and $\delta := \min_{1\le i\le m} d_i > 0$.
+Since $|\alpha_i - \alpha_j| \le d_i + d_j \le 2 d_i d_j / \delta$, taking the product over all $\binom{m}{2}$ pairs gives
+\[
+  |\mathcal{D}(F)|^{1/2} = |q|^{m-1} \prod_{1\le i<j\le m} |\alpha_i - \alpha_j|
+  \le \left(\frac{2}{\delta}\right)^{m(m-1)/2} \!\Bigl(|q|\prod_{i=1}^m d_i\Bigr)^{m-1}
+  = \left(\frac{2}{\delta}\right)^{m(m-1)/2} \!\left(\frac{n}{|b|^m}\right)^{m-1}.
+\]
+Comparing the two bounds cancels $n^{m-1}$ (and $q$) completely; since $m(m-1)/2 \ge 1$ ($m \ge 2$), taking $m(m-1)/2$-th roots gives $\delta \le 2D/|b|^2$.
+
+Partition $1 \le |b| \le H'$ into at most $1 + \lfloor \log_2 H'\rfloor$ dyadic blocks $B \le |b| < 2B$ ($B = 2^j$).
+Two distinct fractions $a_1/b_1 \ne a_2/b_2$ with $(a_1,b_1), (a_2,b_2) \in \Lambda$ satisfy $|a_1 b_2 - a_2 b_1| \ge D$, hence $|a_1/b_1 - a_2/b_2| \ge D/(4B^2)$.
+On the other hand, every solution on the block lies in one of the $m$ intervals $[\Re\alpha_i - 2D/B^2,\, \Re\alpha_i + 2D/B^2]$ of length $4D/B^2$, each containing at most $1 + 16 = 17$ distinct fractions, hence at most $34$ primitive pairs $(a,b)$ (counting signs).
+Summing over $m$ roots, dyadic blocks, sublattices, and divisors $n \mid |T|$ gives the explicit upper bound, and noting $(2m)(e+1) \le (4m)^e \le p^{e\eps}$ for all sufficiently large primes $p$ yields $C_{m,\eps}|T|^\eps\log(2H)$.
+\end{proof}
+
+\begin{lemma}[Uniform Cone $\cap$ Quadric Integer Point Bound]\label{lem:cone-quadric}
+Fix $\eps \in (0,1]\cap\Q$.
+Consider the standard cone $q(v) := v_0^2 - v_1^2 - v_2^2 = 0$ in $\R^3$ and a quadric $h(v) + l(v) = 0$ (where $h$ is homogeneous of degree~$2$ and $l$ is linear) such that, under the standard rational parameterization $p(s,t) = (s^2+t^2, s^2-t^2, 2st)$ of the cone, the binary quartic $F(s,t) := h(p(s,t))$ has $4$ distinct complex projective roots, the binary quadratic $G(s,t) := l(p(s,t))$ has $2$ distinct roots, and $\gcd(F, G) = 1$.
+Then for every invertible real affine transformation $v = U z + c$ ($U \in \mathrm{GL}_3(\R), c \in \R^3$) and every $M \ge 1$, the number of integer points $z \in [-M, M]^3 \cap \Z^3$ on $\{q(Uz+c) = 0,\, h(Uz+c) + l(Uz+c) = 0\}$ is at most $C_\eps M^\eps$ for an effective constant $C_\eps$ \emph{independent of $U, c, h, l$}.
+\end{lemma}
+\begin{proof}
+Exclude the cone vertex $v = Uz + c = 0$ (at most $1$ point); if fewer than $9$ non-vertex integer points lie in $[-M,M]^3$, the bound is trivial.
+Homogenize with $w$: $Q_1(v,w) := q(v)$ and $Q_2(v,w) := h(v) + w l(v)$, so every non-vertex point on $\{Q_1 = Q_2 = 0\}$ has projective coordinates $[v:w] = [-G(s,t)p(s,t) : F(s,t)]$ with $F(s,t) \ne 0$.
+If a quadric $A(v) + w B(v) + C w^2$ vanishes at $\ge 9$ such points, the binary octic $G^2 A(p) - G F B(p) + C F^2$ has $\ge 9$ distinct projective roots and hence vanishes identically.
+Evaluating at a root of $G$ gives $C = 0$ (since $\gcd(F,G) = 1$); dividing by $G$ yields $G A(p) = F B(p)$, forcing $A(p) = r F$ and $B(p) = r G$ for a scalar $r$.
+Because the three coordinates of $p$ form a basis of binary quadratics ($B = r l$) and their six pairwise products span the $5$-dimensional space of binary quartics (so the kernel of $A \mapsto A(p)$ is $1$-dimensional, spanned by $q$), we obtain $A = r h + r' q$, proving that the space of quadrics vanishing on all $\ge 9$ points is precisely the $2$-dimensional pencil $\langle Q_1, Q_2\rangle$.
+
+Selecting $8$ linearly independent rows from the evaluation matrix on $9$ integer points in $[-M,M]^3$ and solving over $\Z$ yields an integral basis $P_1, P_2 \in \Z[z_1,z_2,z_3]$ of the pencil with coefficients bounded by $(2M)^K$ (effective absolute $K$).
+To identify $Q_1$ inside $\langle P_1, P_2\rangle$, change coordinates in $v$ so $l(v)$ is the third coordinate and place $w$ last: expanding the $4\times 4$ symmetric determinant $\det(X Q_1 + Y Q_2)$ along the last row and column yields $c_0 Y^2 \det(X q|_{l=0} + Y h|_{l=0})$ ($c_0 \ne 0$).
+Since $G$ has $2$ distinct roots, over $\C$ we have $q|_{l=0} = 2 d x y$ ($d \ne 0$); since $\gcd(F,G) = 1$, $h|_{l=0} = u x^2 + 2 v' x y + t y^2$ obeys $u t \ne 0$, so $\det(X q|_{l=0} + Y h|_{l=0}) = Y^2 u t - (X d + Y v')^2$ has $2$ distinct roots neither equal to $[1:0]$.
+Thus $[1:0]$ is the \emph{unique} multiple root of $\det(X P_1 + Y P_2) = 0$.
+Taking the $\gcd$ of $\det(X P_1 + Y P_2)$ with its derivative over $\Q$ recovers an integer multiple $P \propto Q_1$ of height $(2M)^{O(1)}$.
+Because the $3\times 3$ quadratic part of $P$ is $U^{\mathsf{T}}\mathrm{diag}(1,-1,-1)U$ (non-degenerate, $\det \ne 0$) while its $4\times 4$ homogenized matrix has rank~$3$, its $1$-dimensional kernel uniquely determines the rational cone vertex $z_* \in \Q^3$ of height $(2M)^{O(1)}$.
+Translating $x := z - z_* w$ yields $P = q'(x)$ and a second pencil generator $S = h'(x) + w l'(x)$ (with no $w^2$ term, since $S$ vanishes at $z_*$), both of height $(2M)^{O(1)}$.
+
+Pick one of the $9$ points with $x_0 = z_0 - z_* \ne 0$ as the third column of an invertible integer matrix $V$ of height $(2M)^{O(1)}$ (completed by two standard basis vectors).
+Since $q'(x_0) = 0$ and $\rank q' = 3$, we have $q'(V(a,b,c')^{\mathsf{T}}) = A_2(a,b) + c' L_1(a,b)$ with $L_1 \ne 0$ and $\gcd(A_2, L_1) = 1$.
+Setting $p'(a,b) := V(a L_1(a,b),\, b L_1(a,b),\, -A_2(a,b))^{\mathsf{T}}$ (cleared of denominators) produces a bijective rational parameterization of $q' = 0$ whose three coordinates form a basis of binary quadratics with nonzero integer determinant $J = \det_{a^2,ab,b^2}(p')$ of height $(2M)^{O(1)}$.
+Every counted integer point $z \in [-M,M]^3$ corresponds to a primitive pair $(a,b) \in \Z^2$ of height $(2M)^{O(1)}$ such that $z - z_* = -(G'(a,b)/F'(a,b)) p'(a,b)$, where $F' := h'(p')$ (square-free degree~$4$) and $G' := l'(p')$ (degree~$2$) are coprime integer forms of height $(2M)^{O(1)}$.
+Pick $D \in \Z_{>0}$ of height $(2M)^{O(1)}$ with $D z_* \in \Z^3$.
+Integrality of $z$ gives $F'(a,b) \mid D G'(a,b) p'_k(a,b)$ for $k = 1,2,3$; multiplying by the adjugate of the $3\times 3$ matrix of $p'$ gives $F'(a,b) \mid D J G'(a,b) \gcd(a^2, ab, b^2) = D J G'(a,b)$.
+Finally, because $\gcd(F', G') = 1$, the $6\times 6$ Sylvester map $(U_1, V_3) \mapsto U_1 F' + V_3 G'$ from degree-$1$ and degree-$3$ binary forms to binary quintics has nonzero integer determinant $J'$ of height $(2M)^{O(1)}$, so $J' a^5, J' b^5$ are integer combinations of $F'(a,b), G'(a,b)$, forcing $F'(a,b) \mid D J J'$ (since $\gcd(a^5, b^5) = 1$) with $0 < |D J J'| \le (2M)^{K'}$.
+Applying \Cref{lem:binary-form-div} with $m = 4$ and exponent $\eps/(2K')$ yields at most $C_\eps M^\eps$ integer points.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Proofs of \texorpdfstring{\Cref{prop:count-bounds,prop:fast-key-gen}}{Propositions 4.6 and 4.7}}\label{app:count-and-gen}
+% ------------------------------------------------------------------------------
+
+\begin{proof}[Proof of \Cref{prop:count-bounds}]
+Inverting the nonsingular $d' \times d'$ confluent Vandermonde system on $(v_0,\dots,v_{d'-1})$ expresses the critical equations $A = |B| > 0$ and $C_*/A = \Re(E/B)$ (\eqref{eq:critical-eqs}) as the intersection of the real cone $q(v) = A^2 - (\Re B)^2 - (\Im B)^2 = 0$ with the quadric $C_* A - (\Re E)(\Re B) - (\Im E)(\Im B) = 0$.
+In every branch below, we slice down to a $3$-variable affine family via a bounded integer change of coordinates so that generic slices satisfy the hypotheses of \Cref{lem:cone-quadric}, while exceptional slices are counted separately via the $1$D rational parameterization.
+\begin{itemize}
+  \item \emph{Case $s = 0$ ($d' = 6$, $R < 10M$):} Fix $(R, t)$ and apply a bounded invertible integer coordinate map $P \in \{0,\dots,34\}^{6\times 6}$ (selected so that the $3$-variable slice $v = (A, \Re B, \Im B)$ has non-degenerate quartic $F = h(p)$ with $4$ distinct complex roots $\alpha_1,\dots,\alpha_4$).
+  Fixing the $3$ outer integer coordinates $y \in [-O(M), O(M)]^3$ yields a cone-quadric intersection with linear part $G_y(s,t)$.
+  On all generic slices where $\mathrm{disc}(G_y)\prod_{i=1}^4 G_y(\alpha_i) \ne 0$, \Cref{lem:cone-quadric} gives $O_\eps(M^\eps)$ solutions per slice, totaling $O_\eps(M^{3+\eps})$.
+  On the $O(M^2)$ exceptional slices where the nonzero polynomial $\mathrm{disc}(G_y)\prod_{i=1}^4 G_y(\alpha_i)$ vanishes, the cone equation still leaves at most $O(M)$ integer points per slice (fixing one coordinate leaves a quadratic in the remaining variable), contributing $O(M^3)$ total.
+  Summing over $O(M^2)$ pairs $(R,t)$ gives $O_\eps(M^{5+\eps})$.
+
+  \item \emph{Case $s = -R$ ($d' = 7$, $R < 4M$):}
+  When $t = 0$ ($\lambda = \ii$), evaluating at $n = 0$ and $n = 4$ gives $v_4/R^4 - v_0 = 4(A + \Re B) \ge 0$, yielding the \emph{inequality} $v_0 \le M/R^4$ and hence $O(1 + M/R^4)$ choices for $v_0$; fixing $(v_0, v_1, v_2, v_3)$ leaves $O(M^3(1 + M/R^4))$ slices, each admitting at most $O(M)$ integer points unconditionally via the $1$D rational parameterization (without invoking \Cref{lem:cone-quadric}), totaling $O(M^4(1 + M/R^4))$ per $R$ and $O(M^5)$ summed over $R < 4M$.
+  When $t \ne 0$, let $f(X) := (X - R)^2(X + R)(X^2 - tX + R^2)^2 \equiv X^7 - 2t X^6 + t^2 X^5 \pmod R$ and write $P(X) := \sum_{j=0}^6 v_j [X^{-1-j} f(X)]_{\ge 0}$ for the generating-function numerator, so $P(R) \equiv v_6 - 2tv_5 + t^2 v_4 \pmod R$.
+  The leading-amplitude equality $A = |B|$ reads $(2R + t)^3 P(R)^2 = 16 R^3 |P(R\lambda)|^2$, forcing $R \mid t P(R)$ and yielding the congruence $S \mid (v_6 - 2tv_5 + t^2 v_4)$ where $S = R/\gcd(R, t)$.
+  Applying \Cref{lem:cone-quadric} on generic $3$D slices gives $O_\eps(M^{3+\eps}(1 + M/S))$ solutions; on the exceptional slice class where $G_y$ and $F$ share a root with $XZ = 0$ (forcing $v_6 = 0$ or $v_4 = 0$), fixing $(v_6, v_4, v_3)$ determines $v_5$ modulo $D' := S/\gcd(S, 2t) = R/\gcd(R, 2t^2)$ from $S \mid (v_6 - 2tv_5 + t^2 v_4)$, giving $O(M^2(1 + M/D'))$ exceptional slices with $O(M)$ points each, hence $N_{R,t}(M) \ll_\eps M^{3+\eps}(1 + M\gcd(R, 2t^2)/R)$ for each $(R, t)$ with $t \ne 0$.
+  Summing $\gcd(R, 2t^2)/R$ over $|t| < 2R$ and $R < 4M$ gives $O_\eps(M^{5+\eps})$ total records.
+
+  \item \emph{Case $0 < |s| < R$, $R \le KM$:}
+  Fix a $5$-tuple $(R, t, s, v_0, v_1)$, leaving $5$ integer coordinates $(v_2,\dots,v_6) \in [0, M]^5$.
+  Because the linear functional $\beta$ defining $H$ in the $(A, B, C, E, H)$-coordinates satisfies $\beta J \beta^{\mathsf{T}} = -2 R s(1 - \Re\lambda) \ne 0$ (where $J$ is the cone quadratic form), $\ker\beta$ admits coprime quadratic slices spanning all binary quartics, so a bounded integer coordinate matrix $P \in \{0,\dots,32\}^{5\times 5}$ yields $O(M^2)$ generic $3$D slices obeying \Cref{lem:cone-quadric} ($O_\eps(M^{2+\eps})$ total) plus $O(M)$ exceptional slices ($O(M^2)$ total), proving the $O_\eps(M^{2+\eps})$ completion bound per $5$-tuple.
+  To count feasible $5$-tuples $(R, t, s, v_0, v_1)$ across $R \le KM$, set $r := t/R \in (-2, 2)$ and $y := s/R \in (-1,1)\setminus\{0\}$.
+  Local expansion of $A = |B|$ yields $|s| v_0 \ll M$ and expresses the normalized relation between $v_0, v_1$ and $(v_2,\dots,v_6)$ as a quadratic constraint $l_1^2 = \rho_0 x_1^2 - 2 p_0 e_1 x_1 - p_0 q_0 e_1^2$ in the leading scaled combinations $(l_1, x_1, e_1)$ (whose coefficients $\rho_0, p_0, q_0$ are explicit polynomials in $(r, y)$), trapping $v_1$ in at most $2$ intervals of length $O((M/R)\min(R, \Psi(r, y)))$ where $\Psi(r, y)$ is the inverse of the local Jacobian denominator $L(r, y)$.
+  Checking resultant square-freeness $\Res_r(L, \partial_r L) = 2^{14} y^{12}(y-1)^6 W(y)$ (verified square-free via $\gcd(W, W') \equiv 1 \pmod 5$) together with local blow-ups near the corner zeroes $q_0 = 0$ and $\rho_0 = 0$ proves the superlevel lattice bounds $\#\{t : \Psi(t/R, s/R) \ge T\} \ll 1 + R/T$ (for $|y|$ small) and $\#\{(t, s) : \Psi(t/R, s/R) \ge T\} \ll R + R^2/T$; integrating over dyadic levels $T$ yields $O((R + M\log(2R))^2)$ feasible $5$-tuples per $R$, summing to $O_K(M^3\log^2(2M))$ across $R \le KM$.
+
+  \item \emph{Superlinear slice $R > KM$:}
+  By \Cref{prop:R-T-bounds} and its proof, for an effective constant $K$ every record with $R > KM$ has $d' = 7$, $v_0 \ge 1$, $1 \le s \le 2M$, and $s v_0 \le 2M$, and approaches either one of the finitely many algebraic centers with $d_0 := v_1 - s v_0 = 0$ (stratified by the first nonzero difference $k \in \{1, 2, 3, 4\}$, including the $5$ quadratic centers at $k = 1$) or one of the $2$ interior centers $(r_0, a_0) \in \{(-1, 1), (0, 1/2)\}$ (where $a_0$ is the limit of $(s v_1 - v_2)/(R h)$) with $h := s v_0 - v_1 \ge 1$.
+  At every center, the Jacobian of the two critical equations and the coordinate partial derivatives $\partial_{v_j} P$ ($2 \le j \le 6$) are nonzero: fixing $(v_0, s, h)$ determines $t - r_0 R$ to $O(M/(s v_0))$ integers, $R$ to $O(M/(sh))$ integers, and $(v_2,\dots,v_6)$ to $O(1)$ integer completions; summing over $s v_0 \le 2M$ and $h < 4 s^2 v_0/M$ yields $O(M^2)$ total tuples.
+  Expressing the exact same diameter bounds for \emph{real} suffix completions $(v_2,\dots,v_6) \in [0, M]^5$ as fixed parameter-free first-order real-algebraic formulas and executing \Cref{thm:rcf-qe} once \emph{offline} allows dyadic binary search on each parameter to list all $O(M^2)$ superlinear tuples in $O(M^2 \log^{O(1)}(M+2))$ bit time.
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of \Cref{prop:fast-key-gen}]
+For any $l$-variable cone-quadric intersection in $[0, M]^l$ ($l = 6$ for $s = 0$, $l = 5$ for $0 < |s| < R$, or $l = 7$ for $s = -R$), applying a bounded-grid invertible integer linear change of variables $P \in \{0,\dots,l+10\}^{l\times l}$ avoids degenerate leading terms on the final two coordinates $(z_{l-1}, z_l)$.
+For each fixed choice of the $l - 2$ outer coordinates (leaving $2$ inner variables $(z_{l-1}, z_l)$ in a $3$D slice once $z_{l-2}$ is iterated over $[0, M]$), taking the Sylvester resultant of the two quadratic equations in $z_l$ yields a nonzero quartic in $z_{l-1}$ whose integer roots in $[0, M]$ are isolated via forward differences and exact integer evaluation (solving the quadratic for $z_l$), costing $O(B^{O(1)})$ bit time per outer $(l-2)$-tuple (hence $O(M B^{O(1)})$ per $3$D slice, saving a factor of $M^2$ over brute-force $[0,M]^3$ scanning).
+\begin{itemize}
+  \item For $s = 0$ ($l = 6$), iterating over the $4$ outer variables takes $O(M^4 B^{O(1)})$ bit time per $(R, t)$.
+  \item For $s = -R$ ($l = 7$, $R < 4M$), using the congruence $S \mid (v_6 - 2tv_5 + t^2 v_4)$ slices the outer coordinates to $O(M^3/S + M^2)$ tuples per $(R, t)$ whenever the $3$D slice resultant is non-degenerate; since this resultant is a nonzero rational function of $r = t/R$ (verified nonzero at $r = -1$), it vanishes for only $O(1)$ values of $t$ per $R$, and those $O(1)$ exceptional pairs $(R, t)$ fall back to the direct $7$-variable resultant algorithm in $O(M^5 B^{O(1)})$ bit time each. Summing $O(M^4(1 + M/S)B^{O(1)})$ over all $|t| < 2R$ plus $O(M^5 B^{O(1)})$ over $O(1)$ exceptional $t$ per $R < 4M$ gives $O(M^6 B^{O(1)})$ total bit time.
+  \item For $0 < |s| < R$ and $R \le KM$: density of rational unit-circle points in $\Q(\ii\sqrt{\Delta})$ extends the interval bounds on $v_1$ to real suffix completions $(v_2,\dots,v_6) \in [0, M]^5$; running \Cref{thm:rcf-qe} once offline on the fixed real-completion formula permits dyadic binary search on each coordinate to generate the $O_K(M^3 B^2)$ candidate $5$-tuples $(R,t,s,v_0,v_1)$ in $O_K(M^3 B^4)$ bit time, after which the $l = 5$ resultant solver enumerates all integer completions $(v_2,\dots,v_6) \in [0, M]^5$ in $O(M^3 B^{O(1)})$ bit time per $5$-tuple.
+\end{itemize}
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Bombieri--Pila Sparsity and Quasilinear Prefix Verification}\label{app:quasilinear}
+% ------------------------------------------------------------------------------
+
+\begin{proof}[Proof of \Cref{prop:quasilinear-prefix}]
+Normalize the critical sequence on $0 \le n < N$ as
+\[
+  U_n = F_n + c\rho^n, \qquad
+  F_n := (n + b)\bigl(1 - \Re(\mu^n/\xi)\bigr) - a\Im(\mu^n/\xi),
+\]
+where $a := c_{\mathrm{win}}/2 \ne 0$, $|\rho| < 1$ ($\rho = s/R$ if $0 < |s| < R$, else $c\rho = 0$), and every rational/quadratic parameter has bit length $O(B)$.
+Set $L := B + \lceil\log_2(N + 2)\rceil = O(B)$ and $d := \lceil\log_2(N + 2)\rceil$.
+Factoring $2 W_n F_n = -(n + b - \ii a)(W_n - 1)(W_n - \frac{n+b+\ii a}{n+b-\ii a})$ ($W_n = \mu^n/\xi$) and applying \Cref{lem:trace-denom} and \Cref{thm:bw-unit} yields computable absolute constants $C_1, C_2$ such that $F_n = 0$ implies $n \le C_1 B$, and $F_n \ne 0$ implies $|F_n| \ge 2^{-C_2 L^3}$ for all $0 \le n < N$.
+
+\emph{Case 1: $c\rho = 0$ ($s = 0$ or $s = -R$).}
+Every index $n \in [C_1 B, N)$ satisfies $|U_n| = |F_n| \ge 2^{-C_2 L^3}$.
+Scanning $0 \le n < N$ iteratively at fixed-point precision $p = O(L^3)$ bits resolves every sign for $n > C_1 B$, while the $O(B)$ indices $0 \le n \le C_1 B$ are evaluated exactly in $\Q(\ii\sqrt{D})$ in $O(B^{O(1)})$ bit time.
+
+\emph{Case 2: $c\rho \ne 0$ ($0 < |s| < R$).}
+Choose a sufficiently large absolute constant $C$ and set $\tau := 2^{-L^C} < \frac{1}{2} 2^{-C_2 L^3}$.
+Call an index $0 \le n < N$ a \emph{near-cancellation index} if $|U_n| \le \tau$.
+Observe that every near-cancellation index automatically satisfies $|c\rho^n| \ge 2^{-C_3 L^3}$ for a computable $C_3$: if $F_n \ne 0$, then $|c\rho^n| \ge |F_n| - |U_n| \ge 2^{-C_2 L^3 - 1}$; if $F_n = 0$, then $n \le C_1 B$, so $|c\rho^n| \ge 2^{-O(B^2)}$.
+Splitting $n$ by parity puts $c\rho^n = c' e^{-\kappa n}$ with $\kappa := -\log|\rho| \in [2^{-B}, B]$ and $H^{-1} \le |c'| e^{-\kappa n} \le H$, where $H := 2^{C_4 L^3}$.
+We prove that the number of near-cancellation indices $0 \le n < N$ is at most $O(d^{16}) = O((1 + \log N)^{16})$, in three steps:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Planar Bombieri--Pila curve covering.}
+  Write $\mu = e^{2\pi\ii\alpha}$ and $\xi = e^{2\pi\ii\beta}$.
+  For each near-cancellation index $n$, let $j \in \Z$ satisfy $|\alpha n - \beta - j| \le 1$ ($|j| \le N + 2$) and put $\theta_n := 2\pi(\alpha n - \beta - j)$.
+  Set $X(x) := x + b$, $h(x) := c' e^{-\kappa x}$, $R(x) := X(x)^2 + a^2$, $W(x) := X(x) + h(x)$, $\phi(x) := \arg(X(x) + \ii a)$, and $\gamma(x) := \arccos(\mathrm{clamp}_{[-1,1]}(W(x)/\sqrt{R(x)}))$, so that $U_n = W(n) - \sqrt{R(n)}\cos(\theta_n - \phi(n))$.
+  Whenever $|U_n| \le |a| 2^{-\lceil 4 d^2/3\rceil} \le |a| N^{-4d/3}$, the integer pair $(n, j) \in \Z^2$ satisfies $|(j - \alpha n + \beta) - f(n)| \le \frac{1}{2\sqrt{2}} N^{-2d/3}$ for one of the $10$ planar functions $f(x) = -\ell - (\phi(x) + \sigma\gamma(x))/(2\pi)$ ($\sigma \in \{\pm 1\}$, $|\ell| \le 2$).
+  Let $M_d := \binom{d+2}{2}$.
+  Cutting $[0, N]$ at the zeros of $\Delta := R - W^2$ and of the exponential polynomials $A_r, J_r := A_r^2 \Delta^{2r-1} - B_r^2$ ($1 \le r \le M_d$) appearing in the rationalized numerators of $f^{(r)}$ creates at most $2^{12} d^6$ subintervals (by the exponential-polynomial Rolle bound $\sum (\deg p_i + 1) - 1$) on which every $f^{(r)}$ ($1 \le r \le M_d$) has constant sign, giving $|f^{(r)}(x)| \le 3(4r/s(x))^r$ via $r$-th forward differences at endpoint distance $s(x)$.
+  Dyadic splitting in $s(x) \in [L_0, 2L_0]$ into subintervals of length $\rho_0 = 2^{-18} L_0^{-4/(3(d+3))}$ forces every $M_d \times M_d$ integer monomial determinant $\det[n_i^p j_i^q]$ to have modulus $< 1$, hence $0$, covering all near-cancellation pairs $(n, j)$ by at most $2^{42} d^7$ nonzero integer curves $P(X, Y) = 0$ of degree $\le d$ and height $\le 2^{12 d^4}$.
+
+  \item \emph{Simple-branch reduction and ODE derivative lower bound.}
+  Each curve $P$ has at most $d$ vertical lines $P(n, Y) \equiv 0$; every remaining pair $(n, j)$ is a simple point ($Q(n, j) = 0, Q_Y(n, j) \ne 0$) of $Q := \partial_Y^i P$ for some $0 \le i < d$ (of degree $\le d$ and height $\le d!\, 2^{12 d^4}$).
+  Along the implicit branch $Y(x)$ of $Q(x, Y(x)) = 0$ near $(n, j)$, replacing $(\cos\theta, \sin\theta)$ by rotated coordinates $(A_0, A_1)$ and $c' e^{-\kappa x}$ by $E e^{-\kappa(x-n)}$ gives a non-identically-zero function $\Phi(x)$ (since $-\kappa x$ is real non-constant while $\pm\ii\theta$ are purely imaginary).
+  Eliminating the three exponential modes via the derivation $\mathcal{D} := Q_Y \partial_X - Q_X \partial_Y$ and first-order annihilators $\mathcal{L}(U) := p\mathcal{D}U - (\mathcal{D}p + p\mathcal{D}g)U$ yields a nonzero polynomial $P_*$ of degree $\le 8 + 7d$ whose resultant with the irreducible factor $Q_0$ of $Q$ bounds the vanishing order of $\Phi$ at $(n,j)$ by $3 + 2d(8 + 7d) \le k := 100(d + 1)^2$.
+  Hence the sum of squares $S_{\mathrm{sos}} := \sum_{i=0}^k \Phi^{(i)}(n)^2$ (of degree $D_s$) is strictly positive on the compact rational box determined by $H^{-1} \le |E| \le H$ and the remaining parameter bounds; bounding its minimum via the perturbed characteristic polynomial $\det(AZ I - M(\tau))$ of $S_{\mathrm{sos}} + \tau\sum X_i^{D_s + 1}$ yields an explicit lower bound
+  \[
+    \max_{0 \le i \le k} |F^{(i)}(n)| \ge \delta_Q := 2^{-(d + 2 + \log_2 T_Q)^{C_0}}, \qquad T_Q := \lceil 2^{30 B_*^4}\rceil,
+  \]
+  for a computable absolute constant $C_0$, where $B_* := 2 + \log_2 H + \log_2 N = O(L^3)$ (so $\log_2 T_Q = O(L^{12})$, and choosing $C > 12 C_0 + 1$ guarantees $2^k \tau < \delta_Q$).
+
+  \item \emph{Effective arc partitioning and Rolle point count.}
+  Factoring $Q$ over $\R$ and cutting at $Q_Y = 0$ and the box boundaries leaves at most $24 d^2$ smooth graph arcs.
+  For each $0 \le h \le k$ and $\eta \in \{-\delta_Q, +\delta_Q\}$, applying the operator $G := D^2(D + \kappa)(F^{(h)} + \eta)$ annihilates both the exponential and affine terms, leaving $(B_h \cos\theta + C_h \sin\theta)/Q_Y^{2(h+3)} = A_h\cos\psi / Q_Y^{2(h+3)}$ with $D\psi = W_h / (Q_Y(B_h^2 + C_h^2))$.
+  Cutting at the zeros of $B_h, C_h, W_h$ (counted via resultants with $Q$) makes $\psi$ monotone on $|\psi| < 3\pi$ ($\le 13$ sign-constant subarcs for $G$); undoing $D, D, e^{\kappa x}(D+\kappa)$ via Rolle's theorem multiplies the arc count by at most $3^3 = 27$, and refining simultaneously across all $2(k+1)$ pairs $(h, \eta)$ partitions the curve into at most $10^5 d^2(k + 1)^2 = O(d^6)$ open arcs on which each $F^{(h)} \pm \delta_Q$ has constant sign.
+  On any open arc where $|F^{(h)}| \ge \delta_Q$ for some $1 \le h \le k$, if $h + 1$ integer points $x_0 < \dots < x_h$ satisfied $|F(x_i)| \le \tau$, then Lagrange interpolation and $h$-fold Rolle's theorem would give a point $\xi$ on the arc with $|F^{(h)}(\xi)| \le h! \sum_{i=0}^h \tau / \prod_{j\ne i}|x_i - x_j| \le 2^h \tau < \delta_Q$ (choosing $C$ sufficiently large relative to $C_0$), contradiction.
+  Thus each arc contains at most $k = O(d^2)$ near-cancellation points.
+\end{enumerate}
+Multiplying $O(d^7)$ curves $P$, $d$ derivatives $Q = \partial_Y^i P$, $O(d^6)$ arcs per curve, and $O(d^2)$ points per arc bounds the total number of near-cancellation indices by $O(d^{16}) = O((1 + \log N)^{16})$.
+
+\emph{Deterministic algorithm and bit complexity.}
+Scan $0 \le n < N$ iteratively using fixed-point arithmetic of precision $p = O(L^C)$ bits (maintaining cumulative rounding error $O((N+1) 2^{-p}) < \tau/4$) in $O((N+1) L^{O(1)})$ bit time, resolving the exact sign of every index with $|\tilde U_n| > \tau/2$.
+At each of the at most $O(L^{16})$ remaining indices (all obeying $|U_n| \le \tau$), compute $\mu^n/\xi$ in $\Q(\ii\sqrt{D})$ and $\rho^n$ in $\Q$ exactly via binary squaring with FFT integer multiplication ($O(\log n)$ multiplications on $O(nB)$-bit integers, costing $O((N+1) L^{O(1)})$ bit time per index).
+Across $O(L^{16})$ indices, total bit time remains $O((N+1) L^{O(1)}) = O((N+1) B^{O(1)})$.
+\end{proof}

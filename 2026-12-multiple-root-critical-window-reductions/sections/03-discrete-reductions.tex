@@ -1,0 +1,440 @@
+% ==============================================================================
+\section{Discrete Critical Shrinking-Window Reductions and Order-\texorpdfstring{$6$}{6} Classification}\label{sec:discrete-reductions}
+% ==============================================================================
+
+In this section we prove \Cref{thm:general-reduction,thm:order7-single-query,thm:order6-prefix-class}.
+\Cref{subsec:general-red,subsec:order7-single-query} are entirely classical and unconditional; \Cref{subsec:order6-prefix-class} invokes the QEG and low-order geometric interfaces of \Cref{subsec:qeg-interfaces} while proving the new positive-inertia and moving-phase determinant lemmas in full.
+
+% ------------------------------------------------------------------------------
+\subsection{Arbitrary-Order Sign-Preserving Encoding and \texorpdfstring{$F(n) < 2^{-n}$}{F(n) < 2\textasciicircum(-n)} Equivalence}\label{subsec:general-red}
+% ------------------------------------------------------------------------------
+
+We first recall how basic exact algebraic operations are carried out effectively using only rational arithmetic and root isolation: given primitive integer defining polynomials and isolating intervals, square-free factorization and recursive isolation of derivative roots isolate all real roots; sums and products are defined via resultant/symmetric-polynomial elimination on pairs of roots; complex roots are isolated by enumerating real-algebraic pairs until multiplicities sum to the degree; and whether $w \in \Qbar$ of degree $\le D$ is a root of unity is decided by testing $w^k = 1$ for $1 \le k \le D(1+2^{D+1})^{D+1}$ (since every power of a root of unity has monic primitive minimal polynomial in $\Z[X]$ of degree $\le D$ and coefficients bounded by $2^D$, giving at most that many roots).
+
+\thmgeneralred*
+
+\begin{proof}
+\emph{Part~\textup{(i)}: Termwise sign-preserving integer-LRS construction.}
+Write $f_n = \sum_{l=1}^s \sum_{j=0}^m c_{lj} n^j \beta_l^n$ (with $0^0 = 1$).
+Adding $f_n$ to its complex conjugate yields $g_n := 2\Re f_n = \sum_{l=1}^{2s} \sum_{j=0}^m b_{lj} n^j \alpha_l^n$, where the second $s$ groups are the complex conjugates of the first $s$.
+
+Let $x_1,\dots,x_p \in \R\cap\Qbar$ list all real and imaginary parts of the input numbers $c_{lj}, \beta_l$, with monic minimal polynomials $q_1,\dots,q_p \in \Q[X]$, and set $K := \Q(x_1,\dots,x_p,\ii) \subset \C$.
+Form the finite-dimensional $\Q$-algebra
+\[
+  \mathcal{A} := \Q[Y_1,\dots,Y_p,J] / (q_1(Y_1),\dots,q_p(Y_p), J^2+1),
+\]
+let $G$ be the Cartesian product of the complex root sets of $q_1,\dots,q_p$, and set $\Omega := G \times \{\ii,-\ii\}$.
+Because each $q_h$ is separable, the monomials of degree $< \deg q_h$ in $Y_h$ and $< 2$ in $J$ form a $\Q$-basis of $\mathcal{A}$ of cardinality $|\Omega|$, and evaluation at $\Omega$ induces a $\C$-algebra isomorphism $\mathcal{A}\otimes_{\Q}\C \xrightarrow{\sim} \C^\Omega$.
+Searching positive integers $t \ge 1$ finds $t$ such that $\Theta := J + \sum_{h=1}^p t^h Y_h$ takes pairwise distinct values on $\Omega$.
+Then $1,\Theta,\dots,\Theta^{|\Omega|-1}$ is a $\Q$-basis of $\mathcal{A}$, allowing us to express $J, Y_1,\dots,Y_p$ as rational polynomials in $\Theta$, and setting $\theta := \ii + \sum_{h=1}^p t^h x_h$ gives $K = \Q(\theta)$.
+Let $P \in \Z[W]$ be the primitive part of the characteristic polynomial of multiplication by $\Theta$ on $\mathcal{A}$.
+The primitive minimal polynomial of $\theta$ divides $P$ in $\Z[W]$ (by Gauss's lemma), so evaluating $P$ at $\deg P + 1$ integers where $P \ne 0$, enumerating signed divisors, interpolating, checking divisibility and vanishing at $\theta$, and picking the lowest-degree factor yields the monic minimal polynomial $q \in \Q[W]$ of $\theta$ of degree $D := \deg q$.
+
+In the power basis of $K = \Q[W]/(q)$, every $w \in K$ has an effectively computable multiplication matrix $M_w \in \Q^{D\times D}$ whose complex eigenvalues are $\{\sigma(w) : \sigma : K \hookrightarrow \C\}$; thus $\tr(M_w) = \sum_\sigma \sigma(w)$ and $\det(M_w) = \prod_\sigma \sigma(w)$.
+Since $\ii \in K$, the identity embedding $1$ and complex conjugation $\tau$ are distinct, and every embedding $\sigma \notin \{1,\tau\}$ satisfies $\sigma(x) \ne x$ (where $x = (x_1,\dots,x_p)$).
+
+Choose a positive integer $H$ clearing the denominators of all matrices $M_{b_{lj}}$ and $M_{\alpha_l}$, and set
+\[
+  w_n := H^{n+1} g_n = \sum_{l=1}^{2s} \sum_{j=0}^m n^j (H b_{lj})(H\alpha_l)^n \in K.
+\]
+Then $M_{w_n} \in \Z^{D\times D}$ for every $n \ge 0$.
+Pick an integer $L \ge 1$ bounding $|\sigma(H b_{lj})|$ and $|\sigma(H\alpha_l)|$ across all embeddings $\sigma$, and put $B := 2s(m+1)L\cdot 2^m$.
+Using $n^j \le 2^{mn}$ (valid for $n = 0$ as well), $|\sigma(w_n)| \le 2s(m+1)L^{n+1} 2^{mn} \le B^{n+1}$ for all $\sigma$.
+Whenever $w_n \ne 0$, multiplication by $w_n$ is invertible, so $|\det M_{w_n}| \ge 1$, giving the norm lower bound
+\begin{equation}\label{eq:norm-lb}
+  |w_n| = \frac{|\det M_{w_n}|}{\prod_{\sigma \ne 1} |\sigma(w_n)|} \ge B^{-(D-1)(n+1)}.
+\end{equation}
+
+Next set $\delta := 1/(2D B^D)$.
+The real-coefficient Lagrange polynomial
+\[
+  R_0(Y) := \prod_{h=1}^p \frac{q_h(Y_h)/(Y_h - x_h)}{q_h'(x_h)}
+\]
+satisfies $R_0(x) = 1$ and $R_0(y) = 0$ for all $y \in G\setminus\{x\}$.
+By continuity, enumerating rational polynomials $R(Y)$ within the same degree bounds finds $R \in \Q[Y]$ satisfying $R(x) > 0$ and $|R(y)| < \delta R(x)$ for all $y \in G\setminus\{x\}$.
+Multiplying $R(x)$ by a positive integer clearing the denominators of $M_{R(x)}$ gives $r \in K$ with $M_r \in \Z^{D\times D}$, $r = \tau(r) > 0$, and $|\sigma(r)| < \delta r$ for all $\sigma \notin \{1,\tau\}$.
+Now define
+\[
+  u_n := \tr(M_{r^{n+1} w_n}) = \sum_{l=1}^{2s}\sum_{j=0}^m n^j \tr\bigl(M_{r H b_{lj}} M_{r H \alpha_l}^n\bigr) \in \Z \qquad (n \ge 0).
+\]
+If $g_n = 0$, then $w_n = 0$ and $u_n = 0$.
+If $g_n \ne 0$, the two embeddings $1,\tau$ contribute $2 r^{n+1} w_n$ (since $w_n \in \R$), while \eqref{eq:norm-lb} gives
+\[
+  \left|\frac{u_n}{r^{n+1}} - 2w_n\right|
+  \le (D-2)\,\delta^{n+1} B^{n+1}
+  < \frac{D}{(2D)^{n+1}} B^{-(D-1)(n+1)}
+  \le \frac{1}{2}|w_n|.
+\]
+Hence $\sgn(u_n) = \sgn(w_n) = \sgn(\Re f_n)$ for every $n \ge 0$ (the power $r^{n+1}$ covers $n = 0$).
+Finally, let $\chi_l \in \Z[X]$ be the monic characteristic polynomial of the integer matrix $M_{r H \alpha_l}$, and let $E$ be the forward-shift operator.
+Over $\C$, each term of $u_n$ is a sum of $c\, n^j \lambda^n$ where $\chi_l(\lambda) = 0$: if $\lambda \ne 0$ then $(E-\lambda)^{j+1}$ annihilates $n^j \lambda^n$, while if $\lambda = 0$ then $E$ annihilates the $n=0$ impulse.
+Thus the monic integer polynomial $\prod_{l=1}^{2s} \chi_l(E)^{m+1}$ annihilates $(u_n)_{n\ge 0}$, completing the construction of the integer LRS (computing initial terms from the trace formula).
+
+\medskip
+\emph{Part~\textup{(ii)}: Bidirectional Turing equivalences.}
+First observe that any admissible unimodular power sum $F(n) = \sum_{j=1}^s p_j(n) z_j^n$ satisfies, for every fixed $0 < q < 1$,
+\begin{equation}\label{eq:qual-growth}
+  |F(n)| > q^n \qquad\text{for all sufficiently large } n.
+\end{equation}
+Indeed, choosing an integer $h \ge 2$ clearing the leading denominators of all $z_j$ (so each $h z_j$ is an algebraic integer), $G_n := h^n F(n)$ is a non-degenerate number-field LRS with $\rho = \max_j |h z_j| = h > 1$; choosing $\eps > 0$ with $h^{-\eps} > q$ and applying \Cref{thm:fuchs-heintze} yields \eqref{eq:qual-growth}.
+Also note the standard \emph{detorsioning split}: for any finite unimodular conjugate-closed power sum, let $T \ge 1$ be a common multiple of the orders of all root-of-unity quotients among its bases; on each residue class $n = Tk + r$ ($0 \le r < T$), rewriting bases as $z_j^T$ and amplitudes as $z_j^r p_j(Tk+r)$, merging equal bases, and deleting zero polynomials produces a class that is either identically zero or an admissible unimodular power sum.
+
+\emph{\textup{(a)} $\Rightarrow$ \textup{(b)}.}
+Given an admissible unimodular power sum $F$, apply part~\textup{(i)} to $F(n) - 2^{-n}$ to obtain an integer LRS $(u_n)$ with $\sgn(u_n) = \sgn(F(n) - 2^{-n})$, query \textup{(a)}, and negate the answer.
+
+\emph{\textup{(b)} $\Rightarrow$ \textup{(c)}.}
+Notice first that an oracle for \textup{(b)} answers $\exists k \ge K:\, G(k) < 2^{-k}$ for any admissible $G$ and $K \ge 0$, because $2^K G(K + m)$ is again admissible.
+To compute a cutoff $B$ for $|F(n)| \ge 2^{-n}$ on an admissible $F$, expand $F(n)^2$ and apply the detorsioning split to obtain classes $G_r(k) = F(Tk+r)^2$ ($0 \le r < T$).
+No class $G_r$ can vanish identically (contradicting \eqref{eq:qual-growth}), so every $G_r$ is admissible and nonnegative.
+Test $K = 0, 1, 2, \dots$ sequentially using oracle \textup{(b)} until for every $0 \le r < T$ there is no $k \ge K$ with $G_r(k) < 2^{-k}$.
+By \eqref{eq:qual-growth} applied to $F$ with $q = 2^{-1/(3T)}$, for every $0 \le r < T$ and all sufficiently large $k$ we have $G_r(k) = F(Tk+r)^2 > 2^{-2k/3 - 2r/(3T)} \ge 2^{-k}$, so this search terminates; and for every $n = Tk + r \ge TK$ we have $F(n)^2 = G_r(k) \ge 2^{-k} \ge 2^{-2n}$, so $B := TK$ satisfies $|F(n)| \ge 2^{-n}$ for all $n \ge B$.
+
+For the sign-testing task in \textup{(c)}, rewrite $\Re\lambda_i^n = (\lambda_i^n + \bar\lambda_i^n)/2$ and $\Im\lambda_i^n = (\lambda_i^n - \bar\lambda_i^n)/(2\ii)$, expand $P(n,(\Re\lambda_i^n,\Im\lambda_i^n)_i)$ into a conjugate-closed unimodular power sum, and detorsion into classes $G_r(k)$.
+Empty classes have no negative values.
+For each nonempty (hence admissible) class $G_r$, compute $B_r \ge 0$ such that $|G_r(k)| \ge 2^{-k}$ for all $k \ge B_r$.
+For $k \ge \max(B_r, \lceil (N-r)/T\rceil)$, $G_r(k) < 0$ is strictly equivalent to $G_r(k) < 2^{-k}$, which we decide with oracle \textup{(b)}; the finitely many remaining indices $n \ge N$ with $k < B_r$ are checked directly by exact algebraic evaluation.
+
+\emph{\textup{(c)} $\Rightarrow$ \textup{(a)}.}
+Given an order-$d$ integer LRS $(u_n)$, expand $u_n = \sum_\alpha p_\alpha(n)\alpha^n$ ($n \ge e$) as in \eqref{eq:lrs-exp-poly}, checking $n < e$ directly.
+Compute the common multiple $T_0$ of all root-of-unity orders among quotients of distinct nonzero roots, and pick a positive multiple $T$ of $T_0$ so that $(R/S)^T < 1/4$ for every pair of distinct root moduli $0 < R < S$.
+Detorsioning into $n = Tk + r$ ($0 \le r < T$) and merging equal bases leaves either an identically zero class or a nonempty class of maximal modulus $M > 0$.
+Dividing by $M^k$ yields $M^{-k} u_{Tk+r} = F_r(k) + E_r(k)$, where $F_r$ is an admissible unimodular power sum and $|E_r(k)| \le A(1+k)^J 4^{-k}$ for computable $A \ge 1, J \ge 0$.
+Compute $K_r \ge \max(e,1)$ so that $A(1+k)^J 2^{-k} < 1$ for all $k \ge K_r$, and enlarge $K_r$ using the cutoff oracle in \textup{(c)} so that $|F_r(k)| \ge 2^{-k}$ for all $k \ge K_r$.
+Then $|E_r(k)| < 2^{-k} \le |F_r(k)|$ for all $k \ge K_r$, so $u_{Tk+r}$ has the exact sign of $F_r(k)$ for all $k \ge K_r$.
+Applying the sign-testing oracle in \textup{(c)} to $F_r$ for $k \ge K_r$ and checking all skipped integer terms $u_{Tk+r}$ ($k < K_r$) completes the decision of \textup{(a)}.
+\end{proof}
+
+\begin{remark}[Contrast with simple and constant-dominant-layer recurrences]\label{rem:simple-contrast}
+In the dominant-layer decomposition $u_{pk+r} = R_r^k(F_r(k) + E_r(k))$, recent effective growth theorems (e.g.~\cite{HJ26-simple-pos,HJ26-QEG2}) compute a threshold $M$ past which $u_{pk+r} F_r(k) > 0$ holds even when characteristic roots are repeated, immediately yielding arbitrary-order Skolem decidability and deciding Positivity whenever every nonzero branch has \emph{constant} dominant-layer amplitudes (allowing arbitrary multiplicities in lower-modulus layers).
+\Cref{thm:general-reduction} isolates why general repeated roots remain open even with an effective dominant-layer separation: the polynomial amplitudes inside $F_r(k)$ itself can produce negative terms arbitrarily late, and deciding whether $F_r(k) < 0$ is already Turing equivalent to general Positivity.
+\end{remark}
+
+% ------------------------------------------------------------------------------
+\subsection{Single-Query Reduction from Order \texorpdfstring{$\le 7$}{<= 7} to Zero-Free Order-\texorpdfstring{$6$}{6} Windows}\label{subsec:order7-single-query}
+% ------------------------------------------------------------------------------
+
+We build \Cref{thm:order7-single-query} from four clean, completely classical ingredients: single-phase polynomial separation (\Cref{lem:single-phase-sep}), effective torsion-relation and torus-closure computation (\Cref{lem:torsion-closure}), endpoint-free window standardization (\Cref{lem:window-std}), and reduction of three equal-modulus double roots (\Cref{lem:three-double-red}).
+
+\begin{lemma}[Uniform Single-Phase Polynomial Separation]\label{lem:single-phase-sep}
+Let $\lambda \in \T\cap\Qbar$ be non-torsion and $m \ge 1$.
+One can effectively compute an integer $C \ge 1$ such that every nonzero $g \in \Z[Z]$ of degree $\le m$ and height $\le H$ ($H \ge 3$) satisfies
+\[
+  n \ge 2,\; n > C\log H \implies |g(\lambda^n)| > (2n+1)^{-C\log H}.
+\]
+Consequently, for any nonzero Laurent polynomial $P(T,Z) \in \Qbar[T, Z, Z^{-1}]$, one can effectively compute integers $B \ge 1, n_0 \ge 2$ such that $|P(n,\lambda^n)| > \exp(-B(\log n)^2)$ for all $n \ge n_0$.
+If $P(n,\lambda^n) \in \R$ and $|E_n| \le L n^J q^n$ ($L, J \in \N$, $q \in (0,1)\cap\Q$), one can compute $n_1 \ge n_0$ such that $P(n,\lambda^n) + E_n$ has the exact strict sign of $P(n,\lambda^n)$ for all $n \ge n_1$.
+\end{lemma}
+\begin{proof}
+Let $f \in \Z[X]$ be the primitive minimal polynomial of $\lambda$ with positive leading coefficient $a$, degree $s$, and roots $\lambda_1,\dots,\lambda_s$.
+The resultant $\pm\Res_X(f(X), X^n - Y) = a^n \prod_{j=1}^s (Y - \lambda_j^n) =: G_n(Y)$ is primitive in $\Z[Y]$: since $X^n - Y$ is monic, reducing modulo any prime $p$ preserves the resultant formula, and $f \bmod p \ne 0$ is coprime to $X^n - Y$ in $\F_p(Y)[X]$ because roots of $f \bmod p$ are algebraic over $\F_p$ whereas $Y$ is transcendental.
+Thus $G_n$ is a power (at most $s$-th) of the primitive minimal polynomial of $\lambda^n$.
+If $a > 1$ and $g(\lambda^n) = 0$, the leading coefficient of $g$ has magnitude at least $a^{n/s}$, forcing $n \le s\log_a H$.
+If $a = 1$, then some conjugate satisfies $|\lambda_j| > 1$ (otherwise all $G_n$ have degree $s$ and bounded integer coefficients $\le 2^s$, forcing $\lambda$ to be a root of unity); choosing rational $1 < r < \max_j |\lambda_j|$, $g(\lambda^n) = 0$ forces $r^n \le 1 + H$.
+Hence a computable $C_0$ guarantees $g(\lambda^n) \ne 0$ for $n > C_0\log H$.
+
+Now write $g(Z) = b\prod_{j=1}^k (Z - \xi_j)$ ($k \le m, |b|\ge 1$).
+Each root satisfies $|\xi_j| \le 1 + H$ and has primitive minimal polynomial of height $\le H(2+H)^m$.
+If $|\xi_j| = 1$, \Cref{thm:bw-unit} (with degree bound $sm$) gives $|\lambda^n - \xi_j| > (2n+1)^{-C_1\log H}$ for $n > C_0\log H$.
+If $|\xi_j| \ne 1$, the integer polynomial $U(Y) := \prod_{h,l=1}^k (b^2 Y - (b\xi_h)(b\xi_l))$ after dividing out all $(Y-1)$ factors (where $\xi_h\xi_l = 1$) evaluates at $Y=1$ to a nonzero integer, containing the factor $b^2(1 - |\xi_j|^2)$ (since $\bar\xi_j$ is also a root), whence $1 \le H^{2m^2} |1 - |\xi_j|^2| (1 + (1+H)^2)^{m^2}$, yielding $|\lambda^n - \xi_j| \ge |1-|\xi_j|^2|/(1+|\xi_j|) > (2n+1)^{-C_1'\log H}$.
+Multiplying over $j \le m$ proves the first assertion.
+
+For $P(T,Z) \in \Qbar[T,Z,Z^{-1}]$, multiply by $Z^r$ to clear negative $Z$-powers, and multiply over all independent substitutions of Galois conjugates for each nonzero coefficient (clearing denominators) to form a nonzero $G(T,Z) \in \Z[T,Z]$ whose extraneous factors at $(n,\lambda^n)$ are bounded by $n^A$.
+At $n$ past the largest real root of a nonzero coefficient of $G(T,Z)$, $g_n(Z) := G(n,Z) \in \Z[Z]\setminus\{0\}$ has fixed degree and height $H_n \le n^{A'}$, so the first assertion yields $|P(n,\lambda^n)| \ge n^{-A}|g_n(\lambda^n)| > \exp(-B(\log n)^2)$ for all $n \ge n_0$.
+Comparing $\exp(-B(\log n)^2)$ against $L n^J q^n$ on dyadic blocks yields $n_1$.
+\end{proof}
+
+\begin{lemma}[Effective Torsion Relations and Torus Tail Closure]\label{lem:torsion-closure}
+Given $\lambda = (\lambda_1,\dots,\lambda_s) \in (\T\cap\Qbar)^s$, one can effectively compute a finite generating set of $\Lambda := \{v \in \Z^s : \lambda^v \text{ is a root of unity}\}$ and an integer $T \ge 1$ such that $(\lambda^v)^T = 1$ for all $v \in \Lambda$.
+Setting $K := \{z \in \T^s : z^v = 1\;\forall v \in \Lambda\}$, every integer $a$, every positive multiple $L$ of $T$, and every $J \in \N$ satisfy $\overline{\{\lambda^{a+Lj} : j \ge J\}} = \lambda^a K$.
+\end{lemma}
+\begin{proof}
+Let $F = \Q(\lambda_1,\dots,\lambda_s)$, let $D(v) \in \Z_{>0}$ be the minimal denominator making $D(v)\lambda^v \in \cO_F$ (computed directly from the leading coefficient of the primitive integer minimal polynomial of $\lambda^v$), and set $C := \prod_i D(e_i) D(-e_i)$.
+For the analytic comparison below, for each rational prime $p \mid C$ and $v \in \R^s$, define $d_p(v) := \max\bigl(0, \max_{\mathfrak{p}\mid(p)} (-\sum_i v_i v_{\mathfrak{p}}(\lambda_i))/v_{\mathfrak{p}}(p)\bigr)$ via Dedekind ideal valuations~\cite[Theorems~3.20, 3.29]{MilneANT}.
+Then $D(v) = \prod_{p\mid C} p^{\lceil d_p(v)\rceil}$ on $\Z^s$, and
+\[
+  h(v) := \sum_{p\mid C} \bigl(d_p(v) + d_p(-v)\bigr)\log p + \max_{\sigma: F\hookrightarrow \C} \left|\sum_{i=1}^s v_i \log|\sigma(\lambda_i)|\right|
+\]
+is a continuous seminorm on $\R^s$ approximated on $\Z^s$ within $2\log C$ by $h_0(v) := \log(D(v)D(-v)) + \max_\sigma |\log|\sigma(\lambda^v)||$, so $h_0(kv)/k \to h(v)$ effectively as $k \to \infty$, with Lipschitz constant $B > \sum_i h(e_i)$ for $\norm{\cdot}_\infty$.
+For any $A > 0$, $\{x(v) = \lambda^v : v \in \Z^s,\, h(v) \le A\}$ is finite (bounded degree, denominator, and conjugate moduli); hence $h(v) = 0 \iff \lambda^v$ is a root of unity on $\Z^s$, and $\ker h = \spn_{\R}(\Lambda)$: indeed, if $u \in \ker h \setminus \spn_{\R}(\Lambda)$, choosing $M > \sqrt{s}/\dist(u, \spn_{\R}(\Lambda))$ and rounding $M k u$ to $v_k \in \Z^s$ ($k = 1,2,\dots$) yields $h(v_k) \le B/2$ while every difference $v_b - v_a \notin \spn_{\R}(\Lambda)$ makes the values $\lambda^{v_k}$ pairwise distinct, contradicting finiteness.
+
+Interleave enumerating linearly independent integer lists $v_1,\dots,v_r$ (with explicit torsion-order witnesses $\lambda^{m_j v_j} = 1$) against certifying via refining rational grids on the unit $\ell_\infty$-sphere of a complementary coordinate subspace that $h$ is strictly positive there.
+By compactness and $\ker h = \spn_{\R}(\Lambda)$, this halts with a $\Q$-basis of $\spn_{\R}(\Lambda)$.
+Intersecting $\spn_{\Q}(v_1,\dots,v_r) \cap \Z^s$ via integral Hermite normal form produces a $\Z$-basis of $\Lambda$, and the $\lcm$ of their torsion orders gives $T$.
+
+For the closure, shifting by $\lambda^{-a}$ reduces to $a = 0$ and $\mu := \lambda^L$, for which $\mu^v = 1 \iff v \in \Lambda$ and $\mu^v$ is non-torsion for $v \notin \Lambda$.
+For any $w \in K$ and neighborhood $U \subset K$ of $w$, the nonnegative continuous polynomial $F(z) = \prod_{i=1}^s (1 + \Re(z_i/w_i))/2$ attains $1$ uniquely at $w$ and is $\le s_0 < 1$ on $K\setminus U$.
+For $m$ sufficiently large, $\int_K F^m\,d\mathrm{Haar} > s_0^m$, while expanding $F^m$ into characters $\chi_v(z) = z^v$ shows every character with $v \notin \Lambda$ has geometric-series time average $0$ along $\mu^j$ ($j \ge J$), and every character with $v \in \Lambda$ is identically $1$ on $K$ and on $\mu^j$.
+Thus the time average of $F(\mu^j)^m$ equals $\int_K F^m > s_0^m$, forcing $\mu^j \in U$ infinitely often.
+\end{proof}
+
+\begin{lemma}[Endpoint Avoidance, Small-Window Standardization, and Order-$6$ Encoding]\label{lem:window-std}
+Let $D > 0$ be square-free, $\lambda, \zeta \in \Q(\ii\sqrt{D})\cap\T$ with $\lambda$ non-torsion, $b \in \Q$, $c \in \sqrt{D}\,\Q_{>0}$, and $N \ge 1$ with $N+b > 0$.
+Write $v_n := \arg(\lambda^n/\zeta) \in [-\pi,\pi)$ and $a_n := 2\arctan(c/(2(n+b)))$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item One can compute $B \ge N$ such that $v_n \notin \{0, -\pi, a_n\}$ for all $n \ge B$; hence strict and non-strict window endpoints agree past $B$.
+  \item For every rational $\eps > 0$, deciding $\exists n \ge N,\, 0 < v_n < a_n$ is uniformly Turing equivalent (via precomputed queries) to the restricted case $N = 1$, $0 \le b < 1$, $0 < c < \eps$ with $v_n \notin \{0,-\pi,a_n\}$ for all $n \ge 1$, preserving $D$.
+  \item Any single open window query $\exists n \ge N,\, 0 < v_n < a_n$ encodes directly into the negation of a single order-$6$ integer LRS Positivity query; if $v_n \notin \{0,-\pi,a_n\}$ for all $n \ge N$, the resulting order-$6$ integer LRS has no zero terms at all.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Write $2\Re\lambda = A/S$ in lowest terms; by \Cref{lem:trace-denom}, $S \ge 2$ and $\den(2\Re\lambda^n) = S^n$ for $n \ge 1$.
+Choose integers $Z, M \ge 1$ with $Z\zeta \in \Z[\ii\sqrt{D}]$, $Mb \in \Z$, and $h := Mc/(2\sqrt{D}) \in \Z$, and set $L_n := M(n+b)$.
+If $v_n \in \{0,-\pi\}$, then $\lambda^n = \pm\zeta$; if $v_n = a_n$, half-angle identities give $\lambda^n = \zeta (L_n + \ii\sqrt{D}h)^2 / (L_n^2 + Dh^2)$.
+In all three cases, $2\Re\lambda^n$ has denominator dividing $Z(L_n^2 + Dh^2)$, forcing $S^n \le Z(L_n^2 + Dh^2)$.
+Because $S \ge 2$ while $(L_{n+1}^2+Dh^2)/(L_n^2+Dh^2) \le (4/3)^2 < 2$ for $n+b \ge 3$, we effectively find $B \ge N$ past which $v_n \notin \{0,-\pi,a_n\}$, proving~\textup{(i)}.
+
+For~\textup{(ii)}, choose an integer $q > c/\eps$ with $q - \lfloor b\rfloor \ge B$, check the finite prefix $N \le n < q - \lfloor b\rfloor$ by exact rational half-angle comparison ($\tan(v_n/2) = \sqrt{D}Y/(1+X)$ for $\lambda^n/\zeta = X + \ii\sqrt{D}Y$, $Y > 0$), and split $n = qj + r - \lfloor b\rfloor$ ($j \ge 1, 0 \le r < q$) into $q$ queries with $\lambda' = \lambda^q$, $\zeta' = \zeta\lambda^{\lfloor b\rfloor - r}$, $b' = (r + b - \lfloor b\rfloor)/q \in [0,1)$, and $c' = c/q < \eps$.
+
+For~\textup{(iii)}, choose $L \in \Z_{>0}$ with $L\lambda \in \Z[\ii\sqrt{D}]$ and $H \in \Z_{>0}$ clearing the denominators of the first six values of
+\begin{equation}\label{eq:order6-encoding}
+  w_j := H L^j\Bigl((j+N+b)\bigl(1 - \Re(\lambda^{j+N}/\zeta)\bigr) - \frac{c}{2}\Im(\lambda^{j+N}/\zeta)\Bigr) \qquad (j \ge 0).
+\end{equation}
+The monic integer polynomial $(X-L)^2(X^2 - 2L\Re(\lambda)X + L^2)^2$ annihilates $(w_j)_{j\ge 0}$, so $w_j \in \Z$ for all $j \ge 0$.
+Setting $n = N+j$: for $v_n < 0$ the bracket is strictly positive; for $v_n = 0$ it is zero; and for $v_n > 0$ dividing by $\sin v_n > 0$ gives $(n+b)\tan(v_n/2) - c/2$.
+Hence $w_j < 0 \iff 0 < v_n < a_n$, and $w_j = 0 \iff v_n \in \{0, a_n\}$, proving~\textup{(iii)}.
+\end{proof}
+
+\begin{lemma}[Single-Query Reduction for Three Equal-Modulus Double Roots]\label{lem:three-double-red}
+Let $D > 0$ be square-free, $K = \Q(\ii\sqrt{D})$, $\lambda \in K\cap\T$ non-torsion, $\eta \in \{\pm 1\}$, $A,C,H \in \Q$, $B,E \in K$ with $AB \ne 0$, and $M \ge 1$.
+Suppose a real sequence $F_n = (An+C)\eta^n + H(-\eta)^n + \Re((Bn+E)\lambda^n) + e_n$ ($n \ge M$) has an exact sign oracle for each $n$ and satisfies $|e_n| \le L n^J q^n$ ($L, J \in \N, q \in (0,1)\cap\Q$).
+Then deciding $\forall n \ge M,\, F_n \ge 0$ reduces effectively to at most a single negation of an endpoint-free window query \eqref{eq:intro-disc-window} over the same field $K$ with $\mu \in \{\lambda,\bar\lambda,\lambda^2,\bar\lambda^2\}$.
+\end{lemma}
+\begin{proof}
+Split by parity $r = n \bmod 2$: removing $e_n$ gives a nonzero Laurent polynomial $P_r(n,\lambda^n)$ with leading coefficient $B/2 \ne 0$.
+By \Cref{lem:single-phase-sep}, compute $M_0 \ge M$ such that $F_n$ and $P_r(n,\lambda^n)$ have the same strict nonzero sign for all $n \ge M_0$, and check $M \le n < M_0$ directly.
+Write $\lambda^2 = e^{2\pi\ii\alpha}$ ($\alpha \notin \Q$).
+By Dirichlet's theorem, there are arbitrarily large reduced $p/d$ with $|\alpha - p/d| \le 1/d^2$; on $d \le j < 2d$, $jp/d \bmod 1$ is a $1/d$-grid, so $j\alpha$ hits within $3/d$ of any target phase, meaning $\lambda^{2j+r}$ approaches any unit-modulus point with error $O(1/j)$.
+Thus if $A\eta^r < |B|$ for either parity $r$, $F_n$ takes negative values; otherwise $\eta = 1$ and $A \ge |B| > 0$.
+If $A > |B|$, $n(A-|B|) > |C|+|H|+|E|$ gives an effective positive tail.
+
+Assume now $A = |B|$, set $\zeta := -A/B \in K\cap\T$, and write $v = \arg(\lambda^n/\zeta)$.
+Then $P_r(n,\lambda^n) = nA(1-\cos v) + G_r(v)$ with $G_r(v) := C + H(-1)^r + \Re(E\zeta e^{\ii v})$.
+If $G_r(0) < 0$ for some $r$, the $O(1/j)$ phase approximation gives $n(1-\cos v) = O(1/j) \to 0$, producing negative terms.
+If $G_r(0) > 0$, choosing rational $\eps > 0$ with $\eps|E| < G_r(0)$ yields $G_r(v) > 0$ on $|e^{\ii v}-1| \le \eps$ and $1-\cos v > \eps^2/2$ outside, giving an effective positive tail on parity $r$.
+If $G_r(0) = 0$ on both parities, then $H = 0$ and we recombine them ($t = 1$); otherwise at most one parity remains ($t = 2$).
+Dividing by $A$ gives $(n+b_0)(1-\cos v) - \frac{c_0}{2}\sin v$ with $b_0 = (C+H(-1)^r)/A \in \Q$ and $c_0 = 2\Im(E\zeta)/A \in \sqrt{D}\,\Q$.
+If $c_0 = 0$, the tail $n + b_0 > 0$ is nonnegative.
+If $c_0 < 0$, conjugate $(\lambda,\zeta)$ and negate $c_0$.
+Now $c_0 > 0$: apply \Cref{lem:window-std}(i) to avoid all endpoints past $B_1$, choose $m \ge 0$ with $m + t \ge \max(M_0, B_1)$, $m + b_0 \ge 0$, and $m \equiv r \pmod{t}$, check the skipped finite prefix, and set $n = m + tk$ ($k \ge 1$) to obtain the single endpoint-free window query with $\mu = \lambda^t$, $\xi = \zeta\lambda^{-m}$, $b = (m+b_0)/t \ge 0$, and $c = c_0/t > 0$.
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \foreach \y/\cap/\ww in {1.35/{$n=N$}/5.6, .68/{$n=2N$}/2.8, .01/{$n=4N$}/1.4}{
+      \node[anchor=east, font=\small] at (1.55,\y) {\cap};
+      \draw[BorderGray, line width=0.7pt] (1.85,\y)--(12.8,\y);
+      \draw[TealInk, line width=3.2pt] (3.1,\y)--++(\ww,0);
+      \draw[TealInk, line width=0.9pt, fill=white] (3.1,\y) circle (0.065);
+      \draw[TealInk, line width=0.9pt, fill=white] (3.1+\ww,\y) circle (0.065);
+    }
+    \node[anchor=west, fill=white, inner sep=2pt, font=\footnotesize, text=TealInk] at (8.9,1.35) {width $2\arctan\!\bigl(\frac{c}{2(n+b)}\bigr) \sim \frac{c}{n}$};
+    \node[anchor=north, font=\footnotesize] at (3.1,-0.12) {$0$};
+    \node[anchor=east, font=\footnotesize] at (12.8,-0.28) {signed angular offset $\arg(\lambda^n/\zeta)$ on the favorable side};
+  \end{tikzpicture}
+  \caption{Geometry of the critical one-sided shrinking window \eqref{eq:intro-disc-window} (and its continuous counterpart \eqref{eq:intro-cont-window} with $n$ replaced by $t_n$). Endpoints are excluded effectively (\Cref{lem:window-std}(i)), yielding a zero-free order-$6$ integer recurrence.}
+  \label{fig:shrinking-window}
+\end{figure}
+
+\begin{proof}[Proof of \Cref{thm:order7-single-query}]
+Compute the exact partial-fraction expansion $u_n = \sum_z P_z(n) z^n$ ($n \ge d$) with $\sum_z (1 + \deg P_z) \le 7$, using \Cref{thm:rcf-qe} to isolate all roots and verify multiplicities.
+
+\emph{Case 1: The raw root table contains a double real root $x$ and a double non-real conjugate pair $z,\bar z$ of equal modulus $R = |x| = |z|$ with $z/R$ non-torsion.}
+At most one simple real root $s$ remains.
+The GCD of the reduced generating-function denominator and its derivative has precisely the three roots $1/x, 1/z, 1/\bar z$ (each simple), so its reversal is a monic rational cubic with roots $x, z, \bar z$.
+Write $x = \eta R$ ($\eta = \pm 1$).
+Both $S := x + z + \bar z$ and $x(z+\bar z) + z\bar z = xS$ are rational, and $S \ne 0$ (otherwise $z/x$ is a primitive cube root of unity, contradicting non-torsion).
+Hence $x \in \Q$ (so $R \in \Q_{>0}$), $z$ generates an imaginary quadratic field $K = \Q(\ii\sqrt{D})$, and $s \in \Q$ if present.
+If $|s| > R$, the term $H s^n$ dominates all others after an effective threshold on each parity class, deciding Positivity directly.
+Otherwise $|s| \le R$: dividing by $R^n$ puts $u_n/R^n$ ($n \ge d$) directly into the form of \Cref{lem:three-double-red} (with $H(-\eta)^n$ if $s = -x$, or $e_n = H(s/R)^n$ if $|s| < R$, or $0$ if absent).
+Checking $n < d$ and invoking \Cref{lem:three-double-red} either decides Positivity directly (outputting constant $1$ or $-1$) or produces a single endpoint-free window query \eqref{eq:intro-disc-window}, whose \Cref{lem:window-std}(iii) encoding \eqref{eq:order6-encoding} is a zero-free order-$6$ integer LRS with three distinct double roots $L, L\mu, L\bar\mu$ and non-torsion quotients.
+
+\emph{Case 2: No such equal-modulus triple of double roots exists in the raw table.}
+We prove that Positivity is unconditionally decidable by running two searches in parallel (interleaved step-by-step):
+(A) direct term-by-term search for an index $n \ge 0$ with $u_n < 0$; and
+(B) search for a verifiable finite Positivity certificate as follows.
+Enumerate positive even integers $T$ divisible by the orders of all root-of-unity phases $z/|z|$ in the raw table, together with a subset $a = (a_1,\dots,a_p)$ of raw phases.
+On each residue class $n = Tk + r$ ($0 \le r < T$), replace every raw base $z$ by $z^T$, merge equal bases, and delete zero amplitudes; every real merged base is now positive and every non-real merged phase $\gamma = z^T/|z|^T$ is non-torsion.
+Enumerate integer rows $v_\gamma \in \Z^p$ verified to satisfy $\gamma = a^{v_\gamma}$ for every merged phase $\gamma$, enforcing row consistency: the positive real merged phase receives the zero row $0 \in \Z^p$, and each merged non-real conjugate pair $(\gamma, \bar\gamma)$ receives opposite rows $(v_\gamma, -v_\gamma)$.
+Empty classes require checking only $Tk + r < d$.
+On a nonempty class of maximal modulus $R_r$, dividing by $R_r^k$ gives a top layer $\sum_{j=0}^h k^j P_j(a^k)$ (where row consistency guarantees that each $P_j(Z)$ is a real-valued Laurent polynomial on $\T^p$, with $P := P_h \not\equiv 0$) plus a lower-modulus tail bounded effectively by $L k^J q^k$ ($q \in (0,1)\cap\Q$).
+Accept the class if \Cref{thm:rcf-qe} certifies one of four sufficient conditions (without testing independence of $a$):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $\min_{Z\in\T^p} P(Z) > 0$: then an effective positive rational lower bound dominates lower-degree $O(1/k)$ terms and $L k^J q^k$ past a computable cutoff;
+  \item $h = 0$, $P \ge 0$ on $\T^p$, and no lower-modulus terms exist: the entire tail is nonnegative;
+  \item $h = 0$, $P \ge 0$ on $\T^p$, lower-modulus terms exist, and $P$ has a positive constant term plus $1$ or $2$ real harmonics whose exponent rows have rank~$1$: extracting a primitive row $u$ expresses $P(a^k)$ as a Laurent polynomial $Q(\theta^k)$ in the single phase $\theta = a^u$ (automatically non-torsion because every merged non-real phase $\gamma = a^{v_\gamma} = \theta^{m_\gamma}$ is non-torsion, and $Q \not\equiv 0$ since its constant term is $A > 0$), so \Cref{lem:single-phase-sep} yields an effective positive tail dominating $L k^J q^k$;
+  \item $h = 0$, $P \ge 0$ on $\T^p$, lower-modulus terms exist, and $P(Z) = A + \sum_{j=1}^2 \Re(b_j Z^{v_j})$ ($b_j \ne 0$) with linearly independent rows $v_1, v_2$: since $(Z^{v_1}, Z^{v_2})$ maps $\T^p$ onto $\T^2$, $A \ge |b_1| + |b_2|$, so $P(Z) \ge |b_1| + \Re(b_1 Z^{v_1})$, and \Cref{lem:single-phase-sep} applied to the non-torsion merged phase $\theta = a^{v_1}$ again gives an effective positive tail.
+\end{enumerate}
+If every nonempty class passes one of \textup{(1)}--\textup{(4)}, enlarge each class tail cutoff $K_r$ if necessary so that $T K_r + r \ge d$, and check all original terms $u_n$ preceding the resulting cutoffs (including all $n < d$); if all are nonnegative, output constant $1$, else $-1$.
+
+It remains to show termination when $u_n \ge 0$ for all $n \ge 0$.
+Choose a $\Q$-basis $\{1, \alpha_{i_1}, \dots, \alpha_{i_p}\}$ of the span of $1$ and the angles $\alpha_j = \arg(z_j)/(2\pi)$ of all raw phases, set $a = (e^{2\pi\ii\alpha_{i_l}})_{l=1}^p$, and choose even $T$ clearing all rational coordinate denominators and torsion orders.
+Then $a$ is mod-torsion independent, so $a^k$ is dense in $\T^p$ on every tail (by the same Fej\'er-like kernel $F(Z)^m$ used in \Cref{lem:torsion-closure}).
+Global nonnegativity therefore forces $P \ge 0$ on $\T^p$ for every nonempty class.
+If $P$ vanishes somewhere on $\T^p$, its torus average (the constant term) is strictly positive (since $P \ge 0, P \not\equiv 0$), so $P$ has a positive constant term plus $m \ge 1$ real harmonics.
+If $h = 0$ and lower-modulus terms exist, the multiplicity budget gives $1 + 2m + 1 \le 7$, hence $m \le 2$, covered by \textup{(3)}--\textup{(4)}.
+If $h \ge 1$, the budget gives $3(h+1) \le 7$, forcing $h = 1$: this requires three distinct raw bases each of multiplicity $\ge 2$ feeding a positive real base and a conjugate non-real pair.
+The non-real pair must come from a raw conjugate pair of exact multiplicity~$2$ (multiplicity $\ge 3$ each uses $\ge 6$ slots plus $\ge 2$ real slots $> 7$), and the positive real base must come from a single real root of exact multiplicity~$2$ (a non-real feeder pulls in its conjugate, taking $\ge 4$ slots; a triple real root whose quadratic term cancels requires another root of multiplicity $\ge 3$, exceeding $7$).
+Hence the three raw roots have equal modulus and non-torsion ratio, contradicting the assumption of Case~2.
+Thus certificate search~(B) must terminate whenever $u_n \ge 0$ for all $n$.
+Combining Cases~1 and~2 with \Cref{lem:window-std}(ii)--(iii) completes the proof.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Order-\texorpdfstring{$6$}{6} Multiple-Root Binary-Interval Search and Unbounded Classification}\label{subsec:order6-prefix-class}
+% ------------------------------------------------------------------------------
+
+We now prove \Cref{thm:order6-prefix-class}.
+To overcome the $5$-dimensional derivative-space barrier of~\cite{HJ26-dichotomies} on order-$6$ multiple-root recurrences, we first establish two self-contained real-analytic tools: the \emph{translation-kernel positive inertia} criterion (\Cref{lem:pos-inertia}) and the \emph{moving-phase $3\times 3$ determinant} bound (\Cref{lem:moving-phase}).
+
+\paragraph{Translation-kernel positive inertia.}
+For a real entire function $F$ on $\R^d$, define its \emph{translation-kernel positive inertia}
+\begin{equation}\label{eq:pos-inertia-def}
+  \nu_+(F) := \sup_{N \ge 1,\, z_1,\dots,z_N \in \R^d} n_+\!\bigl([F(z_i + z_j)]_{i,j=1}^N\bigr),
+\end{equation}
+where $n_+(M)$ denotes the number of strictly positive eigenvalues of a real symmetric matrix $M$.
+Immediately, $\nu_+$ is invariant under invertible affine reparametrization, non-increasing under restriction to any real affine subspace, invariant under multiplication by a positive constant or a positive real affine exponential $e^{c\cdot z}$ (which acts by positive diagonal congruence), subadditive under finite sums, and lower semicontinuous under pointwise limits on $\R^d$ (since positive definiteness on a finite-dimensional subspace is an open condition).
+Moreover, replacing any finite list of real constant-coefficient differential operators $D_1,\dots,D_r$ by finite differences centered at $z/2$ and passing to the limit yields
+\begin{equation}\label{eq:inertia-diff}
+  n_+\!\bigl([(D_i D_j F)(z)]_{i,j=1}^r\bigr) \le \nu_+(F) \qquad (\forall z \in \R^d).
+\end{equation}
+For single spectral summands along an affine time coordinate $n$ and affine phase $x$:
+\begin{itemize}
+  \item $e^{\lambda n} P(n)$ ($\lambda \in \R$, $P \in \R[n]$ of length $s = \deg P + 1$) has $\nu_+ \le \lfloor s/2 \rfloor + \mathbf{1}_{s\text{ odd},\,\lc(P)>0}$: after stripping $e^{\lambda n}$, the symmetric bilinear form $P(n_1 + n_2)$ in the monomial basis $1,n,\dots,n^{s-1}$ is upper-left triangular with nonzero anti-diagonal entries $\binom{s-1}{k}\lc(P)$; deforming lower-degree terms to zero preserves non-degeneracy, leaving $\lfloor s/2\rfloor$ opposite-sign eigenvalue pairs plus (for odd $s$) one center entry of sign $\sgn(\lc(P))$.
+  \item $2 e^{\mu n}\Re(P(n) e^{\ii x})$ ($\mu \in \R$, $P \in \C[n]$ of length $s = \deg P + 1$) has $\nu_+ \le s$: absorbing $e^{\ii x_1}$ and $e^{\ii x_2}$ into the basis turns the complex bilinear form into a non-degenerate complex symmetric form on $\C^s$, whose realification has equal positive and negative inertia $s$ (since multiplication by $\ii$ negates the real part).
+\end{itemize}
+Accordingly, for any detorsioned branch (where all real bases are positive) of a discrete LRS tested for negativity $F < 0$, define its positive-inertia budget
+\begin{equation}\label{eq:bplus-def}
+  b_+ := \sum_{\text{real}} \Bigl(\lfloor s/2 \rfloor + \mathbf{1}_{s\text{ odd},\,\lc(P)>0}\Bigr) + \sum_{\text{non-real pair}} s.
+\end{equation}
+Every retained spectral block in \Cref{prop:companion-interfaces}(ii) satisfies $\nu_+(F) \le b_+$, and this upper bound persists under every affine slice.
+
+\begin{lemma}[Curved Negative-Band Exclusion under $\nu_+(F) \le 3$]\label{lem:pos-inertia}
+Let $F(x,y)$ be a real exponential polynomial on $\R^2$ of fixed term count and polynomial degree bound, with bounded complex-exponential diameter on a bounded open convex polygon $\cP$, satisfying $\nu_+(F) \le 3$.
+Then on every smooth non-affine negative band $l(y) < x < r(y)$ of width $\asymp w$ and curvature $|l''(y)| \asymp K$ on an interval of length $\ell$ between two zero curves of $F$ (with $F < 0$ strictly inside the band), we have $K\ell^2 \le C w$ for a constant $C$ depending only on the term count, degree bound, and exponential diameter.
+Consequently, $\exists (x,y) \in \Z^2\cap\cP,\, F(x,y) < 0$ is decidable in deterministic $\poly(L)$ bit time.
+\end{lemma}
+\begin{proof}
+Suppose $K\ell^2/w$ is unbounded along a sequence of bands.
+Rescaling the interval and normalizing by a positive factor of the initial derivative table (just as in~\cite{HJ26-dichotomies}; convergence to a nonzero real entire limit $F_*$ depends only on fixed term/degree bounds and exponential diameter, not on a $5$-dimensional derivative bound) produces a nonzero real entire function $F_*$ on $\R^2$ with $\nu_+(F_*) \le 3$ vanishing along a smooth non-affine curve $x = \phi(y)$ together with $(F_*)_x = 0$.
+Picking an analytic subarc, translating to the origin, and subtracting the tangent line puts $\phi(y) = a y^2 + O(y^3)$ ($a \ne 0$) and $F_*(x,y) = (x - \phi(y))^p U(x,y)$ with $p \ge 2$ and $\lambda := U(0,0) \ne 0$.
+Assigning weights $\mathrm{wt}(x) = 2, \mathrm{wt}(y) = 1$, the lowest weighted homogeneous part of $F_*$ is $\lambda(x - a y^2)^p$.
+
+Put $X = \partial_x$ and $Y = \partial_y$ in \eqref{eq:inertia-diff} at $z = (0,0)$.
+If $p = 2$, then necessarily $\lambda > 0$: otherwise $(F_*)_{xx}(0,0) < 0$ would make the original sequence strictly concave across the horizontal slice between two zeros, contradicting $F < 0$ inside the band.
+On the $6$-tuple $(X, Y^2, 1, Y, Y^4, Y^3)$, the pair $(1,Y)$ is isotropic and orthogonal to $(X,Y^2)$; the $(X,Y^2)$ block is $\lambda\bigl(\begin{smallmatrix} 2 & -4a \\ -4a & 24a^2 \end{smallmatrix}\bigr)$, which is positive definite (determinant $32a^2\lambda^2 > 0$); and the cross-block between $(1,Y)$ and $(Y^4, Y^3)$ is lower-triangular with diagonal entries $24a^2\lambda \ne 0$, hence invertible.
+Passing to the Schur complement of the positive-definite $2\times 2$ block leaves a $4\times 4$ symmetric matrix containing a $2$-dimensional isotropic subspace paired non-degenerately with its complement, which is congruent to $\bigl(\begin{smallmatrix} 0 & I_2 \\ I_2 & 0 \end{smallmatrix}\bigr)$ and contributes $2$ additional positive eigenvalues, giving $n_+ \ge 4 > 3$, contradiction.
+
+If $p \ge 3$, pair $(1, Y, X, Y^2)$ with $(Y^{2p}, Y^{2p-1}, X^{p-1}, X^{p-2}Y^2)$.
+The first four operators span a $4$-dimensional isotropic subspace, and their cross-block against the second four is block lower-triangular with leading diagonal entries $(2p)!(-a)^p\lambda$, $(2p)!(-a)^p\lambda$ and trailing $2\times 2$ block $p!\lambda\bigl(\begin{smallmatrix} 1 & -2a \\ -2a & 12a^2 \end{smallmatrix}\bigr)$ (determinant $8(p!)^2 a^2\lambda^2 \ne 0$), hence invertible.
+Thus the $8\times 8$ matrix is congruent to $\bigl(\begin{smallmatrix} 0 & I_4 \\ I_4 & 0 \end{smallmatrix}\bigr)$ and has $n_+ \ge 4 > 3$, again contradicting \eqref{eq:inertia-diff}.
+Applying \Cref{prop:companion-interfaces}(iii) yields the $\poly(L)$ decision algorithm.
+\end{proof}
+
+\begin{lemma}[Moving-Phase $3\times 3$ Determinant Bound and Linearization]\label{lem:moving-phase}
+Let $J$ be a bounded open interval of length $\ell > 0$, $U(n) = |p+qn| > 0$ ($p,q \in \C$), $\phi(n) = \arg(p+qn)$ a continuous branch on $J$, and $A(n) = \sum_{\nu=1}^s P_\nu(n) e^{\lambda_\nu n}$ a real exponential polynomial with fixed term/degree bounds and $|\ell\lambda_\nu| \le B$.
+Assume $\sup_J U \le 4\inf_J U$ and either \textup{(a)} $A$ satisfies a nonzero constant-coefficient linear ODE of order at most~$2$, or \textup{(b)} $A$ is a positive-constant-coefficient sum of real exponentials (each $P_\nu \in \R_{>0}$ constant).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $0 < w \le 1$ and $|A/U - 1| \le 4w^2$ on $J$, then $\sup_J \ell^2 |\phi''| \le C w$ for $C$ depending only on the fixed bounds.
+  \item Consequently, on a phase polygon from \Cref{prop:companion-interfaces}(ii) with a single non-real conjugate pair of multiplicity~$2$ whose residual real part (after dividing by the pair's positive real exponential) satisfies \textup{(a)} or \textup{(b)}, deciding negativity $F < 0$ lies in deterministic $\poly(L)$ bit time.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For~\textup{(i)}, fix $n_0 \in J$, set $n = n_0 + \ell y$, and rescale $A, U$ by $U(n_0)$ so that $U(y) = |1 + (u+\ii v)y| \in [1/4, 4]$ where $u+\ii v = \ell q/(p+qn_0)$ and $h := \sqrt{u^2+v^2} \le 8$.
+At $y = 0$, $\ell^2|\phi''(n_0)| = 2|uv|$, so the claim is immediate for $w \ge 1/4$; assume $w < 1/4$.
+Since $H := A^2 - U^2$ is a fixed-format real exponential polynomial with bounded frequencies on a unit-length interval (containing a length-$1/3$ subinterval on one side of $0$) and $\sup |H| = O(w^2)$, compactness of normalized solutions to a fixed-order annihilating ODE yields $|H^{(j)}(0)| = O(w^2)$ for $0 \le j \le 4$.
+Since $A(0) \ge 3/4$ and $U^{(j)}(0)$ are bounded, differentiating $A^2 = U^2 + H$ inductively gives $A^{(j)}(0) = U^{(j)}(0) + O(w^2)$ for $0 \le j \le 4$.
+Consider the $3\times 3$ Hankel matrix $M(V) := [V^{(i+j)}(0)]_{0\le i,j\le 2}$.
+Under~\textup{(a)}, $\rank M(A) \le 2$ so $\det M(A) = 0$; under~\textup{(b)}, $M(A)$ is a positive-coefficient sum of rank-$1$ PSD matrices $(1,\lambda,\lambda^2)^{\mathsf{T}}(1,\lambda,\lambda^2)$ so $\det M(A) \ge 0$.
+Meanwhile, expanding $U(y) = \sqrt{1+2uy+h^2 y^2}$ gives $(U, U', U'', U''', U'''')(0) = (1, u, v^2, -3uv^2, 12u^2v^2 - 3v^4)$, whose Schur complement after pivoting on $U(0) = 1$ is
+\[
+  \begin{pmatrix} v^2 - u^2 & -4uv^2 \\ -4uv^2 & 12u^2v^2 - 4v^4 \end{pmatrix},
+  \qquad \det M(U) = -4v^2(3u^4 + v^4) \le 0.
+\]
+Every $2\times 2$ minor of $M(U)$ is $O(h^2)$ (since $M(U)_{ij} = O(h^{i+j})$ and $h \le 8$), so expanding $\det M(A) - \det M(U)$ yields
+\[
+  v^2 h^4 \ll 4v^2(3u^4 + v^4) \le \det M(A) - \det M(U) \ll w^2 h^2 + w^4.
+\]
+If $h \le w$ then $|uv| \le w^2$; if $h > w$ then $v^2 h^2 \ll w^2$, so again $|uv| \ll w$.
+
+For~\textup{(ii)}, write $F = A(n) - \Re((p+qn)e^{\ii x})$ ($x = \theta n - 2\pi k$), handling isolated zeros of $p+qn$ directly.
+On $D := U - A > 0$, set $w(n) := \min(1, \sqrt{D/U})$ and cover possible integer $n$ by polynomially many dyadic scales $w/2 < w(n) < 2w$, $u_0/2 < U(n) < 2u_0$ (using \Cref{prop:qeg-tools}(ii) for the $2^{\pm L^{O(1)}}$ scale range).
+By~\textup{(i)} (or directly from $h \le 8$ when $w \ge 1/4$), subdividing each interval $J$ into $O(1)$ subintervals $J'$ ensures $|\phi(n) - T(n)| \le w/16$ on $J'$, where $T(n)$ is the midpoint tangent line of $\phi$.
+In the invertible affine coordinates $(n, z)$ with $z = \theta n - 2\pi k + T(n)$, the inner box (middle half of $J'$, $|z| \le w/8$) satisfies $|\theta n - 2\pi k + \phi(n)| \le 3w/16 < w(n)/2 \implies F < 0$, while any negative point on $J'$ has a representative with $|z| \le (2\pi + 1/16)w$, covered by a $64$-fold concentric scaling of the inner box.
+Applying \Cref{prop:companion-interfaces}(i) finds an inner integer point or $O(1)$ integer lines, each tested with the exact original univariate $\cS$-formula (keeping the true curved $\phi(n)$).
+\end{proof}
+
+\begin{proposition}[General Fixed-Order Prefix Negativity under $b_+ \le 3$]\label{prop:bplus-le3}
+Fix an arbitrary order bound $m \ge 1$.
+For any real-algebraic LRS of order $\le m$ such that every detorsioned branch satisfies $b_+ \le 3$ in \eqref{eq:bplus-def}, deciding whether a given binary interval $[a,b] \subset \Z_{\ge 0}$ contains a negative term lies in deterministic $\poly(L)$ bit time.
+\end{proposition}
+\begin{proof}
+By \Cref{prop:companion-interfaces}(ii), it suffices to decide $F < 0$ on a single retained block and open phase polygon $n \in I$, $|x_i| < 4$ with $q \le 3$ non-real pairs (since $b_+ \le 3$).
+For $q = 0$, univariate $\cS$-decision (\Cref{prop:qeg-tools}(ii)) solves the interval directly; for $q = 1$, \Cref{lem:pos-inertia} solves $(n,k) \in \Z^2$ directly.
+
+\emph{Case $q = 2$, both pairs simple.}
+Write $F = A(n) - B_1(n)\cos x_1 - B_2(n)\cos x_2$ with $B_i > 0$ and $D := B_1 + B_2 - A$.
+On $D > 0$, group $w_i(n) := \min(1, \sqrt{D/B_i})$ into polynomially many dyadic scales $r_i/2 < w_i < 2r_i$.
+On each connected component $J = (l,u)$, the closed box $|n - (l+u)/2| \le (u-l)/4$, $|x_i| \le r_i/4$ lies entirely in $\{F < 0\}$, while its $32$-fold expansion covers all $|x_i| \le \pi$ representatives of negative points on $J$.
+Applying \Cref{prop:companion-interfaces}(i) in dimension~$3$ either finds a negative integer point or yields $O(1)$ integer affine planes; on each plane, restricting to the original domain $n \in I$, $|x_i| < 4$ preserves $\nu_+ \le 3$ and exponential diameter, so \Cref{lem:pos-inertia} decides it in $\poly(L)$ bit time.
+
+\emph{Case $q = 2$, one double pair and one simple pair.}
+Here $b_+ \le 3$ forces the real part to have only simple roots with negative coefficients, so $A(n) \le 0$.
+Checking any isolated zero of the double pair's complex linear amplitude separately, cover its argument by $64$ equally spaced charts of center $\psi$ with angular deviation $|\delta(n)| < 1/8$ (tested via unit-vector dot products, yielding $O(1)$ subintervals).
+Shifting $\psi$ into $x_1$ gives $F = A(n) - B_1(n)\cos(x_1 + \delta(n)) - B_2(n)\cos x_2$ with $|\delta| < 1/8$.
+On the middle half of any subinterval, $|x_i| \le 1/4$ forces $|x_1+\delta| < 3/8 < \pi/2$ and hence $F < 0$, while its $16$-fold expansion covers all $|x_i| \le \pi$ representatives.
+After $3$D slicing (\Cref{prop:companion-interfaces}(i)), each resulting plane is tested using the \emph{original} complex linear amplitude $\times$ fixed exponential (not placing the moving $\delta(n)$ inside $\exp$), so $\nu_+ \le 3$ holds and \Cref{lem:pos-inertia} applies.
+
+\emph{Case $q = 3$.}
+Then all three pairs are simple and $A(n) \le 0$.
+Write the current non-real bases as $\gamma_i = \rho_i e^{\ii\theta_i}$ with $0 < |\theta_i| < \pi$, and set $m_i := \lceil \pi/|\theta_i|\rceil \ge 2$ (computed in polynomial bit length by binary search in $\cS$).
+For each $i$, there exists a real degree-$m_i$ polynomial $R_i$ with strictly positive constant and leading coefficients and all other coefficients nonnegative such that $R_i(\gamma_i) = 0$: take $1 + (X/\rho_i)^{m_i}$ if $m_i|\theta_i| = \pi$, and otherwise take the positive barycentric combination of $1, (X/\rho_i)^{m_i-1}, (X/\rho_i)^{m_i}$ (since the three unit vectors at angles $0, (m_i-1)|\theta_i|, m_i|\theta_i|$ split the circle into three arcs $< \pi$, strictly containing $0$ in their convex hull).
+Set $R := \prod_{i=1}^3 R_i$ and $M := \sum_{i=1}^3 m_i$.
+Then $R(E) F$ leaves only real terms (strictly negative if any real term is present, or identically $0$ if $A \equiv 0$).
+Consequently, any $M + 6$ consecutive integers in $I$ contain a negative term of $F$: otherwise $R(E)F \ge 0$ immediately contradicts $A < 0$, while if $A \equiv 0$, $R(0) > 0$ forces $F$ to vanish at $6$ consecutive integers, contradicting invertibility of the $6\times 6$ Vandermonde matrix of six distinct nonzero bases (and remember all zeros of the retained block were already checked in \Cref{prop:companion-interfaces}(ii)).
+Thus if $I$ contains $\ge M + 6$ integers, answer YES immediately (without ever forming $R$).
+Otherwise, intersect $I$ with $(n_{\min} - 1/4, n_{\max} + 1/4)$; on this interval, the slowest angle $\theta_*$ varies by at most $|\theta_*|(M+6) \le 3\pi + 9|\theta_*| \le 12\pi$.
+Enumerating the $O(1)$ possible winding integers $k_*$ (enforcing $|x_*| < 4$) merges the slowest cosine into $A(n)$ via a restricted trigonometric chart, reducing to the two-simple-pair case above, while each resulting $2$D plane is an affine restriction of the original three-pair expression and still satisfies $\nu_+ \le 3$, solved by \Cref{lem:pos-inertia}.
+\end{proof}
+
+\thmordersixclass*
+
+\begin{proof}
+\emph{Part~\textup{(i)}.}
+Zero-term search lies in $\ClassFP$ by \Cref{prop:companion-interfaces}(ii), positive-term search follows by negating $u$, and earliest indices follow by binary search over $[a,b]$.
+Thus it suffices to decide $\exists n \in [a,b],\, u_n < 0$.
+Apply \Cref{prop:companion-interfaces}(ii).
+Any retained block of order $\le 5$ is decided in $\ClassP$ by \Cref{prop:companion-interfaces}(ii).
+If a retained block still has order~$6$, no root was dropped or merged, so the characteristic polynomial still has a repeated root:
+\begin{itemize}
+  \item $q = 0$: univariate $\cS$-decision; $q = 3$: impossible (requires $6$ simple roots).
+  \item $q = 2$: either one double pair + one simple pair, or two simple pairs + one real double root; in both cases $b_+ = 3$, solved by \Cref{prop:bplus-le3}.
+  \item $q = 1$: a triple non-real pair has $b_+ = 3$ (\Cref{prop:bplus-le3}); a double non-real pair leaves at most $2$ real slots, so after dividing by the pair's positive real exponential the real part satisfies an order-$\le 2$ constant-coefficient ODE (\Cref{lem:moving-phase}(ii)); a simple non-real pair writes $F = A(n) - B(n)\cos x$ ($B > 0$), which on $D = B - A > 0$ splits into dyadic scales $r/2 < \min(1,\sqrt{D/B}) < 2r$, where the $2$D inner box (middle half of each interval, $|x| \le r/4$) lies in $\{F<0\}$ and its $O(1)$-scaled outer box covers all $|x|\le\pi$ negative representatives, solved directly by $2$D slicing (\Cref{prop:companion-interfaces}(i)) plus univariate $\cS$-decision with no inertia bound needed.
+\end{itemize}
+
+\emph{Part~\textup{(ii)}.}
+For each detorsioned nonzero branch, take the dominant modulus layer and its highest polynomial degree $d_0$; all lower-modulus layers are dominated past a polynomial-bit-length threshold by \Cref{prop:qeg-tools}(iii) (fixed-order power-sum separation and zero-set computation).
+If $d_0 = 0$, \Cref{prop:qeg-tools}(iii) decides Ultimate Positivity (with binary threshold) in $\ClassP$, and part~\textup{(i)} checks the prefix.
+If $d_0 \ge 1$ and the degree-$d_0$ terms come solely from a real root (fixed eventual sign) or solely from a single non-real pair (dense non-torsion rotation gives unbounded negatives), the branch is decided immediately; two non-real pairs of degree $\ge 1$ would require order $\ge 8$.
+
+The sole remaining case is $d_0 = 1$ with one real double root and one conjugate non-real double pair of equal modulus (using all $6$ slots, leaving no lower-modulus layers).
+Dividing by the common positive real exponential yields $a n + b - \Re((Cn + D)z^n)$ with $C \ne 0$ and $z \in \T\cap\Qbar$ non-torsion.
+If $a > |C|$, $n(a - |C|) > |b| + |D|$ gives a polynomial-bit-length positive threshold; if $a < |C|$, density of $z^n$ yields infinitely many negative terms.
+Thus $a = |C| > 0$.
+Dividing by $a$ and setting $\eta := C/a$, $c + \ii d := D/C$, and $\delta := b/a - c$ yields
+\[
+  (n + c)(1 - \cos x_n) + d\sin x_n + \delta, \qquad e^{\ii x_n} = \eta z^n.
+\]
+If $\delta > 0$, then for $n + c > 0$ the expression is bounded below by $\delta + (n+c) - \sqrt{(n+c)^2 + d^2} \ge \delta - d^2/(2(n+c))$, yielding a polynomial-bit-length threshold for strict positivity.
+If $\delta < 0$, there are infinitely many $n$ with $|x_n| = O(1/n)$: writing $z = e^{2\pi\ii\alpha}$ ($\alpha \notin \Q$) and $\eta = e^{-2\pi\ii\beta}$, Dirichlet's theorem gives infinitely many reduced $p/q$ with $|\alpha - p/q| < 1/q^2$; picking $n \in \{0,\dots,q-1\}$ with $\nint{np/q - \beta} \le 1/(2q)$ gives $\nint{n\alpha - \beta} \le 3/(2q)$.
+If these $n$ are unbounded we obtain the desired subsequence; if some fixed $n_0$ repeats infinitely often then $n_0\alpha \equiv \beta \pmod 1$, and taking $n = n_0 + q$ yields the unbounded subsequence along which the expression tends to $\delta < 0$, refuting Ultimate Positivity.
+
+If $\delta = d = 0$, then $n + c > 0$ gives nonnegativity (with zeros tested via \Cref{prop:companion-interfaces}(ii)).
+The lone remaining case $\delta = 0, d \ne 0$ is \eqref{eq:intro-order6-crit}.
+For $n + c > 0$, $x_n = \pi$ gives $2(n+c) > 0$, and for $|x_n| < \pi$ setting $t = \tan(x_n/2)$ gives $f_n = \frac{2t}{1+t^2}((n+c)t + d)$, so $f_n < 0 \iff 0 < -\sgn(d)x_n < 2\arctan(|d|/(n+c))$ (with equalities giving zeros, and any prefix $n + c \le 0$ checked by part~\textup{(i)}).
+Because \eqref{eq:intro-order6-crit} is non-degenerate and nonzero, it has only finitely many zeros, so Ultimate Positivity and Ultimate Strict Positivity coincide on this exception.
+
+Conversely, every \eqref{eq:intro-order6-crit} has three distinct bases $1, z, \bar z$ with nonzero linear coefficients, hence defines a minimal order-$6$ real-algebraic recurrence.
+Finally, if the original input has rational coefficients and initial values and retains all $6$ slots in a detorsioned branch, the positive real double root $\rho > 0$ must be rational: its minimal polynomial cannot have a real quadratic factor (only one real root exists) and cannot be an irreducible cubic with roots $\rho, \rho z, \rho\bar z$ (otherwise both $s := \rho(1 + z + \bar z)$ and $p := \rho^2(z + \bar z + 1) = \rho s$ lie in $\Q$; $s \ne 0$ forces $\rho = p/s \in \Q$, contradicting irreducibility, while $s = 0$ forces $z + \bar z = -1$ and $z = e^{\pm 2\pi\ii/3}$, contradicting non-torsion).
+Hence $z$ and $\eta = C/a$ lie in an imaginary quadratic field $\Q(\ii\sqrt{D})$, $c \in \Q$, and $\ii d \in \Q(\ii\sqrt{D})$.
+\end{proof}

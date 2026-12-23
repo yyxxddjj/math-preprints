@@ -1,0 +1,163 @@
+% ==============================================================================
+\section{A Certified \texorpdfstring{$1{,}309{,}551$}{1,309,551}-Bit First-Negative Order-\texorpdfstring{$6$}{6} Family}\label{sec:certified-example}
+% ==============================================================================
+
+In this section we prove \Cref{thm:certified-norm7} for the concrete norm-$7$ order-$6$ integer family \eqref{eq:intro-norm7}:
+\begin{align*}
+  \rho &= \frac{11 + 5\ii\sqrt{3}}{14} = e^{2\pi\ii\alpha}, \qquad
+  \alpha = \frac{\arctan(\sqrt{3}/5)}{\pi}, \\
+  u_n(K) &= 14^n\!\left[K n(1 - \Re\rho^n) - \frac{\Im(\rho^n)}{\sqrt{3}}\right] \qquad (K \in \Z_{>0}).
+\end{align*}
+We first prove the exact convergent threshold and bounded-quotient equivalences (\Cref{subsec:norm7-theory}), then present the complete $18$-regime table and rigorous interval certificates (\Cref{subsec:norm7-table}), and finally detail our two independent verification pipelines and explicit methodological caveats (\Cref{subsec:norm7-pipelines}).
+
+% ------------------------------------------------------------------------------
+\subsection{Exact Convergent Criterion and Fast-Step Gap Equivalence}\label{subsec:norm7-theory}
+% ------------------------------------------------------------------------------
+
+To state the inhomogeneous negative continued-fraction characterization alongside the regular continued-fraction criterion, recall that for an irrational $\alpha \in (0,1)$ and shift $\beta \in [0,1)$, the \emph{negative continued fraction} (or Ostrowski-type greedy reduction) defines $h_0 = 1$, $h_1 = 1 - \alpha$, $p_0 = p_1 = 1$, $q_0 = 0$, $q_1 = 1$, $A_t := \lceil h_{t-1}/h_t\rceil - 2 \ge 0$, $h_{t+1} := (A_t + 2)h_t - h_{t-1}$, $p_{t+1} := (A_t + 2)p_t - p_{t-1}$, and $q_{t+1} := (A_t + 2)q_t - q_{t-1}$ ($t \ge 1$), so that $h_t = p_t - q_t\alpha \in (0, 1)$ decreases strictly to $0$.
+An index $t \ge 1$ is called a \emph{fast step} if $A_t > 0$ (where $q_{t+1} \ge 2 q_t$) and a \emph{slow step} if $A_t = 0$.
+Setting $R_0 := 1 - \fracpart{\beta - \alpha} \in (0,1]$ (so $R_0 = \alpha = h_0 - h_1$ when $\beta = 0$), the greedy digits $b_t := \lceil R_{t-1}/h_t\rceil - 1 \in [0, A_t+1]$ and remainders $R_t := R_{t-1} - b_t h_t \in (0, h_t]$ generate all best one-sided downward records of $\fracpart{n\alpha - \beta}$.
+
+\begin{lemma}[Fast-Step Gap Criterion for $\liminf_{n\to\infty} n\fracpart{n\alpha} > 0$]\label{lem:fast-step-gap}
+For any irrational $\alpha \in (0,1)$, $\liminf_{n\to\infty} n\fracpart{n\alpha} > 0$ holds if and only if the odd-indexed regular partial quotients $(a_{2m+1})_{m\ge 0}$ of $\alpha = [0; a_1, a_2, \dots]$ are bounded, if and only if the spacing $w - v$ between consecutive fast steps $v < w$ of the negative continued fraction of $\alpha$ is bounded.
+\end{lemma}
+\begin{proof}
+For the regular continued fraction $p_j/q_j$, write $x_{j+1} = [a_{j+1}; a_{j+2},\dots]$.
+At any even index $j \ge 0$, $0 < \Delta_j := q_j\alpha - p_j = \bigl(q_j(x_{j+1} + q_{j-1}/q_j)\bigr)^{-1}$ (with $q_{-1} = 0$), so
+\begin{equation}\label{eq:cf-det-id}
+  \frac{1}{q_j \Delta_j} = x_{j+1} + \frac{q_{j-1}}{q_j} \in (a_{j+1},\, a_{j+1} + 2).
+\end{equation}
+On the other hand, if $n\fracpart{n\alpha} < 1/2$, reducing $\lfloor n\alpha\rfloor/n = p/q$ yields $0 < \alpha - p/q < 1/(2q^2)$, so by Legendre's theorem $p/q = p_j/q_j$ for some even $j \ge 0$ (and $q_j \Delta_j = (q_j/n)^2 \cdot n\fracpart{n\alpha} \le n\fracpart{n\alpha}$).
+Hence $\liminf_{n\to\infty} n\fracpart{n\alpha} > 0$ is equivalent to $\sup_{m\ge 0} a_{2m+1} < \infty$.
+
+For the negative continued fraction at $\beta = 0$, $R_0 = \alpha = h_0 - h_1$, and induction gives $R_{t-1} = h_{t-1} - h_t$, $b_t = A_t$, and $R_t = h_t - h_{t+1}$ for every $t \ge 1$ (since $R_{t-1} - A_t h_t = h_{t-1} - (A_t+1)h_t = h_t - h_{t+1} \in (0, h_t]$).
+Thus $b_t > 0$ occurs precisely at fast steps ($A_t > 0$), where $b_t = A_t \ge 1$.
+Set $l_i := q_i - q_{i-1}$ and $M_t := 1 + \sum_{i\le t} b_i q_i$.
+Notice that $(M_t)$ tracks the downward records of $\fracpart{n\alpha}$: by induction on $h_t = p_t - q_t\alpha$, no $0 < k < q_t$ satisfies $0 < p - k\alpha < h_{t-1}$, so between any two consecutive greedy steps $M_{t-1} + j q_t$ and $M_{t-1} + (j+1)q_t$ ($0 \le j < b_t$) no intermediate $n$ attains a smaller fractional part than $M_{t-1} + j q_t$, and on the linear progression $j \mapsto R_{t-1} - j h_t$ the product $n\fracpart{n\alpha}$ is concave in $j$ and minimized at the endpoints $M_{t-1}$ and $M_t$.
+Let $v_1 \ge 1$ be the first fast step; then $\inf_{n \ge M_{v_1}} n\fracpart{n\alpha} = \inf_{\text{fast } v} M_v \fracpart{M_v\alpha}$ (and in particular $\liminf_{n\to\infty} n\fracpart{n\alpha} = \liminf_{\text{fast } v \to \infty} M_v \fracpart{M_v\alpha}$).
+At every fast step $v$, induction gives $l_v \le q_v$ and $b_v q_v \le M_v \le 2 b_v q_v$ (since $M_{v-1} \le q_v$), while $\fracpart{M_v\alpha} = R_v = b_w h_w + R_w = (A_w + y_w) h_w$ where $w > v$ is the next fast step and $y_w := (h_w - h_{w+1})/h_w \in (0,1)$.
+Because $A_i = 0$ for $v < i < w$, we have $l_i = l_{v+1} = q_{v+1} - q_v = A_v q_v + l_v \in (b_v q_v,\, 2b_v q_v]$ and $q_w = q_v + (w-v)l_{v+1}$; moreover, the determinant identity $q_{w+1} h_w - q_w h_{w+1} = 1$ together with $q_{w+1} = q_w + l_{w+1} = (A_w+1)q_w + l_w$ gives $h_w^{-1} = l_w + (A_w + y_w) q_w$.
+Hence $M_v \fracpart{M_v\alpha} \in [D(v,w)^{-1},\, 2 D(v,w)^{-1}]$ where
+\[
+  D(v,w) := \frac{l_w + (A_w + y_w)q_w}{b_v q_v (A_w + y_w)} = \frac{l_{v+1}}{b_v q_v(A_w + y_w)} + \frac{q_v + (w-v)l_{v+1}}{b_v q_v}.
+\]
+Using $b_v q_v < l_{v+1} \le 2 b_v q_v$, $q_v \le b_v q_v$, and $A_w + y_w > 1$ yields the two-sided bound $w - v < D(v,w) < 2 + 1 + 2(w-v) \le 5(w-v) < 8(w-v)$.
+Therefore $\liminf_{n\to\infty} n\fracpart{n\alpha} > 0$ holds if and only if $w - v$ is bounded across all adjacent fast steps $v < w$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:certified-norm7}\textup{(i)}]
+Set $w := 14\rho = 11 + 5\ii\sqrt{3} \in \Z[\ii\sqrt{3}]$.
+For every $n \ge 0$, writing $w^n = X_n + \ii\sqrt{3}\,Y_n$ with $X_n, Y_n \in \Z$ gives $u_n(K) = K n(14^n - X_n) - Y_n \in \Z$, with $u_0(K) = 0$.
+The three distinct bases $14, w, \bar w$ each carry a nonzero linear polynomial coefficient, so the minimal characteristic polynomial is $[(X-14)(X^2 - 22X + 196)]^2$ (order~$6$).
+Since $2\Re\rho = 11/7 \notin \Z$, \Cref{lem:trace-denom} shows $\rho$ is non-torsion, so $\alpha = \arctan(\sqrt{3}/5)/\pi \in (0, 1/2)$ is irrational.
+
+For any $n > 0$, let $z := \fracpart{n\alpha} \in (0,1)$.
+By the half-angle identity $1 - \cos(2\pi z) = 2\sin^2(\pi z)$ and $\sin(2\pi z) = 2\sin(\pi z)\cos(\pi z)$,
+\[
+  u_n(K) < 0 \iff 0 < z < \frac{1}{2} \quad\text{and}\quad \sqrt{3}\, K n \tan(\pi z) < 1.
+\]
+In particular, since $\tan(\pi z) > \pi z$, any negative index $n > 0$ obeys $n z < 1/(\pi\sqrt{3} K) < 1/2$.
+Reducing $\lfloor n\alpha\rfloor / n = p/q$ yields $0 < \alpha - p/q < 1/(2q^2)$, so $p/q = p_j/q_j$ is an even-indexed regular convergent of $\alpha$ (for $q = 1$, $p/q = 0/1 = p_0/q_0$; for $q > 1$, the two finite continued-fraction expansions of $p/q$ yield left and right intervals of lengths $1/(q(q+q')) > 1/(2q^2)$ where $p/q$ is a convergent, and the determinant $p_j q_{j-1} - q_j p_{j-1} = (-1)^{j+1}$ forces $j$ even).
+Moreover, $\Delta_j := q_j\alpha - p_j = (q_j/n) z \le z < 1/2$, so monotonicity of $\tan$ implies $\sqrt{3}\, K q_j \tan(\pi\Delta_j) \le \sqrt{3}\, K n \tan(\pi z) < 1$, whence $u_{q_j}(K) < 0$.
+Therefore, the \emph{earliest} negative index $n_-(K)$ must equal $q_j$ for the least even index $j \ge 0$ satisfying
+\begin{equation}\label{eq:norm7-threshold}
+  K < T_j := \frac{1}{\sqrt{3}\, q_j \tan(\pi\Delta_j)}.
+\end{equation}
+Conversely, every even $j \ge 0$ satisfies $0 < \Delta_j < 1/2$, so \eqref{eq:norm7-threshold} implies $u_{q_j}(K) < 0$.
+Using $\tan(\pi\Delta_j) > \pi\Delta_j$ and \eqref{eq:cf-det-id} gives the uniform upper bound
+\begin{equation}\label{eq:norm7-upper-pq}
+  T_j < \frac{1}{\pi\sqrt{3}\, q_j\Delta_j} = \frac{x_{j+1} + q_{j-1}/q_j}{\pi\sqrt{3}} < \frac{a_{j+1} + 2}{\pi\sqrt{3}},
+\end{equation}
+while along any subsequence with $a_{2m+1} \to \infty$ we have $\tan(\pi\Delta_{2m})/(\pi\Delta_{2m}) \to 1$ and $T_{2m} \to \infty$.
+Hence $\exists K \in \Z_{>0}$ with $u_n(K) \ge 0$ for all $n$ if and only if $(a_{2m+1})_{m\ge 0}$ is bounded, which by \Cref{lem:fast-step-gap} is equivalent to boundedness of adjacent fast-step gaps.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Rigorous Interval Certificates and the \texorpdfstring{$18$}{18}-Regime Table}\label{subsec:norm7-table}
+% ------------------------------------------------------------------------------
+
+To certify \Cref{thm:certified-norm7}(ii) completely without floating-point heuristics, fix the exact integer bracket
+\[
+  P_- := 54\,413\,980\,927\,026\,535 < 10^{16}\pi\sqrt{3} < P_+ := P_- + 1.
+\]
+For any even index $j > 0$, since $0 < \Delta_j < 1/q_j$, the inequality $\cos(\pi\Delta_j) \ge 1 - \pi^2\Delta_j^2/2 > 1 - 8/q_j^2$ holds (with $q_j^2 \ge 81 > 8$ for every even $j \ge 2$, as $a_1 = 9$); for $q_j$ of at least $50$ binary bits, $\cos(\pi\Delta_j) > 1 - 10^{-12}$.
+Combining $\sin x < x < \tan x$ ($0 < x < \pi/2$) with any certified integer enclosure $L_j \le 10^{18} q_j \Delta_j \le U_j$ yields the strict rational sandwich
+\begin{equation}\label{eq:norm7-sandwich}
+  \frac{(1 - 10^{-12})\cdot 10^{34}}{P_+ U_j} < T_j < \frac{10^{34}}{P_- L_j}.
+\end{equation}
+Meanwhile, letting $A_j := \max\{a_l : 1 \le l < j,\; l \text{ odd}\}$, \eqref{eq:norm7-upper-pq} guarantees $T_i < (A_j + 2)\cdot 10^{16}/P_-$ for every earlier even index $i < j$.
+
+For the two largest regimes in \Cref{tab:norm7-full}, our two independent exact verification pipelines certify identical integer bounds:
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}rrrr@{}}
+  \toprule
+  \textbf{Even index $j$} & \textbf{Prior odd max $A_j$} & \textbf{Lower bound $L_j$} & \textbf{Upper bound $U_j$} \\
+  \midrule
+  $562\,646$ & $692\,964$ & $937\,069\,466\,752$ & $937\,069\,466\,753$ \\
+  $764\,710$ & $1\,067\,155$ & $87\,432\,702\,256$ & $87\,432\,702\,257$ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+At $j = 562\,646$, all earlier even indices satisfy $T_i < 692\,966\cdot 10^{16}/P_- < 127{,}351$, while \eqref{eq:norm7-sandwich} places $T_{562\,646}$ strictly inside $(196{,}118,\, 196{,}119)$.
+At $j = 764\,710$, all earlier even indices satisfy $T_i < 1\,067\,157\cdot 10^{16}/P_- < 196{,}119$, while \eqref{eq:norm7-sandwich} places $T_{764\,710}$ strictly inside $(2{,}101{,}917,\, 2{,}101{,}918)$.
+At $j = 0$, $\tan(\pi\alpha) = \sqrt{3}/5$ directly yields $T_0 = 5/3 \in (1, 2)$, giving $n_-(1) = q_0 = 1$ (indeed $u_1(1) = -2$, $u_1(2) = 1$); at $K = 2$, $n_-(2) = q_6 = 179$; and at $K = 3$, $n_-(3) = q_{56} = 82\,461\,069\,404\,914\,624\,367\,195\,009$.
+Letting $K_{\mathrm{cur}}$ track the running maximum certified threshold as $j$ scans all even indices $0 \le j \le 764\,710$, applying the exact same floor-enclosure check whenever either $j = 764\,710$ or $(a_{j+1}+2)\cdot 10^{16} > (K_{\mathrm{cur}}+1) P_-$ certifies every single row of \Cref{tab:norm7-full}, completing the proof of \Cref{thm:certified-norm7}(ii).
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{7pt}
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}rrrrr@{}}
+    \toprule
+    $K_{\min}$ & $K_{\max}$ & Even index $j$ & Binary bits of $q_j$ & $q_j \bmod (10^9 + 7)$ \\
+    \midrule
+    $1$ & $1$ & $0$ & $1$ & $1$ \\
+    $2$ & $2$ & $6$ & $8$ & $179$ \\
+    $3$ & $5$ & $56$ & $87$ & $573\,385\,015$ \\
+    $6$ & $19$ & $122$ & $191$ & $294\,935\,257$ \\
+    $20$ & $50$ & $124$ & $200$ & $505\,337\,450$ \\
+    $51$ & $102$ & $176$ & $281$ & $273\,561\,595$ \\
+    $103$ & $232$ & $316$ & $531$ & $594\,855\,475$ \\
+    $233$ & $511$ & $322$ & $548$ & $185\,533\,199$ \\
+    $512$ & $1\,228$ & $5\,708$ & $9\,725$ & $531\,357\,346$ \\
+    $1\,229$ & $2\,531$ & $19\,326$ & $33\,036$ & $464\,488\,726$ \\
+    $2\,532$ & $3\,542$ & $20\,074$ & $34\,305$ & $949\,375\,214$ \\
+    $3\,543$ & $8\,078$ & $34\,142$ & $58\,513$ & $679\,157\,546$ \\
+    $8\,079$ & $11\,040$ & $66\,716$ & $114\,655$ & $452\,137\,781$ \\
+    $11\,041$ & $33\,385$ & $196\,414$ & $336\,243$ & $288\,782\,425$ \\
+    $33\,386$ & $83\,286$ & $299\,042$ & $512\,204$ & $721\,265\,209$ \\
+    $83\,287$ & $127\,350$ & $366\,362$ & $627\,372$ & $391\,178\,628$ \\
+    $127\,351$ & $196\,118$ & $562\,646$ & $963\,781$ & $236\,432\,109$ \\
+    $\mathbf{196\,119}$ & $\mathbf{2\,101\,917}$ & $\mathbf{764\,710}$ & $\mathbf{1\,309\,551}$ & $\mathbf{556\,269\,907}$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Complete certified $18$-regime table for the exact first negative index $n_-(K) = q_j$ of $u_n(K)$ in \eqref{eq:intro-norm7} across all integers $1 \le K \le 2{,}101{,}917$. For $K \ge 2{,}101{,}918$, $u_n(K) \ge 0$ holds throughout $0 \le n \le q_{764\,710}$; later behavior is undecided.}
+  \label{tab:norm7-full}
+\end{table}
+
+% ------------------------------------------------------------------------------
+\subsection{Dual Independent Verification Pipelines and Methodological Caveats}\label{subsec:norm7-pipelines}
+% ------------------------------------------------------------------------------
+
+To guard against arithmetic or software errors, all $18$ regimes of \Cref{tab:norm7-full} were independently verified byte-for-byte via two completely disjoint numerical and algorithmic pipelines (all source code and the CSV table \texttt{first\_negative\_table.csv} are archived in the \texttt{reproducibility/} subdirectory of the public companion repository):
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Exact-integer Machin + $\arctan(\sqrt{3}/5)$ cylinder certification (\texttt{prefix-check.py} and its full GMP C port \texttt{verify\_machin\_gmp.c}).}
+  Using binary splitting on the alternating series for $\arctan(1/5)$, $\arctan(1/239)$ (Machin's identity $\pi = 16\arctan(1/5) - 4\arctan(1/239)$), and $\arctan(\sqrt{3}/5)$ together with exact integer square root $\lfloor B\sqrt{3}\rfloor$ at $D = 2^{2\,680\,000}$ ($B = 2^{36}D$), the program proves $A/D < \alpha < (A+1)/D$ and $P_- < 10^{16}\pi\sqrt{3} < P_+$ purely in integer arithmetic.
+  Candidate partial quotients $a_1,\dots,a_{764\,710}$ are guessed via high-word division and then \emph{certified globally} by computing the $2\times 2$ convergent matrix $\bigl(\begin{smallmatrix} p_{n-1} & p_n \\ q_{n-1} & q_n \end{smallmatrix}\bigr)$ via binary product and verifying $\det = +1$ and $p_n/q_n < A/D < (A+1)/D < (p_{n-1}+p_n)/(q_{n-1}+q_n)$ (proving that the entire open cylinder set of $[0; a_1,\dots,a_{764\,710}]$ strictly contains $(A/D, (A+1)/D)$).
+  Finally, it computes exact floors via $\cos(\pi\Delta_j) > 1 - 8/\min(q_j^2, 10^{18})$, asserting exact agreement of lower and upper integer floors at every unpruned even index.
+  \item \emph{Outward-rounded MPFR $\arccos(11/14)/(2\pi)$ + exact GMP block-Euclidean verification (\texttt{verify\_top2\_mpfr.c} and \texttt{verify\_all18\_mpfr.c}).}
+  At $2{,}750{,}000$-bit precision, MPFR outward rounding computes independent rational endpoints $y_{\mathrm{lo}}/2^{2\,750\,000} < \alpha < y_{\mathrm{hi}}/2^{2\,750\,000}$ directly from $\arccos(11/14)/(2\pi)$ (accounting for monotonicity of $\arccos$).
+  Each block of candidate quotients is applied simultaneously as an exact integer unimodular matrix to both endpoints in GMP, checking that both final remainders remain strictly positive and strictly decreasing (which by reverse induction certifies every partial quotient in the block).
+  Both pipelines produce byte-for-byte identical CSV output across all $18$ regimes (runtime $2.4$\,s for the GMP Machin pipeline and $7.7$\,s for the MPFR $\arccos$ pipeline on Apple Silicon).
+\end{enumerate}
+
+\begin{remark}[Methodological boundaries and comparison with~\cite{Wil26,BKLNOPW26}]\label{rem:norm7-caveats}
+Three distinctions are essential:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Presence of a zero term:} Since $u_0(K) = 0$, the family \eqref{eq:intro-norm7} is distinct from the zero-free instances produced by \Cref{thm:order7-single-query}.
+  \item \emph{Finite witness, not an asymptotic lower bound:} Even a $1.31$-million-bit first negative index is a finite computational fact for a one-parameter family and neither proves a complexity lower bound nor settles whether $(a_{2m+1})$ is bounded for $\alpha = \arctan(\sqrt{3}/5)/\pi$ (hence Ultimate Positivity remains open even for $K = 1$, and Positivity remains open for $K \ge 2{,}101{,}918$).
+  \item \emph{Comparison with Wildberger~\cite{Wil26} and Bacik et al.~\cite[Section~8.3]{BKLNOPW26}:} Those works study the Pythagorean Gaussian base $\gamma = -7 + 24\ii$ ($|\gamma| = 25$), certifying the $69$-digit first negative $q_{149}$ at $C = 25$ formally in Lean~4 and verifying positivity through $10^{10\,000}$ at $C = 10^{20}$. Our norm-$7$ family over $\Q(\ii\sqrt{3})$ is a distinct family certified across $18$ regimes up to $394{,}214$ decimal digits (using verified arbitrary-precision C/Python arithmetic rather than an interactive theorem prover).
+\end{enumerate}
+\end{remark}

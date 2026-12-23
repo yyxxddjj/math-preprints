@@ -1,0 +1,288 @@
+% ==============================================================================
+\section{Order-\texorpdfstring{$\le 7$}{<= 7} Bounded-Initial-Value Decidability and Table Complexity}\label{sec:order7-tables}
+% ==============================================================================
+
+In this section we prove \Cref{thm:order7-tables}.
+Throughout, we work entirely within classical unconditional number theory and real algebraic geometry (\Cref{thm:rcf-qe,thm:bw-unit}) together with explicitly catalogued finite exact integer, interval, and linear-algebra verifications.
+\Cref{subsec:order7-normal-form} extracts the unique critical normal form at orders $\le 7$.
+\Cref{subsec:norm15-decidability} proves \Cref{thm:order7-tables}(i) (norm $\le 15$ decidability and the $2^{17\,377}$ extraction witness).
+\Cref{subsec:table-gen} presents the top-down proof of \Cref{thm:order7-tables}(ii) (the $O_\eps(M^{5+\eps})$ record count and deterministic $O(M^6\log^{O(1)}(M+2))$ table-plus-query generator), deferring the self-contained proofs of the uniform binary-form/cone-quadric counting bounds and Bombieri--Pila quasilinear prefix verification to \Cref{app:order7-tech}.
+
+% ------------------------------------------------------------------------------
+\subsection{Critical Normal Form at Orders \texorpdfstring{$\le 7$}{<= 7}}\label{subsec:order7-normal-form}
+% ------------------------------------------------------------------------------
+
+\begin{proposition}[Order-$\le 7$ Critical Normal Form]\label{prop:order7-normal-form}
+Given an integer LRS $u_{n+d} = \sum_{j=0}^{d-1} a_j u_{n+j}$ ($1 \le d \le 7$, allowing zero roots, repeated roots, and degeneracies), a uniformly halting classical algorithm either decides $\forall n \ge 0,\, u_n \ge 0$ directly or outputs an integer shift $l \in \{0,1\}$ and a unique unresolved critical root table for $v_n := u_{n+l}$ valid from $n = 0$:
+\begin{equation}\label{eq:order7-normal-form}
+  v_n = R^n\bigl(A n + C + \Re((Bn + E)\lambda^n)\bigr) + H s^n \qquad (n \ge 0),
+\end{equation}
+where:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item $R \ge 2$ and $t \in \Z$ satisfy $|t| < 2R$, $R \nmid t$, $\Delta := 4R^2 - t^2 > 0$, $z := (t + \ii\sqrt{\Delta})/2$, and $\lambda := z/R \in K := \Q(\ii\sqrt{\Delta})$ is non-torsion;
+  \item either the extra term is absent ($s = H = 0$, dropped; $d' := 6$; $l = 1$ possible only when $d = 7$) or $-R \le s < R$ is a nonzero integer with $H \ne 0$ ($d' := 7$, $l = 0$, $d = 7$);
+  \item the minimal characteristic polynomial of $v$ is $(X-R)^2(X^2 - tX + R^2)^2$ (multiplied by $(X-s)$ when $H \ne 0$) and divides the input characteristic polynomial; hence $R^6 \le \max_{j<d} |a_j|$, $R^6|s| = |a_0|$ if $H \ne 0$, and $R^6 = |a_0|$ if $d = 6$;
+  \item $A, C, H \in \Q$, $B, E \in K$, $A = |B| > 0$; setting $\zeta := -A/B \in K\cap\T$ and $C_* := C - |H|$ if $s = -R$ (keeping only the parity class $H(-1)^n = -|H|$) and $C_* := C$ otherwise (keeping all $n \ge 0$), we have
+  \begin{equation}\label{eq:critical-eqs}
+    C_* + \Re(E\zeta) = 0 \iff \frac{C_*}{A} = \Re(E/B), \qquad e := \frac{\Im(E\zeta)}{A} = -\Im(E/B) \ne 0;
+  \end{equation}
+  \item all skipped terms ($u_0$ when $l = 1$, and the complementary parity class when $s = -R$) have been certified nonnegative, and $u_n \ge 0$ for all $n \ge 0$ if and only if on all kept indices $n \ge 0$,
+  \[
+    \bigl(n + C_*/A\bigr)\bigl(1 - \Re(\lambda^n/\zeta)\bigr) - e\Im(\lambda^n/\zeta) + F_n \ge 0,
+  \]
+  where $F_n := (H/A)(s/R)^n$ when $0 < |s| < R$ and $F_n := 0$ otherwise.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Compute the exact partial-fraction expansion of the generating function via \Cref{thm:rcf-qe}.
+If the raw root table does \emph{not} contain a double real root $x$ and a double non-real conjugate pair $z, \bar z$ of equal modulus $R = |x| = |z|$ with $z/R$ non-torsion, compute the torsion period $T$ (doubled if needed so all real bases become positive) and phase-torus tail closures directly via \Cref{lem:torsion-closure}, and test $\sgn(\min P)$ via \Cref{thm:rcf-qe} on each residue class.
+Just as in Case~2 of \Cref{thm:order7-single-query}, the multiplicity budget $\le 7$ rules out $h \ge 1$ when $\min P = 0$, and for $h = 0$ leaves at most $2$ harmonics when lower-modulus terms exist (handled via \Cref{lem:torsion-closure} and \Cref{lem:single-phase-sep}, using Bezout's identity when $\eta_1^u\eta_2^v = 1$ with $\gcd(u,v)=1$ to express $P$ in a single primitive non-torsion phase $\theta = \eta_1^a\eta_2^b$).
+Thus every non-critical input is decided directly.
+
+In the critical branch, at most one simple real root $s$ remains.
+The reversed GCD of the reduced denominator and its derivative is a monic rational cubic with roots $x, z, \bar z$, and as in \Cref{thm:order7-single-query}, $x(z+\bar z) + z\bar z = x(x+z+\bar z)$ forces $x, t := z + \bar z \in \Q$, hence $s \in \Q$ if present.
+Because all roots of the monic integer input characteristic polynomial are algebraic integers, $x, t, s \in \Z$.
+By \Cref{lem:trace-denom}, non-torsion of $z/R$ forces $R \ge 2$ and $R \nmid t$.
+If an extra root $s \ne 0$ exists, all $7$ slots are used, so $0$ is not a root and $l = 0$; if no extra nonzero root exists, the zero-root multiplicity is at most $1$ (possible only at $d = 7$), so setting $l = 1$ (checking $u_0 \ge 0$) or $l = 0$ makes \eqref{eq:order7-normal-form} valid from $n = 0$.
+The divisibility of the input characteristic polynomial yields the coefficient bounds in~\textup{(3)}.
+Finally, $|s| > R$, $x = -R$, $A < |B|$, $A > |B|$, $G_r(1) > 0$, $G_r(1) < 0$, and $G_r(1) = \Im(E\zeta) = 0$ are all decided directly by the exact arguments of \Cref{lem:three-double-red} (using \Cref{lem:single-phase-sep} and Dirichlet $O(1/n)$ phase approximation), leaving uniquely \eqref{eq:order7-normal-form}--\eqref{eq:critical-eqs}.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Decidability for Normalized Norm \texorpdfstring{$\le 15$}{<= 15} and Automatic Extraction Detection}\label{subsec:norm15-decidability}
+% ------------------------------------------------------------------------------
+
+We prove \Cref{thm:order7-tables}(i) in three steps: decidability of arithmetic extractions into $[-M, M]^{d'}$ (\Cref{lem:extraction-decidable}), uniform negative witnesses for small trace denominators (\Cref{lem:height100-witness}), and finite exhaustion of all critical norm-$\le 15$ root tables (\Cref{prop:norm15-exhaustion}).
+
+\begin{lemma}[Effective Detection of Bounded-Norm Critical Extractions]\label{lem:extraction-decidable}
+Given a critical root table \eqref{eq:order7-normal-form}--\eqref{eq:critical-eqs} from \Cref{prop:order7-normal-form} and an integer bound $M \ge 1$, one can effectively compute a finite description of all triples $(m, q, L) \in \N \times \Z_{>0} \times \Z_{>0}$ satisfying:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item $L(\lambda^q + \bar\lambda^q) \in \Z$ and $l' := L(s/R)^q \in \Z$;
+  \item with $d' = 6$ if $H = 0$ or $l' = L$ and $d' = 7$ otherwise, the vector $\bigl((L/R^q)^j v_{m+qj}\bigr)_{0 \le j < d'}$ is a positive rational multiple of an integer vector in $[-M, M]^{d'}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Let $S := R/\gcd(R,t) \ge 2$ be the reduced trace denominator of $\lambda$; by \Cref{lem:trace-denom}, condition~\textup{(a)} holds if and only if $L$ is a positive multiple of $L_0^q$, where $L_0 := \lcm(S, \den(s/R)) \ge 2$.
+In particular, $L \ge 2^q$.
+Set $b := C_*/A$ and define the main normalized term $M_n := (n + b)(1 - \Re(\lambda^n/\zeta)) - e\Im(\lambda^n/\zeta)$.
+Writing $z_n = \lambda^n/\zeta$ gives the exact factorization in $K$:
+\[
+  2 z_n M_n = -(n + b - \ii e)(z_n - 1)\!\left(z_n - \frac{n + b + \ii e}{n + b - \ii e}\right).
+\]
+Since $\ii e \in K$, applying \Cref{thm:bw-unit} twice (using \Cref{lem:trace-denom} to rule out equality past a computable index) yields computable $C_1, C_1', n_0$ such that for all $n \ge n_0$, $|M_n| \ge \exp(-C_1 \log^2(n+2))$ and $|v_n|/R^n \le C_1'(n+2)$.
+Moreover, $|v_n|/R^n \ge \frac{A}{2}\exp(-C_1\log^2(n+2))$ holds for all sufficiently large $n \ge n_0$: when $0 < |s| < R$, the lower-modulus term $F_n = (H/A)(s/R)^n$ decays exponentially; when $s = -R$, on the critical parity $F_n$ merges into $C_*$, while on the non-critical parity $v_n/(AR^n) = M_n + 2|H|/A$ satisfies $M_n \ge (n+b) - \sqrt{(n+b)^2 + e^2} \ge -e^2/(2(n+b)) \to 0$ for $n + b > 0$, giving $v_n/(AR^n) \ge |H|/A > 0$ for all sufficiently large $n$.
+
+Now suppose $(m,q,L)$ satisfies \textup{(a)}--\textup{(b)} with coprime integer vector $(b_0,\dots,b_{d'-1}) \in [-M, M]^{d'}$ proportional to $((L/R^q)^j v_{m+qj})_{0\le j<d'}$.
+Set $w_j := (L/R^q)^j v_{m+qj}$.
+Then $w$ has dominant base $L$, phase $\lambda^q$, and (if $H \ne 0, l' \ne L$) extra base $l'$.
+Solving the nonsingular $d' \times d'$ linear system expressing the amplitudes of $w$ in terms of $(b_0,\dots,b_{d'-1})$ bounds the naive height of the slope ratio $(B'/A') = (B/A)\lambda^m$ by $(2ML)^{C_2}$ for a computable $C_2$ (since $L$ bounds $|t'| < 2L$ and $|l'| \le L$).
+By \Cref{lem:trace-denom}, the trace denominator of $\lambda^m$ is $S^m$, so $S^m \le (2ML)^{C_3}$, whence $n := m + (d'-1)q \le C_4(1 + \log M + \log L)$.
+If $n \ge 2n_0$, then since $d' \ge 6$ we have $n - q \ge \frac{4}{5} n > n_0$; hence both $v_n$ and $v_{n-q}$ are nonzero, so $b_{d'-2} \ne 0$ and the ratio bound gives
+\[
+  M \ge \left|\frac{b_{d'-1}}{b_{d'-2}}\right| = L \frac{|v_n|/R^n}{|v_{n-q}|/R^{n-q}}
+  \ge L \frac{\exp\bigl(-C_5 \log^2(n+2)\bigr)}{C_1'(n+2)}
+  \ge L \frac{\exp\bigl(-C_6 \log^2(2 + \log M + \log L)\bigr)}{C_1' C_4(2 + \log M + \log L)}.
+\]
+Because the subpolynomial denominator grows strictly slower than $L^{1/2}$ as $L \to \infty$, this yields an effective upper bound $L \le C_7 M^2$ (and hence $m + q \le C_8(1 + \log M)$).
+If $n < 2n_0$, then $(m,q)$ ranges over finitely many pairs; for each pair, if at least two entries $0 \le i < j < d'$ of $(v_{m+qr})_{0\le r < d'}$ are nonzero, then $|b_j/b_i| = L^{j-i} |v_{m+qj}/v_{m+qi}| / R^{q(j-i)} \le M$ bounds $L$ effectively, whereas if exactly one entry is nonzero, every positive multiple $L$ of $L_0^q$ rescales that single entry to $\pm 1 \in [-M, M]$ (recorded directly as the family $L \in L_0^q \Z_{>0}$).
+Enumerating the finitely many remaining candidates $(m,q,L)$ completes the finite description.
+\end{proof}
+
+\begin{lemma}[Uniform Witness Bound $< 2^{17\,376}$ for Trace Denominators $\le 100$]\label{lem:height100-witness}
+Let $D > 0$ be square-free, $K = \Q(\ii\sqrt{D})$, and let $\mu, \xi \in K\cap\T$ with $\mu$ non-torsion and $S(\mu), S(\xi) \le 100$.
+Suppose $b_1 \in \Q$ with $b_1 \le 2^{256}$, $c_1 \in \sqrt{D}\,\Q$ with $c_1 \ge 1/100$, and $|D_j| \le 2^{128}(34/35)^j$ for all $j \ge 1$.
+Then there exists an integer $j$ with $2^{264} \le j < 2^{17\,376}$ such that
+\[
+  (j + b_1)\bigl(1 - \Re(\mu^j/\xi)\bigr) - \frac{c_1}{2}\Im(\mu^j/\xi) + D_j < 0.
+\]
+\end{lemma}
+\begin{proof}
+Write $\mu = e^{2\pi\ii\alpha}$ and $\xi = e^{2\pi\ii\beta}$.
+An exhaustive exact-GMP integer-interval verification (\Cref{tab:norm15-certs}, Entry~1) covers all $3{,}080$ fields $\Q(\ii\sqrt{D})$ containing a non-torsion $\mu$ with $S(\mu) \le 100$ ($24{,}344$ rotations $\mu$ and $583{,}600$ ordered pairs $(\mu,\xi)$ in the same field with $S(\xi) \le 100$), certifying for every pair an integer $j$ with $2^{264} \le j < 2^{17\,376}$ and $m \in \Z$ satisfying
+\[
+  0 < \delta_j := j\alpha - m - \beta < \frac{1}{700 j}.
+\]
+Set $\theta_j := 2\pi\delta_j \in (0, \pi/(350 j))$.
+Replacing $b_1$ by $b_1^+ := \max(b_1, 0) \le 2^{256}$ cannot decrease $(j+b_1)(1-\cos\theta_j)$.
+Using $1-\cos\theta_j \le \theta_j^2/2$, $\sin\theta_j \ge (1 - \theta_j^2/6)\theta_j$, and $j \ge 2^{264} \gg 2^{256}$, we have
+\[
+  (j + b_1^+)(1 - \cos\theta_j) - \frac{c_1}{2}\sin\theta_j
+  \le \theta_j\!\left(\frac{\pi}{700}\Bigl(1 + 2^{-8}\Bigr) - \frac{1}{200}\Bigl(1 - 10^{-10}\Bigr)\right)
+  < -2^{-12} \theta_j.
+\]
+On the other hand, since $H(\mu), H(\xi) \le 200$ and $[\Q(\mu,\xi):\Q] = 2$, \Cref{thm:bw-unit} yields $|\mu^j - \xi| > \frac{1}{2}(2j+1)^{-B}$ with $B = 2(96)^{10}(\log 200)^2 < 2^{80}$, so $\theta_j \ge |\mu^j - \xi| > \frac{1}{2}(2j+1)^{-2^{80}}$, giving main-term magnitude $> 2^{-14}(2j+1)^{-2^{80}}$.
+At $j \ge 2^{264}$ (and increasing for all $j \ge 2^{264}$), $|D_j| \le 2^{128}(34/35)^j < 2^{-14}(2j+1)^{-2^{80}}$, confirming strict negativity at $j$.
+\end{proof}
+
+\begin{proposition}[Exhaustive Classification of Norm-$\le 15$ Critical Root Tables]\label{prop:norm15-exhaustion}
+Every critical root table \eqref{eq:order7-normal-form}--\eqref{eq:critical-eqs} whose first $d'$ terms satisfy $v_0,\dots,v_{d'-1} \in \{0,1,\dots,15\}$ (not all zero) has a strictly negative term $v_j < 0$ at some index $0 \le j < 2^{17\,377}$.
+\end{proposition}
+\begin{proof}
+We partition by $(s, R)$ and the index $k := \min\{0 \le i < d' : v_i > 0\}$ of the first positive initial value:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Alternating case ($s = -R$).} Exact rational Bernstein-type subdivision ($128$ cells per case across $9$ cases) together with direct checking of the $247$ integer triples for $36 \le R \le 51$ (\Cref{tab:norm15-certs}, Entry~5) proves $R < 4M$ for every normalized bound $M$, and $R \le 35$ whenever $M \le 15$.
+  \item \emph{Pure order-$6$ case ($s = 0$).} Elementary elimination of the $6$-term linear system yields $R < 10M \le 150$, and an exhaustive integer search (\Cref{tab:norm15-certs}, Entry~3) finds zero solutions to $A = |B| > 0$ for $36 \le R \le 150$, forcing $R \le 35$.
+  \item \emph{Low-modulus case ($0 < |s| < R$) with $R \ge 36$.} Split by $k \in \{0,\dots,6\}$:
+  \begin{itemize}
+    \item $k = 0$: negative $s$ is ruled out directly from the leading-amplitude relation, after which interval exclusion for $s \ge 1$ forces $R < 448$ (Entry~10), while finite-grid elimination forces $R \ge 512$ (Entry~9), contradiction.
+    \item $k = 1$ or $k = 6$: eliminated directly ($k = 6$ makes $v_0 = \dots = v_5 = 0$, so the reduced generating-function numerator is $Q(X) = 1$, forcing $Q^+(1)/Q(1) - \Re(Q^+(\lambda)/Q(\lambda)) = 1 - 1 = 0$ and contradicting the critical equation $= \frac{h(2-r)(1+h)}{2(1-h)(1-rh+h^2)} \ne 0$ for $h = s/R \in (-1,1)\setminus\{0\}$ and $r = t/R \in (-2,2)$; $k = 1$ is eliminated by Entries~8--9).
+    \item $k = 2$: finite-grid and large-$R$ interval verification (Entries~8--9) forces $R \ge 16\,384$ and certifies $v_7 < 0$ or $v_{23} < 0$.
+    \item $k = 3$: branch-and-bound interval exclusion (Entry~7) forces $R \le 15$, contradiction.
+    \item $k = 4$: finite-grid and large-$R$ interval verification (Entry~6) forces $R \ge 2^{19}$ and certifies $v_{91} < 0$ or $v_{320} < 0$.
+    \item $k = 5$: eliminating the nonlinear critical equations $A = |B| > 0$ and $C/A = \Re(E/B)$ for $v_0 = \dots = v_4 = 0, v_5 > 0$ yields a cubic relation in the shifted pole parameter $z = 4(2/a - 1)^2/(2+r)$ (with $a = v_6/(R v_5) - 2r - 1 - h$) that forces $v_6 > R v_5 / 2 \ge 18 > 15$, contradiction.
+  \end{itemize}
+  \item \emph{Small-base regime ($2 \le R \le 35$).} Partitioning into $s = 0 \lor R^6|s| \le 2^{31}$ (Entry~2) and $R^6|s| > 2^{31}$ (Entry~4), exhaustive exact rational solving over all $(R, t, s)$ and $(v_0,\dots,v_{d'-1}) \in \{0,\dots,15\}^{d'}$ yields $0$ critical cases in the second range and exactly $322$ critical cases ($C_* + \Re(E\zeta) = 0, \Im(E\zeta) \ne 0$) in the first range.
+  Every single one of these $322$ cases obeys $S(\mu), S(\xi) \le 100$, $c_1 \ge 1/100$, $b_1 \le 2^{256}$, $|H/A| \le 2^{128}$, and (when $0 < |s| < R$) $|s|/R \le 34/35$ (while $D_j = 0$ when $s = 0$ or $s = -R$ on the critical parity $n = hj + r$, $h \in \{1,2\}$).
+  Applying \Cref{lem:height100-witness} yields $v_{hj+r} < 0$ for some $j < 2^{17\,376}$, hence $hj + r < 2^{17\,377}$.
+\end{enumerate}
+\end{proof}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}cllll@{}}
+    \toprule
+    \textbf{\#} & \textbf{Scope in Proof} & \textbf{Method} & \textbf{Domain Verified} & \textbf{Outcome} \\
+    \midrule
+    1 & \Cref{lem:height100-witness} & Exact GMP intervals & $583{,}600$ pairs $(\mu,\xi)$, $S \le 100$ & Max witness bit-len $17{,}376$ \\
+    2 & \Cref{prop:norm15-exhaustion}(4) & Exact C++/$\Q$ solve & $R \le 35$, $s=0 \lor R^6|s|\le 2^{31}$ & $17{,}010 \to 322$ crit.\ (all fit \#1) \\
+    3 & \Cref{prop:norm15-exhaustion}(2) & Exact C++ (\texttt{\_\_int128}) & $36 \le R \le 150$, $s = 0$, $v \in [0,15]^6$ & $0$ solutions to $A=|B|>0$ \\
+    4 & \Cref{prop:norm15-exhaustion}(4) & Exact C++/$\Q$ solve & $R \le 35$, $R^6|s| > 2^{31}$ & $76$ leading $\to 0$ critical \\
+    5 & \Cref{prop:norm15-exhaustion}(1) & Exact $\Q$ Bernstein & Alternating $s = -R$ ($128$ cells/case, $9$ cases) & $R < 4M$; $M\le 15 \implies R\le 35$ \\
+    6 & \Cref{prop:norm15-exhaustion}(3) & C++ sieve + $100$-bit int. & $k=4$, $R \ge 36$ ($228{,}137$ boxes) & $R \ge 2^{19} \Rightarrow v_{91}<0 \lor v_{320}<0$ \\
+    7 & \Cref{prop:norm15-exhaustion}(3) & $48$-bit int.\ B\&B & $k=3$, $R \ge 16$ ($72{,}446$ splits) & $0$ solutions \\
+    8 & \Cref{prop:norm15-exhaustion}(3) & $100$-bit int.\ subdiv. & $k=1,2$, $R \ge 4096, 16384$ & $k=1$: $0$; $k=2$: $v_7<0 \lor v_{23}<0$ \\
+    9 & \Cref{prop:norm15-exhaustion}(3) & C++ sieve + $\Q$ check & $k=0,1,2$, $36 \le R < (512,4096,16384)$ & $108$ mod-$2^{64}$ surv.\ $\to 0$ crit. \\
+    10 & \Cref{prop:norm15-exhaustion}(3) & $50$-bit int.\ exclusion & $k=0$, $R \ge 448$, $s \ge 1$ & $0$ solutions \\
+    \bottomrule
+  \end{tabular}}
+  \caption{Audited finite exact integer and interval certificates underlying \Cref{thm:order7-tables}(i). All pure-Python scripts and all C++ programs (compiled under \texttt{-fsanitize=undefined}) were audited line-by-line and independently re-executed with exact agreement.}
+  \label{tab:norm15-certs}
+\end{table}
+
+\begin{proof}[Proof of \Cref{thm:order7-tables}\textup{(i)}]
+Run \Cref{prop:order7-normal-form}.
+If $u$ is not directly decided, run \Cref{lem:extraction-decidable} with $M = 15$ and filter out triples failing the parity condition $H(-1)^m = -|H|$ when $s = -R$ and $q$ is even.
+For any surviving triple $(m,q,L)$, put $w_j := (L/R^q)^j v_{m+qj}$ ($j \ge 0$).
+Then $\lambda^q$ is non-torsion in $K$, the rescaled main amplitudes $A' = R^m q A$, $C' = R^m(Am+C)$, $B' = R^m q B\lambda^m$, $E' = R^m(Bm+E)\lambda^m$ satisfy $A' = |B'| > 0$, $E'/B' = (m + E/B)/q$, and the parity condition ensures the merged critical constant $C'_*$ still obeys $C'_*/A' = \Re(E'/B')$ and $\Im(E'/B') \ne 0$ (conjugating if $\Im(\lambda^q) < 0$).
+Scaling $w$ by the positive rational normalizing its first $d'$ entries into $[-15,15]^{d'}$ yields a critical root table; if any of its first $d'$ entries is negative we have $v_{m+qj} < 0$ for some $j < d'$, and otherwise \Cref{prop:norm15-exhaustion} gives $w_j < 0$ (hence $u_{l+m+qj} < 0$) for some $0 \le j < 2^{17\,377}$.
+Finally, if the original input $(u_n)$ is identically zero it is trivially nonnegative; if some block $(u_i,\dots,u_{i+d-1})/\gcd$ lies in $[-15,15]^d$, then setting $q = 1, L = R$ and $m = i$ (if $d = 7, l = 0$), $m = i - l$ (if $i \ge l$), or $m = 0$ (if $i = 0, l = 1, d = 7$, using the trailing $6$ entries of the block) produces a valid surviving triple (the $d'$ entries cannot all vanish since $v$ has nonzero slope $A > 0$), so whenever \Cref{prop:order7-normal-form} does not already decide $u$, the extraction test finds a triple and certifies negativity.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Unresolved Record Count and \texorpdfstring{$O(M^6\log^{O(1)}(M+2))$}{O(M\textasciicircum 6 polylog(M+2))} Query Generation}\label{subsec:table-gen}
+% ------------------------------------------------------------------------------
+
+We now prove \Cref{thm:order7-tables}(ii) top-down from five structural propositions, whose self-contained arithmetic and geometric sub-proofs appear in \Cref{app:order7-tech} (with finite exact linear-algebra certificates documented in \Cref{tab:part2-certs}).
+Throughout, $M \ge 1$, $B := 1 + \lceil\log_2(M+2)\rceil$, and all unresolved records $(R, t, s, v_0,\dots,v_{d'-1})$ satisfy $v_0,\dots,v_{d'-1} \in \{0,\dots,M\}$ (note that when $s = 0$ and $l = 1$, $(v_0,\dots,v_5) = (u_1,\dots,u_6)$ need not be coprime even if $(u_0,\dots,u_6)$ is, so coprimality is never assumed on $s = 0$ records).
+
+\begin{proposition}[Sub-Quadratic Base and Sublinear Decay-Scale Bounds]\label{prop:R-T-bounds}
+There exists an effectively computable absolute constant $K_1 \ge 1$ such that every unresolved critical record $(R,t,s,v_0,\dots,v_{d'-1})$ of normalized initial bound $M$ whose sequence satisfies $v_n \ge 0$ at $n \in \{7,8,10,12,13,20,22,23,55,76,91,320\}$ (when $s \ne 0$) obeys:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $R \le K_1 M^{13/9}$ and $|s| \le K_1 M$;
+  \item setting $T := \lceil R/(R - |s|)\rceil$ when $0 < |s| < R$ and $T := 1$ otherwise, we have $T \le K_1 M^{16/17}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Proof outline]
+For $s = 0$ and $s = -R$, we already have $R < 10M$ and $R < 4M$ (\Cref{prop:norm15-exhaustion}).
+For $0 < |s| < R$:
+\begin{itemize}
+  \item \emph{Separation away from $y := s/R \in \{0, \pm 1\}$:} Fraction-free resultant elimination and $2560$-bit interval Newton checking $v_7, v_{23}, v_{91}, v_{320} \ge 0$ (\Cref{tab:part2-certs}, Entry~1) prove $R \le C(\eps) M$ for every $\eps \le |y| \le 1-\eps$.
+  \item \emph{Near $y = 0$ (giving $R \le K_1 M^{13/9}$ and $|s| \le K_1 M$):} Local expansion near $y = 0$ forces $v_0 > 0$, $1 \le s \le 2M$ ($s v_0 \le 2M$), and $R \le K M^2$.
+  Writing $d_0 := v_1 - s v_0$: if $d_0 = 0$, the limit ratio $r = t/R$ lies near $5$ explicit quadratic irrational centers, and $3$-tier homogenized exact integer jet elimination (\Cref{tab:part2-certs}, Entries~2 and~4) yields $R \ll M^{11/8}$; if $d_0 \ne 0$, testing $v_7, v_8 \ge 0$ eliminates the boundary centers $(-2,-1)$ and $(2,1/5)$, leaving only $(-1,1)$ and $(0,1/2)$, where $9$-tier denominator-weighted sparse jet elimination (\Cref{tab:part2-certs}, Entries~3 and~5) yields $R \ll M^{13/9}$.
+  \item \emph{Near $y = +1$ (giving $T \ll M^{16/17}$ for $s > 0$):} Testing $v_{12}, v_{13} \ge 0$ eliminates all limit points as $f = 1 - s/R \to 0$ except the $k=1$ cubic center $9r^3 + 21r^2 - 20r - 16 = 0$ and the $k=4$ triple-contact center $(-1,1,2)$ (note $k=5$ forces $r=0$, contradicting $R\nmid t$).
+  Setting $\alpha := v_5/(v_4 R) - 1$ at $k = 4$, exact rational/$\F_{401}$ rank certificates (\Cref{tab:part2-certs}, Entry~6) construct polynomials vanishing up to weighted order $13$ and $15$ with nonzero leading terms $f^{14}(1+o(1))$ and $\alpha^{16}(1+o(1))$; clearing denominators $(mR)^{13}$ (at $k = 1$, $m = v_1$) and $(mR)^5$ (at $k = 4$, $m = v_4$) contradicts the fixed-denominator gap unless $f M^{16/17} \gg 1$, i.e., $T \ll M^{16/17}$.
+  \item \emph{Near $y = -1$ (giving $T \ll M^{2/3} \ll M^{16/17}$ for $s < 0$):} Descartes sign-variation isolation and $250$-step exact rational-interval bisection checking $v_n \ge 0$ for $n \in \{7,8,10,13,20,22,55,76\}$ (\Cref{tab:part2-certs}, Entry~7) leaves only three centers $(3,0,0), (4,-1,1), (5,0,2)$; $k=5$ forces $t=0$, while writing $q := R + s > 0$ and $m := v_k > 0$, $k = 4$ yields the nonzero integer Diophantine inequality $1 \le |3(v_5 - Rm) - 8m(t+R)| \ll Mq/R^2 + M^2/(mR^3)$ and $k = 3$ yields $1 \le |4(2mt - v_4)^2 - 3(v_4 - 2mq)^2| \ll M^2/(R^3 q)$, both forcing $R/(R+s) \ll M^{2/3}$.
+\end{itemize}
+In each step, effective absolute constants are obtained via \Cref{thm:rcf-qe}.
+\end{proof}
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{@{}cllll@{}}
+    \toprule
+    \textbf{\#} & \textbf{Role in \Cref{prop:R-T-bounds}} & \textbf{Exact Computation} & \textbf{Dimensions / Precision} & \textbf{Verified Output} \\
+    \midrule
+    1 & $\eps \le |s|/R \le 1-\eps \Rightarrow R \ll M$ & Resultant + int.\ Newton & $2560$-bit, $v_7,v_{23},v_{91},v_{320}$ & Only $r=2,(k,h)\in\{(1,-\frac15),(2,-\frac12)\}$ \\
+    2 & $d_0=0$ jet elimination ($5$ quad.\ ctr.) & Exact $\Z$ row-rank & $621 \times 2276$ matrices & Ranks $610,606,610,610,610$ \\
+    3 & $d_0 \ne 0$ baseline ($2$ int.\ ctr.) & Exact $\Z$ sparse elim. & $10$ tiers $\times 2$ centers & $R \ll M^{149/100}$ \\
+    4 & $d_0=0$ homogenized $3$-tier elim. & Exact $\Z$ row-red. & up to $1308$ rows $\times 5$ ctr. & $R \ll M^{11/8}$ \\
+    5 & $d_0 \ne 0$ denom.-weighted $9$-tier & Exact $\Z$ sparse elim. & up to $690 \times 822$, $2$ ctr. & $R \ll M^{13/9}$ \\
+    6 & $s/R \to +1$ order-$14/16$ vanishing & $\Q$ \& $\F_{401}$ full rank & $80\times 81$ ($\Q$); $3307\times 3114$ ($\F_{401}$) & Ranks $78$ and $3114 \implies T \ll M^{16/17}$ \\
+    7 & $s/R \to -1$ limit classification & Exact $\Q$-interval bisect. & $250$-step, $8$ early indices & Only $3$ centers $\implies T \ll M^{2/3}$ \\
+    \bottomrule
+  \end{tabular}}
+  \caption{Audited exact algebraic and interval certificates underlying \Cref{prop:R-T-bounds}. All scripts (plus an independent SymPy/exact-Fraction verifier for Entry~7) were live-executed with bit-for-bit agreement; in Entry~6, all \texttt{bincount} accumulations stay below $1.66\times 10^8 \ll 2^{53}$ and are provably exact.}
+  \label{tab:part2-certs}
+\end{table}
+
+\begin{proposition}[Uniform Record-Count Bounds and Superlinear Slice]\label{prop:count-bounds}
+For every $M \ge 1$ and every rational $\eps > 0$, with effective constants:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Superlinear bases.)} For an effective absolute constant $K$, the unresolved records with $R > KM$ number at most $O(M^2)$ (all having $d'=7, 0 < s < R$) and can be enumerated in $O(M^2 \log^{O(1)}(M+2))$ bit time.
+  \item \textup{(Per-spectrum counts for $R \le KM$.)} Each fixed $(R,t)$ with $s = 0$ admits $O_\eps(M^{3+\eps})$ unresolved initial vectors; the alternating slice $s = -R$ ($R < 4M$) admits $O_\eps(M^{5+\eps})$ total records; and for $0 < |s| < R$, each fixed $5$-tuple $(R,t,s,v_0,v_1)$ admits $O_\eps(M^{2+\eps})$ integer completions, while at most $O_K(M^3 \log^2(2M))$ feasible $5$-tuples $(R,t,s,v_0,v_1)$ occur across $R \le KM$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Fast Key Enumeration for $R \le KM$]\label{prop:fast-key-gen}
+For fixed $K \ge 1$ and $M \ge 1$ ($B = 1 + \lceil\log_2(M+2)\rceil$):
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For $s = 0$, each $(R,t)$'s feasible vectors in $[0,M]^6$ are listed in $O(M^4 B^{O(1)})$ bit time; for $s = -R$, all $R < 4M$ are listed in total $O(M^6 B^{O(1)})$ bit time.
+  \item For $0 < |s| < R$ and $R \le KM$, a table of at most $O_K(M^3 B^2)$ candidate $5$-tuples $(R,t,s,v_0,v_1)$ admitting real completions is generated in $O_K(M^3 B^4)$ bit time (using offline quantifier elimination~\Cref{thm:rcf-qe} on fixed formulas plus dyadic search), and for each $5$-tuple all integer completions $(v_2,\dots,v_6) \in [0,M]^5$ are listed in $O(M^3 B^{O(1)})$ bit time.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Quasilinear Prefix Sign Certification]\label{prop:quasilinear-prefix}
+Given a critical root table \eqref{eq:order7-normal-form} with $O(B)$-bit rational/quadratic coordinates and an integer $N \ge 1$ with $\log_2(N+2) = O(B)$, all signs $\sgn(v_{hj+r})$ for $0 \le j < N$ can be computed deterministically in $O((N+1) B^{O(1)})$ bit time.
+\end{proposition}
+
+The proofs of \Cref{prop:count-bounds,prop:fast-key-gen,prop:quasilinear-prefix} (via uniform binary-form divisibility, uniform cone-quadric counting, superlevel lattice bounds, bounded-grid resultant elimination, and Bombieri--Pila/Khovanskii near-cancellation sparsity) are presented in \Cref{app:order7-tech}.
+Assuming \Cref{prop:R-T-bounds,prop:count-bounds,prop:fast-key-gen,prop:quasilinear-prefix}, we immediately deduce \Cref{thm:order7-tables}(ii).
+
+\begin{proof}[Proof of \Cref{thm:order7-tables}\textup{(ii)}]
+\emph{Step 1: Generating the key table.}
+Choose $K$ from \Cref{prop:count-bounds}(i).
+For $R > KM$, \Cref{prop:count-bounds}(i) outputs $O(M^2)$ keys in $O(M^2 B^{O(1)})$ bit time.
+For $2 \le R \le KM$:
+\begin{itemize}
+  \item $s = 0$: iterate over $O_K(M^2)$ pairs $(R,t)$ with $R \nmid t$; \Cref{prop:fast-key-gen}(i) takes $O_K(M^6 B^{O(1)})$ total bit time, and \Cref{prop:count-bounds}(ii) bounds the output size by $O_\eps(M^{5+\eps})$.
+  \item $s = -R$: \Cref{prop:fast-key-gen}(i) takes $O(M^6 B^{O(1)})$ total bit time, and \Cref{prop:count-bounds}(ii) bounds the output size by $O_\eps(M^{5+\eps})$.
+  \item $0 < |s| < R$: \Cref{prop:fast-key-gen}(ii) generates $\le O_K(M^3 B^2)$ candidate $5$-tuples in $O_K(M^3 B^4)$ bit time, and completes each in $O(M^3 B^{O(1)})$ bit time (total $O_K(M^6 B^{O(1)})$ bit time); applying \Cref{prop:count-bounds}(ii) with exponent $\eps/2$ bounds total records by $O_{K,\eps}(M^3 B^2 \cdot M^{2+\eps/2}) = O_\eps(M^{5+\eps})$.
+\end{itemize}
+Deduplicate and sort the merged table ($O(\log M)$ overhead).
+Filter out any key violating $R \le K_1 M^{13/9}$, $|s| \le K_1 M$, the critical conditions \eqref{eq:critical-eqs} (solved from the nonsingular $d' \times d'$ linear system in $O(B^{O(1)})$ bit time per key, yielding $O(B)$-bit amplitude coordinates), or (when $s \ne 0$) nonnegativity at the twelve indices of \Cref{prop:R-T-bounds}.
+Crucially, by \Cref{prop:R-T-bounds}, \emph{every} surviving key---including any redundant ones not coming from a globally nonnegative input---now satisfies $R \le K_1 M^{13/9}$ and $T \le K_1 M^{16/17}$.
+
+\emph{Step 2: Baker--W\"ustholz cutoff and forced positivity of $N + b$.}
+For each surviving key, set $(h, r) := (2, \mathbf{1}_{H>0})$ if $s = -R$ and $(h, r) := (1, 0)$ otherwise.
+Put $\zeta := -A/B_0$ (writing $B_0$ for the complex linear coefficient to distinguish it from bit length $B$), $e := \Im(E\zeta)/A \ne 0$, $\sigma := \sgn(e)$, $\mu := \lambda^{\sigma h}$, $\xi := (\zeta\lambda^{-r})^\sigma$, $b := (C_*/A + r)/h$, and $c := 2|e|/h$.
+All rational coordinates and $c/\sqrt{\Delta}$ have bit length $O(B)$, and dividing $v_{hj+r}$ by $A h R^{hj+r}$ gives
+\[
+  U_j = F_j + E_j, \qquad F_j = (j + b)(1 - \Re W_j) - \frac{c}{2}\Im W_j, \qquad W_j := \mu^j/\xi,
+\]
+where $E_j = 0$ unless $0 < |s| < R$, in which case $|E_j| = |(H/A)(s/R)^j| \le \exp(C_1 B - j/T)$.
+Factoring $2 W_j F_j = -(j+b - \ii c/2)(W_j - 1)(W_j - Z_j)$ with $Z_j = (j+b+\ii c/2)/(j+b-\ii c/2)$ and applying \Cref{lem:trace-denom} plus \Cref{thm:bw-unit} twice (since $\mu, \xi, \xi Z_j$ lie in $K$ of degree~$2$ with minimal-polynomial heights of bit length $O(B + \log(j+2))$) yields computable $C_2, C_3$ such that for all $j \ge L_0 := C_2 T B^3$, neither endpoint is attained and
+\[
+  |F_j| \ge \exp\bigl(-C_3(B + \log(j+2))^3\bigr) > \exp(C_1 B - j/T) \ge |E_j|,
+\]
+using monotonicity of $j/(B + \log(j+2))^3$ past $L_0$.
+Thus $U_j$ and $F_j$ share the same strict nonzero sign for all $j \ge L_0$.
+
+Set $N := L_0 + 10\lceil\sqrt{R}\rceil + 1$.
+By \Cref{prop:quasilinear-prefix}, compute all signs $\sgn(v_{hj+r})$ for $0 \le j < N$ in $O(N B^{O(1)})$ bit time.
+If any is negative, attach the negative tag.
+Otherwise we claim $N + b > 0$: indeed, if $N + b \le 0$, then for every $L_0 \le j < N$ we would have $j + b < 0$, so $F_j > 0$ would force $\Im W_j < 0$; however, the rotation angle $\theta = \arg\mu$ satisfies $\pi > |\theta| \ge |1 - \mu| \ge R^{-1/2}$ (since $|1-\mu|^2$ is $2 - t/R$ or $4 - (t/R)^2$), so $10\lceil\sqrt{R}\rceil$ consecutive steps sweep angular distance $> \pi$ and cannot remain in the open lower half-circle, contradiction.
+Hence $N + b > 0$, and for $j \ge N$ negativity $U_j < 0 \iff F_j < 0$ is strictly equivalent to the endpoint-free query $0 < \arg(\mu^j/\xi) < 2\arctan(c/(2(j+b)))$.
+
+\emph{Step 3: Extracting $D$ and total bit time.}
+Factoring $2R - t$ and $2R + t$ by trial division up to $\sqrt{4R}$ writes $\Delta = D f^2$ with $D$ square-free in $O(\sqrt{R}\, B^{O(1)})$ bit time and converts coordinates to $\Q(\ii\sqrt{D})$ with $O(B)$-bit fields.
+Since $T \ll M^{16/17}$ and $\sqrt{R} \ll M^{13/18} < M^{16/17}$, post-processing each surviving key takes $O(M^{16/17} B^{O(1)})$ bit time.
+Taking $\eps = 1/34$ in the $O_\eps(M^{5+\eps})$ table-size bound gives total post-processing time $O(M^{5 + 1/34 + 16/17} B^{O(1)}) = O(M^{5 + 33/34} B^{O(1)}) = o(M^6)$, absorbed by the $O(M^6 B^{O(1)})$ key-generation bound.
+\end{proof}
