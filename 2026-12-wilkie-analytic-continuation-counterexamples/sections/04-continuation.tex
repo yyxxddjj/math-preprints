@@ -1,0 +1,202 @@
+\section{Monotone Readout, Quadratic Absorption, and Tangent-Line Escape}\label{sec:continuation}
+
+Using the uniform holomorphic leapfrog branch $X(s) = (X_+(s), X_-(s))$ from \Cref{thm:leapfrog}, we now extract a monotone holomorphic readout $Y(s)$ converging to $\alpha$ along the real axis and invert $e^{-i Y(s)} = z(\tau)$ along the tangent line to the unit circle at $z_* = e^{-i\alpha}$.
+
+\subsection{Uniformly Monotone Readout}\label{subsec:readout}
+
+On the domain $\cU$ of \Cref{thm:leapfrog}, where $|N_+(s)|, |N_-(s)| \ge L_n/20 > 0$, define the holomorphic readout function
+\begin{equation}\label{eq:readout-Y}
+  Y(s) := w_+(s) \frac{P_-(s)}{N_-(s)} + w_-(s) \frac{P_+(s)}{N_+(s)} - 10^{-s},
+\end{equation}
+where $10^{-s} := \exp(-s \log 10)$ and $w_\epsilon(s) = \sigma(\epsilon s^2 \cos(\pi s))$ as in~\eqref{eq:gates}.
+Near an integer $n$ with $\epsilon = (-1)^n$, the weight $w_\epsilon(s)$ is close to $1$ and selects the held pair $X_{-\epsilon}(s) \approx V_n$, while $-10^{-s}$ provides a strictly positive derivative on the plateaus where $w_\epsilon$ is exponentially flat.
+
+\begin{lemma}[Monotonicity and Curvature of $Y$]\label{lem:monotone-Y}
+There exist absolute constants $n_1 \ge n_0$ and $0 < c_1 \le C_1$, independent of the digit sequence~\eqref{eq:digit-encoding}, such that for every integer $n \ge n_1$ and every real $r \in [n - 1/2, n + 1/2]$ \textup{(}with $L := L_n = 10^n$\textup{)}:
+\begin{equation}\label{eq:Y-real-bounds}
+  \frac{c_1}{L} \le \alpha - Y(r) \le \frac{C_1}{L}, \qquad
+  \frac{c_1}{L} \le Y'(r) \le \frac{C_1 n^2}{L},
+\end{equation}
+and for every complex $s \in \overline{D}(r, 2n/L)$,
+\begin{equation}\label{eq:Y-second-deriv}
+  |Y''(s)| \le \frac{C_1 n^4}{L}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix $n \ge n_1$ (with $n_1 \ge \max(n_0, 3)$ chosen sufficiently large below, independently of~\eqref{eq:digit-encoding}), $r \in [n - 1/2, n + 1/2]$, $\epsilon := (-1)^n$, $c_0(s) := \cos(\pi(s - n)) = c_\epsilon(s)$, and $w(s) := w_\epsilon(s) = \sigma(s^2 c_0(s))$.
+Set $\delta := +1$ if $r \ge n$ and $\delta := -1$ if $r < n$ (held fixed on the disc $D(r, 4n/L)$).
+We first verify that throughout $D(r, 4n/L)$,
+\begin{equation}\label{eq:Y-asymp}
+  Y(s) = \alpha_n + (1 - w(s))(\alpha_{n+\delta} - \alpha_n) - 10^{-s} + \mathcal{E}(s), \qquad \mathcal{E}(s) = \Ostar(1).
+\end{equation}
+By \Cref{thm:leapfrog}(iii), $X_{-\epsilon}(s) = V_n + \Ostar(1)$ and $|N_{-\epsilon}(s)| \ge L/20$, so $P_{-\epsilon}(s)/N_{-\epsilon}(s) = \alpha_n + \Ostar(1)$.
+For the moving pair $X_\epsilon(s)$, we consider two cases:
+\begin{itemize}
+  \item If $c_0(r) \ge 3/4$, then $\Re(s^2 c_0(s)) \ge \frac{3}{4} r^2 - o(1) \ge \frac{1}{2} n^2$ on $D(r, 4n/L)$, so $|1 - w(s)| = \Ostar(1)$ by \Cref{lem:sigmoid}.
+  Since $\|X_\epsilon(s)\|_\infty = O(L)$ and $|N_\epsilon(s)| \ge L/20$, the ratio $P_\epsilon(s)/N_\epsilon(s)$ is uniformly bounded, so $(1 - w(s)) P_\epsilon(s)/N_\epsilon(s) = \Ostar(1)$ and $(1 - w(s))(\alpha_{n+\delta} - \alpha_n) = \Ostar(1)$, establishing~\eqref{eq:Y-asymp}.
+  \item If $c_0(r) < 3/4$, then $r \neq n$ and $|t_\epsilon(r)| > \sqrt{7}/4$, so as in Step~4b of \Cref{thm:leapfrog} we have $X_\epsilon(s) = V_{n+\delta} + \Ostar(1)$ throughout $D(r, 4n/L)$.
+  Hence $P_\epsilon(s)/N_\epsilon(s) = \alpha_{n+\delta} + \Ostar(1)$, and using $w_{-\epsilon} = 1 - w$ again yields~\eqref{eq:Y-asymp}.
+\end{itemize}
+
+Because $\mathcal{E}(s)$ is holomorphic on $D(r, 4n/L)$ with $|\mathcal{E}(s)| = \Ostar(1)$, applying Cauchy's integral formula on closed discs $\overline{D}(s, \rho) \subset D(r, 4n/L)$ centered at any $s \in \overline{D}(r, 2n/L)$ and letting $\rho \uparrow 2n/L$ yields
+\[
+  |\mathcal{E}^{(j)}(s)| \le j! \Bigl(\frac{L}{2n}\Bigr)^j \sup_{D(r, 4n/L)} |\mathcal{E}| = \Ostar(1) \qquad (j = 1, 2).
+\]
+Write $\phi(s) := s^2 c_0(s)$.
+On $\overline{D}(r, 2n/L)$, we have $|\Im \phi(s)| \le 1$, $|\phi'(s)| = O(n^2)$, and $|\phi''(s)| = O(n^2)$, so \Cref{lem:sigmoid} implies $|w'(s)| = O(n^2)$ and $|w''(s)| = O(n^4)$.
+By \Cref{lem:digits}(ii), $\alpha_n - \alpha_{n-1} = d_n / L \in \{1/L, 2/L\}$ and $\alpha_{n+1} - \alpha_n = d_{n+1}/(10L) \in \{1/(10L), 2/(10L)\}$, so $|\alpha_{n+\delta} - \alpha_n| \le 2/L$.
+Moreover, $|10^{-s}| \asymp L^{-1}$ on $\overline{D}(r, 2n/L)$, so its first two derivatives are $O(L^{-1})$.
+Differentiating~\eqref{eq:Y-asymp} therefore yields~\eqref{eq:Y-second-deriv} and the upper bound $Y'(r) \le C_1 n^2 / L$.
+
+At the real point $r$, we have $w(r) \in (0, 1)$, so $w(r)\alpha_n + (1 - w(r))\alpha_{n+\delta}$ is a convex combination of two prefixes strictly smaller than $\alpha$ lying within $O(L^{-1})$ of $\alpha$ (specifically, $\frac{1}{90 L} \le \alpha - \alpha_{n+1} < \alpha - \alpha_{n-1} \le \frac{20}{9 L}$ by \Cref{lem:digits}(ii)).
+Since $10^{-r} \in [10^{-1/2} L^{-1}, 10^{1/2} L^{-1}]$ and $\mathcal{E}(r) = \Ostar(1)$, we obtain $\frac{1}{\sqrt{10} L} \le \alpha - Y(r) \le \frac{6}{L}$ for $n \ge n_1$.
+
+It remains to verify the lower bound on $Y'(r) = -w'(r)(\alpha_{n+\delta} - \alpha_n) + (\log 10)\, 10^{-r} + \mathcal{E}'(r)$:
+\begin{itemize}
+  \item If $c_0(r) \ge 3/4$, then $\phi(r) = r^2 c_0(r) \ge \frac{1}{2} n^2$, so $|w'(r)| = |\sigma'(\phi(r)) \phi'(r)| = O(n^2 e^{-\frac{1}{2} n^2}) = \Ostar(1)$.
+  Hence $-w'(r)(\alpha_{n+\delta} - \alpha_n) = \Ostar(1)$.
+  \item If $c_0(r) < 3/4$, then $\sigma'(\phi(r)) > 0$ and $\phi'(r) = 2r \cos(\pi(r-n)) - \pi r^2 \sin(\pi(r-n))$.
+  When $r > n$ ($\delta = +1$), we have $\cos(\pi(r-n)) < 3/4$ and $\sin(\pi(r-n)) > \sqrt{7}/4$, so $\phi'(r) < \frac{3}{2} r - \frac{\pi \sqrt{7}}{4} r^2 < 0$ for all $r > 6/(\pi\sqrt{7}) \approx 0.72$; hence $w'(r) < 0$ while $\alpha_{n+1} - \alpha_n > 0$.
+  When $r < n$ ($\delta = -1$), we have $\cos(\pi(r-n)) \ge 0$ and $\sin(\pi(r-n)) < -\sqrt{7}/4$, so $\phi'(r) > \frac{\pi \sqrt{7}}{4} r^2 > 0$; hence $w'(r) > 0$ while $\alpha_{n-1} - \alpha_n < 0$.
+  In both subcases, $-w'(r)(\alpha_{n+\delta} - \alpha_n) > 0$.
+\end{itemize}
+In every case, $Y'(r) \ge (\log 10)\, 10^{-r} - |\mathcal{E}'(r)| - \Ostar(1) \ge \frac{\log 10}{2\sqrt{10} L}$ for $n \ge n_1$.
+\end{proof}
+
+\subsection{Complex Inverse Branch under Quadratic Imaginary Drift}\label{subsec:quad-inverse}
+
+\begin{proposition}[Complex Inverse Branch under Quadratic Drift]\label{prop:quad-inverse}
+Suppose $y : (0, \tau_0] \to \C$ is a continuous function such that $\rho(\tau) := \alpha - \Re y(\tau) > 0$ for all $\tau \in (0, \tau_0]$, $\lim_{\tau \downarrow 0} \rho(\tau) = 0$, and there exists a constant $C_0 > 0$ satisfying
+\[
+  |\Im y(\tau)| \le C_0 \rho(\tau)^2 \qquad \text{for all } \tau \in (0, \tau_0].
+\]
+Then there exists $\tau_1 \in (0, \tau_0]$ and a continuous function $s : (0, \tau_1] \to \cU$ such that
+\begin{equation}\label{eq:quad-inverse}
+  Y(s(\tau)) = y(\tau), \qquad Y'(s(\tau)) \neq 0, \qquad \lim_{\tau \downarrow 0} \Re s(\tau) = +\infty.
+\end{equation}
+Moreover, if $y$ extends holomorphically to an open complex neighborhood of a point $\tau \in (0, \tau_1]$, then $s$ also extends holomorphically to an open complex neighborhood of $\tau$.
+\end{proposition}
+
+\begin{proof}
+Let $n_1, c_1, C_1$ be as in \Cref{lem:monotone-Y}.
+On $[n_1 - 1/2, \infty)$, the real-valued function $Y$ is strictly increasing ($Y'(r) > 0$) and satisfies $\lim_{r \to \infty} Y(r) = \alpha^-$, so $Y$ maps $[n_1 - 1/2, \infty)$ homeomorphically onto $[Y(n_1 - 1/2), \alpha)$.
+Choose an integer $n_2 \ge n_1 + 1$ sufficiently large so that for every integer $n \ge n_2$ (with $L = L_n = 10^n$),
+\begin{equation}\label{eq:n2-conditions}
+  \frac{C_1 n^5}{c_1 L} \le \frac{1}{2}, \qquad
+  C' := \frac{2 C_0 C_1^2}{c_1} < \frac{n}{20}.
+\end{equation}
+Since $\rho(\tau) \to 0^+$ as $\tau \downarrow 0$, we may choose $\tau_1 \in (0, \tau_0]$ such that $0 < \rho(\tau) < \alpha - Y(n_2)$ for all $\tau \in (0, \tau_1]$.
+Then for every $\tau \in (0, \tau_1]$, there is a unique real $r = r(\tau) > n_2$ satisfying $Y(r(\tau)) = \Re y(\tau)$; the function $r(\tau) = Y^{-1}(\Re y(\tau))$ is continuous on $(0, \tau_1]$ and satisfies $\lim_{\tau \downarrow 0} r(\tau) = +\infty$.
+
+Fix $\tau \in (0, \tau_1]$, write $r = r(\tau)$, and let $n \ge n_2$ be any integer with $|r - n| \le 1/2$ (note that if $r$ is a half-integer, there are two adjacent choices $n$ and $n+1$; we show below that both produce the same point).
+Set $L := L_n = 10^n$ and consider the closed disc $\overline{D}(r, n/L) \subset \overline{D}(r, 2n/L) \subset \cU$.
+By \Cref{lem:monotone-Y} and~\eqref{eq:n2-conditions}, for every $s \in \overline{D}(r, n/L)$ we have
+\[
+  \Bigl|\frac{Y'(s)}{Y'(r)} - 1\Bigr|
+  \le \frac{|s - r|}{Y'(r)} \sup_{\overline{D}(r, n/L)} |Y''|
+  \le \frac{n / L}{c_1 / L} \cdot \frac{C_1 n^4}{L}
+  = \frac{C_1 n^5}{c_1 L} \le \frac{1}{2}.
+\]
+In particular, $|Y'(s)| \ge \frac{1}{2} Y'(r) > 0$ throughout $\overline{D}(r, n/L)$.
+Integrating $Y'(\zeta) - Y'(r)$ along the line segment between any two points $s_1, s_2 \in \overline{D}(r, n/L)$ yields
+\begin{equation}\label{eq:chord-bound}
+  \bigl|Y(s_2) - Y(s_1) - Y'(r)(s_2 - s_1)\bigr| \le \frac{1}{2} Y'(r) |s_2 - s_1|,
+\end{equation}
+which shows that $Y$ is injective on $\overline{D}(r, n/L)$ and that $|Y(s) - Y(r)| \ge \frac{1}{2} Y'(r) |s - r|$ there.
+On the boundary circle $|s - r| = n/L$, we obtain
+\[
+  |Y(s) - Y(r)| \ge \frac{1}{2} \cdot \frac{c_1}{L} \cdot \frac{n}{L} = \frac{c_1 n}{2 L^2}.
+\]
+On the other hand, since $Y(r) = \Re y(\tau)$ and $\rho(\tau) = \alpha - Y(r) \le C_1 / L$ by~\eqref{eq:Y-real-bounds}, the quadratic drift hypothesis and~\eqref{eq:n2-conditions} give
+\[
+  |y(\tau) - Y(r)| = |\Im y(\tau)| \le C_0 \rho(\tau)^2 \le \frac{C_0 C_1^2}{L^2} = \frac{c_1 C'}{2 L^2} < \frac{c_1 n}{40 L^2} < |Y(s) - Y(r)|
+\]
+for all $s \in \partial D(r, n/L)$.
+Because $s \mapsto Y(s) - Y(r)$ has a unique simple zero in $D(r, n/L)$ (namely $s = r$), Rouch\'e's theorem implies that $s \mapsto Y(s) - y(\tau)$ has a unique zero $s(\tau) \in D(r, n/L)$, and $Y'(s(\tau)) \neq 0$.
+Applying~\eqref{eq:chord-bound} with $s_1 = r$, $s_2 = s(\tau)$ gives
+\begin{equation}\label{eq:s-r-dist}
+  |s(\tau) - r(\tau)| \le \frac{2 |y(\tau) - Y(r)|}{Y'(r)} \le \frac{2 C_0 C_1^2}{c_1 L} = \frac{C'}{L}.
+\end{equation}
+
+We now verify independence of the integer choice $n$ and continuity of $s(\tau)$.
+If $r(\tau) = n + 1/2$ is a half-integer, the two candidate discs satisfy the concentric inclusion $D(r, (n+1)/L_{n+1}) \subset D(r, n/L_n)$, so the unique solution in the smaller disc also lies in the larger disc and hence agrees with the solution obtained from $n$.
+
+For continuity (and local holomorphic extension) at any $\tau_* \in (0, \tau_1]$, since $Y'(s(\tau_*)) \neq 0$, the holomorphic inverse function theorem gives a local holomorphic inverse $Y^{-1}$ near $y(\tau_*)$ mapping $y(\tau_*)$ to $s(\tau_*)$.
+For $\tau \in (0, \tau_1]$ near $\tau_*$, the continuous function $\tilde{s}(\tau) := Y^{-1}(y(\tau))$ satisfies $Y(\tilde{s}(\tau)) = y(\tau)$ (and if $y$ extends holomorphically to an open complex neighborhood of $\tau_*$, then $\tilde{s}(\zeta) := Y^{-1}(y(\zeta))$ provides a holomorphic extension on an open complex neighborhood of $\tau_*$).
+Let $n_* \ge n_2$ be the smallest integer with $|r(\tau_*) - n_*| \le 1/2$; then necessarily $r(\tau_*) \in (n_* - 1/2, \, n_* + 1/2]$.
+For all $\tau \in (0, \tau_1]$ sufficiently close to $\tau_*$, we have $r(\tau) \in (n_* - 1/2, \, n_* + 1)$, so every integer $m$ with $|r(\tau) - m| \le 1/2$ satisfies $m \in \{n_*, n_* + 1\}$ (in particular $m \ge n_* \ge n_2$).
+Hence the uniqueness radius $m / L_m$ is at least $(n_* + 1) / (10 L_{n_*}) > 2 C' / L_{n_*}$ (by~\eqref{eq:n2-conditions}, since $C' < n_*/20$), whereas by continuity of $\tilde{s}$ and $r$ we have
+\[
+  |\tilde{s}(\tau) - r(\tau)| \le |\tilde{s}(\tau) - s(\tau_*)| + |s(\tau_*) - r(\tau_*)| + |r(\tau_*) - r(\tau)| < \frac{2 C'}{L_{n_*}} < \frac{m}{L_m}.
+\]
+Thus $\tilde{s}(\tau) \in D(r(\tau), m/L_m)$, and uniqueness forces $\tilde{s}(\tau) = s(\tau)$ near $\tau_*$.
+Finally,~\eqref{eq:s-r-dist} gives $\Re s(\tau) \ge r(\tau) - C'/L \to +\infty$ as $\tau \downarrow 0$.
+\end{proof}
+
+\subsection{Tangent Line to the Unit Circle and Five-Variable Regularity}\label{subsec:tangent}
+
+Let $\alpha \in \cA$ and $b \in \cB_\alpha$, and define
+\begin{equation}\label{eq:tangent-line}
+  z_* := e^{-i\alpha}, \qquad
+  z(\tau) := z_*(1 + i\tau) \quad (\tau \in \R), \qquad
+  y(\tau) := \alpha + i\log(1 + i\tau) \quad (\tau \in (0, 1]),
+\end{equation}
+where $\log$ denotes the principal branch of the logarithm on $\{\Re w > 0\}$ with $\log 1 = 0$.
+Write the readout~\eqref{eq:readout-Y} as a function of all five complex variables $(s, X) = (s, X_+, X_-)$,
+\begin{equation}\label{eq:Y-tilde}
+  \widetilde{Y}(s, X) := w_+(s) \frac{P_-}{N_-} + w_-(s) \frac{P_+}{N_+} - 10^{-s},
+\end{equation}
+so that $Y(s) = \widetilde{Y}(s, X(s))$ on $\cU$.
+
+\begin{proposition}[Regular Escape along the Tangent Line]\label{prop:tangent-escape}
+For every $\alpha \in \cA$ and $b \in \cB_\alpha$, there exists $\tau_1 \in (0, 1]$ and a continuous map $\tau \mapsto (s(\tau), X_+(\tau), X_-(\tau)) \in \cU \times \C^4$ on $(0, \tau_1]$ such that:
+\begin{enumerate}
+  \item For all $\tau \in (0, \tau_1]$, the tuple $(s(\tau), X_+(\tau), X_-(\tau))$ solves the five-equation system
+  \begin{equation}\label{eq:five-system}
+    \cF_+(s, X_+, X_-) = 0, \quad
+    \cF_-(s, X_+, X_-) = 0, \quad
+    \cG(s, X_+, X_-, z(\tau)) := e^{-i\widetilde{Y}(s, X_+, X_-)} - z(\tau) = 0.
+  \end{equation}
+  \item At every $\tau \in (0, \tau_1]$, the $5 \times 5$ complex Jacobian matrix $J_5$ of $(\cF_+, \cF_-, \cG)$ with respect to $(s, N_+, P_+, N_-, P_-)$ satisfies
+  \begin{equation}\label{eq:J5-det}
+    \det J_5 = \det\bigl(D_X \cF(s(\tau), X(\tau))\bigr) \cdot \bigl(-i e^{-i Y(s(\tau))} Y'(s(\tau))\bigr) \neq 0.
+  \end{equation}
+  \item We have $\lim_{\tau \downarrow 0} \Re s(\tau) = +\infty$, while every sigmoid denominator and $N_\pm(\tau)$ stays nonzero as in \Cref{thm:leapfrog}.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For $\tau \in (0, 1]$, we have $e^{-i y(\tau)} = e^{-i\alpha} e^{\log(1 + i\tau)} = z_*(1 + i\tau) = z(\tau)$ and
+\[
+  \log(1 + i\tau) = \frac{1}{2}\log(1 + \tau^2) + i\arctan\tau,
+\]
+so
+\[
+  \rho(\tau) = \alpha - \Re y(\tau) = \arctan\tau > 0, \qquad
+  \Im y(\tau) = \frac{1}{2}\log(1 + \tau^2).
+\]
+Since $\arctan$ is concave on $[0, 1]$ with $\arctan 0 = 0$ and $\arctan 1 = \pi/4$, we have $\arctan\tau \ge \frac{\pi}{4}\tau$ on $(0, 1]$, while $\log(1 + \tau^2) \le \tau^2$.
+Hence
+\[
+  0 < \Im y(\tau) \le \frac{1}{2} \tau^2 \le \frac{8}{\pi^2} (\arctan\tau)^2 < \rho(\tau)^2 \qquad (\tau \in (0, 1]),
+\]
+so \Cref{prop:quad-inverse} applies with $C_0 = 1$, producing $\tau_1 \in (0, 1]$ and a continuous branch $s : (0, \tau_1] \to \cU$ with $Y(s(\tau)) = y(\tau)$, $Y'(s(\tau)) \neq 0$, and $\Re s(\tau) \to +\infty$ as $\tau \downarrow 0$.
+Setting $X(\tau) = (X_+(\tau), X_-(\tau)) := X(s(\tau))$ via \Cref{thm:leapfrog} gives~(i) and~(iii).
+
+For~(ii), ordering rows as $(\cF_+, \cF_-, \cG)$ and columns as $(s, X)$, we move the first column past the four $X$-columns (an even permutation of four swaps, sign $+1$) to obtain
+\[
+  \det J_5 = \det \begin{pmatrix} D_X \cF & D_s \cF \\ D_X \cG & \partial_s \cG \end{pmatrix}.
+\]
+Because $D_X \cF$ is invertible on $\cU$ (\Cref{thm:leapfrog}(ii)), the Schur complement identity yields
+\[
+  \det J_5 = \det(D_X \cF) \cdot \Bigl(\partial_s \cG - (D_X \cG)(D_X \cF)^{-1}(D_s \cF)\Bigr).
+\]
+Differentiating $\cF(s, X(s)) = 0$ gives $X'(s) = -(D_X \cF)^{-1}(D_s \cF)$, so the scalar Schur complement equals the total derivative
+\[
+  \partial_s \cG(s, X(s), z) + D_X \cG(s, X(s), z)\, X'(s)
+  = \frac{d}{ds}\bigl(e^{-i\widetilde{Y}(s, X(s))} - z\bigr)
+  = -i e^{-i Y(s)} Y'(s).
+\]
+Since $e^{-i Y(s(\tau))} = z(\tau) \neq 0$ and $Y'(s(\tau)) \neq 0$, formula~\eqref{eq:J5-det} follows.
+\end{proof}

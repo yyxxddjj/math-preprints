@@ -1,0 +1,309 @@
+\section{Full-Segment Genericity, Explicit Polynomial Realization, and Proof of the Main Theorems}\label{sec:genericity-main}
+
+We now complete the proof of \Cref{thm:main} and \Cref{cor:single-base}.
+First we choose $\alpha \in \cA$ and $b \in \cB_\alpha$ so that the entire tangent line $(b, z(\tau))$ ($\tau \in \R$) is $\LD$-independent and $\Dtilde$-generic (\Cref{prop:genericity}).
+Next we lift the five-equation analytic system~\eqref{eq:five-system} to $19$ explicit Gaussian-integer exponential polynomials in $(E_{2+19})^{19}$ and verify its exact Schur-complement Jacobian factorization (\Cref{prop:explicit-19}).
+Finally we deduce \Cref{thm:main} and \Cref{cor:single-base}.
+
+\subsection{Full-Segment Genericity}\label{subsec:genericity}
+
+\begin{proposition}[Full-Segment $\LD$-Independence and $\Dtilde$-Genericity]\label{prop:genericity}
+Let $K \subseteq \R$ be any countable real closed subfield and $\dcl = \dcl_{\RRE}$.
+There exist $\alpha \in \cA$ and $b \in \cB_\alpha$ satisfying
+\begin{equation}\label{eq:dcl-indep}
+  b \notin \dcl(\varnothing), \qquad \alpha \notin \dcl(b).
+\end{equation}
+For any such pair $(\alpha, b)$ and $z(\tau) := e^{-i\alpha}(1 + i\tau)$, the tuple $(b, z(\tau)) \in \C^2$ is both $\LD$-independent and $\Dtilde$-generic \textup{(}with respect to $\RRE$ and $E$\textup{)} for every real $\tau \in \R$.
+\end{proposition}
+
+\begin{proof}
+We proceed in four steps: choosing $(\alpha, b)$, ruling out definability of $z(\tau)$ from $b$, establishing $\LD$-independence, and giving a direct verification of $\Dtilde$-genericity.
+
+\paragraph{Step 1: Choice of $(\alpha, b)$ and exchange.}
+Because the language of $\RRE$ is countable, $\dcl(\varnothing)$ and $\dcl(x)$ (for any $x \in \R$) are countable.
+By \Cref{lem:digits}(i), $|\cA| = 2^{\aleph_0}$, so we may pick $\alpha \in \cA \setminus \dcl(\varnothing)$.
+Fixing this $\alpha$, we have $|\cB_\alpha| = 2^{\aleph_0}$, so we may pick $b \in \cB_\alpha \setminus \dcl(\alpha)$.
+Clearly $b \notin \dcl(\varnothing) \subseteq \dcl(\alpha)$.
+
+To verify $\alpha \notin \dcl(b)$, suppose for the sake of contradiction that $\alpha \in \dcl(b)$.
+Then there exists a parameter-free $\RRE$-definable partial function $g : \dom(g) \subseteq \R \to \R$ with $b \in \dom(g)$ and $g(b) = \alpha$.
+The fiber $S := \{x \in \dom(g) : g(x) = \alpha\}$ is definable over $\alpha$ and contains $b$.
+By o-minimality of $\RRE$, $S$ is a finite union of points and open intervals.
+If $S$ contained a nonempty open interval $I$, picking any rational $q \in I \cap \Q$ would give $\alpha = g(q) \in \dcl(q) = \dcl(\varnothing)$, contradicting $\alpha \notin \dcl(\varnothing)$.
+Otherwise $S$ is finite; being definable over $\alpha$ in the ordered field $\R$, each element of $S$ is definable over $\alpha$ by its position in the order, so $b \in S \subseteq \dcl(\alpha)$, a contradiction.
+This proves~\eqref{eq:dcl-indep}.
+
+\paragraph{Step 2: Non-definability of $z(\tau)$ from $b$.}
+Fix any $\tau \in \R$ and write $z(\tau) = u + iv$ ($u, v \in \R$) and $z_* = e^{-i\alpha} = \cos\alpha - i\sin\alpha$.
+Observe that
+\[
+  \overline{z_*} z(\tau) = 1 + i\tau, \qquad |z_*| = 1,
+\]
+so $(x, y) = (\cos\alpha, -\sin\alpha)$ solves the real polynomial system
+\begin{equation}\label{eq:circle-tangent-sys}
+  x^2 + y^2 = 1, \qquad u x + v y = 1.
+\end{equation}
+Since $u^2 + v^2 = |z(\tau)|^2 = 1 + \tau^2 \ge 1 > 0$, the line $u x + v y = 1$ meets the unit circle $x^2 + y^2 = 1$ in at most two real points (uniquely at $z_*$ when $\tau = 0$, and in exactly two points when $\tau \neq 0$).
+Suppose now that both $u = \Re z(\tau)$ and $v = \Im z(\tau)$ lay in $\dcl(b)$.
+Then the finite solution set of~\eqref{eq:circle-tangent-sys} is definable over $\{u, v\} \subseteq \dcl(b)$; ordering its at most two elements lexicographically in $\R^2$ places every solution's coordinates in $\dcl(b)$.
+In particular, $\sin\alpha = -\Im z_* \in \dcl(b)$.
+By \Cref{lem:digits}(i), $\alpha \in [1/9, 2/9] \subset [0, 1]$.
+Because $\sin{\upharpoonright}[0, 1]$ is strictly increasing and parameter-free definable in $\RRE$, $\alpha$ is the unique $t \in [0, 1]$ satisfying $\sin(t) = \sin\alpha$, which yields $\alpha \in \dcl(\sin\alpha) \subseteq \dcl(b)$, contradicting~\eqref{eq:dcl-indep}.
+Therefore
+\begin{equation}\label{eq:z-not-dcl-b}
+  \{\Re z(\tau), \Im z(\tau)\} \not\subseteq \dcl(b) \qquad \text{for every } \tau \in \R.
+\end{equation}
+
+\paragraph{Step 3: $\LD$-independence of $(b, z(\tau))$.}
+Since $b \in \R \setminus \dcl(\varnothing)$, we have $b \notin \LD(\varnothing) = \dcl(\varnothing) + i\dcl(\varnothing)$.
+If $z(\tau) \in \LD(b)$, then $z(\tau) = F(b)$ for some parameter-free definable holomorphic function $F$ with $b \in \dom(F)$, which implies $\Re z(\tau) = \Re F(b, 0) \in \dcl(b)$ and $\Im z(\tau) = \Im F(b, 0) \in \dcl(b)$, contradicting~\eqref{eq:z-not-dcl-b}.
+Because $\LD$ is a pregeometry, $b \notin \LD(\varnothing)$ and $z(\tau) \notin \LD(b)$ imply that $(b, z(\tau))$ is $\LD$-independent.
+
+\textup{(}One can also verify~\eqref{eq:LD-criterion} directly: if $G : \dom(G) \subseteq \C^2 \to \C$ is a nonzero parameter-free definable holomorphic function vanishing at $(b, z(\tau))$, then either $w \mapsto G(b, w)$ is nonconstant near $z(\tau)$---so $z(\tau)$ is the unique zero of $G(b, w) = 0$ in a sufficiently small Gaussian-rational disc around $z(\tau)$, contradicting~\eqref{eq:z-not-dcl-b}---or $G(b, w) \equiv 0$ on a rational disc $D$ around $z(\tau)$. In the latter case, since $G \not\equiv 0$ on the connected open set $\dom(G)$, density of $\Q[i] \cap D$ and the identity theorem furnish a Gaussian rational $q \in D \cap \Q[i]$ such that $z_1 \mapsto G(z_1, q)$ is not identically zero near $b$ yet vanishes at $b$; isolating $b$ in a rational disc then yields $b \in \dcl(\varnothing)$, contradicting~\eqref{eq:dcl-indep}.\textup{)}
+
+\paragraph{Step 4: $\Dtilde$-genericity of $(b, z(\tau))$.}
+Since $\LD$ and $\Dtilde$ coincide~\cite[Theorem~1.10]{Wil08} (recalled in~\cite[p.~711]{Wil24}), Step~3 already yields $\Dtilde$-genericity of $(b, z(\tau))$.
+For completeness, we also give a direct verification from the definition of $\Dtilde$ without invoking~\cite{Wil08}.
+
+Suppose for the sake of contradiction that for some $\tau \in \R$, there exist $k \ge 0$, $w \in \C^k$, and $g = (g_1, \dots, g_{k+1}) \in (E_{2+k})^{k+1}$ such that $p_0 := (b, z(\tau), w) \in \C^{2+k}$ is a nonsingular zero of $g : \C^{2+k} \to \C^{k+1}$ (i.e., $g(p_0) = 0$ and $\rank Dg(p_0) = k + 1$).
+Let $B(p)$ denote the $(k+1) \times (k+1)$ submatrix of $Dg(p)$ obtained by deleting the column corresponding to the first coordinate $z_1$.
+Since $E_{2+k}$ is closed under partial differentiation, $\det B \in E_{2+k}$.
+Choose an open polydisc $W \subseteq \C^{2+k}$ containing $p_0$, with Gaussian rational center and rational radii, small enough that $\rank Dg(p) = k + 1$ throughout $W$ and $C := \{p \in W : g(p) = 0\}$ is a smooth connected $1$-dimensional complex submanifold of $W$ (a graph over one coordinate disc by the holomorphic implicit function theorem).
+Since $g_1, \dots, g_{k+1} \in E_{2+k}$ restricted to $W$ are parameter-free definable in $\Rtilde(E) = \RRE$, both $C$ and the function $\det B{\upharpoonright}W$ are parameter-free definable in $\RRE$.
+Let $\pi_1 : C \to \C$ be the projection onto the first coordinate $z_1$.
+At any $p \in C$, we have $d\pi_1(p) = 0$ if and only if $\ker Dg(p) \subseteq \{dz_1 = 0\}$, which holds if and only if $\det B(p) = 0$.
+There are three cases:
+\begin{enumerate}
+  \item If $\det B(p_0) \neq 0$, then by the holomorphic implicit function theorem, shrinking $W$ to a smaller rational polydisc $W' \ni p_0$ makes $\pi_1{\upharpoonright}(C \cap W')$ injective.
+  Then $(z(\tau), w)$ is the unique point such that $(b, z(\tau), w) \in C \cap W'$, placing $\Re z(\tau), \Im z(\tau) \in \dcl(b)$, contradicting~\eqref{eq:z-not-dcl-b}.
+  \item If $\det B(p_0) = 0$ and $\pi_1$ is constant on $C$, then $\pi_1(C) = \{b\}$ is a parameter-free definable singleton, placing $b \in \dcl(\varnothing)$, contradicting~\eqref{eq:dcl-indep}.
+  \item If $\det B(p_0) = 0$ and $\pi_1$ is nonconstant on the connected complex curve $C$, then the zeros of the holomorphic differential $d\pi_1$ on $C$ are isolated.
+  Shrinking $W$ to a smaller rational polydisc $W' \ni p_0$, we have $\{p \in C \cap W' : \det B(p) = 0\} = \{p_0\}$, which is a parameter-free definable singleton in $\RRE$, again placing $b = \pi_1(p_0) \in \dcl(\varnothing)$, contradicting~\eqref{eq:dcl-indep}.
+\end{enumerate}
+Hence $(b, z(\tau))$ is $\Dtilde$-generic for every $\tau \in \R$.
+\end{proof}
+
+\subsection{Explicit Nineteen-Variable Exponential-Polynomial Format}\label{subsec:explicit-19}
+
+To convert the analytic system~\eqref{eq:five-system} into Wilkie's exact polynomial format
+\[
+  E_{2+N} = E_0[b, z, w_1, \dots, w_N, e^b, e^z, e^{w_1}, \dots, e^{w_N}],
+\]
+we introduce $19$ implicit complex variables $w = (w_1, \dots, w_{19})$ ordered in three blocks:
+\begin{itemize}
+  \item \emph{Constant-branch variables} ($2$): $p, \ell$ (specialized on our branch to $p = \pi i$ and $\ell = \log 10$, avoiding any assumption that $\pi, \log 10 \in K$).
+  \item \emph{Auxiliary variables in strict evaluation order} ($12$):
+  \[
+    j, \; k, \; g, \; h, \; l, \; m_+, \; m_-, \; d_{+,1}, \; d_{+,10}, \; d_{-,1}, \; d_{-,10}, \; \eta.
+  \]
+  \item \emph{Scaled main variables} ($5$): $x, U_+, V_+, U_-, V_-$, linked to $(s, N_+, P_+, N_-, P_-)$ by the invertible diagonal scaling
+  \begin{equation}\label{eq:main-scaling}
+    s = \frac{x}{p}, \qquad N_\epsilon = \frac{U_\epsilon}{2p}, \qquad P_\epsilon = \frac{V_\epsilon}{2p} \qquad (\epsilon = \pm 1).
+  \end{equation}
+\end{itemize}
+(Note that $l$ and $\ell$ are distinct variables---on our branch $l = -\ell s = -s \log 10$---while $V_\pm = 2p P_\pm$ denote the scaled main coordinates here rather than the lattice pairs $V_n$ of \Cref{sec:alternating,sec:continuation}, and $\eta = -i\widetilde{Y}$ is distinct from $y(\tau) = \widetilde{Y}$ in \Cref{sec:continuation}.)
+
+Under~\eqref{eq:main-scaling} with $p = \pi i$, we have $\cos(\pi s) = (e^x + e^{-x})/2$, $\sin(\pi s) = (e^x - e^{-x})/(2i)$, and $\frac{1}{2\pi}\sin(2\pi N_\epsilon) = \frac{i}{2p}\cdot \frac{e^{U_\epsilon} - e^{-U_\epsilon}}{2i} = \frac{e^{2 U_\epsilon} - 1}{4p e^{U_\epsilon}}$, with the same identity for $V_\epsilon$ and $P_\epsilon$.
+Using the polynomial shorthands in $e^j, e^k, e^g$
+\begin{equation}\label{eq:poly-shorthands}
+\begin{aligned}
+  P_{u,+} &:= e^k, & \widetilde{P}_{u,+} &:= e^{2j}, & Q_{u,+} &:= e^k + e^{2j}, \\
+  P_{u,-} &:= 1, & \widetilde{P}_{u,-} &:= e^{2j} e^k, & Q_{u,-} &:= 1 + e^{2j} e^k, \\
+  P_{v,+} &:= e^k, & Q_{v,+} &:= e^k + e^j, & P_{v,-} &:= 1, \quad Q_{v,-} &:= 1 + e^j e^k, \\
+  P_{h,+} &:= e^g, & \widetilde{P}_{h,+} &:= 1, & P_{h,-} &:= 1, \quad \widetilde{P}_{h,-} &:= e^g, \quad Q_h &:= e^g + 1,
+\end{aligned}
+\end{equation}
+we have $u_\epsilon = P_{u,\epsilon}/Q_{u,\epsilon}$, $1 - u_\epsilon = \widetilde{P}_{u,\epsilon}/Q_{u,\epsilon}$, $v_\epsilon = P_{v,\epsilon}/Q_{v,\epsilon}$, $h_\epsilon = P_{h,\epsilon}/Q_h$, $1 - h_\epsilon = \widetilde{P}_{h,\epsilon}/Q_h$, $w_+ = e^h/(e^h + 1)$, and $w_- = 1/(e^h + 1)$ whenever the auxiliary variables take their intended values:
+\[
+  j = \frac{s^4}{4}, \quad
+  k = s^4\cos(\pi s), \quad
+  g = s^2\sin(\pi s), \quad
+  h = s^2\cos(\pi s), \quad
+  l = -\ell s, \quad
+  m_\epsilon = \frac{b U_{-\epsilon}}{10},
+\]
+\[
+  d_{\epsilon, a} = s^2 v_\epsilon \frac{e^{a m_\epsilon} - e^{-a m_\epsilon}}{2i} \quad (\epsilon = \pm 1,\; a \in \{1, 10\}), \qquad
+  \eta = -i\Bigl(w_+ \frac{V_-}{U_-} + w_- \frac{V_+}{U_+} - e^l\Bigr).
+\]
+Clearing every rational denominator and every negative exponential power yields the $19$ explicit equations $F = (F_1, \dots, F_{19}) = 0$:
+
+\paragraph{Constant equations ($2$):}
+\begin{equation}\label{eq:19-const}
+  F_1 := e^p + 1, \qquad F_2 := e^\ell - 10.
+\end{equation}
+
+\paragraph{Auxiliary equations ($12$):}
+\begin{equation}\label{eq:19-aux}
+\begin{aligned}
+  F_3 &:= 4 p^4 j - x^4, &
+  F_4 &:= 2 p^4 e^x k - x^4 (e^{2x} + 1), \\
+  F_5 &:= 2i p^2 e^x g - x^2 (e^{2x} - 1), &
+  F_6 &:= 2 p^2 e^x h - x^2 (e^{2x} + 1), \\
+  F_7 &:= p l + \ell x, \\
+  F_8 &:= 10 m_+ - b U_-, &
+  F_9 &:= 10 m_- - b U_+, \\
+  F_{10} &:= 2i p^2 Q_{v,+} e^{m_+} d_{+,1} - x^2 P_{v,+} (e^{2 m_+} - 1), \\
+  F_{11} &:= 2i p^2 Q_{v,+} e^{10 m_+} d_{+,10} - x^2 P_{v,+} (e^{20 m_+} - 1), \\
+  F_{12} &:= 2i p^2 Q_{v,-} e^{m_-} d_{-,1} - x^2 P_{v,-} (e^{2 m_-} - 1), \\
+  F_{13} &:= 2i p^2 Q_{v,-} e^{10 m_-} d_{-,10} - x^2 P_{v,-} (e^{20 m_-} - 1), \\
+  F_{14} &:= (e^h + 1) U_+ U_- \eta + i\bigl(e^h U_+ V_- + U_- V_+ - (e^h + 1) U_+ U_- e^l\bigr).
+\end{aligned}
+\end{equation}
+
+\paragraph{Main equations ($5$):}
+For $\epsilon = +1$ ($F_{15}, F_{16}$) and $\epsilon = -1$ ($F_{17}, F_{18}$), writing $F_{15}, F_{17}$ for the first coordinates of $\cF_+, \cF_-$ and $F_{16}, F_{18}$ for the second coordinates, together with $F_{19}$ for $e^\eta - z$:
+\begin{equation}\label{eq:19-main}
+\begin{aligned}
+  F_{\mathrm{main},\epsilon,1} &:= 5 \widetilde{P}_{u,\epsilon} Q_h (e^{2 U_\epsilon} - 1)
+    + P_{u,\epsilon} e^{U_\epsilon}\Bigl(10 Q_h U_\epsilon - \bigl(\widetilde{P}_{h,\epsilon} + 100 P_{h,\epsilon}\bigr) U_{-\epsilon}\Bigr), \\
+  F_{\mathrm{main},\epsilon,2} &:= 5 \widetilde{P}_{u,\epsilon} Q_h (1 + e^{d_{\epsilon,1}})(1 + e^{d_{\epsilon,10}})(e^{2 V_\epsilon} - 1) \\
+    &\quad + P_{u,\epsilon} e^{V_\epsilon}\Bigl[(1 + e^{d_{\epsilon,1}})(1 + e^{d_{\epsilon,10}})\bigl(10 Q_h V_\epsilon - (\widetilde{P}_{h,\epsilon} + 100 P_{h,\epsilon}) V_{-\epsilon}\bigr) \\
+    &\qquad\qquad\qquad + 2p \widetilde{P}_{h,\epsilon}(2 + e^{d_{\epsilon,1}})(1 + e^{d_{\epsilon,10}})
+      - 20p P_{h,\epsilon}(1 + e^{d_{\epsilon,1}})(2 + e^{d_{\epsilon,10}})\Bigr], \\
+  F_{19} &:= e^\eta - z.
+\end{aligned}
+\end{equation}
+Here $e^{20 m_\epsilon} = (e^{m_\epsilon})^{20}$, $e^{2j} = (e^j)^2$, etc., are pure nonnegative integer powers of the individual variable exponentials $e^{w_q}$.
+\Cref{tab:19-system} summarizes the $19$ variables, equations, and cleared denominators.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{}llcl>{\raggedright\arraybackslash}p{6.5cm}@{}}
+    \toprule
+    Block & Variables & Count & Eqs. & Cleared denominator factors $D$ \\
+    \midrule
+    Constants & $p, \ell$ & $2$ & $F_1, F_2$ & $1, \; 1$ \\
+    Clock aux. & $j, k, g, h, l$ & $5$ & $F_3$--$F_7$ & $4p^4,\; 2p^4 e^x,\; 2i p^2 e^x,\; 2p^2 e^x,\; p$ \\
+    Sine args. & $m_+, m_-$ & $2$ & $F_8, F_9$ & $10,\; 10$ \\
+    Digit readers & $d_{\epsilon, a}$ ($\epsilon\!=\!\pm 1, a\!\in\!\{1,10\}$) & $4$ & $F_{10}$--$F_{13}$ & $2i p^2 Q_{v,\epsilon} e^{a m_\epsilon}$ \\
+    Output exp. & $\eta$ & $1$ & $F_{14}$ & $(e^h + 1) U_+ U_-$ \\
+    Main coords. & $x, U_+, V_+, U_-, V_-$ & $5$ & $F_{15}$--$F_{19}$ & $20p e^{U_\epsilon} Q_{u,\epsilon} Q_h$,\; $20p e^{V_\epsilon} Q_{u,\epsilon} Q_h (1\!+\!e^{d_{\epsilon,1}})(1\!+\!e^{d_{\epsilon,10}})$ ($\epsilon\!=\!\pm 1$),\; $1$ \\
+    \midrule
+    Total & $w_1, \dots, w_{19}$ & $19$ & $F_1$--$F_{19}$ & All strictly nonzero on the branch \\
+    \bottomrule
+  \end{tabular}
+  \caption{Summary of the $19$ implicit variables, equations~\eqref{eq:19-const}--\eqref{eq:19-main}, and cleared denominators $D_{\mathrm{aux},1},\dots,D_{\mathrm{aux},12}$ and $D_{\mathrm{main},1},\dots,D_{\mathrm{main},5}$. Every $F_r$ lies in $\Z[i][b, z, w_1, \dots, w_{19}, e^{w_1}, \dots, e^{w_{19}}]$ with total degree between $1$ and $23$ and at most $40$ monomials (neither $e^b$ nor $e^z$ appears).}
+  \label{tab:19-system}
+\end{table}
+
+\begin{proposition}[Explicit $19$-Variable Realization and Schur-Complement Regularity]\label{prop:explicit-19}
+Let $F = (F_1, \dots, F_{19})$ be defined by~\eqref{eq:19-const}--\eqref{eq:19-main}.
+Then:
+\begin{enumerate}
+  \item Every $F_r$ belongs to $\Z[i][b, z, w_1, \dots, w_{19}, e^{w_1}, \dots, e^{w_{19}}] \subseteq E_{2+19}$ \textup{(}with coefficients independent of $K$\textup{)}.
+  \item For every $\alpha \in \cA$ and $b \in \cB_\alpha$, lifting the continuous branch $(s(\tau), X_+(\tau), X_-(\tau))$ of \Cref{prop:tangent-escape} via $p = \pi i$, $\ell = \log 10$,~\eqref{eq:main-scaling}, and the $12$ auxiliary formulas yields a continuous map $w : (0, \tau_1] \to \C^{19}$ satisfying $F(b, z(\tau), w(\tau)) = 0$ and $|x(\tau)| = \pi |s(\tau)| \to +\infty$ as $\tau \downarrow 0$.
+  \item At every $\tau \in (0, \tau_1]$, all $17$ cleared denominators $D_{\mathrm{aux},1}, \dots, D_{\mathrm{aux},12}$ and $D_{\mathrm{main},1}, \dots, D_{\mathrm{main},5}$ in \Cref{tab:19-system} are nonzero, and the $19 \times 19$ Jacobian matrix $D_w F(b, z(\tau), w(\tau))$ satisfies the exact identity
+  \begin{equation}\label{eq:J19-schur}
+    \det D_w F = e^p e^\ell \Bigl(\prod_{q=1}^{12} D_{\mathrm{aux},q}\Bigr) \Bigl(\prod_{r=1}^{5} D_{\mathrm{main},r}\Bigr) \frac{1}{16 p^5}\, \det\bigl(D_X \cF\bigr) \cdot \bigl(-i e^{-i Y(s)} Y'(s)\bigr) \neq 0.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Part~(i) is immediate by inspection of~\eqref{eq:poly-shorthands}--\eqref{eq:19-main}: every coefficient lies in $\Z[i]$, every exponential appears with a nonnegative integer power, there are no nested exponentials, and $e^b, e^z$ do not occur.
+
+For~(ii) and~(iii), note first that on the lifted branch $w(\tau)$, $p = \pi i \neq 0$, $e^p = -1 \neq 0$, $e^\ell = 10 \neq 0$, $|U_\pm(\tau)| = 2\pi |N_\pm(\tau)| \ge \pi L_n / 10 > 0$ (\Cref{thm:leapfrog}(iii)), and every pure exponential factor $e^w$ never vanishes on $\C$.
+The remaining factors in \Cref{tab:19-system} are $Q_{u,+}=e^k(1+e^{2j-k})$, $Q_{u,-}=1+e^{2j+k}$, $Q_{v,+}=e^k(1+e^{j-k})$, $Q_{v,-}=1+e^{j+k}$, $Q_h = 1 + e^g$, $e^h + 1$, and $1 + e^{d_{\epsilon,a}}$: up to nonvanishing exponential prefactors, each is a sigmoid denominator $1 + e^{-z}$ occurring in~\eqref{eq:gates}--\eqref{eq:four-system}, which satisfies $\Re(1 + e^{-z}) \ge 1$ by \Cref{thm:leapfrog}(ii).
+Hence every cleared denominator is strictly nonzero along $w(\tau)$.
+
+Dividing $F_3, \dots, F_{14}$ by $D_{\mathrm{aux},1}, \dots, D_{\mathrm{aux},12}$ recovers $w_{2+q} - \psi_q(\dots) = 0$ for each auxiliary variable ($1 \le q \le 12$), and dividing $F_{15}, \dots, F_{19}$ by $D_{\mathrm{main},1}, \dots, D_{\mathrm{main},5}$ recovers precisely the five equations~\eqref{eq:five-system} under~\eqref{eq:main-scaling} (using $D_\epsilon(s, a N_{-\epsilon}/10) = 1 + (1 + e^{d_{\epsilon,a}})^{-1} = (2 + e^{d_{\epsilon,a}})/(1 + e^{d_{\epsilon,a}})$ in $F_{16}, F_{18}$).
+Thus $F(b, z(\tau), w(\tau)) = 0$ and $|x(\tau)| = \pi |s(\tau)| \ge \pi \Re s(\tau) \to +\infty$ as $\tau \downarrow 0$.
+
+Finally, partition the $19$ variables and equations in the order $(\text{const } (2),\; \text{aux } (12),\; \text{main } (5))$.
+Then $D_w F$ takes the block form
+\[
+  D_w F = \begin{pmatrix}
+    J_{cc} & 0 & 0 \\
+    J_{ac} & J_{aa} & J_{am} \\
+    J_{mc} & J_{ma} & J_{mm}
+  \end{pmatrix},
+\]
+where $J_{cc} = \diag(e^p, e^\ell)$ (since $F_1, F_2$ depend only on $p, \ell$).
+Each auxiliary equation has the form $F_{2+q} = D_{\mathrm{aux},q}(w_{2+q} - \psi_q)$, where $D_{\mathrm{aux},q}$ and $\psi_q$ depend only on $(p, \ell)$, the main variables, and earlier auxiliary variables $w_{2+q'}$ ($q' < q$), and $e^{w_{2+q}}$ never appears in $F_{2+q}$.
+Hence $J_{aa}$ is lower triangular with exact diagonal entries $D_{\mathrm{aux},1}, \dots, D_{\mathrm{aux},12}$, so $\det J_{aa} = \prod_{q=1}^{12} D_{\mathrm{aux},q} \neq 0$.
+
+At any solution where $w_{2+q} = \psi_q$, the differential of $F_{2+q} = D_{\mathrm{aux},q}(w_{2+q} - \psi_q)$ satisfies $d F_{2+q} = D_{\mathrm{aux},q}\, d(w_{2+q} - \psi_q)$, so solving $J_{aa}\, d\mathbf{a} + J_{am}\, d\mathbf{m} = 0$ yields precisely the differential $d\mathbf{a} = (D_{\mathbf{m}} \mathbf{a})\, d\mathbf{m}$ of the auxiliary vector $\mathbf{a} = (w_3, \dots, w_{14})$ viewed as a function of the main vector $\mathbf{m} = (x, U_+, V_+, U_-, V_-)$ at fixed $(p, \ell)$.
+Similarly, each main equation has the form $F_{14+r} = D_{\mathrm{main},r}\, G_r$ ($1 \le r \le 5$), so at a solution $G_r = 0$, the Schur complement row is
+\[
+  (J_{mm} - J_{ma} J_{aa}^{-1} J_{am})_{r, \cdot} = D_{\mathrm{main},r}\, D_{\mathbf{m}} \bigl[G_r\bigl(p, \ell, \mathbf{m}, \mathbf{a}(p, \ell, \mathbf{m})\bigr)\bigr].
+\]
+Taking determinants and applying the chain rule to the diagonal linear map~\eqref{eq:main-scaling} (whose Jacobian determinant is $\frac{1}{p} \cdot (\frac{1}{2p})^4 = \frac{1}{16 p^5}$) gives
+\[
+  \det D_w F = \det(J_{cc})\, \det(J_{aa}) \Bigl(\prod_{r=1}^{5} D_{\mathrm{main},r}\Bigr) \frac{1}{16 p^5} \det J_5.
+\]
+Substituting $\det(J_{cc}) = e^p e^\ell$ and~\eqref{eq:J5-det} yields~\eqref{eq:J19-schur}.
+\end{proof}
+
+\begin{remark}[Symbolic and numerical verification]\label{rem:script}
+An accompanying Python verification script (\texttt{verify\_counterexample.py}, using SymPy and $300$-digit \texttt{mpmath}) independently checks the $\Z[i]$-polynomial membership of $F_1, \dots, F_{19}$, their exact algebraic equivalence with~\eqref{eq:five-system}, the lower-triangularity of $J_{aa}$, and the identity~\eqref{eq:J19-schur} along a concrete non-periodic digit sequence to over $150$ decimal digits.
+\end{remark}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:main}}{Theorem 1.1} and \texorpdfstring{\Cref{cor:single-base}}{Corollary 1.2}}\label{subsec:proof-main}
+
+\thmmain*
+
+\begin{proof}
+Let $K \subseteq \R$ be a countable real closed subfield, and let $\alpha \in \cA$ and $b \in \cB_\alpha$ be given by \Cref{prop:genericity}.
+Let $F = (F_1, \dots, F_{19}) \in (\Z[i][b, z, w, e^w])^{19} \subseteq (E_{2+19})^{19}$, $\tau_1 \in (0, 1]$, and the continuous regular branch $w : (0, \tau_1] \to \C^{19}$ along $(b, z(\tau))$ be given by \Cref{prop:explicit-19}.
+Choose $\tau_0 := \tau_1 > 0$, set $z_* := e^{-i\alpha}$, and define
+\[
+  a := \bigl(b, \, z_*(1 + i\tau_0)\bigr) \in \C^2, \qquad
+  \omega := (0, \, -i\tau_0 z_*) \in \C^2,
+\]
+so that for $t \in [0, 1]$,
+\[
+  \lambda_{a,\omega}(t) = a + t\omega = \bigl(b, \, z_*(1 + i\tau_0(1 - t))\bigr) = \bigl(b, \, z(\tau_0(1 - t))\bigr).
+\]
+Since $\tau_0(1 - t) \in \R$ for all $t \in [0, 1]$, \Cref{prop:genericity} implies that $\lambda_{a,\omega}$ is both $\LD$-independent and $\Dtilde$-generic at every $t \in [0, 1]$.
+
+\paragraph{Proof of (i).}
+Define $\gamma : [0, 1) \to \C^{19}$ by $\gamma(t) := w(\tau_0(1 - t))$.
+Then $\gamma$ is continuous on $[0, 1)$, and by \Cref{prop:explicit-19}(ii)--(iii), $\langle \lambda_{a,\omega}(t), \gamma(t) \rangle \in \Zreg(F)$ for all $t \in [0, 1)$.
+As $t \uparrow 1$, we have $\tau_0(1 - t) \downarrow 0$, so the $x$-coordinate of $\gamma(t)$ satisfies $|\gamma_x(t)| = \pi |s(\tau_0(1 - t))| \to +\infty$, whence $\|\gamma(t)\| \to \infty$ for every norm on $\C^{19}$.
+This refutes \textup{WACP} (\Cref{def:wacp}) with $n = 2$, $N = 19$, and $r = 1$.
+
+If instead we replace $\omega$ by $2\omega$, then $\tilde{\lambda}(t) := a + 2t\omega = (b, z(\tau_0(1 - 2t)))$ still has $\tau_0(1 - 2t) \in [-\tau_0, \tau_0] \subset \R$ for all $t \in [0, 1]$, so $\tilde{\lambda}$ remains $\Dtilde$-generic throughout $[0, 1]$, while $\tilde{\gamma}(t) := w(\tau_0(1 - 2t))$ is a continuous regular branch on $[0, 1/2)$ with $\|\tilde{\gamma}(t)\| \to \infty$ as $t \uparrow 1/2$.
+Finally, for any $N > 19$, adjoining $N - 19$ new implicit variables $w_{20}, \dots, w_N$ with equations $F_j := w_j = 0$ ($20 \le j \le N$) preserves the Jacobian determinant identically and extends the counterexample to every $N \ge 19$.
+
+\paragraph{Proof of (ii).}
+Write $\lambda := \lambda_{a,\omega}$ and $w_0 := \gamma(0) \in \C^{19}$.
+Because $\langle a, w_0 \rangle \in \Zreg(F)$, the holomorphic implicit function theorem yields open polydiscs $U_0 \subseteq \C^2$ containing $a$ and $V_0 \subseteq \C^{19}$ containing $w_0$, both with Gaussian rational centers and rational radii, together with a holomorphic map $\Phi : U_0 \to V_0$ such that $\Phi(a) = w_0$ and, for every $\zeta \in U_0$, $w = \Phi(\zeta)$ is the unique solution of $F(\zeta, w) = 0$ in $V_0$.
+Because $U_0, V_0$ are rational polydiscs and $F_1, \dots, F_{19} \in E_{21}$, the graph $\{(\zeta, w) \in U_0 \times V_0 : F(\zeta, w) = 0\}$ of $\Phi$ is parameter-free definable in $\Rtilde(E) = \RRE$.
+Hence the $x$-coordinate $\Phi_0 := \Phi_x : U_0 \to \C$ is a parameter-free $\RRE$-definable holomorphic function on the connected open neighborhood $U_0$ of $a$.
+
+Suppose first that $g : \Omega \to \C$ is \emph{any} holomorphic function (definable or not) defined on an open neighborhood $\Omega \subseteq \C$ of $[0, 1]$ such that $g(t) = \Phi_0(\lambda(t))$ for all sufficiently small $t \ge 0$.
+We claim that $h(t) := \gamma_x(t)$ is real-analytic on $[0, 1)$ and agrees with $g(t)$ for all $t \in [0, 1)$.
+Indeed, for every $t_* \in [0, 1)$, since $\langle \lambda(t_*), \gamma(t_*) \rangle \in \Zreg(F)$, the holomorphic implicit function theorem yields open neighborhoods $U_{t_*} \ni \lambda(t_*)$ and $V_{t_*} \ni \gamma(t_*)$ and a unique holomorphic solution map $\Phi^{(t_*)} : U_{t_*} \to V_{t_*}$ of $F(\zeta, w) = 0$ with $\Phi^{(t_*)}(\lambda(t_*)) = \gamma(t_*)$.
+By continuity of $\lambda$ and $\gamma$, for all $t \in [0, 1)$ sufficiently close to $t_*$ we have $\lambda(t) \in U_{t_*}$ and $\gamma(t) \in V_{t_*}$, so uniqueness forces $\gamma(t) = \Phi^{(t_*)}(\lambda(t))$.
+Since $\lambda$ is affine, $t \mapsto \Phi^{(t_*)}(\lambda(t))$ is holomorphic near $t_*$; hence $h = \gamma_x$ is real-analytic throughout $[0, 1)$.
+At $t_* = 0$, uniqueness in $V_0$ gives $h(t) = \Phi_0(\lambda(t)) = g(t)$ for all small $t \ge 0$.
+By the identity theorem for real-analytic functions on the connected interval $[0, 1)$, we obtain $g(t) = \gamma_x(t)$ for all $t \in [0, 1)$.
+Letting $t \uparrow 1$ yields a contradiction, because $\lim_{t \uparrow 1} g(t) = g(1) \in \C$ is finite whereas $|\gamma_x(t)| \to +\infty$.
+Thus the germ of $\Phi_0 \circ \lambda$ at $0$ admits no holomorphic continuation to any open neighborhood of $[0, 1]$.
+
+In particular, $\RRE$ fails \textup{ACP} (\Cref{def:acp}): if $G$ were a parameter-free definable holomorphic function with $\lambda([0, 1]) \subseteq \dom(G) \subseteq \C^2$ and $G(a) = \Phi_0(a)$, then picking a Gaussian-rational open polydisc $D \subseteq U_0 \cap \dom(G)$ containing $a$, the parameter-free definable holomorphic function $(\Phi_0 - G){\upharpoonright}D$ would vanish at the $\LD$-independent point $a$ and hence vanish identically on $D$ by~\eqref{eq:LD-criterion}.
+Then $g(t) := G(\lambda(t))$ would be a holomorphic continuation of $\Phi_0 \circ \lambda$ to the open neighborhood $\lambda^{-1}(\dom(G))$ of $[0, 1]$, contradicting what was just proved.
+\end{proof}
+
+\corsinglebase*
+
+\begin{proof}
+Let $\alpha \in \cA$ and $b \in \cB_\alpha$ be as in \Cref{prop:genericity}, so that $b \notin \dcl_{\RRE}(\varnothing)$ and $\alpha \notin \dcl_{\RRE}(b)$.
+Define $K' := \rc_{\R}(K(b)) \subseteq \R$, the real closure of $K(b)$ in $\R$.
+Since $K$ is real closed and $b \notin \dcl_{\RRE}(\varnothing) \supseteq K$, the real number $b$ is transcendental over $K$; as $K'$ is algebraic over $K(b)$ and $K$ is countable, $K'$ is a countable real closed subfield of $\R$ of transcendence degree $1$ over $K$.
+Every element $c \in K'$ is a real root of a nonzero polynomial over $K[b]$; being one of finitely many linearly ordered roots, $c$ lies in $\dcl_{\RRE}(b)$.
+Hence $K' \subseteq \dcl_{\RRE}(b)$, which implies that every parameter-free definable set or function in $\RRE[K']$ is definable in $\RRE$ using only the parameter $b$, and therefore
+\[
+  \dcl_{\RRE[K']}(\varnothing) = \dcl_{\RRE}(b).
+\]
+By~\eqref{eq:z-not-dcl-b}, for every $\tau \in \R$ we have $\{\Re z(\tau), \Im z(\tau)\} \not\subseteq \dcl_{\RRE[K']}(\varnothing)$, i.e., $z(\tau) \notin \LD_{\RRE[K']}(\varnothing)$.
+Thus every $z(\tau)$ ($\tau \in \R$) is an $\LD$-independent (and hence $\Dtilde$-generic) $1$-tuple over $\RRE[K']$ and $E'$.
+\textup{(}Directly for $\Dtilde$: if $z(\tau)$ belonged to a nonsingular zero $(z(\tau), w) \in \C^{1+k}$ of $g \in (E'_{1+k})^{k+1}$, then $(z(\tau), w)$ would be an isolated zero of $g$ in a small rational polydisc, placing $\Re z(\tau), \Im z(\tau) \in \dcl_{\RRE[K']}(\varnothing)$, a contradiction.\textup{)}
+
+Now specialize the first base variable of the system $F$ in~\eqref{eq:19-const}--\eqref{eq:19-main} to the constant $b \in K' \subseteq E'_0 = K'[i]$ (which appears only in $F_8 = 10 m_+ - b U_-$ and $F_9 = 10 m_- - b U_+$), obtaining a system $F^{(b)} \in (\Z[i, b][z, w_1, \dots, w_{19}, e^{w_1}, \dots, e^{w_{19}}])^{19} \subseteq (E'_{1+19})^{19}$ in $n = 1$ base variable $z$ and $N = 19$ implicit variables.
+Because $b$ is not among the implicit variables $w_1, \dots, w_{19}$, the $19 \times 19$ Jacobian matrix $D_w F^{(b)}(z(\tau), w(\tau))$ is identical to $D_w F(b, z(\tau), w(\tau))$, and hence remains invertible for all $\tau \in (0, \tau_1]$.
+Repeating the proof of \Cref{thm:main} along the single-variable affine path $\mu(t) := z(\tau_0(1 - t))$ (and $\tilde{\mu}(t) := z(\tau_0(1 - 2t))$ for $r = 1/2$) establishes both the \textup{WACP} and \textup{ACP} failures over $K'$.
+\end{proof}

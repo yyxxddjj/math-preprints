@@ -1,0 +1,183 @@
+% Build with: pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[11pt,letterpaper]{article}
+
+% --- Layout and Typography ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\ifdefined\pdfglyphtounicode
+  \pdfglyphtounicode{parenleftbig}{0028}
+  \pdfglyphtounicode{parenrightbig}{0029}
+  \pdfglyphtounicode{parenleftBig}{0028}
+  \pdfglyphtounicode{parenrightBig}{0029}
+  \pdfglyphtounicode{parenleftbigg}{0028}
+  \pdfglyphtounicode{parenrightbigg}{0029}
+  \pdfglyphtounicode{parenleftBigg}{0028}
+  \pdfglyphtounicode{parenrightBigg}{0029}
+  \pdfgentounicode=1
+\fi
+
+% --- Core Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks[2]
+
+% --- Lists, Tables, Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.8em}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.2em}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+
+% --- Colors, Hyperref, Cleveref ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.52,0.10,0.11}
+\definecolor{DarkBlue}{rgb}{0.08,0.20,0.48}
+\definecolor{ForestGreen}{rgb}{0.07,0.39,0.23}
+\definecolor{SoftBlue}{rgb}{0.93,0.96,0.99}
+\definecolor{SoftGreen}{rgb}{0.92,0.97,0.94}
+\definecolor{SoftAmber}{rgb}{0.99,0.96,0.90}
+\definecolor{SoftRed}{rgb}{0.99,0.93,0.93}
+
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksnumbered=true,
+  pdftitle={Counterexamples to Wilkie's Analytic Continuation Properties for the Complex Exponential Field},
+  pdfauthor={Kun He and Wenjie Jian},
+  pdfsubject={Model theory, o-minimality, and complex exponential analytic continuation},
+  pdfkeywords={Wilkie analytic continuation property, weak analytic continuation property, Zilber quasiminimality conjecture, complex exponential field, o-minimal structures, exponential polynomials}
+]{hyperref}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\crefname{claim}{Claim}{Claims}
+\crefname{observation}{Observation}{Observations}
+\crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- Theorem Environments ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+\renewcommand*{\theHequation}{\theHsection.\arabic{equation}}
+\renewcommand*{\theHtheorem}{\theHsection.\arabic{theorem}}
+\providecommand*{\theHlemma}{}
+\providecommand*{\theHproposition}{}
+\providecommand*{\theHcorollary}{}
+\providecommand*{\theHdefinition}{}
+\providecommand*{\theHremark}{}
+\providecommand*{\theHopenproblem}{}
+\renewcommand*{\theHlemma}{\theHtheorem}
+\renewcommand*{\theHproposition}{\theHtheorem}
+\renewcommand*{\theHcorollary}{\theHtheorem}
+\renewcommand*{\theHdefinition}{\theHtheorem}
+\renewcommand*{\theHremark}{\theHtheorem}
+\renewcommand*{\theHopenproblem}{\theHtheorem}
+
+% --- Line-breaking Polish ---
+\setlength{\emergencystretch}{1.4em}
+\clubpenalty=8000
+\widowpenalty=8000
+\displaywidowpenalty=8000
+
+% --- Shared Macros ---
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cU}{\mathcal{U}}
+
+\newcommand{\Cexp}{\mathbb{C}_{\exp}}
+\newcommand{\Ran}{\mathbb{R}_{\mathrm{an}}}
+\newcommand{\Rexp}{\mathbb{R}_{\exp}}
+\newcommand{\RRE}[1][K]{\mathbb{R}_{#1}^{\mathrm{RE}}}
+\newcommand{\CECM}[1][K]{\mathbb{C}_{#1}^{\mathrm{ECM}}}
+\newcommand{\Zreg}{Z^{\mathrm{reg}}}
+
+\DeclareMathOperator{\dcl}{dcl}
+\DeclareMathOperator{\LD}{LD}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\rc}{rc}
+\DeclareMathOperator{\RePart}{Re}
+\DeclareMathOperator{\ImPart}{Im}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\renewcommand{\Re}{\RePart}
+\renewcommand{\Im}{\ImPart}
+
+\newcommand{\Dtilde}{\widetilde{D}}
+\newcommand{\Rtilde}{\widetilde{\mathbb{R}}}
+\newcommand{\Ctilde}{\widetilde{\mathbb{C}}}
+\newcommand{\Ostar}{O_*}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+
+% --- Title and Author Block ---
+\title{Counterexamples to Wilkie's Analytic Continuation Properties\\ for the Complex Exponential Field}
+
+\author{
+  Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and
+  Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}
+}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Wilkie (2024) proposed an o-minimal analytic continuation strategy for Boris Zilber's quasiminimality conjecture for the complex exponential field $\Cexp$, showing that quasiminimality follows from an analytic continuation property (ACP) for the restricted elementary structure $\RRE$, and in turn from a weak analytic continuation property (WACP) for the exponential-polynomial rings $E_m = K[i][z_1,\dots,z_m,e^{z_1},\dots,e^{z_m}]$.
+While Wilkie established WACP for a single implicit variable and for diagonal systems, the general coupled case remained open.
+In this paper, we unconditionally refute both WACP for $E = \langle E_m : m \ge 0 \rangle$ and ACP for $\RRE$ for every countable real closed subfield $K \subseteq \R$.
+We exhibit a single explicit system of $19$ exponential polynomials in $19$ implicit variables and $2$ base variables with Gaussian integer coefficients (independent of $K$), together with an affine line segment generic throughout $[0,1]$, whose continuous nonsingular branch exists on $[0,1)$ (or on $[0,1/2)$ upon doubling the direction) and escapes to infinity; this also produces a parameter-free definable holomorphic germ admitting no holomorphic continuation, definable or not, along the segment, and specializes over a transcendence-degree-one countable real closed extension $K' = \rc_{\R}(K(b))$ to a single-base-variable counterexample.
+Our construction couples two alternating regular exponential subsystems that leapfrog along integer approximations $(10^n, \lfloor 10^n \alpha \rfloor)$ read from a four-digit real parameter $b$, paired with a tangent line to the unit circle at $e^{-i\alpha}$ whose quadratic contact keeps the imaginary drift within the analyticity strip of the real-axis branch.
+These counterexamples negate the premises of Wilkie's conditional quasiminimality theorems for $\Cexp$, while leaving his implications and diagonal results intact, and leaving the low-dimensional coupled regimes ($2 \le N \le 18$) and Zilber's quasiminimality conjecture open.
+\end{abstract}
+
+\input{sections/01-intro}
+\input{sections/02-prelim}
+\input{sections/03-alternating}
+\input{sections/04-continuation}
+\input{sections/05-genericity-main}
+\input{sections/06-concluding}
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\end{document}

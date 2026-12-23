@@ -1,0 +1,278 @@
+\section{Digit Encoding and the Alternating Regular Exponential System}\label{sec:alternating}
+
+In this section, we construct a four-equation system of regular exponential equations in four complex unknowns $X_+ = (N_+, P_+)$ and $X_- = (N_-, P_-)$ driven by a real parameter $b$ and a complex clock parameter $s$, and establish the existence of a uniform holomorphic nonsingular branch climbing along integer lattice approximations $(10^n, \lfloor 10^n \alpha \rfloor)$ for every encoded decimal $\alpha$.
+
+\subsection{Four-Digit Encoding and Sine Margin}\label{subsec:digits}
+
+Consider any base-$10$ expansion
+\begin{equation}\label{eq:digit-encoding}
+  b = \sum_{j=1}^{\infty} b_j 10^{-j}, \qquad b_j \in \{1, 3, 6, 8\}.
+\end{equation}
+Define the binary digit sequence $(d_j)_{j \ge 1} \in \{1, 2\}^{\Z_{\ge 1}}$ and the associated real number $\alpha$ and integer lattice pairs $V_n = (L_n, K_n)$ by
+\begin{equation}\label{eq:alpha-def}
+  d_j := \begin{cases} 1 & \text{if } b_j \in \{1, 3\}, \\ 2 & \text{if } b_j \in \{6, 8\}, \end{cases}
+  \qquad \alpha := \sum_{j=1}^{\infty} d_j 10^{-j},
+  \qquad L_n := 10^n,
+  \qquad K_n := \lfloor L_n \alpha \rfloor,
+  \qquad \alpha_n := \frac{K_n}{L_n},
+\end{equation}
+for all integers $n \ge 0$, with $V_n := (L_n, K_n) \in \Z^2$.
+Let $\cA := \bigl\{\sum_{j=1}^{\infty} d_j 10^{-j} : d_j \in \{1, 2\}\bigr\}$, and for each $\alpha \in \cA$ let $\cB_\alpha$ denote the set of all $b$ of the form~\eqref{eq:digit-encoding} inducing $\alpha$.
+
+\begin{lemma}[Digit Encoding and Uniform Sine Separation]\label{lem:digits}
+For every $\alpha \in \cA$ and every $b \in \cB_\alpha$, the following hold:
+\begin{enumerate}
+  \item The decimal expansions~\eqref{eq:digit-encoding} and~\eqref{eq:alpha-def} are unique; in particular, $|\cA| = 2^{\aleph_0}$, $|\cB_\alpha| = 2^{\aleph_0}$ for every $\alpha \in \cA$, and $\alpha \in [1/9, 2/9] \subset (0, 1)$.
+  \item For every integer $n \ge 0$, we have $K_n = \sum_{j=1}^{n} d_j 10^{n-j}$, $K_{n+1} = 10 K_n + d_{n+1}$, and \textup{(}for $n \ge 1$\textup{)} $K_{n-1} = (K_n - d_n)/10$; moreover,
+  \[
+    \frac{1}{9 L_n} \le \alpha - \alpha_n \le \frac{2}{9 L_n}.
+  \]
+  \item For every integer $n \ge 0$, the fractional part $\{b L_n\}$ satisfies
+  \[
+    \{b L_n\} \in \begin{cases} [1/9, \, 35/90] \subset [0.1, \, 0.4] & \text{if } d_{n+1} = 1, \\ [55/90, \, 80/90] \subset [0.6, \, 0.9] & \text{if } d_{n+1} = 2, \end{cases}
+  \]
+  and consequently
+  \[
+    \sin(2\pi b L_n) \ge \sin(\pi/5) \quad \text{if } d_{n+1} = 1, \qquad
+    \sin(2\pi b L_n) \le -\sin(\pi/5) \quad \text{if } d_{n+1} = 2.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since neither $0$ nor $9$ occurs among the digits of $b$ or $\alpha$, distinct digit sequences yield distinct real numbers, giving~(i).
+For~(ii), write $10^n \alpha = \sum_{j=1}^{n} d_j 10^{n-j} + \sum_{k=1}^{\infty} d_{n+k} 10^{-k}$.
+Since $d_{n+k} \in \{1, 2\}$, the tail lies in $[1/9, 2/9] \subset (0, 1)$, so $K_n = \lfloor 10^n \alpha \rfloor = \sum_{j=1}^{n} d_j 10^{n-j}$ and $1/(9 L_n) \le \alpha - \alpha_n \le 2/(9 L_n)$.
+The recurrences $K_{n+1} = 10 K_n + d_{n+1}$ and $K_{n-1} = (K_n - d_n)/10$ follow immediately.
+
+For~(iii), we have $\{b L_n\} = b_{n+1} 10^{-1} + \sum_{k=2}^{\infty} b_{n+k} 10^{-k}$.
+The second sum lies in $[\frac{1}{90}, \frac{8}{90}]$, so $\{b L_n\}$ lies in $[\frac{10}{90}, \frac{17}{90}] \cup [\frac{28}{90}, \frac{35}{90}] \subseteq [0.1, 0.4]$ when $b_{n+1} \in \{1, 3\}$ ($d_{n+1} = 1$), and in $[\frac{55}{90}, \frac{62}{90}] \cup [\frac{73}{90}, \frac{80}{90}] \subseteq [0.6, 0.9]$ when $b_{n+1} \in \{6, 8\}$ ($d_{n+1} = 2$).
+Hence $2\pi \{b L_n\}$ lies in $[\pi/5, 4\pi/5]$ when $d_{n+1} = 1$ and in $[6\pi/5, 9\pi/5]$ when $d_{n+1} = 2$, yielding the stated inequalities for $\sin(2\pi b L_n) = \sin(2\pi \{b L_n\})$.
+\end{proof}
+
+\subsection{Uniform Sigmoid Estimates and the Four-Equation System}\label{subsec:system}
+
+We first record elementary strip bounds for $\sigma(z) = (1 + e^{-z})^{-1}$.
+
+\begin{lemma}[Uniform Sigmoid Strip Bounds]\label{lem:sigmoid}
+For every $z \in \C$ with $|\Im z| \le 1$, we have
+\[
+  \Re(1 + e^{-z}) \ge 1 + \frac{1}{2} e^{-\Re z} \ge 1,
+\]
+so $1 + e^{-z} \neq 0$, and moreover
+\begin{align*}
+  |\sigma(z)| &\le \min(1, \, 2 e^{\Re z}), &
+  |1 - \sigma(z)| &\le \min(2, \, e^{-\Re z}), \\
+  |\sigma'(z)| &\le 4 e^{-|\Re z|}, &
+  |\sigma''(z)| &\le 12 e^{-|\Re z|}.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+Since $|\Im z| \le 1$ implies $\cos(\Im z) \ge \cos 1 > 1/2$, we obtain
+\[
+  |1 + e^{-z}| \ge \Re(1 + e^{-z}) = 1 + e^{-\Re z}\cos(\Im z) \ge 1 + \frac{1}{2} e^{-\Re z} \ge \max\Bigl(1, \, \frac{1}{2} e^{-\Re z}\Bigr).
+\]
+This immediately yields $|\sigma(z)| = |1 + e^{-z}|^{-1} \le \min(1, 2e^{\Re z})$ and $|1 - \sigma(z)| = e^{-\Re z} |1 + e^{-z}|^{-1} \le \min(2, e^{-\Re z})$.
+Using $\sigma'(z) = \sigma(z)(1 - \sigma(z))$ gives $|\sigma'(z)| \le 2 e^{-\Re z}$ for $\Re z \ge 0$ and $|\sigma'(z)| \le 4 e^{\Re z}$ for $\Re z \le 0$, hence $|\sigma'(z)| \le 4 e^{-|\Re z|}$ everywhere on $|\Im z| \le 1$.
+Finally, $\sigma''(z) = \sigma'(z)(1 - 2\sigma(z))$ and $|1 - 2\sigma(z)| \le 1 + 2|\sigma(z)| \le 3$ give $|\sigma''(z)| \le 12 e^{-|\Re z|}$.
+\end{proof}
+
+Now fix $b \in \cB_\alpha$ as in~\eqref{eq:digit-encoding}.
+For $s \in \C$ and $\epsilon \in \{+1, -1\}$, define the trigonometric and sigmoid gates
+\begin{equation}\label{eq:gates}
+\begin{aligned}
+  c_\epsilon(s) &:= \epsilon \cos(\pi s), &
+  t_\epsilon(s) &:= \epsilon \sin(\pi s), \\
+  u_\epsilon(s) &:= \sigma\bigl(s^4 (c_\epsilon(s) - 1/2)\bigr), &
+  v_\epsilon(s) &:= \sigma\bigl(s^4 (c_\epsilon(s) - 1/4)\bigr), \\
+  h_\epsilon(s) &:= \sigma\bigl(s^2 t_\epsilon(s)\bigr), &
+  w_\epsilon(s) &:= \sigma\bigl(s^2 c_\epsilon(s)\bigr), \\
+  D_\epsilon(s, M) &:= 1 + \sigma\bigl(-s^2 v_\epsilon(s) \sin(2\pi b M)\bigr) \quad (M \in \C).
+\end{aligned}
+\end{equation}
+Notice that $h_{-\epsilon} = 1 - h_\epsilon$ and $w_{-\epsilon} = 1 - w_\epsilon$ identically (as $\sigma(-z) = 1 - \sigma(z)$).
+For $X = (N, P) \in \C^2$, define the backward-step, forward-step, blended update, and integer-locking maps by
+\begin{equation}\label{eq:update-maps}
+\begin{aligned}
+  F_\epsilon^-(s, X) &:= \Bigl(\frac{N}{10}, \, \frac{P - D_\epsilon(s, N/10)}{10}\Bigr), \\
+  F_\epsilon^+(s, X) &:= \bigl(10 N, \, 10 P + D_\epsilon(s, N)\bigr), \\
+  H_\epsilon(s, X) &:= (1 - h_\epsilon(s)) F_\epsilon^-(s, X) + h_\epsilon(s) F_\epsilon^+(s, X), \\
+  S(X) &:= \frac{1}{2\pi}\bigl(\sin(2\pi N), \, \sin(2\pi P)\bigr).
+\end{aligned}
+\end{equation}
+We study the four-component complex system $\cF(s, X_+, X_-) = (\cF_+, \cF_-)(s, X_+, X_-) = 0$ in the unknowns $X_+ = (N_+, P_+) \in \C^2$ and $X_- = (N_-, P_-) \in \C^2$, where
+\begin{equation}\label{eq:four-system}
+  \cF_\epsilon(s, X_+, X_-) := (1 - u_\epsilon(s)) S(X_\epsilon) + u_\epsilon(s)\bigl(X_\epsilon - H_\epsilon(s, X_{-\epsilon})\bigr) = 0 \qquad (\epsilon = \pm 1).
+\end{equation}
+
+\paragraph{Asymptotic convention.}
+Throughout \Cref{sec:alternating,sec:continuation}, for an integer $n \ge n_0$ and $r \in [n-1/2, n+1/2]$, we write $\Ostar(1)$ for any scalar, vector, or matrix quantity whose norm is bounded by $C e^{-c n^2}$ for absolute constants $C, c > 0$ (which may vary from occurrence to occurrence) \emph{independent} of $n$, $r$, $s$, and the choice of digit sequence~\eqref{eq:digit-encoding}; likewise, all implied constants in $O(\cdot)$ and $o(1)$ (as $n \to \infty$) are absolute and independent of $n$, $r$, $s$, and~\eqref{eq:digit-encoding}.
+Because $L_n^M = e^{M(\log 10)n}$ grows only exponentially in $n$ while $e^{c n^2}$ grows super-exponentially, multiplying an $\Ostar(1)$ quantity by any fixed power of $n$ or $L_n$ again yields $\Ostar(1)$.
+
+\subsection{Uniform Holomorphic Leapfrog Branch}\label{subsec:leapfrog}
+
+\begin{theorem}[Uniform Holomorphic Leapfrog Branch]\label{thm:leapfrog}
+There exists an absolute integer $n_0 \ge 2$, independent of the digit sequence~\eqref{eq:digit-encoding}, such that on the open neighborhood of $[n_0 - 1/2, \infty)$ defined by
+\begin{equation}\label{eq:domain-U}
+  \cU := \bigcup_{n \ge n_0} \ \bigcup_{\substack{r \in \R \\ |r - n| \le 1/2}} D\Bigl(r, \, \frac{4n}{L_n}\Bigr),
+\end{equation}
+the system~\eqref{eq:four-system} admits a holomorphic solution $X(s) = (X_+(s), X_-(s)) \in \C^4$ with the following properties:
+\begin{enumerate}
+  \item $X(s)$ is real-valued for real $s \in \cU \cap \R$.
+  \item Every sigmoid denominator $1 + e^{-z}$ appearing in~\eqref{eq:gates}--\eqref{eq:four-system} satisfies $\Re(1 + e^{-z}) \ge 1$ along $(s, X(s))$, and the $4 \times 4$ Jacobian matrix $D_X \cF(s, X(s))$ is invertible throughout $\cU$.
+  \item For every $n \ge n_0$, every $r \in [n - 1/2, n + 1/2]$, and every $s \in D(r, 4n/L_n)$, with $\epsilon := (-1)^n$, we have uniformly
+  \begin{equation}\label{eq:leapfrog-asymp}
+    X_{-\epsilon}(s) = V_n + \Ostar(1), \qquad
+    X_\epsilon(s) = (1 - h_\epsilon(s)) V_{n-1} + h_\epsilon(s) V_{n+1} + \Ostar(1),
+  \end{equation}
+  and both first coordinates satisfy $|N_+(s)|, |N_-(s)| \ge L_n / 20$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix an integer $n \ge n_0$ (with $n_0$ chosen sufficiently large below, independently of $b$) and a real number $r \in [n - 1/2, n + 1/2]$.
+Set $L := L_n = 10^n$ and $\epsilon := (-1)^n$.
+Relabel the unknowns as $A := X_\epsilon$ (the active pair) and $B := X_{-\epsilon}$ (the held pair), reorder the equations correspondingly as $\widetilde{\cF} := (\cF_\epsilon, \cF_{-\epsilon})$ (which preserves invertibility of $D_X \cF$), and set the holomorphic approximate center
+\[
+  B^0 := V_n, \qquad A^0(s) := (1 - h_\epsilon(s)) V_{n-1} + h_\epsilon(s) V_{n+1}, \qquad Z^0(s) := (A^0(s), B^0).
+\]
+For each $s \in D(r, 4n/L)$, consider the closed state polydisc
+\begin{equation}\label{eq:state-ball}
+  \mathcal{K}(s) := \bigl\{Z = (A, B) \in \C^4 : \|A - A^0(s)\|_\infty \le L^{-3},\; \|B - B^0\|_\infty \le L^{-3}\bigr\}.
+\end{equation}
+We verify holomorphy, residual bounds, Jacobian invertibility, and uniform second-derivative bounds on $D(r, 4n/L) \times \mathcal{K}(s)$ in six steps.
+
+\paragraph{Step 1: Gate variations and bounds on $A^0(s)$.}
+For $s \in D(r, 4n/L)$, we have $|s| \le n + 1$ and $|\Im(\pi s)| \le 4\pi n / L \le 1$, so $|\cos(\pi s)|, |\sin(\pi s)| \le \cosh 1 \le 2$.
+Differentiating with respect to $s$ shows that $|(s^4(c_\epsilon(s) - \theta))'| = O(n^4)$ ($\theta \in \{1/2, 1/4\}$) and $|(s^2 t_\epsilon(s))'|, |(s^2 c_\epsilon(s))'| = O(n^2)$ on $D(r, 4n/L)$.
+Consequently, for $s \in D(r, 4n/L)$, the inputs to $u_{\pm 1}, v_{\pm 1}$ differ from their real values at $r$ by $O(n^5 / L) = o(1)$, while the inputs to $h_{\pm 1}, w_{\pm 1}$ differ from their real values at $r$ by $O(n^3 / L) = o(1)$.
+For $n_0$ sufficiently large, all these inputs satisfy $|\Im z| \le 1$, so \Cref{lem:sigmoid} applies to $u_{\pm 1}, v_{\pm 1}, h_{\pm 1}, w_{\pm 1}$ and their derivatives in the input.
+In particular,
+\[
+  |h_\epsilon(s) - h_\epsilon(r)| \le 4 \cdot O(n^3 / L) = O(n^3 / L).
+\]
+Since $h_\epsilon(r) \in (0, 1)$ is real and $\|V_{n+1} - V_{n-1}\|_\infty \le 10 L$, we obtain
+\begin{equation}\label{eq:A0-bounds}
+  \|A^0(s)\|_\infty = O(L), \qquad \|\Im A^0(s)\|_\infty \le |h_\epsilon(s) - h_\epsilon(r)| \cdot 10 L = O(n^3).
+\end{equation}
+Furthermore, the first coordinate $A_1^0(r)$ is a convex combination of $L/10$ and $10L$, so $A_1^0(r) \ge L/10$.
+Since $|A_1 - A_1^0(r)| \le |A_1 - A_1^0(s)| + |A_1^0(s) - A_1^0(r)| \le L^{-3} + O(n^3) \le L/20$ for $n \ge n_0$, we have $|A_1| \ge \Re A_1 \ge L/20$ throughout $\mathcal{K}(s)$, and clearly $|B_1| \ge L - L^{-3} \ge L/20$.
+
+\paragraph{Step 2: Quartic damping in the held-pair equation $\cF_{-\epsilon}$.}
+Because $|r - n| \le 1/2$ and $\epsilon = (-1)^n$, we have $c_\epsilon(r) = \cos(\pi(r-n)) \ge 0$, and hence $c_{-\epsilon}(r) = -c_\epsilon(r) \le 0$.
+Therefore $r^4(c_{-\epsilon}(r) - 1/2) \le -\frac{1}{2} r^4$ and $r^4(c_{-\epsilon}(r) - 1/4) \le -\frac{1}{4} r^4$.
+Since the inputs vary by $o(1)$ on $D(r, 4n/L)$ and $r \ge n/2$, \Cref{lem:sigmoid} yields
+\begin{equation}\label{eq:u-v-neg}
+  |u_{-\epsilon}(s)| + |v_{-\epsilon}(s)| \le C_1 e^{-c_1 n^4}
+\end{equation}
+for absolute constants $C_1, c_1 > 0$.
+
+Now consider the digit reader $D_{-\epsilon}(s, M)$ evaluated at $M \in \{A_1, A_1/10\}$ for $(A, B) \in \mathcal{K}(s)$.
+By~\eqref{eq:A0-bounds} and~\eqref{eq:state-ball}, $|\Im(2\pi b M)| \le 2\pi(|\Im A_1^0(s)| + L^{-3}) \le C_2 n^3$, so $\sin(2\pi b M)$ together with its first two $A_1$-derivatives has modulus at most $C_3 e^{C_2 n^3}$.
+Multiplying by $-s^2 v_{-\epsilon}(s)$ and using~\eqref{eq:u-v-neg}, the input $z = -s^2 v_{-\epsilon}(s)\sin(2\pi b M)$ to $\sigma$ in $D_{-\epsilon}(s, M)$---together with its first two $A_1$-derivatives---is bounded by $C_4 n^2 e^{-c_1 n^4 + C_2 n^3} = O(e^{-\frac{1}{2} c_1 n^4}) \to 0$.
+Hence for $n \ge n_0$, we have $|\Im z| \le |z| \le 1$, so \Cref{lem:sigmoid} ensures $\Re(1 + e^{-z}) \ge 1$ and shows that $D_{-\epsilon}(s, M) = O(1)$ with first two $A$-derivatives $O(e^{-\frac{1}{2} c_1 n^4})$.
+
+Consequently, on $\mathcal{K}(s)$ we have $\|B - H_{-\epsilon}(s, A)\|_\infty = O(L)$, $\|D_A H_{-\epsilon}(s, A)\| = O(1)$, and $\|D^2_A H_{-\epsilon}(s, A)\| = O(e^{-c_1 n^4/2})$.
+Multiplying by $u_{-\epsilon}(s) = O(e^{-c_1 n^4})$ shows that the term $u_{-\epsilon}(s)(B - H_{-\epsilon}(s, A))$ and its first two $(A, B)$-derivatives are all $\Ostar(1)$ on $\mathcal{K}(s)$.
+For the leading term $(1 - u_{-\epsilon}(s)) S(B)$, since $B^0 = V_n \in \Z^2$ we have $S(B^0) = 0$, $D_B S(B^0) = I_2$, and $\|D^2_B S(B)\| = O(1)$ on $\|B - B^0\|_\infty \le L^{-3}$.
+Combining both terms gives
+\begin{equation}\label{eq:F-held}
+  \cF_{-\epsilon}(s, Z^0(s)) = \Ostar(1), \qquad
+  D_A \cF_{-\epsilon}(s, Z^0(s)) = \Ostar(1), \qquad
+  D_B \cF_{-\epsilon}(s, Z^0(s)) = I_2 + \Ostar(1),
+\end{equation}
+and $\|D^2_Z \cF_{-\epsilon}(s, Z)\| = O(1)$ uniformly on $\mathcal{K}(s)$.
+
+\paragraph{Step 3: Digit readout $D_\epsilon$ and the update term $u_\epsilon(A - H_\epsilon(B))$.}
+In $H_\epsilon(s, B)$, the function $D_\epsilon(s, M)$ is evaluated at $M \in \{B_1, B_1/10\}$, where $|M - L_m| \le L^{-3}$ with $m = n$ (for $M = B_1$) or $m = n - 1$ (for $M = B_1/10$).
+Compare the argument $z(s, M) := -s^2 v_\epsilon(s) \sin(2\pi b M)$ with its real value $z(r, L_m) = -r^2 v_\epsilon(r) \sin(2\pi b L_m)$.
+Since $|s^2 - r^2| = O(n^2/L)$, $|v_\epsilon(s) - v_\epsilon(r)| = O(n^5/L)$, and $|\sin(2\pi b M) - \sin(2\pi b L_m)| = O(L^{-3})$, we have
+\[
+  |z(s, M) - z(r, L_m)| = O\Bigl(\frac{n^7}{L}\Bigr) + O(n^2 L^{-3}) = o(1).
+\]
+Thus $|\Im z(s, M)| \le 1$ on $D(r, 4n/L) \times \mathcal{K}(s)$, so \Cref{lem:sigmoid} guarantees $\Re(1 + e^{-z(s, M)}) \ge 1$ and uniform bounds on $\sigma, \sigma', \sigma''$.
+We distinguish two regimes for $c_\epsilon(r)$:
+\begin{itemize}
+  \item \emph{Case 3a: $c_\epsilon(r) \ge 3/8$.}
+  Then $r^4(c_\epsilon(r) - 1/4) \ge \frac{1}{8} r^4$, so $v_\epsilon(s) = 1 + O(e^{-c n^4})$ by \Cref{lem:sigmoid}.
+  By \Cref{lem:digits}(iii), $\sin(2\pi b L_m) \ge \sin(\pi/5)$ if $d_{m+1} = 1$ and $\sin(2\pi b L_m) \le -\sin(\pi/5)$ if $d_{m+1} = 2$.
+  Hence $\Re z(s, M)$ has sign $(-1)^{d_{m+1}}$ and modulus at least $\frac{1}{2}\sin(\pi/5)\, n^2$ for $n \ge n_0$.
+  By \Cref{lem:sigmoid}, $D_\epsilon(s, B_1) = d_{n+1} + \Ostar(1)$ and $D_\epsilon(s, B_1/10) = d_n + \Ostar(1)$.
+  Since $|\partial_M z|, |\partial_M^2 z| = O(n^2)$ while $|\sigma'(z)|, |\sigma''(z)| = O(e^{-\frac{1}{2}\sin(\pi/5)\, n^2})$, the first two $B$-derivatives of $D_\epsilon(s, M)$ are also $\Ostar(1)$ on $\mathcal{K}(s)$.
+  By \Cref{lem:digits}(ii), $F_\epsilon^-(s, B^0) = V_{n-1} + \Ostar(1)$ and $F_\epsilon^+(s, B^0) = V_{n+1} + \Ostar(1)$, so $H_\epsilon(s, B^0) - A^0(s) = \Ostar(1)$.
+  Moreover, $D_B H_\epsilon(s, B^0) = \bigl((1 - h_\epsilon(s))/10 + 10 h_\epsilon(s)\bigr) I_2 + \Ostar(1)$ and $\|D^2_B H_\epsilon(s, B)\| = \Ostar(1)$ on $\mathcal{K}(s)$.
+  \item \emph{Case 3b: $c_\epsilon(r) < 3/8$.}
+  Then $r^4(c_\epsilon(r) - 1/2) \le -\frac{1}{8} r^4$, so $|u_\epsilon(s)| \le C e^{-c n^4}$.
+  Meanwhile $D_\epsilon(s, M) = O(1)$ has first two $B$-derivatives $O(n^2)$ and $O(n^4)$, and $\|H_\epsilon(s, B^0) - A^0(s)\|_\infty = O(1)$ (because $F_\epsilon^\pm(s, B^0)$ differs from $V_{n\pm 1}$ only by $O(1)$ in the second coordinate).
+  Multiplying by $u_\epsilon(s) = O(e^{-c n^4})$ absorbs all these terms into $\Ostar(1)$.
+\end{itemize}
+In both regimes, we obtain
+\begin{equation}\label{eq:H-active}
+\begin{aligned}
+  u_\epsilon(s)\bigl(A^0(s) - H_\epsilon(s, B^0)\bigr) &= \Ostar(1), \\
+  u_\epsilon(s) D_B H_\epsilon(s, B^0) &= u_\epsilon(s)\Bigl(\frac{1 - h_\epsilon(s)}{10} + 10 h_\epsilon(s)\Bigr) I_2 + \Ostar(1),
+\end{aligned}
+\end{equation}
+with $\|u_\epsilon(s) D^2_B H_\epsilon(s, B)\| = O(1)$ uniformly on $\mathcal{K}(s)$.
+
+\paragraph{Step 4: The trigonometric lock $(1 - u_\epsilon(s)) S(A)$ in the active-pair equation.}
+Again we split into two cases:
+\begin{itemize}
+  \item \emph{Case 4a: $c_\epsilon(r) \ge 3/4$.}
+  Then $r^4(c_\epsilon(r) - 1/2) \ge \frac{1}{4} r^4$, so $|1 - u_\epsilon(s)| \le C e^{-c n^4}$.
+  By~\eqref{eq:A0-bounds} and~\eqref{eq:state-ball}, $\|\Im A\|_\infty \le C' n^3$ on $\mathcal{K}(s)$, so $S(A)$, $D_A S(A)$, and $D^2_A S(A)$ all have norm at most $C'' e^{2\pi C' n^3}$.
+  Multiplying by $1 - u_\epsilon(s)$ gives $(1 - u_\epsilon(s)) S(A) = \Ostar(1)$, $(1 - u_\epsilon(s)) D_A S(A) = \Ostar(1)$, and $(1 - u_\epsilon(s)) D^2_A S(A) = \Ostar(1)$ on $\mathcal{K}(s)$.
+  Since $u_\epsilon(s) = 1 + \Ostar(1)$, we also get $D_A \cF_\epsilon(s, Z^0(s)) = (1 - u_\epsilon) D_A S(A^0) + u_\epsilon I_2 = I_2 + \Ostar(1)$.
+  \item \emph{Case 4b: $c_\epsilon(r) < 3/4$.}
+  Since $c_\epsilon(r) = \cos(\pi(r-n)) \in [0, 3/4)$, we have $|t_\epsilon(r)| = |\sin(\pi(r-n))| = \sqrt{1 - c_\epsilon(r)^2} > \sqrt{7}/4$.
+  If $r > n$, then $t_\epsilon(r) > \sqrt{7}/4$, so $\Re(s^2 t_\epsilon(s)) \ge \frac{\sqrt{7}}{4} r^2 - o(1) \ge c_2 n^2$, giving $1 - h_\epsilon(s) = \Ostar(1)$ and hence $A^0(s) = V_{n+1} + (1 - h_\epsilon(s))(V_{n-1} - V_{n+1}) = V_{n+1} + \Ostar(1)$.
+  If $r < n$, then $t_\epsilon(r) < -\sqrt{7}/4$, giving $h_\epsilon(s) = \Ostar(1)$ and hence $A^0(s) = V_{n-1} + \Ostar(1)$.
+  In either case, $A^0(s)$ lies within $\Ostar(1)$ of an integer lattice point $V_{n\pm 1} \in \Z^2$, so $S(A^0(s)) = \Ostar(1)$, $D_A S(A^0(s)) = I_2 + \Ostar(1)$, and $\|D^2_A S(A)\| = O(1)$ uniformly on $\|A - A^0(s)\|_\infty \le L^{-3}$.
+  Since $|1 - u_\epsilon(s)| \le 2$, we obtain $(1 - u_\epsilon(s)) S(A^0(s)) = \Ostar(1)$, $D_A \cF_\epsilon(s, Z^0(s)) = (1 - u_\epsilon)(I_2 + \Ostar(1)) + u_\epsilon I_2 = I_2 + \Ostar(1)$, and $\|(1 - u_\epsilon(s)) D^2_A S(A)\| = O(1)$ on $\mathcal{K}(s)$.
+\end{itemize}
+
+\paragraph{Step 5: Simplified Newton contraction and invertibility.}
+Because $\cF_\epsilon$ and $\cF_{-\epsilon}$ are additively separable in $A$ and $B$, all mixed second partials $D_A D_B \widetilde{\cF}$ vanish identically.
+Combining Steps~2--4, for every $s \in D(r, 4n/L)$ we have $\|\widetilde{\cF}(s, Z^0(s))\|_\infty = \Ostar(1)$, a uniform entrywise second-derivative bound $\max_{1 \le i,j,k \le 4} |\partial_{Z_j}\partial_{Z_k} \widetilde{\cF}_i(s, Z)| \le C_*$ on $\mathcal{K}(s)$, and
+\[
+  J_0(s) := D_Z \widetilde{\cF}(s, Z^0(s)) = M(s) + \Ostar(1), \qquad
+  M(s) := \begin{pmatrix} I_2 & -\kappa(s) I_2 \\ 0 & I_2 \end{pmatrix},
+\]
+where $\kappa(s) := u_\epsilon(s)\bigl((1 - h_\epsilon(s))/10 + 10 h_\epsilon(s)\bigr)$.
+Equipping $4 \times 4$ matrices with the induced $\ell^\infty$ operator norm $\|M\|_\infty := \max_i \sum_j |M_{ij}|$, \Cref{lem:sigmoid} gives $|u_\epsilon(s)| \le 1$, $|h_\epsilon(s)| \le 1$, and $|1 - h_\epsilon(s)| \le 2$, so $|\kappa(s)| \le 11$, and the exact inverse $M(s)^{-1} = \begin{pmatrix} I_2 & \kappa(s) I_2 \\ 0 & I_2 \end{pmatrix}$ satisfies $\|M(s)^{-1}\|_\infty \le 12$.
+Taking $n_0$ large enough so that $\|J_0(s) - M(s)\|_\infty \le 1/24$, the matrix $J_0(s)$ is invertible with $\|J_0(s)^{-1}\|_\infty \le 24$.
+
+Consider the simplified Newton map $T_s(Z) := Z - J_0(s)^{-1} \widetilde{\cF}(s, Z)$ on $\mathcal{K}(s)$.
+For every $Z \in \mathcal{K}(s)$, applying the mean value inequality to each entry of $J_0(s) - D_Z \widetilde{\cF}(s, Z)$ gives $|(J_0(s) - D_Z \widetilde{\cF}(s, Z))_{ij}| \le 4 C_* \|Z - Z^0(s)\|_\infty \le 4 C_* L^{-3}$, hence $\|J_0(s) - D_Z \widetilde{\cF}(s, Z)\|_\infty \le 16 C_* L^{-3}$ and
+\[
+  \|D_Z T_s(Z)\|_\infty = \bigl\|J_0(s)^{-1}\bigl(J_0(s) - D_Z \widetilde{\cF}(s, Z)\bigr)\bigr\|_\infty \le 24 \cdot 16 C_* L^{-3} \le \frac{1}{2}
+\]
+for $n \ge n_0$, while at the center $Z^0(s)$ we have
+\[
+  \|T_s(Z^0(s)) - Z^0(s)\|_\infty \le 24 \|\widetilde{\cF}(s, Z^0(s))\|_\infty = \Ostar(1) \le \frac{1}{2} L^{-3}.
+\]
+Thus $T_s$ maps the closed ball $\mathcal{K}(s)$ into itself as a $\frac{1}{2}$-contraction.
+By Banach's fixed-point theorem, there is a unique solution $Z(s) \in \mathcal{K}(s)$ of $\widetilde{\cF}(s, Z) = 0$, and it satisfies
+\[
+  \|Z(s) - Z^0(s)\|_\infty \le 2 \|T_s(Z^0(s)) - Z^0(s)\|_\infty = \Ostar(1).
+\]
+Furthermore, $\|D_Z \widetilde{\cF}(s, Z(s)) - J_0(s)\|_\infty = O(L^{-3})$, so $D_Z \widetilde{\cF}(s, Z(s))$ (and hence $D_X \cF(s, X(s))$) is invertible for $n \ge n_0$.
+
+\paragraph{Step 6: Holomorphy, reality on $\R$, and gluing across discs.}
+Because every sigmoid argument in $\widetilde{\cF}$ satisfies $|\Im z| = o(1) < 1$ on $D(r, 4n/L) \times \mathcal{K}(s)$, the map $\widetilde{\cF}$ is holomorphic on an open neighborhood of $\{(s, Z) : s \in D(r, 4n/L),\; Z \in \mathcal{K}(s)\}$.
+Hence the iterates $Z^{(0)}(s) = Z^0(s)$, $Z^{(k+1)}(s) = T_s(Z^{(k)}(s))$ are holomorphic on $D(r, 4n/L)$ and converge uniformly to $Z(s)$, so $Z(s)$ is holomorphic on $D(r, 4n/L)$.
+For every real $s \in D(r, 4n/L) \cap \R$, we have $Z^0(s) \in \R^4$, the ball $\mathcal{K}(s)$ is conjugation-invariant, and $\widetilde{\cF}(s, \overline{Z}) = \overline{\widetilde{\cF}(s, Z)}$; uniqueness in $\mathcal{K}(s)$ forces $\overline{Z(s)} = Z(s) \in \R^4$, establishing~(i) throughout $\cU \cap \R$.
+
+Finally, consider any overlap $D(r_1, 4n_1/L_{n_1}) \cap D(r_2, 4n_2/L_{n_2}) \neq \varnothing$ with $|r_j - n_j| \le 1/2$ and $n_1, n_2 \ge n_0$:
+\begin{itemize}
+  \item If $|n_1 - n_2| \ge 2$, then $|r_1 - r_2| \ge 1 > 8 n_0 / L_{n_0}$, so the discs are disjoint.
+  \item If $n_1 = n_2 = n$, the approximate center $Z^0(s)$ and state ball $\mathcal{K}(s)$ depend only on $n$ and $s$, not on $r_1$ or $r_2$, so both local solutions agree identically on the overlap by uniqueness.
+  \item If $n_2 = n_1 + 1$ (write $n_1 = n$, $n_2 = n + 1$, $\epsilon = (-1)^n$), then $r_1 \le n + 1/2 \le r_2$, so $n + 1/2$ is a convex combination of $r_1$ and $r_2$.
+  Consequently, every $s$ in the overlap satisfies $|s - (n + 1/2)| \le \max(|s - r_1|, |s - r_2|) < \max(4n/L_n, 4(n+1)/L_{n+1}) = 4n/L_n$, and $|r_1 - (n + 1/2)| \le |r_1 - r_2| < 4n/L_n + 4(n+1)/L_{n+1}$.
+  Near $n + 1/2$, we have $t_\epsilon(r_1) = \sin(\pi(r_1 - n)) \ge 1/2$, so $1 - h_\epsilon(s) = \Ostar(1)$ and $h_{-\epsilon}(s) = 1 - h_\epsilon(s) = \Ostar(1)$.
+  Therefore, in the original $(X_+, X_-)$ coordinates, the $n$-approximation gives $X_\epsilon = V_{n+1} + \Ostar(1)$ and $X_{-\epsilon} = V_n$, while the $(n+1)$-approximation gives $X_\epsilon = V_{n+1}$ and $X_{-\epsilon} = V_n + \Ostar(1)$.
+  Hence both exact solutions lie within $\Ostar(1) \ll L_{n+1}^{-3} < L_n^{-3}$ of $(V_{n+1}, V_n)$ (in the $(X_\epsilon, X_{-\epsilon})$ order), so both belong to the $(n+1)$-uniqueness ball and must coincide.
+\end{itemize}
+Thus the local solutions glue into a single holomorphic solution $X : \cU \to \C^4$ satisfying~(i)--(iii).
+\end{proof}
