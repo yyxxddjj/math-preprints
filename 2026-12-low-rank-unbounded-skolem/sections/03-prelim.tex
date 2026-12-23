@@ -1,0 +1,153 @@
+\section{Preliminaries and Imported Arithmetic Interfaces}\label{sec:prelim}
+
+Throughout, all logarithms without subscript are natural ($\log$), while $\log_2$ denotes base-$2$ logarithm; we write $\log^+ x := \max(0, \log x)$ for $x > 0$ and $\log^+ 0 := 0$.
+For a tuple $v = (v_1,\dots,v_p)$, $\|v\|_\infty := \max_j |v_j|$ (zero for the empty tuple), and for bases $g = (g_1,\dots,g_p)$ and $v \in \Z^p$, $g^v := \prod_{j=1}^p g_j^{v_j}$ (with the empty product equal to~$1$).
+The binary bit length of an integer $a \in \Z$ is $\bits(a) := \lceil \log_2(|a|+2) \rceil$, and for a reduced rational $a/b$ ($b > 0$) we take $\bits(a/b) := \bits(a) + \bits(b)$.
+
+\subsection{Heights and Arithmetic in Varying-Degree Number Fields}\label{subsec:field-arith}
+
+Let $K = \Q(\theta)$ be a number field of degree $D = [K:\Q] \ge 1$ presented as in \Cref{def:cf-model}: $f_\theta(X) = \sum_{i=0}^{D} a_i X^i \in \Z[X]$ is primitive irreducible with $a_D > 0$, $\|f_\theta\|_\infty \le 2^L$, and $D \le L$.
+The \emph{absolute logarithmic Weil height} of $\alpha \in K$ is
+\[
+  h(\alpha) := \frac{1}{D} \sum_{v \in M_K} [K_v : \Q_v]\,\log\max(1, |\alpha|_v),
+\]
+where $M_K$ is the set of places of $K$ extending the standard places of $\Q$.
+We repeatedly use the standard inequalities
+\[
+  h(\alpha\beta) \le h(\alpha) + h(\beta), \qquad
+  h(\alpha + \beta) \le h(\alpha) + h(\beta) + \log 2, \qquad
+  h(\alpha^k) = |k|\,h(\alpha) \quad (\alpha \ne 0,\, k \in \Z),
+\]
+together with the product formula: for every $\alpha \in K^\times$ and every complex embedding $\sigma : K \hookrightarrow \C$,
+\begin{equation}\label{eq:prod-formula}
+  \bigl|\log |\sigma(\alpha)|\bigr| \le D\,h(\alpha).
+\end{equation}
+Because $D$ grows with $L$ in \Cref{def:cf-model}, we record explicit polynomial bounds on heights and power-basis arithmetic keeping track of every factor of $D$.
+
+\begin{lemma}[Heights and power-basis arithmetic with varying $D$]\label{lem:field-arith}
+Let $K = \Q(\theta)$ be presented by $f_\theta \in \Z[X]$ of degree $D \le L$ ($L \ge 2$) with $\|f_\theta\|_\infty \le 2^L$, and let $\iota(\theta)$ be isolated by an open rational rectangle $R_\theta$ of bit length at most $L$.
+Say that $\alpha \in K$ has \emph{common-denominator bit length} at most $M$ if $\alpha = b^{-1}\sum_{i=0}^{D-1} u_i \theta^i$ with $b \in \Z_{\ge 1}$, $u_i \in \Z$, and $\max(b, |u_i|) \le 2^M$; note that any element whose individual rational coordinates $q_i$ satisfy $\bits(q_i) \le M_0$ converts to common-denominator bit length at most $D M_0$, while every input element in \Cref{def:cf-model} (whose coordinate bit lengths sum to at most $L$) already has common-denominator bit length at most $L$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Height bound.)} Every element $\alpha = \sum_{i=0}^{D-1} q_i \theta^i \in K$ whose rational coordinates $q_i$ satisfy $\bits(q_i) \le M$ obeys
+  \[
+    h(\alpha) \le \log D + D M \log 2 + L \log 2 + \tfrac{1}{2}\log(D+1) = O(D M + L).
+  \]
+  In particular, every input element $\lambda_j$ and polynomial coefficient $c_{j,e}$ in \Cref{def:cf-model} has $h(\alpha) = O(D L) = O(L^2)$ and $|\log|\iota(\alpha)|| = O(D^2 L) = O(L^3)$ when nonzero.
+  \item \textup{(Additive bit growth under multiplication.)} If $\alpha = b^{-1}\sum_{i=0}^{D-1} u_i \theta^i$ and $\beta = c^{-1}\sum_{i=0}^{D-1} v_i \theta^i$ ($b,c \in \Z_{\ge 1}$, $u_i,v_i \in \Z$) have common-denominator bit lengths at most $M_1$ and $M_2$ respectively, then $\alpha\beta = (bc a_D^{D-1})^{-1}\sum_{i=0}^{D-1} w_i \theta^i$ has common-denominator bit length at most $M_1 + M_2 + O(D L)$.
+  Consequently, the product of $m$ elements of common-denominator bit length at most $M$ is computed in deterministic $\poly(m, D, M, L)$ bit time with common-denominator bit length $O(m(M + DL))$ (or $O(m D(M_0 + L))$ if each factor has individual coordinate bit length at most $M_0$).
+  \item \textup{(Exact inversion.)} For $\alpha \in K^\times$ of common-denominator bit length at most $M$, the power-basis representation of $\alpha^{-1}$ has common-denominator bit length $O(D(M + DL))$ (or $O(D^2(M_0 + L))$ from individual coordinate bit length $M_0$) and is computed in deterministic $\poly(D, M, L)$ bit time.
+  \item \textup{(Embedding refinement and exact conjugate testing.)} Given any $q \in \Z_{\ge 1}$, a rational approximation $\hat\theta \in \Q[\ii]$ with $|\hat\theta - \iota(\theta)| \le 2^{-q}$ is computable in deterministic $\poly(L, q)$ bit time.
+  Consequently, for any $\alpha, \beta \in K$ of individual coordinate bit length at most $M$, one can deterministically decide whether $\overline{\iota(\alpha)} = \iota(\beta)$ (and in particular whether $\iota(\alpha) \in \R$, and for real $\iota(\alpha)$ compute $\sgn(\iota(\alpha))$) in $\poly(D, M, L)$ bit time.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(i)}, the Mahler measure $M(f_\theta) = a_D \prod_{\sigma} \max(1, |\sigma(\theta)|)$ satisfies $M(f_\theta) \le \|f_\theta\|_2 \le \sqrt{D+1}\,2^L$, so $D h(\theta) = \log M(f_\theta) \le L \log 2 + \tfrac{1}{2}\log(D+1)$.
+At every non-archimedean place $v \in M_K$, $|\alpha|_v \le \max_{0 \le i < D} |q_i|_v \max(1, |\theta|_v)^{D-1} \le \bigl(\prod_{i=0}^{D-1} \max(1,|q_i|_v)\bigr)\max(1,|\theta|_v)^{D-1}$, while at every archimedean place an extra factor of $D$ enters from the triangle inequality.
+Taking logarithms and summing over all $v \in M_K$ with weights $[K_v:\Q_v]/D$ yields
+\[
+  h(\alpha) \le \log D + \sum_{i=0}^{D-1} h(q_i) + (D-1)h(\theta) \le \log D + D M \log 2 + \log M(f_\theta),
+\]
+giving~\textup{(i)}; the $|\log|\iota(\alpha)||$ bound follows from~\eqref{eq:prod-formula}.
+
+For~\textup{(ii)}, write $a_D^{k-D+1} X^k \equiv \sum_{i=0}^{D-1} r_{k,i} X^i \pmod{f_\theta(X)}$ for $D \le k \le 2D-2$.
+At $k = D$, $a_D X^D \equiv -\sum_{i=0}^{D-1} a_i X^i$ gives $\max_i |r_{D,i}| \le \|f_\theta\|_\infty \le 2^L$.
+Inductively, multiplying by $a_D X$ and reducing $a_D X^D$ yields $\max_i |r_{k+1,i}| \le (a_D + \|f_\theta\|_\infty)\max_i |r_{k,i}| \le 2^{L+1}\max_i |r_{k,i}|$, so $\max_i |r_{k,i}| \le 2^{(k-D+1)(L+1)}$ for all $D \le k \le 2D-2$.
+Clearing the uniform denominator $a_D^{D-1}$ multiplies each $r_{k,i}$ by $a_D^{2D-2-k} \le 2^{(2D-2-k)L}$, giving $a_D^{2D-2-k}|r_{k,i}| \le 2^{(D-1)(L+1)}$.
+Expanding $(\sum u_i X^i)(\sum v_j X^j)$ produces coefficients bounded by $D 2^{M_1+M_2}$, and reducing each $X^k$ ($k \ge D$) multiplies by at most $D \cdot 2^{(D-1)(L+1)}$ with common denominator $bc a_D^{D-1} \le 2^{M_1+M_2+(D-1)L}$, proving~\textup{(ii)}.
+
+For~\textup{(iii)}, multiplying by $b a_D^{D-1} \alpha$ on the basis $1,\theta,\dots,\theta^{D-1}$ is a nonsingular $D \times D$ \emph{integer} matrix whose entries have bit length $O(M + DL)$ by~\textup{(ii)}.
+Solving the $D \times D$ integer linear system for $b a_D^{D-1}\alpha^{-1}$ via exact fraction-free Gaussian elimination~\cite{Edmonds67} takes deterministic $\poly(D, M, L)$ bit time and produces a common denominator (the integer determinant) and integer numerators of bit length $O(D(M + DL))$ by Hadamard's bound.
+
+For~\textup{(iv)}, we refine the isolating rectangle $R_\theta$ to diameter at most $2^{-q}$ by Wilf's global complex bisection algorithm~\cite{Wilf78}: at each step, partition the middle half of the current horizontal (respectively vertical) span into $D+2$ equal subintervals using bounded-denominator dyadic grid lines.
+On each candidate vertical line $x = x_0$, write $f_\theta(x_0 + \ii y) = u(y) + \ii v(y)$ with $u, v \in \Q[y]$; the line is root-free iff $\gcd(u, v)$ has no real root (checked via Sturm's theorem).
+Because $f_\theta$ has only $D$ roots, at least one of the $D+1$ candidate lines is root-free; dividing $u, v$ by $\gcd(u, v)$ and computing exact rational Sturm--Cauchy winding numbers along the sub-rectangle boundaries locates the unique sub-rectangle containing $\iota(\theta)$, shrinking the diameter by a factor at most $3/4$ per step with endpoint bit lengths growing linearly over $O(L + q)$ levels, in total deterministic $\poly(D, L, q)$ bit time.
+Finally, for $\alpha, \beta \in K$ of individual coordinate bit length at most $M$, the difference $\delta := \overline{\iota(\alpha)} - \iota(\beta)$ lies in the compositum $\iota(K)\cdot\overline{\iota(K)}$ of degree at most $D^2$ and has height $h(\delta) \le h(\alpha) + h(\beta) + \log 2 = O(DM + L)$ by~\textup{(i)}.
+By~\eqref{eq:prod-formula}, either $\delta = 0$ or $|\delta| \ge \exp(-D^2 h(\delta)) \ge 2^{-Q}$ for a computable $Q = O(D^2(DM + L))$.
+By Cauchy's bound, $|\iota(\theta)| < 1 + 2^L$, so for $|\hat\theta - \iota(\theta)| \le 2^{-q_0}$ ($q_0 \ge 1$) we have $|\hat\theta^i - \iota(\theta)^i| \le D(2 + 2^L)^{D-2} 2^{-q_0} = 2^{O(DL) - q_0}$ for every $0 \le i < D$, and evaluating $\hat\alpha = \sum q_i \hat\theta^i$ in exact $\Q[\ii]$-arithmetic incurs error at most $D 2^{M + O(DL) - q_0}$.
+Choosing $q_0 = Q + M + O(DL)$ determines $\delta$ to error $< 2^{-Q-2}$, certifying $\delta = 0$ versus $\delta \ne 0$ (and yielding $\sgn(\iota(\alpha))$ when $\iota(\alpha) \in \R^\times$) in deterministic $\poly(D, M, L)$ bit time.
+\end{proof}
+
+We also record the elementary consequence of \Cref{lem:field-arith}(iv) for real-valued exponential polynomials.
+
+\begin{lemma}[Conjugate closure and promise verification]\label{lem:conj-closure}
+In the common-field model (\Cref{def:cf-model}), after merging terms with equal bases $\lambda_j$ and deleting identically zero polynomials $P_j$, the sequence $u_n = \sum_{j=1}^s P_j(n)\lambda_j^n$ is real-valued for all $n \in \N$ if and only if the set of pairs $\{(P_j, \lambda_j)\}_{j=1}^s$ is closed under complex conjugation (i.e., for each $j$ there exists $j'$ with $\iota(\lambda_{j'}) = \overline{\iota(\lambda_j)}$ and $\iota(P_{j'}) = \overline{\iota(P_j)}$ coefficientwise).
+In particular, whether $u_n \in \R$ for all $n \in \N$, whether all surviving bases are real, and whether all surviving bases have root-of-unity phases can each be decided in deterministic $\poly(L)$ bit time.
+\end{lemma}
+
+\begin{proof}
+Sufficiency is immediate.
+Conversely, if $u_n \in \R$ for all $n \in \N$, then $\sum_{j=1}^s P_j(n)\lambda_j^n - \sum_{j=1}^s \overline{P_j}(n)\overline{\lambda_j}^n = 0$ for all $n \in \N$.
+By confluent Vandermonde linear independence of distinct exponential monomials $n^e \lambda^n$ on $\N$, the surviving pairs must coincide with their complex conjugates.
+Testing conjugate pairing via \Cref{lem:field-arith}(iv) takes deterministic $\poly(L)$ bit time; checking reality is the case $j' = j$.
+For any surviving $\lambda_j \in K^\times$ (even without conjugate closure), its phase $\iota(\lambda_j)/|\iota(\lambda_j)|$ is a root of unity if and only if $\iota(\lambda_j)/\overline{\iota(\lambda_j)} = (\iota(\lambda_j)/|\iota(\lambda_j)|)^2$ is a root of unity in the compositum $\iota(K)\cdot\overline{\iota(K)}$ of degree at most $D^2$, equivalently if and only if $\iota(\lambda_j^t) \in \R$ for some positive integer $t \le |\mu(\iota(K)\cdot\overline{\iota(K)})| \le 2D^4$ (by the torsion order bound~\eqref{eq:torsion-bound} proved in \Cref{sec:lattice-basis}).
+Sequentially computing $\lambda_j^t$ for $1 \le t \le 2D^4$ via \Cref{lem:field-arith}(ii) (common-denominator bit length $O(D^4 \cdot DL) = O(L^6)$) and testing $\iota(\lambda_j^t) \in \R$ via \Cref{lem:field-arith}(iv) decides the root-of-unity-phase condition in deterministic $\poly(L)$ bit time.
+(When the sequence is real-valued, $\overline{\lambda_j} = \lambda_{j'} \in K$ already allows testing $(\lambda_j/\overline{\lambda_j})^t = 1$ over $1 \le t \le 2D^2$ directly in $K$.)
+\end{proof}
+
+\subsection{Minimal Recurrence Reduction and Zero-Root Stripping}\label{subsec:min-rec}
+
+For an integer LRS~\eqref{eq:int-lrs} of arbitrary order $d \le L$, the input recurrence need not be minimal and may have $0$ as a characteristic root.
+We preprocess it once at the outset without any bit blowup.
+
+\begin{lemma}[Minimal recurrence reduction]\label{lem:min-rec}
+Given an integer LRS~\eqref{eq:int-lrs} of order $d$ and binary length $L \ge 2$, one can in deterministic $\poly(L)$ bit time either certify that $u_n = 0$ for all $n \ge d$ (reducing every question to checking $u_0,\dots,u_{d-1}$), or compute an integer $e \in \{0,\dots,d-1\}$ and an integer LRS of order $d_0 \le d - e$ with monic minimal characteristic polynomial $\chi_0(X) \in \Z[X]$ satisfying $\chi_0(0) \ne 0$, per-coefficient bit length $O(L)$ (total binary length $O(L^2)$), and initial values $v_n = u_{n+e}$ ($0 \le n < d_0$) taken directly from the input list $u_0,\dots,u_{d-1}$.
+\end{lemma}
+
+\begin{proof}
+Set $Q(z) := 1 - \sum_{i=0}^{d-1} a_i z^{d-i} = z^d \chi(1/z) \in \Z[z]$ and $P(z) := Q(z)\bigl(\sum_{n=0}^{d-1} u_n z^n\bigr) \bmod z^d \in \Z[z]$, so $\sum_{n=0}^\infty u_n z^n = P(z)/Q(z)$ and $\deg P < d$.
+Compute $g(z) := \gcd(P(z), Q(z))$ in $\Q[z]$ (via subresultant polynomial remainder sequences in deterministic $\poly(L)$ bit time), normalized to be primitive in $\Z[z]$, and set $P_0 := P/g$ and $Q_0 := Q/g$.
+Since $Q(0) = 1$, Gauss's lemma forces $g(0) = \pm 1$; multiplying $g$ by $-1$ if needed, we have $g(0) = 1$, whence $Q_0(0) = 1$ and both $Q_0$ and $P_0$ lie in $\Z[z]$ (by induction on coefficients of $P = g P_0$ using $g(0) = 1$).
+By the Landau--Mignotte coefficient bound, $\|Q_0\|_\infty, \|P_0\|_\infty \le 2^d (\|Q\|_2 + \|P\|_2)$, so every individual coefficient of $Q_0$ and $P_0$ has bit length $O(d + L) = O(L)$, giving total binary length $O(d_0 L) = O(L^2)$.
+
+If $P_0 = 0$ or $\deg Q_0 = 0$, then $P_0/Q_0$ is a polynomial of degree $< d$, so $u_n = 0$ for all $n \ge d$.
+Otherwise let $d_0 := \deg Q_0 \ge 1$ and $e := \max(0, \deg P_0 - d_0 + 1)$.
+Since $\deg P_0 = \deg P - \deg g \le d - 1 - \deg g$ and $d_0 = \deg Q - \deg g \le d - \deg g$, we have $e + d_0 \le d$.
+Subtracting $\sum_{n=0}^{e-1} u_n z^n$ from $P_0(z)/Q_0(z)$ leaves $z^e R_0(z)/Q_0(z)$ with $\deg R_0 < d_0$ and $\gcd(R_0, Q_0) = 1$.
+Therefore the shifted sequence $v_n := u_{n+e}$ ($n \in \N$) has generating function $R_0(z)/Q_0(z)$ and minimal characteristic polynomial $\chi_0(X) := X^{d_0} Q_0(1/X) \in \Z[X]$, which is monic of degree $d_0$ with $\chi_0(0) = \lc(Q_0) \ne 0$, and its initial terms $v_0,\dots,v_{d_0-1} = u_e,\dots,u_{e+d_0-1}$ are already entries of the input.
+\end{proof}
+
+\subsection{Imported Arithmetic Interfaces from Quantitative Exponential Geometry}\label{subsec:imported}
+
+Our algorithms rely on precisely three arithmetic results from our companion monograph QEG~II~\cite{HJ26-qeg2} (which builds on QEG~I~\cite{HJ26-qeg1} and OpenAI's December~11, 2026 finite-precision mixed Shimura comparison theorem~\cite[Theorem~7.6]{OAI26-zp}).
+We record their exact statements and hypotheses here so that every invocation in \Cref{sec:skolem,sec:sign-simple} can be verified directly against primary statements.
+We do \emph{not} invoke QEG~III~\cite{HJ26-qeg3}.
+
+\begin{theorem}[Minimal-block diameter, {\cite[Lemma~34.2]{HJ26-qeg2}}]\label{thm:qeg-diam}
+Fix positive integers $s_0, r_0$.
+There is a computable integer $C_{\mathrm{diam}}(s_0, r_0) \ge 1$ with the following property.
+Let $g = (g_1,\dots,g_{r_0}) \in (\Qbar^\times)^{r_0}$ be multiplicatively independent modulo torsion, and let $M \in \Z^{s_0 \times r_0}$ be any integer matrix.
+Suppose
+\[
+  \sum_{\nu \in E} c_\nu\, g^{\nu M} = 0
+\]
+is a minimal zero sum (meaning no proper nonempty subset of $E$ has zero sum), where $E \subset \Z^{s_0}$ is finite and nonempty, each $c_\nu \in \Qbar^\times$ is nonzero, and elements of $E$ are written as row vectors.
+Let $B \ge 2$ bound $|E|$, $\max_{\nu \in E} \|\nu\|_\infty$, the absolute logarithmic heights of all $c_\nu$ and $g_j$, and the degree of a joint number field containing all $c_\nu$ and $g_j$.
+Then
+\[
+  \max_{\nu, \mu \in E} \|(\nu - \mu) M\|_\infty \le B^{C_{\mathrm{diam}}(s_0, r_0)}.
+\]
+\end{theorem}
+
+Crucially, the exponent $C_{\mathrm{diam}}(s_0, r_0)$ depends \emph{only} on the fixed dimensions $s_0, r_0$, and \emph{not} on $|E|$ or the joint field degree (which appear only polynomially inside $B$).
+
+\begin{theorem}[Fixed algebraic arguments gap, {\cite[Lemma~3.7]{HJ26-qeg2}}]\label{thm:qeg-freeze}
+Fix integers $s_0, r_0 \ge 0$.
+There is a computable integer $b_{\mathrm{fr}}(s_0, r_0) \ge 8$ with the following property.
+Let $X \ge 2$, let $\alpha_1,\dots,\alpha_{r_0} \in \Qbar^\times$ lie in a common number field of degree at most $X$ with $h(\alpha_\ell) \le X$, and let $M \in \Z^{s_0 \times r_0}$ satisfy $|M_{j\ell}| \le e^X$.
+Define $V_j := \prod_{\ell=1}^{r_0} \alpha_\ell^{M_{j\ell}}$ ($1 \le j \le s_0$) and assume $|V_j|, |V_j|^{-1} \le e^X$ for all $j$.
+For any nonzero ordinary polynomial $P \in \Qbar[Z_1,\dots,Z_{s_0}]$ of total degree at most $X$ whose coefficients lie in a common number field of degree at most $X$ and have individual logarithmic heights at most $X$,
+\[
+  P(V_1,\dots,V_{s_0}) = 0 \qquad\text{or}\qquad |P(V_1,\dots,V_{s_0})| > \exp\bigl(-X^{b_{\mathrm{fr}}(s_0, r_0)}\bigr).
+\]
+(This is the specialization of~\cite[Definition~3.1 and Lemma~3.7]{HJ26-qeg2} to $d = 0$ and starting argument $z = 0$; no independence assumption on $\alpha_1,\dots,\alpha_{r_0}$ is required.)
+\end{theorem}
+
+\begin{theorem}[Mixed sign evaluation, {\cite[Theorem~12.1]{HJ26-qeg2}}]\label{thm:qeg-sign}
+Fix integers $s_0, r_0 \ge 1$.
+Let $a_1,\dots,a_{r_0} \in \Qbar^\times$, let $M \in \Z^{s_0 \times r_0}$ be given in binary, and set $x_j := \prod_{\ell=1}^{r_0} a_\ell^{M_{j\ell}}$ ($1 \le j \le s_0$).
+Let $P \in K[X_1,\dots,X_{s_0}]$ be an explicit polynomial (degree charged in unary) whose coefficients, together with $a_1,\dots,a_{r_0}$, lie in a single number field $K = \Q(\theta)$ presented by a power basis of a primitive element $\theta$ of polynomial degree and height with polynomial-time zero tests and approximations (as verified by \Cref{lem:field-arith}).
+Then the signs $\sgn(\RePart P(x))$ and $\sgn(\ImPart P(x))$ can be computed in deterministic bit time polynomial in the total representation length (including $\bits(M)$, $\deg P$, and the rational power-basis coordinates of $a_1,\dots,a_{r_0}$ and the coefficients of $P$, with the number of monomials of $P$ and $[K:\Q]$ allowed to grow).
+\end{theorem}
+
+In addition to these three interfaces, we use the following classical deterministic polynomial-time tools: Voutier's effective height lower bound~\cite[Corollary~2]{Voutier96}, Minkowski's mod-$3$ torsion-freeness theorem~\cite{Minkowski87} (reproved in four lines inside \Cref{prop:splitting-field}), LLL polynomial factoring over $\Q$~\cite{LLL82}, Landau's polynomial factoring over algebraic number fields~\cite{Landau85}, and fixed-dimension decision for the existential theory of the reals~\cite{Renegar92,BPR06}.

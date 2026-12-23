@@ -1,0 +1,117 @@
+\section{Technical Overview}\label{sec:overview}
+
+This section highlights the obstacles that arise when $d$, $s$, $\deg P_j$, and $D = [K:\Q]$ all grow with $L$ while only $r = \rk\langle \lambda_1,\dots,\lambda_s \rangle$ remains fixed, and explains the four mechanisms that resolve them.
+\Cref{fig:architecture} summarizes the modular flow of the paper.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    x=1cm, y=1cm,
+    input/.style={draw=NavyInk, rounded corners=3pt, fill=SlateTint, align=center, inner sep=4.5pt, font=\small\bfseries, text width=3.65cm, minimum height=1.15cm},
+    core/.style={draw=TealInk, rounded corners=3pt, fill=TealInk!7, align=center, inner sep=4.5pt, font=\small, text width=3.65cm, minimum height=1.2cm},
+    ext/.style={draw=DarkRed!80, dashed, rounded corners=3pt, fill=DarkRed!5, align=center, inner sep=4.5pt, font=\footnotesize, text width=3.65cm, minimum height=1.05cm},
+    res/.style={draw=NavyInk, thick, rounded corners=3pt, fill=NavyInk!8, align=center, inner sep=4.5pt, font=\small\bfseries, text width=3.65cm, minimum height=1.35cm},
+    arr/.style={-{Latex[length=2.1mm]}, thick, color=NavyInk!85},
+    darr/.style={-{Latex[length=2.1mm]}, dashed, thick, color=DarkRed!80}
+  ]
+    % Row 1: Input models (y = 0)
+    \node[input] (cf)      at (0,    0) {Common-Field Model\\(\Cref{def:cf-model})};
+    \node[input] (intnd)   at (5.45, 0) {Non-Degenerate\\Integer LRS (\Cref{def:int-model})};
+    \node[input] (intreal) at (10.9, 0) {All-Real Integer LRS\\($\pm$ deg.\ allowed)};
+
+    % Row 2: Preprocessing & conversions (y = -2.1)
+    \node[core]  (pack)    at (0,   -2.1) {Height-Norm Packing\\$T,\|v_i\|_\infty \le L^{O_r(1)}$ (\Cref{lem:basis-period})};
+    \node[core]  (mink)    at (5.45,-2.1) {Minkowski Rigidity\\$[K:\Q]\le 3^{r^2}$ (\Cref{prop:splitting-field})};
+    \node[core]  (parity)  at (10.9,-2.1) {Parity Squaring\\(\Cref{lem:parity-square})};
+
+    % Row 3: External QEG II interfaces (y = -4.75)
+    \node[ext]   (qeg34)   at (0,   -4.75) {QEG~II \cite[Lemma~34.2]{HJ26-qeg2}\\Minimal-block diameter};
+    \node[ext]   (qeg12)   at (5.45,-4.75) {QEG~II \cite[Theorem~12.1]{HJ26-qeg2}\\Mixed sign evaluation};
+    \node[ext]   (qeg37)   at (10.9,-4.75) {QEG~II \cite[Lemma~3.7]{HJ26-qeg2}\\Fixed-argument gap};
+
+    % Row 4: Core algorithms & results (y = -7.45)
+    \node[res]   (skolem)  at (0,   -7.45) {\Cref{thm:skolem} \& \Cref{cor:int-skolem}\\Full Skolem $\mathcal{Z}(u) \in \clsFP$};
+    \node[res]   (sign)    at (5.45,-7.45) {\Cref{thm:sign-pos}(i)--(ii)\\Sign, Ult.\ Pos.\ $\in\clsP$;\\Simple Pos.\ $\in\clsCoNP$};
+    \node[res]   (realp)   at (10.9,-7.45) {\Cref{thm:sign-pos}(iii) \& \Cref{cor:int-real}\\Real/$\mathrm{r}\R$ Pos.\ $\in\clsP$/$\clsFP$};
+
+    % Row 1 -> Row 2
+    \draw[arr] (cf) -- (pack);
+    \draw[arr] (intnd) -- (mink);
+    \draw[arr] (intreal) -- (parity);
+    \draw[arr] (parity) -- (mink);
+    \draw[arr] (mink) -- (pack);
+
+    % Horizontal distribution bus at y = -3.45 from Height-Norm Packing (clear of all boxes)
+    \draw[arr] (pack.south) -- (0,-3.45) -- (-2.45,-3.45) -- (-2.45,-7.45) -- (skolem.west);
+    \draw[arr] (0,-3.45) -- (2.72,-3.45) -- (2.72,-6.95) -- (sign.west |- 2.72,-6.95);
+    \draw[arr] (2.72,-3.45) -- node[above, yshift=1pt, font=\scriptsize, text=NavyInk] {polar doubling} (8.18,-3.45) -- (8.18,-6.95) -- (realp.west |- 8.18,-6.95);
+
+    % QEG II dashed interfaces into Row 4
+    \draw[darr] (qeg34.south) -- (skolem.north);
+    \draw[darr] (qeg12.south) -- (sign.north);
+    \draw[darr] (qeg37.south) -- (10.9,-5.95) -- node[above, yshift=1pt, fill=white, inner sep=1.5pt, font=\scriptsize, text=DarkRed] {\Cref{lem:noncancel} (span gap)} (6.65,-5.95) -- (sign.north -| 6.65,-5.95);
+
+    % Row 4 horizontal dependencies
+    \draw[arr] (skolem.east |- 0,-7.75) -- node[below, yshift=-1pt, font=\scriptsize, text=NavyInk] {$M_0$} (sign.west |- 0,-7.75);
+    \draw[arr] (sign.east |- 0,-7.75) -- node[below, yshift=-1pt, font=\scriptsize, text=NavyInk] {shift-diff.} (realp.west |- 0,-7.75);
+  \end{tikzpicture}
+  \caption{Dependency architecture of the paper. Solid arrows represent self-contained algebraic and algorithmic reductions; dashed boxes and arrows mark the exact three arithmetic interfaces imported from QEG~II~\cite{HJ26-qeg2}. The horizontal bus beneath \Cref{lem:basis-period} supplies polynomial-period residue classes (and field-internal polar doubling for real-valued sequences) to all three main theorems. Notably, the all-real and root-of-unity-phase Positivity algorithm (\Cref{sec:real-spectrum}) invokes only the binary-index sign oracle of \Cref{thm:sign-pos}(i) via shift-differencing and Rolle's theorem, avoiding compact-box quantifier elimination (QEG~III) entirely.}
+  \label{fig:architecture}
+\end{figure}
+
+\paragraph{Why existing fixed-order approaches break down.}
+Four distinct exponential blowups threaten any attempt to adapt fixed-order Skolem or Positivity algorithms to unbounded $d, s, \deg P_j, D$:
+\begin{enumerate}[label=\textup{(B\arabic*)}]
+  \item \emph{Naive denominator explosion.} Even if we select a maximal modulo-torsion independent subtuple $g_1,\dots,g_p$ ($p \le r$) and write each $\lambda_i \equiv g^{a_i}$ modulo roots of unity with $a_i \in \Q^p$, each $a_i$ has denominator up to $\poly_r(L)$.
+  Taking the product of all $s$ denominators would give a period $L^{\Omega(s)}$, which is exponential when $s$ varies.
+  \item \emph{Splitting-field explosion.} For an integer recurrence of order $d$, the splitting field of its characteristic polynomial generally has degree up to $d!$, and adjoining moduli $|g_j|$ or conjugates $\bar\lambda_j$ naively for all $s$ roots would blow up the ambient degree by $2^{\Omega(s)}$.
+  \item \emph{Support-dependent separation exponents.} Standard quantitative $S$-unit bounds (such as~\cite[Theorem~33.1]{HJ26-qeg2}) have exponents depending on the number of summands $s$, which produces superpolynomial bounds $B^{C(r,s)}$ as soon as $s$ grows.
+  \item \emph{Exponentially long prefixes with arbitrary multiplicities.} Even for real-rooted recurrences, the first negative term can occur at an index $n \approx 2^{\poly(L)}$ (cf.\ \cite{ABMVV20}), so term-by-term inspection fails; meanwhile, binary-index evaluation of $u_n$ in arbitrary rank requires $\clsPosSLP$ rather than $\clsP$.
+\end{enumerate}
+
+\paragraph{Mechanism 1: Height-norm lattice packing (\Cref{sec:lattice-basis}).}
+To defeat~(B1), we observe that the Weil absolute logarithmic height $h$ descends to $\bar\Gamma := \Gamma/\Gamma_{\mathrm{tors}}$ and extends by homogeneity to a genuine \emph{norm} $\|\cdot\|_h$ on the $p$-dimensional real vector space $\bar\Gamma \otimes_{\Z} \R$ ($p \le r$).
+By Voutier's effective height lower bound~\cite[Corollary~2]{Voutier96}, every nonzero lattice point in $\bar\Gamma$ satisfies $h(x) \ge \delta := 1/(27D^4)$.
+Disjoint ball packing in $(\bar\Gamma \otimes_{\Z} \R, \|\cdot\|_h)$ implies that at most $(1 + 2R/\delta)^p$ elements of $\bar\Gamma$ have height at most $R$.
+This single packing inequality accomplishes two things simultaneously:
+(i) by pigeonhole on $\{0,\dots,M\}^{q+1}$, testing modulo-torsion independence of at most $r+1$ elements searches only a box of radius $M = L^{O_r(1)}$; and
+(ii) for the sublattice $\Lambda = \langle \bar g_1,\dots,\bar g_p \rangle \subseteq \bar\Gamma$, every coset in $\bar\Gamma/\Lambda$ has a representative in $[0,1)^p$ of height $< pH$, so the \emph{entire index} $[\bar\Gamma : \Lambda]$ is bounded by $(1 + 2pH/\delta)^p = L^{O_r(1)}$.
+By Lagrange's theorem, the least common multiple $T_1$ of all $s$ coordinate denominators \emph{divides} $[\bar\Gamma : \Lambda]$ and therefore stays numerically polynomial regardless of $s$.
+Moreover, because the torsion subgroup $\mu(K)$ is cyclic with $\varphi(|\mu(K)|) \le D$, we have $|\mu(K)| \le 2D^2$, so the torsion order $T_2$ dividing $|\mu(K)|$ also stays at most $2D^2$.
+Thus $T = T_1 T_2$ and all exponent rows $v_i = T a_i$ have \emph{polynomial numerical values} $L^{O_r(1)}$.
+
+\paragraph{Mechanism 2: Minkowski Galois rigidity (\Cref{sec:lattice-basis}).}
+To defeat~(B2) for a non-degenerate integer recurrence of arbitrary order $d$ and rank at most $r$, consider the action of $G = \Gal(K/\Q)$ on the free abelian group $\bar\Gamma \cong \Z^{p_0}$ ($p_0 \le r$).
+Any automorphism in the kernel of $G \to \Aut(\bar\Gamma)$ maps each root $\lambda_j$ to a root-of-unity multiple of $\lambda_j$; non-degeneracy forces it to fix every root, so the representation $G \hookrightarrow \GL_{p_0}(\Z)$ is faithful.
+By Minkowski's congruence theorem~\cite{Minkowski87}, reduction modulo~$3$ is injective on finite subgroups of $\GL_{p_0}(\Z)$, giving the order-independent degree bound $[K:\Q] \le |\GL_{p_0}(\F_3)| < 3^{r^2}$.
+Factoring $\chi$ over $\Q$ via LLL~\cite{LLL82} and adjoining missing roots incrementally via Landau's number-field factoring algorithm~\cite{Landau85} incurs at most $\lfloor \log_2(3^{r^2}) \rfloor = O(r^2)$ strict field extensions—never $d$ extensions—keeping the primitive-element bit length linear in $L$.
+Solving the resulting $(dD) \times (dD)$ rational confluent Vandermonde system produces the common-field representation~\eqref{eq:exp-poly} in deterministic $\poly_r(L)$ bit time.
+
+\paragraph{Mechanism 3: Support-independent minimal-block bounds (\Cref{sec:skolem,sec:sign-simple}).}
+To defeat~(B3), we exploit the crucial feature of QEG~II~\cite[Lemma~34.2]{HJ26-qeg2}: for a minimal zero sum $\sum_{v \in E'} c_v g^{v M} = 0$ with $g = (g_1,\dots,g_p)$ independent modulo torsion and $M = k I_p$, the diameter bound
+\[
+  k \le \max_{v,w \in E'} \|(v-w)M\|_\infty \le B^{C_{\mathrm{diam}}(p,p)}
+\]
+has exponent $C_{\mathrm{diam}}(p,p)$ depending \emph{only on $p \le r$}, not on $|E'|$ or $D$ (which enter only polynomially inside $B$).
+On each of the $T$ residue classes $n = t + Tk$, after stripping simultaneous polynomial roots (found via LLL factoring in $\Z[k]$), every remaining zero $k \ge 1$ admits a minimal zero subblock with $B = (L + \log(2+k))^{O_r(1)}$, forcing $k \le L^{O_r(1)}$ after absorbing $\log(2+k)$.
+For nonzero sums $S = \sum_{v \in E} c_v g^{kv} \ne 0$, we adapt the span-enlargement loop of~\cite[Lemma~34.2]{HJ26-qeg2} to stop as soon as the current rational-span subsum $S_U$ dominates the remaining terms, yielding our variable-term non-cancellation bound (\Cref{lem:noncancel}):
+\[
+  |S| > e^{-B^{C_{\mathrm{nc}}(r)}} \max_{v \in I} |g^{kv}|
+\]
+for every inclusion-minimal subsum $I \subseteq E$ summing to $S$, via at most $r$ invocations of the fixed-argument gap~\cite[Lemma~3.7]{HJ26-qeg2}.
+Likewise, evaluating $\sgn(\RePart u_n)$ and $\sgn(\ImPart u_n)$ at an arbitrary binary index $n = t + Tk$ reduces directly to~\cite[Theorem~12.1]{HJ26-qeg2} in $2p \le 2r$ variables $g_1^{\pm k}, \dots, g_p^{\pm k}$ with explicit polynomial degree $L^{O_r(1)}$ and coefficients $Q_v(k) \in K$.
+
+\paragraph{Mechanism 4: Field-internal polar doubling and shift-differencing with Rolle pruning (\Cref{sec:sign-simple,sec:real-spectrum}).}
+For real-valued sequences~\eqref{eq:exp-poly}, merging identical bases and deleting zero polynomials forces the active base set to be closed under complex conjugation, so every $\overline{g_j}$ already lies in the \emph{original} field $K$.
+Doubling the period from $T$ to $2T$ splits $g_j^2 = \varrho_j \tilde\beta_j$ with $\varrho_j := g_j \overline{g_j} = |g_j|^2 \in K \cap \R_{>0}$ and $\tilde\beta_j := g_j / \overline{g_j} = (g_j/|g_j|)^2 \in K \cap S^1$ both staying inside $K$—completely avoiding any degree blowup from adjoining square roots or conjugate fields.
+\begin{itemize}
+  \item In the \emph{constant-amplitude} case (\Cref{thm:sign-pos}(ii)), applying \Cref{lem:basis-period} a second time to $\tilde\beta_1,\dots,\tilde\beta_p \in K \cap S^1$ expresses the leading modulus layer on each residue class as a real Laurent polynomial $F(Z)$ on a $q$-torus $\T^q$ ($q \le r$).
+  Binding the single primitive element $\iota(\theta) = \alpha + \ii\beta$ uses only \emph{two} extra real variables, so deciding $\exists Z \in \T^q : F(Z) < 0$ is a fixed-dimension ($2q+2 \le 2r+2$) existential real-algebraic query decidable in $\poly_r(L)$ bit time~\cite{Renegar92,BPR06}.
+  When $F \ge 0$ on $\T^q$, \Cref{thm:skolem} rules out late zeros of $F(a^m)$ and \Cref{lem:noncancel} furnishes a binary threshold $M_1$ of bit length $L^{O_r(1)}$ beyond which $F(a^m)$ strictly dominates all lower layers, placing Ultimate Positivity in $\clsP$ and Positivity in $\clsCoNP$.
+  \item In the \emph{all-real or root-of-unity-phase} case with arbitrary multiplicities (\Cref{thm:sign-pos}(iii)), every $\lambda_i^T$ is real and $g^{2v_i} = \varrho^{v_i} \in K \cap \R_{>0}$, so every residue class $n = t + 2Tk$ becomes a real exponential polynomial $F(k) = \sum_{i=1}^{s'} Q_i(k) \gamma_i^k$ with distinct positive bases $\gamma_i = \varrho^{v^{(i)}} \in K \cap \R_{>0}$ and total multiplicity $m = \sum_i (\deg Q_i + 1) \le L^2$.
+  Elementary Cauchy and product-formula bounds yield a binary tail threshold $N_t$ of bit length $L^{O_r(1)}$.
+  To resolve the exponentially long prefix $[0, N_t]$ without enumerating indices or invoking compact-box quantifier elimination (defeating~(B4)), we apply the shift-differencing tower $F_{j+1} = (S - \eta_{j+1})F_j$ ($0 \le j < m$, $F_m \equiv 0$) listing each $\gamma_i$ according to its multiplicity.
+  Convolving the shift operators $\prod_{\ell \le j}(S - \eta_\ell)$ over a single shared denominator increases power-basis bit lengths only \emph{additively} per step, keeping every $F_j$ of bit size $L^{O_r(1)}$ over the exact same positive bases $\varrho^{v^{(i)}}$.
+  Working backwards from $j=m$ to $j=0$, on every constant-sign interval $[a,b]$ of $F_{j+1}$, the normalized function $F_j(k)/\eta_{j+1}^k$ is strictly monotone (or constant) on $[a,b+1]$ and is partitioned into at most three constant-sign subintervals via two binary searches calling the $\clsP$ sign oracle of \Cref{thm:sign-pos}(i).
+  Crucially, after merging adjacent same-sign intervals, Rolle's theorem bounds the number of real zeros of each nonzero continuous extension $\widetilde{F}_j(x)$ by $m-1$, capping the interval count at every level by $2m-1$ and preventing exponential blowup across the $m$ stages.
+\end{itemize}

@@ -1,0 +1,185 @@
+\section{Introduction}\label{sec:intro}
+
+Linear recurrence sequences (LRS) and their closed-form exponential-polynomial representations
+\begin{equation}\label{eq:exp-poly}
+  u_n = \sum_{j=1}^{s} P_j(n)\,\lambda_j^n \qquad (n \in \N = \{0,1,2,\dots\})
+\end{equation}
+sit at the crossroads of number theory, algebraic dynamics, and automated verification~\cite{EPSW03,BKLNOPW26}.
+Three fundamental algorithmic tasks govern their qualitative and quantitative analysis:
+\begin{itemize}
+  \item the \emph{Skolem problem} (and its functional strengthening, computing the complete zero set $\mathcal{Z}(u) := \{n \in \N : u_n = 0\}$, which is a finite union of singletons and arithmetic progressions by the Skolem--Mahler--Lech theorem~\cite{Skolem34,Mahler35,Lech53});
+  \item \emph{binary-index sign evaluation} (given $n \in \N$ in binary, computing $\sgn(u_n) \in \{-1,0,1\}$); and
+  \item the \emph{Positivity} and \emph{Ultimate Positivity} problems (deciding whether $u_n \ge 0$ for all $n \in \N$, or for all sufficiently large $n$, along with their strict versions $u_n > 0$ and the computation of an explicit binary threshold $N$).
+\end{itemize}
+
+Recent breakthroughs have resolved the qualitative decidability of the Skolem problem for arbitrary-order integer LRS and of Positivity for arbitrary-order simple LRS (see the December~2026 survey~\cite[\S10]{BKLNOPW26}, as well as~\cite{JH26-skolem,HJ26-pos,HJ26-qeg1,HJ26-qeg2}).
+At the same time, the fine-grained \emph{bit complexity} of these tasks when the recurrence order is allowed to grow remains wide open.
+For unrestricted integer LRS, Skolem is $\clsNP$-hard~\cite{BP02,ABV17}, Positivity and Ultimate Positivity are $\clsCoNP$-hard~\cite{ABV17}, and even for the tractable subclass of arbitrary-order LRS whose characteristic roots have root-of-unity phases, the best known complexity bounds place Skolem in $\clsNP^{\clsRP}$ and Positivity in $\clsCoNP^{\clsPosSLP}$ (fourth level of the Counting Hierarchy)~\cite{ABMVV20}.
+Conversely, every deterministic polynomial-time algorithm previously established for complete Skolem zero sets, binary-index sign evaluation, or effective positivity thresholds relies on fixing a \emph{combinatorial count of roots}: either the recurrence order $d$~\cite[Theorems~5.2, 19.3, 19.4, 19.7]{HJ26-qeg2},~\cite[\S10.2, Theorem~56]{BKLNOPW26}, or the number $m$ of distinct characteristic roots~\cite[\S10.3]{BKLNOPW26}.
+
+\paragraph{An orthogonal parameterization: fixing multiplicative rank.}
+In this paper we drop all bounds on the recurrence order $d$, the number of distinct bases $s$, the polynomial multiplicities $\deg P_j$, and the degree $[K:\Q]$ of the ambient number field, and instead fix only a single algebraic invariant: the \emph{multiplicative rank}
+\begin{equation}\label{eq:rank-def}
+  \rk\langle \lambda_1,\dots,\lambda_s \rangle
+  := \dim_{\Q}\!\Bigl(\bigl(\langle \lambda_1,\dots,\lambda_s \rangle / \langle \lambda_1,\dots,\lambda_s \rangle_{\mathrm{tors}}\bigr) \otimes_{\Z} \Q\Bigr) \le r
+\end{equation}
+of the finitely generated multiplicative subgroup of $\C^\times$ spanned by the nonzero bases $\lambda_1,\dots,\lambda_s$.
+Fixing $r$ is strictly orthogonal to fixing the order $d$, the number $m$ of distinct roots, or the number $k$ of equivalence classes modulo roots of unity:
+\begin{enumerate}[label=(\alph*)]
+  \item The family $u_n = \sum_{j=1}^{m} P_j(n)\,2^{jn}$ (and its non-degenerate integer recurrence realizations with roots $2, 2^2, \dots, 2^m$) has unbounded order $d \ge m$, unbounded distinct root count $m$, and unbounded equivalence-class count $k = m$, yet its multiplicative rank is $r = 1$.
+  Algorithms whose complexity depends exponentially or doubly exponentially on $d$, $m$, or $k$ blow up on this family, whereas our algorithms run in deterministic polynomial bit time.
+  \item Conversely, a degenerate integer recurrence whose characteristic roots are the $p_i$-th roots of unity for the first $t$ primes $p_1,\dots,p_t$ has multiplicative rank $r = 0$ and only $k = 1$ equivalence class, yet its splitting-field degree $\prod_{i=1}^t (p_i - 1)$ and its common period $\prod_{i=1}^t p_i$ both grow as $2^{\Omega(t \log t)}$.
+  By Akshay, Balaji, and Vyas~\cite[Theorems~6 and~8]{ABV17}, Skolem on this rank-$0$ integer class is already $\clsNP$-complete and Positivity and Ultimate Positivity are $\clsCoNP$-complete.
+\end{enumerate}
+This tension pins down the exact input boundary at which fixing the multiplicative rank $r$ yields polynomial-time tractability: either the exponential polynomial is presented over a common number field $K$ (charging $[K:\Q]$ in the input length $L$, which prevents exponentially large cyclotomic splitting fields from being compressed into tiny recurrences), or the input is a \emph{non-degenerate} integer linear recurrence (whose splitting-field degree is then forced to be at most $3^{r^2}$ by Galois rigidity), or the input is an integer recurrence with \emph{all-real spectrum} (where the only possible degeneracy is $\pm\lambda$ and parity splitting eliminates it).
+
+\subsection{Input Models}\label{subsec:models}
+
+Throughout the paper, $r \in \N$ is a fixed constant; hidden constants and polynomial exponents in $O_r(\cdot)$ and $\poly_r(\cdot)$ depend only on $r$ (and are computable in principle from the underlying lifting exponents of~\cite{HJ26-qeg2}).
+All integers and rationals are encoded in signed binary.
+We work with two explicit input models.
+
+\begin{definition}[Common-field exponential-polynomial model]\label{def:cf-model}
+An instance consists of:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item a number field $K = \Q(\theta)$ of degree $D = [K:\Q] \ge 1$, specified by a dense primitive irreducible polynomial $f_\theta \in \Z[X]$ of degree $D$ with positive leading coefficient, together with an open rational rectangle $R_\theta = (a_1,a_2) \times (b_1,b_2) \subset \C$ isolating a chosen complex embedding $\iota(\theta)$ from all other complex roots of $f_\theta$ (with no root of $f_\theta$ on $\partial R_\theta$);
+  \item nonzero bases $\lambda_1,\dots,\lambda_s \in K^\times$ ($s \ge 0$) and polynomials $P_1,\dots,P_s \in K[X]$ of degrees $d_j = \deg P_j$, where every $\lambda_j$ and every coefficient of each $P_j$ is given densely as a $D$-tuple of binary rationals in the power basis $1,\theta,\dots,\theta^{D-1}$ (so $s$, $D$, and all $d_j$ are charged in unary).
+\end{enumerate}
+The total input bit length is $L \ge 2$ (summing the binary lengths of $f_\theta$, $R_\theta$, all $\lambda_j$, and all dense coefficients of $P_j$, so $D, s, \max_j (d_j+1) \le L$).
+The instance satisfies the \emph{rank-$r$ promise} if $\rk\langle \lambda_1,\dots,\lambda_s \rangle \le r$.
+\end{definition}
+
+In \Cref{def:cf-model}, we identify elements of $K$ with their images under $\iota : K \hookrightarrow \C$ whenever signs, moduli, or reality are discussed; note that the zero set $\mathcal{Z}(u)$ in \Cref{thm:skolem} is purely algebraic and independent of $\iota$.
+When an instance defines a real-valued sequence ($u_n \in \R$ for all $n \in \N$), we say that it has \emph{constant amplitudes} if $\deg P_j \le 0$ for all $j$ after merging identical bases and deleting zero polynomials; it has \emph{all-real bases} if $\iota(\lambda_j) \in \R^\times$ for all surviving $j$, and \emph{root-of-unity phases} if $\iota(\lambda_j)/|\iota(\lambda_j)|$ is a root of unity for all surviving $j$.
+(As shown in \Cref{sec:prelim,sec:lattice-basis}, every one of these structural promises—rank at most $r$, real-valuedness, all-real bases, and root-of-unity phases—can itself be verified deterministically in $\poly_r(L)$ bit time.)
+
+\begin{definition}[Integer linear recurrence model]\label{def:int-model}
+An integer LRS of order $d \ge 1$ is specified by binary integers $a_0,\dots,a_{d-1}, u_0,\dots,u_{d-1} \in \Z$ defining
+\begin{equation}\label{eq:int-lrs}
+  u_{n+d} = \sum_{i=0}^{d-1} a_i u_{n+i} \qquad (n \in \N),
+\end{equation}
+with characteristic polynomial $\chi(X) = X^d - \sum_{i=0}^{d-1} a_i X^i \in \Z[X]$ and total input bit length $L \ge 2$ (so $d \le L$).
+No splitting field or root factorization is supplied with the input.
+We call the sequence \emph{non-degenerate} if no ratio $\lambda/\mu$ of two distinct nonzero roots of its minimal characteristic polynomial is a root of unity, \emph{simple} if its minimal characteristic polynomial has no repeated nonzero roots, and of \emph{all-real spectrum} if every root of its minimal characteristic polynomial is real.
+\end{definition}
+
+Note that we state non-degeneracy, simplicity, all-real spectrum, and the multiplicative rank bound $\rk\langle \lambda_1,\dots,\lambda_s \rangle \le r$ with respect to the \emph{minimal} nonzero characteristic roots of~\eqref{eq:int-lrs}; as verified in \Cref{subsec:min-rec}, passing from an arbitrary given recurrence to its minimal recurrence and stripping any zero-root prefix takes deterministic $\poly(L)$ bit time.
+
+\subsection{Our Results}\label{subsec:results}
+
+Our first main theorem computes the entire Skolem zero set in deterministic polynomial bit time in the common-field model, with no bound on $s$, $\deg P_j$, or $[K:\Q]$.
+
+\begin{restatable}[Full Skolem zero set at fixed multiplicative rank]{theorem}{thmskolem}\label{thm:skolem}
+Fix an integer $r \ge 0$.
+In the common-field model of \Cref{def:cf-model} with $\rk\langle \lambda_1,\dots,\lambda_s \rangle \le r$ and input bit length $L \ge 2$, there is a deterministic $\poly_r(L)$-bit-time algorithm that computes the complete zero set $\mathcal{Z}(u) = \{n \in \N : u_n = 0\}$ as a pairwise disjoint union of a finite set of binary indices and finitely many infinite arithmetic progressions.
+
+More precisely, the algorithm computes a subtuple $g = (g_1,\dots,g_p)$ of bases ($0 \le p \le r$), a common period $T \in \Z_{\ge 1}$ of polynomial \emph{numerical value} $T = L^{O_r(1)}$, and a finite set $E \subset \Z^p$ of exponent vectors such that on each residue class $n = t + Tk$ ($0 \le t < T$), merging terms with equal base powers $\lambda_j^T$ gives $u_{t+Tk} = \sum_{v \in E} Q_v(k)\,g^{kv}$ with:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item if every polynomial $Q_v(k)$ vanishes identically, then the entire progression $t + T\N$ lies in $\mathcal{Z}(u)$;
+  \item otherwise, every zero $n = t + Tk \in \mathcal{Z}(u)$ is either a \emph{simultaneous polynomial zero} (satisfying $Q_v(k) = 0$ for every $v \in E$, of which there are at most $\max_j \deg P_j \le L$, each of binary bit length $L^{O_r(1)}$) or an \emph{exceptional zero} whose \emph{numerical value} satisfies $n \le L^{O_r(1)}$.
+\end{enumerate}
+\end{restatable}
+
+Separating simultaneous polynomial zeros from exceptional zeros in \Cref{thm:skolem}(ii) is essential when multiplicities are present: the rank-$1$ sequence $u_n = (n - 2^L) 2^n$ already has an isolated zero at the exponentially large index $n = 2^L$, which is a simultaneous polynomial root rather than an exponential cancellation.
+
+For non-degenerate integer recurrences, Galois rigidity bounds the splitting-field degree by $3^{r^2}$ independently of the recurrence order $d$, eliminating the need to supply a common number field.
+
+\begin{restatable}[Non-degenerate integer LRS of fixed multiplicative rank]{corollary}{corintskolem}\label{cor:int-skolem}
+Fix an integer $r \ge 0$.
+Given an integer LRS~\eqref{eq:int-lrs} of arbitrary order $d$ and bit length $L \ge 2$ whose minimal nonzero characteristic roots are non-degenerate and generate a multiplicative group of rank at most $r$, its complete zero set $\mathcal{Z}(u)$ can be computed in deterministic $\poly_r(L)$ bit time as a finite list of binary indices (or, if the shifted tail vanishes identically past the zero-root prefix of length $e \le d$, as $\{n < e : u_n = 0\} \cup \{n \in \N : n \ge e\}$).
+If in addition the sequence is simple and not eventually identically zero, then every zero $n \in \mathcal{Z}(u)$ satisfies the numerical bound $n \le L^{O_r(1)}$.
+\end{restatable}
+
+Our next result shows that neither the common-field presentation nor the non-degeneracy hypothesis can be dropped from \Cref{thm:skolem,cor:int-skolem}, even at multiplicative rank $r = 0$.
+
+\begin{restatable}[Tightness at multiplicative rank zero]{proposition}{proprankzero}\label{prop:rank0-barrier}
+Consider integer LRS~\eqref{eq:int-lrs} of arbitrary order whose characteristic roots are all roots of unity (so the multiplicative rank is $r = 0$ and the number of equivalence classes modulo roots of unity is $k = 1$).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Complexity lower bound, \cite[Theorems~6 and~8]{ABV17}.)} The Skolem problem on this class is $\clsNP$-complete, and both Positivity and Ultimate Positivity are $\clsCoNP$-complete.
+  \item \textup{(Unconditional output-size lower bound.)} For every $t \ge 2$, there is an explicit simple integer LRS $u^{(t)}$ of rank $0$ and total binary input length $L = O(t^3 \log^2 t)$ such that any representation of $\mathcal{Z}(u^{(t)})$ as a union of a finite set and $M$ infinite arithmetic progressions satisfies $M \ge \prod_{i=1}^{t}(p_i - 1) = 2^{\Omega(L^{1/3}\log^{1/3} L)}$, where $p_1,\dots,p_t$ are the first $t$ primes.
+\end{enumerate}
+\end{restatable}
+
+Our second main theorem establishes binary-index sign evaluation and a sharp Positivity classification in the same unbounded-order, fixed-rank regime.
+
+\begin{restatable}[Sign evaluation, constant-amplitude positivity, and all-real/root-of-unity-phase positivity]{theorem}{thmsignpos}\label{thm:sign-pos}
+Fix an integer $r \ge 0$, and consider an instance~\eqref{eq:exp-poly} in the common-field model (\Cref{def:cf-model}) of bit length $L \ge 2$ with $\rk\langle \lambda_1,\dots,\lambda_s \rangle \le r$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Binary-index sign evaluation in $\clsP$.)} Given an arbitrary integer $n \in \N$ in binary, both $\sgn(\RePart u_n)$ and $\sgn(\ImPart u_n)$ can be computed in deterministic $\poly_r(L + \log(2+n))$ bit time.
+  \item \textup{(Constant amplitudes.)} Assume $u_n \in \R$ for all $n \in \N$ and every surviving polynomial $P_j$ is constant.
+  Then both weak Ultimate Positivity ($\exists N\,\forall n \ge N,\, u_n \ge 0$) and strict Ultimate Positivity ($\exists N\,\forall n \ge N,\, u_n > 0$) are decidable in deterministic $\poly_r(L)$ bit time, and in the affirmative case a binary threshold $N$ of bit length $L^{O_r(1)}$ is returned within the same time.
+  Both weak Positivity ($\forall n \in \N,\, u_n \ge 0$) and strict Positivity ($\forall n \in \N,\, u_n > 0$) belong to $\clsCoNP$.
+  \item \textup{(All-real or root-of-unity-phase spectrum with arbitrary multiplicities in $\clsP$ / $\clsFP$.)} Assume $u_n \in \R$ for all $n \in \N$ and every surviving base $\lambda_j$ is real—or more generally has phase $\lambda_j/|\lambda_j|$ equal to a root of unity—while allowing arbitrary polynomial degrees $\deg P_j$.
+  Then weak Positivity, strict Positivity, weak Ultimate Positivity, and strict Ultimate Positivity (together with binary thresholds) are all decidable in deterministic $\poly_r(L)$ bit time.
+  Moreover, the complete negative-index set $\{n \in \N : u_n < 0\}$ (and likewise $\{n \in \N : u_n \le 0\}$) can be output in deterministic $\poly_r(L)$ bit time ($\clsFP$) as a pairwise disjoint union of polynomially many bounded or unbounded arithmetic progressions $\{t + (2T)k : a \le k \le b\}$ (allowing $b = \infty$) with common step $2T = L^{O_r(1)}$ and binary endpoints of bit length $L^{O_r(1)}$.
+\end{enumerate}
+All three parts apply directly to non-degenerate integer LRS of arbitrary order and multiplicative rank at most $r$.
+\end{restatable}
+
+Finally, for integer LRS whose spectrum is entirely real, the only possible degeneracy between distinct nonzero roots is $\lambda/\mu = -1$.
+Splitting into even and odd indices squares the companion matrix and forces every active root to become strictly positive real, removing the non-degeneracy requirement altogether.
+
+\begin{restatable}[All-real-spectrum integer LRS without non-degeneracy]{corollary}{corintreal}\label{cor:int-real}
+Fix an integer $r \ge 0$.
+Given an integer LRS~\eqref{eq:int-lrs} of arbitrary order $d$ and bit length $L \ge 2$ whose minimal characteristic roots are all real (allowing arbitrary multiplicities, zero roots, and $\pm\lambda$ degeneracy) and whose nonzero roots generate a multiplicative group of rank at most $r$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item the complete zero set $\mathcal{Z}(u)$ is computable in $\clsFP$;
+  \item $\sgn(u_n)$ for any binary index $n \in \N$ is computable in $\clsP$;
+  \item weak and strict Positivity and Ultimate Positivity (with binary thresholds) are decidable in $\clsP$, and the complete sets $\{n \in \N : u_n < 0\}$ and $\{n \in \N : u_n \le 0\}$ are computable in $\clsFP$ as disjoint lists of bounded or unbounded arithmetic progressions.
+\end{enumerate}
+\end{restatable}
+
+\Cref{tab:comparison} places our theorems in the broader complexity landscape of Skolem and Positivity parameterizations.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{3.25cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}X @{}}
+    \toprule
+    \textbf{Class / Parameterization} & \textbf{Full Skolem $\mathcal{Z}(u)$} & \textbf{Binary-index sign $\sgn(u_n)$} & \textbf{Simple Positivity / Ult.\ Pos.} & \textbf{All-real / $\mathrm{r}\R$ Positivity (arb.\ mult.)} \\
+    \midrule
+    Fixed order $d$ (int.\ / real alg.) \cite{HJ26-qeg2,BKLNOPW26} & $\clsFP$ (int.) & $\clsP$ (int.) & $\clsCoNP$ / $\clsP$ & $\clsCoNP^{\clsPosSLP}$ \cite{ABMVV20} (now $\clsP$ via $r \le d$; gen.\ $d \le 5$: Ult.\ Pos.\ $\clsP$~\cite{OW14-low}, Pos.\ open $d \ge 6$) \\
+    Fixed distinct roots $m$ \cite[\S10.3]{BKLNOPW26} & $\clsFP$\newline {\footnotesize($E_2(O(m\log(m{+}1)))$)} & $\clsP$ for zero test ($=0$, via $k \le m$) & --- & --- \\
+    Fixed root-ratio groups $k$ \cite{ABV17,BKLNOPW26} & $\clsNP$-complete ($k=1$) & $\clsP$ for zero test ($=0$) & $\clsCoNP$-complete ($k=1$) & $\clsCoNP$-complete ($k=1$) \\
+    Unbounded order, $\mathrm{LRS}(\mathrm{r}\R)$ \cite{ABMVV20} & Skolem in $\clsNP^{\clsRP}$ & in $\clsPosSLP$ & $\clsCoNP^{\clsPosSLP}$ & $\clsCoNP^{\clsPosSLP}$ (4th level of $\clsCH$) \\
+    \midrule
+    \textbf{Fixed mult.\ rank $r$ (this paper: common field / non-deg.\ or all-real int.)} & \textbf{$\clsFP$} (\Cref{thm:skolem}, \Cref{cor:int-skolem}, \Cref{cor:int-real}) & \textbf{$\clsP$} (\Cref{thm:sign-pos}(i), \Cref{cor:int-real}) & \textbf{$\clsCoNP$ / $\clsP$} (\Cref{thm:sign-pos}(ii)) & \textbf{$\clsP$ / $\clsFP$ neg.\ list} (\Cref{thm:sign-pos}(iii), \Cref{cor:int-real}) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Comparison of complexity bounds across parameterizations of linear recurrence sequences. Here $d$ is the recurrence order, $m$ is the number of distinct characteristic roots, $k$ is the number of equivalence classes modulo roots of unity, $r = \rk\langle \lambda_1,\dots,\lambda_s \rangle$ is the multiplicative rank, $\mathrm{LRS}(\mathrm{r}\R)$ denotes LRS whose characteristic roots are roots of real algebraic numbers (i.e., root-of-unity phases), and $E_2(x) := 2^{2^x}$ denotes the doubly exponential tower. All four parameters $d,m,k,r$ are pairwise incomparable in general; in particular, $u_n = \sum_{j=1}^m P_j(n) 2^{jn}$ has $r=1$ with $d,m,k \to \infty$, while prime-order roots of unity have $r=0, k=1$ with exponential period.}
+  \label{tab:comparison}
+\end{table}
+
+\subsection{Related Work and Priority Boundaries}\label{subsec:related}
+
+To situate our contributions accurately within recent developments, we explicitly distinguish what is known from what is new here.
+
+\paragraph{Decidability and fixed-order complexity of Skolem and Positivity.}
+Following the breakthroughs announced in December~2026 (surveyed in~\cite[\S10]{BKLNOPW26}), computing the complete Skolem zero set for arbitrary-order integer LRS and deciding Positivity for arbitrary-order simple LRS are both known to be decidable (see~\cite{JH26-skolem,HJ26-pos,HJ26-qeg1,HJ26-qeg2} and the Lean formalizations summarized in~\cite[\S10.1]{BKLNOPW26}, building in part on OpenAI's December~11, 2026 preprints~\cite{OAI26-zp,OAI26-schanuel}).
+At every fixed order $d$, deterministic polynomial-time algorithms for complete integer Skolem zero sets are established in~\cite[Theorem~19.3]{HJ26-qeg2} and reported in~\cite[\S10.2, Theorem~56]{BKLNOPW26} (see also~\cite{BOW26} for the bounded-horizon candidate stage), while fixed-order binary-index sign evaluation, simple Ultimate Positivity in $\clsP$ with binary thresholds, and simple Positivity in $\clsCoNP$ appear in~\cite[Theorems~5.2, 19.4, 19.7, Corollary~19.5]{HJ26-qeg2}.
+Earlier foundational results by Ouaknine and Worrell~\cite{OW14-low,OW14-simple,OW14-ult} established decidability and polynomial-time Ultimate Positivity at orders up to~$5$, decidability of simple Positivity up to order~$9$ and simple Ultimate Positivity in all orders (in $\clsP$ at fixed order), and Diophantine hardness barriers for general Positivity with repeated roots starting at order~$6$.
+In continuous time, Chonev, Ouaknine, and Worrell~\cite[Theorems~5.9 and~6.4]{COW23} proved decidability of infinitely many zeros up to order~$8$ and analyzed higher-order Diophantine obstructions (see also~\cite{BDJB10,HJ26-cont,HJ26-mixed}).
+Accordingly, we make \emph{no} priority claim for general Skolem decidability, simple Positivity decidability, or fixed-order polynomial-time Skolem; our contribution is specifically the \emph{unbounded-order, fixed-multiplicative-rank} regime.
+
+\paragraph{Variable-order parameterizations and roots of real numbers.}
+Bacik et al.~\cite[\S10.3]{BKLNOPW26} report forthcoming results of Bacik, Karimov, Majumdar, Ouaknine, and Worrell showing that fixing the number $m$ of distinct roots (allowing unbounded multiplicities) yields a deterministic $E_2(O(m\log(m+1)))\,\poly(L)$ full-zero-set algorithm, whereas fixing the number $k$ of equivalence classes modulo roots of unity yields binary-index zero testing in $\clsP$ while Skolem existence is already $\clsNP$-complete at $k=1$.
+As illustrated in \Cref{tab:comparison}, our multiplicative-rank parameter $r$ is orthogonal to $m$ and $k$: it covers unboundedly many distinct non-degenerate roots $m = k \to \infty$ (such as powers of $r$ fixed bases) at deterministic polynomial cost, and it additionally yields binary-index sign evaluation and positivity algorithms rather than only zero testing.
+
+For unbounded-order LRS whose characteristic roots are roots of real algebraic numbers (the class $\mathrm{LRS}(\mathrm{r}\R)$, i.e., root-of-unity phases, which strictly contains $\mathrm{LRS}(\R)$), Akshay, Balaji, Murhekar, Varma, and Vyas~\cite[Theorems~7, 10, 16 and Corollary~19]{ABMVV20} placed Skolem in $\clsNP^{\clsRP}$ and Positivity and Ultimate Positivity in $\clsCoNP^{\clsPosSLP}$.
+Our \Cref{thm:sign-pos}(iii) and \Cref{cor:int-real} show that once the multiplicative rank $r$ is fixed, the entire Counting-Hierarchy and $\clsPosSLP$ barrier collapses to deterministic $\clsP$ (and $\clsFP$ for the full negative-index list), even with arbitrary multiplicities and unbounded order and field degree.
+
+\paragraph{Multiplicative rank in Diophantine geometry.}
+In number theory, the role of multiplicative rank $r$ in linear equations over multiplicative groups $a_1 x_1 + \cdots + a_s x_s = 1$ ($x_i \in \Gamma$, $\rk \Gamma \le r$) is classical: Evertse, Schlickewei, and Schmidt~\cite{ESS02} proved uniform upper bounds on the number of non-degenerate solutions depending only on $s$ and $r$, Schmidt~\cite{Schmidt99} bounded the zero multiplicity of LRS uniformly in the order, and Amoroso and Viada~\cite{AV09,AV11} sharpened the dependence on rank and order (see also~\cite{LLNOPW22} for conditional effective Skolem via the Exponential Local--Global Principle).
+Those classical bounds are non-effective (coming from Schmidt's Subspace Theorem) and have exponential or worse dependence on the term count $s$.
+By contrast, the quantitative lifting engine of~\cite{HJ26-qeg2}—specifically Lemma~34.2, whose minimal-block diameter exponent depends only on the ambient generator dimension rather than the support cardinality $|E|$—enables \emph{effective, deterministic polynomial-time} algorithms in the unbounded-$s$, fixed-$r$ regime.
+
+\subsection{Organization}\label{subsec:org}
+
+\Cref{sec:overview} gives a technical overview of the barriers posed by simultaneous growth of $d, s, \deg P_j, [K:\Q]$ and explains our four key mechanisms alongside a dependency diagram (\Cref{fig:architecture}).
+\Cref{sec:prelim} records the exact bit-length bounds for varying-degree number-field arithmetic, minimal recurrence reduction, and the three imported arithmetic interfaces from~\cite{HJ26-qeg2}.
+\Cref{sec:lattice-basis} constructs the small-exponent multiplicative basis and polynomial common period $T$ (\Cref{lem:basis-period}), proves the Minkowski splitting-field conversion for non-degenerate integer LRS (\Cref{prop:splitting-field}), and handles parity squaring for all-real integer LRS (\Cref{lem:parity-square}).
+\Cref{sec:skolem} proves \Cref{thm:skolem}, \Cref{cor:int-skolem}, and \Cref{prop:rank0-barrier}.
+\Cref{sec:sign-simple} proves the variable-term non-cancellation lemma (\Cref{lem:noncancel}) and \Cref{thm:sign-pos}(i)--(ii).
+\Cref{sec:real-spectrum} develops the shift-differencing algorithm and Rolle zero bound to prove \Cref{thm:sign-pos}(iii) and \Cref{cor:int-real}.
+We conclude in \Cref{sec:concluding} with open problems and our verification and AI-assistance disclosure.

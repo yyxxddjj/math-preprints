@@ -1,0 +1,265 @@
+\section{Variable-Term Non-Cancellation, Binary-Index Sign Evaluation, and Constant-Amplitude Positivity}\label{sec:sign-simple}
+
+In this section we restate \Cref{thm:sign-pos}, prove our variable-term non-cancellation bound (\Cref{lem:noncancel}), and establish parts~\textup{(i)} and~\textup{(ii)} of \Cref{thm:sign-pos}.
+Part~\textup{(iii)} and \Cref{cor:int-real} are proved in \Cref{sec:real-spectrum}.
+
+\thmsignpos*
+
+\subsection{A Variable-Term Non-Cancellation Lower Bound}\label{subsec:noncancel}
+
+To obtain a short binary threshold for constant-amplitude Ultimate Positivity when the number of terms $|E|$ and the field degree $D$ both grow with $L$, we need a lower bound on nonzero sums $\sum_{v \in E} c_v g^{kv}$ whose exponent depends only on the fixed generator count $r$.
+
+\begin{lemma}[Variable-term non-cancellation]\label{lem:noncancel}
+Fix an integer $r \ge 0$.
+There is a computable integer $C_{\mathrm{nc}}(r) \ge 1$ with the following property.
+Let $K$ be a number field with a fixed complex embedding, let $g_1,\dots,g_r \in K^\times$ (not necessarily multiplicatively independent), let $E \subset \Z^r$ be finite, let $k \in \N$, and let $c_v \in K$ ($v \in E$).
+Let $B \ge 2$ simultaneously bound $[K:\Q]$, $|E|$, $\max_{v \in E} \|v\|_\infty$, $\log(2+k)$, and the absolute logarithmic heights of all $g_j$ and $c_v$.
+Suppose $S := \sum_{v \in E} c_v g^{kv} \ne 0$.
+Then for every inclusion-minimal nonempty subset $I \subseteq E$ satisfying $\sum_{v \in I} c_v g^{kv} = S$, we have
+\begin{equation}\label{eq:noncancel}
+  |S| > \exp\bigl(-B^{C_{\mathrm{nc}}(r)}\bigr) \max_{v \in I} |g^{kv}|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Because $S \ne 0$, an inclusion-minimal nonempty subset $I \subseteq E$ with $\sum_{v \in I} c_v g^{kv} = S$ exists; it contains no term with $c_v = 0$, and no nonempty subset $J \subseteq I$ has $\sum_{v \in J} c_v g^{kv} = 0$ (otherwise $I \setminus J$ would be a strictly smaller nonempty subset with the same sum $S$).
+If $r = 0$, then $|I| = 1$ and $S = c_0 \ne 0$, so~\eqref{eq:prod-formula} gives $|S| \ge e^{-B^2} > e^{-B^3}$ for $B \ge 2$, taking $C_{\mathrm{nc}}(0) := 3$.
+Assume now that $r \ge 1$.
+
+Pick $v_0 \in I$ maximizing $|g^{kv}|$ over $v \in I$, and divide $S$ by $g^{kv_0}$:
+\[
+  \widetilde{S} := \frac{S}{g^{kv_0}} = \sum_{w \in I_0} c_{v_0 + w}\, g^{kw},
+  \qquad I_0 := I - v_0 \subset \Z^r.
+\]
+Then $0 \in I_0$, $\|w\|_\infty \le 2B$ for every $w \in I_0$, and $\ell_w := \log |g^{kw}| \le 0$ for every $w \in I_0$.
+Furthermore, for every subset $U \subseteq I_0$ containing $0$, the subsum $S_U := \sum_{w \in U} c_{v_0 + w} g^{kw}$ is nonzero by minimality of $I$.
+
+We enlarge a rational subspace $U_a \subseteq \Q^r$ iteratively, starting at $a = 0$ with the empty list of rows, $U_0 = \{0\}$, and budget $R_0 := B$.
+At stage $a \in \{0,1,\dots,r\}$, we maintain linearly independent rows $w_1,\dots,w_a \in I_0$ satisfying $|\ell_{w_j}| \le R_a$ ($1 \le j \le a$), with $U_a := \spn_{\Q}\{w_1,\dots,w_a\}$, and consider the nonzero subsum
+\[
+  S_{U_a} := \sum_{w \in I_0 \cap U_a} c_{v_0 + w}\, g^{kw} \ne 0.
+\]
+
+\begin{claim}\label{clm:span-gap}
+There is a computable integer $C_1(r) \ge 8$ depending only on $r$ such that at every stage $a \in \{0,\dots,r\}$,
+\[
+  |S_{U_a}| > \exp\bigl(-R_a^{C_1(r)}\bigr).
+\]
+\end{claim}
+
+\begin{proof}[Proof of \Cref{clm:span-gap}]
+For $a = 0$, $I_0 \cap \{0\} = \{0\}$ and $S_{U_0} = c_{v_0} \ne 0$, so~\eqref{eq:prod-formula} gives $|S_{U_0}| \ge \exp(-[K:\Q] h(c_{v_0})) \ge \exp(-B^2) > \exp(-R_0^{C_1(r)})$ since $R_0 = B \ge 2$ and $C_1(r) \ge 8$.
+
+Now assume $1 \le a \le r$.
+Let $W \in \Z^{a \times r}$ be the matrix with rows $w_1,\dots,w_a$, choose a nonzero $a \times a$ minor of $W$, and let $\Delta \ge 1$ be its absolute value.
+Since $\|w_j\|_\infty \le 2B$, Leibniz's expansion gives $1 \le \Delta \le a!(2B)^a$.
+For every $w \in I_0 \cap U_a$, Cramer's rule produces unique integers $b_1(w),\dots,b_a(w) \in \Z$ satisfying
+\[
+  \Delta w = \sum_{j=1}^{a} b_j(w)\, w_j, \qquad |b_j(w)| \le a!(2B)^a.
+\]
+Note that distinct $w, w' \in I_0 \cap U_a$ yield distinct exponent tuples $b(w) \ne b(w')$, since $\Delta \ge 1$.
+
+For each $j = 1,\dots,a$, take the principal logarithm $z_j := \Log(g^{kw_j})$ (with $\ImPart z_j \in (-\pi, \pi]$) and set $V_j := \exp(z_j / \Delta)$.
+Then $V_j^\Delta = g^{kw_j}$ and $\log |V_j| = \ell_{w_j}/\Delta \in [-R_a, 0]$, so
+\[
+  e^{-R_a} \le |V_j| \le 1 \qquad (1 \le j \le a).
+\]
+For every $w \in I_0 \cap U_a$, comparing $\Delta$-th powers shows $\bigl(g^{kw} \prod_{j=1}^a V_j^{-b_j(w)}\bigr)^\Delta = 1$, so there exists a $\Delta$-th root of unity $\xi_w$ with
+\[
+  g^{kw} = \xi_w \prod_{j=1}^{a} V_j^{b_j(w)}.
+\]
+Choose one $\Delta$-th root $\tilde g_i$ of each $g_i$ ($1 \le i \le r$) and a primitive $\Delta$-th root of unity $\zeta_\Delta$.
+Because $\bigl(\prod_{i=1}^r \tilde g_i^{k (w_j)_i}\bigr)^\Delta = g^{kw_j} = V_j^\Delta$, there exists an integer $e_j \in \{0,\dots,\Delta - 1\}$ such that
+\[
+  V_j = \zeta_\Delta^{e_j} \prod_{i=1}^{r} \tilde g_i^{k(w_j)_i} \qquad (1 \le j \le a).
+\]
+
+We verify the hypotheses of \Cref{thm:qeg-freeze} with $s_0 = a \le r$, $r_0 = r + 1$, and bases $(\alpha_1,\dots,\alpha_{r+1}) = (\tilde g_1,\dots,\tilde g_r, \zeta_\Delta)$:
+\begin{itemize}
+  \item All $\alpha_\ell$ and all products $c_{v_0 + w}\xi_w$ lie in $K' := K(\tilde g_1,\dots,\tilde g_r, \zeta_\Delta)$, whose degree is at most $[K:\Q]\,\Delta^r\,\varphi(\Delta) \le B \Delta^{r+1} \le R_a^{O_r(1)}$.
+  \item Heights obey $h(\tilde g_i) = h(g_i)/\Delta \le B \le R_a$, $h(\zeta_\Delta) = 0$, and $h(c_{v_0 + w}\xi_w) = h(c_{v_0 + w}) \le B \le R_a$.
+  \item The exponent matrix entries satisfy $|k(w_j)_i| \le 2B k \le 2B e^B \le e^{3 R_a}$ (as $\log(2+k) \le B \le R_a$) and $0 \le e_j < \Delta \le e^{O_r(R_a)}$.
+  \item The values $V_j$ satisfy $|V_j|, |V_j|^{-1} \le e^{R_a}$.
+\end{itemize}
+Set $D_{\max} := \max_{w \in I_0 \cap U_a} \|b(w)\|_\infty \le a!(2B)^a$ and multiply $S_{U_a}$ by the clearing monomial $V^{\mathbf{D}} := \prod_{j=1}^a V_j^{D_{\max}}$:
+\[
+  P(V_1,\dots,V_a) := V^{\mathbf{D}} S_{U_a}
+  = \sum_{w \in I_0 \cap U_a} (c_{v_0 + w}\xi_w) \prod_{j=1}^{a} V_j^{b_j(w) + D_{\max}}.
+\]
+This is an ordinary polynomial in $V_1,\dots,V_a$ of total degree at most $2 a D_{\max} = R_a^{O_r(1)}$.
+Since distinct $w \in I_0 \cap U_a$ give distinct exponent tuples $b(w)$ and $0 \in I_0 \cap U_a$ contributes the nonzero term $c_{v_0}\xi_0 V^{\mathbf{D}}$, the polynomial $P$ is formally nonzero; moreover $P(V_1,\dots,V_a) = V^{\mathbf{D}} S_{U_a} \ne 0$.
+Choosing $X = R_a^{C_0(r)}$ to dominate all degree, height, and exponent bounds above, \Cref{thm:qeg-freeze} gives $|P(V_1,\dots,V_a)| > \exp(-X^{b_{\mathrm{fr}}(a, r+1)})$.
+Because $|V_j| \le 1$ for every $j$, we have $|V^{\mathbf{D}}| \le 1$ and therefore
+\[
+  |S_{U_a}| = \frac{|P(V_1,\dots,V_a)|}{|V^{\mathbf{D}}|} \ge |P(V_1,\dots,V_a)| > \exp\bigl(-R_a^{C_1(r)}\bigr)
+\]
+for $C_1(r) := C_0(r) \max_{1 \le a \le r} b_{\mathrm{fr}}(a, r+1) \ge 8$.
+\end{proof}
+
+We now complete the loop.
+If $I_0 \subseteq U_a$, then $S_{U_a} = \widetilde{S}$, so $|\widetilde{S}| > \exp(-R_a^{C_1(r)})$ and we stop.
+Otherwise, if $\sum_{w \in I_0 \setminus U_a} |c_{v_0 + w} g^{kw}| \le \tfrac{1}{2}\exp(-R_a^{C_1(r)})$, then the triangle inequality yields
+\[
+  |\widetilde{S}| \ge |S_{U_a}| - \tfrac{1}{2}\exp\bigl(-R_a^{C_1(r)}\bigr) > \tfrac{1}{2}\exp\bigl(-R_a^{C_1(r)}\bigr),
+\]
+and again we stop.
+In the remaining case, there exists $w_{a+1} \in I_0 \setminus U_a$ with
+\[
+  |c_{v_0 + w_{a+1}}|\, e^{\ell_{w_{a+1}}} > \frac{1}{2|I|}\exp\bigl(-R_a^{C_1(r)}\bigr).
+\]
+By~\eqref{eq:prod-formula}, $|c_{v_0 + w_{a+1}}| \le \exp(B^2)$, and $\ell_{w_{a+1}} \le 0$, so
+\[
+  |\ell_{w_{a+1}}| = -\ell_{w_{a+1}} < R_a^{C_1(r)} + B^2 + \log(2B).
+\]
+Appending $w_{a+1}$ strictly increases $\dim_{\Q} U_a$, and setting $R_{a+1} := R_a + \lceil R_a^{C_1(r)} + B^2 + \log(2B) \rceil$ preserves the inductive invariant.
+Because $a \le r$, the loop stops after at most $r$ enlargements with final budget $R_a \le B^{O_r(1)}$, giving $|\widetilde{S}| > \tfrac{1}{2}\exp(-R_a^{C_1(r)}) > \exp(-B^{C_{\mathrm{nc}}(r)})$ for a computable $C_{\mathrm{nc}}(r)$ depending only on $r$.
+Multiplying by $|g^{kv_0}| = \max_{v \in I} |g^{kv}|$ yields~\eqref{eq:noncancel}.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:sign-pos}(i)}{Theorem 1.6(i)}: Binary-Index Sign Evaluation in \texorpdfstring{$\mathsf{P}$}{P}}\label{subsec:binary-sign}
+
+\begin{proof}[Proof of \Cref{thm:sign-pos}(i)]
+Merge identical bases $\lambda_j$ and delete zero polynomials $P_j$; if none remain, return $(0,0)$.
+Apply \Cref{lem:basis-period} in deterministic $\poly_r(L)$ bit time to obtain $g = (g_1,\dots,g_p)$ ($0 \le p \le r$), $T = L^{O_r(1)}$, and $v_1,\dots,v_s \in \Z^p$ with $\max_i \|v_i\|_\infty = L^{O_r(1)}$ and $\lambda_i^T = g^{v_i}$.
+
+Given $n \in \N$ in binary, divide $n$ by $T$ to write $n = t + Tk$ with $0 \le t < T$ and $k \in \N$ of bit length $\bits(k) \le \bits(n)$.
+Compute the dense polynomials $Q_v(k) = \sum_{j : v_j = v} \lambda_j^t P_j(t + Tk) \in K[k]$ as in Step~1 of \Cref{thm:skolem} (coefficient bit length $L^{O_r(1)}$) and evaluate each $Q_v(k) \in K$ at the binary integer $k$.
+Because $\deg Q_v \le L$ and $\bits(k^a) \le L \bits(k)$, each evaluated coefficient $Q_v(k) \in K$ is computed in deterministic $\poly_r(L + \log(2+n))$ bit time and has power-basis coordinate bit length $M_n = \poly_r(L + \log(2+n))$.
+If every $Q_v(k) = 0$, return $(0,0)$ immediately.
+
+If $p = 0$, then $u_n = Q_{()}(k) \in K^\times$ is a single element of $K$.
+Writing $\delta_1 := 2\RePart(\iota(u_n)) = \overline{\iota(u_n)} - \iota(-u_n)$ and $\delta_2 := -2\ii\ImPart(\iota(u_n)) = \overline{\iota(u_n)} - \iota(u_n)$, \Cref{lem:field-arith}(iv) tests whether $\delta_1 = 0$ and whether $\delta_2 = 0$; whenever nonzero, the same proof guarantees $|\delta_j| \ge 2^{-Q}$ with $Q = O(D^2(D M_n + L))$, so approximating $\iota(\theta)$ to $Q + M_n + O(DL)$ bits evaluates both $\sgn(\RePart u_n)$ and $\sgn(\ImPart u_n)$ in deterministic $\poly_r(L + \log(2+n))$ bit time.
+
+Now assume $1 \le p \le r$.
+Set $s_0 := 2p \le 2r$, $r_0 := p \le r$, bases $a_\ell := g_\ell \in K^\times$ ($1 \le \ell \le p$), and binary exponent matrix
+\[
+  M := \begin{pmatrix} k I_p \\ -k I_p \end{pmatrix} \in \Z^{(2p) \times p},
+\]
+so that $x_j = g_j^k$ and $x_{p+j} = g_j^{-k}$ ($1 \le j \le p$).
+Splitting each exponent vector $v \in E$ into its nonnegative positive and negative parts $v = v^+ - v^-$ ($v^+, v^- \in \N^p$), we express
+\[
+  u_n = \sum_{v \in E} Q_v(k) \prod_{j=1}^{p} x_j^{v_j^+} x_{p+j}^{v_j^-} =: P(x_1,\dots,x_{2p}).
+\]
+The polynomial $P \in K[X_1,\dots,X_{2p}]$ is nonzero and explicit in the fixed variable count $2p \le 2r$, with total degree at most $p \max_{v \in E} \|v\|_\infty = L^{O_r(1)}$ and at most $L$ monomials.
+All bases $g_1,\dots,g_p$ and coefficients $Q_v(k)$ lie in the single number field $K = \Q(\theta)$ of degree $D \le L$, whose heights, moduli, zero tests, and approximations satisfy every polynomial requirement of \Cref{thm:qeg-sign} by \Cref{lem:field-arith}.
+Invoking \Cref{thm:qeg-sign} computes $\sgn(\RePart u_n)$ and $\sgn(\ImPart u_n)$ in deterministic $\poly_r(L + \log(2+n))$ bit time.
+
+For a non-degenerate integer LRS, preprocessing via \Cref{lem:min-rec} (returning $0$ directly for $n \ge d$ in the eventually zero case, and reading $u_n$ directly for $n < e$) and \Cref{prop:splitting-field} reduces to the common-field case in deterministic $\poly_r(L)$ bit time.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:sign-pos}(ii)}{Theorem 1.6(ii)}: Constant-Amplitude Positivity via Field-Internal Polar Doubling}\label{subsec:constant-amp}
+
+\begin{proof}[Proof of \Cref{thm:sign-pos}(ii)]
+Merge identical bases $\lambda_j$ and delete zero coefficients.
+If no terms survive, $u_n \equiv 0$: weak Ultimate Positivity and weak Positivity hold (with threshold $N = 0$), while strict Ultimate Positivity and strict Positivity fail.
+Assume henceforth that $s \ge 1$ nonzero constant-amplitude terms survive, $u_n = \sum_{j=1}^s c_j \lambda_j^n$ with $c_j \in K^\times$.
+By \Cref{lem:conj-closure}, because $u_n \in \R$ for all $n \in \N$, the surviving set $\{\lambda_1,\dots,\lambda_s\}$ is closed under complex conjugation; in particular, for every $j$ we can identify in deterministic $\poly(L)$ bit time the unique index $j'$ such that $\overline{\iota(\lambda_j)} = \iota(\lambda_{j'})$, so $\overline{\lambda_j} \in K^\times$ already lies in the \emph{original} field $K$.
+
+\paragraph{Step 1: Field-internal polar doubling.}
+Apply \Cref{lem:basis-period} to $\{\lambda_1,\dots,\lambda_s\}$ to obtain a modulo-torsion independent subtuple $g = (g_1,\dots,g_p)$ ($0 \le p \le r$) drawn from $\{\lambda_1,\dots,\lambda_s\}$, a period $T = L^{O_r(1)}$, and vectors $v_1,\dots,v_s \in \Z^p$ with $\lambda_i^T = g^{v_i}$.
+Because each $g_j$ is one of the surviving $\lambda_i$'s, its conjugate $\overline{g_j}$ already belongs to $K^\times$.
+Define, entirely inside $K^\times$,
+\begin{equation}\label{eq:polar-double}
+  \varrho_j := g_j \overline{g_j} = |g_j|^2 \in K \cap \R_{>0}, \qquad
+  \tilde\beta_j := \frac{g_j}{\overline{g_j}} = \left(\frac{g_j}{|g_j|}\right)^2 \in K \cap S^1
+  \qquad (1 \le j \le p).
+\end{equation}
+Then $g_j^2 = \varrho_j \tilde\beta_j$, and each $\varrho_j, \tilde\beta_j$ has common-denominator bit length at most $L' := O(D^2 L) = O(L^3)$ by \Cref{lem:field-arith}(ii)--(iii).
+
+Because $\rk\langle \tilde\beta_1,\dots,\tilde\beta_p \rangle \le p \le r$, we apply \Cref{lem:basis-period} a second time—still inside the \emph{same} number field $K$, with bit-length bound $L' = O(L^3)$—to $\{\tilde\beta_1,\dots,\tilde\beta_p\}$ (when $p = 0$, this immediately gives $q = 0$ and $T' = 1$).
+This returns a modulo-torsion independent subtuple $a = (a_1,\dots,a_q)$ ($0 \le q \le p \le r$) of unit-modulus elements in $K \cap S^1$, a positive integer $T' = (L')^{O_r(1)} = L^{O_r(1)}$, and vectors $w_1,\dots,w_p \in \Z^q$ with $\max_j \|w_j\|_\infty = L^{O_r(1)}$ and $\tilde\beta_j^{T'} = a^{w_j}$.
+
+Set the refined common period $T^* := 2 T T' = L^{O_r(1)}$.
+On each residue class $n = t^* + T^* m$ ($0 \le t^* < T^*$, $m \in \N$), write $\lambda_i^{T^*} = (g_1^{2T'})^{(v_i)_1} \cdots (g_p^{2T'})^{(v_i)_p} = \rho_i \cdot a^{u_i}$, where
+\[
+  \rho_i := (\varrho^{v_i})^{T'} = |\lambda_i|^{T^*} \in K \cap \R_{>0}, \qquad
+  u_i := \sum_{j=1}^{p} (v_i)_j\, w_j \in \Z^q.
+\]
+Note that both $\rho_i$ and $u_i$ depend only on $v_i$, and $\|u_i\|_\infty \le p (\max_i \|v_i\|_\infty)(\max_j \|w_j\|_\infty) = L^{O_r(1)}$.
+Furthermore, if two vectors $v_i, v_{i'}$ satisfy both $\rho_i = \rho_{i'}$ and $u_i = u_{i'}$, then $g^{2T'(v_i - v_{i'})} = 1$, forcing $v_i = v_{i'}$ by modulo-torsion independence of $g$.
+Grouping terms first by equal modulus $\rho$ (tested via \Cref{lem:field-arith}(iv) since $\rho_i \in K \cap \R_{>0}$ has common-denominator bit length $L^{O_r(1)}$) and then by equal phase vector $u \in \Z^q$, and deleting zero merged coefficients, we obtain on each residue class $t^*$
+\begin{equation}\label{eq:torus-layers}
+  u_{t^* + T^* m} = \sum_{\rho \in \mathcal{R}_{t^*}} \rho^m\, F_{t^*, \rho}(a^m), \qquad
+  F_{t^*, \rho}(Z) := \sum_{u \in U_{t^*, \rho}} d_{t^*, \rho, u}\, Z^u,
+\end{equation}
+where $d_{t^*, \rho, u} := \sum_{i : \rho_i = \rho,\, u_i = u} c_i \lambda_i^{t^*} \in K^\times$ has bit length $L^{O_r(1)}$ and $\sum_{\rho \in \mathcal{R}_{t^*}} |U_{t^*,\rho}| \le s \le L$.
+For each modulus $\rho \in \mathcal{R}_{t^*}$, because conjugate terms share the same modulus $|\overline{\lambda_i}| = |\lambda_i|$, the subsum $\rho^m F_{t^*, \rho}(a^m)$ is real-valued for every $m \in \N$.
+Because $a_1,\dots,a_q \in S^1$ are multiplicatively independent modulo roots of unity, every tail $\{a^m : m \ge m_0\}$ is dense in the $q$-torus $\T^q = (S^1)^q$ (by Kronecker's theorem; for $q = 0$, $\T^0 = \{1\}$).
+By continuity, $F_{t^*, \rho}(Z) \in \R$ for all $Z \in \T^q$.
+
+\paragraph{Step 2: Deciding Ultimate Positivity on the torus $\T^q$.}
+Fix a residue class $t^* \in \{0,\dots,T^*-1\}$.
+If $\mathcal{R}_{t^*} = \varnothing$, then $u_{t^* + T^* m} \equiv 0$: this class is compatible with weak Ultimate Positivity (threshold $m = 0$) and immediately refutes strict Ultimate Positivity.
+
+Suppose $\mathcal{R}_{t^*} \ne \varnothing$, and let $\rho_* := \max \mathcal{R}_{t^*}$ be the unique largest modulus (found by pairwise comparisons in $K \cap \R_{>0}$ via \Cref{lem:field-arith}(iv)).
+We claim that on this residue class, weak (and equivalently strict) Ultimate Positivity holds if and only if
+\begin{equation}\label{eq:torus-nonneg}
+  F_{t^*, \rho_*}(Z) \ge 0 \qquad \text{for all } Z \in \T^q.
+\end{equation}
+Indeed, if there exists $Z_0 \in \T^q$ with $F_{t^*, \rho_*}(Z_0) < 0$, then by continuity $F_{t^*, \rho_*}(Z) \le -\eta < 0$ on a nonempty open neighborhood $W \subseteq \T^q$.
+By density of $\{a^m\}$ in $\T^q$, infinitely many $m \in \N$ satisfy $a^m \in W$; since $\sum_{\rho < \rho_*} (\rho/\rho_*)^m |F_{t^*, \rho}(a^m)| \to 0$ as $m \to \infty$, we get $u_{t^* + T^* m} < 0$ for infinitely many $m$, refuting Ultimate Positivity.
+The converse—together with an explicit binary threshold $M_1(t^*)$ beyond which $u_{t^* + T^* m} > 0$ strictly—is proved in Step~3.
+
+To decide~\eqref{eq:torus-nonneg} in deterministic $\poly_r(L)$ bit time, parameterize $Z_j = x_j + \ii y_j$ ($x_j, y_j \in \R$, $x_j^2 + y_j^2 = 1$, $Z_j^{-1} = x_j - \ii y_j$) for $1 \le j \le q$, and introduce \emph{two} additional real variables $(\alpha, \beta)$ to bind the primitive element $\iota(\theta) = \alpha + \ii\beta$ via the polynomial equations $\RePart f_\theta(\alpha + \ii\beta) = 0$, $\ImPart f_\theta(\alpha + \ii\beta) = 0$ and the isolating rectangle constraints $a_1 < \alpha < a_2 \land b_1 < \beta < b_2$ from \Cref{def:cf-model}.
+Substituting $\iota(\theta) = \alpha + \ii\beta$ into each coefficient $d_{t^*, \rho_*, u} = \sum_{j=0}^{D-1} q_{u,j} (\alpha + \ii\beta)^j$ and taking the real part produces an explicit rational polynomial $\widetilde{F}(\alpha,\beta,x_1,y_1,\dots,x_q,y_q)$ in at most $2q + 2 \le 2r + 2$ real variables, of total degree at most $D + q \max \|u\|_\infty = L^{O_r(1)}$ and coefficient bit length $L^{O_r(1)}$.
+Because $\RePart f_\theta = \ImPart f_\theta = 0$ inside $R_\theta$ pins $(\alpha,\beta)$ uniquely to $\iota(\theta)$ and $F_{t^*,\rho_*}$ is real on $\T^q$, condition~\eqref{eq:torus-nonneg} fails if and only if the existential sentence
+\[
+  \exists\,\alpha,\beta,x_1,y_1,\dots,x_q,y_q \in \R:\;
+  \Bigl(\RePart f_\theta = 0 \land \ImPart f_\theta = 0 \land (\alpha,\beta) \in R_\theta \land \bigwedge_{j=1}^q (x_j^2 + y_j^2 = 1) \land \widetilde{F} < 0\Bigr)
+\]
+holds.
+This sentence has at most $2r + 2$ variables, at most $r + 7$ polynomial atoms, degree $L^{O_r(1)}$, and coefficient bit length $L^{O_r(1)}$; by fixed-dimension decision for the existential theory of the reals~\cite{Renegar92,BPR06}, its truth value is decided in deterministic $\poly_r(L)$ bit time.
+
+\paragraph{Step 3: Computing an explicit binary threshold $M_1(t^*)$.}
+Assume~\eqref{eq:torus-nonneg} holds on every nonempty class $t^*$.
+Fix one such $t^*$.
+Applying \Cref{thm:skolem} to the leading layer $m \mapsto F_{t^*, \rho_*}(a^m) = \sum_{u \in U_{t^*,\rho_*}} d_{t^*, \rho_*, u} a^{mu}$ (which has constant nonzero coefficients $d_{t^*, \rho_*, u}$, modulo-torsion independent bases $a_1,\dots,a_q$, and distinct exponent vectors $u$, hence neither an identically zero class nor any simultaneous polynomial root) yields a computable numerical bound $M_0 = L^{O_r(1)}$ such that $F_{t^*, \rho_*}(a^m) \ne 0$—and hence $F_{t^*, \rho_*}(a^m) > 0$ by~\eqref{eq:torus-nonneg}—for all $m > M_0$.
+
+If $\mathcal{R}_{t^*} = \{\rho_*\}$, then $u_{t^* + T^* m} = \rho_*^m F_{t^*, \rho_*}(a^m) > 0$ already for all $m \ge M_1(t^*) := M_0 + 1$.
+Otherwise let $\rho_2 := \max(\mathcal{R}_{t^*} \setminus \{\rho_*\}) < \rho_*$.
+Let $B_0 = L^{O_r(1)} \ge 2$ be a computable integer bounding $D$, $s$, $\max \|u\|_\infty$, and the logarithmic heights of all $a_j$, $d_{t^*, \rho, u}$, and $\rho \in \mathcal{R}_{t^*}$ (using \Cref{lem:field-arith}(i)).
+Set $C_r := \max_{0 \le q' \le r} C_{\mathrm{nc}}(q') \ge 1$.
+Applying \Cref{lem:noncancel} to $F_{t^*,\rho_*}(a^m) \ne 0$ (where $|a^{mu}| = 1$ for every $u$) with real budget $B := B_0 + \log(2+m) \ge 2$, every $m > M_0$ obeys
+\[
+  F_{t^*, \rho_*}(a^m) > \exp\bigl(-(B_0 + \log(2+m))^{C_r}\bigr).
+\]
+Meanwhile, $1 - \rho_2/\rho_* = (\rho_* - \rho_2)/\rho_* \in K \cap (0,1)$ has height at most $3 B_0 + \log 2$, so~\eqref{eq:prod-formula} gives
+\[
+  \log\frac{\rho_*}{\rho_2} \ge 1 - \frac{\rho_2}{\rho_*} \ge \exp\bigl(-D(3B_0 + \log 2)\bigr) \ge e^{-Q_1},
+\]
+with $Q_1 := \lceil D(3B_0 + 1) \rceil = L^{O_r(1)}$.
+Since $\sum_{\rho < \rho_*} |U_{t^*,\rho}| \le s$, the lower layers satisfy
+\[
+  \sum_{\rho < \rho_*} \left(\frac{\rho}{\rho_*}\right)^m |F_{t^*,\rho}(a^m)|
+  \le s\, e^{D B_0} \left(\frac{\rho_2}{\rho_*}\right)^m
+  \le \exp\bigl(Q_2 - m e^{-Q_1}\bigr),
+\]
+where $Q_2 := \lceil D B_0 + \log(1 + s) \rceil = L^{O_r(1)}$.
+Set the exact integer threshold
+\[
+  M_1(t^*) := \max\Bigl(M_0 + 1,\; 2,\; 2\cdot 3^{Q_1}\bigl(Q_2 + 1 + (2B_0)^{C_r}\bigr),\; 8\cdot 3^{2Q_1} (4 C_r)^{2 C_r}\Bigr).
+\]
+Since $3^{Q_1} > e^{Q_1}$, we verify $m e^{-Q_1} \ge Q_2 + 1 + (B_0 + \log(2+m))^{C_r}$ for every $m \ge M_1(t^*)$:
+if $\log(2+m) \le B_0$, then $m e^{-Q_1} > 2(Q_2 + 1 + (2B_0)^{C_r}) \ge Q_2 + 1 + (B_0 + \log(2+m))^{C_r}$;
+if $\log(2+m) > B_0$, then $\log(2+m) < 2C_r (2+m)^{1/(2C_r)}$ yields $(B_0 + \log(2+m))^{C_r} < (4C_r)^{C_r}\sqrt{2m}$ (for $m \ge 2$), while $\tfrac{1}{2}m e^{-Q_1} > Q_2 + 1$ and $\tfrac{1}{2}m e^{-Q_1} > (4C_r)^{C_r}\sqrt{2m}$ by the last two arguments of the maximum.
+Thus for every $m \ge M_1(t^*)$,
+\[
+  \sum_{\rho < \rho_*} \left(\frac{\rho}{\rho_*}\right)^m |F_{t^*,\rho}(a^m)| < F_{t^*, \rho_*}(a^m),
+\]
+so $u_{t^* + T^* m} > 0$ strictly.
+The binary bit length of $M_1(t^*)$ is $O(Q_1 + C_r \log(B_0 + C_r) + \log(M_0 + 2)) = L^{O_r(1)}$.
+Setting $N := \max_{0 \le t^* < T^*} (t^* + T^* M_1(t^*))$ (with $M_1(t^*) = 0$ for identically zero classes in weak Ultimate Positivity) returns the required binary threshold in deterministic $\poly_r(L)$ bit time.
+
+\paragraph{Step 4: $\clsCoNP$ membership for weak and strict Positivity.}
+To decide whether $u_n \ge 0$ (respectively $u_n > 0$) for all $n \in \N$, first run the deterministic $\poly_r(L)$-time Ultimate Positivity procedure (weak or strict).
+If it rejects, immediately reject Positivity.
+Otherwise we obtain a binary threshold $N$ of bit length $L^{O_r(1)}$ such that $u_n \ge 0$ (respectively $u_n > 0$) for all $n \ge N$.
+A counterexample to Positivity then exists if and only if there exists $n \in \{0,\dots,N-1\}$ with $u_n < 0$ (respectively $u_n \le 0$).
+Nondeterministically guessing such a binary index $n < N$ (length $L^{O_r(1)}$) and checking $\sgn(u_n)$ in deterministic $\poly_r(L)$ bit time via \Cref{thm:sign-pos}(i) places both weak and strict Positivity in $\clsCoNP$.
+For non-degenerate integer LRS, \Cref{lem:min-rec} and \Cref{prop:splitting-field} reduce directly to the common-field model (handling the eventually zero case and the stripped prefix $u_0,\dots,u_{e-1}$ directly).
+\end{proof}
+
+\begin{remark}[Rank $r \le 1$ and single-modulus constant-amplitude sequences]\label{rem:single-layer}
+Notice from Step~3 of the proof above that whenever every nonempty residue class has only a single modulus layer ($|\mathcal{R}_{t^*}| = 1$), weak Positivity holds if and only if~\eqref{eq:torus-nonneg} holds on every nonempty class—already decidable in $\clsP$—and strict Positivity additionally checks that $\mathcal{Z}(u) = \varnothing$ via \Cref{thm:skolem}, also in $\clsP$.
+In particular, for constant-amplitude real-valued sequences of multiplicative rank $r \le 1$, conjugate closure implies that $\varrho_1 = g_1\overline{g_1}$ and $\tilde\beta_1 = g_1/\overline{g_1}$ cannot both be non-torsion, so every rank-$1$ constant-amplitude sequence either has root-of-unity phases (covered in $\clsP$ by \Cref{thm:sign-pos}(iii)) or has all bases of modulus~$1$ (a single modulus layer, also in $\clsP$).
+\end{remark}

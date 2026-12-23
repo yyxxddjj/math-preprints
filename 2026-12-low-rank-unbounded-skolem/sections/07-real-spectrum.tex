@@ -1,0 +1,234 @@
+\section{All-Real and Root-of-Unity-Phase Positivity}\label{sec:real-spectrum}
+
+We now prove \Cref{thm:sign-pos}(iii) and \Cref{cor:int-real}, establishing deterministic polynomial-bit-time Positivity, Strict Positivity, Ultimate Positivity, and complete negative-index enumeration in $\clsFP$ for all-real and root-of-unity-phase spectra with \emph{arbitrary multiplicities}.
+Our algorithm relies solely on the binary-index sign oracle of \Cref{thm:sign-pos}(i) combined with a shift-differencing tower and a Rolle real-zero bound, avoiding compact-box quantifier elimination (QEG~III) altogether.
+
+\subsection{Positive-Base Reduction and Elementary Tail Threshold}\label{subsec:pos-base-tail}
+
+Consider a real-valued instance $u_n = \sum_{j=1}^s P_j(n)\lambda_j^n$ in the common-field model (\Cref{def:cf-model}) of rank at most $r$, where (after merging equal bases and deleting zero polynomials) every surviving base $\lambda_j$ has root-of-unity phase, i.e., $\lambda_j/|\lambda_j|$ is a root of unity (which includes all-real bases).
+If $s = 0$ (no terms survive), then $u_n \equiv 0$, which is handled immediately: weak Positivity and weak Ultimate Positivity hold (threshold $N = 0$), strict Positivity and strict Ultimate Positivity fail, $\{n : u_n < 0\} = \varnothing$, and $\{n : u_n \le 0\} = \N$.
+Assume henceforth that $s \ge 1$.
+
+Apply \Cref{lem:basis-period} to $\{\lambda_1,\dots,\lambda_s\}$ to obtain a modulo-torsion independent subtuple $g = (g_1,\dots,g_p)$ ($0 \le p \le r$) drawn from $\{\lambda_1,\dots,\lambda_s\}$, a period $T = L^{O_r(1)}$, and vectors $v_1,\dots,v_s \in \Z^p$ with $\lambda_i^T = g^{v_i}$.
+By \Cref{lem:conj-closure}, for each surviving $\lambda_i$ its complex conjugate $\overline{\lambda_i} = \lambda_{i'}$ also appears in the surviving list (and hence lies in $K^\times$).
+Because $\lambda_i/|\lambda_i|$ is a root of unity, the ratio $\lambda_i/\overline{\lambda_i} = (\lambda_i/|\lambda_i|)^2$ is a root of unity in $K$.
+Therefore
+\[
+  g^{v_i - v_{i'}} = \frac{\lambda_i^T}{\overline{\lambda_i}^T} = \left(\frac{\lambda_i}{\overline{\lambda_i}}\right)^T
+\]
+is a root of unity.
+Since $g_1,\dots,g_p$ are multiplicatively independent modulo torsion, this forces $v_i = v_{i'}$, whence $\lambda_i^T = \overline{\lambda_i}^T = \overline{\lambda_i^T} \in \R^\times$ for every $i = 1,\dots,s$.
+
+Now define the positive real generator tuple $\varrho = (\varrho_1,\dots,\varrho_p)$ inside $K^\times$:
+\begin{equation}\label{eq:pos-gens}
+  \varrho_j := g_j \overline{g_j} = |g_j|^2 \in K \cap \R_{>0} \qquad (1 \le j \le p).
+\end{equation}
+We verify two key properties:
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For every $i \in \{1,\dots,s\}$, since $g^{v_i} = \lambda_i^T \in \R^\times$, we have
+  \[
+    \lambda_i^{2T} = (\lambda_i^T)^2 = |g^{v_i}|^2 = \prod_{j=1}^{p} |g_j|^{2(v_i)_j} = \varrho^{v_i} \in K \cap \R_{>0}.
+  \]
+  (Note that replacing $g_j$ by $\varrho_j = |g_j|^2$ avoids the pitfall that individual $g_j^2$ need not be real when $g_j$ has a non-real root-of-unity phase.)
+  \item The tuple $\varrho = (\varrho_1,\dots,\varrho_p)$ is multiplicatively independent: if $\varrho^w = 1$ for $w \in \Z^p$, then $|g^w|^2 = 1$, and because every $g_j$ has root-of-unity phase so does $g^w$, forcing $g^w$ to be a root of unity and hence $w = 0$.
+\end{enumerate}
+
+Splitting $\N$ into the $2T = L^{O_r(1)}$ pairwise disjoint residue classes $n = t + (2T)k$ ($0 \le t < 2T$, $k \in \N$) and merging equal vectors $v_i = v$ yields
+\begin{equation}\label{eq:pos-branch}
+  F(k) := u_{t + 2Tk} = \sum_{i=1}^{s'} Q_i(k)\,\gamma_i^k,
+  \qquad \gamma_i := \varrho^{v^{(i)}} \in K \cap \R_{>0},
+\end{equation}
+where we delete identically zero $Q_i(k)$ and sort the remaining $s' \le s \le L$ bases strictly in descending order $\gamma_1 > \gamma_2 > \dots > \gamma_{s'} > 0$ (distinct by independence of $\varrho$, and sorted in deterministic $\poly_r(L)$ bit time via \Cref{lem:field-arith}(iv)).
+Because $F(k) \in \R$ for all $k \in \N$ and the positive real bases $\gamma_i$ are distinct, confluent Vandermonde independence implies that every surviving polynomial $Q_i(k) \in K[k]$ takes real values under $\iota$ (i.e., all its coefficients lie in $K \cap \R$).
+Each $\gamma_i$ (computed sequentially by \Cref{lem:field-arith}(ii)--(iii)) and each coefficient of $Q_i(k)$ has common-denominator power-basis bit length $M_0 = L^{O_r(1)}$.
+
+\begin{lemma}[Elementary tail threshold for positive real bases]\label{lem:real-tail}
+On any nonempty branch~\eqref{eq:pos-branch} ($s' \ge 1$), the ultimate sign of $F(k)$ as $k \to \infty$ equals $\sigma_\infty := \sgn(\lc(Q_1)) \in \{-1, +1\}$, and one can compute in deterministic $\poly_r(L)$ bit time an integer $N_t \in \N$ of binary bit length $L^{O_r(1)}$ such that $\sgn(F(k)) = \sigma_\infty$ for all $k \ge N_t$.
+\end{lemma}
+
+\begin{proof}
+Compute $\sigma_\infty = \sgn(\lc(Q_1))$ in deterministic $\poly_r(L)$ bit time by \Cref{lem:field-arith}(iv).
+Let $d_i := \deg Q_i \le L$, and let $B_1 = L^{O_r(1)} \ge 2$ be a computable integer bounding $D$, $s'$, $\max_i (d_i + 1)$, and the absolute logarithmic heights of all $\gamma_i$ and all coefficients of all $Q_i$ (\Cref{lem:field-arith}(i)).
+By~\eqref{eq:prod-formula}, every nonzero coefficient $\alpha$ of every $Q_i$ obeys $e^{-D B_1} \le |\alpha| \le e^{D B_1}$.
+
+Set $K_1 := 1$ if $d_1 = 0$, and $K_1 := 2(d_1 + 1) \cdot 3^{2 D B_1}$ if $d_1 \ge 1$.
+For $Q_1(k) = \sum_{a=0}^{d_1} \alpha_{1,a} k^a$, when $d_1 = 0$ we trivially have $|Q_1(k)| = |\lc(Q_1)| \ge e^{-D B_1}$ and $\sgn(Q_1(k)) = \sigma_\infty$ for all $k \ge 0$; when $d_1 \ge 1$ and $k \ge K_1$,
+\[
+  \sum_{a=0}^{d_1 - 1} |\alpha_{1,a}| k^a
+  \le d_1 e^{D B_1} k^{d_1 - 1}
+  \le \frac{1}{2} e^{-D B_1} k^{d_1}
+  \le \frac{1}{2} |\lc(Q_1)| k^{d_1},
+\]
+so in both cases $|Q_1(k)| \ge \tfrac{1}{2} e^{-D B_1}$ and $\sgn(Q_1(k)) = \sigma_\infty$ for all $k \ge K_1$.
+If $s' = 1$, then $N_t := K_1$ already suffices.
+
+If $s' \ge 2$, then $1 - \gamma_2/\gamma_1 = (\gamma_1 - \gamma_2)/\gamma_1 \in K \cap (0,1)$ has height at most $3 B_1 + \log 2$, so~\eqref{eq:prod-formula} gives
+\[
+  \log\frac{\gamma_1}{\gamma_2} \ge 1 - \frac{\gamma_2}{\gamma_1} \ge \exp\bigl(-D(3B_1 + \log 2)\bigr) \ge e^{-A_1},
+\]
+with $A_1 := \lceil D(3B_1 + 1) \rceil = L^{O_r(1)}$.
+For all $k \ge 1$, the lower terms satisfy
+\[
+  \sum_{i=2}^{s'} |Q_i(k)| \left(\frac{\gamma_i}{\gamma_1}\right)^k
+  \le s' (L+1) e^{D B_1} (1 + k)^L \exp(-k e^{-A_1})
+  \le \exp\bigl(A_2 + L \log(1+k) - k e^{-A_1}\bigr),
+\]
+where $A_2 := \lceil D B_1 + \log(s'(L+1)) \rceil = L^{O_r(1)}$.
+Observe that $\log(1+k) < \sqrt{2k}$ for every $k \ge 1$ (it holds at $k = 1$, and $\tfrac{d}{dk}(\sqrt{2k} - \log(1+k)) = \tfrac{1+k-\sqrt{2k}}{\sqrt{2k}(1+k)} > 0$ since $(1+k)^2 > 2k$).
+Setting
+\[
+  N_t := \max\Bigl(K_1,\; 1,\; 2\cdot 3^{A_1}(A_2 + D B_1 + 1),\; 8 L^2 \cdot 3^{2 A_1}\Bigr)
+\]
+gives, for every $k \ge N_t$, both $\tfrac{1}{2} k e^{-A_1} > A_2 + D B_1 + 1$ and $\tfrac{1}{2} k e^{-A_1} > L\sqrt{2k} > L\log(1+k)$, whence
+\[
+  \sum_{i=2}^{s'} |Q_i(k)| \left(\frac{\gamma_i}{\gamma_1}\right)^k < e^{-D B_1 - 1} < \frac{1}{2} e^{-D B_1} \le |Q_1(k)|.
+\]
+Hence $\sgn(F(k)) = \sgn(Q_1(k)) = \sigma_\infty$ for all $k \ge N_t$, and $\bits(N_t) = O(A_1 + D B_1 + \log L) = L^{O_r(1)}$.
+\end{proof}
+
+\subsection{Shift-Differencing Tower and Rolle Real-Zero Pruning}\label{subsec:shift-diff}
+
+To resolve the exponentially long integer prefix $[0, N_t] \cap \Z$ on a branch~\eqref{eq:pos-branch}, we first record the classical Rolle bound on real zeros of real exponential polynomials (needed to keep the number of constant-sign integer intervals polynomial across all levels of the tower).
+
+\begin{lemma}[Real-zero bound and sign-interval count]\label{lem:rolle-zeros}
+Let $\widetilde{F}(x) = \sum_{i=1}^{s'} Q_i(x)\,e^{\alpha_i x}$ ($x \in \R$) be a nonzero real exponential polynomial with distinct real frequencies $\alpha_1,\dots,\alpha_{s'} \in \R$ and nonzero real polynomials $Q_i \in \R[x]$, and let $m := \sum_{i=1}^{s'} (\deg Q_i + 1) \ge 1$.
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\widetilde{F}$ has at most $m - 1$ distinct real zeros in $\R$;
+  \item for any integer $N \in \N$, the partition of $[0, N] \cap \Z$ into maximal integer intervals on which $\sgn(\widetilde{F}(k)) \in \{-1, 0, +1\}$ is constant has at most $2m - 1$ intervals.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We prove~\textup{(i)} by induction on $m \ge 1$.
+When $m = 1$, $s' = 1$ and $Q_1$ is a nonzero constant, so $\widetilde{F}(x) = c e^{\alpha_1 x}$ has $0 = m - 1$ real zeros.
+For $m \ge 2$, the function $\widetilde{G}(x) := e^{-\alpha_1 x}\widetilde{F}(x) = Q_1(x) + \sum_{i=2}^{s'} Q_i(x) e^{(\alpha_i - \alpha_1)x}$ has the exact same real zeros as $\widetilde{F}$.
+Its derivative
+\[
+  \widetilde{G}'(x) = Q_1'(x) + \sum_{i=2}^{s'} \bigl(Q_i'(x) + (\alpha_i - \alpha_1)Q_i(x)\bigr)\,e^{(\alpha_i - \alpha_1)x}
+\]
+is nonzero (if $s' \ge 2$, then $\alpha_2 \ne \alpha_1$ keeps the leading coefficient of $(\alpha_2 - \alpha_1)Q_2$ nonzero; if $s' = 1$, then $\deg Q_1 = m - 1 \ge 1$ so $Q_1' \not\equiv 0$) and has total multiplicity at most $m - 1$ (since $\deg Q_1' < \deg Q_1$, or $Q_1' \equiv 0$, while each term for $i \ge 2$ preserves degree $\deg Q_i$).
+By induction $\widetilde{G}'$ has at most $m - 2$ real zeros, so Rolle's theorem implies that $\widetilde{G}$—and hence $\widetilde{F}$—has at most $m - 1$ distinct real zeros.
+
+For~\textup{(ii)}, let $z_1 < \dots < z_\kappa$ ($\kappa \le m - 1$) be all real zeros of $\widetilde{F}$ in $[0, N]$, of which $\kappa_{\mathrm{int}}$ are integers and $\kappa_{\mathrm{non}}$ are non-integers ($\kappa_{\mathrm{int}} + \kappa_{\mathrm{non}} = \kappa$).
+Consider any transition between consecutive maximal constant-sign integer intervals $I_\ell, I_{\ell+1}$ with signs $\sigma_\ell \ne \sigma_{\ell+1}$:
+\begin{itemize}
+  \item if $\sigma_\ell = 0$ (respectively $\sigma_{\ell+1} = 0$), charge the transition to the boundary integer zero $\max I_\ell \in \Z$ (respectively $\min I_{\ell+1} \in \Z$); each integer zero is charged at most twice (once on its left and once on its right);
+  \item if $\sigma_\ell = -\sigma_{\ell+1} \in \{\pm 1\}$, the intermediate value theorem produces a non-integer zero $z_j \in (\max I_\ell, \min I_{\ell+1})$; each non-integer zero lies in a unique open unit interval $(k, k+1)$ and is charged at most once.
+\end{itemize}
+Hence the total number of transitions is at most $2\kappa_{\mathrm{int}} + \kappa_{\mathrm{non}} \le 2\kappa \le 2(m - 1)$, yielding at most $2m - 1$ intervals.
+\end{proof}
+
+We now present the backward shift-differencing algorithm.
+
+\begin{proposition}[Prefix sign-partition via shift-differencing]\label{prop:shift-diff}
+Consider a branch $F(k) = \sum_{i=1}^{s'} Q_i(k) \gamma_i^k$ as in~\eqref{eq:pos-branch}, with $\gamma_i = \varrho^{v^{(i)}} \in K \cap \R_{>0}$ ($\varrho_1,\dots,\varrho_p \in K \cap \R_{>0}$, $p \le r$), common-denominator bit length $M_0 = L^{O_r(1)}$, and total multiplicity $m := \sum_{i=1}^{s'} (\deg Q_i + 1) \le L^2$.
+Given any binary integer $N \in \N$ of bit length $L^{O_r(1)}$, there is a deterministic $\poly_r(L)$-bit-time algorithm that computes the exact partition of $[0, N] \cap \Z$ into at most $2m - 1$ disjoint maximal integer intervals $[a_\ell, b_\ell]$ tagged with their constant signs $\sigma_\ell \in \{-1, 0, +1\}$.
+\end{proposition}
+
+\begin{proof}
+If $N = 0$, compute $\sgn(F(0))$ via \Cref{lem:field-arith}(iv) and return $[0,0]$ with its sign.
+Assume now that $N \ge 1$.
+Let $S$ denote the forward shift operator $(S h)(k) := h(k+1)$.
+List the positive real bases $\gamma_1,\dots,\gamma_{s'}$ with multiplicities $\deg Q_1 + 1,\dots,\deg Q_{s'} + 1$ as $\eta_1,\eta_2,\dots,\eta_m \in \{\gamma_1,\dots,\gamma_{s'}\}$, and define the sequence of exponential polynomials
+\[
+  F_0 := F, \qquad F_{j+1} := (S - \eta_{j+1}) F_j \qquad (0 \le j \le m - 1).
+\]
+Because $(S - \gamma_i)\bigl(Q(k)\gamma_i^k\bigr) = \gamma_i(Q(k+1) - Q(k))\gamma_i^k$ strictly reduces $\deg Q$ (and annihilates constants) while preserving the degree of every other term $Q_{i'}(k)\gamma_{i'}^k$, we have $F_m \equiv 0$, and every $F_j$ has the form
+\begin{equation}\label{eq:Fj-form}
+  F_j(k) = \sum_{i=1}^{s'} Q_i^{(j)}(k)\,\gamma_i^k = \sum_{i=1}^{s'} Q_i^{(j)}(k)\,\varrho^{k v^{(i)}},
+\end{equation}
+with total multiplicity at most $m - j \le m$ and the \emph{exact same} bases $\varrho_1,\dots,\varrho_p$ and exponent vectors $v^{(1)},\dots,v^{(s')}$ as $F_0$.
+
+\paragraph{Step 1: Polynomial-bit computation of all $F_j$ over a shared denominator.}
+Write each $\eta_\ell = b_\ell^{-1} \sum_{u=0}^{D-1} e_{\ell,u}\theta^u$ with $b_\ell \in \Z_{\ge 1}$, $e_{\ell,u} \in \Z$, and $\max(b_\ell, |e_{\ell,u}|) \le 2^{M_0}$.
+For each $j = 0,1,\dots,m$, expand the shift polynomial
+\[
+  \Phi_j(X) := \prod_{\ell=1}^{j} (X - \eta_\ell) = \sum_{a=0}^{j} \beta_{j,a} X^a \in K[X]
+\]
+iteratively via $\beta_{j+1,a} = \beta_{j,a-1} - \eta_{j+1}\beta_{j,a}$, maintaining \emph{all} coefficients $\beta_{j,0},\dots,\beta_{j,j}$ over the single shared positive integer denominator
+\[
+  B_j := a_D^{j(D-1)} \prod_{\ell=1}^{j} b_\ell \qquad (B_0 := 1,\quad B_{j+1} = B_j\, b_{j+1}\, a_D^{D-1}).
+\]
+By \Cref{lem:field-arith}(ii), the product $\eta_{j+1}\beta_{j,a}$ lands directly on denominator $B_{j+1}$ with integer numerator bit length increased by at most $M_0 + O(DL)$, while rescaling $\beta_{j,a-1}$ to the \emph{same} denominator $B_{j+1}$ multiplies its integer numerators by $b_{j+1} a_D^{D-1} \le 2^{M_0 + DL}$.
+Hence subtracting numerators avoids denominator cross-multiplication entirely, increasing the shared denominator and maximum numerator bit lengths by an \emph{additive} term $M_0 + O(DL)$ at each step.
+By induction on $j \le m \le L^2$, every coefficient $\beta_{j,a} \in K$ is computed in deterministic $\poly_r(L)$ bit time and has common-denominator bit length at most $O(m(M_0 + DL)) = L^{O_r(1)}$.
+
+Similarly, computing $\gamma_i^a \in K$ sequentially for $0 \le a \le m$ by \Cref{lem:field-arith}(ii) gives common-denominator bit length $O(m(M_0 + DL)) = L^{O_r(1)}$.
+Since $F_j = \Phi_j(S) F_0$, we have the explicit formula
+\[
+  Q_i^{(j)}(k) = \sum_{a=0}^{j} \beta_{j,a}\,\gamma_i^a\, Q_i(k + a) \in K[k].
+\]
+For $a \le m \le L^2$ and $\deg Q_i \le L$, the binomial shifts $\binom{e}{u} a^{e-u}$ have bit length $O(L \log L)$, and all $j + 1 \le m + 1$ summands share a common denominator of bit length $O(m(M_0 + DL))$.
+Thus all dense polynomials $Q_i^{(j)}(k)$ ($0 \le j \le m$, $1 \le i \le s'$) are computed in deterministic $\poly_r(L)$ bit time and have common-denominator bit length $L^{O_r(1)}$.
+In particular, by~\eqref{eq:Fj-form} and \Cref{thm:sign-pos}(i), for any $j \in \{0,\dots,m\}$ and any binary integer $k \in [0, N]$, the exact sign $\sgn(F_j(k))$ is computable in deterministic $\poly_r(L)$ bit time.
+
+\paragraph{Step 2: Backward induction from $j = m$ to $j = 0$.}
+For $j = m$, $F_m \equiv 0$, so the exact sign-partition of $[0, N] \cap \Z$ is the single interval $[0, N]$ with sign~$0$.
+
+Inductively, suppose we have the exact maximal constant-sign partition of $F_{j+1}$ on $[0, N] \cap \Z$.
+Truncating it to $[0, N - 1] \cap \Z$ gives disjoint intervals $[a_1, b_1], \dots, [a_{t'}, b_{t'}]$ covering $[0, N-1] \cap \Z$ ($a_1 = 0$, $a_{\ell+1} = b_\ell + 1$, $b_{t'} = N - 1$), with constant sign $\sigma_\ell \in \{-1, 0, +1\}$ for $F_{j+1}$ on $[a_\ell, b_\ell]$.
+By \Cref{lem:rolle-zeros}(ii) (or $t' = 1$ if $F_{j+1} \equiv 0$), we have $t' \le 2m - 1$.
+
+Consider the normalized function $G_j(k) := F_j(k)/\eta_{j+1}^k$.
+Because $\eta_{j+1} > 0$, we have $\sgn(G_j(k)) = \sgn(F_j(k))$ for every $k \in \N$, and the defining recurrence $F_{j+1}(k) = F_j(k+1) - \eta_{j+1} F_j(k)$ divides through by $\eta_{j+1}^{k+1}$ to give
+\begin{equation}\label{eq:monotone-step}
+  G_j(k+1) - G_j(k) = \frac{F_{j+1}(k)}{\eta_{j+1}^{k+1}}.
+\end{equation}
+On each interval $[a_\ell, b_\ell]$ ($1 \le \ell \le t'$):
+\begin{itemize}
+  \item If $\sigma_\ell = 0$, then by~\eqref{eq:monotone-step} $G_j$ is constant on $[a_\ell, b_\ell + 1]$; a single call to $\sgn(F_j(a_\ell))$ determines the constant sign on all of $[a_\ell, b_\ell + 1]$.
+  \item If $\sigma_\ell = +1$, then by~\eqref{eq:monotone-step} $G_j$ is \emph{strictly increasing} on $[a_\ell, b_\ell + 1]$.
+  Hence $\sgn(F_j(k))$ is weakly increasing on $[a_\ell, b_\ell + 1]$ with at most one zero.
+  Using two binary searches on $[a_\ell, b_\ell + 1]$ (at most $2 \lceil \log_2(N+2) \rceil = L^{O_r(1)}$ queries to the sign oracle of \Cref{thm:sign-pos}(i)), we find the largest $k_- \in [a_\ell, b_\ell + 1]$ with $F_j(k_-) < 0$ (if any) and the smallest $k_+ \in [a_\ell, b_\ell + 1]$ with $F_j(k_+) > 0$ (if any).
+  This partitions $[a_\ell, b_\ell + 1]$ into at most three disjoint constant-sign integer intervals (with signs $-1, 0, +1$ in order).
+  \item If $\sigma_\ell = -1$, then $G_j$ is \emph{strictly decreasing} on $[a_\ell, b_\ell + 1]$; symmetrically, two binary searches partition $[a_\ell, b_\ell + 1]$ into at most three constant-sign intervals (in order $+1, 0, -1$).
+\end{itemize}
+Consecutive blocks $[a_\ell, b_\ell + 1]$ and $[a_{\ell+1}, b_{\ell+1} + 1]$ overlap only at the single integer $b_\ell + 1 = a_{\ell+1}$, where both assign the true sign $\sgn(F_j(a_{\ell+1}))$.
+Trimming the duplicate endpoint and merging all adjacent subintervals with the same sign produces the exact maximal constant-sign partition of $F_j$ on $[0, N] \cap \Z$.
+Crucially, by \Cref{lem:rolle-zeros}(ii) applied to $\widetilde{F}_j(x) = \sum_i Q_i^{(j)}(x) e^{x \log \gamma_i}$ (or $1$ interval if $F_j \equiv 0$), the merged partition has at most $2m - 1$ intervals.
+
+Across all $m \le L^2$ backward stages, the total number of calls to the binary-index sign oracle is at most $m \cdot (2m - 1) \cdot O(\log(2+N)) = L^{O_r(1)}$, so the entire algorithm terminates in deterministic $\poly_r(L)$ bit time and outputs at $j = 0$ the exact maximal sign-partition of $F$ on $[0, N] \cap \Z$.
+\end{proof}
+
+\subsection{Completing the Proofs of \texorpdfstring{\Cref{thm:sign-pos}(iii)}{Theorem 1.6(iii)} and \texorpdfstring{\Cref{cor:int-real}}{Corollary 1.7}}\label{subsec:real-proofs}
+
+\begin{proof}[Proof of \Cref{thm:sign-pos}(iii)]
+Perform the positive-base reduction of \Cref{subsec:pos-base-tail} (having already handled $s = 0$) to split $\N$ into the $2T = L^{O_r(1)}$ pairwise disjoint residue classes $n = t + (2T)k$ ($0 \le t < 2T$), obtaining on each class either $F \equiv 0$ or a nonempty positive-base branch~\eqref{eq:pos-branch}.
+
+On each identically zero class $t$, the sign is $0$ for all $k \in \N$: it contributes nothing to $\{n : u_n < 0\}$, contributes the unbounded progression $\{t + (2T)k : k \ge 0\}$ to $\{n : u_n \le 0\}$, is compatible with weak Positivity and weak Ultimate Positivity (threshold $N_t = 0$), and refutes strict Positivity and strict Ultimate Positivity.
+
+On each nonempty branch~\eqref{eq:pos-branch}, \Cref{lem:real-tail} computes the ultimate sign $\sigma_\infty \in \{-1, +1\}$ and a binary threshold $N_t$ of bit length $L^{O_r(1)}$ such that $\sgn(F(k)) = \sigma_\infty$ for all $k \ge N_t$, and \Cref{prop:shift-diff} computes the exact maximal sign-partition of $[0, N_t] \cap \Z$ into at most $2m - 1 \le 2L^2$ disjoint intervals $[a_\ell, b_\ell]$ with signs $\sigma_\ell \in \{-1,0,+1\}$.
+Because $\sgn(F(N_t)) = \sigma_\infty$, the final interval containing $N_t$ merges directly with $[N_t, \infty)$, yielding the exact partition of all of $\N$ on residue class $t$ into at most $2m - 1$ disjoint bounded or unbounded integer intervals tagged with signs in $\{-1,0,+1\}$.
+
+From these $2T$ complete sign-partitions we read off immediately in deterministic $\poly_r(L)$ bit time:
+\begin{itemize}
+  \item weak (respectively strict) Ultimate Positivity holds if and only if every branch has ultimate sign $\ge 0$ (respectively $+1$), with binary threshold $N := \max_{0 \le t < 2T} (t + 2T N_t)$ of bit length $L^{O_r(1)}$;
+  \item weak (respectively strict) Positivity holds if and only if no interval across any branch has sign $-1$ (respectively sign $\le 0$);
+  \item collecting all intervals of sign $-1$ (respectively sign $\le 0$) across all $t \in \{0,\dots,2T-1\}$ outputs $\{n \in \N : u_n < 0\}$ (respectively $\{n \in \N : u_n \le 0\}$) in $\clsFP$ as a pairwise disjoint union of at most $4 T L^2 = L^{O_r(1)}$ bounded or unbounded arithmetic progressions $\{t + (2T)k : a \le k \le b\}$ ($b \in \N \cup \{\infty\}$) with common step $2T$ and binary endpoints of bit length $L^{O_r(1)}$.
+\end{itemize}
+For a non-degenerate integer LRS with all-real or root-of-unity-phase spectrum, \Cref{lem:min-rec} and \Cref{prop:splitting-field} reduce directly to the common-field model; in the eventually zero case ($u_n = 0$ for $n \ge d$), we check $u_0,\dots,u_{d-1}$ directly (with step $2T = 1$), and when stripping a prefix $0 \le n < e$, we shift the output progressions of $v_n = u_{n+e}$ by $e$ (preserving disjointness and step $2T$) and emit any negative (or nonpositive) prefix index $n_0 < e$ as a singleton progression $\{t_0 + (2T)k : k_0 \le k \le k_0\}$ disjoint from $\{n \ge e\}$.
+\end{proof}
+
+\corintreal*
+
+\begin{proof}
+Apply \Cref{lem:min-rec} in deterministic $\poly(L)$ bit time.
+If $u_n = 0$ for all $n \ge d$, check $u_0,\dots,u_{d-1}$ directly.
+Otherwise we obtain a zero-root prefix length $e \in \{0,\dots,d-1\}$ and a shifted integer LRS $v_n := u_{n+e}$ ($n \in \N$) whose minimal characteristic polynomial $\chi_0(X) \in \Z[X]$ has $\chi_0(0) \ne 0$, total binary length $O(L^2)$, all real roots, and multiplicative rank at most $r$.
+Handle the finite prefix $u_0,\dots,u_{e-1}$ directly.
+
+Apply \Cref{lem:parity-square} to $v$ to obtain two integer LRS $v^{\mathrm{even}}_k := v_{2k}$ and $v^{\mathrm{odd}}_k := v_{2k+1}$ of total binary length $O(L^3)$, annihilated by a common monic integer polynomial $\psi(Y) \in \Z[Y]$ whose roots are all strictly positive real numbers (hence non-degenerate) and generate a multiplicative group of rank at most $r$.
+(Note that $\psi$ need not be minimal for $v^{\mathrm{even}}$ or $v^{\mathrm{odd}}$—for example, $v_n = 2^n + (-2)^n$ yields $v^{\mathrm{odd}} \equiv 0$—which is permitted by \Cref{prop:splitting-field}.)
+Applying \Cref{prop:splitting-field} converts both $v^{\mathrm{even}}$ and $v^{\mathrm{odd}}$ into common-field instances (\Cref{def:cf-model}) with all-real (positive) bases and rank at most $r$ in deterministic $\poly_r(L)$ bit time.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Running \Cref{thm:skolem} on $v^{\mathrm{even}}$ and $v^{\mathrm{odd}}$ and mapping $k \mapsto e + 2k$ and $k \mapsto e + 2k + 1$ outputs $\mathcal{Z}(u)$ as a pairwise disjoint union of finitely many indices and arithmetic progressions in $\clsFP$.
+  \item Given binary $n \in \N$, if $n < e$ read $\sgn(u_n)$ from the input; otherwise write $n - e = 2k + \delta$ ($\delta \in \{0,1\}$) and evaluate $\sgn(v^{\mathrm{even}}_k)$ or $\sgn(v^{\mathrm{odd}}_k)$ in $\clsP$ via \Cref{thm:sign-pos}(i).
+  \item Running \Cref{thm:sign-pos}(iii) on $v^{\mathrm{even}}$ and $v^{\mathrm{odd}}$ and combining with $u_0,\dots,u_{e-1}$ decides weak and strict Positivity and Ultimate Positivity (returning binary thresholds) in $\clsP$, and outputs $\{n \in \N : u_n < 0\}$ and $\{n \in \N : u_n \le 0\}$ as disjoint lists of bounded or unbounded arithmetic progressions in $\clsFP$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{remark}[Independence from QEG~III]\label{rem:no-qeg3}
+An alternative geometric route to the prefix decision in \Cref{thm:sign-pos}(iii) divides $[0, N_t]$ into polynomially many subintervals on which a single dominant log-modulus block is separated from all lower layers by \Cref{lem:noncancel}, binds the real logarithms on $[-1,1]$ inside a fixed compact box, and applies first-order one-parameter decision on semiabelian exponential graphs~\cite[Theorem~19.7]{HJ26-qeg3}.
+Our shift-differencing algorithm in \Cref{prop:shift-diff} achieves the exact same $\clsP$/$\clsFP$ complexity with a sharper explicit interval bound ($2m - 1$ per residue class) while relying solely on the pointwise binary-index sign oracle of \Cref{thm:sign-pos}(i), completely removing QEG~III from the dependency footprint of the paper.
+\end{remark}

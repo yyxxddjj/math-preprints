@@ -1,0 +1,148 @@
+\section{Full Skolem Zero Set in \texorpdfstring{$\mathsf{FP}$}{FP} and Tight Rank-Zero Barriers}\label{sec:skolem}
+
+With \Cref{lem:basis-period} and \Cref{prop:splitting-field} in place, we prove \Cref{thm:skolem}, \Cref{cor:int-skolem}, and \Cref{prop:rank0-barrier}.
+
+\thmskolem*
+
+\begin{proof}
+We first merge terms with equal bases $\lambda_j$ and delete identically zero polynomials $P_j$; if no terms remain, output the single arithmetic progression $\N = \{0 + 1\cdot k : k \in \N\}$.
+Otherwise apply \Cref{lem:basis-period} to $\{\lambda_1,\dots,\lambda_s\}$ in deterministic $\poly_r(L)$ bit time to obtain a modulo-torsion independent subtuple $g = (g_1,\dots,g_p)$ ($0 \le p \le r$), a common period $T = L^{O_r(1)}$, and vectors $v_1,\dots,v_s \in \Z^p$ with $\max_i \|v_i\|_\infty = L^{O_r(1)}$ and $\lambda_i^T = g^{v_i}$.
+
+We partition $\N$ into the $T$ pairwise disjoint residue classes $n = t + Tk$ ($0 \le t < T$, $k \in \N$).
+Fix one residue class $t \in \{0,\dots,T-1\}$.
+Grouping indices $j$ with the same exponent vector $v_j = v$ yields
+\begin{equation}\label{eq:res-class}
+  u_{t + Tk} = \sum_{v \in E} Q_v(k)\, g^{kv}, \qquad
+  Q_v(k) := \sum_{j : v_j = v} \lambda_j^t\, P_j(t + Tk) \in K[k],
+\end{equation}
+where $E := \{v_1,\dots,v_s\} \subseteq \Z^p$ has $|E| \le s \le L$.
+
+\paragraph{Step 1: Computing the dense polynomials $Q_v(k)$.}
+For each $j \in \{1,\dots,s\}$, since $t < T = L^{O_r(1)}$, computing $\lambda_j^t \in K$ sequentially takes $\poly_r(L)$ bit time and yields coordinate bit length $O(t D L) = L^{O_r(1)}$ by \Cref{lem:field-arith}(ii).
+Expanding $P_j(t + Tk) = \sum_{e=0}^{d_j} c_{j,e} \sum_{a=0}^{e} \binom{e}{a} t^{e-a} T^a k^a$ involves binomial coefficients bounded by $2^L$ and powers $t^{e-a} T^a \le T^L$ whose \emph{bit length} is at most $L \log_2(2T) = O_r(L \log L)$.
+Multiplying by $\lambda_j^t c_{j,e}$ and summing at most $s \le L$ polynomials therefore computes all dense coefficients $\alpha_{v,a} \in K$ of $Q_v(k) = \sum_{a=0}^{d_{\max}} \alpha_{v,a} k^a$ ($d_{\max} \le L$) in deterministic $\poly_r(L)$ bit time, with every $\alpha_{v,a}$ having power-basis coordinate bit length $M_Q = L^{O_r(1)}$.
+
+Delete from $E$ every $v$ for which $Q_v(k)$ is the identically zero polynomial (exact comparison of all rational coordinates to~$0$).
+If no $v$ survives, then $u_{t + Tk} = 0$ for all $k \in \N$: we emit the infinite arithmetic progression $t + T\N$ and move to the next residue class.
+
+\paragraph{Step 2: Finding all simultaneous polynomial zeros.}
+Suppose now that $E \ne \varnothing$ after deleting identically zero polynomials.
+Pick any surviving $v^* \in E$ and expand $Q_{v^*}(k) = \sum_{i=0}^{D-1} R_i(k) \theta^i$ with $R_i \in \Q[k]$.
+Since $Q_{v^*} \not\equiv 0$, at least one $R_{i_0} \in \Q[k]$ is nonzero of degree at most $L$ and rational coefficient bit length $M_Q = L^{O_r(1)}$.
+Clearing denominators of $R_{i_0}$ and dividing out its integer content produces a nonzero primitive integer polynomial $\widetilde{R}(k) \in \Z[k]$ with positive leading coefficient, degree at most $L$, and coefficient bit length $O(L M_Q) = L^{O_r(1)}$.
+If $\deg \widetilde{R} = 0$, there are no simultaneous polynomial zeros; otherwise, factoring $\widetilde{R}(k)$ into irreducible factors over $\Z[k]$ via LLL~\cite{LLL82} in deterministic $\poly_r(L)$ bit time gives all nonnegative integer roots $k_0 \in \N$ of $\widetilde{R}$ (precisely the primitive linear factors $k - k_0$ with $k_0 \in \N$).
+There are at most $\deg \widetilde{R} \le L$ such candidates, and by Cauchy's root bound each satisfies $\bits(k_0) \le O(L M_Q) = L^{O_r(1)}$.
+
+For each candidate $k_0$, we test whether $Q_v(k_0) = 0$ for every surviving $v \in E$ using Horner's rule in $K$.
+Since $\deg Q_v \le L$ and $\bits(k_0) = L^{O_r(1)}$, every integer power $k_0^a$ ($a \le L$) has bit length $O(L \cdot L^{O_r(1)}) = L^{O_r(1)}$, so exact evaluation of $Q_v(k_0)$ takes deterministic $\poly_r(L)$ bit time.
+Every $k_0$ at which all $Q_v(k_0)$ vanish is recorded as a simultaneous polynomial zero $n = t + Tk_0$.
+
+\paragraph{Step 3: Bounding all exceptional zeros via \Cref{thm:qeg-diam}.}
+If $p = 0$, then $|E| \le 1$, so every zero of $u_{t+Tk} = 0$ is already a simultaneous polynomial zero from Step~2 and we skip Steps~3 and~4.
+Assume now that $p \ge 1$ (hence $r \ge 1$).
+Let $k \in \N$ be any zero of $u_{t + Tk} = 0$ that is \emph{not} a simultaneous polynomial zero, and assume $k \ge 1$ (the case $k = 0$ is tested directly in Step~4).
+Set $E_k := \{v \in E : Q_v(k) \ne 0\} \ne \varnothing$.
+Since $\sum_{v \in E_k} Q_v(k) g^{kv} = 0$, we must have $|E_k| \ge 2$.
+Choose an inclusion-minimal nonempty subset $E' \subseteq E_k$ such that
+\[
+  \sum_{v \in E'} Q_v(k)\, g^{kv} = 0.
+\]
+Then $|E'| \ge 2$ and all vectors in $E'$ are distinct rows in $\Z^p$, so $\max_{v,w \in E'} \|v - w\|_\infty \ge 1$.
+
+We bound the height of each coefficient $Q_v(k) = \sum_{a=0}^{d_{\max}} \alpha_{v,a} k^a \in K^\times$.
+Because $k \in \Z_{\ge 1}$, we have $|k^a|_w \le 1$ at every non-archimedean place $w \in M_K$, whereas $|k^a|_w \le k^{d_{\max}}$ at every archimedean place.
+Thus the local triangle inequality yields
+\[
+  h(Q_v(k)) \le \log(d_{\max} + 1) + d_{\max} \log k + \sum_{a=0}^{d_{\max}} h(\alpha_{v,a}).
+\]
+By \Cref{lem:field-arith}(i), each $\alpha_{v,a}$ satisfies $h(\alpha_{v,a}) = O(D M_Q + L) = L^{O_r(1)}$, and $d_{\max} \le L$, so
+\[
+  h(Q_v(k)) \le L^{O_r(1)} + L \log(2 + k).
+\]
+Furthermore, all $Q_v(k)$ and $g_1,\dots,g_p$ lie in the single field $K$ of degree $D \le L$, $|E'| \le L$, $\max_{v \in E'} \|v\|_\infty = L^{O_r(1)}$, and $h(g_j) = O(L^2)$.
+Hence there is a computable integer $C_0(r) \ge 1$ such that
+\[
+  B := \bigl(L + \log(2+k)\bigr)^{C_0(r)} \ge 2
+\]
+satisfies all hypotheses of \Cref{thm:qeg-diam} with dimensions $s_0 = r_0 = p \le r$, generators $g = (g_1,\dots,g_p)$, integer matrix $M = k I_p$, and minimal zero sum $\sum_{v \in E'} Q_v(k) g^{v M} = 0$.
+Applying \Cref{thm:qeg-diam} yields
+\begin{equation}\label{eq:k-self-bound}
+  k \le k \max_{v,w \in E'} \|v - w\|_\infty
+    = \max_{v,w \in E'} \|(v - w) M\|_\infty
+    \le B^{C_{\mathrm{diam}}(p,p)}
+    \le \bigl(L + \log(2+k)\bigr)^{C_{\mathrm{sk}}(r)},
+\end{equation}
+where $C_{\mathrm{sk}}(r) := C_0(r) \max_{1 \le p \le r} C_{\mathrm{diam}}(p,p) \ge 1$ depends only on $r$.
+
+We absorb $\log(2+k)$ explicitly.
+If $\log(2+k) \le L$, then~\eqref{eq:k-self-bound} gives $k \le (2L)^{C_{\mathrm{sk}}(r)}$.
+If instead $\log(2+k) > L$, then~\eqref{eq:k-self-bound} gives $k \le (2\log(2+k))^{C_{\mathrm{sk}}(r)}$.
+Using $\log x < x$ at $x = (2+k)^{1/(2C_{\mathrm{sk}}(r))}$ gives $\log(2+k) < 2C_{\mathrm{sk}}(r) (2+k)^{1/(2C_{\mathrm{sk}}(r))}$, whence $k < (4C_{\mathrm{sk}}(r))^{C_{\mathrm{sk}}(r)} \sqrt{2+k}$, i.e., $k^2 < A(2+k)$ where $A := (4C_{\mathrm{sk}}(r))^{2C_{\mathrm{sk}}(r)} \ge 16$.
+If $k \ge A + 2$, then $k^2 - Ak - 2A = k(k - A) - 2A \ge 2(A+2) - 2A = 4 > 0$, a contradiction.
+Therefore every exceptional zero satisfies
+\begin{equation}\label{eq:k-explicit-bound}
+  k \le K_{\max} := \max\bigl((2L)^{C_{\mathrm{sk}}(r)},\; (4C_{\mathrm{sk}}(r))^{2C_{\mathrm{sk}}(r)} + 2\bigr) = L^{O_r(1)},
+\end{equation}
+and consequently $n = t + Tk \le T(1 + K_{\max}) = L^{O_r(1)}$.
+
+\paragraph{Step 4: Exhaustive verification up to $K_{\max}$.}
+For each integer $0 \le k \le K_{\max}$, every scalar exponent coordinate satisfies $\|k v\|_\infty \le K_{\max} \max_{w \in E} \|w\|_\infty = L^{O_r(1)}$ in \emph{numerical value}.
+Precomputing the powers $g_j^{\pm e}$ ($0 \le e \le K_{\max}\max_{w \in E} \|w\|_\infty$) sequentially via \Cref{lem:field-arith}(ii)--(iii) and testing $\sum_{v \in E} Q_v(k) g^{kv} = 0$ in $K$ for all $0 \le k \le K_{\max}$ takes deterministic $\poly_r(L)$ bit time.
+Taking the union of the surviving indices in $[0, K_{\max}]$ with the simultaneous polynomial zeros from Step~2 (deduplicating overlaps within residue class $t$) yields the exact zero set on $t + T\N$.
+Because the $T$ residue classes are pairwise disjoint, combining all $t \in \{0,\dots,T-1\}$ outputs $\mathcal{Z}(u)$ as a pairwise disjoint union of finitely many binary indices and infinite arithmetic progressions in deterministic $\poly_r(L)$ bit time.
+\end{proof}
+
+\corintskolem*
+
+\begin{proof}
+Apply \Cref{lem:min-rec} in deterministic $\poly(L)$ bit time.
+If $u_n = 0$ for all $n \ge d$, we check $u_0,\dots,u_{d-1}$ directly and output the exact zero set.
+Otherwise we obtain $e \in \{0,\dots,d-1\}$ and a shifted integer LRS $v_k = u_{k+e}$ of minimal characteristic polynomial $\chi_0(X) \in \Z[X]$ with $\chi_0(0) \ne 0$, total binary length $O(L^2)$, and non-degenerate roots generating a group of rank at most $r$.
+Check $u_0,\dots,u_{e-1}$ directly, apply \Cref{prop:splitting-field} to obtain the common-field exponential-polynomial representation $v_k = \sum_{j=1}^s P_j(k) \lambda_j^k$ in deterministic $\poly_r(L)$ bit time, and run \Cref{thm:skolem} on $v$.
+
+Because $\chi_0$ is non-degenerate, distinct roots $\lambda_i \ne \lambda_j$ satisfy $\lambda_i / \lambda_j \notin \mu(K)$, so their exponent vectors $v_i \ne v_j$ in \Cref{lem:basis-period} are pairwise distinct.
+Hence on every residue class $t$, each group polynomial $Q_v(k) = \lambda_j^t P_j(t + Tk)$ consists of a single nonzero term (as $\chi_0$ is minimal, no $P_j$ vanishes identically).
+Thus no residue class vanishes identically, and $\mathcal{Z}(v)$ is finite.
+If in addition $v$ is simple, every $P_j$ is a nonzero constant $c_j \in K^\times$, so no $Q_v(k) = c_j \lambda_j^t$ can ever vanish; hence $v$ has no simultaneous polynomial zeros at all, and every zero $k \in \mathcal{Z}(v)$ is an exceptional zero satisfying $k \le L^{O_r(1)}$ by \Cref{thm:skolem}(ii).
+Shifting back by $e \le d \le L$ completes the proof.
+\end{proof}
+
+\proprankzero*
+
+\begin{proof}
+Part~\textup{(i)} is proved in Akshay, Balaji, and Vyas~\cite[Theorems~6 and~8]{ABV17}: their Subset Sum reduction produces periodic integer LRS whose characteristic roots are $p_i$-th roots of unity (together with~$1$), hence of multiplicative rank $r = 0$ and single equivalence class $k = 1$, establishing $\clsNP$-completeness of Skolem and $\clsCoNP$-completeness of Positivity and Ultimate Positivity.
+
+For part~\textup{(ii)}, let $p_1 < p_2 < \dots < p_t$ be the first $t$ primes and set $P := \prod_{i=1}^{t} p_i$.
+For each $i \in \{1,\dots,t\}$, define the periodic indicator sequence
+\[
+  w^{(i)}_n := \begin{cases} 1 & \text{if } p_i \mid n, \\ 0 & \text{otherwise,} \end{cases}
+  \qquad\text{and set}\qquad
+  u^{(t)}_n := \sum_{i=1}^{t} w^{(i)}_n \qquad (n \in \N).
+\]
+Each $w^{(i)}$ is annihilated by $X^{p_i} - 1 = (X - 1)\Phi_{p_i}(X)$, where $\Phi_{p_i}(X) = 1 + X + \dots + X^{p_i - 1}$ is the $p_i$-th cyclotomic polynomial.
+Hence $u^{(t)}$ is annihilated by the monic integer polynomial
+\[
+  \chi_t(X) := (X - 1) \prod_{i=1}^{t} \Phi_{p_i}(X) \in \Z[X],
+\]
+whose roots are simple and consist exclusively of roots of unity (so the multiplicative rank is $r = 0$).
+By Chebyshev's prime estimate $p_i = O(i \log(i+1))$, the order of $\chi_t$ is $d_t = 1 + \sum_{i=1}^t (p_i - 1) = O(t^2 \log t)$.
+By submultiplicativity of the $\ell^1$-norm of polynomials, every coefficient of $\chi_t$ has absolute value at most $2 \prod_{i=1}^t \|\Phi_{p_i}\|_1 = 2 \prod_{i=1}^t p_i = 2^{O(t \log t)}$, so each coefficient takes $O(t \log t)$ bits; each initial value satisfies $0 \le u^{(t)}_n \le t$ and takes $O(\log t)$ bits.
+Thus the total binary input length of $u^{(t)}$ is
+\[
+  L = O\bigl(d_t \cdot t \log t\bigr) = O(t^3 \log^2 t).
+\]
+
+Since $w^{(i)}_n \in \{0,1\}$, we have $u^{(t)}_n = 0$ if and only if $p_i \nmid n$ for all $i = 1,\dots,t$, i.e.,
+\[
+  \mathcal{Z}(u^{(t)}) = \{n \in \N : \gcd(n, P) = 1\}.
+\]
+Suppose $\mathcal{Z}(u^{(t)}) = F \cup \bigcup_{j=1}^{M} (a_j + q_j \N)$ for a finite set $F$ and integers $a_j \in \N$, $q_j \in \Z_{\ge 1}$.
+For any $j \in \{1,\dots,M\}$ and any $i \in \{1,\dots,t\}$, if $p_i \nmid q_j$, then $q_j$ is invertible modulo $p_i$, so there exists $k \in \N$ with $a_j + q_j k \equiv 0 \pmod{p_i}$, contradicting $a_j + q_j k \in \mathcal{Z}(u^{(t)})$.
+Hence $p_i \mid q_j$ for all $i$, so $P \mid q_j$ for every $j \in \{1,\dots,M\}$.
+Consequently each progression $a_j + q_j \N$ is contained in a single residue class modulo $P$.
+Because $F$ is finite while $\mathcal{Z}(u^{(t)})$ contains infinitely many elements in each of the $\varphi(P) = \prod_{i=1}^t (p_i - 1)$ coprime residue classes modulo $P$, we must have
+\[
+  M \ge \varphi(P) = \prod_{i=1}^{t} (p_i - 1) \ge t! = 2^{\Omega(t \log t)}.
+\]
+From $L = O(t^3 \log^2 t)$ we have $t = \Omega(L^{1/3} \log^{-2/3} L)$ and hence $t \log t = \Omega(L^{1/3} \log^{1/3} L)$, proving $M = 2^{\Omega(L^{1/3} \log^{1/3} L)}$.
+\end{proof}
