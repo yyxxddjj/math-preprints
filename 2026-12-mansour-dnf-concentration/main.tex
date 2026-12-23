@@ -1,0 +1,177 @@
+% ==============================================================================
+% Uniform, Bounded-Read, and Bounded-Codegree Fourier Concentration for DNF Formulas
+% Build: pdflatex main && bibtex main && pdflatex main && pdflatex main
+% ==============================================================================
+\documentclass[11pt,letterpaper]{article}
+
+% --- 1. Typography and Layout ---
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\ifdefined\pdfglyphtounicode
+  \pdfglyphtounicode{parenleftbig}{0028}
+  \pdfglyphtounicode{parenrightbig}{0029}
+  \pdfglyphtounicode{parenleftBig}{0028}
+  \pdfglyphtounicode{parenrightBig}{0029}
+  \pdfglyphtounicode{parenleftbigg}{0028}
+  \pdfglyphtounicode{parenrightbigg}{0029}
+  \pdfglyphtounicode{parenleftBigg}{0028}
+  \pdfglyphtounicode{parenrightBigg}{0029}
+  \pdfgentounicode=1
+\fi
+
+% --- 2. Core Mathematics ---
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\allowdisplaybreaks[2]
+
+% --- 3. Lists, Tables, Figures ---
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2.5pt,topsep=3.5pt}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2.2em,itemsep=2.5pt,topsep=3.5pt}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
+
+% --- 4. Colors, Hyperref, Cleveref ---
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{0.52,0.10,0.11}
+\definecolor{DarkBlue}{rgb}{0.08,0.20,0.48}
+\definecolor{ForestGreen}{rgb}{0.07,0.39,0.23}
+\definecolor{SoftBlue}{rgb}{0.93,0.96,0.99}
+\definecolor{SoftGreen}{rgb}{0.92,0.97,0.94}
+\definecolor{SoftAmber}{rgb}{0.99,0.96,0.90}
+\definecolor{SoftRose}{rgb}{0.99,0.93,0.93}
+\definecolor{SoftSlate}{rgb}{0.95,0.96,0.97}
+
+\usepackage{xurl}
+\usepackage[
+  colorlinks=true,
+  linkcolor=DarkRed,
+  citecolor=ForestGreen,
+  urlcolor=DarkBlue,
+  linktocpage=true,
+  pagebackref=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2,
+  bookmarksnumbered=true,
+  pdftitle={Uniform, Bounded-Read, and Bounded-Codegree Fourier Concentration for DNF Formulas},
+  pdfauthor={Kun He and Wenjie Jian},
+  pdfsubject={Mansour's conjecture, Fourier concentration of DNF formulas, Boolean function analysis, Fourier entropy, agnostic learning},
+  pdfkeywords={Mansour's conjecture, DNF formulas, Fourier concentration, small-universe random DNFs, read-k DNFs, pairwise codegree, Fourier entropy, hypercontractivity, random restrictions}
+]{hyperref}
+
+\renewcommand*{\backref}[1]{}
+\renewcommand*{\backrefalt}[4]{%
+  \ifcase #1\relax
+  \or \textcolor{gray}{\footnotesize (Cited on p.~#2.)}%
+  \else \textcolor{gray}{\footnotesize (Cited on pp.~#2.)}%
+  \fi
+}
+
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\crefname{claim}{Claim}{Claims}
+\crefname{fact}{Fact}{Facts}
+\crefname{observation}{Observation}{Observations}
+\crefname{openproblem}{Open Problem}{Open Problems}
+
+% --- 5. Theorem Environments (shared per-section counter + restatable) ---
+\usepackage{thmtools}
+\usepackage{thm-restate}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+% --- 6. Macros ---
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\vars}{\operatorname{vars}}
+\newcommand{\RePart}{\operatorname{Re}}
+\newcommand{\ImPart}{\operatorname{Im}}
+\newcommand{\Arg}{\operatorname{arg}}
+\newcommand{\Anorm}[1]{\|#1\|_{A}}
+\newcommand{\Ltwo}[1]{\|#1\|_{2}}
+\newcommand{\Lp}[2]{\|#1\|_{#2}}
+\newcommand{\Wtail}[2]{W_{#1}[#2]}
+\newcommand{\Lone}[2]{L_{1,#1}[#2]}
+\newcommand{\Ent}[1]{H[#1]}
+\newcommand{\Inf}[1]{I[#1]}
+\newcommand{\symdiff}{\triangle}
+\newcommand{\proofstep}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+
+% --- 7. Title and Authors ---
+\title{Uniform, Bounded-Read, and Bounded-Codegree Fourier Concentration for DNF Formulas}
+
+\author{
+  Kun He\thanks{Renmin University of China. Email: \texttt{hekun2023@ruc.edu.cn}.}
+  \and
+  Wenjie Jian\thanks{Beijing Institute of Technology. Email: \texttt{1120233310@bit.edu.cn}.}
+}
+\date{}
+
+% ==============================================================================
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Mansour's conjecture (1994) asserts that the Fourier spectrum of every $s$-term DNF formula is $\varepsilon$-concentrated on $s^{O(\log(1/\varepsilon))}$ characters for all $0 < \varepsilon \le 1/2$.
+Although the general conjecture remains open, we establish self-contained, unconditional Fourier concentration theorems across three central regimes of DNF formulas.
+First, for random width-$w$ DNF formulas of size $s = 2^w$ on $m \ge w$ variables---covering the $m = w^2$ small-universe regime highlighted by Lee (2010) and Lecomte and Tan (2021)---we prove under both fixed supports with uniform signs and independent uniform supports with arbitrary prescribed positive-literal counts that, with probability $1 - O(s^{-1/2})$ (and $1 - \exp(-\Omega(\sqrt{s}))$ when $m = w^2$), a \emph{single} random formula simultaneously admits an $\varepsilon$-concentrating set of size $s^{C\log_2(1/\varepsilon)}$ for \emph{every} $0 < \varepsilon \le 1/2$.
+Second, for arbitrary-width read-$k$ DNFs of size $s \ge 2$ and every $0 < \varepsilon \le 1/2$, we remove $\varepsilon$ from the base of the sparsity bound, obtaining $\log_2|\mathcal{A}| \le O(\log_2(1/\varepsilon)[L + \log_2(2k)\log_2(2L)])$ with $L = \lceil\log_2(2s)\rceil$; thus strong Mansour concentration $s^{O_c(\log_2(1/\varepsilon))}$ holds for $k \le s^{c/\log_2(2L)}$ even when $\varepsilon$ decays superpolynomially in $s$.
+Third, for worst-case deterministic DNFs with unrestricted individual variable read but bounded pairwise codegree at most $K$, we prove $\log_2|\mathcal{A}| \le O_K(Lr + r^2\log_2^3(2L))$ at error $2^{-r}$ ($1 \le r \le L$), yielding weak Mansour concentration, strong concentration for $\log_2(1/\varepsilon) \le O(L/\log_2^3(2L))$, Fourier entropy $O_K(\log s)$, and polynomial-time agnostic learning at constant accuracy.
+\end{abstract}
+
+\input{sections/01-intro}
+\input{sections/02-overview}
+\input{sections/03-prelim}
+\input{sections/04-random-dnf}
+\input{sections/05-bounded-read}
+\input{sections/06-bounded-codegree}
+\input{sections/07-concluding}
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,377 @@
+% ==============================================================================
+\section{Bounded-Read Arbitrary-Width DNFs: Removing \texorpdfstring{$\varepsilon$}{epsilon} from the Base}\label{sec:read}
+% ==============================================================================
+
+In this section we prove \Cref{thm:read} and \Cref{cor:read-strong}.
+Crucially, we never truncate wide terms.
+Instead, we preserve all term widths, classify surviving connected components under a random half-restriction into extra-long, attached moderate, and detached moderate components, encode extra-long connected term sets by their support union size, control anchor counts via a weighted exponential moment, and finish with Tal's gate-count level-$j$ $\ell_1$ bound (\Cref{thm:tal}).
+
+\thmread*
+
+\paragraph{Parameter setup and trivial dense branch.}
+Fix an arbitrary-width read-$k$ DNF formula $F$ with at most $s \ge 2$ terms ($1 \le k \le s$) and any $\eps \in (0, 1/2]$.
+Eliminate contradictory terms and duplicate literals within each term (retaining distinct term indices if identical terms occur, which preserves the read bound $k$ and size bound $s$).
+Write $g := 1 - F$, $f := 1 - 2g$, $V_i := \vars(T_i)$, and $p_i := \Prb[T_i(x) = 1] = 2^{-|V_i|}$.
+Set
+\begin{equation}\label{eq:read-params}
+  L := \lceil \log_2(2s) \rceil \ge 2,
+  \;\;
+  r := \lceil \log_2(1024/\eps) \rceil \ge 11,
+  \;\;
+  W := 2^{20} L,
+  \;\;
+  D := 1 + kW,
+  \;\;
+  h := 512 \lceil \log_2(2D) \rceil.
+\end{equation}
+We verify once and for all that $8h < W$ and $h = O(\log_2(2k) + \log_2(2L))$ for all $s \ge 2$ and $1 \le k \le s$.
+Indeed, $s \le 2^{L-1}$ implies $k \le 2^{L-1}$ and hence
+\[
+  2D = 2 + 2kW \le 2 + 2^{L+20} L < 2^{L+20}(L+1) < 2^{2L+20},
+\]
+using $L+1 < 2^L$ for $L \ge 2$.
+Thus $\lceil \log_2(2D) \rceil \le 2L + 20 \le 12L$, giving
+\[
+  8h = 2^{12}\lceil \log_2(2D) \rceil \le 12 \cdot 2^{12} L = \frac{3}{64} W < W.
+\]
+Moreover, $2D = 2 + 2^{21} kL \in (2^{22},\, 2^{22} kL]$, so $h \ge 512 \cdot 23 = 11{,}776$ and $h = O(\log_2(2k) + \log_2(2L))$.
+
+If $\E[g] \le 2^{-r}$ (this automatically covers the degenerate case in which $F$ contains an empty conjunction, where $g \equiv 0$), then setting $\cA := \{\emptyset\}$ yields
+\[
+  \sum_{S \ne \emptyset} \widehat{f}(S)^2 = 4\Var(g) \le 4\E[g] \le 4 \cdot 2^{-r} \le \frac{4}{1024}\eps < \eps
+\]
+with $\log_2|\cA| = 0$.
+Henceforth we assume $\E[g] > 2^{-r}$ (in particular, every term is nonempty).
+Applying coordinate-wise H\"older integration (\Cref{lem:holder-read}) immediately gives the load bound
+\begin{equation}\label{eq:read-load}
+  2^{-r} < \Prb[g = 1] \le \prod_{i} (1 - p_i)^{1/k} \le \exp\!\Bigl(-\frac{1}{k}\sum_i p_i\Bigr)
+  \quad\Longrightarrow\quad
+  \sum_i p_i < kr\ln 2 < kr.
+\end{equation}
+
+We now state the structural cover proposition from which \Cref{thm:read} follows directly via \Cref{thm:tal}.
+
+\begin{proposition}[Width-Free Support-Union Cover]\label{prop:read-cover}
+Assume the parameters~\eqref{eq:read-params} and $\E[g] > 2^{-r}$.
+There exist absolute constants $C_{\mathrm{a}}, C', C_0 \ge 1$ such that, setting $a_0 := C_{\mathrm{a}} r$ and letting $\cC_{\mathrm{cov}} \subseteq 2^{[n]}$ be the set of frequencies $S \subseteq [n]$ for which there exists a collection of at most $2a_0$ original terms of $F$ (possibly empty) whose support union $U \subseteq [n]$ satisfies
+\[
+  |U| \le 2 C' L r
+  \qquad\text{and}\qquad
+  |S \setminus U| \le 2 C_0 h r,
+\]
+we have
+\[
+  \sum_{S \notin \cC_{\mathrm{cov}}} \widehat{g}(S)^2 \le 6 \cdot 2^{-r}.
+\]
+\end{proposition}
+
+\begin{proof}[Proof of \Cref{thm:read} and \Cref{cor:read-strong} assuming \Cref{prop:read-cover}]
+Fix any union $U \subseteq [n]$ of at most $2a_0$ original term supports with $|U| \le 2 C' L r$.
+For every assignment $y \in \{-1,1\}^U$ to the variables in $U$, the restricted function $g_{\overline{U}, y} \colon \{-1,1\}^{\overline{U}} \to \{0,1\}$ is the complement of a DNF formula with at most $s$ terms (of arbitrary width), hence is computable by a depth-$2$ circuit of at most $m := s + 1 \ge 3$ gates (or is constant, including when $\overline{U} = \emptyset$).
+Note that $\log_2(s+1) < \log_2(2s) \le L$.
+By \Cref{thm:tal}(ii) (and trivially when $\overline{U} = \emptyset$, where only $j = 0$ occurs with $|\widehat{g}(A)| \le 1$), for every integer $j \ge 0$ we have $\Lone{j}{g_{\overline{U}, y}} \le (C_{\mathrm{T},1} L)^j$.
+For each fixed $A \subseteq U$, applying~\eqref{eq:marginal-coeff} and the triangle inequality over $y \in \{-1,1\}^U$ yields
+\[
+  \sum_{\substack{B \subseteq \overline{U} \\ |B| \le 2C_0 hr}} \bigl|\widehat{g}(A \cup B)\bigr|
+  \le \E_{y \sim \{-1,1\}^U}\!\left[\sum_{j=0}^{\lfloor 2C_0 hr \rfloor} \Lone{j}{g_{\overline{U},y}}\right]
+  \le \sum_{j=0}^{\lfloor 2C_0 hr \rfloor} (C_{\mathrm{T},1} L)^j
+  \le (C_2 L)^{2C_0 hr}
+\]
+for an absolute constant $C_2 \ge 2 C_{\mathrm{T},1}$.
+Summing over all $2^{|U|}$ subsets $A \subseteq U$ gives
+\[
+  \sum_{S \subseteq [n]:\, |S \setminus U| \le 2C_0 hr} |\widehat{g}(S)|
+  \le 2^{|U|} (C_2 L)^{2C_0 hr}
+  \le 2^{2C' Lr} (C_2 L)^{2C_0 hr}.
+\]
+There are at most $\sum_{q=0}^{2a_0} \binom{s}{q} \le (s+1)^{2a_0} \le 2^{2L a_0}$ choices for the union $U$.
+Summing over all such $U$ bounds the total Fourier $\ell_1$-mass on $\cC_{\mathrm{cov}}$ by
+\[
+  M := \sum_{S \in \cC_{\mathrm{cov}}} |\widehat{g}(S)|
+  \le 2^{2L a_0 + 2C' Lr} (C_2 L)^{2C_0 hr}.
+\]
+Since $a_0 = O(r)$, $h = O(\log_2(2k) + \log_2(2L))$, and $\log_2^2(2L) = O(L)$, we obtain
+\[
+  \log_2(1 + M) \le O\bigl(Lr + h r \log_2(2L)\bigr)
+  = O\!\Bigl(r\bigl[L + \log_2(2k)\log_2(2L)\bigr]\Bigr).
+\]
+Now let $\cA_0 \subseteq \cC_{\mathrm{cov}}$ consist of the $\min(N, |\cC_{\mathrm{cov}}|)$ frequencies in $\cC_{\mathrm{cov}}$ maximizing $|\widehat{g}(S)|$, where $N := \lceil 2^r(1+M)^2 \rceil$, and put $\cA := \cA_0 \cup \{\emptyset\}$.
+By \Cref{lem:l1-trunc}, $\sum_{S \in \cC_{\mathrm{cov}} \setminus \cA_0} \widehat{g}(S)^2 \le M^2/N < 2^{-r}$.
+Combined with \Cref{prop:read-cover}, and using $\emptyset \in \cA$ so that $\widehat{f}(S) = -2\widehat{g}(S)$ for all $S \notin \cA$, we conclude that
+\[
+  \sum_{S \notin \cA} \widehat{f}(S)^2
+  = 4\sum_{S \notin \cA} \widehat{g}(S)^2
+  \le 4\bigl(6\cdot 2^{-r} + 2^{-r}\bigr)
+  = 28 \cdot 2^{-r}
+  \le \frac{28}{1024}\eps < \eps,
+\]
+while $\log_2 |\cA| \le \log_2(2^r(1+M)^2 + 2) = O(r + \log_2(1+M)) = O(\log_2(1/\eps)[L + \log_2(2k)\log_2(2L)])$.
+This proves \Cref{thm:read}.
+For \Cref{cor:read-strong}, note that $F$ is automatically read-$k'$ with $k' := \min(k, s) \in [1, s]$ and $k' \le s^{c/\log_2(2L)}$, so $\log_2(2k')\log_2(2L) \le O_c(L)$; applying \Cref{thm:read} with $k'$ yields $\log_2 |\cA| \le O_c(L\log_2(1/\eps)) = O_c(\log_2 s \cdot \log_2(1/\eps))$ for every $\eps \in (0,1/2]$.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Syntactic Survival and the Support-Union BFS Encoding Lemma}\label{subsec:read-encode}
+% ------------------------------------------------------------------------------
+
+To prove \Cref{prop:read-cover}, we draw a random \emph{half-restriction} $\rho = (R, z)$ by independently including each coordinate $v \in [n]$ in the free set $R \subseteq [n]$ with probability $1/2$, and assigning each fixed coordinate $v \in \overline{R}$ an independent uniform bit $z_v \in \{-1,1\}$.
+A term $T_i$ \emph{syntactically survives} $\rho$ if no literal of $T_i$ on $\overline{R}$ is falsified by $z$.
+For any collection $P$ of terms with support union $U(P) := \bigcup_{i \in P} V_i$, choosing one term in $P$ containing each $v \in U(P)$ shows that coordinate $v$ avoids falsifying that chosen literal with probability $3/4$, independently across $v \in U(P)$.
+Hence:
+\begin{equation}\label{eq:survival-decay}
+  \Prb_\rho[\text{every term in } P \text{ syntactically survives } \rho] \le \Bigl(\frac{3}{4}\Bigr)^{|U(P)|},
+\end{equation}
+and the event depends only on the restriction of $\rho$ to $U(P)$.
+More generally, for any subset $S_0 \subseteq U(P)$, the probability that no term of $P$ is falsified on any coordinate in $S_0$ is at most $(3/4)^{|S_0|}$, depending only on $\rho|_{S_0}$.
+
+Call two distinct terms adjacent in the \emph{term intersection graph} if their original supports intersect ($V_i \cap V_j \ne \emptyset$).
+Because arbitrary-width terms can have unbounded degree in this graph, our key combinatorial ingredient bounds the number of connected term sets directly in terms of their support union size $u$ and the read $k$.
+
+\begin{lemma}[Support-Union BFS Encoding]\label{lem:bfs-encode}
+Let $F$ be a read-$k$ DNF formula with at most $s$ nonempty terms.
+Fix integers $u \ge 1$ and $b_{\max} \ge 1$.
+The number of nonempty collections $P$ of terms of $F$ that are connected in the original-support intersection graph, have support union size $|U(P)| = u$, and satisfy $1 \le |P| \le b_{\max}$ is at most
+\[
+  s \sum_{a = 0}^{b_{\max} - 1} \binom{ku}{a}.
+\]
+\end{lemma}
+\begin{proof}
+Fix deterministic total orders on the variable set $[n]$ and on the term index set of $F$ (both known to the encoder and decoder).
+For each variable $v \in [n]$, list the $d_v \le k$ original terms containing $v$ in increasing order and pad the list with $k - d_v$ dummy slots so that every variable has exactly $k$ slots.
+
+Given a connected nonempty term set $P$ with $|U(P)| = u$ and $|P| = b \in [1, b_{\max}]$, choose its minimum-index term $r_0 \in P$ as the root (at most $s$ choices) and run the following deterministic scan:
+\begin{itemize}
+  \item Initialize the discovered term set $\mathcal{D} := \{r_0\}$, the seen variable set $\mathcal{V} := V_{r_0}$, a FIFO queue $Q$ containing the elements of $V_{r_0}$ in increasing order, a slot counter $t := 0$, and an empty mark set $M := \emptyset$.
+  \item While $Q$ is nonempty, pop the front variable $v$ and scan its $k$ slots in order, incrementing $t \leftarrow t + 1$ at each slot. Whenever a non-dummy slot holds a term $T \in P \setminus \mathcal{D}$, add the current slot index $t$ to $M$, insert $T$ into $\mathcal{D}$, append the newly seen variables $V_T \setminus \mathcal{V}$ to $Q$ in increasing order, and add them to $\mathcal{V}$.
+\end{itemize}
+We claim that at termination $\mathcal{D} = P$ and $\mathcal{V} = U(P)$.
+Otherwise, since $P$ is connected and $r_0 \in \mathcal{D}$, there would exist $T_1 \in \mathcal{D}$ and $T_2 \in P \setminus \mathcal{D}$ sharing some variable $v \in V_{T_1} \cap V_{T_2}$; then $v$ was enqueued when $T_1$ was discovered and later popped, at which moment $T_2$ appeared in one of $v$'s slots and would have been added to $\mathcal{D}$, a contradiction.
+
+Because every variable of $U(P)$ enters and leaves $Q$ exactly once and contributes $k$ slots, the scan processes exactly $ku$ slots, so $M \subseteq [ku]$.
+Each mark in $M$ discovers exactly one non-root element of $P$, so $|M| = |P| - 1 \in \{0, 1, \dots, b_{\max} - 1\}$.
+Given only $(r_0, M)$, a decoder executes the exact same queue loop, treating a slot index $t$ as discovering a new term if and only if $t \in M$; by induction on the step number $t$, the decoder's state $(\mathcal{D}, \mathcal{V}, Q)$ matches the encoder's state identically at every step and terminates with $\mathcal{D} = P$.
+Thus the map $P \mapsto (r_0, M)$ is injective, and counting pairs $(r_0, M)$ yields the stated bound.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Component Classification and Greedy Distance-Two Anchors}\label{subsec:read-components}
+% ------------------------------------------------------------------------------
+
+Call an original term $T_i$ of $F$ \emph{short} if $|V_i| \le h$ and \emph{long} if $|V_i| > h$.
+For a fixed realization of $\rho = (R,z)$, let $G_\rho$ be the original-support intersection graph induced on all syntactically surviving long terms of $F$.
+Because edges of $G_\rho$ reflect overlap of full original supports $V_i$, distinct connected components of $G_\rho$ have pairwise disjoint original variable supports $V(C) := \bigcup_{i \in C} V_i$.
+We classify each connected component $C$ of $G_\rho$ into four mutually exclusive types:
+\begin{itemize}
+  \item \emph{Ignored:} every term in $C$ has width at most $8h$.
+  \item \emph{Extra-long:} $C$ contains at least one term of width strictly greater than $W$ (recall $8h < W$).
+  \item \emph{Attached moderate:} $C$ is neither ignored nor extra-long (every term has width $\le W$, and some term has width $> 8h$), and at least one term in $C$ shares an original variable with at least one \emph{original} short term of $F$ (whether or not that short term survives $\rho$).
+  \item \emph{Detached moderate:} $C$ is neither ignored nor extra-long, and $V(C)$ is disjoint from all original short terms of $F$.
+\end{itemize}
+Call the last three types \emph{active components}.
+Crucially, every detached moderate component $C$ has original variable set $V(C)$ disjoint from all original short terms and from all other components of $G_\rho$.
+
+\paragraph{Greedy distance-two anchor procedure.}
+Given an active component $C$ of $G_\rho$ and a specified starting term (root) $i_1 \in C$, we construct a sequence of \emph{anchor terms} $(i_1, \dots, i_m)$ in $C$ as follows.
+Write $U_t := \bigcup_{q=1}^t V_{i_q}$.
+While there exists a term $j \in C$ with $|V_j \setminus U_t| > h$, choose such a term $j$ at minimum graph distance in $G_\rho$ from $\{i_1, \dots, i_t\}$, breaking ties by smallest term index, and set $i_{t+1} := j$.
+
+\begin{lemma}[Properties of Greedy Anchors]\label{lem:greedy-anchors}
+In every run $(i_1, \dots, i_m)$ on an active component $C$ of $G_\rho$:
+\begin{enumerate}
+  \item Every anchor $i_{t+1}$ ($t \ge 1$) lies at graph distance $1$ or $2$ in $G_\rho$ from $\{i_1, \dots, i_t\}$.
+  \item We have $|U_t| > th$ for every $1 \le t \le m$, and $|U_t \setminus V_{i_1}| > (t-1)h$ for every $2 \le t \le m$.
+  \item At termination, every term $j \in C$ satisfies $|V_j \setminus U_m| \le h$, and $|U_m| > h \max(m, 7)$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (i), let $v$ be the predecessor of $i_{t+1}$ on a shortest path in $G_\rho$ from $\{i_1,\dots,i_t\}$ to $i_{t+1}$.
+If $v \in \{i_1,\dots,i_t\}$, the distance is $1$.
+Otherwise, minimality of the path forces $|V_v \setminus U_t| \le h$; since $v \in C$ is a long term ($|V_v| > h$), $V_v$ must intersect $U_t$, so $v$ is adjacent to some term in $\{i_1,\dots,i_t\}$ and the distance is $2$.
+Part~(ii) follows immediately from $|V_{i_1}| > h$ and $|V_{i_{q+1}} \setminus U_q| > h$.
+For (iii), termination gives $|V_j \setminus U_m| \le h$ for all $j \in C$; because $C$ is active, some $j^* \in C$ has $|V_{j^*}| > 8h$, forcing $|U_m| \ge |V_{j^*}| - |V_{j^*} \setminus U_m| > 7h$, and combining with~(ii) gives $|U_m| > h\max(m, 7)$.
+\end{proof}
+
+For each active component $C$ of $G_\rho$, we fix one canonical run of length $m_C \ge 1$:
+\begin{itemize}
+  \item If $C$ is extra-long, start from its widest term (breaking ties by smallest index).
+  \item If $C$ is attached moderate, start from the smallest-index term in $C$ sharing a variable with an original short term.
+  \item If $C$ is detached moderate, choose a starting term $i_1 \in C$ minimizing the completed run length $m_C$ (breaking ties by smallest index).
+\end{itemize}
+Let $U_*(\rho) \subseteq [n]$ be the union of the original supports of all anchors selected in these canonical runs across all active components of $G_\rho$.
+For any restricted frequency $A \subseteq R$, define the number of anchors needed by $A$:
+\[
+  Z_\rho(A) := \sum_{\substack{C \text{ extra-long or} \\ \text{attached moderate}}} m_C
+  \;+\; \sum_{\substack{C \text{ detached moderate} \\ V(C) \cap A \ne \emptyset}} m_C.
+\]
+
+% ------------------------------------------------------------------------------
+\subsection{Weighted Exponential-Moment Domination}\label{subsec:read-moment}
+% ------------------------------------------------------------------------------
+
+\begin{lemma}[Weighted Anchor Moment]\label{lem:read-exp-moment}
+Under the parameters~\eqref{eq:read-params} and the load bound~\eqref{eq:read-load},
+\begin{equation}\label{eq:read-moment}
+  \E_\rho\!\left[\sum_{A \subseteq R} \widehat{g_\rho}(A)^2\,2^{Z_\rho(A)}\right] \le 2^{3r}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+\proofstep{Step 1: Exact factorization and product upper bound.}
+Fix $\rho = (R,z)$.
+Because the detached moderate components $C_1, \dots, C_\ell$ of $G_\rho$ have original supports pairwise disjoint from each other and from all surviving short terms and all other surviving long terms, the restricted function $g_\rho \colon \{-1,1\}^R \to \{0,1\}$ factors over pairwise disjoint coordinate blocks $R_t := V(C_t) \cap R$ and $R_0 := R \setminus \bigcup_{t=1}^\ell R_t$ as
+\[
+  g_\rho(y) = g_{0,\rho}(y_{R_0}) \prod_{t=1}^\ell g_{C_t,\rho}(y_{R_t}),
+\]
+where $g_{C_t,\rho}$ indicates that all terms in $C_t$ fail on $y_{R_t}$ and $g_{0,\rho}$ indicates that all other surviving terms fail on $y_{R_0}$.
+Write $b_C := 1 - \E_{y_{R_t}}[g_{C,\rho}(y_{R_t})] \in [0,1]$.
+Since $g_{C,\rho}$ is $\{0,1\}$-valued, Parseval gives $\widehat{g_{C,\rho}}(\emptyset)^2 = (1 - b_C)^2$ and $\sum_{\emptyset \ne B \subseteq R_t} \widehat{g_{C,\rho}}(B)^2 = (1 - b_C) - (1 - b_C)^2 = b_C(1 - b_C)$ (including the degenerate case $R_t = \emptyset$, where $b_C = 1$ and both quantities vanish).
+Noting that $A \cap V(C_t) \ne \emptyset \iff A \cap R_t \ne \emptyset$ and $\Ltwo{g_{0,\rho}}^2 \le 1$, summing over $A \subseteq R$ block by block gives
+\[
+  \sum_{A \subseteq R} \widehat{g_\rho}(A)^2\,2^{Z_\rho(A)}
+  \le \prod_{\substack{C \text{ extra-long or} \\ \text{attached moderate}}} 2^{m_C}
+  \;\cdot\; \prod_{C \text{ detached moderate}} \Bigl((1 - b_C)^2 + 2^{m_C} b_C(1 - b_C)\Bigr).
+\]
+For a detached moderate component with $m_C = 1$, we have $(1 - b_C)^2 + 2b_C(1 - b_C) = 1 - b_C^2 \le 1$.
+For $m_C \ge 2$, define for every original term $T_i$ the conditional satisfaction probability under $\rho$:
+\[
+  p_i(\rho) := 2^{-|V_i \cap R|}\,\ind[T_i \text{ syntactically survives } \rho],
+\]
+which depends only on $\rho|_{V_i}$ and satisfies $\E_\rho[p_i(\rho)] = p_i$.
+By a union bound, $b_C \le \sum_{i \in C} p_i(\rho)$, so $(1-b_C)^2 + 2^{m_C} b_C(1-b_C) \le 1 + 2^{m_C}\sum_{i \in C} p_i(\rho)$.
+Bounding $2^{m_C} \le 1 + 2^{m_C}$ for extra-long and attached moderate components yields
+\begin{equation}\label{eq:read-prod-bound}
+  \sum_{A \subseteq R} \widehat{g_\rho}(A)^2\,2^{Z_\rho(A)}
+  \le \prod_{C \text{ extra-long}} (1 + 2^{m_C})
+  \cdot \prod_{C \text{ attached}} (1 + 2^{m_C})
+  \cdot \prod_{\substack{C \text{ detached} \\ m_C \ge 2}} \Bigl(1 + 2^{m_C}\sum_{i \in C} p_i(\rho)\Bigr).
+\end{equation}
+
+\proofstep{Step 2: Disjoint-union pattern family and independent expectation bound.}
+Let $G_{\mathrm{mid}}$ denote the original-support intersection graph restricted to original terms of width in $[h+1, W]$.
+Every vertex in $G_{\mathrm{mid}}$ has degree at most $W(k-1) < D$, so the distance-$\le 2$ graph $G_{\mathrm{mid}}^{(2)}$ (joining distinct vertices at distance $1$ or $2$ in $G_{\mathrm{mid}}$) has maximum degree at most $(D-1) + (D-1)^2 < D^2$.
+We define three disjoint, $\rho$-independent families of \emph{patterns} $\cP := \cP_{\mathrm{ext}} \sqcup \cP_{\mathrm{att}} \sqcup \cP_{\mathrm{det}}$ (tagged by type so that $\cP$ is a disjoint union), each carrying a support $U(P) \subseteq [n]$ and a nonnegative random weight $Y_P(\rho)$ determined solely by $\rho|_{U(P)}$:
+\begin{enumerate}
+  \item \emph{Extra-long patterns} $P = (\mathrm{ext}, Q) \in \cP_{\mathrm{ext}}$: a connected set $Q$ of original long terms in the full intersection graph with $u := |U(Q)| > W$ and $1 \le |Q| \le 2u/h$; set $U(P) := U(Q)$ and $Y_P(\rho) := 2^{|Q|}\,\ind[\text{all terms of } Q \text{ survive } \rho]$.
+  \item \emph{Attached patterns} $P = (\mathrm{att}, i, Q) \in \cP_{\mathrm{att}}$: a root term $i$ in $G_{\mathrm{mid}}$ sharing a variable with an original short term, and a set $Q \ni i$ of $a \ge 1$ vertices of $G_{\mathrm{mid}}$ that is connected in $G_{\mathrm{mid}}^{(2)}$ and satisfies $|U(Q)| > h\max(a, 7)$; set $U(P) := U(Q)$ and $Y_P(\rho) := 2^a\,\ind[\text{all terms of } Q \text{ survive } \rho]$.
+  \item \emph{Detached patterns} $P = (\mathrm{det}, i, Q) \in \cP_{\mathrm{det}}$: a root term $i$ in $G_{\mathrm{mid}}$ and a set $Q \ni i$ of $a \ge 2$ vertices of $G_{\mathrm{mid}}$ that is connected in $G_{\mathrm{mid}}^{(2)}$ and satisfies $|U(Q) \setminus V_i| > (a-1)h$; set $U(P) := U(Q)$ and $Y_P(\rho) := 2^a p_i(\rho)\,\ind[\text{all terms of } Q \text{ survive } \rho]$.
+\end{enumerate}
+
+Expand the right-hand side of~\eqref{eq:read-prod-bound} into monomials.
+Each monomial chooses a set of extra-long components, a set of attached moderate components, and a set of detached moderate components (with $m_C \ge 2$) together with one index $i \in C$ for each chosen detached component.
+We map each chosen component to a pattern in $\cP$:
+\begin{itemize}
+  \item For a chosen extra-long component $C$ with canonical anchors $(i_1,\dots,i_{m_C})$, by \Cref{lem:greedy-anchors}(i) each $i_{t+1}$ ($t \ge 1$) lies at distance $1$ or $2$ in $G_\rho$ from $\{i_1,\dots,i_t\}$; if the distance is $2$, add the smallest-index common neighbor (midpoint) in $C$. The resulting set $Q \subseteq C$ is connected in the full intersection graph, has support union size $u := |U(Q)| > W$ (since $i_1$ has width $> W$), satisfies $u \ge |U_{m_C}| > m_C h$ (by \Cref{lem:greedy-anchors}(ii)), and has cardinality $|Q| \le m_C + (m_C - 1) = 2m_C - 1 < 2u/h$. Hence $P = (\mathrm{ext}, Q) \in \cP_{\mathrm{ext}}$, all terms of $Q$ survive $\rho$, and $2^{m_C} \le 2^{|Q|} = Y_P(\rho)$.
+  \item For a chosen attached moderate component $C$, every term in $C$ (including all distance-two midpoints) has width in $[h+1, W]$ and therefore lies in $G_{\mathrm{mid}}$. By \Cref{lem:greedy-anchors}, its canonical anchor set $Q$ of size $m_C$ with root $i_1$ belongs to $\cP_{\mathrm{att}}$, survives $\rho$, and has $Y_P(\rho) = 2^{m_C}$.
+  \item For a chosen detached moderate component $C$ and selected term $i \in C$, because $m_C$ is the \emph{minimum} completed run length over all roots in $C$, the greedy run started from $i$ lasts at least $m_C \ge 2$ steps. Let $Q \subseteq C$ consist of its first $m_C$ anchors. Again all terms of $C$ lie in $G_{\mathrm{mid}}$, so by \Cref{lem:greedy-anchors}(i)--(ii), $P = (\mathrm{det}, i, Q) \in \cP_{\mathrm{det}}$, survives $\rho$, and has $Y_P(\rho) = 2^{m_C} p_i(\rho)$.
+\end{itemize}
+For fixed $\rho$, patterns coming from distinct chosen components have pairwise disjoint supports $U(P) \subseteq V(C)$, any element of $Q$ uniquely identifies the surviving component $C$, and the type tag and root $i$ uniquely recover the monomial.
+Thus distinct monomials map to distinct unordered sets $\{P_1,\dots,P_j\} \subseteq \cP$ with pairwise disjoint supports, giving
+\[
+  \sum_{A \subseteq R} \widehat{g_\rho}(A)^2\,2^{Z_\rho(A)}
+  \le \sum_{j \ge 0} \sum_{\substack{\{P_1,\dots,P_j\} \subseteq \cP \\ U(P_1),\dots,U(P_j) \text{ pairwise disjoint}}} \prod_{\ell=1}^j Y_{P_\ell}(\rho).
+\]
+For every fixed tuple of pairwise support-disjoint patterns, the random variables $Y_{P_1}(\rho),\dots,Y_{P_j}(\rho)$ depend on disjoint coordinate subsets of $\rho$ and are therefore independent.
+Taking expectations, expressing each unordered $j$-set as $j!$ ordered tuples, and then dropping the disjointness constraint yields
+\begin{equation}\label{eq:read-exp-sum}
+  \E_\rho\!\left[\sum_{A \subseteq R} \widehat{g_\rho}(A)^2\,2^{Z_\rho(A)}\right]
+  \le \sum_{j \ge 0} \frac{1}{j!}\Bigl(\sum_{P \in \cP} \E_\rho[Y_P]\Bigr)^j
+  = \exp\!\Bigl(\sum_{P \in \cP} \E_\rho[Y_P]\Bigr).
+\end{equation}
+
+\proofstep{Step 3: Bounding $\sum_{P \in \cP} \E_\rho[Y_P]$ across the three families.}
+\emph{1. Extra-long patterns $\cP_{\mathrm{ext}}$.}
+For each $u > W$, note that $u > 8h$ gives $\alpha := 2u/h > 16 \ge 1$ and $M := \lfloor \alpha \rfloor < ku$.
+By \Cref{lem:bfs-encode} (applied with $b_{\max} = M$, relaxing the upper summation limit from $M - 1$ to $M$) and~\eqref{eq:survival-decay},
+\[
+  \sum_{P \in \cP_{\mathrm{ext}}} \E_\rho[Y_P]
+  \le \sum_{u > W} s\,2^{2u/h}\Bigl(\frac{3}{4}\Bigr)^u \sum_{a = 0}^{M} \binom{ku}{a}.
+\]
+The standard binomial partial-sum bound gives $\sum_{a=0}^M \binom{ku}{a} \le (e ku / M)^M$; since $t \mapsto (e ku / t)^t$ is increasing on $(0, ku]$ and $M \le \alpha < ku$, this is at most $(e ku / \alpha)^\alpha = (ekh/2)^{2u/h}$.
+Writing $q := \lceil \log_2(2D) \rceil \ge 23$ so $h = 512 q$, we have $2D > 2kW = 2^{21} k L \ge 2^{22} k$, whence $\log_2 k < q - 22$, $\log_2 h = 9 + \log_2 q$, and $\log_2(ekh) < 2 + (q-22) + 9 + \log_2 q < 2q$.
+Hence
+\[
+  \frac{2}{h}\bigl(1 + \log_2(ekh/2)\bigr) = \frac{2\log_2(ekh)}{h} < \frac{4q}{512q} = \frac{1}{128} < \frac{1}{8}.
+\]
+Since $\log_2(4/3) > 3/8$ (as $4^8 = 65536 > 8\cdot 3^8 = 52488$), each term is at most $s\,2^{-u/4}$, and
+\[
+  \sum_{P \in \cP_{\mathrm{ext}}} \E_\rho[Y_P]
+  \le \sum_{u \ge W + 1} s\,2^{-u/4}
+  = \frac{s\,2^{-W/4}}{2^{1/4} - 1}
+  < 6 \cdot 2^{L-1} \cdot 2^{-2^{18} L} \le 1.
+\]
+
+\emph{2. Attached patterns $\cP_{\mathrm{att}}$.}
+For any fixed root in $G_{\mathrm{mid}}$, the number of $a$-vertex sets containing it and connected in $G_{\mathrm{mid}}^{(2)}$ is at most $(4D^2)^{a-1}$: take a rooted spanning tree, encode its depth-first traversal by $2(a-1)$ up/down steps (at most $4^{a-1}$ choices), and at each down step specify which of the fewer than $D^2$ neighbors is visited.
+By~\eqref{eq:read-load}, each short term has $p_j \ge 2^{-h}$, so there are at most $2^h kr$ original short terms; each shares a variable with at most $hk$ long terms, giving at most $2^h k^2 h r$ possible roots for $\cP_{\mathrm{att}}$.
+Put $\sigma := (3/4)^{h/2} < 2^{-\frac{3}{8}\cdot 256\log_2(2D)} = (2D)^{-96}$.
+Using~\eqref{eq:survival-decay}, $\max(a,7) \ge (a+7)/2$, $8D^2\sigma < 1/2$, $2^h \sigma^8 = (81/128)^h < 2^{-h/2} \le (2D)^{-256}$, $k, h < D$, and $2D > 2^{22}$, we obtain
+\begin{align*}
+  \sum_{P \in \cP_{\mathrm{att}}} \E_\rho[Y_P]
+  &\le 2^h k^2 h r \sum_{a \ge 1} 2^a (4D^2)^{a-1} \Bigl(\frac{3}{4}\Bigr)^{h\max(a,7)} \\
+  &\le 2k^2 h r \cdot (2^h \sigma^8) \sum_{a \ge 1} (8D^2\sigma)^{a-1}
+  \le 4k^2 h r (2D)^{-256} < \frac{r}{2}.
+\end{align*}
+
+\emph{3. Detached patterns $\cP_{\mathrm{det}}$.}
+For each $P = (\mathrm{det}, i, Q) \in \cP_{\mathrm{det}}$, we relax the survival indicator of $Q$ to the event that no term of $Q$ is falsified on any coordinate of $U(Q) \setminus V_i$.
+This relaxed event depends only on $\rho|_{U(Q)\setminus V_i}$, hence is independent of $p_i(\rho)$ (which depends only on $\rho|_{V_i}$ and has expectation $p_i$), and has probability at most $(3/4)^{|U(Q)\setminus V_i|} \le (3/4)^{(a-1)h}$.
+Summing over all roots $i$ via~\eqref{eq:read-load} and all connected $a$-sets via the same spanning-tree bound $(4D^2)^{a-1}$ gives
+\[
+  \sum_{P \in \cP_{\mathrm{det}}} \E_\rho[Y_P]
+  \le \Bigl(\sum_i p_i\Bigr) \sum_{a \ge 2} 2^a (4D^2)^{a-1} \Bigl(\frac{3}{4}\Bigr)^{(a-1)h}
+  \le 2 k r \sum_{b \ge 1} (8D^2 \sigma^2)^b
+  \le 4 k r \cdot 8 D^2 (2D)^{-192} < \frac{r}{2}.
+\]
+
+Combining all three sums gives $\sum_{P \in \cP} \E_\rho[Y_P] < 1 + r/2 + r/2 = 1 + r < 2r$ (since $r \ge 11$).
+Inserting this into~\eqref{eq:read-exp-sum} yields $\exp(2r) < 2^{3r}$ (as $2/\ln 2 < 2.89 < 3$), proving~\eqref{eq:read-moment}.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Support-Union Control and Two-Half Recombination: Proof of \texorpdfstring{\Cref{prop:read-cover}}{Proposition 5.1}}\label{subsec:read-recomb}
+% ------------------------------------------------------------------------------
+
+\begin{proof}[Proof of \Cref{prop:read-cover}]
+Set $C_{\mathrm{a}} := 4$ (so $a_0 = 4r$), $C' := 16$, and $C_0 := 8 C_{\mathrm{w}}$, where $C_{\mathrm{w}} \ge 1$ is the absolute constant of \Cref{thm:width-tail}.
+For a random half-restriction $\rho = (R, z)$, consider three bad events over $(\rho, A)$ (weighted by $\widehat{g_\rho}(A)^2$):
+\begin{enumerate}
+  \item \emph{Too many anchors ($Z_\rho(A) > a_0$):} By \Cref{lem:read-exp-moment} and Markov's inequality,
+  \[
+    \E_\rho\!\left[\sum_{A \subseteq R:\, Z_\rho(A) > a_0} \widehat{g_\rho}(A)^2\right]
+    \le 2^{-a_0} \E_\rho\!\left[\sum_{A \subseteq R} \widehat{g_\rho}(A)^2\,2^{Z_\rho(A)}\right]
+    \le 2^{-4r} \cdot 2^{3r} = 2^{-r}.
+  \]
+  \item \emph{Overly large anchor union:} Consider the event $\mathcal{E}_{\mathrm{wide}}(\rho)$ that there exists a collection of at most $a_0$ original terms of $F$ whose support union has size strictly greater than $C' L r$ and all of whose terms syntactically survive $\rho$.
+  There are at most $\sum_{q=0}^{a_0} \binom{s}{q} \le (s+1)^{a_0} \le 2^{L a_0} = 2^{4Lr}$ such collections, and by~\eqref{eq:survival-decay} each survives jointly with probability at most $(3/4)^{C' L r} < 2^{-\frac{3}{8}\cdot 16 Lr} = 2^{-6Lr}$.
+  Hence $\Prb_\rho[\mathcal{E}_{\mathrm{wide}}(\rho)] \le 2^{-2Lr} < 2^{-r}$.
+  Since $\sum_{A \subseteq R} \widehat{g_\rho}(A)^2 = \Ltwo{g_\rho}^2 \le 1$ pointwise, $\E_\rho[\ind[\mathcal{E}_{\mathrm{wide}}(\rho)]\sum_{A \subseteq R}\widehat{g_\rho}(A)^2] \le 2^{-r}$.
+  \item \emph{High residual degree outside $U_*(\rho)$:} Fix $\rho = (R,z)$ (note that $U_*(\rho)$ is determined by $\rho$ before looking at $A$).
+  Condition further on any assignment $y \in \{-1,1\}^{R \cap U_*(\rho)}$ to the free variables inside $U_*(\rho)$.
+  Every surviving term of $F$ either is an original short term (width $\le h$), belongs to an ignored component (width $\le 8h$), or belongs to an active component (hence has at most $h$ variables outside $U_*(\rho)$ by \Cref{lem:greedy-anchors}(iii)).
+  Therefore the residual function $h_{\rho,y} := (g_\rho)_{R \setminus U_*(\rho), y}$ is the complement of a DNF of width at most $8h$ (and if $R \setminus U_*(\rho) = \emptyset$, the sum below is empty and equals $0$).
+  Applying \Cref{thm:width-tail} with $w = 8h$ and $t = r$, and averaging over $y \sim \{-1,1\}^{R \cap U_*(\rho)}$ via the marginal Parseval identity~\eqref{eq:marginal-parseval}, yields
+  \[
+    \sum_{A \subseteq R:\, |A \setminus U_*(\rho)| > C_0 h r} \widehat{g_\rho}(A)^2
+    = \E_y\!\left[\sum_{B \subseteq R \setminus U_*(\rho):\, |B| > 8 C_{\mathrm{w}} h r} \widehat{h_{\rho,y}}(B)^2\right]
+    \le 2^{-r}
+  \]
+  for \emph{every} realization of $\rho$.
+\end{enumerate}
+
+For any subset $R \subseteq [n]$, define a frequency $A \subseteq R$ to be \emph{bad} (write $A \in \cB_R$) if there is \emph{no} collection of at most $a_0$ original terms of $F$ (possibly empty) whose support union $U_1$ satisfies $|U_1| \le C' L r$ and $|A \setminus U_1| \le C_0 h r$.
+Notice that if $\rho = (R,z)$ avoids $\mathcal{E}_{\mathrm{wide}}(\rho)$ and $A \subseteq R$ satisfies $Z_\rho(A) \le a_0$ and $|A \setminus U_*(\rho)| \le C_0 hr$, then discarding from $U_*(\rho)$ the anchors of all detached moderate components $C$ with $V(C) \cap A = \emptyset$ leaves a union $U_1$ of exactly $Z_\rho(A) \le a_0$ surviving original terms; because the discarded components are disjoint from $A$, we still have $|A \setminus U_1| = |A \setminus U_*(\rho)| \le C_0 hr$, and because $\mathcal{E}_{\mathrm{wide}}(\rho)$ fails, $|U_1| \le C' L r$, so $A \notin \cB_R$.
+Summing the three bad-event bounds therefore yields
+\[
+  \E_{R,z}\!\left[\sum_{A \in \cB_R} \widehat{g_{R,z}}(A)^2\right] \le 3 \cdot 2^{-r}.
+\]
+Crucially, the family $\cB_R$ depends only on $R$ and the original formula $F$, not on the assignment $z$.
+Applying the marginal Parseval identity~\eqref{eq:marginal-parseval} transfers this bound directly back to the original spectrum of $g$:
+\[
+  \E_R\!\left[\sum_{S \subseteq [n]:\, S \cap R \in \cB_R} \widehat{g}(S)^2\right]
+  = \E_{R,z}\!\left[\sum_{A \in \cB_R} \widehat{g_{R,z}}(A)^2\right]
+  \le 3 \cdot 2^{-r}.
+\]
+Because $\overline{R} = [n] \setminus R$ has the exact same distribution as $R$, the same bound holds with $R$ replaced by $\overline{R}$.
+Finally, if for some $R \subseteq [n]$ a frequency $S \subseteq [n]$ satisfies both $S \cap R \notin \cB_R$ (covered by a union $U_1$ of $\le a_0$ terms with $|U_1| \le C' L r$ and $|(S \cap R) \setminus U_1| \le C_0 h r$) and $S \cap \overline{R} \notin \cB_{\overline{R}}$ (covered similarly by $U_2$), then $U := U_1 \cup U_2$ is a union of at most $2a_0$ original term supports with $|U| \le 2 C' L r$ and $|S \setminus U| \le |(S \cap R) \setminus U_1| + |(S \cap \overline{R}) \setminus U_2| \le 2 C_0 h r$, so $S \in \cC_{\mathrm{cov}}$.
+By contrapositive, every $S \notin \cC_{\mathrm{cov}}$ satisfies either $S \cap R \in \cB_R$ or $S \cap \overline{R} \in \cB_{\overline{R}}$ for every $R$.
+Summing the two expectations gives $\sum_{S \notin \cC_{\mathrm{cov}}} \widehat{g}(S)^2 \le 6 \cdot 2^{-r}$.
+\end{proof}

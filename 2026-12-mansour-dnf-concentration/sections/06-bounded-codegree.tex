@@ -1,0 +1,436 @@
+% ==============================================================================
+\section{Deterministic DNFs with Bounded Pairwise Codegree}\label{sec:codegree}
+% ==============================================================================
+
+In this section we prove \Cref{thm:codegree} and \Cref{cor:codegree-conseq}.
+Throughout the section, fix an integer $K \ge 1$, an arbitrary-width DNF formula $F_{\mathrm{orig}}$ with at most $s \ge 2$ terms on $\{-1,1\}^n$ such that every pair of distinct variables occurs together in at most $K$ terms (in either polarity), and an integer $1 \le r \le L$, where $L := \lceil \log_2(2s) \rceil \ge 2$.
+Set
+\[
+  R := r + 20 \ge 21,
+  \qquad
+  W := L + R \ge 23.
+\]
+Write $g_{\mathrm{orig}} := 1 - F_{\mathrm{orig}}$ and $f := 2F_{\mathrm{orig}} - 1 = 1 - 2g_{\mathrm{orig}}$.
+
+\paragraph{Acyclic constant hierarchy.}
+To make clear that no circularity occurs among the $K$-dependent constants, we fix them strictly in the following order:
+\[
+  K \;\longrightarrow\; c_K \;\longrightarrow\; C'_K \;\longrightarrow\; C''_K \;\longrightarrow\; C_K \;\longrightarrow\; (\beta_K, C_1(K)) \;\longrightarrow\; A_K,
+\]
+where $c_K$ governs the Janson decay in a fixed-$H$ slice (\Cref{subsec:cod-witness}), $C'_K$ sets the large-$\lambda$ cutoff, $C''_K$ sets the inclusion--exclusion degree $d = \lceil C''_K R \rceil$, $C_K \ge 2$ sets the load-separation scale $h = \lceil C_K R \log_2(2W) \rceil$ (controlling the witness replacement error), $(\beta_K, C_1(K))$ govern the Tal tail decay of $g_0$ and the $L_q$-moment growth of $P_1$, and finally $A_K \ge 1$ sets the projection degree $D = \lceil A_K h R \log_2(2W) \rceil$ (\Cref{subsec:cod-product}).
+
+\thmcodegree*
+
+We decompose the proof into four stages: preprocessing and heavy-literal peeling (\Cref{subsec:cod-peel}), shortened local witnesses and raw high moments (\Cref{subsec:cod-witness}), hypercontractive product error control (\Cref{subsec:cod-product}), and two-direction frequency recombination together with the entropy and learning consequences (\Cref{subsec:cod-recomb}).
+
+% ------------------------------------------------------------------------------
+\subsection{Width Truncation, Heavy-Literal Peeling, and the Janson Load Bound}\label{subsec:cod-peel}
+% ------------------------------------------------------------------------------
+
+Eliminate contradictory terms, duplicate literals within a term, and duplicate terms from $F_{\mathrm{orig}}$.
+If an empty conjunction is present, then $f \equiv 1$ and $\cA = \{\emptyset\}$ satisfies \Cref{thm:codegree} trivially.
+Otherwise, discard every term of width strictly greater than $W$; the probability that any discarded term is satisfied is at most
+\[
+  s \cdot 2^{-(W+1)} = s \cdot 2^{-L-R-1} \le 2^{-R-2}.
+\]
+Next, perform \emph{heavy-literal peeling} on the remaining set of terms: as long as there exists a literal $\ell$ (on some variable $u \in [n]$) such that the subset $I_\ell$ of remaining terms containing $\ell$ satisfies $\sum_{i \in I_\ell} p_i > KW$ (where $p_i := 2^{-|V_i|}$), remove all terms in $I_\ell$ from the remaining pool and store the single literal $\ell$ in a separate list $\mathcal{L}_{\mathrm{saved}}$ of saved literals (which do not participate in further peeling).
+Since each term has $p_i \le 1/2$, $I_\ell$ is nonempty at every step, so peeling terminates in at most $s$ rounds.
+
+\begin{lemma}[Peeling Error and Janson Load Bound]\label{lem:peel-janson}
+Let $F$ be the DNF obtained by taking the disjunction of the unpeeled remaining terms together with the saved literals in $\mathcal{L}_{\mathrm{saved}}$, and let $g := 1 - F$.
+\begin{enumerate}
+  \item $\Prb[F_{\mathrm{orig}}(x) \ne F(x)] < 2^{-R-1}$, so $\Ltwo{g_{\mathrm{orig}} - g} < 2^{-(R+1)/2}$.
+  \item Suppose $\Prb[g(x) = 1] \ge 2^{-R}$. Then $\mathcal{L}_{\mathrm{saved}}$ contains no contradictory pair of literals and (after deduplication) at most $R$ distinct literals. Moreover, letting $\mu := \sum_i p_i$ and $\lambda_v := \sum_{i : v \in V_i} p_i$ denote the total load and variable loads over the unpeeled remaining terms, we have $\lambda_v \le 2KW$ for all $v \in [n]$ and
+  \begin{equation}\label{eq:mu-bound}
+    \mu \le O_K(W^2 R).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (i), in a peeling step for literal $\ell$ on variable $u$, write each $T_i$ ($i \in I_\ell$) as $T_i = \ell \wedge T_i'$, where $T_i'$ does not depend on $u$ and satisfies $\Prb[T_i' = 1] = 2p_i$ (if $T_i = \ell$, then $T_i' \equiv 1$ and $2p_i = 1$).
+Because the original formula has pairwise codegree at most $K$, every variable $v \ne u$ occurs in at most $K$ of the residual conjunctions $T_i'$.
+Replacing $\bigvee_{i \in I_\ell} T_i$ by $\ell$ errs only when $\ell = 1$ (probability $1/2$) and every $T_i'$ fails.
+Applying \Cref{lem:holder-read} with read bound $K$ to the functions $u_i := 1 - T_i' \in \{0,1\}$ bounds the error probability of a single peeling step by
+\[
+  \frac{1}{2}\E\Bigl[\prod_{i \in I_\ell} (1 - T_i')\Bigr]
+  \le \frac{1}{2}\prod_{i \in I_\ell} (1 - 2p_i)^{1/K}
+  \le \exp\!\Bigl(-\frac{2}{K}\sum_{i \in I_\ell} p_i\Bigr)
+  < e^{-2W}
+\]
+(if some $T_i = \ell$, the product is $0 < e^{-2W}$).
+Summing over at most $s \le 2^{L-1}$ peeling steps adds error probability at most $s e^{-2W} < 2^{L-1} 4^{-L-R} \le 2^{-2R-3}$ (since $e^2 > 4$ and $L \ge 2$).
+Combining with the width-truncation error $\le 2^{-R-2}$ gives $\Prb[F_{\mathrm{orig}} \ne F] < 2^{-R-2} + 2^{-2R-3} < 2^{-R-1}$, and taking square roots gives $\Ltwo{g_{\mathrm{orig}} - g} < 2^{-(R+1)/2}$.
+
+For (ii), assume $\Prb[g = 1] \ge 2^{-R}$.
+If $\mathcal{L}_{\mathrm{saved}}$ contained complementary literals $x_u$ and $\bar{x}_u$, then $F \equiv 1$ and $\Prb[g=1] = 0 < 2^{-R}$, a contradiction.
+Thus after removing duplicates, the saved literals lie on distinct variables, so $2^{-R} \le \Prb[g = 1] \le 2^{-|\mathcal{L}_{\mathrm{saved}}|}$, yielding $|\mathcal{L}_{\mathrm{saved}}| \le R$.
+At termination of peeling, both literals on any variable $v$ carry unpeeled load at most $KW$, so $\lambda_v \le 2KW$.
+
+To prove~\eqref{eq:mu-bound}, we establish a general Janson upper bound for any indexed family $\{T_i\}_{i \in I}$ of consistent terms (with $\mu = \sum_{i \in I} p_i$).
+First, observe that changing every negative literal in all $T_i$ to a positive literal (keeping the original index set $I$, so different indices may acquire the same support $V_i$, while all $V_i, p_i, \mu, \lambda_v$ and the pairwise codegree bound $K$ remain unchanged) can only \emph{increase} $\Prb[\bigwedge_{i \in I}(1 - T_i) = 1]$.
+Indeed, processing one variable $v$ at a time and conditioning on any assignment to all variables other than $v$, let $c_0, c_+, c_- \in \{0,1\}$ indicate whether some term without $v$, some term with $x_v$, or some term with $\bar{x}_v$ has its remaining literals satisfied.
+Flipping $\bar{x}_v \mapsto x_v$ leaves the conditional non-satisfaction probability unchanged in $7$ of the $8$ triples $(c_0, c_+, c_-)$, and strictly increases it from $0$ to $1/2$ when $(c_0, c_+, c_-) = (0, 1, 1)$.
+
+Let $T_i^+$ denote the positive-literal term obtained from $T_i$, and let
+\[
+  \Delta := \sum_{\substack{\{i,j\} \subseteq I:\, i \ne j \\ V_i \cap V_j \ne \emptyset}} \Prb[T_i^+ T_j^+ = 1],
+\]
+counted once per unordered pair of distinct indices.
+Introduce independent Bernoulli($\theta$) activation variables $\xi_i$ ($\theta \in (0,1]$) independent of $x$.
+Deleting deactivated terms only increases the non-satisfaction probability, and the events $B_i := \{\xi_i = 1\} \cap \{T_i^+ = 1\}$ are increasing on the independent Bernoulli space $(x_1,\dots,x_n, (\xi_i)_{i \in I})$ with $\sum_i \Prb[B_i] = \theta\mu$ and pair sum $\theta^2 \Delta$.
+By Janson's first inequality (\Cref{thm:janson}),
+\begin{equation}\label{eq:janson-thinned}
+  \Prb\Bigl[\bigwedge_{i \in I} (1 - T_i) = 1\Bigr]
+  \le \Prb\Bigl[\bigwedge_{i \in I} (1 - T_i^+) = 1\Bigr]
+  \le \Prb\Bigl[\bigcap_{i \in I} \overline{B_i}\Bigr]
+  \le \exp(-\theta \mu + \theta^2 \Delta).
+\end{equation}
+In particular, whenever $\Delta \le A\mu$ for some $A \ge 0$, choosing $\theta := \frac{1}{2 + 2A} \in (0, 1/2]$ yields $1 - \theta A \ge 1/2$ and hence
+\begin{equation}\label{eq:janson-A}
+  \Prb\Bigl[\bigwedge_{i \in I} (1 - T_i) = 1\Bigr] \le \exp\!\Bigl(-\frac{\mu}{4 + 4A}\Bigr).
+\end{equation}
+Applying this to the unpeeled terms of $F$, split the pairs in $\Delta$ into two types:
+\begin{itemize}
+  \item \emph{Single-variable overlap ($|V_i \cap V_j| = 1$):} Every such pair satisfies $\Prb[T_i^+ T_j^+ = 1] = 2^{-(|V_i|+|V_j|-1)} = 2p_i p_j$ (including the case of two width-$1$ terms on the same variable, where $1/2 = 2 \cdot \frac{1}{2}\cdot\frac{1}{2}$). Summing over the shared variable $v$ gives at most $\sum_v \lambda_v^2 \le (2KW)\sum_v \lambda_v = 2KW \sum_i |V_i|p_i \le 2KW^2 \mu$.
+  \item \emph{Overlap of size $\ge 2$:} Each term $i$ has at most $(K-1)\binom{|V_i|}{2} \le K\binom{W}{2}$ partners sharing at least two variables with $V_i$, and each pair satisfies $\Prb[T_i^+ T_j^+ = 1] \le p_i$. Summing over $i$ contributes at most $K\binom{W}{2}\mu$.
+\end{itemize}
+Thus $\Delta \le A\mu$ with $A = \frac{5}{2} K W^2$.
+Since ignoring the saved literals only increases the non-satisfaction probability,~\eqref{eq:janson-A} gives $2^{-R} \le \Prb[g = 1] \le \exp(-\mu/(4 + 10KW^2))$, yielding $\mu \le (4 + 10KW^2)R\ln 2 = O_K(W^2 R)$.
+\end{proof}
+
+\paragraph{Dense branch and high-load variable pool $H$.}
+If $\Prb[g = 1] < 2^{-R}$, then $\Ltwo{g_{\mathrm{orig}}}^2 \le (\Ltwo{g} + \Ltwo{g_{\mathrm{orig}} - g})^2 < (2^{-R/2} + 2^{-(R+1)/2})^2 < 4 \cdot 2^{-R}$, so taking $\cA := \{\emptyset\}$ yields $\sum_{S \ne \emptyset} \widehat{f}(S)^2 \le 4\Ltwo{g_{\mathrm{orig}}}^2 < 16\cdot 2^{-R} = 2^{-r-16} < 2^{-r}$.
+Henceforth assume $\Prb[g = 1] \ge 2^{-R}$, so \Cref{lem:peel-janson}(ii) holds.
+
+Let $C_K \ge 2$ be a constant depending only on $K$ (to be fixed in \Cref{subsec:cod-witness}), and set
+\[
+  h := \lceil C_K R \log_2(2W) \rceil,
+  \qquad
+  H := \{v \in [n] : \lambda_v \ge 2^{-10h}\} \cup \{\text{variables of } \mathcal{L}_{\mathrm{saved}}\}.
+\]
+By \Cref{lem:peel-janson}(ii) and $\sum_v \lambda_v \le W\mu$, we have
+\begin{equation}\label{eq:H-size}
+  |H| \le R + 2^{10h} W\mu \le R + 2^{10h} O_K(W^3 R) = 2^{O_K(h)}
+\end{equation}
+(where, since $C_K \ge 2$ and $h \ge 2R\log_2(2W)$, the implicit constant in $2^{O_K(h)}$ can be taken independent of $C_K$ once $W^3 R \le 2^{O(h)}$; for the final sparsity bound it suffices that the exponent is $O_K(h)$ after $C_K$ is fixed).
+
+Partition the terms of $F$ into two groups:
+\begin{itemize}
+  \item Group~$0$ consists of all unpeeled terms containing at least two variables in $H$, all unpeeled terms whose support is contained in $H$, and all saved literals in $\mathcal{L}_{\mathrm{saved}}$. Let $g_0$ be the indicator that all Group-$0$ terms fail.
+  Every Group-$0$ term of width $\ge 2$ contains at least one pair of distinct variables in $H$, so by pairwise codegree there are at most $K\binom{|H|}{2}$ such terms; there are at most $2|H|$ width-$1$ terms (both unpeeled and saved) on $H$. Hence Group~$0$ has at most $K\binom{|H|}{2} + 2|H| = 2^{O_K(h)}$ terms.
+  \item Group~$1$ consists of all remaining unpeeled terms, with non-satisfaction indicator $g_1$. Thus $g = g_0 g_1$.
+  Every Group-$1$ term contains at most one variable in $H$ and at least one variable $v \notin H$; since $p_i \le \lambda_v < 2^{-10h}$, its original width is strictly greater than $10h$, i.e., at least $10h + 1$.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Codegree-Shortened Local Witnesses and High Moments}\label{subsec:cod-witness}
+% ------------------------------------------------------------------------------
+
+In this subsection we construct a slicewise polynomial approximant $P_1$ to $g_1$ with $H^c$-frequencies confined to a fixed, slice-independent family $\cU$, together with explicit $L_q$-moment control.
+
+\begin{proposition}[Shortened-Witness Approximant and High Moments]\label{prop:P1}
+There exist constants $C_K \ge 2$ and $C''_K \ge 1$ depending only on $K$ such that, setting $d := \lceil C''_K R \rceil$, there exist a global function $P_1 \colon \{-1,1\}^n \to \R$ and a frequency family $\cU \subseteq 2^{H^c}$ containing $\emptyset$ with $\log_2 |\cU| \le O_K(WR)$ such that:
+\begin{enumerate}
+  \item For every assignment $x_H \in \{-1,1\}^H$, the slice $(P_1)_{H^c, x_H}$ has Fourier support contained in $\cU$ and satisfies $\Ltwo{(P_1)_{H^c, x_H} - (g_1)_{H^c, x_H}} \le 2^{-2R}$; in particular, $\Ltwo{P_1 - g_1} \le 2^{-2R}$ and $\supp(\widehat{P_1}) \subseteq \{S \subseteq [n] : S \cap H^c \in \cU\}$.
+  \item For every integer $q \ge 1$,
+  \begin{equation}\label{eq:P1-Lq}
+    \Lp{P_1}{q} \le \bigl(1 + 2 C'_K R + K(q d W)^2\bigr)^d,
+  \end{equation}
+  where $C'_K > 0$ depends only on $K$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Fix an arbitrary assignment $x_H \in \{-1,1\}^H$ to the variables in $H$.
+Discard all Group-$1$ terms falsified by $x_H$, and strip any fixed $H$-variable from each surviving Group-$1$ term (retaining distinct term indices).
+Within this proof, relabel the surviving terms on $H^c$ as $T_1, \dots, T_m$ ordered by \emph{nonincreasing width} ($|V_1| \ge |V_2| \ge \cdots \ge |V_m|$), with supports $V_i \subseteq H^c$, probabilities $p_i := 2^{-|V_i|}$, and total slice load $\lambda := \sum_{i=1}^m p_i$.
+Because each Group-$1$ term originally had width $\ge 10h + 1$ and used at most one variable in $H$, we have
+\[
+  10h \le |V_i| \le W,
+  \qquad
+  \sum_{i : v \in V_i} p_i \le 2 \lambda_v < 2^{1-10h} \quad (\forall v \in H^c),
+\]
+and the pairwise codegree on $H^c$ remains at most $K$.
+
+\proofstep{Step 1: Near neighbors and the large-$\lambda$ branch.}
+For $j < i$ with $V_j \cap V_i \ne \emptyset$, call $j$ a \emph{near neighbor} of $i$ if $|V_j \setminus V_i| \le h$.
+Since $|V_j| \ge |V_i| \ge 10h$, any near neighbor $j$ satisfies $|V_j \cap V_i| = |V_j| - |V_j \setminus V_i| \ge |V_i| - h \ge 9h$.
+Every near neighbor $j$ covers at least $\binom{|V_i|-h}{2}$ pairs of distinct variables in $V_i$, while each pair in $V_i$ belongs to at most $K - 1$ terms other than $i$.
+Double-counting shared pairs in $V_i$ yields
+\begin{equation}\label{eq:near-count}
+  \#\{\text{near neighbors of } i\}
+  \le (K - 1)\frac{\binom{|V_i|}{2}}{\binom{|V_i|-h}{2}}
+  \le K \cdot \frac{10h(10h-1)}{9h(9h-1)}
+  \le \frac{5}{4} K \le 2K,
+\end{equation}
+using monotonicity of $t \mapsto \frac{t(t-1)}{(t-h)(t-h-1)}$ on $t \ge 10h$ and $h \ge 1$.
+
+Now compute the pair sum $\Delta$ for the positive-literal versions $T_i^+$ on this slice by splitting intersecting pairs $\{j,i\}$ ($j < i$) into three classes:
+\begin{itemize}
+  \item \emph{Single-variable overlap ($|V_j \cap V_i| = 1$):} this contributes at most
+  \[
+    \sum_{v \in H^c} \Bigl(\sum_{i : v \in V_i} p_i\Bigr)^2 \le 2^{1-10h}\sum_{i=1}^m |V_i| p_i \le W 2^{1-10h} \lambda.
+  \]
+  \item \emph{Near neighbors:} by~\eqref{eq:near-count}, each $i$ has at most $2K$ near neighbors $j < i$, each contributing $\Prb[T_j^+ T_i^+ = 1] \le p_i$, for total at most $2K\lambda$.
+  \item \emph{Non-near pairs with $|V_j \cap V_i| \ge 2$:} each $i$ has at most $K\binom{W}{2} \le KW^2$ such partners $j < i$, and each satisfies $|V_j \setminus V_i| > h$, so $\Prb[T_j^+ T_i^+ = 1] = p_i 2^{-|V_j \setminus V_i|} < p_i 2^{-h}$, giving total at most $KW^2 2^{-h}\lambda$.
+\end{itemize}
+Provided only that $C_K \ge 2$, we have $h \ge 2R\log_2(2W) \ge 42\log_2(2W)$, so $W 2^{1-10h} + KW^2 2^{-h} \le 1 + K$.
+Hence $\Delta \le (3K + 1)\lambda$, and the Janson bound~\eqref{eq:janson-A} yields
+\[
+  \E_{H^c}\bigl[(g_1)_{H^c, x_H}^2\bigr] = \Prb_{H^c}\bigl[(g_1)_{H^c, x_H} = 1\bigr] \le e^{-c_K \lambda},
+  \qquad
+  c_K := \frac{1}{12K + 8} > 0,
+\]
+where $c_K$ is \emph{independent of $C_K$}.
+Define $C'_K := \lceil (4\ln 2)/c_K \rceil$.
+If $\lambda > C'_K R$, set the slice $(P_1)_{H^c, x_H} := 0$; then $\Ltwo{(g_1)_{H^c, x_H} - 0}^2 \le e^{-c_K C'_K R} \le 2^{-4R}$, its $H^c$-Fourier support is empty (hence contained in $\cU$), and its $L_q$-norm is $0$, trivially satisfying~\eqref{eq:P1-Lq}.
+
+\proofstep{Step 2: Local witnesses, truncated inclusion--exclusion, and raw moments ($\lambda \le C'_K R$).}
+Assume now that $\lambda \le C'_K R$.
+Define the full and shortened local witnesses and the hit count on this slice:
+\[
+  Y_i := T_i \prod_{\substack{j < i \\ V_j \cap V_i \ne \emptyset}} (1 - T_j),
+  \qquad
+  \widetilde{Y}_i := T_i \prod_{j \text{ near } i} (1 - T_j),
+  \qquad
+  Y := \sum_{i=1}^m Y_i,
+  \quad
+  \widetilde{Y} := \sum_{i=1}^m \widetilde{Y}_i,
+  \quad
+  N := \sum_{i=1}^m T_i.
+\]
+Whenever at least one term is true, the smallest-index true term $i$ has $Y_i = 1$, so $(g_1)_{H^c, x_H} = \ind[Y = 0]$.
+Moreover, if $j < i$ and $V_j \cap V_i \ne \emptyset$, then $Y_j Y_i \equiv 0$; thus any $j$-subset $I$ with $\prod_{i \in I} Y_i \not\equiv 0$ has pairwise disjoint supports $V_i$, giving $\E[\prod_{i \in I} Y_i] \le \E[\prod_{i \in I} T_i] = \prod_{i \in I} p_i$ and hence
+\[
+  \E\Bigl[\binom{Y}{j}\Bigr] \le \sum_{\substack{I \subseteq [m],\, |I|=j \\ V_i \text{ pairwise disjoint}}} \prod_{i \in I} p_i \le \frac{\lambda^j}{j!}
+  \qquad (\forall j \ge 0).
+\]
+Consider the degree-$d$ alternating binomial polynomial $P_d(y) := \sum_{i=0}^d (-1)^i \binom{y}{i}$, where $d := \lceil C''_K R \rceil$ with $C''_K \ge 1$ chosen below (depending only on $C'_K$, not on $C_K$).
+We have $P_d(0) = 1$, and for every integer $y \ge 1$ the identity $P_d(y) = (-1)^d \binom{y-1}{d}$ yields $|P_d(y) - \ind[y=0]| = \binom{y-1}{d} \le \binom{y}{d}$.
+Classifying ordered pairs of $d$-subsets of a $Y$-element set by the size $j \in \{d,\dots,2d\}$ of their union (each element of the union lies in the first set only, the second set only, or both) gives $\binom{Y}{d}^2 \le \sum_{j=d}^{2d} 3^j \binom{Y}{j}$.
+Using $j! \ge (j/e)^j$ and $\lambda \le C'_K R$, we obtain
+\[
+  \E\bigl[|P_d(Y) - (g_1)_{H^c, x_H}|^2\bigr]
+  \le \sum_{j=d}^{2d} \frac{(3\lambda)^j}{j!}
+  \le \sum_{j=d}^{2d} \Bigl(\frac{3e C'_K R}{d}\Bigr)^j
+  \le 2^{-6R}
+\]
+by choosing $C''_K := \lceil 64 e C'_K \rceil + 6$ (independent of $C_K$).
+
+Next, observe that $Y \ne \widetilde{Y}$ implies that some non-near intersecting pair $j < i$ is simultaneously true; by the same single-variable and non-near multi-variable pair estimates as in Step~1,
+\begin{equation}\label{eq:witness-mismatch}
+  \Prb[Y \ne \widetilde{Y}] \le \lambda\bigl(W 2^{1-10h} + KW^2 2^{-h}\bigr).
+\end{equation}
+We also establish a general raw-moment bound on $1 + N$: for every integer $a \ge 1$,
+\begin{equation}\label{eq:raw-moments}
+  \E\bigl[(1 + N)^a\bigr] \le \bigl(1 + 2\lambda + K(aW)^2\bigr)^a.
+\end{equation}
+To prove~\eqref{eq:raw-moments}, put $T_0 \equiv 1$ and expand $(1+N)^a = \sum_{i_1,\dots,i_a \in \{0,\dots,m\}} T_{i_1}\cdots T_{i_a}$.
+For any $0 \le t \le a-1$ and any compatible prefix $(i_1,\dots,i_t)$ (meaning $T_{i_1}\cdots T_{i_t} \not\equiv 0$), the union $U$ of supports of the prefix terms has size $|U| \le tW < aW$.
+Conditioned on $T_{i_1} = \cdots = T_{i_t} = 1$:
+\begin{itemize}
+  \item $i_{t+1} = 0$ contributes $1$;
+  \item every term $i_{t+1} \ge 1$ with $|V_{i_{t+1}} \cap U| \le 1$ has conditional probability at most $2 p_{i_{t+1}}$, summing to at most $2\lambda$;
+  \item every term $i_{t+1} \ge 1$ with $|V_{i_{t+1}} \cap U| \ge 2$ (which includes every term already appearing in the prefix, since $|V_i| \ge 10h \ge 2$) contains at least one pair of distinct variables from $U$; by pairwise codegree, there are at most $K\binom{|U|}{2} \le K(aW)^2$ such terms, each of conditional probability at most $1$.
+\end{itemize}
+Hence $\E[1 + N \mid T_{i_1}=\cdots=T_{i_t}=1] \le 1 + 2\lambda + K(aW)^2$, and iterating $a$ times proves~\eqref{eq:raw-moments}.
+
+\proofstep{Step 3: Defining $(P_1)_{H^c, x_H}$ and choosing $C_K$.}
+Set $(P_1)_{H^c, x_H} := P_d(\widetilde{Y})$.
+Because $0 \le Y, \widetilde{Y} \le N$ and $|P_d(y)| \le \sum_{i=0}^d \binom{y}{i} \le (1 + y)^d$, we have $|P_d(Y) - P_d(\widetilde{Y})| \le 2(1 + N)^d$ pointwise, and also $|(P_1)_{H^c, x_H}| \le (1+N)^d$.
+In particular, applying~\eqref{eq:raw-moments} with $a = qd$ immediately yields
+\[
+  \E_{H^c}\bigl[|(P_1)_{H^c, x_H}|^q\bigr] \le \E\bigl[(1+N)^{qd}\bigr] \le \bigl(1 + 2 C'_K R + K(qdW)^2\bigr)^{qd},
+\]
+and averaging over $x_H$ and taking $q$-th roots proves~\eqref{eq:P1-Lq}.
+Moreover, by Cauchy--Schwarz,~\eqref{eq:witness-mismatch}, and~\eqref{eq:raw-moments} with $a = 4d$,
+\begin{align*}
+  \E\bigl[|P_d(Y) - P_d(\widetilde{Y})|^2\bigr]
+  &\le \Prb[Y \ne \widetilde{Y}]^{1/2} \cdot 4\bigl(\E[(1+N)^{4d}]\bigr)^{1/2} \\
+  &\le \bigl(\lambda(W 2^{1-10h} + KW^2 2^{-h})\bigr)^{1/2} \cdot 2^{C_*(K) R \log_2(2W)},
+\end{align*}
+where the constant $C_*(K)$ depends only on $K, C'_K, C''_K$ and is \emph{independent of $C_K$}.
+Choosing $C_K := \max\{2,\, 2C_*(K) + 20 + \lceil \log_2(1 + C'_K(2 + K)) \rceil\}$ ensures that $2^{-h/2} \cdot 2^{C_*(K) R \log_2(2W)} \cdot \sqrt{\lambda(2W + KW^2)} < 2^{-6R}$ for all $R \ge 21$ and $W \ge 23$.
+Thus $\Ltwo{(P_1)_{H^c, x_H} - (g_1)_{H^c, x_H}} \le 2^{-3R} + 2^{-3R} = 2^{1-3R} \le 2^{-2R}$ on every slice $x_H$.
+
+Finally, by~\eqref{eq:near-count}, each $\widetilde{Y}_i$ is a product of at most $1 + 2K$ surviving terms, so $P_d(\widetilde{Y})$ is a linear combination of products of at most $M_0 := (1+2K)d$ original Group-$1$ terms restricted to $H^c$.
+Let $\cU \subseteq 2^{H^c}$ be the collection of all subsets of $H^c$ contained in the $H^c$-projection of the union of at most $M_0$ original term supports of $F$.
+Clearly $\emptyset \in \cU$, $\cU$ does not depend on $x_H$, $\supp(\widehat{(P_1)_{H^c, x_H}}) \subseteq \cU$ for every $x_H$, and since $F$ has at most $s$ terms (each peeling step replaces at least one term by a single saved literal), each term has width at most $W$, and $L \le W$,
+\[
+  |\cU| \le \sum_{q=0}^{M_0} \binom{s}{q} 2^{qW} \le (s+1)^{M_0} 2^{M_0 W} \le 2^{2 M_0 W}
+  \quad\Longrightarrow\quad
+  \log_2 |\cU| \le 2(1+2K)dW = O_K(WR).
+\]
+By~\eqref{eq:marginal-coeff}, $\supp(\widehat{P_1}) \subseteq \{S \subseteq [n] : S \cap H^c \in \cU\}$, completing the proof.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Product Error Control via Hypercontractive Interpolation}\label{subsec:cod-product}
+% ------------------------------------------------------------------------------
+
+We now approximate $g_0$ by a low-degree sparse orthogonal Fourier projection $P_0$ and control $\Ltwo{g - P_0 P_1}$.
+
+\begin{proposition}[Hypercontractive Product Approximation]\label{prop:P0-P1}
+There exists a constant $A_K \ge 1$ depending only on $K$ and a Fourier projection $P_0 \colon \{-1,1\}^n \to \R$ of $g_0$ with support $\cB := \supp(\widehat{P_0}) \cup \{\emptyset\}$ such that, putting $D := \lceil A_K h R \log_2(2W) \rceil$:
+\begin{enumerate}
+  \item $\deg(P_0) \le D$, $\Ltwo{P_0} \le 1$, $\Ltwo{g_0 - P_0} \le 2^{-2R}$, and $\log_2 |\cB| \le O_K(D \log_2(2h))$;
+  \item $\Ltwo{g - P_0 P_1} \le 2^{-R}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+Let $A_K \ge 1$ be a parameter to be chosen below (depending only on $K$ and the already-fixed constants $C'_K, C''_K, C_K$), and set $D := \lceil A_K h R \log_2(2W) \rceil$ and $q := 4D + 2$.
+By \Cref{prop:P1}(ii), since $q d W = O_K(A_K h R^2 W \log_2(2W)) = O_K(A_K W^6)$ (with implicit constant independent of $A_K$) and $d = O_K(R)$, there exists a constant $C_1(K) \ge 1$ independent of $A_K$ such that
+\begin{equation}\label{eq:P1-Lq-log}
+  \log_2 \max\{1, \Lp{P_1}{q}\} \le C_1(K)\,R\bigl(\log_2(2W) + \log_2(2A_K)\bigr).
+\end{equation}
+
+\proofstep{Constructing $P_0$ via \Cref{thm:tal}.}
+Recall from \Cref{subsec:cod-peel} that $g_0$ is the complement of a DNF of at most $K\binom{|H|}{2} + 2|H|$ terms, hence is computable by a depth-$2$ circuit of gate count at most $m_0 := \max\{2,\, K\binom{|H|}{2} + 2|H| + 1\} = 2^{O_K(h)}$ (with $\log_2 m_0 \le C_2(K) h$ for a constant $C_2(K)$ independent of $A_K$).
+If $g_0$ is constant, simply set $P_0 := g_0$ and $\cB := \{\emptyset\}$; then $g_0 - P_0 \equiv 0$, so (i) and (ii) hold immediately since $\Ltwo{g - g_0 P_1} \le \Ltwo{g_1 - P_1} \le 2^{-2R} < 2^{-R}$.
+
+Otherwise, \Cref{thm:tal} gives:
+\[
+  \Wtail{> D}{g_0} \le \Wtail{\ge D}{g_0} \le 2^{-\beta_K D / h},
+  \qquad
+  \Lambda_D := \sum_{|S| \le D} |\widehat{g_0}(S)| \le \sum_{j=0}^{D} \bigl(C_{\mathrm{T},1} C_2(K) h\bigr)^j \le \bigl(C_3(K) h\bigr)^D,
+\]
+where $\beta_K := 1/(C_{\mathrm{T},0} C_2(K)) > 0$ and $C_3(K) \ge 2$ are independent of $A_K$.
+Put $\delta_0 := 2^{-\beta_K D / h}$, and let $\cB_0 := \{S \subseteq [n] : |S| \le D,\ |\widehat{g_0}(S)| \ge \delta_0/\Lambda_D\}$ and $\cB := \cB_0 \cup \{\emptyset\}$.
+Define $P_0(x) := \sum_{S \in \cB} \widehat{g_0}(S)\,\chi_S(x)$.
+Then $\deg(P_0) \le D$, $P_0$ is an orthogonal projection of $g_0$ (so $\Ltwo{P_0} \le \Ltwo{g_0} \le 1$ and $\Ltwo{g_0 - P_0} \le \Ltwo{g_0} \le 1$), and
+\[
+  |\cB| \le 1 + \frac{\Lambda_D^2}{\delta_0}
+  \quad\Longrightarrow\quad
+  \log_2 |\cB| \le O_K\bigl(D \log_2(2h)\bigr).
+\]
+Furthermore, the omitted low-degree mass is $\sum_{|S| \le D,\, S \notin \cB} \widehat{g_0}(S)^2 \le (\delta_0/\Lambda_D)\Lambda_D = \delta_0$, giving
+\[
+  \Ltwo{g_0 - P_0}^2 \le 2\delta_0 = 2 \cdot 2^{-\beta_K D / h}.
+\]
+
+\proofstep{Bonami--Beckner hypercontractivity and $L_p$ interpolation.}
+Apply \Cref{thm:hypercontractive} to the degree-$\le D$ polynomial $P_0$ at exponent $r_1 := 2 + 2/D$:
+\[
+  \Lp{P_0}{2 + 2/D} \le \Bigl(1 + \frac{2}{D}\Bigr)^{D/2} \Ltwo{P_0} \le e.
+\]
+Since $g_0 \in \{0,1\}$ has $\Lp{g_0}{2+2/D} \le 1$, the triangle inequality gives $\Lp{g_0 - P_0}{2 + 2/D} \le 1 + e$.
+Set $p := 2 + 1/D$, and define $\theta := \frac{D}{2D+1} \in [\frac{1}{3}, \frac{1}{2})$.
+A direct calculation verifies the exact interpolation identity between $r_0 := 2$ and $r_1 := 2 + 2/D$:
+\[
+  \frac{\theta}{r_0} + \frac{1 - \theta}{r_1}
+  = \frac{D}{2(2D+1)} + \frac{D+1}{2D+1}\cdot\frac{D}{2D+2}
+  = \frac{D}{2D+1} = \frac{1}{p},
+\]
+as well as the exact conjugate-exponent identity with $q = 4D + 2$:
+\[
+  \frac{1}{p} + \frac{1}{q} = \frac{D}{2D+1} + \frac{1}{4D+2} = \frac{1}{2}.
+\]
+By H\"older interpolation (Log-convexity of $L_p$-norms) and the fact that $\Ltwo{g_0 - P_0} \le 1$ while $\theta \ge 1/3$, we obtain
+\[
+  \Lp{g_0 - P_0}{p}
+  \le \Ltwo{g_0 - P_0}^{\theta}\,\Lp{g_0 - P_0}{2+2/D}^{1-\theta}
+  \le (1 + e)\,\Ltwo{g_0 - P_0}^{1/3}
+  \le (1 + e)\,2^{1/6} \cdot 2^{-\frac{1}{6}\beta_K D / h}.
+\]
+
+\proofstep{Multiplying the two approximants.}
+Decompose $g - P_0 P_1 = g_0(g_1 - P_1) + (g_0 - P_0)P_1$.
+Since $|g_0| \le 1$, the first term has $\Ltwo{g_0(g_1 - P_1)} \le \Ltwo{g_1 - P_1} \le 2^{-2R}$ by \Cref{prop:P1}(i).
+For the second term, generalized H\"older's inequality ($1/p + 1/q = 1/2$) combined with~\eqref{eq:P1-Lq-log} gives
+\begin{align*}
+  \log_2 \Ltwo{(g_0 - P_0)P_1}
+  &\le \log_2 \bigl(\Lp{g_0 - P_0}{p}\,\Lp{P_1}{q}\bigr) \\
+  &\le 3 - \frac{\beta_K}{6} A_K R \log_2(2W) + C_1(K) R\bigl(\log_2(2W) + \log_2(2A_K)\bigr).
+\end{align*}
+Because the negative term grows linearly in $A_K$ while the positive term grows only logarithmically in $A_K$, choosing $A_K \ge 1$ sufficiently large (depending solely on $\beta_K$ and $C_1(K)$, hence only on $K$) ensures simultaneously that $\Ltwo{g_0 - P_0} \le 2^{-2R}$ and $\Ltwo{(g_0 - P_0)P_1} \le 2^{-2R}$.
+Therefore $\Ltwo{g - P_0 P_1} \le 2^{-2R} + 2^{-2R} \le 2^{-R}$.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Two-Direction Recombination, Entropy, and Learning}\label{subsec:cod-recomb}
+% ------------------------------------------------------------------------------
+
+\begin{proof}[Proof of \Cref{thm:codegree}]
+We combine \Cref{prop:P0-P1} with a bounded approximant $P_2$ controlling frequencies inside $H$.
+
+\proofstep{$H^c$-projection.}
+Let $\cB|_{H^c} := \{S \cap H^c : S \in \cB\}$.
+Because $\supp(\widehat{P_0}) \subseteq \cB$ and $\supp(\widehat{P_1}) \subseteq \{S : S \cap H^c \in \cU\}$ (\Cref{prop:P1}(i)),~\eqref{eq:anorm-submult} ensures that $\supp(\widehat{P_0 P_1}) \subseteq \{S \subseteq [n] : S \cap H^c \in \cB|_{H^c} \symdiff \cU\}$.
+By Parseval's identity and \Cref{prop:P0-P1}(ii),
+\[
+  \sum_{S :\, S \cap H^c \notin \cB|_{H^c} \symdiff \cU} \widehat{g}(S)^2
+  \le \Ltwo{g - P_0 P_1}^2 \le 2^{-2R}.
+\]
+
+\proofstep{$H$-projection.}
+For each fixed assignment $x_{H^c} \in \{-1,1\}^{H^c}$ to the variables outside $H$, every Group-$1$ term uses at most one variable in $H$, so $(g_1)_{H, x_{H^c}} \colon \{-1,1\}^H \to \{0,1\}$ is either identically $0$, identically $1$, or a non-contradictory conjunction of literals on distinct variables of $H$.
+Define $(P_2)_{H, x_{H^c}}$ to equal $0$ whenever $(g_1)_{H, x_{H^c}}$ is a non-contradictory conjunction of strictly more than $4R$ distinct $H$-variables, and to equal $(g_1)_{H, x_{H^c}}$ otherwise.
+Then $0 \le P_2(x) \le 1$ everywhere, every slice has $\Ltwo{(g_1)_{H, x_{H^c}} - (P_2)_{H, x_{H^c}}}^2 \le 2^{-(4R+1)} < 2^{-4R}$ (so $\Ltwo{g_1 - P_2} \le 2^{-2R}$), and every slice has Fourier support contained in $\binom{H}{\le 4R} := \{T \subseteq H : |T| \le 4R\}$.
+Using $|P_2| \le 1$, $|g_0| \le 1$, and \Cref{prop:P0-P1}(i), we obtain
+\[
+  \Ltwo{g - P_0 P_2} \le \Ltwo{g_0(g_1 - P_2)} + \Ltwo{(g_0 - P_0)P_2}
+  \le \Ltwo{g_1 - P_2} + \Ltwo{g_0 - P_0}
+  \le 2^{-2R} + 2^{-2R} \le 2^{-R}.
+\]
+Write $\cB|_H := \{S \cap H : S \in \cB\}$.
+By~\eqref{eq:marginal-coeff} and~\eqref{eq:anorm-submult}, $\supp(\widehat{P_0 P_2}) \subseteq \{S \subseteq [n] : S \cap H \in \cB|_H \symdiff \binom{H}{\le 4R}\}$, so Parseval gives
+\[
+  \sum_{S :\, S \cap H \notin \cB|_H \symdiff \binom{H}{\le 4R}} \widehat{g}(S)^2
+  \le \Ltwo{g - P_0 P_2}^2 \le 2^{-2R}.
+\]
+
+\proofstep{Cartesian product and return to $f = 1 - 2g_{\mathrm{orig}}$.}
+Define the combined frequency family
+\[
+  \cA := \Bigl\{S \subseteq [n] : S \cap H \in \cB|_H \symdiff \binom{H}{\le 4R}
+  \ \text{ and }\ S \cap H^c \in \cB|_{H^c} \symdiff \cU\Bigr\} \cup \{\emptyset\}.
+\]
+Let $g^{\cA} := \sum_{S \in \cA} \widehat{g}(S)\chi_S$.
+By a union bound over the two directional omitted masses, $\Ltwo{g - g^{\cA}}^2 \le 2 \cdot 2^{-2R}$, so $\Ltwo{g - g^{\cA}} \le \sqrt{2} \cdot 2^{-R}$.
+Combining with \Cref{lem:peel-janson}(i) ($\Ltwo{g_{\mathrm{orig}} - g} < 2^{-(R+1)/2}$) and using $\emptyset \in \cA$ gives
+\[
+  \Bigl(\sum_{S \notin \cA} \widehat{f}(S)^2\Bigr)^{1/2}
+  = 2\Bigl(\sum_{S \notin \cA} \widehat{g_{\mathrm{orig}}}(S)^2\Bigr)^{1/2}
+  \le 2\Ltwo{g_{\mathrm{orig}} - g^{\cA}}
+  \le 2\bigl(2^{-(R+1)/2} + \sqrt{2}\,2^{-R}\bigr)
+  < 2 \cdot 2^{-R/2},
+\]
+whose square is less than $4 \cdot 2^{-R} = 2^{-r - 18} < 2^{-r}$.
+
+Finally, since $1 \le r \le L$, we have $R = \Theta(r)$, $W = \Theta(L)$, $h = O_K(r\log_2(2L))$, $\log_2(2h) = O_K(\log_2(2L))$, $D = O_K(r^2\log_2^2(2L))$, and $\log_2(2 + |H|) = O_K(h)$ by~\eqref{eq:H-size}.
+Hence
+\begin{align*}
+  \log_2 |\cA|
+  &\le 1 + \log_2|\cB| + \log_2|\cU| + \log_2|\cB| + \log_2\Bigl(\sum_{j=0}^{\min(4R,|H|)}\binom{|H|}{j}\Bigr) \\
+  &\le O_K(WR) + 2 O_K\bigl(D\log_2(2h)\bigr) + O\bigl(R\log_2(2 + |H|)\bigr) \\
+  &= O_K\bigl(Lr + r^2 \log_2^3(2L)\bigr),
+\end{align*}
+completing the proof of \Cref{thm:codegree}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{cor:codegree-conseq}]
+For Parts~(i) and~(ii), let $\eps \in (0, 1/2]$ and set $r := \lceil\log_2(1/\eps)\rceil$; since $\log_2(1/\eps) \ge 1$, we have $1 \le r \le 2\log_2(1/\eps)$.
+Whenever $r \le L$, \Cref{thm:codegree} gives an $\eps$-concentrating family $\cA$ with $\log_2 |\cA| \le O_K(Lr + r^2\log_2^3(2L))$.
+In~(i), for fixed $\eps \in (0, 1/2]$, we have $r \log_2^3(2L) \le L$ for all sufficiently large $s$ (yielding $\log_2 |\cA| \le O_K(Lr) = O_K(\log_2 s \cdot \log_2(1/\eps))$), while for all $s \ge 2$ with $r \le L$ the bound $\log_2^3(2L) = O(L)$ gives $\log_2|\cA| \le O_{K,\eps}(L)$.
+In~(ii), the hypothesis $\log_2(1/\eps) \le c_0 L / \log_2^3(2L)$ implies $r \le 2 c_0 L / \log_2^3(2L)$ and hence $r^2 \log_2^3(2L) \le 2 c_0 L r$, so $\log_2 |\cA| \le O_{K,c_0}(L r) = O_{K,c_0}(\log_2 s \cdot \log_2(1/\eps))$.
+If instead $r > L$, then in~(i) we have $s = O_\eps(1)$, while in~(ii) $L < r \le 2 c_0 L / \log_2^3(2L)$ implies $s = O_{c_0}(1)$; in either case, the bound $\Anorm{f} \le 1 + 2^{s+1}$ established below yields via \Cref{lem:l1-trunc} an $\eps$-concentrating family of size at most $\lceil (1 + 2^{s+1})^2 / \eps \rceil$, which is $s^{O_\eps(1)}$ in~(i) and $s^{O_{c_0}(\log_2(1/\eps))}$ in~(ii).
+Part~(iv) follows immediately from Part~(i) and \Cref{thm:gkk} applied at spectral error $\eps^2/2$.
+
+For Part~(iii) (Fourier entropy), we construct a family $\cA_r \subseteq 2^{[n]}$ for \emph{every} integer $r \ge 1$ such that $\sum_{S \notin \cA_r} \widehat{f}(S)^2 \le 2^{-r}$:
+\begin{itemize}
+  \item For $1 \le r \le L$, take $\cA_r$ from \Cref{thm:codegree}, with $\log_2 |\cA_r| \le O_K(Lr + r^2\log_2^3(2L))$.
+  \item For $r > L$, observe that each term satisfies $\Anorm{1 - T_i} \le 1 + \Anorm{T_i} = 2$, so by~\eqref{eq:anorm-submult} we have $\Anorm{g_{\mathrm{orig}}} = \Anorm{\prod_{i=1}^s(1 - T_i)} \le 2^s$ and $\Anorm{f} = \Anorm{1 - 2g_{\mathrm{orig}}} \le 1 + 2^{s+1}$. Setting $\cA_r := \{S \subseteq [n] : |\widehat{f}(S)| \ge 2^{-r}/\Anorm{f}\}$ satisfies $\sum_{S \notin \cA_r} \widehat{f}(S)^2 \le 2^{-r}$ and $|\cA_r| \le 2^r \Anorm{f}^2 \le 2^{r + 2s + 4}$, so $\log_2|\cA_r| = O(s + r)$.
+\end{itemize}
+Draw $S \subseteq [n]$ from the spectral distribution $\nu(S) := \widehat{f}(S)^2$, and define $J := \min\{r \ge 1 : S \in \cA_r\}$.
+For every $S$ with $\widehat{f}(S) \ne 0$, choosing $r > L$ sufficiently large ensures $|\widehat{f}(S)| \ge 2^{-r}/\Anorm{f}$ and thus $S \in \cA_r$, so $J < \infty$ almost surely.
+Furthermore, $\Prb[J > r] \le \Prb[S \notin \cA_r] \le 2^{-r}$ for all $r \ge 1$, so $\Prb[J = r] \le \Prb[J > r-1] \le 2^{1-r}$ for all $r \ge 1$.
+Encoding $S$ by the prefix-free code consisting of the unary representation $0^{J-1}1$ of $J$ (length $J$ bits) followed by a fixed-length index of $S$ within $\cA_J$ (length $\lceil \log_2 \max(1, |\cA_J|) \rceil$ bits) yields, by Shannon's source-coding inequality and $2^L \ge 2s$,
+\begin{align*}
+  \Ent{\widehat{f}^2}
+  &\le \E\bigl[J + 1 + \log_2\max(1, |\cA_J|)\bigr] \\
+  &\le O(1) + \sum_{r=1}^L 2^{1-r}\,O_K\bigl(Lr + r^2 \log_2^3(2L)\bigr)
+  + \sum_{r > L} 2^{1-r}\,O(s + r) \\
+  &= O_K\bigl(L + \log_2^3(2L)\bigr) + O\bigl(s \cdot 2^{-L} + L \cdot 2^{-L}\bigr)
+  = O_K(L) = O_K(\log_2 s). \qedhere
+\end{align*}
+\end{proof}

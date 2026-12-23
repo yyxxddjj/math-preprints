@@ -1,0 +1,202 @@
+% ==============================================================================
+\section{Technical Overview}\label{sec:overview}
+% ==============================================================================
+
+A recurring obstacle in proving Fourier concentration for DNF formulas is \emph{combinatorial amplification}: whenever an approximation writes $g = 1 - F = \prod_{i=1}^s(1-T_i)$ as a sum over $\binom{s}{d}$ subsets of terms, bounding the approximation error term-by-term with the triangle inequality multiplies every coefficient error by $\binom{s}{d} \approx s^d$, which forces the per-term approximation precision to scale inversely with $s^d$ and reintroduces a $\log\log s$ overhead (or destroys the $s^{O(\log(1/\eps))}$ budget).
+Each of our three theorems resolves a distinct incarnation of this barrier through a weighted or projection-based global control mechanism (summarized in \Cref{fig:overview}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  card/.style={draw=black!55, rounded corners=4pt, text width=4.58cm, align=left, inner sep=6pt, font=\footnotesize, anchor=north west}
+]
+  \node[card, fill=SoftBlue] (c1) at (0,0) {
+    {\bfseries 1. Random Small-Universe\\(\Cref{sec:random})}\\[3pt]
+    \textbf{Model:} $s=2^w$, $m \ge w$ (incl.\ $m=w^2$, monotone).\\[2pt]
+    \textbf{Barrier:} Hit rate $p_i(z)$ varies with Hamming weight; termwise error blows up by $\binom{s}{d}$.\\[2pt]
+    \textbf{Mechanism:} Centered orthogonal expansion + $2^{|I|}$ tail; single \emph{vector} Jackson approximation in complex strip $|\ImPart z|\le \frac{1}{100w}$; McDiarmid Hamming distance amplification for all $\eps$ at once.
+  };
+
+  \node[card, fill=SoftGreen] (c2) at (5.30,0) {
+    {\bfseries 2. Bounded-Read, Arb.\ Width\\(\Cref{sec:read})}\\[3pt]
+    \textbf{Model:} Worst-case read-$k$, arbitrary term widths.\\[2pt]
+    \textbf{Barrier:} Width truncation at $\log(s/\eps)$ puts $1/\eps$ into the base and $\log\log(s/\eps)$.\\[2pt]
+    \textbf{Mechanism:} No width truncation; split into extra-long ($>W$) vs.\ moderate components; support-union BFS encoding for extra-long sets; $2^{Z_\rho(A)}$ moment + anchor-union bound + Tal gate-count $L_{1,j}$ bound.
+  };
+
+  \node[card, fill=SoftAmber] (c3) at (10.60,0) {
+    {\bfseries 3. Bounded Codegree\\(\Cref{sec:codegree})}\\[3pt]
+    \textbf{Model:} Worst-case, unrestricted read, pair codegree $\le K$.\\[2pt]
+    \textbf{Barrier:} Individual read can be $\sqrt{s}$; product of two $L_2$ approximants fails under naive Cauchy--Schwarz.\\[2pt]
+    \textbf{Mechanism:} Heavy-literal peeling + Janson load bound $\mu \le O_K(W^2 R)$; isolate high-load pool $H$; $\le 2K$ near-neighbor local witnesses; high moments $\E(1+N)^a$ paired with hypercontractive $L_p$ interpolation of $g_0 - P_0$.
+  };
+\end{tikzpicture}
+\caption{Overview of the three DNF regimes, their concrete technical barriers, and the global error-control mechanisms developed in \Cref{sec:random,sec:read,sec:codegree}.}
+\label{fig:overview}
+\end{figure}
+
+% ------------------------------------------------------------------------------
+\subsection{Random Small-Universe DNFs: Vector Analytic Approximation and Uniformity}\label{subsec:ov-random}
+% ------------------------------------------------------------------------------
+
+Consider a random width-$w$ DNF $F = T_1 \vee \cdots \vee T_s$ ($s = 2^w$) on $m \ge w$ variables and its complement $g = 1 - F = \prod_{i=1}^s (1 - T_i)$.
+For a fixed physical input $x \in \{-1,1\}^m$, the $s$ random terms are independent with conditional satisfaction probabilities $p_i(x) = \E_{\text{formula}}[T_i(x)]$.
+Setting $\xi_i(x) := p_i(x) - T_i(x)$ yields the exact centered expansion
+\[
+  g(x) = \sum_{I \subseteq [s]} G_I(x) \prod_{i \in I} \xi_i(x),
+  \qquad
+  G_I(x) := \prod_{i \notin I} \bigl(1 - p_i(x)\bigr).
+\]
+Because the products $\prod_{i \in I} \xi_i(x)$ are pairwise orthogonal over the formula randomness at every fixed $x$, weighting each order-$|I|$ term by $2^{|I|}$ gives the exact identity
+\[
+  \sum_{I \subseteq [s]} 2^{|I|} G_I(x)^2 \prod_{i \in I} p_i(x)\bigl(1-p_i(x)\bigr)
+  = \prod_{i=1}^s \bigl(1 - p_i(x)^2\bigr) \le 1.
+\]
+Hence truncating to $|I| \le d$ incurs mean-squared error at most $2^{-d}$ uniformly at every input $x$.
+Furthermore, each $p_i$ is a convex combination of single conjunctions, so its Fourier $\ell_1$-norm (spectral norm $\Anorm{\cdot}$) satisfies $\Anorm{p_i} \le 1$, whence $\Anorm{\xi_i} \le 2$.
+
+\paragraph{Why naive approximation of $G_I$ fails in Model~2.}
+In Model~1 (fixed supports, uniform signs), $p_i \equiv 2^{-w}$ is constant, so $G_I$ is already a scalar in $(0,1]$ and the truncated sum $g_{\le d}$ immediately has spectral norm $\Anorm{g_{\le d}} \le \exp(O(wd))$.
+In Model~2 (independent uniform supports with prescribed positive-literal counts $l_i$), however, $p_i(x)$ depends on the normalized Hamming score $z(x) = m^{-1}\sum_{v=1}^m x_v$ through the exact falling-factorial ratio
+\[
+  p_i(z) = \frac{(m(1+z)/2)_{l_i}\,(m(1-z)/2)_{w-l_i}}{(m)_w}.
+\]
+Thus $G_I(z)$ is a degree-$w(s-|I|)$ polynomial in $z$, whose raw spectral norm can be huge.
+If one approximated each $G_I(z)$ individually on $[-1/4,1/4]$ to accuracy $\delta$ and summed squared errors over $\binom{s}{\le d}$ subsets $I$, one would need $\delta \ll s^{-d/2}$, driving the polynomial degree to $\Omega(w^2 d)$ and violating the $s^{O(d)}$ sparsity budget.
+
+\paragraph{Key mechanism: analytic vector approximation in a narrow complex strip.}
+To avoid any $\binom{s}{d}$ amplification, we renormalize the coefficient vector to match the $\ell_2$ geometry of the orthogonal expansion:
+\[
+  A_I(z) := G_I(z)\prod_{i \in I}\sqrt{p_i(z)},
+  \qquad
+  B_I(z) := \prod_{i \in I} p_i(z)^{-1/2}
+  \qquad (|I| \le d).
+\]
+On the narrow complex rectangle $|\RePart z| \le 1/2$, $|\ImPart z| \le 1/(100w)$ (when $m \ge 64w$ and $w \ge 5$), every numerator factor of $p_i(z)$ stays strictly in the right half-plane with real part $> 15m/64$, modulus ratio $< 4/5$, and argument $< 32/(1500w)$.
+Consequently, $|\Arg p_i(z)| < 1/10$ and $|p_i(z)| < (4/5)^5$, which forces the crucial complex inequality $|1-p_i(z)|^2 + |p_i(z)| \le 1$ and hence the uniform \emph{vector} $\ell_2$-bound
+\[
+  \|A(z)\|_{\ell_2}^2 \le \prod_{i=1}^s \bigl(|1 - p_i(z)|^2 + |p_i(z)|\bigr) \le 1.
+\]
+Pulling back via $H(\theta) := A(\cos\theta/4)$ produces a $2\pi$-periodic even analytic vector function of norm $\le 1$ on the strip $|\ImPart\theta| \le a/w$, so vector Cauchy estimates give $\|H^{(d)}\|_\infty \le d!(2w/a)^d$.
+Applying the iterated Jackson convolution operator $\mathrm{Id} - (\mathrm{Id} - J_b)^d$ with $b = \Theta(wd)$ simultaneously approximates the \emph{entire vector} $A(z)$ to $\ell_2$-error $2^{-5d}$ by a degree-$O(wd)$ vector polynomial $P(z)$ whose Chebyshev expansion satisfies $\max_I \Anorm{P_I(z(x))} \le \exp(O(wd))$.
+Meanwhile, $B_I(z)$ is approximated to error $2^{-5d}$ by a degree-$O(wd)$ Taylor truncation $Q_I(z)$ (using only non-vanishing on $|z| \le 1/2$).
+Replacing $G_I$ by $P_I Q_I$ yields an explicit candidate $P_g(x)$ with $\Anorm{P_g} \le \exp(O(wd))$ whose mean-squared error on $|z(x)| \le 1/4$ is bounded \emph{in one shot} inside the $\ell_2$ norm of $A - P$, without any $\binom{s}{d}$ factor.
+The tail $|z(x)| > 1/4$ has probability $\le 2e^{-m/32}$, which either is dominated by $2^{-d}$ (when $m \ge C_4 wd$) or allows keeping the entire spectrum $2^m \le 2^{C_4 wd}$ with zero error.
+
+\paragraph{Uniformity across all $\eps \in (0,1/2]$.}
+The construction above gives, for every integer $d \ge 1$, expected squared error $\le K_0 2^{-d}$ at sparsity $2^{K_0 wd}$.
+For dyadic scales $\eta_j = 2^{-j}$ ($j \ge 1$), choosing $d = 3j + C_5$ and applying Markov's inequality yields a good set $\cG_j$ of formulas of probability $\ge 1 - \eta_j^2/4$.
+For $j > w/4$, summing $\eta_j^2/4$ already costs only $O(s^{-1/2})$ (and when $m = w^2$, $2^m = 2^{w^2} < 2^{4wj}$ so the full spectrum gives zero failure probability).
+For $1 \le j \le w/4$ (with $w \ge 32$; the finite window $5 \le w \le 31$ is handled cleanly by direct Markov summation), we boost the probability to $1 - \exp(-\Omega(\sqrt{s}))$ via McDiarmid's bounded-differences inequality~\cite{McD89} applied to the Hamming distance $D_j$ from $F$ to $\cG_j$ viewed as an $s$-tuple of independent terms: altering $a$ terms changes $f$ on at most a $2a/s$ fraction of inputs, so $D_j \le s\eta_j/128$ transfers the sparse approximant of the nearest formula in $\cG_j$ directly to $F$.
+
+% ------------------------------------------------------------------------------
+\subsection{Bounded-Read Arbitrary-Width DNFs: Eliminating Width Truncation}\label{subsec:ov-read}
+% ------------------------------------------------------------------------------
+
+In the random half-restriction approach of Gajulapalli and Saraogi~\cite[Section~3]{GS26}, one first truncates terms of width $> w = \Theta(\log(s/\eps))$ so that the term intersection graph has maximum degree $< 1 + wk$.
+This single preprocessing step introduces $1/\eps$ into three places: the neighborhood parameter $D = 1+wk$, the union size $|U| \le 2rw$ of $2r$ anchors, and the width-$w$ H{\aa}stad $\ell_1$ bound $(20w)^t$.
+
+\paragraph{Key mechanisms for width-free concentration.}
+To eliminate $1/\eps$ from the base completely, we keep \emph{all} terms regardless of width and set $W := 2^{20} L$, $D := 1 + kW$, and $h := 512\lceil\log_2(2D)\rceil$---all completely independent of $\eps$ (with $8h < W$).
+Under a random half-restriction $\rho = (R,z)$, we partition the large connected components of syntactically surviving long terms (width $> h$) in the original-support intersection graph into three types:
+\begin{enumerate}
+  \item \emph{Extra-long components}, containing at least one term of width $> W$;
+  \item \emph{Attached moderate components}, having all terms of width $\le W$ and touching at least one original short term (width $\le h$);
+  \item \emph{Detached moderate components}, having all terms of width $\le W$ and disjoint from all original short terms.
+\end{enumerate}
+Moderate components live inside the bounded-degree subgraph of width-$\le W$ terms (degree $< D$, distance-two degree $< D^2$), so their greedy distance-two anchor patterns are counted via rooted spanning trees as in~\cite{GS26}, with total expected weight $O(r)$ controlled by the coordinate-wise H\"older load bound $\sum_i p_i \le kr$.
+Extra-long components can have unbounded degree, so tree branching fails.
+Instead, we attach the at most $m_C - 1$ distance-two midpoints connecting the $m_C$ greedy anchors to obtain a connected term set $P$ with support union size $u > W$ and cardinality $|P| \le 2m_C - 1 < 2u/h$.
+Our \emph{Support-Union BFS Encoding Lemma} (\Cref{lem:bfs-encode}) shows that the number of connected term sets with support union size $u$ and at most $2u/h$ terms is at most $s \sum_{a \le 2u/h} \binom{ku}{a}$---paying for the \emph{union size} $u$ rather than maximum degree.
+Because joint survival decays as $(3/4)^u$ while $\frac{2}{h}\log_2(ekh) < 1/8 < \log_2(4/3) - 1/4$, the total expected contribution of all extra-long patterns is at most $\sum_{u > W} s 2^{-u/4} \le 1$.
+Summing all three disjoint pattern classes yields the weighted exponential-moment bound $\E_\rho\sum_A \widehat{g_\rho}(A)^2 2^{Z_\rho(A)} \le 2^{Cr}$ with an absolute constant $C$ (in fact $C = 3$).
+
+This leaves two places where width $w$ would ordinarily re-enter, both of which we bypass:
+\begin{itemize}
+  \item \emph{Total support-union size:} Rather than multiplying $a_0 = \lceil(C+1)r\rceil$ anchors by a width bound, we union-bound directly over all $\le (s+1)^{a_0}$ collections of at most $a_0$ original terms: any collection spanning $> C' L r$ variables survives jointly with probability $\le (3/4)^{C' L r}$, making total failure probability $\le 2^{-r}$.
+  \item \emph{Residual $\ell_1$ norm without width:} After transferring covers across both halves $R$ and $\overline{R}$ via the marginal Parseval identity, each covered frequency satisfies $|S \setminus U| \le 2C_0 hr$ for one of at most $(s+1)^{2a_0}$ unions $U$ with $|U| \le 2C' L r$. Conditioning on $x_U$ leaves an arbitrary-width DNF of \emph{gate count} at most $s+1$, to which Tal's level-$j$ $\ell_1$ bound~\cite[Theorem~37(3)]{Tal17} applies independently of width, giving $\Lone{j}{\cdot} \le (C_{\mathrm{T},1} L)^j$. Multiplying by $2^{|U|}$ yields $\log_2(1+M) = O(r[L + \log_2(2k)\log_2(2L)])$, completely free of $\eps$ in the base.
+\end{itemize}
+
+% ------------------------------------------------------------------------------
+\subsection{Bounded Pairwise Codegree: Local Witnesses and Hypercontractive Products}\label{subsec:ov-codegree}
+% ------------------------------------------------------------------------------
+
+When individual variables can appear in $\Theta(\sqrt{s})$ or even $\Theta(s)$ terms, random half-restrictions no longer tame term neighborhoods.
+Instead, assuming that every pair of distinct variables co-occurs in at most $K$ terms imposes strong \emph{two-variable sparsity} after conditioning on any single literal.
+
+\paragraph{Stage 1: Heavy-literal peeling and Janson load control.}
+After truncating terms wider than $W = L + R$ ($R = r + 20$), whenever a literal $\ell$ has remaining term mass $\sum_{i \in I_\ell} p_i > KW$, conditioning on $\ell = 1$ leaves a residual DNF of read at most $K$ (since every other variable shares at most $K$ terms with $\ell$'s variable).
+By coordinate-wise H\"older integration, replacing all terms in $I_\ell$ by the single literal $\ell$ errs with probability at most $e^{-2W}$.
+When peeling stops, every variable has load $\lambda_v \le 2KW$.
+Making all literals positive only increases the non-satisfaction probability $\Pr[g=1]$ (verified coordinate by coordinate), and applying Janson's first inequality~\cite{Jan90} to randomly thinned positive terms bounds the total remaining load by $\mu = \sum_i p_i \le O_K(W^2 R)$.
+
+\paragraph{Stage 2: Separating high-load variables and shortening local witnesses.}
+Set $h := \lceil C_K R \log_2(2W) \rceil$ and isolate the high-load pool $H := \{v : \lambda_v \ge 2^{-10h}\} \cup \{\text{peeled variables}\}$, which has size $|H| = 2^{O_K(h)}$.
+Collect into $g_0$ all terms using at least two variables in $H$, all terms supported inside $H$, and all peeled literals; pairwise codegree bounds the term count of $g_0$ by $K\binom{|H|}{2} + 2|H| = 2^{O_K(h)}$.
+Every remaining term (forming $g_1$, so $g = g_0 g_1$) contains at most one variable in $H$ and has width $> 10h$.
+
+Fix any assignment $x_H$ to $H$.
+Every surviving term in $g_1$ has width $10h \le |V_i| \le W$ and variable loads $\le 2^{1-10h}$.
+Order the surviving terms by decreasing width.
+A predecessor $j < i$ is a \emph{near neighbor} of $i$ if $|V_j \setminus V_i| \le h$.
+Because $|V_j \cap V_i| \ge |V_i| - h \ge 9h$, double-counting shared pairs in $V_i$ bounds the number of near neighbors of every term $i$ by
+\[
+  \#\{\text{near neighbors of } i\} \le K \frac{\binom{|V_i|}{2}}{\binom{|V_i|-h}{2}} \le 2K.
+\]
+When the slice load $\lambda$ is large, Janson's inequality gives $\|g_1\|_2 \le 2^{-2R}$ and $0$ approximates $g_1$.
+Otherwise $\lambda \le C'_K R$, and we consider the full local witnesses $Y_i := T_i \prod_{j < i:\, V_j \cap V_i \ne \emptyset}(1-T_j)$ (which have pairwise disjoint supports when simultaneously true, so $g_1 = \ind[Y=0]$ and $\E\binom{Y}{j} \le \lambda^j/j!$) alongside their \emph{shortened} counterparts $\widetilde{Y}_i := T_i \prod_{j\text{ near }i}(1-T_j)$.
+Truncated inclusion--exclusion $P_d(Y)$ approximates $g_1$ to $L_2$ error $2^{-3R}$, and replacing $Y$ by $\widetilde{Y}$ yields $P_1 := P_d(\widetilde{Y})$, which only expands into products of at most $(1+2K)d$ original terms, hence is supported outside $H$ on a \emph{slice-independent} frequency family $\cU$ with $\log_2|\cU| = O_K(WR)$.
+Crucially, pairwise codegree also controls all raw moments of $N = \sum_i T_i$:
+\[
+  \E\bigl[(1+N)^a\bigr] \le \bigl(1 + 2\lambda + K(aW)^2\bigr)^a,
+\]
+because conditioning on $t < a$ compatible terms fixes at most $aW$ variables, leaving at most $K\binom{aW}{2}$ terms overlapping that set in $\ge 2$ variables.
+These moments control both the Cauchy--Schwarz replacement error $\|P_d(Y) - P_1\|_2$ and the high $L_q$-norm of $P_1$ needed in Stage~3.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!60, rounded corners=3.5pt, align=center, inner sep=5.5pt, font=\footnotesize},
+  arr/.style={-{Latex[length=2.2mm]}, thick, draw=black!75}
+]
+  \node[box, fill=SoftSlate] (split) {$g = g_0 \cdot g_1$\\$H$ high-load ($|H|=2^{O_K(h)}$), $H^c$ low-load};
+
+  \node[box, fill=SoftBlue, below=0.8cm of split, text width=4.25cm] (p0) {$P_0 \approx g_0$ (Tal \cite{Tal17})\\$\deg P_0 \le D$, $|\cB| = 2^{O_K(D\log(2h))}$\\$\Ltwo{g_0-P_0} \le 2^{-\Omega_K(D/h)}$};
+  \node[box, fill=SoftAmber, left=0.55cm of p0, text width=4.65cm] (p1) {$P_1 \approx g_1$ (Shortened witnesses)\\$\supp_{H^c}(\widehat{P_1}) \subseteq \cU$, $|\cU|=2^{O_K(WR)}$\\$\Lp{P_1}{q} \le 2^{O_K(R\log(2WA_K))}$};
+  \node[box, fill=SoftGreen, right=0.55cm of p0, text width=4.25cm] (p2) {$P_2 \approx g_1$ (Slice cutoff on $H$)\\$|P_2| \le 1$, $\Ltwo{g_1-P_2} \le 2^{-2R}$\\$\deg_H(P_2) \le 4R$};
+
+  \node[box, fill=SoftRose, below=0.95cm of p1, xshift=1.45cm, text width=6.6cm] (prod1) {Hypercontractive $L_p$ interpolation ($p = 2 + 1/D$, $q = 4D+2$):\\$\Ltwo{g - P_0 P_1} \le \Ltwo{g_1-P_1} + \Lp{g_0-P_0}{p}\Lp{P_1}{q} \le 2^{-R}$\\$\implies$ $H^c$-projection in $\cB|_{H^c} \symdiff \cU$};
+
+  \node[box, fill=SoftGreen!70, below=0.95cm of p2, xshift=-0.95cm, text width=4.75cm] (prod2) {Boundedness $|P_2| \le 1$:\\$\Ltwo{g - P_0 P_2} \le 2^{-R}$\\$\implies$ $H$-projection in $\cB|_H \symdiff \binom{H}{\le 4R}$};
+
+  \node[box, fill=SoftBlue!70, below=3.05cm of p0, text width=8.4cm] (final) {Cartesian product $\cA = \bigl(\cB|_H \symdiff \binom{H}{\le 4R}\bigr) \times \bigl(\cB|_{H^c} \symdiff \cU\bigr)$\\$\log_2|\cA| \le O_K(Lr + r^2\log_2^3(2L))$; dyadic sum $\implies \Ent{\widehat{f}^2} = O_K(\log s)$};
+
+  \draw[arr] (split) -- (p1);
+  \draw[arr] (split) -- (p0);
+  \draw[arr] (split) -- (p2);
+  \draw[arr] (p1) -- (prod1);
+  \draw[arr] (p0) -- (prod1);
+  \draw[arr] (p0) -- (prod2);
+  \draw[arr] (p2) -- (prod2);
+  \draw[arr] (prod1.south) -- ($(final.north) + (-1.9cm,0)$);
+  \draw[arr] (prod2.south) -- ($(final.north) + (1.9cm,0)$);
+\end{tikzpicture}
+\caption{Architecture of the bounded pairwise codegree proof (\Cref{sec:codegree}). Because $P_1$ is unbounded pointwise, multiplying $P_0 \approx g_0$ with $P_1 \approx g_1$ relies on pairing high moments of $P_1$ with Bonami--Beckner hypercontractive $L_p$ interpolation of $g_0 - P_0$. A separate bounded approximant $P_2$ controls the frequencies inside $H$, and taking the Cartesian product of the two directional projections recovers the full spectrum.}
+\label{fig:codegree}
+\end{figure}
+
+\paragraph{Stage 3: Multiplying $P_0$ and $P_1$ via hypercontractive $L_p$ interpolation, and two-direction recombination.}
+To combine $g_0 \approx P_0$ with $g_1 \approx P_1$, observe that $P_1$ is not bounded in $L_\infty$, so $\|g_0 - P_0\|_2$ cannot simply be multiplied by $\|P_1\|_\infty$.
+Instead, we construct $P_0$ as a degree-$\le D$ orthogonal Fourier projection of $g_0$ using Tal's spectrum bounds~\cite[Theorems~1 and~37(3)]{Tal17}, with $D = \lceil A_K h R \log_2(2W)\rceil$, $\|g_0 - P_0\|_2 \le 2^{-\Omega_K(D/h)}$, and $\log_2|\supp\widehat{P_0}| = O_K(D\log(2h))$.
+By Bonami--Beckner hypercontractivity~\cite[Theorem~9.21]{OD14}, $\|P_0\|_{2+2/D} \le (1+2/D)^{D/2}\|P_0\|_2 \le e$, hence $\|g_0 - P_0\|_{2+2/D} \le 1 + e$.
+Interpolating between $L_2$ and $L_{2+2/D}$ at $p = 2 + 1/D$ gives $L_2$-weight $\theta = D/(2D+1) \ge 1/3$ and exact conjugate exponent $q = 4D+2$ satisfying $1/p + 1/q = 1/2$.
+Generalized H\"older's inequality then gives
+\[
+  \|(g_0 - P_0)P_1\|_2 \le \|g_0 - P_0\|_p \|P_1\|_q \le (1+e)\,2^{-\Omega_K(A_K R \log(2W))}\cdot 2^{O_K(R(\log(2W) + \log(2A_K)))},
+\]
+where the negative exponent grows linearly in $A_K$ while the positive exponent grows only logarithmically in $A_K$.
+Choosing $A_K$ sufficiently large (depending only on $K$) drives $\|g - P_0 P_1\|_2 \le 2^{-R}$, confining the $H^c$-projection of $g$'s spectrum to $\cB|_{H^c} \symdiff \cU$.
+
+Finally, to confine the $H$-projection, observe that fixing $x_{H^c}$ leaves $g_1$ as a conjunction of literals in $H$ (since each term in $g_1$ uses at most one variable in $H$).
+Zeroing out any non-contradictory conjunction on more than $4R$ distinct variables of $H$ produces a $[0,1]$-valued approximant $P_2$ with $\|g_1 - P_2\|_2 \le 2^{-2R}$ and $H$-degree at most $4R$, immediately confining the $H$-projection to $\cB|_H \symdiff \binom{H}{\le 4R}$.
+Taking the Cartesian product of the two directional families yields \Cref{thm:codegree}, and a prefix-free dyadic encoding over scales $r \ge 1$ yields the $O_K(\log s)$ Fourier entropy bound (\Cref{fig:codegree}).

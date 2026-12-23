@@ -1,0 +1,175 @@
+% ==============================================================================
+\section{Introduction}\label{sec:intro}
+% ==============================================================================
+
+Understanding how combinatorial circuit representations constrain the Walsh--Fourier spectrum of a Boolean function is a central theme in theoretical computer science and the analysis of Boolean functions.
+A disjunctive normal form (DNF) formula $F = T_1 \vee \cdots \vee T_s$ on $n$ Boolean variables is a disjunction of $s$ conjunctions (terms) of literals.
+Passing to the sign representation $f = 2F - 1 \colon \{-1,1\}^n \to \{-1,1\}$ and expanding in the parity basis $\chi_S(x) = \prod_{v \in S} x_v$ under the uniform distribution on $\{-1,1\}^n$,
+\[
+  f(x) = \sum_{S \subseteq [n]} \widehat{f}(S)\,\chi_S(x),
+  \qquad
+  \widehat{f}(S) = \E_{x \sim \{-1,1\}^n}\bigl[f(x)\chi_S(x)\bigr],
+\]
+Parseval's identity $\sum_{S \subseteq [n]} \widehat{f}(S)^2 = 1$ turns the squared Fourier coefficients into a probability distribution on $2^{[n]}$.
+We say that $f$ is \emph{$\eps$-concentrated} on a collection $\cA \subseteq 2^{[n]}$ if $\sum_{S \notin \cA} \widehat{f}(S)^2 \le \eps$; equivalently, the orthogonal projection $p(x) = \sum_{S \in \cA} \widehat{f}(S)\chi_S(x)$ is an $|\cA|$-sparse polynomial satisfying $\E[(f(x)-p(x))^2] \le \eps$.
+
+In a seminal work using H{\aa}stad's switching lemma~\cite{Has86,Has87} and the low-degree concentration theorem of Linial, Mansour, and Nisan~\cite{LMN93}, Mansour~\cite{Man95} proved that every $s$-term DNF is $\eps$-concentrated on $(s/\eps)^{O(\log\log(s/\eps)\cdot \log(1/\eps))}$ Fourier characters.
+For constant $\eps$, this yields $s^{O(\log\log s)}$ sparsity, which has remained unimproved for arbitrary DNFs for more than three decades (see~\cite{KKLMS20,LT21,PS26}).
+Mansour conjectured~\cite{Man94} that the $\log\log$ factor in the exponent is spurious.
+
+\begin{conjecture}[Mansour's Conjecture~\cite{Man94,OD12,GMR13}]\label{conj:mansour}
+There exists an absolute constant $C > 0$ such that for every integer $s \ge 2$, every Boolean function $f \colon \{-1,1\}^n \to \{-1,1\}$ computable by an $s$-term DNF formula, and every $\eps \in (0,1/2]$, there exists a family $\cA \subseteq 2^{[n]}$ with $|\cA| \le s^{C\log_2(1/\eps)}$ and $\sum_{S \notin \cA} \widehat{f}(S)^2 \le \eps$.
+The \emph{weak form} of the conjecture relaxes the size bound to $s^{C(\eps)}$ for some function $C(\eps)$ independent of $n$ and $s$.
+\end{conjecture}
+
+Mansour's original motivation was polynomial-time uniform-distribution PAC learning of DNF formulas via the Kushilevitz--Mansour heavy-coefficient algorithm~\cite{KM93}.
+Although Jackson's Harmonic Sieve~\cite{Jac97} subsequently solved noiseless membership-query PAC learning of DNFs without resolving \Cref{conj:mansour}, Gopalan, Kalai, and Klivans~\cite{GKK08-STOC,GKK08-COLT} established that sparse $L_2$ polynomial approximation implies uniform-distribution \emph{agnostic} learning with membership queries; consequently, even the weak form of Mansour's conjecture would give a polynomial-time agnostic learner for DNFs at constant accuracy.
+A closely related open problem is the Fourier Entropy--Influence (FEI) conjecture of Friedgut and Kalai~\cite{FK96}, asserting that the Shannon entropy $\Ent{\widehat{f}^2} := \sum_{S:\widehat{f}(S)\ne 0}\widehat{f}(S)^2 \log_2(1/\widehat{f}(S)^2)$ satisfies $\Ent{\widehat{f}^2} \le O(\Inf{f})$, where $\Inf{f} := \sum_{S \subseteq [n]} |S|\widehat{f}(S)^2$ is the total influence of $f$.
+Since every $s$-term DNF has total influence $\Inf{f} = O(\log s)$~\cite{Bop97}, FEI implies $\Ent{\widehat{f}^2} = O(\log s)$ and hence the weak form of Mansour's conjecture with sparsity $s^{O(1/\eps)}$~\cite{OWZ11,ACKSW21}.
+
+Prior work has identified three particularly challenging structural frontiers for \Cref{conj:mansour}:
+\begin{enumerate}
+  \item \emph{Small-universe random DNFs.} Klivans, Lee, and Wan~\cite{KLW10} verified \Cref{conj:mansour} for random $s$-term DNFs on $n = \poly(s)$ variables, where distinct terms are almost disjoint. By contrast, Lee~\cite{Lee10} (building on Talagrand~\cite{Tal96}) and Lecomte and Tan~\cite[Section~6.2]{LT21} singled out random width-$w$ DNFs of size $s = 2^w$ on only $m = w^2 = (\log_2 s)^2$ variables, where typical reads reach $\Theta(s/\log s)$ and term overlaps are massive. In a recent preprint, Gajulapalli and Saraogi~\cite[Theorem~1.11]{GS26} announced a proof of the conjectured sparsity for every \emph{fixed} $\eps \in (0,1/2]$ with probability $1-o(1)$ as $w\to\infty$, accompanied by a deterministic moment certificate. Obtaining a \emph{non-asymptotic, uniform} high-probability event that simultaneously controls \emph{all} $\eps \in (0,1/2]$---including accuracies decaying rapidly with $w$---for the same random formula remained open.
+  \item \emph{Bounded-read DNFs at superpolynomially small accuracy.} Say that a DNF is \emph{read-$k$} if every variable appears in at most $k$ terms (in either polarity). Following the read-once bound implicit in~\cite{DETT10} and bounds of $s^{O(16^k\log(1/\eps))}$~\cite{KLW10} and $s^{O(k^{3/2})}$~\cite{ST19}, Lecomte and Tan~\cite{LT21} proved concentration on $(s/\eps)^{O(\log\log(k+2)\cdot\log(1/\eps))}$ characters in general and on $(s/\eps)^{O(\log(1/\eps))}$ characters for $k \le \tilde{\Theta}(\log\log s)$. Gajulapalli and Saraogi~\cite[Theorem~1.5]{GS26} extended the $(s/\eps)^{O(\log(1/\eps))}$ bound to $k \le s^{c/\log\log s}$, proving a general sparsity bound of $(s/\eps)^{O(\log(1/\eps))}\cdot k^{O(\log(1/\eps)\log\log(s/\eps))}$. In both~\cite{LT21} and~\cite{GS26}, initial width truncation at $\Theta(\log(s/\eps))$ places $1/\eps$ inside the base (and inside the iterated logarithm), causing a super-Mansour blowup of $(1/\eps)^{\Omega(\log(1/\eps))}$ whenever $\eps = s^{-\omega(1)}$.
+  \item \emph{Unrestricted single-variable read with bounded pairwise codegree.} All read-$k$ bounds deteriorate to Mansour's $s^{O(\log\log s)}$ barrier once $k = s^{\Omega(1)}$. In~\cite[Open Problem~6.2]{GS26}, Gajulapalli and Saraogi highlighted a natural intermediate worst-case regime: formulas in which individual variables may have arbitrarily large read (e.g., $\sqrt{s}$ in combinatorial designs), while every pair of distinct variables co-occurs in at most $K = O(1)$ terms.
+\end{enumerate}
+
+In this paper, we give completely self-contained, unconditional proofs resolving each of these three directions.
+
+% ------------------------------------------------------------------------------
+\subsection{Our Main Results}\label{subsec:results}
+% ------------------------------------------------------------------------------
+
+Throughout, all logarithms $\log$ without a subscript are base~$2$ unless $\ln$ is written explicitly, and for an $s$-term DNF $F = T_1 \vee \cdots \vee T_s$ ($s \ge 2$) we write $f = 2F - 1$, $g = 1 - F$, and $L := \lceil \log_2(2s) \rceil$.
+
+\paragraph{1. Uniform-in-$\eps$ concentration for random small-universe DNFs.}
+Our first theorem resolves the simultaneous all-accuracy Fourier concentration problem for width-$w$ random DNFs of size $s = 2^w$ on $m \ge w$ variables, covering both the $m = w^2$ small-universe challenge of~\cite[Section~6.2]{LT21} and the monotone Talagrand random DNF model of~\cite{Lee10}.
+
+\begin{restatable}[Uniform Fourier Concentration for Random Small-Universe DNFs]{theorem}{thmrandom}\label{thm:random}
+Let $w \ge 1$ and $m \ge w$ be integers, and set $s := 2^w$.
+Consider a random width-$w$ DNF formula $F = T_1 \vee \cdots \vee T_s$ on $\{-1,1\}^m$, where each term $T_i$ uses exactly $w$ distinct variables, drawn from either of the following two models:
+\begin{enumerate}
+  \item \emph{Fixed supports with uniform signs:} the variable supports $V_1, \dots, V_s \subseteq [m]$ of size $w$ are fixed arbitrarily, and each term independently assigns uniformly random signs in $\{-1,1\}^w$ to its $w$ variables.
+  \item \emph{Prescribed literal counts with independent uniform supports:} integers $l_1, \dots, l_s \in \{0, \dots, w\}$ are prescribed arbitrarily (or drawn first from an arbitrary joint distribution), and conditionally on $(l_1,\dots,l_s)$, each term $T_i$ independently and uniformly chooses an ordered pair $(P_i, N_i)$ of disjoint subsets of $[m]$ with $|P_i| = l_i$ and $|N_i| = w - l_i$, forming the conjunction $\bigwedge_{v \in P_i} \ind[x_v = +1] \wedge \bigwedge_{v \in N_i} \ind[x_v = -1]$. (Taking $l_i \equiv w$ gives the random monotone model.)
+\end{enumerate}
+Write $f := 2F - 1$. There exists an absolute constant $C > 0$ such that, with probability at least $1 - O(s^{-1/2})$ over $F$, the \emph{same} random formula $F$ satisfies the following simultaneously for \emph{every} $\eps \in (0, 1/2]$: there exists a frequency set $\cA = \cA(F,\eps) \subseteq 2^{[m]}$ such that
+\[
+  |\cA| \le s^{C\log_2(1/\eps)}
+  \qquad\text{and}\qquad
+  \sum_{S \notin \cA} \widehat{f}(S)^2 \le \eps.
+\]
+Moreover, when $m = w^2$, the failure probability improves to $\exp(-\Omega(\sqrt{s}))$.
+\end{restatable}
+
+In contrast to~\cite[Theorem~1.11]{GS26}, which fixes $\eps$ first and lets $w \to \infty$ (with failure probability $o_\eps(1)$ and identically distributed literal counts $l_i$), \Cref{thm:random} establishes a single high-probability event covering the entire continuum $\eps \in (0,1/2]$ at once, with quantitative failure probability $O(s^{-1/2})$ for every $m \ge w$ and $\exp(-\Omega(\sqrt{s}))$ for $m = w^2$, and permits arbitrary heterogeneous or correlated sequences $(l_1,\dots,l_s)$.
+On the other hand, our proof does not yield the deterministic weighted least-squares moment certificate or counting interval of~\cite[Theorem~1.11]{GS26}.
+
+\paragraph{2. Bounded-read arbitrary-width DNFs with $\eps$ removed from the base.}
+Our second theorem improves the accuracy dependence of read-$k$ Fourier concentration to match the exact form of \Cref{conj:mansour} across all $\eps \in (0,1/2]$, without invoking any width truncation or any unverified external preprint.
+
+\begin{restatable}[Bounded-Read Arbitrary-Width DNFs]{theorem}{thmread}\label{thm:read}
+Let $F$ be an arbitrary-width DNF formula with at most $s \ge 2$ terms on $\{-1,1\}^n$ in which every variable occurs in at most $k$ terms ($1 \le k \le s$), and write $f := 2F - 1$ and $L := \lceil \log_2(2s) \rceil$.
+Then for every $\eps \in (0, 1/2]$, there exists a frequency set $\cA \subseteq 2^{[n]}$ such that
+\[
+  \sum_{S \notin \cA} \widehat{f}(S)^2 \le \eps
+  \qquad\text{and}\qquad
+  \log_2 |\cA| \le O\!\Bigl(\log_2(1/\eps)\bigl[L + \log_2(2k)\log_2(2L)\bigr]\Bigr).
+\]
+\end{restatable}
+
+\begin{corollary}[Strong Mansour Bound at Arbitrarily Small Accuracy]\label{cor:read-strong}
+For every fixed constant $c > 0$, every integer $s \ge 2$, every integer $k \ge 1$ with $k \le s^{c/\log_2(2L)}$ ($L = \lceil\log_2(2s)\rceil$), every read-$k$ DNF formula $F$ of size at most $s$, and \emph{every} $\eps \in (0, 1/2]$ (including $\eps = s^{-\omega(1)}$), the sign function $f = 2F - 1$ is $\eps$-concentrated on at most $s^{O_c(\log_2(1/\eps))}$ Fourier characters.
+\end{corollary}
+
+In particular, \Cref{thm:read} removes $\eps$ from both the base $\log_2(s/\eps)$ and the iterated logarithm $\log_2\log_2(s/\eps)$ appearing in the bounds of~\cite{LT21} and~\cite[Theorem~1.5]{GS26}.
+Even when $k = s$, \Cref{thm:read} recovers the gate-count refinement $s^{O(\log\log s \cdot \log(1/\eps))}$ of Mansour's theorem (matching~\cite[Theorem~2(3)]{Tal17} in its dependence on $\eps$).
+
+\paragraph{3. Worst-case deterministic DNFs with bounded pairwise codegree.}
+Say that a DNF formula $F = T_1 \vee \cdots \vee T_s$ has \emph{pairwise codegree at most $K$} if for every pair of distinct variables $\{u,v\} \subseteq [n]$, at most $K$ terms of $F$ contain both $u$ and $v$ (in either polarity).
+Observe that individual variables may occur in up to $s$ terms (for instance, $\Theta(\sqrt{s})$ terms in projective-plane or Steiner-system designs with $K = 1$).
+Our third theorem resolves this intermediate worst-case regime posed in~\cite[Open Problem~6.2]{GS26}.
+
+\begin{restatable}[Worst-Case DNFs with Bounded Pairwise Codegree]{theorem}{thmcodegree}\label{thm:codegree}
+Fix an integer $K \ge 1$.
+Let $F$ be an arbitrary-width DNF formula with at most $s \ge 2$ terms on $\{-1,1\}^n$ of pairwise codegree at most $K$, and write $f := 2F - 1$ and $L := \lceil \log_2(2s) \rceil$.
+Then for every integer $1 \le r \le L$, there exists a frequency set $\cA \subseteq 2^{[n]}$ such that
+\[
+  \sum_{S \notin \cA} \widehat{f}(S)^2 \le 2^{-r}
+  \qquad\text{and}\qquad
+  \log_2 |\cA| \le O_K\!\bigl(Lr + r^2 \log_2^3(2L)\bigr).
+\]
+\end{restatable}
+
+\begin{corollary}[Weak and Strong Mansour Bounds, Fourier Entropy, and Agnostic Learning]\label{cor:codegree-conseq}
+Fix an integer $K \ge 1$, and let $F$ be any $s$-term DNF formula ($s \ge 2$) on $\{-1,1\}^n$ of pairwise codegree at most $K$, with $f = 2F - 1$ and $L = \lceil\log_2(2s)\rceil$.
+\begin{enumerate}
+  \item \emph{Weak Mansour conjecture:} For every fixed $\eps \in (0, 1/2]$, $f$ is $\eps$-concentrated on $s^{O_K(\log_2(1/\eps))}$ Fourier characters for all sufficiently large $s$ (and on $s^{O_{K,\eps}(1)}$ characters for all $s \ge 2$).
+  \item \emph{Strong Mansour regime:} For every $\eps \in (0,1/2]$ satisfying $\log_2(1/\eps) \le c_0 L / \log_2^3(2L)$ for a constant $c_0 > 0$, $f$ is $\eps$-concentrated on $s^{O_{K,c_0}(\log_2(1/\eps))}$ Fourier characters.
+  \item \emph{Fourier entropy:} The spectral distribution of $f$ satisfies $\Ent{\widehat{f}^2} = O_K(\log_2 s)$.
+  \item \emph{Agnostic learning:} For every fixed $\eps \in (0,1/2]$, the class of $s$-term DNFs of pairwise codegree at most $K$ on $\{-1,1\}^n$ is agnostically learnable under the uniform distribution with membership queries to error $\mathrm{opt} + \eps$ in time $\poly(n) \cdot s^{O_{K,\eps}(1)}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of Fourier concentration bounds for $s$-term DNF formulas ($L = \lceil\log_2(2s)\rceil$, $0 < \eps \le 1/2$, $r = \lceil\log_2(1/\eps)\rceil$). All results in this paper are self-contained and unconditional.}
+\label{tab:comparison}
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.5cm}@{}}
+\toprule
+\textbf{DNF Class} & \textbf{Reference} & \textbf{Log-Sparsity Bound $\log_2 |\cA|$} & \textbf{Scope / Notes} \\
+\midrule
+General $s$-term & \cite{Man95,Tal17} & $O(r L \log L)$ & Worst-case; $\eps$-free base for all $\eps$ in~\cite{Tal17} ($\eps \ge s^{-O(1)}$ in~\cite{Man95}) \\
+General $s$-term & \cite{KKLMS20} & $O_\eps(\Inf{f}\log \Inf{f})$ & Matches $O_\eps(L\log L)$ since $\Inf{f}=O(L)$ \\
+\midrule
+Random ($m = \poly(s)$) & \cite{KLW10} & $O(r L)$ & Fixed $\eps$, w.h.p.\ $1 - m^{-\Omega(1)}$ \\
+Random ($s=2^w$, $m \ge w$) & \cite[Thm.~1.11]{GS26} & $O(r L)$ & Fixed $\eps$, w.h.p.\ $1 - o_\eps(1)$ as $w\to\infty$; deterministic certificate \\
+Random ($s=2^w$, $m \ge w$) & \textbf{\Cref{thm:random}} & $O(r L)$ & \textbf{Simultaneous over all $\eps\in(0,1/2]$}, w.p.\ $1 - O(s^{-1/2})$ ($1 - e^{-\Omega(\sqrt{s})}$ if $m = w^2$) \\
+\midrule
+Read-$k$ & \cite{KLW10,ST19} & $O(16^k r L)$, $O_\eps(k^{3/2} L)$ & Polynomial only for constant $k$ \\
+Read-$k$ & \cite[Thms.~1, 2]{LT21} & $O(r\log(s/\eps)\log\log(k+2))$; $O(r\log(s/\eps))$ for $k \le \tilde{\Theta}(\log L)$ & Base depends on $s/\eps$ \\
+Read-$k$ & \cite[Thm.~1.5]{GS26} & $O(r[\log(s/\eps) + \log(2k)\log\log(s/\eps)])$ & Strong for $k \le s^{c/\log L}$ if $\eps \ge s^{-O(1)}$ \\
+Read-$k$ (arb.\ width) & \textbf{\Cref{thm:read}} & $O(r[L + \log(2k)\log(2L)])$ & \textbf{$\eps$ removed from base}; strong for $k \le s^{c/\log(2L)}$ at \emph{all} $\eps \in (0,1/2]$ \\
+\midrule
+Pairwise codegree $\le K$ (unrestricted read) & \textbf{\Cref{thm:codegree}, \Cref{cor:codegree-conseq}} & $O_K(L r + r^2 \log^3(2L))$ ($1 \le r \le L$) & Worst-case; weak Mansour, strong for $r \le O(L/\log^3(2L))$, $\Ent{\widehat{f}^2} = O_K(L)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------------------------
+\subsection{Relation to Prior and Contemporaneous Work and Honest Scope}\label{subsec:related}
+% ------------------------------------------------------------------------------
+
+\Cref{tab:comparison} places our three main results alongside prior milestones.
+We emphasize two aspects of attribution and scope.
+
+\paragraph{Relationship to Gajulapalli and Saraogi~\cite{GS26}.}
+Our work is directly informed by the December 15, 2026 Hexagon preprint of Gajulapalli and Saraogi~\cite{GS26}, whose Section~3 introduced the random half-restriction, connected-component anchor, and two-half recombination framework for read-$k$ DNFs (Theorem~1.5) together with an explicit local-witness alternative (Section~3.6, Theorem~1.9), whose Section~5 studied random small-universe DNFs via Krawtchouk orthogonal polynomials and weighted least-squares moment certificates (Theorem~1.11), and whose Open Problem~6.2 proposed pairwise codegree as an intermediate worst-case parameter.
+Because the authors of~\cite{GS26} note on page~1 that their preliminary manuscript has not yet been fully verified by them, we do \emph{not} invoke any theorem of~\cite{GS26} as a black box: every proof in the present paper is written out in full and verified from first principles, citing only established peer-reviewed literature (\cite{Has87,McD89,Jan90,Fin92,LMN93,GKK08-STOC,OD14,Tal17,LT21}).
+
+The concrete mathematical advances of our three theorems over~\cite{GS26} are as follows:
+\begin{itemize}
+  \item \emph{Random small-universe DNFs (\Cref{thm:random} vs.~\cite[Theorem~1.11]{GS26}):} We replace fixed-$\eps$ asymptotic $1-o(1)$ concentration by a single quantitative high-probability event ($1 - O(s^{-1/2})$ for all $m \ge w$, and $1 - \exp(-\Omega(\sqrt{s}))$ for $m = w^2$) that holds \emph{uniformly over all} $\eps \in (0,1/2]$ and allows arbitrary heterogeneous or jointly distributed positive-literal counts $(l_1,\dots,l_s)$. Our proof uses a completely different analytic mechanism (centered term orthogonal decomposition, complex-strip vector Jackson approximation, and bounded-difference Hamming-distance amplification) and does not produce the deterministic moment certificate or approximate counting interval of~\cite{GS26}.
+  \item \emph{Bounded-read DNFs (\Cref{thm:read} vs.~\cite[Theorem~1.5]{GS26}):} Building on the random half-restriction and two-half recombination architecture of~\cite[Section~3]{GS26}, we eliminate width truncation altogether via a support-union BFS encoding of extra-long connected term sets, an anchor-union survival union bound, and Tal's gate-count $\ell_1$ estimate~\cite[Theorem~37(3)]{Tal17}. This completely removes $\eps$ from the base and iterated logarithm, establishing the literal Mansour bound $s^{O_c(\log_2(1/\eps))}$ even when $\eps \ll s^{-\omega(1)}$.
+  \item \emph{Bounded pairwise codegree (\Cref{thm:codegree} vs.~\cite[Open Problem~6.2]{GS26}):} We answer the pairwise-codegree question of~\cite[Open Problem~6.2]{GS26} in the worst-case deterministic setting with unrestricted single-variable read. Starting from the local-witness idea of~\cite[Section~3.6]{GS26}, we exploit pairwise codegree to peel heavy literals, separate high-load variables into a small pool $H$, shorten every witness outside $H$ to at most $2K$ near neighbors, control the product of two approximants by coupling raw hit-count high moments with Tal's spectrum bounds and Bonami--Beckner hypercontractive $L_p$ interpolation, and recover the full spectrum by two-direction projection.
+\end{itemize}
+
+\paragraph{Related Fourier entropy bounds.}
+In parallel with sparse concentration, recent works have established new upper bounds on Fourier Shannon entropy $\Ent{\widehat{f}^2}$: Arunachalam et al.~\cite{ACKSW21} proved $\Ent{\widehat{f}^2} \le 2\,\mathrm{aUC}^\oplus(f)$ (in terms of average unambiguous parity-certificate complexity) and reduced weak Mansour to $\Ent{\widehat{f}^2} \le O(\min\{C^0(f),C^1(f)\})$ (the smaller of the $0$- and $1$-certificate complexities); Paraashar and Saurabh~\cite{PS26} established $\Ent{\widehat{f}^2} = O(\log(1+\|\widehat{f}\|_{1,1/3}))$, where $\|\widehat{f}\|_{1,1/3}$ is the minimum spectral norm of a pointwise $1/3$-approximant to $f$; and Shmalo~\cite{Shm26} announced $\Ent{\widehat{f}^2} \le (41 + 7\log k)\Inf{f}$ for unions of regular functions of variable overlap at most $k$.
+For bounded pairwise codegree, individual variable read $k$ can be as large as $\Theta(s)$, so neither read-$k$ entropy bounds~\cite{Shm26,GS26} nor total-influence bounds~\cite{KKLMS20} yield $O_K(\log s)$ entropy; \Cref{cor:codegree-conseq}(iii) obtains $\Ent{\widehat{f}^2} = O_K(\log s)$ directly from multi-scale summation of \Cref{thm:codegree}.
+
+\paragraph{Honest scope boundaries.}
+Both the strong and weak forms of Mansour's conjecture (\Cref{conj:mansour}) remain open for general worst-case deterministic DNF formulas, including worst-case width-$w$ formulas of size $s = 2^w$ on $m = w^2$ variables.
+Likewise, our entropy bound $\Ent{\widehat{f}^2} = O_K(\log s)$ is measured against the formula size $\log s$ rather than the actual total influence $\Inf{f}$ (which can be much smaller than $\log s$ for highly biased formulas).
+
+% ------------------------------------------------------------------------------
+\subsection{Organization}\label{subsec:org}
+% ------------------------------------------------------------------------------
+
+In \Cref{sec:overview}, we present a self-contained technical overview highlighting the barriers overcome by each of our three proofs.
+In \Cref{sec:prelim}, we fix notation and assemble the elementary inequalities and established external theorems used across the paper.
+\Cref{sec:random} proves \Cref{thm:random} for random small-universe DNFs.
+\Cref{sec:read} proves \Cref{thm:read} and \Cref{cor:read-strong} for arbitrary-width bounded-read DNFs.
+\Cref{sec:codegree} proves \Cref{thm:codegree} and \Cref{cor:codegree-conseq} for deterministic DNFs of bounded pairwise codegree.
+We conclude in \Cref{sec:concluding} with open problems, a note on our companion finite verification script, and a verification disclosure.

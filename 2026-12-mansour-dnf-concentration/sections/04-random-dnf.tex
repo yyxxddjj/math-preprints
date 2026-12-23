@@ -1,0 +1,397 @@
+% ==============================================================================
+\section{Uniform Fourier Concentration for Random Small-Universe DNFs}\label{sec:random}
+% ==============================================================================
+
+In this section we prove \Cref{thm:random}, restated below for convenience.
+We adopt a top-down presentation: after disposing of the small-parameter cases $m < 64w$ and $w < 5$ (where the entire Fourier support already fits in the sparsity budget with zero error), we state our central expected sparse-approximation bound (\Cref{prop:random-expected}) and immediately deduce \Cref{thm:random} via dyadic Markov and McDiarmid amplification in \Cref{subsec:rand-uniform}.
+The proof of \Cref{prop:random-expected} then proceeds in three self-contained stages: centered orthogonal decomposition (\Cref{subsec:rand-orth}), complex-strip analytic vector approximation via iterated Jackson convolution (\Cref{subsec:rand-analytic}), and return to the Boolean cube (\Cref{subsec:rand-cube}).
+
+\thmrandom*
+
+\begin{proposition}[Expected Sparse Approximation at Arbitrary Scale]\label{prop:random-expected}
+Let $w \ge 5$ and $m \ge 64w$ be integers, set $s := 2^w$, and let $F = T_1 \vee \cdots \vee T_s$ be drawn from Model~\textup{(i)} or from Model~\textup{(ii)} with any deterministic sequence $(l_1,\dots,l_s) \in \{0,\dots,w\}^s$.
+Write $f := 2F - 1$.
+There exists an absolute constant $K_0 \ge 1$ (independent of $m, w$, the supports $V_i$ in Model~\textup{(i)}, and the sequence $(l_i)$ in Model~\textup{(ii)}) such that for every integer $d \ge 1$,
+\begin{equation}\label{eq:random-expected}
+  \E_{F}\!\left[\inf_{|\supp(\widehat{P})| \le 2^{K_0 wd}} \Ltwo{f - P}^2\right] \le K_0 2^{-d}.
+\end{equation}
+\end{proposition}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:random}}{Theorem 1.2} Assuming \texorpdfstring{\Cref{prop:random-expected}}{Proposition 4.1}}\label{subsec:rand-uniform}
+
+Before proving \Cref{prop:random-expected}, we show how it yields simultaneous concentration across all $\eps \in (0,1/2]$.
+Notice first that in Model~(ii), if $(l_1,\dots,l_s)$ is drawn from an arbitrary joint distribution, the event
+\[
+  \mathcal{E}_{\mathrm{unif}} := \left\{ F : \forall \eps \in (0,1/2],\ \exists \cA \subseteq 2^{[m]}\ \text{with}\ |\cA| \le s^{C\log_2(1/\eps)}\ \text{and}\ \sum_{S \notin \cA} \widehat{f}(S)^2 \le \eps \right\}
+\]
+does not depend on $(l_1,\dots,l_s)$.
+Thus, once we prove $\Prb[F \notin \mathcal{E}_{\mathrm{unif}} \mid (l_1,\dots,l_s)] \le p(s,m)$ with a deterministic bound $p(s,m)$ and an absolute constant $C$ independent of $(l_1,\dots,l_s)$, averaging over the joint distribution of $(l_1,\dots,l_s)$ immediately yields $\Prb[F \notin \mathcal{E}_{\mathrm{unif}}] \le p(s,m)$.
+Henceforth we fix a deterministic sequence $(l_1,\dots,l_s)$ in Model~(ii) (or fixed supports $V_1,\dots,V_s$ in Model~(i)).
+
+\paragraph{Boundary cases $m < 64w$ and $w < 5$.}
+For every $\eps \in (0,1/2]$ we have $\log_2(1/\eps) \ge 1$.
+\begin{itemize}
+  \item If $m < 64w$, taking $\cA = 2^{[m]}$ gives exact zero error and $|\cA| = 2^m < 2^{64w} = s^{64} \le s^{C\log_2(1/\eps)}$ for every $C \ge 64$, with failure probability $0$.
+  \item If $1 \le w \le 4$, then $s = 2^w \le 16$, and all $s$ terms together involve at most $sw$ variables. Hence $f = 1 - 2\prod_{i=1}^s(1-T_i)$ depends on at most $sw$ variables and has $|\supp(\widehat{f})| \le 2^{sw} = s^s \le s^{16} \le s^{C\log_2(1/\eps)}$ for every $C \ge 16$, again with zero error and failure probability $0$ (independently of $m$).
+\end{itemize}
+
+\paragraph{Main regime $m \ge 64w$ and $w \ge 5$.}
+Let $K_0 \ge 1$ be the absolute constant of \Cref{prop:random-expected}, set $C_5 := \lceil \log_2(64 K_0) \rceil$, and for every integer $j \ge 1$ define
+\[
+  \eta_j := 2^{-j},
+  \qquad
+  d_j := 3j + C_5,
+  \qquad
+  N_j := 2^{K_0 w d_j} = s^{K_0(3j + C_5)}.
+\]
+By \Cref{prop:random-expected}, the expected squared approximation error at sparsity $N_j$ is at most $K_0 2^{-d_j} \le 2^{-3j}/64 = \eta_j^3/64$.
+Let $\cG_j$ denote the set of width-$w$ formulas $F = (T_1,\dots,T_s)$ in the model's sample space for which there exists a polynomial $P$ with $|\supp(\widehat{P})| \le N_j$ and $\Ltwo{f - P}^2 \le \eta_j/16$ (note that on the finite cube $\{-1,1\}^m$, the infimum in~\eqref{eq:random-expected} is attained).
+By Markov's inequality,
+\begin{equation}\label{eq:rand-markov}
+  \Prb[F \notin \cG_j] \le \frac{\eta_j^3 / 64}{\eta_j / 16} = \frac{\eta_j^2}{4} = 2^{-2j-2}.
+\end{equation}
+In particular, $\Prb[F \in \cG_j] \ge 1 - 1/16 = 15/16 > 1/2$, so $\cG_j$ is nonempty.
+
+\paragraph{Moderate widths $5 \le w \le 31$ (general $m \ge 64w$).}
+If $5 \le w \le 31$ (note that when $m = w^2$, the condition $m \ge 64w$ already forces $w \ge 64$, so this regime does not arise when $m = w^2$), a direct union bound over all $j \ge 1$ using~\eqref{eq:rand-markov} gives
+\[
+  \Prb\Bigl[\exists j \ge 1 : F \notin \cG_j\Bigr]
+  \le \sum_{j=1}^{\infty} \frac{2^{-2j}}{4}
+  = \frac{1}{12}
+  \le \frac{2^{31/2}}{12}\,s^{-1/2}
+  = O(s^{-1/2}).
+\]
+On the complementary event, for every $\eps \in (0,1/2]$, taking $j := \lceil \log_2(1/\eps) \rceil \ge 1$ gives $\eta_j \le \eps$ and $j < \log_2(1/\eps) + 1 \le 2\log_2(1/\eps)$.
+Thus $F \in \cG_j$ admits a support $\cA$ of size $|\cA| \le N_j = s^{K_0(3j+C_5)} \le s^{2K_0(3+C_5)\log_2(1/\eps)}$ with omitted spectral mass at most $\eta_j/16 < \eps$.
+
+\paragraph{Large widths $w \ge 32$ (including $m = w^2$).}
+For each $j \ge 1$, view the random formula $F = (T_1,\dots,T_s)$ as a tuple of $s$ independent random terms, and let $D_j(F)$ be the minimum Hamming distance (number of differing term coordinates) from $F$ to the nonempty set $\cG_j$.
+Changing a single term changes $D_j(F)$ by at most $1$.
+Applying McDiarmid's inequality (\Cref{thm:mcdiarmid}) to $D_j(F)$ yields, for all $u \ge 0$,
+\[
+  \Prb\bigl[D_j(F) - \E[D_j] \ge u\bigr] \le e^{-2u^2/s},
+  \qquad
+  \Prb\bigl[D_j(F) - \E[D_j] \le -u\bigr] \le e^{-2u^2/s}.
+\]
+Because $\Prb[D_j(F) = 0] = \Prb[F \in \cG_j] \ge 1/2$, setting $u = \E[D_j]$ in the lower-tail bound gives $1/2 \le \Prb[D_j(F) - \E[D_j] \le -\E[D_j]] \le e^{-2(\E[D_j])^2/s}$, whence
+\[
+  \E[D_j] \le \sqrt{\frac{s \ln 2}{2}} < 0.6\,\sqrt{s}.
+\]
+Now compare any two width-$w$ formulas $F, F'$ differing in $a$ terms, with sign functions $f = 2F - 1$ and $f' = 2F' - 1$.
+For each fixed term of width $w$, the fraction of inputs $x \in \{-1,1\}^m$ satisfying it is $2^{-w} = 1/s$.
+Hence $F(x) \ne F'(x)$ can occur only on the at most $2a$ differing old or new terms, so $\Prb_x[F(x) \ne F'(x)] \le 2a/s$ and therefore $\Ltwo{f - f'}^2 = 4\Prb_x[F \ne F'] \le 8a/s$.
+Whenever $D_j(F) \le s\eta_j/128$, picking a nearest formula $F' \in \cG_j$ with $N_j$-sparse approximant $P'$ yields
+\[
+  \Ltwo{f - P'}
+  \le \Ltwo{f - f'} + \Ltwo{f' - P'}
+  \le \sqrt{\frac{8}{s}\cdot\frac{s\eta_j}{128}} + \sqrt{\frac{\eta_j}{16}}
+  = \frac{\sqrt{\eta_j}}{4} + \frac{\sqrt{\eta_j}}{4}
+  = \frac{\sqrt{\eta_j}}{2},
+\]
+so projecting $f$ orthogonally onto $\supp(\widehat{P'})$ (of size at most $N_j$) incurs squared error at most $\eta_j/4 < \eta_j$.
+
+We split the scales $j \ge 1$ at $j \le \lfloor w/4 \rfloor$ and $j > \lfloor w/4 \rfloor$:
+\begin{itemize}
+  \item \emph{Coarse scales $1 \le j \le \lfloor w/4 \rfloor$:} Since $w \ge 32$, we have
+  \[
+    \frac{s\eta_j}{128} = 2^{w - j - 7} \ge 2^{3w/4 - 7} \ge 2\cdot 2^{w/2} = 2\sqrt{s} > 3\E[D_j].
+  \]
+  Hence $u_j := \frac{s\eta_j}{128} - \E[D_j] > \frac{s\eta_j}{256}$, so $\frac{2u_j^2}{s} > \frac{s\eta_j^2}{32768} = \frac{4^{\lfloor w/4\rfloor - j}\cdot 2^{w - 2\lfloor w/4\rfloor}}{32768} \ge 4^{\lfloor w/4\rfloor - j}\frac{\sqrt{s}}{32768}$.
+  Because $\sqrt{s}/32768 \ge 2$ for $w \ge 32$, summing over $1 \le j \le \lfloor w/4 \rfloor$ gives
+  \[
+    \Prb\Bigl[\exists\, 1 \le j \le \lfloor w/4 \rfloor : D_j(F) > \frac{s\eta_j}{128}\Bigr]
+    \le \sum_{k=0}^{\infty} \exp\!\Bigl(-4^k \frac{\sqrt{s}}{32768}\Bigr)
+    \le 2\exp\!\Bigl(-\frac{\sqrt{s}}{32768}\Bigr)
+    \le \exp\!\Bigl(-\frac{\sqrt{s}}{65536}\Bigr).
+  \]
+  \item \emph{Fine scales $j > \lfloor w/4 \rfloor$:}
+  For general $m \ge 64w$, summing the Markov bound~\eqref{eq:rand-markov} yields
+  \[
+    \Prb\Bigl[\exists\, j > \lfloor w/4 \rfloor : F \notin \cG_j\Bigr]
+    \le \sum_{j = \lfloor w/4\rfloor + 1}^{\infty} 2^{-2j-2}
+    = \frac{1}{3}\,4^{-(\lfloor w/4\rfloor + 1)}
+    < \frac{1}{3}\,s^{-1/2}.
+  \]
+  When $m = w^2$, however, every $j > \lfloor w/4 \rfloor$ satisfies $4j > w$, so the full spectrum $\cA = 2^{[m]}$ already has size $2^m = 2^{w^2} < 2^{4wj} = s^{4j}$ and zero error; hence the fine-scale failure probability is identically $0$.
+\end{itemize}
+
+Combining the two scale regimes, on an event of probability at least $1 - O(s^{-1/2})$ (and at least $1 - \exp(-\Omega(\sqrt{s}))$ when $m = w^2$), every integer $j \ge 1$ admits a frequency set of size at most $\max(N_j, s^{4j})$ capturing at least $1 - \eta_j$ of the spectral mass of $f$.
+For an arbitrary real $\eps \in (0,1/2]$, taking $j := \lceil \log_2(1/\eps) \rceil \ge 1$ gives $\eta_j \le \eps$ and $j \le 2\log_2(1/\eps)$, so setting $C := \max\{64,\, 8,\, 2K_0(3 + C_5)\}$ completes the proof of \Cref{thm:random} assuming \Cref{prop:random-expected}. \qed
+
+% ------------------------------------------------------------------------------
+\subsection{Centered Orthogonal Decomposition and Weighted Truncation}\label{subsec:rand-orth}
+% ------------------------------------------------------------------------------
+
+We now begin the proof of \Cref{prop:random-expected}.
+Fix integers $w \ge 5$, $m \ge 64w$, $s = 2^w$, and $d \ge 1$.
+Write $g(x) := 1 - F(x) = \prod_{i=1}^s(1 - T_i(x))$.
+For each fixed physical input $x \in \{-1,1\}^m$, define the conditional mean and centered fluctuation over the random formula $F$:
+\[
+  p_i(x) := \E_{F}[T_i(x)] \in [0,1],
+  \qquad
+  \xi_i(x) := p_i(x) - T_i(x).
+\]
+Expanding $1 - T_i(x) = (1 - p_i(x)) + \xi_i(x)$ yields the exact decomposition
+\begin{equation}\label{eq:orth-decomp}
+  g(x) = \sum_{I \subseteq [s]} G_I(x)\prod_{i \in I} \xi_i(x),
+  \qquad
+  G_I(x) := \prod_{i \notin I}\bigl(1 - p_i(x)\bigr).
+\end{equation}
+
+\begin{lemma}[Weighted Orthogonality and Truncation]\label{lem:orth-trunc}
+In either Model~\textup{(i)} or Model~\textup{(ii)} with fixed $(l_1,\dots,l_s)$, for every fixed $x \in \{-1,1\}^m$:
+\begin{enumerate}
+  \item The terms $G_I(x)\prod_{i \in I} \xi_i(x)$ in~\eqref{eq:orth-decomp} are pairwise orthogonal over the formula randomness, and
+  \begin{equation}\label{eq:weighted-orth}
+    \sum_{I \subseteq [s]} 2^{|I|} G_I(x)^2 \prod_{i \in I} p_i(x)\bigl(1 - p_i(x)\bigr)
+    = \prod_{i=1}^s \bigl(1 - p_i(x)^2\bigr) \le 1.
+  \end{equation}
+  In particular, the truncated sum $g_{\le d}(x) := \sum_{|I| \le d} G_I(x)\prod_{i \in I} \xi_i(x)$ obeys $\E_{F}[(g(x) - g_{\le d}(x))^2] \le 2^{-d}$.
+  \item Viewing $p_i$ and $\xi_i$ as functions on $\{-1,1\}^m$ (for any fixed realization of $T_i$), we have $\Anorm{p_i} \le 1$ and $\Anorm{\xi_i} \le 2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (i), at fixed $x$ the random variables $\xi_1(x),\dots,\xi_s(x)$ are independent with $\E_F[\xi_i(x)] = 0$ and $\E_F[\xi_i(x)^2] = p_i(x)(1-p_i(x))$.
+For distinct subsets $I, J \subseteq [s]$, pick any $r \in I \symdiff J$; independence factors out $\E_F[\xi_r(x)] = 0$, giving orthogonality.
+Summing squared norms weighted by $2^{|I|}$ gives
+\[
+  \sum_{I \subseteq [s]} 2^{|I|} G_I^2 \prod_{i \in I} p_i(1-p_i)
+  = \prod_{i=1}^s \Bigl((1-p_i)^2 + 2p_i(1-p_i)\Bigr)
+  = \prod_{i=1}^s (1 - p_i^2) \le 1.
+\]
+Every index set with $|I| > d$ carries weight $2^{|I|} \ge 2^{d+1} > 2^d$, so $\E_F[(g(x) - g_{\le d}(x))^2] = \sum_{|I| > d} G_I^2 \prod_{i \in I} p_i(1-p_i) \le 2^{-d}$ (note that if $d \ge s$, the tail sum is empty and the error is $0$).
+
+For (ii), every deterministic conjunction $T$ satisfies $\Anorm{T} = 1$.
+Since $p_i(x) = \E_F[T_i(x)]$ is a finite convex combination of conjunctions, linearity of Fourier coefficients and the triangle inequality give
+\[
+  \Anorm{p_i} = \sum_{S \subseteq [m]} \bigl|\E_F[\widehat{T_i}(S)]\bigr|
+  \le \E_F\Bigl[\sum_{S \subseteq [m]} |\widehat{T_i}(S)|\Bigr]
+  = \E_F[\Anorm{T_i}] = 1,
+\]
+and hence $\Anorm{\xi_i} = \Anorm{p_i - T_i} \le \Anorm{p_i} + \Anorm{T_i} \le 2$.
+\end{proof}
+
+\paragraph{Immediate completion of Model~(i).}
+In Model~(i), $p_i(x) \equiv 2^{-w}$ is constant, so $G_I \equiv (1-2^{-w})^{s-|I|} \in (0,1]$.
+By~\eqref{eq:anorm-submult} and \Cref{lem:orth-trunc}(ii), for every realization of $F$,
+\[
+  \Anorm{g_{\le d}} \le \sum_{r=0}^{\min(d,s)} \binom{s}{r} 2^r \le (2s + 2)^d \le 2^{(w+2)d}
+\]
+(if $d > s$, the sum equals $3^s \le 3^d \le 2^{(w+2)d}$).
+Putting $h := 1 - 2g_{\le d}$, we have $\Anorm{h} \le 1 + 2\Anorm{g_{\le d}} \le 2^{(w+4)d}$ and, averaging \Cref{lem:orth-trunc}(i) over $x \in \{-1,1\}^m$, $\E_F[\Ltwo{f - h}^2] = 4\E_F[\Ltwo{g - g_{\le d}}^2] \le 4\cdot 2^{-d}$.
+Letting $h_N$ retain the $N := 2^{(2w+9)d}$ largest Fourier coefficients of $h$, \Cref{lem:l1-trunc} gives $\Ltwo{h - h_N}^2 \le \Anorm{h}^2/N \le 2^{-d}$, whence
+\[
+  \E_F[\Ltwo{f - h_N}^2] \le 2\E_F[\Ltwo{f - h}^2] + 2\E_F[\Ltwo{h - h_N}^2] \le 10 \cdot 2^{-d}.
+\]
+This proves~\eqref{eq:random-expected} for Model~(i) for every $K_0 \ge 10$.
+
+% ------------------------------------------------------------------------------
+\subsection{Analytic Vector Approximation on a Narrow Complex Strip}\label{subsec:rand-analytic}
+% ------------------------------------------------------------------------------
+
+It remains to prove \Cref{prop:random-expected} for Model~(ii) with fixed integers $l_1,\dots,l_s \in \{0,\dots,w\}$, $m \ge 64w$, $w \ge 5$, and $d \ge 1$.
+Define the normalized coordinate sum
+\[
+  z(x) := \frac{1}{m}\sum_{v=1}^m x_v \in [-1,1],
+\]
+which satisfies $\Anorm{z} = 1$, and write $(a)_b := \prod_{r=0}^{b-1}(a - r)$ for the falling factorial (with $(a)_0 := 1$).
+If $x \in \{-1,1\}^m$ has $b = m(1+z(x))/2$ entries equal to $+1$ and $m - b = m(1-z(x))/2$ entries equal to $-1$, then choosing an ordered pair of disjoint subsets $(P_i, N_i)$ of sizes $(l_i, w-l_i)$ uniformly among the $(m)_w / (l_i!(w-l_i)!)$ pairs yields the exact layer probability
+\begin{equation}\label{eq:pi-formula}
+  p_i(z) = \frac{\bigl(m(1+z)/2\bigr)_{l_i}\,\bigl(m(1-z)/2\bigr)_{w-l_i}}{(m)_w}.
+\end{equation}
+We extend $p_i(z)$ to $\C$ by the polynomial formula~\eqref{eq:pi-formula}, and correspondingly set $G_I(z) := \prod_{i \notin I}(1 - p_i(z))$.
+
+\begin{lemma}[Complex Strip Estimates and Analytic Branches]\label{lem:complex-strip}
+Assume $w \ge 5$ and $m \ge 64w$.
+\begin{enumerate}
+  \item Every linear factor $u(z) = m(1 \pm z)/2 - r$ ($0 \le r \le w-1$) appearing in the numerator of~\eqref{eq:pi-formula} satisfies $\RePart u(z) > 15m/64 > 0$ on an open neighborhood of the closed vertical strip $\{z \in \C : |\RePart z| \le 1/2\}$.
+  In particular, defining $\sqrt{p_i(z)}$ factor-by-factor via the principal square root on $\{\RePart \zeta > 0\}$ (positive on $(0,\infty)$) and setting $p_i(z)^{-1/2} := (\sqrt{p_i(z)})^{-1}$ gives single-valued analytic functions on an open neighborhood of $\{|\RePart z| \le 1/2\}$ (which contains both the rectangle $R_{\mathrm{rect}}$ below and the closed disk $\{|z| \le 1/2\}$).
+  \item On the closed disk $\{z \in \C : |z| \le 1/2\}$, every index set $I \subseteq [s]$ with $|I| \le d$ satisfies
+  \begin{equation}\label{eq:BI-bound}
+    \bigl|B_I(z)\bigr| \le \Bigl(\frac{64}{15}\Bigr)^{wd/2},
+    \qquad\text{where}\quad
+    B_I(z) := \prod_{i \in I} p_i(z)^{-1/2}.
+  \end{equation}
+  \item On the narrow closed rectangle
+  \[
+    R_{\mathrm{rect}} := \Bigl\{z \in \C : |\RePart z| \le \frac{1}{2},\ |\ImPart z| \le \frac{1}{100w}\Bigr\},
+  \]
+  every $i \in [s]$ satisfies $|p_i(z)| < (4/5)^w \le (4/5)^5$, $|\Arg p_i(z)| < 1/10$, and $|1 - p_i(z)|^2 + |p_i(z)| \le 1$.
+  Consequently, the analytic vector function $A(z) := (A_I(z))_{|I| \le d}$ defined by
+  \[
+    A_I(z) := G_I(z)\prod_{i \in I}\sqrt{p_i(z)}
+  \]
+  satisfies
+  \begin{equation}\label{eq:A-ell2}
+    \|A(z)\|_{\ell_2}^2 = \sum_{|I| \le d} |A_I(z)|^2
+    \le \prod_{i=1}^s \bigl(|1 - p_i(z)|^2 + |p_i(z)|\bigr) \le 1
+    \qquad (\forall z \in R_{\mathrm{rect}}).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For (i), on the explicit open vertical strip $\{z \in \C : |\RePart z| < 1/2 + 2/m\}$ (which is an open neighborhood of $\{|\RePart z| \le 1/2\}$) we have $\RePart u(z) = \frac{m}{2}(1 \pm \RePart z) - r > \frac{m}{4} - 1 - (w-1) = \frac{m}{4} - w \ge \frac{15m}{64} > 0$.
+Because each factor stays strictly in the open right half-plane, the principal square root is analytic and nonvanishing on each factor individually, giving single-valued analytic functions $\sqrt{p_i(z)}$ and $p_i(z)^{-1/2}$ with $|\sqrt{p_i(z)}| = \sqrt{|p_i(z)|}$ (even when $|\ImPart z|$ is as large as $1/2$ and the total argument of $p_i(z)$ might exceed $\pi$).
+
+For (ii), on $\{|z| \le 1/2\} \subseteq \{|\RePart z| \le 1/2\}$, every numerator factor has $|u(z)| \ge \RePart u(z) > 15m/64$ while every denominator factor satisfies $0 < m - r \le m$.
+Hence $|p_i(z)| \ge (15/64)^w$, and for $|I| \le d$ (note $|I| \le \min(d,s) \le d$), $|B_I(z)| = \prod_{i \in I}|p_i(z)|^{-1/2} \le (64/15)^{w|I|/2} \le (64/15)^{wd/2}$.
+
+For (iii), on $R_{\mathrm{rect}}$ each numerator factor has $\RePart u(z) \in (15m/64,\, 3m/4]$ and $|\ImPart u(z)| = \frac{m}{2}|\ImPart z| \le \frac{m}{200w} \le \frac{m}{1000}$.
+Thus $|u(z)| \le m\sqrt{(3/4)^2 + 10^{-6}} < 0.751\,m$, whereas every denominator factor satisfies $m - r > m - w \ge \frac{63m}{64} = 0.984375\,m$, giving $|u(z)|/(m-r) < 4/5$ and hence $|p_i(z)| < (4/5)^w \le (4/5)^5 = 0.32768$.
+Moreover, each numerator factor has $|\Arg u(z)| = \arctan(|\ImPart u(z)|/\RePart u(z)) < \frac{m/(200w)}{15m/64} = \frac{32}{1500w}$, so summing over $w$ factors yields $|\Arg p_i(z)| < \frac{32}{1500} < \frac{1}{10}$.
+Writing $p_i(z) = \rho e^{\mathrm{i}\phi}$ with $0 \le \rho < 0.32768$ and $|\phi| < 1/10$, we have $\cos\phi > 1 - (1/10)^2/2 = 0.995$, so
+\[
+  |1 - p_i(z)|^2 + |p_i(z)| = 1 + \rho(\rho + 1 - 2\cos\phi) \le 1 + \rho(0.32768 + 1 - 1.99) \le 1.
+\]
+Finally, expanding the product over all $I \subseteq [s]$ and keeping only $|I| \le d$ yields
+\begin{align*}
+  \|A(z)\|_{\ell_2}^2 &= \sum_{|I| \le d} |G_I(z)|^2 \prod_{i \in I} |p_i(z)|
+  \le \sum_{I \subseteq [s]} \Bigl(\prod_{i \notin I} |1 - p_i(z)|^2\Bigr)\Bigl(\prod_{i \in I} |p_i(z)|\Bigr) \\
+  &= \prod_{i=1}^s \bigl(|1 - p_i(z)|^2 + |p_i(z)|\bigr) \le 1. \qedhere
+\end{align*}
+\end{proof}
+
+We now approximate the entire vector $A(z)$ simultaneously on $[-1/4, 1/4]$ in the $\ell_2$-norm, while keeping the coordinatewise Fourier $\ell_1$-norm controlled at $\exp(O(wd))$.
+
+\begin{lemma}[Simultaneous Analytic Vector Approximation]\label{lem:vector-approx}
+Under the hypotheses of \Cref{lem:complex-strip}, for every integer $d \ge 1$ there exists a real-coefficient vector polynomial $P(z) = (P_I(z))_{|I| \le d}$ of degree $O(wd)$ such that
+\begin{equation}\label{eq:vector-approx}
+  \sup_{z \in [-1/4, 1/4]} \|P(z) - A(z)\|_{\ell_2} \le 2^{-5d}
+  \qquad\text{and}\qquad
+  \max_{|I| \le d} \Anorm{P_I(z(x))} \le \exp\bigl(O(wd)\bigr),
+\end{equation}
+and for each $|I| \le d$ there exists a real-coefficient polynomial $Q_I(z)$ of degree $O(wd)$ such that
+\begin{equation}\label{eq:QI-approx}
+  \sup_{z \in [-1/4, 1/4]} |Q_I(z) - B_I(z)| \le 2^{-5d}
+  \qquad\text{and}\qquad
+  \max_{|I| \le d} \Anorm{Q_I(z(x))} \le \exp\bigl(O(wd)\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+\proofstep{Part 1: Vector Jackson approximation of $A(z)$.}
+Define $H(\theta) := A(\cos(\theta)/4)$.
+Set $a := 1/50$.
+For $\theta = \alpha + \mathrm{i}\beta$ with $|\beta| \le a/w \le 1/250$, we have
+\[
+  \Bigl|\RePart\frac{\cos\theta}{4}\Bigr| \le \frac{\cosh(1/250)}{4} < \frac{1}{2},
+  \qquad
+  \Bigl|\ImPart\frac{\cos\theta}{4}\Bigr| \le \frac{\sinh(a/w)}{4} \le \frac{2a}{4w} = \frac{1}{100w},
+\]
+so $\cos(\theta)/4 \in R_{\mathrm{rect}}$.
+By \Cref{lem:complex-strip}(iii), $H$ is an even, $2\pi$-periodic analytic vector function on the strip $|\ImPart\theta| \le a/w$ satisfying $\|H(\theta)\|_{\ell_2} \le 1$, and $H(\theta)$ is real-valued for $\theta \in \R$.
+For any real $\theta_0$ and any unit vector $v \in \C^M$ (where $M := \sum_{r=0}^{\min(d,s)}\binom{s}{r}$), the scalar function $\phi_v(\theta) := \langle H(\theta), v\rangle$ is analytic on an open neighborhood of the closed disk $|\theta - \theta_0| \le a/(2w)$ with $|\phi_v| \le 1$.
+For any bounded function $\Phi \colon \R \to \C^M$, write $\|\Phi\|_\infty := \sup_{\theta \in \R}\|\Phi(\theta)\|_{\ell_2}$.
+Cauchy's derivative estimate yields $|\langle H^{(d)}(\theta_0), v\rangle| = |\phi_v^{(d)}(\theta_0)| \le d!(2w/a)^d$; taking the supremum over unit $v$ gives
+\[
+  \|H^{(d)}\|_\infty \le d!\Bigl(\frac{2w}{a}\Bigr)^d.
+\]
+
+For an integer $b \ge 1$, consider the Jackson convolution operator $(J_b \Phi)(\theta) := \int_{-\pi}^{\pi} \Phi(\theta - u) k_b(u)\,du$, where $k_b(u) := M_b(u)/Z_b$ is the normalized kernel with
+\[
+  M_b(u) := \Bigl(\frac{\sin(bu/2)}{\sin(u/2)}\Bigr)^4,
+  \qquad
+  Z_b := \int_{-\pi}^{\pi} M_b(u)\,du.
+\]
+Note that $M_b(u) = \bigl(\sum_{r=-(b-1)}^{b-1}(b-|r|)e^{\mathrm{i}ru}\bigr)^2$ is an even, nonnegative, real trigonometric polynomial of degree $2(b-1)$.
+On $[-\pi,\pi]$, using $\frac{2}{\pi}|t| \le |\sin t| \le |t|$ for $|t| \le \pi/2$ and $|\sin(bu/2)| \le b|\sin(u/2)|$, we have $M_b(u) \le \min(b^4, \pi^4 |u|^{-4})$ everywhere and $M_b(u) \ge (2/\pi)^4 b^4$ on $|u| \le 1/b$.
+Hence $Z_b \ge 2(2/\pi)^4 b^3$, while splitting $\int_{-\pi}^{\pi} |u| M_b(u)\,du$ at $|u| = 1/b$ gives $\int_{-\pi}^{\pi} |u| M_b(u)\,du \le b^2 + \pi^4 b^2$, so $\int_{-\pi}^{\pi} |u| k_b(u)\,du \le C_0/b$ for an absolute constant $C_0 > 0$.
+
+Denoting by $\mathrm{Id}$ the identity operator, for any $C^1$ $2\pi$-periodic vector function $\Phi \colon \R \to \R^M$ the Banach-space mean-value estimate $\|\Phi(\theta) - \Phi(\theta - u)\|_{\ell_2} = \|\int_0^u \Phi'(\theta - t)\,dt\|_{\ell_2} \le |u| \|\Phi'\|_\infty$ gives
+\[
+  \|(\mathrm{Id} - J_b)\Phi\|_\infty \le \int_{-\pi}^{\pi} |u|\,k_b(u)\,du \cdot \|\Phi'\|_\infty \le \frac{C_0}{b}\|\Phi'\|_\infty.
+\]
+Since differentiation commutes with periodic convolution on smooth functions ($\frac{d}{d\theta}(J_b \Phi) = J_b(\Phi')$), iterating $d$ times yields
+\[
+  \|(\mathrm{Id} - J_b)^d H\|_\infty \le \Bigl(\frac{C_0}{b}\Bigr)^d \|H^{(d)}\|_\infty
+  \le \Bigl(\frac{C_0}{b}\Bigr)^d d!\Bigl(\frac{2w}{a}\Bigr)^d
+  \le \Bigl(\frac{2 C_0 w d}{a b}\Bigr)^d.
+\]
+Choosing $b := \lceil C_1 wd \rceil$ with $C_1 := \lceil 64 C_0 / a \rceil$ makes $\|(\mathrm{Id} - J_b)^d H\|_\infty \le 2^{-5d}$.
+
+Now set $P_{\mathrm{trig}}(\theta) := H(\theta) - (\mathrm{Id} - J_b)^d H(\theta) = \sum_{r=1}^d (-1)^{r-1}\binom{d}{r} (J_b^r H)(\theta)$.
+Because $k_b$ is a real even trigonometric polynomial of degree $2(b-1)$ and $H$ is real and even on $\R$, each convolution $J_b^r H$ lies in the span of $\{\cos(t\theta) : 0 \le t \le 2(b-1)\}$ with real vector coefficients.
+Write $P_{\mathrm{trig}}(\theta) = \sum_{t=0}^{2(b-1)} c_t \cos(t\theta)$ with $c_t \in \R^M$.
+On $\R$, $\|P_{\mathrm{trig}}\|_\infty \le \|H\|_\infty + 2^{-5d} \le 2$, so by Fourier inversion,
+\[
+  \|c_0\|_{\ell_2} = \Bigl\|\frac{1}{2\pi}\int_{-\pi}^{\pi} P_{\mathrm{trig}}(\theta)\,d\theta\Bigr\|_{\ell_2} \le 2,
+  \qquad
+  \|c_t\|_{\ell_2} = \Bigl\|\frac{1}{\pi}\int_{-\pi}^{\pi} P_{\mathrm{trig}}(\theta)\cos(t\theta)\,d\theta\Bigr\|_{\ell_2} \le 4 \quad (t \ge 1).
+\]
+In particular, $|(c_t)_I| \le \|c_t\|_{\ell_2} \le 4$ for every $I$ and $t$.
+Substituting $\cos(t\theta) = \cT_t(4z)$ (where $\cT_t$ is the $t$-th Chebyshev polynomial of the first kind and $z = \cos(\theta)/4 \in [-1/4,1/4]$) defines the real-coefficient vector polynomial $P(z) := \sum_{t=0}^{2(b-1)} c_t \cT_t(4z)$ of degree at most $2(b-1) = O(wd)$ satisfying $\sup_{z \in [-1/4,1/4]}\|P(z) - A(z)\|_{\ell_2} = \|(\mathrm{Id} - J_b)^d H\|_\infty \le 2^{-5d}$.
+By the recurrence $\cT_{t+1}(4z) = 8z\,\cT_t(4z) - \cT_{t-1}(4z)$ with $\Anorm{\cT_0(4z)} = 1$, $\Anorm{\cT_1(4z)} = 4\Anorm{z} = 4$, and submultiplicativity~\eqref{eq:anorm-submult}, induction yields $\Anorm{\cT_t(4z(x))} \le 9^t$ for all $t \ge 0$ (since $8 \cdot 9^t + 9^{t-1} < 9^{t+1}$).
+Summing over $0 \le t \le 2(b-1)$ gives $\Anorm{P_I(z(x))} \le \sum_{t=0}^{2(b-1)} 4\cdot 9^t < 9^{2b-1} = \exp(O(wd))$, proving~\eqref{eq:vector-approx}.
+
+\proofstep{Part 2: Taylor truncation of $B_I(z)$.}
+By \Cref{lem:complex-strip}(i)--(ii), each $B_I(z)$ is real on $[-1/2,1/2]$ and analytic on an open neighborhood of the closed disk $\{|z| \le 1/2\}$ with $|B_I(z)| \le (64/15)^{wd/2}$.
+Writing its Taylor expansion $B_I(z) = \sum_{j=0}^{\infty} \beta_{I,j} z^j$ (with $\beta_{I,j} \in \R$), Cauchy's estimate on $|z| = 1/2$ gives $|\beta_{I,j}| \le (64/15)^{wd/2} 2^j$.
+Let $Q_I(z) := \sum_{j=0}^{3wd} \beta_{I,j} z^j$ (choosing the integer $C_2 := 3$).
+Since $\frac{1}{2}\log_2(64/15) < 1.05$ and $w \ge 5$, on $[-1/4,1/4]$ we have
+\[
+  |B_I(z) - Q_I(z)| \le \Bigl(\frac{64}{15}\Bigr)^{wd/2} \sum_{j=3wd+1}^{\infty} 2^j 4^{-j}
+  = \Bigl(\frac{64}{15}\Bigr)^{wd/2} 2^{-3wd}
+  < 2^{(1.05 - 3)wd} \le 2^{-9.75 d} < 2^{-5d}.
+\]
+Furthermore, since $\Anorm{z(x)^j} \le \Anorm{z(x)}^j = 1$, we have
+\[
+  \Anorm{Q_I(z(x))} \le \Bigl(\frac{64}{15}\Bigr)^{wd/2} \sum_{j=0}^{3wd} 2^j
+  \le \Bigl(\frac{64}{15}\Bigr)^{wd/2} 2^{3wd+1} = \exp\bigl(O(wd)\bigr),
+\]
+proving~\eqref{eq:QI-approx}.
+\end{proof}
+
+% ------------------------------------------------------------------------------
+\subsection{Return to the Boolean Cube: Proof of \texorpdfstring{\Cref{prop:random-expected}}{Proposition 4.1}}\label{subsec:rand-cube}
+% ------------------------------------------------------------------------------
+
+\begin{proof}[Proof of \Cref{prop:random-expected} for Model~\textup{(ii)}]
+Using the polynomials $P_I, Q_I$ from \Cref{lem:vector-approx}, define the random candidate function
+\[
+  P_g(x) := \sum_{|I| \le d} P_I(z(x))\,Q_I(z(x))\prod_{i \in I} \xi_i(x).
+\]
+There are $\sum_{r=0}^{\min(d,s)}\binom{s}{r} \le (s+1)^d$ terms (valid for both $d \le s$ and $d > s$).
+By~\eqref{eq:anorm-submult}, \Cref{lem:orth-trunc}(ii), and \Cref{lem:vector-approx}, every realization of $F$ satisfies
+\[
+  \Anorm{P_g} \le (s+1)^d \cdot \exp\bigl(O(wd)\bigr) \cdot 2^d \le \exp(C_3 wd)
+\]
+for an absolute constant $C_3 \ge 1$.
+
+\proofstep{Typical inputs $|z(x)| \le 1/4$.}
+Fix any $x \in \{-1,1\}^m$ with $|z(x)| \le 1/4$.
+Because $P_I(z(x))$ and $Q_I(z(x))$ depend only on $x$ and not on the formula $F$, the decomposition $g(x) - P_g(x) = (g(x) - g_{\le d}(x)) + (g_{\le d}(x) - P_g(x))$ is orthogonal over the randomness of $F$, and the retained terms are pairwise orthogonal as well.
+Using $\E_F[\xi_i(x)^2] = p_i(x)(1-p_i(x)) \le p_i(x)$, we obtain
+\begin{align*}
+  \E_F\bigl[(g_{\le d}(x) - P_g(x))^2\bigr]
+  &\le \sum_{|I| \le d} \bigl(G_I(z) - P_I(z) Q_I(z)\bigr)^2 \prod_{i \in I} p_i(z) \\
+  &= \sum_{|I| \le d} \Bigl(A_I(z) - P_I(z) Q_I(z)\prod_{i \in I}\sqrt{p_i(z)}\Bigr)^2.
+\end{align*}
+For each $|I| \le d$, since $B_I(z)\prod_{i \in I}\sqrt{p_i(z)} = 1$ and $0 < p_i(z) \le 1$ on $[-1/4,1/4]$, we have $\prod_{i \in I}\sqrt{p_i(z)} \le 1$ and hence
+\[
+  \Bigl|1 - Q_I(z)\prod_{i \in I}\sqrt{p_i(z)}\Bigr| = |B_I(z) - Q_I(z)|\prod_{i \in I}\sqrt{p_i(z)} \le 2^{-5d}.
+\]
+Moreover, $\|P(z)\|_{\ell_2} \le \|A(z)\|_{\ell_2} + \|P(z) - A(z)\|_{\ell_2} \le 1 + 2^{-5d} \le 2$.
+Applying the $\ell_2$ triangle inequality to the vector difference $(A - P) + (P_I (1 - Q_I\prod_{i \in I}\sqrt{p_i}))_{|I| \le d}$ yields, in one shot without any $\binom{s}{d}$ factor,
+\[
+  \E_F\bigl[(g_{\le d}(x) - P_g(x))^2\bigr]
+  \le \bigl(2^{-5d} + 2 \cdot 2^{-5d}\bigr)^2 = 9 \cdot 2^{-10d}.
+\]
+Combining with \Cref{lem:orth-trunc}(i) gives $\E_F[(g(x) - P_g(x))^2] \le 2^{-d} + 9\cdot 2^{-10d} \le 2\cdot 2^{-d}$ for every $x$ with $|z(x)| \le 1/4$.
+
+\proofstep{Tail inputs $|z(x)| > 1/4$ and transition to~\eqref{eq:random-expected}.}
+Set $C_4 := \lceil 32(2C_3 + 1) \rceil$.
+If $m < C_4 wd$, then for every formula $F$ the exact sign function $f$ itself has $|\supp(\widehat{f})| \le 2^m < 2^{C_4 wd}$ and zero approximation error, so~\eqref{eq:random-expected} holds immediately for any $K_0 \ge C_4$.
+
+Suppose now that $m \ge C_4 wd$.
+Under uniform $x \in \{-1,1\}^m$, the standard exponential-moment bound $\cosh(t) \le e^{t^2/2}$ with $t = 1/4$ yields $\Prb_x[|z(x)| > 1/4] \le 2 e^{-m/32}$.
+On every input $x$ we have $|g(x) - P_g(x)| \le 1 + \Anorm{P_g} \le 2\exp(C_3 wd)$, so the tail region contributes at most $8\exp(2C_3 wd - m/32) \le 8 e^{-wd} \le 2^{-d}$ (using $w \ge 5$).
+Averaging over $x \in \{-1,1\}^m$ gives $\E_F[\Ltwo{g - P_g}^2] \le 3\cdot 2^{-d}$.
+Finally, put $h := 1 - 2P_g$, which satisfies $\Anorm{h} \le 1 + 2\exp(C_3 wd) \le 3\exp(C_3 wd)$ and $\E_F[\Ltwo{f - h}^2] = 4\E_F[\Ltwo{g - P_g}^2] \le 12\cdot 2^{-d}$.
+Choose $K_0 := \max\{C_4,\, \lceil 2C_3/\ln 2\rceil + 2,\, 30\}$ and let $h_N$ retain the $N := 2^{K_0 wd}$ largest Fourier coefficients of $h$.
+By \Cref{lem:l1-trunc}, $\Ltwo{h - h_N}^2 \le \Anorm{h}^2/N \le 9\exp(2C_3 wd) 2^{-K_0 wd} \le 2^{-d}$ for every realization of $F$, and therefore
+\[
+  \E_F\bigl[\Ltwo{f - h_N}^2\bigr]
+  \le 2\E_F\bigl[\Ltwo{f - h}^2\bigr] + 2\E_F\bigl[\Ltwo{h - h_N}^2\bigr]
+  \le 26 \cdot 2^{-d} \le K_0 2^{-d}.
+\]
+Since $K_0 \ge 30 > 10$, the same absolute constant $K_0$ applies to both Model~\textup{(i)} and Model~\textup{(ii)}, establishing \Cref{prop:random-expected} and completing the proof of \Cref{thm:random}.
+\end{proof}
