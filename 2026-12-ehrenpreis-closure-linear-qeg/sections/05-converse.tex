@@ -1,0 +1,316 @@
+% ==============================================================================
+\section{Infinitesimal Exponential Graphs and Regular Witness Extraction}\label{sec:converse}
+% ==============================================================================
+
+In this section we complete the proof of the converse implication \textup{(3)} $\Rightarrow$ \textup{(1)} (and hence \textup{(4)} $\Rightarrow$ \textup{(1)}) of \Cref{thm:main-equiv}: Ehrenpreis scalar ideal closure implies linear-precision separation (Property~\textsf{L}).
+As explained in \Cref{subsec:overview}, the principal subtlety is that at a regular solution $z$ of an exponential system $F(z, E(z)) = 0$, the Jacobian determinant may be nonzero yet infinitesimal in the ultraproduct valuation ring $R$, so reducing directly to $\kappa = R/\fkm$ loses rank.
+We resolve this in three steps:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item we construct a local Noetherian ring $\cA_b(M)$ of definable moderate-radius holomorphic germs with Taylor coefficients in an intermediate field $M \subseteq R$ and lift actual evaluation kernels to non-maximal primes of $M[[X]]$ (\Cref{lem:ring-AbM});
+  \item combining this with \Cref{thm:res-trdeg}, we prove uniform linear separation for all regular solutions of square exponential systems over $K$ (\Cref{thm:reg-sep});
+  \item using only the qualitative Noetherian stratification and finite critical tables of \Cref{thm:prelim-noether}, we recover a bounded regular exponential witness for every unique value of a fixed $\Rstr$-definable partial function (\Cref{prop:regular-witness}), yielding Property~\textsf{L}.
+\end{enumerate}
+
+\subsection{The Local Noetherian Ring of Moderate-Radius Analytic Germs}\label{subsec:ring-AbM}
+
+Retain the ultraproduct $\Cstar = \C^\N/\Ufilt$, scale $L = [(L_j)]$, valuation ring $R$, maximal ideal $\fkm$, residue field $\kappa = R/\fkm$, and tower field $K$ from \Cref{sec:selectable}.
+Let $M \subset \Cstar$ be any subfield satisfying
+\[
+  K \subseteq M \subseteq R \qquad\text{and}\qquad M \cap \fkm = \{0\}.
+\]
+In particular, every nonzero element $a \in M^\times$ satisfies $a, a^{-1} \in R$.
+
+For each integer $b \ge 0$, define $\cA_b(M)$ to be the set of equivalence classes of sequences $(f_j)$ of holomorphic functions defined on open polydiscs around $0 \in \C^b$ (for $\Ufilt$-almost all $j$) such that:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item there exists a standard constant $C > 0$ (which may depend on the element) such that for $\Ufilt$-almost all $j$, $f_j$ is holomorphic on the open polydisc $\Delta(0, e^{-C L_j})^b$ with $\sup_{\Delta(0, e^{-C L_j})^b} |f_j| \le e^{C L_j}$, and the functions $f_j$ (together with their polydiscs) belong to a single fixed $\Rstr$-definable family (with real parameters allowed to vary arbitrarily with $j$);
+  \item for every standard multi-index $\alpha \in \Z_{\ge 0}^b$, the Taylor coefficient $c_\alpha(f) := \bigl[\bigl(\frac{1}{\alpha!}\partial^\alpha f_j(0)\bigr)\bigr] \in \Cstar$ belongs to $M$;
+  \item two sequences $(f_j), (g_j)$ are identified if for $\Ufilt$-almost all $j$, their germs at $0$ coincide (equivalently, by the identity theorem, $f_j = g_j$ on a common moderate polydisc $\Delta(0, e^{-C' L_j})^b$).
+\end{enumerate}
+Clearly $\cA_b(M)$ is a commutative $M$-algebra under pointwise addition and multiplication (with $\cA_0(M) = M$).
+
+\begin{lemma}[Structure of $\cA_b(M)$ and evaluation primes]\label{lem:ring-AbM}
+For every $b \ge 0$ and every subfield $M \subset \Cstar$ with $K \subseteq M \subseteq R$ and $M \cap \fkm = \{0\}$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\cA_b(M)$ is a Noetherian local ring with unique maximal ideal $\fkn = (X_1,\dots,X_b)$, whose standard Taylor-series expansion embeds $\cA_b(M) \hookrightarrow M[[X_1,\dots,X_b]]$ and identifies the $\fkn$-adic completion $\widehat{\cA_b(M)}$ with $M[[X_1,\dots,X_b]]$.
+  \item For every $\xi \in \fkm^b$, indexwise evaluation defines a ring homomorphism
+  \begin{equation}\label{eq:ev-xi}
+    \ev_\xi : \cA_b(M) \longrightarrow \Cstar,
+    \qquad
+    \ev_\xi\bigl([(f_j)]\bigr) := \bigl[(f_j(\xi_j))\bigr].
+  \end{equation}
+  \item If $\xi \in \fkm^b \setminus \{0\}$, then there exists a \emph{non-maximal} prime ideal $\fkp \subset M[[X_1,\dots,X_b]]$ whose contraction to $\cA_b(M)$ is $\fkp \cap \cA_b(M) = \ker(\ev_\xi)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+When $b = 0$, $\cA_0(M) = M$ is a field with $\fkn = (0)$, \textup{(i)} and \textup{(ii)} are immediate, and \textup{(iii)} is vacuous since $\fkm^0 = \{0\}$.
+Assume henceforth that $b \ge 1$.
+
+\emph{Step 1: Uniform vanishing-order bound, Taylor injectivity, and units.}
+In any fixed $\Rstr$-definable family of univariate holomorphic functions $h_\lambda(t)$ on discs around $0$, the vanishing order at $0$ of any non-identically-zero member is uniformly bounded by a standard integer $N_0$: indeed, if $h_\lambda(t) = c t^d + O(t^{d+1})$ ($c \ne 0$, $d \ge 1$), then by Rouch\'e's theorem on a small circle $|t| = r$ where $h'_\lambda$ has no zeros on $0 < |t| < r$, perturbing by a sufficiently small nonzero $\eps$ produces $d$ distinct simple solutions of $h_\lambda(t) = \eps$ in $|t| < r$, so $d$ is uniformly bounded by o-minimal uniform finiteness of finite fibers~\cite{vdDM96}.
+Restricting a nonzero germ $f_j$ in $b$ variables to complex lines $t \mapsto t v$ ($v \in \C^b$, $\|v\| = 1$) shows that the vanishing order at $0$ of any nonzero member of a fixed $\Rstr$-definable holomorphic family in $b$ variables is uniformly bounded by a standard integer $N_0$.
+Consequently, if $f = [(f_j)] \in \cA_b(M)$ has $c_\alpha(f) = 0$ for every standard $\alpha$ with $|\alpha| \le N_0$, then $(f_j)_0 = 0$ for $\Ufilt$-almost all $j$, so $f = 0$ in $\cA_b(M)$.
+Thus the standard Taylor map $\cA_b(M) \to M[[X_1,\dots,X_b]]$ is injective.
+
+If $f \in \cA_b(M)$ has $c_0(f) \ne 0$, then $c_0(f) \in M^\times$, so $|f_j(0)| \ge e^{-C_0 L_j}$ on a $\Ufilt$-large set.
+By Cauchy's estimate on $\Delta(0, \rho_j/2)^b$ (where $\rho_j = e^{-C L_j}$ and $|f_j| \le U_j = e^{C L_j}$), $\|\nabla f_j\|_\infty \le 2 U_j / \rho_j$, so on $\Delta(0, \rho'_j)^b$ with $\rho'_j := \min\bigl(\rho_j/2,\, |f_j(0)| \rho_j / (8 b U_j)\bigr) \ge e^{-C' L_j}$ we have $|f_j(z)| \ge |f_j(0)|/2 \ge \frac{1}{2}e^{-C_0 L_j}$.
+Hence $1/f_j$ is holomorphic and bounded by $2 e^{C_0 L_j}$ on $\Delta(0, \rho'_j)^b$, belongs to a fixed $\Rstr$-definable family, and has standard Taylor coefficients in $M$, so $f \in \cA_b(M)^\times$.
+
+\emph{Step 2: Weierstrass division in $\cA_b(M)$.}
+Suppose $b \ge 1$, $f, g \in \cA_b(M)$, and $f(0, t)$ has standard vanishing order $d > 0$ in the last variable $t := X_b$ (writing $u := (X_1,\dots,X_{b-1})$), with leading coefficient $a_d := c_{(0,d)}(f) \in M^\times$.
+Take a common moderate radius $\rho_j = e^{-C L_j} \le 1$ and upper bound $U_j = e^{C L_j}$ for $f_j, g_j$, with $|a_{d,j}|^{-1} \le e^{C_0 L_j}$.
+For $|t| \le 2 r_j < \rho_j / 2$, Cauchy's bounds $|c_{(0,k)}(f_j)| \le U_j / \rho_j^k$ give
+\[
+  \bigl|f_j(0, t) - a_{d,j} t^d\bigr|
+  \le |t|^d \sum_{k = d+1}^\infty U_j \rho_j^{-k} (2 r_j)^{k-d}
+  \le |t|^d \cdot \frac{4 U_j r_j}{\rho_j^{d+1}}.
+\]
+Choose $r_j := \min\bigl(\rho_j/8,\, |a_{d,j}| \rho_j^{d+1} / (16 U_j)\bigr) \ge e^{-C_1 L_j}$, so that $|f_j(0, t) - a_{d,j} t^d| \le \frac{1}{4}|a_{d,j}||t|^d$ for $|t| \le 2 r_j$, and in particular $|f_j(0, t)| \ge \frac{3}{4}|a_{d,j}| r_j^d$ on $r_j \le |t| \le 2 r_j$.
+Using Cauchy's first-derivative bound $\|\nabla_u f_j\|_\infty \le 2 U_j / \rho_j$, choose $r'_j \ge e^{-C_2 L_j}$ so that $|f_j(u, t) - f_j(0, t)| \le \frac{1}{4}|a_{d,j}| r_j^d$ whenever $\|u\|_\infty < r'_j$ and $|t| \le 2 r_j$ (when $b = 1$, the variable tuple $u$ is empty and no $r'_j$-shrinking is required).
+Then for every $\|u\|_\infty < r'_j$:
+\begin{itemize}
+  \item $|f_j(u, t)| \ge \frac{1}{2}|a_{d,j}| r_j^d \ge e^{-C_3 L_j}$ on the annulus $r_j \le |t| \le 2 r_j$;
+  \item by Rouch\'e's theorem on $|t| = 2 r_j$, $f_j(u, \cdot)$ has exactly $d$ zeros (counted with multiplicity) in $|t| < 2 r_j$, all lying inside $|t| < r_j$.
+\end{itemize}
+Let $W_j(u, t) = t^d + \sum_{s=0}^{d-1} w_{j,s}(u) t^s$ be the monic Weierstrass polynomial of degree $d$ formed from these $d$ roots, and let $R_j(u, t) = \sum_{s=0}^{d-1} r_{j,s}(u) t^s$ be the unique $t$-polynomial of degree $< d$ interpolating $g_j(u, \cdot)$ at the roots of $W_j(u, \cdot)$ up to multiplicity minus one.
+By the contour formula on $|\zeta| = \frac{3}{2} r_j$ (where $|W_j(u, \zeta)| \ge (r_j/2)^d$),
+\[
+  R_j(u, t) = \frac{1}{2\pi i} \int_{|\zeta| = \frac{3}{2} r_j}
+  \frac{g_j(u, \zeta)}{W_j(u, \zeta)} \frac{W_j(u, \zeta) - W_j(u, t)}{\zeta - t}\,d\zeta,
+\]
+the coefficients $r_{j,s}(u)$ are holomorphic on $\Delta(0, r'_j)^{b-1}$ with moderate bound $e^{O(L_j)}$.
+Likewise, $Q_j(u, t) := (g_j(u, t) - R_j(u, t)) / f_j(u, t)$ is holomorphic on $\Delta(0, r'_j)^{b-1} \times \Delta(0, \frac{3}{2} r_j)$ (since $f_j / W_j$ is a unit on $|t| < 2 r_j$ and $W_j$ divides $g_j - R_j$), and the maximum modulus principle on $|t| = \frac{3}{2} r_j$ bounds $|Q_j|$ by $e^{O(L_j)}$.
+Moreover, $W_j$, $R_j$, and $Q_j$ belong to fixed $\Rstr$-definable families (the symmetric functions of roots and Hermite interpolation coefficients are first-order definable using derivatives of order $\le d$, and $Q_j$ extends across $f_j = 0$ by continuous limit).
+
+It remains to verify that the standard Taylor coefficients of $Q_j$ and $R_j$ lie in $M$.
+In the formal power series ring $M[[u, t]]$, since $f(0, t) = a_d t^d (1 + \dots)$ with $a_d \in M^\times$, formal Weierstrass division (iterated modulo $(u)^l$ for $l = 1, 2, \dots$) produces unique $\widehat{Q} \in M[[u, t]]$ and $\widehat{R} \in M[[u]][t]$ ($\deg_t \widehat{R} < d$) with $\widehat{g} = \widehat{f}\widehat{Q} + \widehat{R}$.
+Taking standard Taylor coefficients of the true identity $g_j = f_j Q_j + R_j$ produces an identity in $\Cstar[[u, t]]$ with $t$-degree $< d$ on the remainder; by uniqueness of formal Weierstrass division over $\Cstar$, these standard Taylor series must equal $\widehat{Q}$ and $\widehat{R}$ and hence have coefficients in $M$.
+Thus $Q, R \in \cA_b(M)$ with $R \in \cA_{b-1}(M)[t]$ of degree $< d$.
+
+\emph{Step 3: Noetherianity, completion, and evaluation primes.}
+We prove by induction on $b \ge 0$ that $\cA_b(M)$ is Noetherian, with $\cA_0(M) = M$ a field.
+For $b \ge 1$ and any nonzero ideal $I \subset \cA_b(M)$, pick $0 \ne f \in I$.
+Its lowest nonzero homogeneous form in $M[[X_1,\dots,X_b]]$ is nonzero; since $\Q$ is infinite, a standard $\Q$-linear change of variables (which preserves $\cA_b(M)$) makes $f$ regular in $X_b$ of standard order $d \ge 0$.
+If $d = 0$, $f$ is a unit and $I = \cA_b(M)$; if $d > 0$, Step~2 shows that $\cA_b(M)/(f)$ is generated over $\cA_{b-1}(M)$ by $1, X_b,\dots,X_b^{d-1}$, so $I/(f)$ is finitely generated by the inductive hypothesis, hence $I$ is finitely generated.
+
+Repeated Weierstrass division by $X_b, \dots, X_1$ (each of order $1$) shows that the non-unit ideal $\fkn = \{f \in \cA_b(M) : c_0(f) = 0\}$ is generated by $(X_1,\dots,X_b)$, and that $\fkn^l$ consists precisely of all elements whose Taylor coefficients of total order $< l$ vanish.
+Hence $\cA_b(M)/\fkn^l \cong M[X_1,\dots,X_b]/(X)^l$, so $\widehat{\cA_b(M)} = M[[X_1,\dots,X_b]]$, proving~\textup{(i)}.
+
+For~\textup{(ii)}, if $\xi \in \fkm^b$, then $\|\xi_j\|_\infty < e^{-(C+1)L_j}$ for every standard $C > 0$ on a $\Ufilt$-large set, so $\xi_j$ lies inside every moderate polydisc $\Delta(0, e^{-C L_j})^b$ on a $\Ufilt$-large set.
+Thus $\ev_\xi$ in~\eqref{eq:ev-xi} is well-defined and a ring homomorphism to the field $\Cstar$, so $\fkq_0 := \ker(\ev_\xi)$ is a prime ideal of $\cA_b(M)$.
+If $\xi \ne 0$, some coordinate $X_i$ satisfies $\ev_\xi(X_i) = \xi_i \ne 0$, so $\fkq_0 \subsetneq \fkn$ is non-maximal.
+By faithful flatness of the completion map $\cA_b(M) \to M[[X_1,\dots,X_b]]$ for Noetherian local rings~\cite[Tag~\texttt{00MC}, Lemma~10.97.3]{Stacks}, $\Spec(M[[X]]) \to \Spec(\cA_b(M))$ is surjective, yielding a prime ideal $\fkp \subset M[[X]]$ with $\fkp \cap \cA_b(M) = \fkq_0$.
+Because the unique maximal ideal $(X_1,\dots,X_b)M[[X]]$ contracts to $\fkn \ne \fkq_0$, the prime $\fkp$ is non-maximal, proving~\textup{(iii)}.
+\end{proof}
+
+\subsection{Linear Separation for Actual Regular Solutions}\label{subsec:reg-sep}
+
+\begin{theorem}[Linear separation at regular exponential solutions]\label{thm:reg-sep}
+Assume Property~\textup{\textsf{P}}, and let $z \in (\Cstar)^n$ satisfy~\eqref{eq:moderate-z}.
+Suppose $F = (F_1,\dots,F_n)$ is a square system of $n$ polynomials in $K[Z_1,\dots,Z_n, Y_1^{\pm 1},\dots,Y_n^{\pm 1}]$ of fixed degree such that at the actual ultraproduct point $z$,
+\begin{equation}\label{eq:reg-solution}
+  F(z, E(z)) = 0
+  \qquad\text{and}\qquad
+  \det\Bigl(F_{Z_j}(z, E(z)) + i E_j(z) F_{Y_j}(z, E(z))\Bigr)_{j=1}^n \ne 0.
+\end{equation}
+Then for every fixed polynomial $G \in K[Z_1,\dots,Z_n, Y_1^{\pm 1},\dots,Y_n^{\pm 1}]$,
+\begin{equation}\label{eq:reg-sep-conc}
+  G(z, E(z)) = 0 \qquad\text{or}\qquad \bigl|\log |G(z, E(z))|\bigr| = O(L).
+\end{equation}
+Equivalently, no nonzero value $G(z, E(z))$ can lie in $\fkm$ (with no a priori lower bound required on the Jacobian determinant in~\eqref{eq:reg-solution}).
+\end{theorem}
+
+\begin{proof}
+Pass to the unimodular coordinates $z' = Uz$ of \Cref{thm:res-trdeg}, splitting the $n$ coordinate pairs into the first $r$ pairs (spanning $S$) and the remaining $s = n - r$ pairs.
+A unimodular change of coordinates induces a monomial automorphism $E(z') = E(z)^U$, multiplying the Jacobian in~\eqref{eq:reg-solution} by $U^{-1}$ (which has determinant $\pm 1$), and clearing Laurent denominators in $Y'$ multiplies each row $F_k$ by a nonzero monomial $E(z')^{m_k}$ on the zero locus $F = 0$; hence~\eqref{eq:reg-solution} is preserved and we may assume $F_k \in K[Z, Y]$.
+
+By \Cref{thm:res-trdeg}(i), for $1 \le j \le r$ there exist exact representatives $x_j^0 \in K$ with $e^{i x_j^0} \in K^\times$ and $z_j - x_j^0 \in \fkm$.
+By \Cref{thm:res-trdeg}(ii), the residue field extension generated by the remaining $2s$ scalars $(z_{r+1},\dots,z_n, E_{r+1}(z),\dots,E_n(z)) \in R^{2s}$ has transcendence degree
+\[
+  d := \trdeg_K K(\bar z, \bar Y) \ge s.
+\]
+Select $d$ scalars among these $2s$ coordinates whose residues form a transcendence basis of $K(\bar z, \bar Y)$ over $K$, and denote their \emph{actual} values in $R \subset \Cstar$ by $t_1,\dots,t_d$.
+
+\begin{claim}\label{clm:field-M}
+The elements $t_1,\dots,t_d$ are algebraically independent over $K$, and the algebraic closure $M := \overline{K(t_1,\dots,t_d)}$ inside $\Cstar$ satisfies $M \subset R$, $M \cap \fkm = \{0\}$, and $\res(M)$ is algebraically closed in $\kappa$ (containing all residues $\bar z_j, \bar Y_j$).
+\end{claim}
+
+\begin{proof}[Proof of \Cref{clm:field-M}]
+By \Cref{prop:field-K}(iv), the valuation of $R$ is trivial on $K^\times$, so $\res : K \hookrightarrow \kappa$ is injective.
+For any nonzero polynomial $P(T_1,\dots,T_d) = \sum_\alpha a_\alpha T^\alpha \in K[T_1,\dots,T_d]$, its reduction $\bar P := \sum_\alpha \bar a_\alpha T^\alpha \in \res(K)[T_1,\dots,T_d]$ is nonzero; since $\bar t_1,\dots,\bar t_d$ are algebraically independent over $\res(K)$, we have $\res(P(t)) = \bar P(\bar t) \ne 0$, so $P(t) \in R \setminus \fkm$.
+Hence $t_1,\dots,t_d$ are algebraically independent over $K$, $K(t) \subset R$, and $K(t)^\times \subset R^\times$.
+
+Now let $\alpha \in M \setminus \{0\}$, satisfying $\sum_{l=0}^e a_l \alpha^l = 0$ with $a_l \in K(t)$ and $a_0, a_e \ne 0$.
+Since $a_0, a_e \in R^\times$ and $a_l \in R$, if $\alpha \notin R$ then $\alpha^{-1} \in \fkm$ forces $a_e = -\sum_{l=0}^{e-1} a_l \alpha^{-(e-l)} \in \fkm$, impossible; similarly, if $\alpha \in \fkm$ then $a_0 = -\sum_{l=1}^e a_l \alpha^l \in \fkm$, impossible.
+Thus $M \subset R$ and $M \cap \fkm = \{0\}$.
+Any monic polynomial $\bar Q(X) \in \res(M)[X]$ lifts to a monic polynomial $Q(X) \in M[X]$ that splits linearly over $M \subset R$, so $\bar Q(X)$ splits linearly over $\res(M)$.
+Thus $\res(M)$ is algebraically closed and contains $\res(K)(\bar t)$, hence all of $K(\bar z, \bar Y)$. \claimqed
+\end{proof}
+
+By \Cref{clm:field-M}, each of the remaining $2s - d$ non-basis scalars from the tuples $z_{r+1},\dots,z_n$ and $E_{r+1}(z),\dots,E_n(z)$ admits a representative $c_\nu \in M$ ($1 \le \nu \le 2s - d$) with the same residue in $\kappa$.
+Define the actual infinitesimal offsets
+\[
+  \xi^*_j := z_j - x_j^0 \in \fkm \quad (1 \le j \le r),
+  \qquad
+  u^*_\nu := (\text{$\nu$-th non-basis scalar}) - c_\nu \in \fkm \quad (1 \le \nu \le 2s - d).
+\]
+The total number of offset variables is
+\[
+  b := r + (2s - d) \le r + s = n,
+\]
+because $d \ge s$.
+If $b = 0$ (meaning $r = 0$ and $d = 2s = 2n$), then all $2n$ coordinates of $(z, E(z))$ already belong to $M$; hence $G(z, E(z)) \in M$, and $M \subset R$, $M \cap \fkm = \{0\}$ immediately yield~\eqref{eq:reg-sep-conc}.
+
+Assume now that $b \ge 1$.
+Introduce formal variables $\xi = (\xi_1,\dots,\xi_r)$ and $u = (u_1,\dots,u_{2s-d})$, and substitute into each polynomial $F_k(Z, Y)$ ($1 \le k \le n$):
+\begin{itemize}
+  \item $Z_j = x_j^0 + \xi_j$ and $Y_j = e^{i x_j^0} e^{i\xi_j}$ for $1 \le j \le r$;
+  \item the constants $t_1,\dots,t_d \in M$ into the $d$ basis slots among $\{Z_{r+1},\dots,Z_n, Y_{r+1},\dots,Y_n\}$;
+  \item $c_\nu + u_\nu$ ($c_\nu \in M$) into the $2s - d$ non-basis slots.
+\end{itemize}
+Denote the resulting functions by $\Phi_1(\xi, u),\dots,\Phi_n(\xi, u)$.
+On the fixed unit polydisc $\Delta(0, 1)^b$, each $\Phi_k$ is a fixed polynomial in $\xi_j, e^{i\xi_j}, u_\nu$ with coefficients in $M \subset R$, hence belongs to a fixed $\Rstr$-definable family with moderate supremum bound $e^{O(L)}$, and its standard Taylor coefficients at $(0, 0)$ lie in $M$ (as $e^{i\xi_j} = \sum_{m \ge 0} \frac{i^m}{m!} \xi_j^m \in \Q(i)[[\xi_j]] \subset K[[\xi_j]]$).
+Thus $\Phi_1,\dots,\Phi_n \in \cA_b(M)$, and $\ev_{(\xi^*, u^*)}(\Phi_k) = F_k(z, E(z)) = 0$ for all $1 \le k \le n$.
+
+Suppose for the sake of contradiction that $(\xi^*, u^*) \ne 0$.
+By \Cref{lem:ring-AbM}(iii), there exists a \emph{non-maximal} prime ideal $\fkp \subset M[[\xi, u]]$ with $\fkp \cap \cA_b(M) = \ker(\ev_{(\xi^*, u^*)})$; in particular, $\Phi_1,\dots,\Phi_n \in \fkp$.
+
+Consider the following $b + d = r + 2s$ derivations on the formal power series ring $M[[\xi, u]]$:
+\begin{itemize}
+  \item the $b$ coordinate partial derivations $\partial/\partial\xi_j$ ($1 \le j \le r$) and $\partial/\partial u_\nu$ ($1 \le \nu \le 2s - d$), trivial on $M$;
+  \item for each $1 \le \ell \le d$, the derivation $\delta_\ell := \partial/\partial t_\ell$ on $K(t_1,\dots,t_d)$ (trivial on $K$, $\delta_\ell(t_{\ell'}) = \delta_{\ell\ell'}$), extended uniquely to $M = \overline{K(t)}$ (possible and unique since $\operatorname{char} K = 0$), and then applied coefficientwise to $M[[\xi, u]]$ (killing $\xi_j$ and $u_\nu$).
+\end{itemize}
+We compute the action of these derivations on $\Phi_k \in \cA_b(M) \subset M[[\xi, u]]$.
+Denote the $d$ basis slots by $V_1,\dots,V_d$ and the $2s - d$ non-basis slots by $W_1,\dots,W_{2s-d}$, and write $|_{\mathrm{sub}}$ for the substitution above.
+Because every coefficient of $F_k$, every $x_j^0, e^{i x_j^0}$, and every Taylor coefficient of $e^{i\xi_j}$ lies in $K$ (which is annihilated by $\delta_\ell$), the chain rule yields:
+\begin{align*}
+  \frac{\partial \Phi_k}{\partial \xi_j}
+    &= \bigl(F_{k,Z_j} + i Y_j F_{k,Y_j}\bigr)\big|_{\mathrm{sub}} && (1 \le j \le r), \\
+  \frac{\partial \Phi_k}{\partial u_\nu}
+    &= F_{k,W_\nu}\big|_{\mathrm{sub}} && (1 \le \nu \le 2s - d), \\
+  \delta_\ell(\Phi_k)
+    &= F_{k,V_\ell}\big|_{\mathrm{sub}}
+       + \sum_{\nu=1}^{2s-d} \delta_\ell(c_\nu)\, F_{k,W_\nu}\big|_{\mathrm{sub}} && (1 \le \ell \le d).
+\end{align*}
+Notice that every entry of the resulting $n \times (r + 2s)$ derivative matrix $J(\Phi)$ is explicitly an element of $\cA_b(M)$ (since $\delta_\ell(c_\nu) \in M$ and $\cA_b(M)$ is an $M$-algebra).
+Subtracting $\sum_\nu \delta_\ell(c_\nu) \cdot (\partial \Phi/\partial u_\nu)$ from $\delta_\ell(\Phi)$ shows that the $M$-column span of $J(\Phi)$ equals the $M$-column span of the $r$ exponential-graph columns $(F_{Z_j} + i Y_j F_{Y_j})|_{\mathrm{sub}}$ ($1 \le j \le r$) together with all $2s$ separate partial-derivative columns $F_{Z_j}|_{\mathrm{sub}}, F_{Y_j}|_{\mathrm{sub}}$ ($r+1 \le j \le n$).
+Applying the $M$-algebra homomorphism $\ev_{(\xi^*, u^*)} : \cA_b(M) \to \Cstar$, the $\Cstar$-column span of $\ev_{(\xi^*, u^*)}(J(\Phi))$ contains all $n$ columns $F_{Z_j}(z, E(z)) + i E_j(z) F_{Y_j}(z, E(z))$ ($1 \le j \le n$), which are linearly independent by~\eqref{eq:reg-solution}.
+Therefore $J(\Phi)$ possesses an $n \times n$ minor $\Delta \in \cA_b(M)$ with $\ev_{(\xi^*, u^*)}(\Delta) \ne 0$.
+Because $\fkp \cap \cA_b(M) = \ker(\ev_{(\xi^*, u^*)})$, we have $\Delta \notin \fkp$, so the matrix $J(\Phi) \bmod \fkp$ has rank $n$ over the fraction field $\Frac(M[[\xi, u]]/\fkp)$.
+
+On the other hand, let $B := M[[\xi, u]]_{\fkp}$ be the localization at $\fkp$, with maximal ideal $\fkq := \fkp B$ and residue field $B/\fkq = \Frac(M[[\xi, u]]/\fkp)$.
+Each of our $r + 2s$ derivations $D$ on $M[[\xi, u]]$ extends uniquely to a derivation $D : B \to B$ by the quotient rule.
+For any $a \in B$ and $f \in \fkq$, we have $D(af) = a D(f) + D(a) f \equiv a D(f) \pmod{\fkq}$, and $D(\fkq^2) \subseteq \fkq$, so $D$ induces a $B/\fkq$-linear functional $\overline{D} : \fkq/\fkq^2 \to B/\fkq$.
+Assembling these $r + 2s$ functionals yields a $B/\fkq$-linear map $\Theta : \fkq/\fkq^2 \to (B/\fkq)^{r+2s}$ whose values on $\Phi_1 + \fkq^2, \dots, \Phi_n + \fkq^2 \in \fkq/\fkq^2$ are precisely the $n$ rows of $J(\Phi) \bmod \fkp$.
+Consequently,
+\[
+  n = \rank_{B/\fkq}\bigl(J(\Phi) \bmod \fkp\bigr) \le \dim_{B/\fkq}(\fkq/\fkq^2).
+\]
+However, $M[[\xi, u]]$ is a regular local ring of Krull dimension $b$.
+By Serre's theorem on localization of regular local rings~\cite[Tag~\texttt{0AFS}, Lemma~10.110.6]{Stacks}, $B = M[[\xi, u]]_{\fkp}$ is also a regular local ring, so $\dim_{B/\fkq}(\fkq/\fkq^2) = \dim B = \htid(\fkp)$.
+Since $\fkp$ is \emph{non-maximal}, $\htid(\fkp) \le b - 1$.
+Thus
+\[
+  n \le \htid(\fkp) \le b - 1 \le n - 1,
+\]
+a contradiction.
+
+We conclude that $(\xi^*, u^*) = 0$.
+Therefore every coordinate of $(z, E(z))$ belongs to $M$, whence $G(z, E(z)) \in M$.
+By \Cref{clm:field-M}, $M \subset R$ and $M \cap \fkm = \{0\}$, yielding~\eqref{eq:reg-sep-conc}.
+\end{proof}
+
+\begin{remark}[Uniformity across varying budgets]\label{rem:reg-sep-uniform}
+Fix the format of $(F, G)$, a linear-height constant $C_{\mathrm{ht}}$ for the coefficient tower, and a size constant $C_{\mathrm{sz}}$ in~\eqref{eq:moderate-z}.
+\Cref{thm:reg-sep} implies the existence of a single uniform constant $C > 0$ such that for all budgets $L \ge 2$ and all regular solutions $z \in \C^n$ meeting those bounds, either $G(z, E(z)) = 0$ or $|\log |G(z, E(z))|| \le C L$.
+Indeed, if no uniform $C$ existed, for each $j \ge 1$ we could choose a counterexample with budget $L_j \ge 2$, $G_j(z_j, E(z_j)) \ne 0$, and $|\log |G_j(z_j, E(z_j))|| > j^2 L_j$.
+Replacing $L_j$ by $\widetilde{L}_j := j L_j \ge 2j \to \infty$ preserves the height and size constants $C_{\mathrm{ht}}, C_{\mathrm{sz}}$ while forcing $|\log |G_j(z_j, E(z_j))|| > j \widetilde{L}_j$; passing to a non-principal ultraproduct relative to $(\widetilde{L}_j)$ contradicts \Cref{thm:reg-sep}.
+\end{remark}
+
+\subsection{Regular Witness Extraction and Proof of \texorpdfstring{\textsf{P}$_0 \Rightarrow \textsf{L}$}{P0 => L}}\label{subsec:reg-witness}
+
+We now show that any unique value of a fixed parameter-free $\Rstr$-definable partial function can be realized as a coordinate of a regular zero of a fixed-format square exponential system inside a bounded box, using only the qualitative Noetherian geometry of \Cref{thm:prelim-noether}.
+
+\begin{proposition}[Regular real-analytic and complex exponential witnesses]\label{prop:regular-witness}
+Let $f$ be a fixed parameter-free $\Rstr$-definable real-valued partial function on $\R^m$.
+For any $a \in \R^m$ in the domain of $f$, set
+\[
+  p(a) := \Bigl(\frac{a_1}{1 + |a_1|},\dots,\frac{a_m}{1 + |a_m|}\Bigr) \in (-1, 1)^m,
+  \qquad
+  y(a) := \frac{|f(a)|}{1 + |f(a)|} \in [0, 1).
+\]
+Then there exist a finite family of square real-analytic chain systems $\{H^{(\sigma)}(p, v, Y(p, v)) = 0\}_{\sigma=1}^{K_0}$ over a fixed real algebraic number field $K_\R \subset \R$ (where $v = (y, z) \in I^N = [-1,1]^N$, and $Y(p, v)$ consists of $e^{\ell_\alpha(p,v)}$, $\cos\ell_\alpha(p,v)$, $\sin\ell_\alpha(p,v)$ for finitely many fixed $K_\R$-affine linear forms $\ell_\alpha$) such that for every $a \in \operatorname{dom}(f)$, there exist an index $\sigma \in \{1,\dots,K_0\}$ and a point $v^* = (y(a), z^*) \in I^N$ satisfying
+\begin{equation}\label{eq:real-witness}
+  H^{(\sigma)}\bigl(p(a), v^*, Y(p(a), v^*)\bigr) = 0
+  \qquad\text{and}\qquad
+  \det D_v H^{(\sigma)}\bigl(p(a), v^*, Y(p(a), v^*)\bigr) \ne 0.
+\end{equation}
+Moreover, complexifying each $H^{(\sigma)}$ by introducing affine-bound auxiliary variables $w$ for the forms $\ell_\alpha(p, v)$ yields finitely many square Laurent exponential systems $\widehat{H}^{(\sigma)}(p, v, w, e^{\pm iw}) = 0$ over $K_\R(i)$ of fixed degree whose solutions $(v^*, w^*)$ lie in a fixed bounded box of $\C^{N'}$ and have invertible complex Jacobian in $(v, w)$ at $(p(a), v^*, w^*)$.
+\end{proposition}
+
+\begin{proof}
+Fix the parameter-free first-order $\Rstr$-formula defining the graph of $a \mapsto |f(a)|$.
+First flatten all nested occurrences of $\exp|_{[0,1]}, \sin|_{[0,1]}, \cos|_{[0,1]}$ by introducing fresh existentially quantified real variables so that every restricted transcendental call appears as a flat atomic equation $w = \exp|_{[0,1]}(u)$, $w = \sin|_{[0,1]}(u)$, or $w = \cos|_{[0,1]}(u)$.
+Next compactify every real variable $x \in \R$ (input, output, and all bound variables) via $\tilde x := x / (1 + |x|) \in (-1, 1)$, splitting each variable by sign $\tilde x \ge 0$ versus $\tilde x < 0$ so that $x = \tilde x / (1 - |\tilde x|)$ is a rational function of $\tilde x$ with denominator $1 \pm \tilde x > 0$.
+In particular, $p_j = \tilde a_j \in (-1,1)$ and $y = |f(a)| / (1 + |f(a)|) \in [0, 1) \subset I = [-1,1]$.
+To prevent clearing the denominators $1 \pm \tilde x$ from introducing spurious solutions on the boundary $\partial I = \{-1, 1\}$, guard every compactified existential quantifier $\exists \tilde x \in I$ by $-1 < \tilde x < 1 \land (\cdots)$, every universal quantifier $\forall \tilde x \in I$ by $(-1 < \tilde x < 1) \to (\cdots)$, and conjoin $0 \le y < 1$ to the outer formula.
+
+For each flat atomic call $w = \exp|_{[0,1]}(u)$ (resp.\ $\sin|_{[0,1]}(u)$ or $\cos|_{[0,1]}(u)$), let $\tilde u, \tilde w \in (-1,1)$ be the compactified argument and value.
+Notice that $u \in [0, 1]$ holds if and only if $0 \le \tilde u \le 1/2$, in which case $u = \tilde u / (1 - \tilde u) \in [0, 1] \subset I$.
+Introduce bound variables $v_{\mathrm{arg}} \in I$ and $v_{\mathrm{val}} \in I$ (with $e^{v_{\mathrm{arg}}}/3 \in [1/3, e/3] \subset [0, 1] \subset I$, and $\sin v_{\mathrm{arg}}, \cos v_{\mathrm{arg}} \in [0, 1] \subset I$ for $v_{\mathrm{arg}} \in [0, 1]$), replacing $w = \exp|_{[0,1]}(u)$ by the disjunction
+\[
+  \Bigl(0 \le \tilde u \le \tfrac{1}{2} \;\land\; (1 - \tilde u) v_{\mathrm{arg}} = \tilde u \;\land\; v_{\mathrm{val}} = \tfrac{1}{3} e^{v_{\mathrm{arg}}}\Bigr)
+  \;\lor\;
+  \Bigl(\bigl(\tilde u < 0 \lor \tilde u > \tfrac{1}{2}\bigr) \;\land\; v_{\mathrm{arg}} = 0 \;\land\; v_{\mathrm{val}} = 0\Bigr)
+\]
+together with the algebraic link $(1 + 3 v_{\mathrm{val}})\tilde w = 3 v_{\mathrm{val}}$ (valid across both disjuncts since $v_{\mathrm{val}} \ge 0$, so $w = 3 v_{\mathrm{val}} \ge 0$ and $\tilde w = w/(1+w)$); for $\sin|_{[0,1]}$ and $\cos|_{[0,1]}$, use $v_{\mathrm{val}} = \sin v_{\mathrm{arg}}$ (resp.\ $\cos v_{\mathrm{arg}}$) with the link $(1 + v_{\mathrm{val}})\tilde w = v_{\mathrm{val}}$ (valid since $\sin([0,1]), \cos([0,1]) \subset [0, 1]$ are nonnegative).
+After clearing positive denominators $1 \pm \tilde x$ and moving to prenex form, the relation $y = y(a)$ is defined by a fixed bounded first-order formula
+\[
+  \Phi(p, y) \;\equiv\; Q_1 t_1 \in I \cdots Q_{s_0} t_{s_0} \in I\ \Psi\bigl(p, y, t, Y_0(t)\bigr)
+\]
+over $\Q$-polynomial comparisons on the fixed real-analytic Noetherian chain $Y_0(t)$ formed by $e^{t_k}, \sin t_k, \cos t_k$ (which corresponds to the multiplicative torus $\Gm$ and is real-analytic on all of $\R^N \supset I^N$).
+
+Apply \Cref{thm:prelim-noether}(ii) to $\Phi(p, y)$ with outer parameters $p \in I^m$ and designated variable $y \in I$, obtaining a fixed quantifier-free chain formula $E(p, y, z)$ ($(y, z) \in I \times I^M$) over a fixed finite collection of affine pullbacks of $Y_0$ (with algebraic coefficients in a fixed real number field $K_\R$).
+For every $a \in \operatorname{dom}(f)$, $y(a)$ is the \emph{unique} element of $I$ satisfying $\Phi(p(a), y)$ (since $0 \le y < 1$ is conjoined to $\Phi$), so \Cref{thm:prelim-noether}(ii) yields a point $v^* = (y(a), z^*) \in E_{p(a)} \subset I^{1+M}$.
+
+Now apply fiberwise constant-rank stratification (\Cref{thm:prelim-noether}(i)) to $E(p, v)$ with external parameters $p \in I^m$ and fiber variables $v = (y, z) \in I^N$ ($N := 1 + M$).
+Because every fiber $E_p$ is finite, every nonempty stratum fiber $\Sigma_p \subseteq E_p$ is a smooth submanifold of dimension $0$, i.e., codimension $\ell = N$.
+Retaining all strata of codimension $N$ yields a finite family of square real-analytic chain systems $H^{(\sigma)}(p, v, Y(p, v)) = 0$ ($1 \le \sigma \le K_0$) satisfying~\eqref{eq:real-witness}.
+
+Finally, to complexify $H^{(\sigma)}$: each chain coordinate in $Y(p, v)$ is either $e^{\ell_\alpha(p,v)}$, $\cos\ell_\alpha(p,v)$, or $\sin\ell_\alpha(p,v)$ for a fixed $K_\R$-affine linear form $\ell_\alpha(p, v)$.
+Introduce distinct complex auxiliary variables:
+\begin{itemize}
+  \item $w_\alpha^{\exp}$ with binding equation $w_\alpha^{\exp} + i \ell_\alpha(p, v) = 0$ for each real exponential $e^{\ell_\alpha} = e^{i w_\alpha^{\exp}}$;
+  \item $w_\alpha^{\mathrm{trig}}$ with binding equation $w_\alpha^{\mathrm{trig}} - \ell_\alpha(p, v) = 0$ for each trigonometric pair $\cos\ell_\alpha = \frac{1}{2}(e^{i w_\alpha^{\mathrm{trig}}} + e^{-i w_\alpha^{\mathrm{trig}}})$, $\sin\ell_\alpha = \frac{1}{2i}(e^{i w_\alpha^{\mathrm{trig}}} - e^{-i w_\alpha^{\mathrm{trig}}})$.
+\end{itemize}
+Collecting all auxiliary variables into $w$ and substituting into $H^{(\sigma)}$ produces a square holomorphic system $\widehat{H}^{(\sigma)}(p, v, w, e^{\pm iw}) = 0$ of Laurent polynomials over $K_\R(i)$ consisting of the two blocks
+\[
+  \widetilde{H}^{(\sigma)}(p, v, e^{\pm iw}) = 0, \qquad w - A(p, v) = 0,
+\]
+where $A(p, v)$ is a fixed $K_\R(i)$-affine map.
+Because $(p(a), v^*) \in I^{m+N}$ is bounded, $w^* := A(p(a), v^*)$ lies in a fixed bounded box of $\C^{N'-N}$ independent of $a$.
+The complex Jacobian of $\widehat{H}^{(\sigma)}$ with respect to $(v, w)$ is the block matrix
+\[
+  \begin{pmatrix}
+    \partial_v \widetilde{H}^{(\sigma)} & \partial_w \bigl(\widetilde{H}^{(\sigma)}(p, v, e^{\pm iw})\bigr) \\
+    -D_v A & I
+  \end{pmatrix},
+\]
+whose Schur complement with respect to the bottom-right identity block $I$ is precisely
+\[
+  \partial_v \widetilde{H}^{(\sigma)} + \partial_w \bigl(\widetilde{H}^{(\sigma)}(p, v, e^{\pm iw})\bigr) D_v A
+  = D_v\Bigl(\widetilde{H}^{(\sigma)}\bigl(p, v, e^{\pm i A(p, v)}\bigr)\Bigr).
+\]
+Along $\R^N$, the holomorphic map $v \mapsto \widetilde{H}^{(\sigma)}(p, v, e^{\pm i A(p, v)})$ coincides identically with the real map $v \mapsto H^{(\sigma)}(p, v, Y(p, v))$.
+At the real point $v^* \in \R^N$, its complex Jacobian matrix therefore equals the real Jacobian $D_v H^{(\sigma)}(p(a), v^*, Y(p(a), v^*))$, which is invertible by~\eqref{eq:real-witness}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:main-equiv}: \textup{(4)} $\Rightarrow$ \textup{(3)} $\Rightarrow$ \textup{(1)}]
+By \Cref{prop:P0-to-P}, Property~\textsf{P}$_0$ implies Property~\textsf{P}.
+Assume Property~\textsf{P}, and let $f$ be a fixed parameter-free $\Rstr$-definable real-valued partial function on $\R^m$ with fixed algebraic degree bound $d \ge 1$.
+For any real algebraic tuple $a \in \operatorname{dom}(f)$ of absolute degree $\le d$ and logarithmic height $\le L$ ($L \ge 2$) with $0 < |f(a)| < \infty$, each coordinate $p_j(a) = a_j / (1 + |a_j|)$ is a real algebraic number of degree $\le d$ and logarithmic height $O(L)$.
+By \Cref{prop:regular-witness}, $(y(a), z^*, w^*)$ is a regular solution in a fixed bounded box (hence obeying~\eqref{eq:moderate-z} with $O(1)$ constant) of one of finitely many fixed-format square Laurent exponential systems $\widehat{H}^{(\sigma)}$ over $K_\R(i)$ whose coefficients are polynomials in $p(a)$ (hence algebraic of bounded degree and logarithmic height $O(L)$, lying in the length-$0$ tower field $K$).
+Since $0 < |f(a)| < \infty$, both $y(a) \ne 0$ and $1 - y(a) \ne 0$.
+Applying \Cref{thm:reg-sep} and \Cref{rem:reg-sep-uniform} to the linear tests $G_1 = y$ and $G_2 = 1 - y$ across each of the finitely many strata $\sigma \in \{1,\dots,K_0\}$ yields a uniform constant $C > 0$ such that $y(a) \ge e^{-C L}$ and $1 - y(a) \ge e^{-C L}$.
+Since $|f(a)| = y(a) / (1 - y(a))$, we obtain $|\log |f(a)|| \le C L$, establishing Property~\textsf{L}.
+\end{proof}

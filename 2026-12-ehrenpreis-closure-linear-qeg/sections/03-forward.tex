@@ -1,0 +1,167 @@
+% ==============================================================================
+\section{From Linear Separation to Exact Paley--Wiener Division}\label{sec:forward}
+% ==============================================================================
+
+In this section we prove the forward chain \textup{(1)} $\Rightarrow$ \textup{(2)} $\Rightarrow$ \textup{(3)} $\Rightarrow$ \textup{(4)} of \Cref{thm:main-equiv}.
+Because \textup{(2)} $\Rightarrow$ \textup{(3)} follows immediately from the closedness of $(F\PW_n^b)_{\loc}$ in $\PW_n^a$ (see \Cref{subsec:prelim-L}) and \textup{(3)} $\Rightarrow$ \textup{(4)} is a special case, the heart of the section is the following theorem.
+
+\begin{theorem}[Linear separation implies exact matrix division]\label{thm:forward-L-to-M}
+Assume Property~\textup{\textsf{L}}.
+Then Property~\textup{\textsf{M}} holds: for every dimension $n \ge 1$, every finite $a \times b$ matrix $F$ of exponential polynomials~\eqref{eq:intro-exp-poly} with algebraic coefficients and purely imaginary algebraic frequencies, and every $g \in \PW_n^a$ satisfying $g_\zeta \in F\OO_{\C^n,\zeta}^b$ for all $\zeta \in \C^n$, there exists $v \in \PW_n^b$ such that $Fv = g$.
+In particular, Property~\textup{\textsf{P}} and Property~\textup{\textsf{P}$_0$} hold.
+\end{theorem}
+
+The strategy is to run the local-to-global division and normal-truncation cohomology pipeline of Companion Paper~1~\cite{HJ26-Spectral} with linear-height logarithmic parameter towers supplied by \Cref{thm:prelim-linear-chow}, verifying at every single stage that the linear growth weight
+\begin{equation}\label{eq:linear-weight}
+  p_1(z) := \|\Im z\| + L + \log(2 + \|z\|)
+\end{equation}
+is preserved with exponent $D = 1$ (without ever introducing higher powers $(L + \log(2+\|z\|))^D$ with $D > 1$).
+To make this verification transparent, we isolate the two arithmetic-analytic ingredients needed at $D = 1$ (\Cref{lem:forward-dyadic,lem:forward-hormander}) and then assemble the proof of \Cref{thm:forward-L-to-M} across all five stages of the pipeline.
+
+\begin{lemma}[Linear separation with dyadic shifts and linear-height towers]\label{lem:forward-dyadic}
+Assume Property~\textup{\textsf{L}}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Dyadic shifts without valuation loss.)} Let $F$ be a fixed parameter-free $\Rstr$-definable real-valued partial function, let $C_0 \ge 1$ be fixed, let $u$ be obtained by applying a fixed parameter-free $\Rstr$-definable partial function to a real algebraic tuple of bounded degree and logarithmic height at most $C_0 L$ ($L \ge 2$), and let $a_1,\dots,a_s \in \Z$ ($s \ge 0$ fixed, with $\max_{1 \le j \le s} |a_j| := 0$ if $s = 0$).
+  Then there exists $C > 0$ depending only on the fixed functions, tuple lengths, degree bound, and $C_0$ such that every nonzero output $y = F(u, 2^{a_1}, \dots, 2^{a_s})$ satisfies
+  \begin{equation}\label{eq:linear-dyadic}
+    \bigl|\log |y|\bigr| \le C\Bigl(L + \max_{1 \le j \le s} |a_j|\Bigr).
+  \end{equation}
+  \item \textup{(Definability of linear-height logarithmic parameter towers.)} Fix a tower length $b \ge 0$ and linear-height format bounds.
+  There exist finitely many fixed parameter-free $\Rstr$-definable partial functions and a constant $C_1 > 0$ such that for every linear-height logarithmic parameter tower $T = (\pi, \theta_1,\dots,\theta_b)$ at budget $L \ge 2$ and every linear-height admissible coefficient $c$ over $T$, the real and imaginary parts of $\theta_1,\dots,\theta_b$ and $c$ are values of these fixed functions applied to real algebraic tuples of bounded degree and logarithmic height at most $C_1 L$.
+  In particular, if $c \ne 0$, then $|\log|c|| \le C_2 L$ for a constant $C_2$ depending only on the fixed format.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~\textup{(i)}, each dyadic power $2^{a_j}$ is a rational number (degree $1$) of absolute logarithmic Weil height $h(2^{a_j}) = |a_j|\log 2$.
+Appending $2^{a_1},\dots,2^{a_s}$ to the bounded-degree, $(C_0 L)$-height real algebraic input defining $u$ produces a single real algebraic tuple of fixed length, fixed degree bound, and logarithmic height at most $O_{C_0}\bigl(L + \max_j |a_j|\bigr)$.
+Applying Property~\textsf{L} directly to the fixed composition of $F$ with the defining partial function of $u$ gives~\eqref{eq:linear-dyadic} (without invoking Wilkie's valuation inequality).
+
+For~\textup{(ii)}, we proceed by induction on $j = 0, 1, \dots, b$.
+At $j = 0$, the constants $\pi$ and $\log 2$ are parameter-free $\Rstr$-definable (e.g., $\sin(\pi/4) = \cos(\pi/4)$ on $[0,1]$ and $\exp(\log 2) = 2$ on $[0,1]$).
+Assume inductively that the real and imaginary parts of $\theta_1,\dots,\theta_{j-1}$ are values of fixed parameter-free $\Rstr$-definable partial functions at bounded-degree, $O(L)$-height real algebraic tuples.
+By definition of linear-height format, $\lambda_j = e^{i\theta_j} \ne 0$ is specified by a bounded stack of nested algebraic branches over $\Q(\pi, \theta_1,\dots,\theta_{j-1})$, each defined by a nonzero univariate polynomial $P(T_0,\dots,T_{j-1}; X)$ of bounded degree whose algebraic coefficients $\alpha$ have degree $\le d$ and logarithmic height $O(L)$.
+Note that $\Re\alpha = (\alpha + \bar\alpha)/2$ and $\Im\alpha = (\alpha - \bar\alpha)/(2i)$ are real algebraic numbers of degree at most $2 d^2$ and logarithmic height $h(\alpha) + O(1) = O(L)$ (as $h(\bar\alpha) = h(\alpha)$); moreover, because $\pi, \theta_1,\dots,\theta_{j-1}$ are algebraically independent over $\Qbar$ (\Cref{thm:prelim-schanuel}), a formally nonzero polynomial in $X$ over $\Qbar[\pi, \theta_1,\dots,\theta_{j-1}]$ cannot vanish identically in $X$ when evaluated at $(\pi, \theta_1,\dots,\theta_{j-1})$.
+Splitting into finitely many branches according to the actual degree $1 \le e \le D$ and the lexicographic index in $(\Re, \Im)$ at each step of the bounded stack, $(\Re\lambda_j, \Im\lambda_j)$ is given by a fixed parameter-free $\Rstr$-definable partial function of $(\theta_1,\dots,\theta_{j-1})$ and the real/imaginary parts of the algebraic coefficients, hence of a bounded-degree, $O(L)$-height real algebraic tuple.
+Applying Property~\textsf{L} to $|\lambda_j| = \sqrt{(\Re\lambda_j)^2 + (\Im\lambda_j)^2} > 0$ yields $|\log|\lambda_j|| \le C_j L$.
+Set $m_j := \lfloor \log_2 |\lambda_j| \rfloor \in \Z$.
+Then $|m_j| \le C'_j L$, so the rational number $2^{m_j}$ has logarithmic height $|m_j|\log 2 = O(L)$ and the integer $m_j$ has height $O(\log L) = O(L)$.
+Moreover, $|\lambda_j| / 2^{m_j} \in [1, 2] \subset [1, e] = \exp([0,1])$, so $\log(|\lambda_j|/2^{m_j})$ is $\Rstr$-definable.
+For the principal argument $\arg(\lambda_j / |\lambda_j|) \in [-\pi, \pi]$, we use \emph{octant reduction}: reflecting into the first octant reduces every angle to $[0, \pi/4] \subset [0, 1]$ via $\sin(\pi/2 - x) = \cos x$ and $\cos(\pi/2 - x) = \sin x$, where $\sin|_{[0,1]}$ and $\cos|_{[0,1]}$ are available directly (with two branches along the negative real axis).
+Thus
+\[
+  \theta_j = \arg\bigl(\lambda_j / |\lambda_j|\bigr) - i\Bigl(\log\bigl(|\lambda_j| / 2^{m_j}\bigr) + m_j \log 2\Bigr)
+\]
+has real and imaginary parts given by fixed parameter-free $\Rstr$-definable partial functions of a bounded-degree, $O(L)$-height real algebraic tuple (extending the previous tuple by the new coefficients, $m_j$, and $2^{m_j}$).
+The same sequential root-selection argument applies to any linear-height admissible coefficient $c$ over $T$, and Property~\textsf{L} then yields $|\log|c|| \le C_2 L$ whenever $c \ne 0$.
+\end{proof}
+
+Next, we verify that the global weighted $\bar\partial$-vanishing step of~\cite{HJ26-Spectral} works verbatim at linear exponent $D = 1$, uniformly across an arbitrary family of disjoint copies of $\C^n$ with individual budgets $L \ge 2$.
+
+\begin{lemma}[Linear-weight H\"ormander $\bar\partial$-vanishing at $D = 1$]\label{lem:forward-hormander}
+Consider a countable family of disjoint copies of $\C^n$, each equipped with a budget $L \ge 2$ and linear weight $p_1(z) = \|\Im z\| + L + \log(2 + \|z\|)$.
+Let $f$ be a global smooth $\bar\partial$-closed $(0,q)$-form ($1 \le q \le n$) on this family such that for every multi-index order $k \ge 0$, there exists a constant $C_k > 0$ (uniform across all copies) with all derivatives of $f$ of order $\le k$ bounded pointwise by $\exp(C_k p_1(z))$.
+Then there exists a global smooth $(0,q-1)$-form $u$ with $\bar\partial u = f$ such that for every order $k \ge 0$, all derivatives of $u$ of order $\le k$ are bounded pointwise by $\exp(C'_k p_1(z))$ for a uniform constant $C'_k > 0$ across all copies.
+\end{lemma}
+
+\begin{proof}
+On each copy of $\C^n$ with budget $L \ge 2$, define the smooth plurisubharmonic weight
+\[
+  \Phi(z) := A\Bigl(\sqrt{1 + \|\Im z\|^2} + L + 2 + \log(1 + \|z\|^2)\Bigr),
+\]
+where $A \ge 1$ will be chosen uniformly across all copies.
+Notice that $\Phi(z) \asymp_A p_1(z)$ uniformly in $z \in \C^n$ and $L \ge 2$.
+We verify the complex Hessian lower bound: the map $y \mapsto \sqrt{1 + \|y\|^2}$ is convex on $\R^n$, so $z \mapsto \sqrt{1 + \|\Im z\|^2}$ is plurisubharmonic with nonnegative complex Hessian, while for $\psi(z) := \log(1 + \|z\|^2)$ and any $v \in \C^n$, Cauchy--Schwarz gives
+\[
+  \sum_{j,k=1}^n \frac{\partial^2 \psi}{\partial z_j \partial \bar z_k}(z)\, v_j \bar v_k
+  = \frac{(1 + \|z\|^2)\|v\|^2 - \bigl|\sum_{j=1}^n \bar z_j v_j\bigr|^2}{(1 + \|z\|^2)^2}
+  \ge \frac{\|v\|^2}{(1 + \|z\|^2)^2}.
+\]
+Hence, for every $A \ge 1$,
+\[
+  \bigl(\Phi_{z_j\bar z_k}(z)\bigr)_{j,k=1}^n \ge c(z)\, I_n,
+  \qquad c(z) := (1 + \|z\|^2)^{-2}.
+\]
+By hypothesis, $|f(z)| \le \exp(C_0 p_1(z)) = e^{C_0 L}(2 + \|z\|)^{C_0} e^{C_0 \|\Im z\|}$ uniformly across all copies.
+Since $(2 + \|z\|)^2 \le 5(1 + \|z\|^2)$, choosing $A > 2C_0 + 2n + 4$ yields on every copy of $\C^n$
+\begin{align*}
+  c(z)^{-1} |f(z)|^2 e^{-\Phi(z)}
+  &\le 5^{C_0}(1 + \|z\|^2)^{C_0 + 2 - A}\, e^{-(A - 2C_0) L}\, e^{-(A - 2C_0)\|\Im z\|} \\
+  &\le C' (1 + \|z\|^2)^{-(n+1)},
+\end{align*}
+where $C'$ is independent of $L \ge 2$ and the copy.
+Since $\int_{\C^n} (1 + \|z\|^2)^{-(n+1)}\,d\lambda(z) < \infty$ (as $\dim_\R \C^n = 2n$), we obtain a uniform weighted $L^2$ bound $\int_{\C^n} c(z)^{-1}|f(z)|^2 e^{-\Phi(z)}\,d\lambda(z) \le M_0$ across all copies.
+
+The standard H\"ormander $L^2$ argument on $\C^n$ (exactly as in~\cite{HJ26-Spectral}) produces a distributional $L^2_{\mathrm{loc}}$ solution $u$ to $\bar\partial u = f$ satisfying $\bar\partial^*_\Phi u = 0$ (when $q \ge 2$) and $\int_{\C^n} |u|^2 e^{-\Phi}\,d\lambda \le M_0$ uniformly across all copies.
+On every unit ball $B(z_0, 1)$, the unweighted $L^2$ norm of $u$ is therefore at most $M_0^{1/2}\sup_{B(z_0,1)} e^{\Phi/2} \le \exp(C'' p_1(z_0))$.
+Moreover, every positive-order partial derivative of $\Phi$ is uniformly bounded by $O_{A,k}(1)$ on all of $\C^n$.
+Let $\bar\partial^*$ be the unweighted formal adjoint of $\bar\partial$ and $\iota_j$ interior contraction with $\partial/\partial\bar z_j$.
+When $q \ge 2$, the identity $\bar\partial^*_\Phi u = 0$ rewrites as $\bar\partial^* u = -\sum_{j=1}^n \Phi_{z_j} \iota_j u$, so $(\bar\partial, \bar\partial^*)u = (f, -\sum_j \Phi_{z_j}\iota_j u)$ is a first-order elliptic system with constant-coefficient principal symbol of squared norm $\|\xi\|^2/4$; when $q = 1$, the second component is vacuous and the inhomogeneous Cauchy--Riemann system $\bar\partial u = f$ is already elliptic with the same principal symbol norm.
+Iterated interior elliptic regularity on concentric balls of radius shrinking from $1$ to $1/2$, followed by local Sobolev embedding, simultaneously upgrades $u$ to $C^\infty$ and yields pointwise bounds $\exp(C'_k p_1(z))$ for every fixed derivative order $k \ge 0$, uniformly across all copies.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:forward-L-to-M}]
+We audit each stage of the local-to-global division pipeline of~\cite{HJ26-Spectral} under Property~\textsf{L} and linear-height parameter towers, checking that every bound remains of the form $\exp(C p_1(z))$ with $D = 1$.
+
+\paragraph{Stage 1: Local matrix division on Gaussian-integer boxes.}
+Consider a family of disjoint copies of $\C^n$, each equipped with a budget $L \ge 2$, a linear-height logarithmic parameter tower $T$ of bounded length, and a fixed-format matrix $A(z, E(z))$ of Laurent polynomials in $(z, E(z))$ with linear-height admissible coefficients over $T$.
+Around any Gaussian-integer center $a \in \Z[i]^n$, write $z = a + w$ with $w$ in a fixed compact box and normalize each coordinate exponential as
+\[
+  e^{i a_j} = 2^{m_j} \exp\bigl(i a_j - m_j\log 2 - 2\pi i k_j\bigr),
+  \qquad |m_j| \le C_0(1 + |\Im a_j|),
+\]
+where $m_j, k_j \in \Z$ are chosen so that both the real and imaginary parts of $i a_j - m_j\log 2 - 2\pi i k_j$ lie in a fixed compact interval, and hence $\log(2 + |m_j|) + \log(2 + |k_j|) = O(\log(2 + \|a\|))$.
+By \Cref{lem:forward-dyadic}(ii), all tower coefficients of $A$ are values of fixed parameter-free $\Rstr$-definable functions at bounded-degree, $O(L)$-height algebraic inputs; the shifted box data adds only the integers $(\Re a_j, \Im a_j, m_j, k_j)$ of height $O(\log(2+\|a\|))$ and the dyadic powers $2^{m_j}$ with $|m_j| = O(1 + \|\Im a\|)$.
+Given any dyadic parent-ball radius $r = 2^{-\beta} \le 1$ ($\beta \in \Z_{\ge 0}$) with $\beta \le C p_1(a)$, apply \Cref{thm:prelim-companion1}(ii) at each point $p$ of the fixed compact box around $a$ with parent radius $r/2$ to obtain $(\rho_p, M_p)$ (so that whenever $\|z - p\| < \rho_p/2$, we have $B(p, r/2) \subset B(z, r)$ and $B(z, \rho_p/2) \subset B(p, \rho_p)$).
+The uniform box threshold $\eta := \inf_z \sup_{p: \|z-p\| < \rho_p/2} \min(\rho_p/4, 1/(2M_p)) > 0$ (with $z, p$ ranging over the compact box around $a$; see~\cite{HJ26-Spectral}) is a fixed parameter-free $\Rstr$-definable function of these box data and $2^{-\beta}$ (never depending on the variable holomorphic right-hand side $g$).
+Applying \Cref{lem:forward-dyadic}(i) gives $|\log\eta| \le C' p_1(a)$, so every local division step (including witness systems $Du = 0, Gu - Av = g$) yields a dyadic output radius $\rho \ge \exp(-C'' p_1(a))$ and division constant $M \le \exp(C'' p_1(a))$, strictly preserving $D = 1$.
+In particular, given any admissible covering radius $r_{\mathrm{old}}(z) = \eps e^{-A p_1(z)}$ below, rounding $\min_{\text{box}} r_{\mathrm{old}}$ down to a dyadic $2^{-\beta} \in [\frac{1}{4}\min_{\text{box}} r_{\mathrm{old}}, \frac{1}{2}\min_{\text{box}} r_{\mathrm{old}}]$ obeys $\beta = O_{A,\eps}(p_1(a))$, so the resulting output radii bound a new admissible covering radius $r_{\mathrm{new}}(z) = \eps' e^{-A' p_1(z)}$ from below (with $A'$ linear in $A$, keeping $D = 1$ across any finite number of refinements).
+
+\paragraph{Stage 2: \v{C}ech cohomology with linear growth.}
+Define admissible covering radius functions $r(z) := \eps \exp(-A p_1(z))$ ($A \ge 1$, $0 < \eps \le 1/10$).
+Because $p_1(z) = \|\Im z\| + L + \log(2+\|z\|)$ has gradient norm at most $1 + (2+\|z\|)^{-1} \le 2$ almost everywhere, we have $|\nabla r(z)| \le 2A\eps \le 1/100$ for $\eps$ sufficiently small, so radii remain comparable on $10$-fold balls and any $100$-fold refinement satisfies the overlap-inclusion property of~\cite{HJ26-Spectral}.
+Define the \v{C}ech cochain complexes $C^\bullet_1(P/Q)$ on local linear system subquotients $P/Q$ (using growth bounds $\exp(C p_1(z))$ with $D = 1$, where $C$ may depend on the cochain) and their cohomology groups $H^q_{g,1}(P/Q)$.
+By Stage~1, every refinement needed for cochain lifting preserves $D = 1$, so exactness of short exact sequences and the uniform cohomological dimension bound $H^q_{g,1}(P/Q) = 0$ for $q > B_n$ (where $B_n$ depends only on $n$ via the bounded nerve multiplicity of a Vitali subcover of $\C^n$) hold verbatim with $D = 1$.
+For the free sheaf $\OO$, converting holomorphic \v{C}ech cocycles into global smooth $\bar\partial$-closed forms via a subordinate partition of unity and Cauchy--Green integral operators on polydiscs (see~\cite{HJ26-Spectral}) involves only finitely many shrinkings and polynomial losses in $r(z)^{-1} = \eps^{-1} e^{A p_1(z)}$, preserving $D = 1$.
+\Cref{lem:forward-hormander} gives $H^q_{g,1}(\OO) = 0$ for $1 \le q \le n$, while for $q > n$ every smooth $(0,q)$-form on $\C^n$ vanishes identically; thus $H^q_{g,1}(\OO) = 0$ for all $q > 0$.
+
+\paragraph{Stage 3: Linear-height anomalous intersections and periodic hyperplane slicing.}
+We prove by induction on $n \ge 0$ that $H^q_{g,1}(P/Q) = 0$ for all $q > 0$ and all fixed-format linear-height subquotients $P/Q$ across disjoint copies of $\C^n$ (with $n = 0$ trivial since alternating positive-degree cochains vanish on points).
+Suppose first that $h P \subseteq Q \subseteq P$ for a single primitive character equation $h = E(z)^m - \eta$, where $m \in \Z^n \setminus \{0\}$ comes from a fixed finite list and $\eta \in \C^\times$ is a linear-height admissible coefficient over $T$ at budget $L$.
+Partitioning the family of copies into finitely many subfamilies according to $m$ and applying a fixed unimodular change of coordinates (which preserves $p_1$ up to multiplicative constants) reduces to $h = e^{i z_1} - \eta$, whose zero locus is the disjoint union of parallel hyperplanes $H_k = \{z_1 = t_k\}$ ($k \in \Z$), where $t_k = \theta + 2\pi k$, $e^{i\theta} = \eta$, and $|\Re\theta| \le \pi$.
+By \Cref{thm:prelim-companion1}(iii), each $t_k$ preserves linear-height format at budget $L' := L + \log(2 + |k|)$ (increasing tower length by at most $1$).
+
+Crucially, we compare the ambient linear weight $p_1(z)$ near $H_k$ (for $z = (t_k + u, z')$ with $|u| \le 1$) with the $(n-1)$-dimensional slice linear weight $p'_1(z') := \|\Im z'\| + L' + \log(2 + \|z'\|)$:
+\begin{itemize}
+  \item By \Cref{lem:forward-dyadic}(ii), $|\Im\theta| = |\log|\eta|| \le C_2 L$, so $|\theta| \le \pi + C_2 L = O(L)$.
+  Hence $\|\Im z\| \le \|\Im z'\| + C_2 L + 1$, and $|z_1| \le |\theta| + 2\pi |k| + 1 = O(L + |k|)$, giving $\log(2 + \|z\|) \le \log(2 + \|z'\|) + \log(2 + |k|) + O(\log L) + O(1)$.
+  Therefore $p_1(z) \le C_3 p'_1(z')$.
+  \item Conversely, since $|\Re\theta| \le \pi$ and $|u| \le 1$, we have $2\pi |k| \le |\Re z_1| + \pi + 1 \le \|z\| + 5$, so $\log(2 + |k|) \le \log(2 + \|z\|) + O(1) \le C_4 p_1(z)$.
+  Therefore $p'_1(z') \le C_5 p_1(z)$.
+\end{itemize}
+Because $p_1$ and $p'_1$ are mutually comparable up to multiplicative constants (strictly preserving $D = 1$), the uniform Artin--Rees normal truncation $P/Q \simeq P_r/Q_r$ of \Cref{thm:prelim-companion1}(ii) (with fixed order $r$ independent of $L$), the restriction of a $q$-cocycle to $H_k$ (whose first $r$ normal Taylor coefficients incur only Cauchy factors $r(z)^{-r}$, keeping $D = 1$), the $(n-1)$-dimensional induction hypothesis on the disjoint union of all slices $H_k$ (noting that substituting $z_1 = t_k + u$ and $e^{\pm i z_1} = \eta^{\pm 1} e^{\pm i u} \bmod u^{r+B}$ keeps $P_r, Q_r$ in linear-height format at budget $L'$), and the single lifting step $v = v_0 + h^r w$, $v \in P$ via Stage~1 all preserve $D = 1$, proving $H^q_{g,1}(P/Q) = 0$ for a single family.
+
+\paragraph{Stage 4: Finite unions of families and dimension shifting.}
+For a subquotient $P/Q$ supported on a bounded union of hypersurfaces $h = h_1\cdots h_s = 0$, partitioning the copies into finitely many subfamilies according to $(s; m_1,\dots,m_s)$ (with $s = 0$ trivial since $P/Q = 0$) reduces to a fixed tuple; by Oka coherence and the local analytic Nullstellensatz together with \Cref{thm:prelim-companion1}(ii), there is a uniform integer $N_0 \ge 1$ such that $h^{N_0} P \subseteq Q$.
+Filtering $P/Q$ by successive multiplication images of $h_1,\dots,h_s$ ($N_0$ rounds) expresses $P/Q$ as a fixed-length extension of single-family quotients, so $H^q_{g,1}(P/Q) = 0$ for $q > 0$.
+For an arbitrary linear-height submodule $P$, the projection clause of \Cref{thm:prelim-linear-chow}(ii) supplies a linear-height matrix $G$ with $\im G \subseteq P$ such that $P / \im G$ is supported on a bounded union of families~\eqref{eq:anomalous-hyperplanes}.
+The long exact sequence gives $H^q_{g,1}(\im G) \twoheadrightarrow H^q_{g,1}(P)$, while $0 \to \ker G \to \OO^{b_1} \to \im G \to 0$ and Stage~2 ($H^q_{g,1}(\OO^{b_1}) = 0$) give $H^{q+1}_{g,1}(\ker G) \simeq H^q_{g,1}(\im G)$.
+Iterating at most $B_n$ times reaches $H^{q'}_{g,1} = 0$, proving $H^q_{g,1}(P) = 0$ and hence $H^q_{g,1}(P/Q) = 0$ for all $q > 0$.
+In particular, for any linear-height coordinate-frequency matrix $A(z, E(z))$ and any global holomorphic $g \in H^0_{g,1}(\im A)$, the vanishing of $H^1_{g,1}(\ker A)$ produces a global holomorphic solution $v$ to $Av = g$ satisfying $\|v(z)\| \le \exp(C p_1(z))$.
+
+\paragraph{Stage 5: Real algebraic frequency decoupling and Paley--Wiener membership.}
+Finally, let $F$ be an arbitrary $a \times b$ matrix of exponential polynomials~\eqref{eq:intro-exp-poly} with algebraic coefficients and distinct real algebraic frequencies $\lambda_1,\dots,\lambda_r \in (\Qbar \cap \R)^n$, and let $g \in (F\PW_n^b)_{\loc}$.
+(If $r = 0$, so $F$ is purely polynomial, Stage~4 applies directly on $\C^n$.)
+For $r \ge 1$, introduce independent variables $w_1,\dots,w_r$ and form the augmented coordinate-frequency matrix
+\[
+  \widetilde{F}_{\mathrm{aug}}(z, w) := \bigl[\,\widetilde{F}(z, e^{iw}),\ (w_1 - \langle\lambda_1, z\rangle) I_a,\ \dots,\ (w_r - \langle\lambda_r, z\rangle) I_a\,\bigr],
+\]
+where $\widetilde{F}(z, e^{iw})$ replaces $e^{i\langle\lambda_\nu, z\rangle}$ by $e^{i w_\nu}$ (all coefficients lie in a fixed number field, i.e., a length-$0$ tower at a fixed budget $L = L_F$).
+Viewing $g(z)$ as independent of $w$, we have $g \in H^0_{g,1}(\im \widetilde{F}_{\mathrm{aug}})$: off the common zero set $\{w_\nu = \langle\lambda_\nu, z\rangle\}$, one of the identity blocks is locally invertible, while on that locus a local solution $F v_{\loc} = g$ independent of $w$ leaves an error vanishing on $\{w_\nu = \langle\lambda_\nu, z\rangle\}$ and hence locally divisible by $(w_\nu - \langle\lambda_\nu, z\rangle) I_a$.
+Stage~4 yields a global holomorphic solution on $\C^{n+r}$ obeying $\exp(C p_1(z, w))$; restricting its first block to $w_\nu = \langle\lambda_\nu, z\rangle$ produces an entire vector $v(z)$ with $F(z)v(z) = g(z)$.
+Since every frequency $\lambda_\nu$ is \emph{real}, we have $\Im\langle\lambda_\nu, z\rangle = \langle\lambda_\nu, \Im z\rangle$, so writing $w(z) := (\langle\lambda_1, z\rangle, \dots, \langle\lambda_r, z\rangle)$ gives $\|\Im(z, w(z))\| \le C_F \|\Im z\|$ and $\|(z, w(z))\| \le C_F \|z\|$, whence
+\[
+  \|v(z)\| \le C'(1 + \|z\|)^{C'} e^{C' \|\Im z\|} \qquad (\forall z \in \C^n).
+\]
+By the Paley--Wiener--Schwartz theorem~\eqref{eq:pws}~\cite[Theorem~7.3.1]{Hor90}, we conclude that $v \in \PW_n^b$.
+\end{proof}
