@@ -1,0 +1,122 @@
+\section{Preliminaries and External Tools}\label{sec:prelim}
+
+This section records our computational model, notation, several elementary reusable facts from number theory and algebraic geometry, and the two external theorems used in the proof of \Cref{thm:main}.
+
+\subsection{Computational Model and Notation}\label{subsec:model}
+
+\paragraph{Word RAM and exact rational powers.}
+We work in the standard deterministic word RAM model with word size $w = \Theta(\log(n+2))$ bits (specifically, at least $\lceil \log_2(n+2) \rceil$ bits so that input indices fit in $O(1)$ words even when $n = 1$), where $n$ is the input size parameter and standard arithmetic, bitwise, and comparison operations on $w$-bit integers take $O(1)$ time.
+Throughout the paper, both ``$O(\log n)$-bit word RAM'' and ``$\Theta(\log n)$-bit word RAM'' refer to this standard model.
+For any fixed constant $C$, arithmetic on $O_C(\log n)$-bit integers is simulated in $O_C(1)$ time.
+Whenever an algorithm uses a threshold of the form $\lceil n^{p/q} \rceil$ or $\lfloor n^{p/q} \rfloor$ for fixed positive integers $p, q$, it computes that integer exactly and deterministically in $O_{p,q}(\log n)$ time via binary search over integers $x \in [1, n^{\lceil p/q \rceil}]$ using exact integer exponentiation to test $x^q \ge n^p$ or $x^q \le n^p$.
+In particular, no floating-point or real-power approximation is ever needed.
+
+\paragraph{Asymptotic notation and bit-length.}
+We write $[m] := \{1,\dots,m\}$ for a positive integer $m$, and $\Otilde(\cdot)$ to suppress factors polynomial in $\log n$ (or in the relevant problem-size parameter explicitly indicated in each statement).
+Subscripts such as $O_{k,c}(\cdot)$ or $\Otilde_{A,\xi}(\cdot)$ indicate that the implicit constants (and, where relevant, the threshold $n_0$) may depend on the listed fixed parameters.
+For a positive integer $b \ge 1$, we define its bit-length as
+\[
+  \bitlen(b) := \lceil \log_2(1 + b) \rceil.
+\]
+Note that $\bitlen(1) = 1$, and for every integer $b \ge 2$ we have $\log_2 b \le \bitlen(b) = \lfloor \log_2 b \rfloor + 1 \le 2 \log_2 b$.
+Consequently, if $b_1,\dots,b_r \ge 2$ are integers whose product divides $b$, then
+\begin{equation}\label{eq:bitlen-subadd}
+  \sum_{j=1}^r \bitlen(b_j) \le 2 \sum_{j=1}^r \log_2 b_j \le 2 \log_2 b \le 2 \bitlen(b).
+\end{equation}
+For a polynomial $F \in \R[X,Y]$, we denote by $\|F\|_\infty$ the maximum absolute value of its coefficients.
+For two distinct points $p = (p_x, p_y)$ and $q = (q_x, q_y)$ in $\Z^2$, we recall their step length $h(p,q) := \gcd(|p_x - q_x|, |p_y - q_y|)$.
+
+\subsection{Elementary Number-Theoretic and Algebraic Facts}\label{subsec:elem-facts}
+
+We collect three short, completely self-contained facts that will be invoked in multiple sections.
+
+\begin{lemma}[Uniform Divisor Bound]\label{lem:divisor-bound}
+For every fixed constant $B > 0$ and every $\eps > 0$, there exists a constant $C_{B,\eps} > 0$ such that every positive integer $m \le n^B$ ($n \ge 2$) has at most $C_{B,\eps}\, n^\eps$ positive divisors.
+In particular, the divisor count $\tau(m)$ satisfies $\tau(m) \le n^{o(1)}$ uniformly over all $1 \le m \le n^B$.
+\end{lemma}
+
+\begin{proof}
+Write the prime factorization $m = \prod_p p^{a_p}$, so $\tau(m) = \prod_p (a_p + 1)$.
+Let $P_0 := 2^{2B/\eps}$.
+For every prime $p \ge P_0$ and integer $a \ge 1$, we have $a + 1 \le 2^a \le p^{a \eps / (2B)}$, whence
+\[
+  \prod_{p \ge P_0} (a_p + 1) \le \left(\prod_{p \ge P_0} p^{a_p}\right)^{\eps/(2B)} \le m^{\eps/(2B)} \le n^{\eps/2}.
+\]
+For each of the fewer than $P_0$ primes $p < P_0$, we have $a_p + 1 \le \log_2 m + 1 \le B \log_2 n + 1$.
+Thus $\prod_{p < P_0} (a_p + 1) \le (B \log_2 n + 1)^{P_0} \le C_{B,\eps}\, n^{\eps/2}$ for a suitable constant $C_{B,\eps} > 0$.
+Multiplying the two bounds yields $\tau(m) \le C_{B,\eps}\, n^\eps$.
+\end{proof}
+
+\begin{lemma}[Elementary Prime Count Lower Bound]\label{lem:prime-lower}
+For every real number $X \ge 2$, the number $\pi(X)$ of primes at most $X$ satisfies $\pi(X) = \Omega(X / \log X)$.
+\end{lemma}
+
+\begin{proof}
+For $2 \le X < 4$, $\pi(X) \ge 1$.
+For $X \ge 4$, set $v := \lfloor X/2 \rfloor \ge 2$.
+Since $\binom{2v}{v}$ is the largest binomial coefficient in $(1+1)^{2v} = 4^v$, we have $\binom{2v}{v} \ge 4^v / (2v + 1)$.
+On the other hand, by Legendre's formula, the exponent of any prime $p \le 2v$ dividing $\binom{2v}{v}$ is
+\[
+  v_p\!\left(\binom{2v}{v}\right)
+  = \sum_{j \ge 1} \left(\left\lfloor \frac{2v}{p^j} \right\rfloor - 2\left\lfloor \frac{v}{p^j} \right\rfloor\right)
+  \le \lfloor \log_p(2v) \rfloor,
+\]
+because each summand lies in $\{0,1\}$ and vanishes whenever $p^j > 2v$.
+Hence each prime $p \le 2v$ contributes a factor of at most $p^{\lfloor \log_p(2v) \rfloor} \le 2v$ to $\binom{2v}{v}$, which gives
+\[
+  (2v)^{\pi(2v)} \ge \binom{2v}{v} \ge \frac{4^v}{2v+1}.
+\]
+Taking logarithms yields $\pi(X) \ge \pi(2v) \ge \frac{2v \log 2 - \log(2v+1)}{\log(2v)} = \Omega(X / \log X)$.
+\end{proof}
+
+\begin{lemma}[Elementary Real B\'ezout Bound and Coprimality over Extensions]\label{lem:bezout}
+Let $f, g \in \R[X,Y]$ be nonzero coprime polynomials of total degrees $d$ and $e$, respectively.
+Then $f$ and $g$ have at most $de$ common zeros in $\R^2$.
+Moreover, if $f, g \in \Q[X,Y]$ are coprime in $\Q[X,Y]$, then they remain coprime in $\R[X,Y]$ and in $\C[X,Y]$.
+\end{lemma}
+
+\begin{proof}
+We first prove the second assertion.
+Suppose $f, g \in \Q[X,Y]$ are coprime in $\Q[X,Y]$ and share a nonconstant common factor $h \in \C[X,Y]$.
+If $h$ depends on $Y$, then $f$ and $g$ have a nonconstant common factor in $\C(X)[Y]$.
+However, since $\Q[X,Y]$ is a unique factorization domain, Gauss's lemma implies that $f$ and $g$ are coprime in $\Q(X)[Y]$, so there exist $u, v \in \Q(X)[Y]$ such that $uf + vg = 1$.
+This identity remains valid in $\C(X)[Y]$, contradicting the existence of $h$.
+If $h$ depends only on $X$, swapping the roles of $X$ and $Y$ gives the same contradiction.
+Since $\Q[X,Y] \subset \R[X,Y] \subset \C[X,Y]$, coprimality over $\Q$ implies coprimality over both $\R$ and $\C$.
+
+We now prove the real intersection bound.
+If either $f$ or $g$ is a nonzero constant, they have $0 = de$ common zeros.
+Assume $d, e \ge 1$.
+For each integer $j \ge 0$, let $V_j \subset \R[X,Y]$ denote the $\R$-vector space of polynomials of total degree at most $j$, of dimension $\binom{j+2}{2}$.
+Because $\R[X,Y]$ is a unique factorization domain and $\gcd(f,g) = 1$, every common multiple of $f$ and $g$ is a multiple of $fg$.
+Therefore, for every integer $j \ge d + e$,
+\[
+  f V_{j-d} \cap g V_{j-e} = fg V_{j-d-e},
+\]
+and the subspace $W_j := f V_{j-d} + g V_{j-e} \subseteq V_j$ has codimension
+\[
+  \dim(V_j / W_j)
+  = \binom{j+2}{2} - \binom{j-d+2}{2} - \binom{j-e+2}{2} + \binom{j-d-e+2}{2}
+  = de.
+\]
+Suppose $p_1,\dots,p_q \in \R^2$ are $q$ distinct common zeros of $f$ and $g$, and choose $j \ge \max(d+e, q-1)$.
+Consider the linear evaluation map $\mathrm{ev} : V_j \to \R^q$, $P \mapsto (P(p_1),\dots,P(p_q))$.
+For each $i \in [q]$, picking for each $r \ne i$ a linear polynomial vanishing at $p_r$ and nonzero at $p_i$, multiplying them together, and scaling produces a polynomial of degree $q - 1 \le j$ in $V_j$ mapping to the $i$-th standard basis vector of $\R^q$.
+Thus $\mathrm{ev}$ is surjective.
+Since $W_j \subseteq \ker(\mathrm{ev})$, we conclude that $q \le \dim(V_j / W_j) = de$.
+\end{proof}
+
+\subsection{External Theorems}\label{subsec:external}
+
+The proof of \Cref{thm:main} uses exactly two external results from the published literature.
+
+\begin{theorem}[Fast Integer Arithmetic~{\cite{SS71,Sch71,Mol08,GG13,HvdH21,Har25}}]\label{thm:fast-arith}
+For any two positive integers of bit-length at most $s \ge 2$, their product, Euclidean quotient and remainder, greatest common divisor, and a corresponding pair of B\'ezout coefficients can all be computed deterministically in $O(s \log^2 s)$ bit operations.
+\end{theorem}
+
+On a $\Theta(\log n)$-bit word RAM, any deterministic $T$-bit-operation algorithm runs in $O(T)$ word-RAM time (and in particular we only use the $O(s \log^2 s)$ bit-time bound, which is absorbed into $\Otilde(s)$ when $s \le n^{O(1)}$).
+
+\begin{theorem}[Raz, Sharir, and de Zeeuw~{\cite[Corollary~6.2]{RSdZ16}}]\label{thm:rsdz}
+Let $d \ge 4$ be a fixed integer, let $C \subset \C^2$ be an irreducible plane algebraic curve of degree $d$, and let $S \subset C$ be any finite set of $m$ points.
+Then the number of ordered triples $(p_1, p_2, p_3) \in S^3$ of pairwise distinct collinear points is $O_d(m^{11/6})$.
+\end{theorem}

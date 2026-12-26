@@ -1,0 +1,561 @@
+\section{Prescribed-Spacing Affine Patterns and the Spanning-Tree Reduction}\label{sec:affine-trees}
+
+In this section, we establish \Cref{thm:spanning-tree} and \Cref{thm:affine-pattern} in top-down order.
+We first prove \Cref{thm:spanning-tree} assuming \Cref{thm:affine-pattern} and an offline line-counting lemma (\Cref{lem:offline-lines}), which is proved via dual line-arrangement sweeps in \Cref{subsec:offline-lines}.
+We then prove \Cref{thm:affine-pattern} in \Cref{subsec:affine-proof} assuming a deterministic modulus-selection lemma (\Cref{lem:mod-select}, proved in \Cref{subsec:mod-select}) and a bounded-output enumeration proposition for missing-index Boolean tables (\Cref{prop:bounded-enum}, proved in \Cref{subsec:bounded-enum} from a self-contained rectangular $h$-wise product algorithm in \Cref{subsec:rect-prod}).
+All algorithms in this section are completely self-contained and require neither \Cref{thm:fast-arith} nor \Cref{thm:rsdz}.
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:spanning-tree}}{Theorem 2.1}}\label{subsec:spanning-tree-proof}
+
+\thmspanningtree*
+
+We first state the offline line-counting subroutine needed to handle the exceptional pair list $E$.
+
+\begin{lemma}[Offline Line Counting and Exceptional-Pair Checking]\label{lem:offline-lines}
+Fix an integer $k \ge 2$ and a constant $C_1 \ge 1$.
+There exists a deterministic algorithm on an $O(\log n)$-bit word RAM that, given a size parameter $n \ge 2$, a set $P$ of $s \le n$ distinct integer points with $O_{C_1}(\log n)$-bit coordinates, and $m \le n^{C_1}$ query lines whose integer coefficients (or defining pairs of distinct input points) have $O_{C_1}(\log n)$ bits (duplicates and vertical lines allowed), runs in time
+\[
+  \Otilde_{k,C_1}\!\left(1 + s + m + s\sqrt{m}\right)
+\]
+and returns, for every query line $\ell$, the exact count $|P \cap \ell|$ together with up to $k$ distinct points of $P \cap \ell$ (exactly $k$ points whenever $|P \cap \ell| \ge k$).
+In particular, given $m = O(n^{2-\rho})$ exceptional pairs for a fixed $0 < \rho \le 1$, deciding whether any exceptional pair lies on a line containing at least $k$ points of $P$ (and returning $k$ such points if so) takes $\Otilde_{k,C_1}(n^{2-\rho/2})$ time.
+\end{lemma}
+
+\begin{proof}[Proof of \Cref{thm:spanning-tree} assuming \Cref{thm:affine-pattern} and \Cref{lem:offline-lines}]
+First, invoke \Cref{lem:offline-lines} on $P$ and the $m$ lines determined by the pairs in $E$.
+This takes $\Otilde_{k,A,C_0}(1 + n + m + n\sqrt{m})$ time and handles vertical lines as well as duplicate lines.
+If any query line has count at least $k$, return its $k$ witness points immediately.
+This completely resolves condition~(i).
+
+If $n < k$ or $G$ is empty, no $k$-collinear subset can satisfy condition~(ii), so we immediately report that none was found.
+Assume now that $n \ge k$ and $g = |G| \ge 1$.
+
+Observe that any line $\ell$ passing through at least two distinct integer points has a primitive integer direction vector $u = (u_x, u_y) \in \Z^2$ with $\gcd(|u_x|, |u_y|) = 1$, obtained by dividing the difference of two points on $\ell$ by their step length.
+Fix a base point $p_* \in \ell \cap \Z^2$.
+Every integer point $p \in \ell \cap \Z^2$ satisfies $p - p_* = \lambda u$ for some $\lambda \in \Q$; choosing integers $a, b$ with $a u_x + b u_y = 1$ yields $\lambda = a(p_x - p_{*,x}) + b(p_y - p_{*,y}) \in \Z$.
+This holds equally when $u_x = 0$ (vertical line) or $u_y = 0$ (horizontal line).
+Hence for any two distinct points $p_i = p_* + \lambda_i u$ and $p_j = p_* + \lambda_j u$ on $\ell \cap \Z^2$, we have
+\[
+  h(p_i, p_j) = \gcd\big(|\lambda_i - \lambda_j|\,|u_x|,\; |\lambda_i - \lambda_j|\,|u_y|\big) = |\lambda_i - \lambda_j|.
+\]
+
+The algorithm now enumerates all labeled trees $T$ on vertex set $\{0,\dots,k-1\}$ (for example, by iterating over all subsets of $\binom{k}{2}$ edges and checking connectivity and acyclicity; there are $k^{k-2} = O_k(1)$ trees).
+Root $T$ at vertex $0$.
+For each of the $k - 1$ directed parent-to-child edges $(i, j)$ of $T$, enumerate an edge weight $w_{ij} \in G$ and a sign $\sigma_{ij} \in \{-1, +1\}$.
+Traverse $T$ from the root to set $t_0 := 0$ and
+\[
+  t_j := t_i + \sigma_{ij} w_{ij}.
+\]
+Discard any guess in which $t_0,\dots,t_{k-1}$ are not pairwise distinct.
+For each valid tuple $(t_0,\dots,t_{k-1})$, note that $|t_j| \le (k-1)\max G \le (k-1) n^{C_0}$, so all coordinates and positions lie in $[-n^C, n^C]$ for a fixed constant $C = \max(A, C_0 + 1)$ (for $n \ge k$).
+Invoke \Cref{thm:affine-pattern} in dimension $D = 2$ with positions $t_0,\dots,t_{k-1}$ and $A_0 = \dots = A_{k-1} = P$.
+If \Cref{thm:affine-pattern} returns a witness $a', d' \in \Q^2$ ($d' \ne 0$) with $p_i := a' + t_i d' \in P$ for all $0 \le i < k$, then because $t_0,\dots,t_{k-1}$ are pairwise distinct and $d' \ne 0$, the points $p_0,\dots,p_{k-1}$ are $k$ pairwise distinct collinear points of $P$ (possibly on a vertical line if $d'_x = 0$); return them immediately.
+(We do not need $d'$ to be primitive or $h(p_i,p_j) = w_{ij}$, because any nonconstant affine witness yields $k$ valid collinear points.)
+If all guesses fail, report that no witness was found.
+
+Every returned witness is valid by construction.
+Conversely, suppose $S \subseteq P$ is a $k$-element collinear subset satisfying condition~(ii) (and not~(i)).
+Arbitrarily label $S = \{p_0,\dots,p_{k-1}\}$ and write $p_j = p_0 + (\lambda_j - \lambda_0) u$ with primitive direction $u$ and distinct integers $\lambda_0,\dots,\lambda_{k-1}$.
+Since the $G$-step graph on $S$ is connected, it contains a spanning tree $T$ on $\{0,\dots,k-1\}$.
+For each parent-to-child edge $(i,j)$ of $T$, we have $w_{ij} := h(p_i,p_j) = |\lambda_j - \lambda_i| \in G$, and with $\sigma_{ij} := \sgn(\lambda_j - \lambda_i) \in \{-1, +1\}$, induction along $T$ yields $t_j = \lambda_j - \lambda_0$ for all $0 \le j < k$.
+These $t_j$ are pairwise distinct, and $(a', d') = (p_0, u)$ is a nonconstant solution with $a' + t_j d' = p_j \in P$.
+Hence \Cref{thm:affine-pattern} is guaranteed to find a witness during that iteration.
+
+For the grouped corollary, suppose $P$ is partitioned into groups such that every cross-group pair lies in $E$ or has step length in $G$, and let $S \subseteq P$ be a $k$-collinear subset intersecting at least two groups.
+If $S$ contains a pair in $E$, condition~(i) holds.
+Otherwise, every cross-group pair in $S$ has step length in $G$, so the $G$-step graph on $S$ contains a complete multipartite graph with at least two nonempty parts, which is connected (vertices in different parts are adjacent, and two vertices in the same part share any vertex in another part as a common neighbor), so condition~(ii) holds.
+
+The enumeration produces at most $k^{k-2} (2g)^{k-1} = O_k(g^{k-1})$ calls to \Cref{thm:affine-pattern}, each costing $\Otilde_{k,A,C_0}(n^{2-\delta_k})$.
+Adding the $\Otilde_{k,A,C_0}(1 + n + m + n\sqrt{m})$ cost of \Cref{lem:offline-lines} yields the stated running time.
+\end{proof}
+
+\subsection{Offline Line Counting and Exceptional-Pair Checking}\label{subsec:offline-lines}
+
+\begin{proof}[Proof of \Cref{lem:offline-lines}]
+If $m = 0$, return immediately; if $s = 0$ and $m > 0$, output count $0$ and an empty witness list for each of the $m$ query lines in $O(m)$ time.
+Any query line specified by two distinct input points $(x_1, y_1)$ and $(x_2, y_2)$ is converted into an integer line equation $(y_1 - y_2) X + (x_2 - x_1) Y + (x_1 y_2 - x_2 y_1) = 0$ in $O(1)$ time, keeping coefficients of $O_{C_1}(\log n)$ bits.
+
+Vertical query lines $A X + C = 0$ ($A \ne 0$) are answered by sorting $P$ by $x$-coordinate in $O(s \log(s+1))$ time: if $A \nmid C$, the line contains no integer points (count $0$); otherwise, for the integer $x_0 = -C/A$, two binary searches locate the contiguous interval of points with $x = x_0$, reading its exact length and up to $k$ points in $O(\log(s+1) + k)$ time per query.
+
+For the remaining non-vertical query lines, rewrite each query $q$ as $y = a_q x + b_q$ with rational coefficients $a_q, b_q$ of $O_{C_1}(\log n)$-bit numerators and denominators, and sort all non-vertical queries in nondecreasing order of slope $a_q$ (preserving original query indices) in $O(m \log m)$ time using exact integer cross-multiplication.
+Initialize a count array $\mathrm{cnt}[q] := 0$ and an initially empty witness list $W[q]$ of capacity $k$ for each query $q$.
+
+Partition $P$ arbitrarily into $\lceil s/h \rceil$ groups of size at most $h := \lceil \sqrt{m} \rceil$.
+We process each group $P'$ of size $s' \le h$ independently against all non-vertical queries, adding its point count on each query line to $\mathrm{cnt}[q]$ and appending points to $W[q]$ only until $|W[q]| = k$.
+
+Fix a group $P' = \{(x_1,y_1),\dots,(x_{s'}, y_{s'})\}$ of distinct points.
+In dual coordinates, a point $(x_i, y_i)$ lies on $y = a x + b$ if and only if the affine function $f_i(t) := y_i - t x_i$ satisfies $f_i(a) = b$.
+Since the points of $P'$ are distinct, the $s'$ functions $f_1,\dots,f_{s'}$ are pairwise distinct.
+Because $f_i(t) = (-x_i) t + y_i$, for all sufficiently negative $t$ we have $f_i(t) < f_j(t)$ if and only if $x_i < x_j$, or $x_i = x_j$ and $y_i < y_j$.
+Sort the $s'$ functions initially by ascending $(x_i, y_i)$ in an array $A[1\dots s']$, and maintain its inverse position array $\mathrm{pos}[i]$ with $A[\mathrm{pos}[i]] = i$.
+
+For every unordered pair $\{i,j\} \subset [s']$ with $x_i \ne x_j$ (non-parallel dual lines), compute their unique intersection point $(t_{ij}, z_{ij})$ where $t_{ij} = (y_j - y_i)/(x_j - x_i)$ and $z_{ij} = f_i(t_{ij})$, and record the tuple $(t_{ij}, z_{ij}, i, j)$.
+Sort all at most $\binom{s'}{2}$ intersection records lexicographically by $(t_{ij}, z_{ij})$ in $\Otilde((s')^2)$ time.
+
+We sweep $t$ from $-\infty$ to $+\infty$ through the sorted event abscissae and sorted query slopes $a_q$ in tandem.
+Between any two consecutive event abscissae, no two functions $f_i, f_j$ cross, so the array $A$ remains sorted in strictly ascending order of $f_i(t)$.
+Consider all event records sharing a common intersection point $(t_0, z_0)$, and collect the deduplicated set $S(t_0, z_0)$ of participating function indices from these records.
+Any two distinct functions meeting at $(t_0, z_0)$ cannot be parallel, so every pair in $S(t_0, z_0)$ generated an intersection record at $(t_0, z_0)$; thus $S(t_0, z_0)$ is the \emph{complete} set of functions passing through $(t_0, z_0)$.
+Immediately to the left of $t_0$ (at $t_0 - \eta$ for sufficiently small $\eta > 0$), all functions in $S(t_0, z_0)$ have values arbitrarily close to $z_0$ while all other functions have values strictly separated from $z_0$; moreover, $f_i(t_0 - \eta) = z_0 + \eta x_i$, so the functions in $S(t_0, z_0)$ occupy a contiguous subarray of $A$ in ascending order of $x_i$.
+Immediately to the right of $t_0$, we have $f_i(t_0 + \eta) = z_0 - \eta x_i$, which is the exact reverse order.
+Multiple distinct intersection points $(t_0, z_0)$ sharing the same abscissa $t_0$ involve pairwise disjoint subsets $S(t_0, z_0)$ occupying disjoint contiguous subarrays of $A$.
+Reversing each such contiguous subarray in $A$ (using $\mathrm{pos}$ to find its endpoints) and updating $\mathrm{pos}$ transforms $A$ into the exact ascending order at $t_0 + \eta$.
+Crucially, at $t_0$ itself, all functions in $S(t_0, z_0)$ share the same value $z_0$, so after processing all events with abscissa $t_{\mathrm{ev}} \le a_q$, the array $A$ is guaranteed to be sorted in nondecreasing order of $f_i(a_q)$ (even when $a_q$ coincides with an event abscissa or multiple queries share slope $a_q$).
+
+Therefore, when the sweep reaches query $q = (a_q, b_q)$ (after processing all events with $t_{\mathrm{ev}} \le a_q$), two binary searches on $A$ using $f_{A[\cdot]}(a_q)$ locate the exact contiguous interval of indices $i \in P'$ with $f_i(a_q) = b_q$ in $O(\log(s'+1))$ time.
+We add the interval length to $\mathrm{cnt}[q]$, and if $|W[q]| < k$, we copy up to $k - |W[q]|$ points from this interval into $W[q]$.
+
+An event point $(t_0, z_0)$ involving $r \ge 2$ functions generates $\binom{r}{2}$ intersection records, so collecting, deduplicating, locating endpoints, and reversing the subarray costs $\Otilde(r + \binom{r}{2})$, which is charged to those records.
+Hence one group of size $s'$ takes $\Otilde(s' + (s')^2 + m)$ time, excluding witness copies.
+Across all $\lceil s/h \rceil$ groups, each query $q$ receives at most $k$ witness copies in total, adding only $O(km)$ total work.
+All arithmetic uses $O_{C_1}(\log n)$-bit integers via exact cross-multiplication.
+Summing over all groups together with the initial sorts gives total time
+\begin{align*}
+  \Otilde_{C_1}\!\left(1 + s + m + km + \sum_{\text{group}} \big(s' + (s')^2 + m\big)\right)
+  &= \Otilde_{k,C_1}\!\left(1 + s + sh + m\lceil s/h\rceil + m\right) \\
+  &= \Otilde_{k,C_1}\!\left(1 + s + m + s\sqrt{m}\right).
+\end{align*}
+For $m = O(n^{2-\rho})$ with $0 < \rho \le 1$ and $s \le n$, this evaluates to $\Otilde_{k,C_1}(n^{2-\rho/2})$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:affine-pattern}}{Theorem 1.4}}\label{subsec:affine-proof}
+
+\thmaffine*
+
+To prove \Cref{thm:affine-pattern}, we isolate two deterministic subroutines: a bounded-output enumeration algorithm for $k$ Boolean tables each omitting one index (\Cref{prop:bounded-enum}) and a deterministic modulus-selection algorithm controlling both same-color collisions and false modular triples (\Cref{lem:mod-select}).
+
+\begin{proposition}[Bounded-Output Enumeration for Missing-Index Boolean Tables]\label{prop:bounded-enum}
+Fix an integer $k \ge 3$ and set $\alpha_k := \frac{1}{8\cdot 4096^{\lceil \log_2 k \rceil}}$.
+Given an integer $N \ge 2$, $k$ Boolean tables $Y_0,\dots,Y_{k-1}$ where $Y_i(x_{-i}) \in \{0,1\}$ is indexed by all $(k-1)$-tuples $x_{-i} \in \{0,\dots,N-1\}^{k-1}$ omitting coordinate $i$, and a nonnegative integer threshold $Z \le N^{O(1)}$, there is a deterministic algorithm on an $O(\log N)$-bit word RAM running in worst-case time
+\[
+  \Otilde_k\!\left(N^{k^2/(k+\alpha_k)} + Z\right)
+\]
+(where $\Otilde_k$ suppresses factors polynomial in $\log N$) that reports \emph{excess} if more than $Z$ tuples $x \in \{0,\dots,N-1\}^k$ satisfy $\bigwedge_{i=0}^{k-1} Y_i(x_{-i}) = 1$, and otherwise outputs all such tuples without duplicates.
+\end{proposition}
+
+\begin{lemma}[Deterministic Modulus Selection Controlling Collisions and False Triples]\label{lem:mod-select}
+Fix an integer $k \ge 3$, a constant $C > 0$, and a rational number $0 < \delta \le 1/100$.
+Given an integer $n \ge 2$, pairwise distinct integers $t_0,\dots,t_{k-1} \in [-n^C, n^C]$, and $k$ sets $A_0,\dots,A_{k-1} \subseteq [-n^C, n^C] \cap \Z$ each of size at most $n$ (not necessarily disjoint), define $b := t_1 - t_0$ and, for $2 \le i < k$,
+\[
+  R_i(x,y,z) := b z - (t_1 - t_i) x - (t_i - t_0) y.
+\]
+For any positive integer $m$, let $D(m)$ be the total number of ordered pairs of distinct elements in the same set $A_i$ ($0 \le i < k$) that are congruent modulo $m$, and let $F_i(m)$ be the number of triples $(x,y,z) \in A_0 \times A_1 \times A_i$ with $R_i(x,y,z) \ne 0$ and $m \mid R_i(x,y,z)$.
+
+Set $B := \lceil n^{(1+\delta)/k} \rceil$.
+There is a deterministic algorithm on an $O(\log n)$-bit word RAM running in time $\Otilde_{k,C,\delta}(n^{2-\delta})$ that outputs either \emph{insufficient primes} (which occurs for only finitely many $n$, depending on $k, C, \delta$) or $k$ distinct primes $p_0,\dots,p_{k-1} \le B$ coprime to every nonzero difference $t_i - t_j$ ($i \ne j$) together with a nonnegative integer $H$ such that $M := \prod_{j=0}^{k-1} p_j$ satisfies
+\[
+  n D(M) + \sum_{i=2}^{k-1} F_i(M) \le H = \Otilde_{k,C,\delta}(n^{2-\delta}).
+\]
+\end{lemma}
+
+\begin{proof}[Proof of \Cref{thm:affine-pattern} assuming \Cref{prop:bounded-enum} and \Cref{lem:mod-select}]
+We first construct the decision algorithm; witness recovery is then obtained by binary search.
+
+\paragraph{Step 1: Scalar encoding of $\Z^D$ vectors.}
+Set $b := t_1 - t_0 \ne 0$.
+A tuple $(x^{(0)},\dots,x^{(k-1)}) \in A_0 \times \dots \times A_{k-1}$ satisfies $x^{(i)} = a + t_i d$ for some $a, d \in \Q^D$ with $d \ne 0$ if and only if $x^{(0)} \ne x^{(1)}$ and
+\begin{equation}\label{eq:affine-char}
+  R_i(x^{(0)}, x^{(1)}, x^{(i)}) := b\, x^{(i)} - (t_1 - t_i)\, x^{(0)} - (t_i - t_0)\, x^{(1)} = 0
+  \qquad (2 \le i < k).
+\end{equation}
+Indeed, necessity follows by substituting $x^{(j)} = a + t_j d$, and sufficiency follows by setting $d := (x^{(1)} - x^{(0)}) / b \ne 0$ and $a := x^{(0)} - t_0 d$.
+
+Let $W := \max\!\left(1,\, \max_i |t_i|,\, \max_{i, x \in A_i} \|x\|_\infty\right) \le n^C$ and set $R := 12 W^2 + 1$.
+Encode each vector $x = (x_0,\dots,x_{D-1}) \in ([-W, W] \cap \Z)^D$ as the integer
+\[
+  \phi(x) := \sum_{j=0}^{D-1} x_j R^j.
+\]
+For any vectors $x^{(0)}, x^{(1)}, x^{(i)} \in [-W, W]^D$, every coordinate of $x^{(1)} - x^{(0)}$ has absolute value at most $2W < R$, and every coordinate of $R_i(x^{(0)}, x^{(1)}, x^{(i)})$ has absolute value at most $6 W^2 < R$.
+For any integer vector $r = (r_0,\dots,r_{D-1})$ with $\|r\|_\infty < R$, if $\sum_{j=0}^{D-1} r_j R^j = 0$, then reducing modulo $R$ forces $r_0 = 0$, and dividing by $R$ and inducting forces $r = 0$.
+By linearity of $\phi$, it follows that $\phi$ is injective on $([-W, W] \cap \Z)^D$ and preserves all relations~\eqref{eq:affine-char} identically.
+Moreover, $|\phi(x)| \le W R^D = n^{O_{D,C}(1)}$.
+Henceforth we work with the encoded scalar sets (still denoted $A_0,\dots,A_{k-1} \subseteq [-n^{C'}, n^{C'}] \cap \Z$ with $C' = O_{D,C}(1)$).
+
+\paragraph{Step 2: Modulus selection and collision removal.}
+Set $\eta := \frac{2\alpha_k}{k + \alpha_k}$ and $\delta := \delta_k = \eta/4$.
+Since $k \ge 3$ and $\alpha_k \le 1/(8\cdot 4096^2)$, we have $0 < \delta < 1/100$, so \Cref{lem:mod-select} applies with parameters $k, C', \delta$ and $B = \lceil n^{(1+\delta)/k} \rceil$.
+If \Cref{lem:mod-select} reports insufficient primes, then $n = O_{k,D,C}(1)$ is bounded; we simply enumerate all pairs $(x_0, x_1) \in A_0 \times A_1$ with $x_0 \ne x_1$, compute the unique rational candidate $x_i = \big((t_1 - t_i)x_0 + (t_i - t_0)x_1\big)/b$ for each $2 \le i < k$, and check whether every $x_i$ is an integer in $A_i$.
+
+Otherwise, we obtain $k$ distinct primes $p_0,\dots,p_{k-1} \le B$ coprime to every $t_i - t_j$ ($i \ne j$), their product $M = \prod_{j=0}^{k-1} p_j$, and an integer bound $H = \Otilde_{k,D,C}(n^{2-\delta})$ satisfying $n D(M) + \sum_{i=2}^{k-1} F_i(M) \le H$.
+Sort each $A_i$ for binary search, and bucket each $A_i$ by residue modulo $M$.
+Mark every element $x \in A_i$ whose residue bucket has size $v \ge 2$.
+Since $v \le v(v-1)$ for all $v \ge 2$, the total number of marked elements across all $k$ sets is at most $D(M)$.
+For each marked element $x \in A_i$, fix another color $j := (i+1) \bmod k$ and loop over all $y \in A_j$ with $y \ne x$: the pair $(x,y)$ uniquely determines a nonconstant rational affine function $f(t)$ with $f(t_i) = x$ and $f(t_j) = y$, and we test in $O_k(\log n)$ time whether $f(t_r) \in A_r$ for every $0 \le r < k$ (checking divisibility by $t_j - t_i$ and binary-searching $A_r$).
+If any check succeeds, immediately return YES.
+The total time for checking marked elements is $\Otilde_k(n + n D(M)) \le \Otilde_k(n + H) = \Otilde_{k,D,C}(n^{2-\delta})$.
+
+If no marked element belongs to a valid pattern, delete all marked elements from every $A_i$, leaving sets $A_i^\circ \subseteq A_i$ whose residues modulo $M$ form sets $S_i \subseteq \Z / M\Z$ in bijection with $A_i^\circ$.
+Store the inverse map $S_i \to A_i^\circ$ in sorted arrays for $O(\log n)$-time lookup.
+
+\paragraph{Step 3: Ring-of-primes CRT encoding into missing-index tables.}
+Consider the set of all \emph{modular solutions}: pairs $(a', d') \in (\Z / M\Z)^2$ such that $z_i := a' + t_i d' \in S_i$ for every $0 \le i < k$ (allowing $d' = 0$).
+Note that because $b = t_1 - t_0$ is a unit modulo $M$, $(z_0, z_1)$ uniquely determines $(a', d') \in (\Z/M\Z)^2$.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    vtx/.style={circle, draw, fill=blue!8, inner sep=2.2pt, minimum size=1.05cm, font=\small},
+    edge/.style={thick, DarkBlue},
+    elbl/.style={font=\footnotesize, fill=white, inner sep=1.5pt}
+  ]
+    \def\R{2.85}
+    \foreach \i/\ang/\lbl in {0/90/0, 1/18/1, 2/-54/2, 3/-126/3, 4/162/4} {
+      \node[vtx] (v\i) at (\ang:\R) {$y_{\lbl}$};
+    }
+    \draw[edge] (v0) -- node[elbl, above right=0pt and 2pt] {$p_0:\,(u_0,v_0)$} (v1);
+    \draw[edge] (v1) -- node[elbl, right=3pt] {$p_1:\,(u_1,v_1)$} (v2);
+    \draw[edge] (v2) -- node[elbl, below=3pt] {$p_2:\,(u_2,v_2)$} (v3);
+    \draw[edge] (v3) -- node[elbl, left=3pt] {$p_3:\,(u_3,v_3)$} (v4);
+    \draw[edge] (v4) -- node[elbl, above left=0pt and 2pt] {$p_4:\,(u_4,v_4)$} (v0);
+    \node[font=\scriptsize, align=center] at (0,0.05) {$y_i = (v_{i-1}, u_i)$\\[2pt]$z_i \bmod p_i = (t_i - t_{i+1}) v_i$\\[1pt]$z_i \bmod p_{i-1} = (t_i - t_{i-1}) u_{i-1}$};
+  \end{tikzpicture}
+  \caption{The ring-of-primes Chinese Remainder parameterization for $k = 5$. Each edge $(j, j+1)$ carries prime $p_j$ and variables $(u_j, v_j) \in \F_{p_j}^2$, which are split across its two endpoints so vertex $i$ holds $y_i = (v_{i-1}, u_i)$. Evaluating $z_i = a' + t_i d'$ annihilates both $u_i$ (modulo $p_i$) and $v_{i-1}$ (modulo $p_{i-1}$), making $z_i \bmod M$ completely independent of $y_i$.}
+  \label{fig:prime-cycle}
+\end{figure}
+
+Arrange the indices $0, 1, \dots, k-1$ around a cycle (indices taken modulo $k$), assigning prime $p_j$ to edge $(j, j+1)$ and introducing variables $u_j, v_j \in \F_{p_j}$ (see \Cref{fig:prime-cycle}).
+For each $0 \le j < k$, define
+\[
+  (a', d') \bmod p_j := u_j(-t_j, 1) + v_j(-t_{j+1}, 1).
+\]
+The $2 \times 2$ transition matrix $\begin{pmatrix} -t_j & -t_{j+1} \\ 1 & 1 \end{pmatrix}$ has determinant $t_{j+1} - t_j \not\equiv 0 \pmod{p_j}$, so $(u_j, v_j) \mapsto (a', d') \bmod p_j$ is a bijection on $\F_{p_j}^2$.
+Grouping the variables by vertex into labels $y_i := (v_{i-1}, u_i) \in \F_{p_{i-1}} \times \F_{p_i}$ ($0 \le i < k$), the Chinese Remainder Theorem gives a bijection between label tuples $(y_0,\dots,y_{k-1})$ and all pairs $(a', d') \in (\Z/M\Z)^2$.
+Crucially, for any $0 \le i, j < k$,
+\[
+  z_i \bmod p_j = (a' + t_i d') \bmod p_j \equiv (t_i - t_j)\, u_j + (t_i - t_{j+1})\, v_j \pmod{p_j}.
+\]
+When $j = i$, the coefficient of $u_i$ is $t_i - t_i = 0$; when $j = i - 1$, the coefficient of $v_{i-1}$ is $t_i - t_i = 0$; and for $j \notin \{i-1, i\}$, neither $u_j$ nor $v_j$ belongs to $y_i$.
+Therefore, $z_i \bmod M$ depends \emph{only} on $y_{-i}$ (the $(k-1)$-tuple obtained by omitting $y_i$).
+
+Each vertex label $y_i$ takes $p_{i-1} p_i \le B^2$ valid values.
+Set $N := B^2$ (note $N \ge 2$) and pad each coordinate domain to $\{0,\dots,N-1\}$.
+For each $0 \le i < k$, construct the Boolean table $Y_i(y_{-i})$ that equals $1$ if and only if all $k-1$ visible coordinates in $y_{-i}$ are valid labels and the resulting CRT-reconstructed residue $z_i \bmod M$ belongs to $S_i$.
+Since $k \ge 3$, every invalid coordinate $y_r$ is visible to at least two tables $Y_i$ ($i \ne r$) and thus eliminated.
+Hence the tuples $y \in \{0,\dots,N-1\}^k$ satisfying $\bigwedge_{i=0}^{k-1} Y_i(y_{-i}) = 1$ correspond bijectively to all modular solutions $(a', d') \in (\Z/M\Z)^2$.
+Precomputing the CRT basis $(M/p_j) \cdot ((M/p_j)^{-1} \bmod p_j)$ via extended Euclidean algorithm, each entry of $Y_i$ takes $O_k(\log n)$ time via constant-many modular operations and one binary search in $S_i$, so building all $k$ tables takes $\Otilde_k(N^{k-1})$ time.
+
+\paragraph{Step 4: Bounded-output enumeration and soundness.}
+Every true unmarked solution $(x_0,\dots,x_{k-1}) \in A_0^\circ \times \dots \times A_{k-1}^\circ$ satisfies $R_i(x_0, x_1, x_i) = 0$ for $2 \le i < k$; since $b$ is invertible modulo $M$, setting $d' := b^{-1}(x_1 - x_0) \bmod M$ and $a' := x_0 - t_0 d' \bmod M$ gives $a' + t_i d' \equiv x_i \pmod M$ for all $i$, yielding a modular solution.
+
+Conversely, lift each modular solution $(a', d')$ uniquely to $(x_0,\dots,x_{k-1}) \in A_0^\circ \times \dots \times A_{k-1}^\circ$ via $x_i \equiv a' + t_i d' \pmod M$.
+Every lifted tuple falls into one of three disjoint categories:
+\begin{enumerate}[label=(\alph*)]
+  \item a true nonconstant integer solution ($x_0 \ne x_1$ and $R_i(x_0,x_1,x_i) = 0$ for all $2 \le i < k$);
+  \item a constant integer tuple ($x_0 = x_1 = \dots = x_{k-1}$): there are at most $|A_0^\circ| \le n$ such modular solutions, because $(x_0, x_1)$ uniquely determines $(z_0, z_1)$ and hence $(a', d')$;
+  \item a false modular solution for which $R_i(x_0, x_1, x_i) \ne 0$ for some $2 \le i < k$: mapping this modular solution to $(i^*, (x_0, x_1, x_{i^*}))$ where $i^*$ is the smallest such index sends it injectively (since $(x_0, x_1)$ determines $(a', d')$) into the triples counted by $\sum_{i=2}^{k-1} F_i(M) \le H$.
+\end{enumerate}
+Hence there are at most $H + n$ modular solutions that are \emph{not} true nonconstant integer solutions.
+Set $Z := \min(H + n, N^k)$ (capping at $N^k$ never changes the output since $\{0,\dots,N-1\}^k$ has only $N^k$ tuples, and ensures $Z \le N^k$ unconditionally for all $n \ge 2$).
+
+Invoke \Cref{prop:bounded-enum} on $Y_0,\dots,Y_{k-1}$ with threshold $Z$.
+If \Cref{prop:bounded-enum} reports excess, there must exist at least one true nonconstant integer solution, so return YES.
+Otherwise, \Cref{prop:bounded-enum} lists all modular solutions; lift each one to $(x_0,\dots,x_{k-1}) \in A_0^\circ \times \dots \times A_{k-1}^\circ$ and test $x_0 \ne x_1$ and $R_i(x_0,x_1,x_i) = 0$ ($2 \le i < k$) directly, returning YES if any passes and NO otherwise.
+
+\paragraph{Running time and witness recovery.}
+Recall $N = B^2 = \Theta(n^{2(1+\delta)/k})$ and $Z = \min(H + n, N^k) \le N^k$ with $Z = \Otilde_{k,D,C}(n^{2-\delta})$.
+Because $\alpha_k < 1$, we have $k - 1 < k^2 / (k + \alpha_k)$, so the table-building cost $\Otilde_k(N^{k-1})$ is dominated by the main term of \Cref{prop:bounded-enum}:
+\[
+  N^{k^2/(k+\alpha_k)}
+  = O_k\!\left(n^{(1+\delta)\cdot \frac{2k}{k+\alpha_k}}\right)
+  = O_k\!\left(n^{(1+\delta)(2-\eta)}\right)
+  = O_k\!\left(n^{2 - 2\delta - 4\delta^2}\right)
+  = O_k(n^{2-\delta}),
+\]
+using $\eta = \frac{2\alpha_k}{k+\alpha_k} = 4\delta$.
+Combining all steps gives $\Otilde_{k,D,C}(n^{2-\delta_k})$ worst-case decision time.
+All integers, indices, and rational thresholds fit in $O_{k,D,C}(\log n)$ bits.
+
+Finally, whenever the decision algorithm returns YES, we recover a witness by binary search: iterating $i = 0, 1, \dots, k-1$, while $|A_i| > 1$ we split $A_i$ into two halves $A_i = A_i' \sqcup A_i''$ and run the decision algorithm on $(A_0,\dots,A_i',\dots,A_{k-1})$ (keeping the same positions $t_0,\dots,t_{k-1}$ and size parameter $n$), retaining $A_i'$ if it returns YES and $A_i''$ otherwise.
+After at most $k \lceil \log_2 n \rceil$ calls, every $A_i$ is reduced to a single point $x^{(i)}$, from which $d = (x^{(1)} - x^{(0)}) / b$ and $a = x^{(0)} - t_0 d$ are recovered in $O_D(1)$ time.
+\end{proof}
+
+\subsection{Deterministic Modulus Selection}\label{subsec:mod-select}
+
+\begin{proof}[Proof of \Cref{lem:mod-select}]
+We construct the candidate prime set, greedily choose $k$ primes via a computable proxy for the error count, and evaluate the proxy using Karatsuba cyclic convolution.
+
+\paragraph{Candidate primes and divisor count.}
+List all primes up to $B = \lceil n^{(1+\delta)/k} \rceil$ using the sieve of Eratosthenes in $O(B \log\log B) = \Otilde(B)$ time, and remove any prime dividing any nonzero position difference $t_i - t_j$ ($0 \le i < j < k$).
+Let $\mathcal{P}$ be the remaining set of $J := |\mathcal{P}|$ candidate primes.
+
+Let $W := \max\!\left(1,\, \max_i |t_i|,\, \max_{i, x \in A_i} |x|\right) \le n^C$.
+Every nonzero difference $t_i - t_j$, every nonzero difference of distinct elements in the same $A_i$, and every nonzero residual $R_i(x,y,z)$ has absolute value at most $6 W^2$, and therefore has at most
+\[
+  L := \lceil \log_2(6 W^2 + 1) \rceil = O_C(\log n)
+\]
+distinct prime factors.
+At most $\binom{k}{2} L$ primes are discarded for dividing some $t_i - t_j$.
+By \Cref{lem:prime-lower}, there are $\Omega(B / \log B)$ primes at most $B$, so for all sufficiently large $n$ we have $J = \Omega_{k,C,\delta}(B / \log n)$ and in particular $J \ge k$.
+If $J < k$, the algorithm outputs \emph{insufficient primes} and halts (this occurs only for finitely many $n$).
+Assume henceforth that $J \ge k$.
+
+\paragraph{Greedy prime selection.}
+For any modulus $m'$, define the computable score
+\[
+  \Phi(m') := n D(m') + \sum_{i=2}^{k-1} T_i(m'),
+\]
+where $T_i(m') := \#\{(x,y,z) \in A_0 \times A_1 \times A_i : m' \mid R_i(x,y,z)\}$.
+Notice that $T_i(m') = F_i(m') + T_i^*$, where $T_i^* := \#\{(x,y,z) \in A_0 \times A_1 \times A_i : R_i(x,y,z) = 0\}$ is the true integer solution count, which is completely independent of $m'$.
+Setting $\Psi(m') := n D(m') + \sum_{i=2}^{k-1} F_i(m')$, we have $\Phi(m') = \Psi(m') + \sum_{i=2}^{k-1} T_i^*$, so minimizing $\Phi(m')$ is equivalent to minimizing the unseen error $\Psi(m')$.
+
+Initialize $m := 1$.
+For $r = 1,\dots,k$, evaluate $\Phi(mp)$ for every remaining unused candidate prime $p \in \mathcal{P}$, select a prime $p_{r-1}$ minimizing $\Phi(mp)$, remove $p_{r-1}$ from $\mathcal{P}$, and update $m \gets m p_{r-1}$.
+Since each chosen prime $p$ is coprime to the previous modulus $m$, an error counted in $\Psi(m)$ (either a same-color pair $x \ne x'$ or a false triple with $R_i(x,y,z) \ne 0$) persists in $\Psi(mp)$ if and only if $p$ divides that nonzero integer.
+Each such nonzero integer is divisible by at most $L$ primes in $\mathcal{P}$.
+Averaging over the at least $J - k + 1$ remaining candidates in round $r$ gives
+\[
+  \min_{p} \Psi(mp) \le \frac{L}{J - k + 1}\, \Psi(m).
+\]
+Initially $\Psi(1) \le n \cdot k n^2 + (k-2) n^3 \le 2k n^3$.
+Hence after $k$ rounds, $M = \prod_{j=0}^{k-1} p_j$ satisfies
+\[
+  \Psi(M) \le H := \left\lceil 2k n^3 \left(\frac{L}{J - k + 1}\right)^k \right\rceil.
+\]
+Since $k$ is fixed, $H$ is computable exactly in $O_{k,C}(1)$ word operations, and since $J = \Omega_{k,C,\delta}(B/\log n)$ and $B^k \ge n^{1+\delta}$, we obtain $H = \Otilde_{k,C,\delta}(n^3 / B^k + 1) = \Otilde_{k,C,\delta}(n^{2-\delta})$.
+
+\paragraph{Evaluating $\Phi(m')$ via Karatsuba convolution.}
+To evaluate $\Phi(m')$ for a candidate $m' = mp \le B^k$:
+\begin{itemize}
+  \item For $D(m')$, bucket each $A_i$ by residue modulo $m'$ and sum $v'(v' - 1)$ over all buckets of size $v'$. This takes $O_k(n + m')$ time.
+  \item For each $T_i(m')$ ($2 \le i < k$), build multiplicity arrays $f, g, h$ of length $m'$ counting elements of $A_0, A_1, A_i$ with $(t_1 - t_i)x \bmod m'$, $(t_i - t_0)y \bmod m'$, and $bz \bmod m'$, respectively (without deduplicating residues).
+  View $f$ and $g$ as polynomials of degree less than $m'$ over $\Z / (n^2 + 1)\Z$.
+  Pad to the smallest power of two at least $m'$ and multiply $f$ and $g$ using Karatsuba's divide-and-conquer algorithm~\cite{KO63} in $O((m')^{\log_2 3})$ ring operations modulo $n^2 + 1$.
+  Fold coefficients by degree modulo $m'$ and take canonical representatives in $\{0,\dots,n^2\}$: since every entry of the true integer cyclic convolution is at most $|A_0||A_1| \le n^2 < n^2 + 1$, this recovers the exact cyclic convolution with no wraparound.
+  Taking the integer dot product with $h$ returns $T_i(m')$ exactly.
+\end{itemize}
+All scoring and convolution arithmetic operates on $O_{k,C}(\log n)$-bit integers, while computing the threshold $B = \lceil n^{(1+\delta)/k} \rceil$ via exact rational powers uses $O_{k,\delta}(\log n)$-bit integers (overall $O_{k,C,\delta}(\log n)$ bits).
+Across $k$ rounds and at most $B$ candidates per round, using $m' \le B^k$ and $3^5 = 243 < 256 = 2^8$ (so $\log_2 3 < 8/5$), the total running time is
+\[
+  \Otilde_{k,C,\delta}\!\left(B\big(n + (B^k)^{\log_2 3}\big)\right)
+  \le \Otilde_{k,C,\delta}\!\left(n^{1 + (1+\delta)/k} + n^{(1+\delta)(1/k + 8/5)}\right)
+  = O_{k,C,\delta}(n^{2-\delta}),
+\]
+since for $k \ge 3$ and $0 < \delta \le 1/100$ we have $1 + (1+\delta)/k \le 1 + 101/300 < 199/100 \le 2-\delta$ and $(1+\delta)(1/k + 8/5) \le (101/100)(29/15) < 199/100 \le 2-\delta$.
+\end{proof}
+
+\subsection{Bounded-Output Enumeration for Missing-Index Boolean Tables}\label{subsec:bounded-enum}
+
+We next prove \Cref{prop:bounded-enum}, adapting the dyadic bucketing and deterministic XOR-shift separation technique of Bringmann and Gorbachev~\cite[Section~5 and Appendix~B]{BG26} with an explicit stopping threshold $Z$, assuming our self-contained rectangular $h$-wise product lemma (\Cref{lem:rect-product}).
+
+\begin{lemma}[Fixed-Dimensional Rectangular $h$-Wise Products]\label{lem:rect-product}
+Fix an integer $h \ge 2$, and set $t := \lceil \log_2 h \rceil$ and $\alpha_h := \frac{1}{8 \cdot 4096^t}$.
+Given integers $N \ge 2$, $2 \le Q \le N^{O(1)}$, $1 \le m \le N^{\alpha_h}$, and $h$ tables $Y_1,\dots,Y_h$ modulo $Q$ where $Y_i(x_{-i}, u) \in \Z / Q\Z$ is indexed by $x_{-i} \in \{0,\dots,N-1\}^{h-1}$ and $0 \le u < m$, there is a deterministic algorithm on an $O(\log N)$-bit word RAM running in time $\Otilde_h(N^h)$ (suppressing $\polylog N$ factors) that computes
+\[
+  \sum_{u=0}^{m-1} \prod_{i=1}^h Y_i(x_{-i}, u) \pmod{Q}
+\]
+for all $x \in \{0,\dots,N-1\}^h$.
+Here $Q$ need not be prime.
+\end{lemma}
+
+\begin{proof}[Proof of \Cref{prop:bounded-enum} assuming \Cref{lem:rect-product}]
+First replace $Z$ by $\min(Z, N^k)$ (which leaves the specification unchanged since there are at most $N^k$ tuples in total, and guarantees $Z \le N^k$), and replace $N$ with the smallest power of two at least $N$ (at most doubling $N$), setting $Y_i(x_{-i}) := 0$ whenever any visible coordinate of $x_{-i}$ lies outside the original range.
+Because $k \ge 3$, every out-of-bounds coordinate is visible to at least two tables, so the solution set is unchanged.
+Padding the tables costs $O_k(N^{k-1})$, which is within budget since $\alpha_k < 1$ implies $k - 1 < k^2/(k+\alpha_k)$.
+
+Let $s$ be the smallest power of two satisfying $s \ge N^{k/(k+\alpha_k)}$ (note $2 \le s \le N$ since $N \ge 2$ is a power of two and $k/(k+\alpha_k) < 1$).
+We proceed through dyadic levels $L = s, 2s, 4s, \dots, N$.
+At level $L$, partition each coordinate range $\{0,\dots,N-1\}$ into $L$ consecutive intervals of length $N/L$, indexing boxes by $c = (c_0,\dots,c_{k-1}) \in \{0,\dots,L-1\}^k$.
+Call a box \emph{nonempty} if it contains at least one solution $x$ with $\bigwedge_i Y_i(x_{-i}) = 1$.
+At the initial level $L = s$, the candidate set $\mathcal{C}$ consists of all $s^k$ boxes.
+After determining which boxes in $\mathcal{C}$ are nonempty at level $L$, if the number of nonempty boxes exceeds $Z$, immediately report \emph{excess} and halt (valid since boxes at level $L$ are pairwise disjoint).
+Otherwise, if $L = N$, the nonempty boxes are precisely all solutions; return them.
+If $L < N$, form the next level's candidate set $\mathcal{C}$ as the $2^k$ children of every nonempty box at level $L$ (so $|\mathcal{C}| \le 2^k Z$ for every level $L > s$).
+If $\mathcal{C}$ is empty at any level, return the empty list.
+
+\paragraph{Batch box queries via XOR shifts.}
+Fix a level $L$ and a power of two $b$ with $s \le b \le L$.
+Write each box coordinate $c_i \in \{0,\dots,L-1\}$ as $c_i = b q_i + v_i$ with $q_i \in \{0,\dots,L/b-1\}$ and $v_i \in \{0,\dots,b-1\}$.
+Given an arbitrary shift vector $e(q) \in \{0,\dots,b-1\}^k$ for every $q \in \{0,\dots,L/b-1\}^k$, define the folding map $\pi(c) := v \oplus e(q) \in \{0,\dots,b-1\}^k$, where $\oplus$ denotes coordinatewise bitwise XOR.
+Note that for each fixed $q$, $v \mapsto v \oplus e(q)$ is a bijection on $\{0,\dots,b-1\}^k$.
+
+We claim that in $\Otilde_k(b^k)$ deterministic time we can test, simultaneously for all $y \in \{0,\dots,b-1\}^k$, whether $\pi^{-1}(y)$ contains at least one nonempty box.
+Indeed, let the inner index be $w = (q, r)$ with $q \in \{0,\dots,L/b-1\}^k$ and $r \in \{0,\dots,N/L-1\}^k$.
+Each point $x$ inside a box of $\pi^{-1}(y)$ is uniquely parameterized by $(y, w)$ via
+\[
+  x_i = \big(b q_i + (y_i \oplus e_i(q))\big) \frac{N}{L} + r_i \qquad (0 \le i < k).
+\]
+Notice that $x_i$ depends only on $y_i$ and $w$, so $Y'_i(y_{-i}, w) := Y_i(x_{-i})$ depends only on $y_{-i}$ and $w$.
+The inner dimension is
+\[
+  m := (L/b)^k (N/L)^k = (N/b)^k \le (N/s)^k \le b^{\alpha_k},
+\]
+because $b \ge s \ge N^{k/(k+\alpha_k)}$ implies $b^{k+\alpha_k} \ge N^k$.
+Set modulus $Q := m + 1 \le N^{\alpha_k} + 1$.
+Applying \Cref{lem:rect-product} with outer side $b \ge 2$, inner dimension $m \le b^{\alpha_k}$, and modulus $Q$ computes $\sum_w \prod_{i=0}^{k-1} Y'_i(y_{-i}, w) \pmod{Q}$ for all $y \in \{0,\dots,b-1\}^k$ in $\Otilde_k(b^k)$ time (and constructing the tables $Y'_i$ takes $O_k(b^{k-1} m) = O_k(b^{k-1+\alpha_k}) = O_k(b^k)$ time).
+Since the true integer sum over $w$ lies in $\{0,\dots,m\}$, it is nonzero modulo $Q$ if and only if $\pi^{-1}(y)$ contains a nonempty box.
+
+At the initial level $L = s$, taking $b = s$ and zero shifts resolves all $s^k$ boxes in $\Otilde_k(s^k)$ time.
+At each subsequent level $L > s$, choose $b$ to be the smallest power of two with $b \ge s$ and $b^k \ge 2|\mathcal{C}|$, capped at $L$.
+Then $b^k = O_k(s^k + |\mathcal{C}|) = O_k(s^k + Z)$.
+If $b = L$, zero shifts resolve all candidates in one call.
+
+\paragraph{Deterministic XOR-shift separation.}
+Assume $b < L$, so $b^k \ge 2|\mathcal{C}|$.
+Maintain the set $\mathcal{U} \subseteq \mathcal{C}$ of candidates at level $L$ whose status is still unresolved (initially $\mathcal{U} = \mathcal{C}$).
+In each round, we deterministically choose shifts $\{e(q)\}$ such that at least $|\mathcal{U}|/2$ boxes $c \in \mathcal{U}$ are \emph{isolated} from all other boxes in $\mathcal{C}$, meaning $\pi(c) \ne \pi(c')$ for every $c' \in \mathcal{C} \setminus \{c\}$.
+Because every box outside $\mathcal{C}$ is already known to be empty, an isolated box $c \in \mathcal{U}$ is nonempty if and only if $\pi^{-1}(\pi(c))$ contains a nonempty box, which the batch query decides for all isolated boxes simultaneously.
+We then remove all isolated boxes from $\mathcal{U}$ (leaving $\mathcal{C}$ unchanged so that previously resolved nonempty boxes cannot contaminate later rounds) and repeat until $\mathcal{U} = \emptyset$.
+
+To select $\{e(q)\}$ in a round, encode each image $y \in \{0,\dots,b-1\}^k$ as a $(k \log_2 b)$-bit string and determine the shift bits of all blocks $q \in \{0,\dots,L/b-1\}^k$ one bit position $p = 1,\dots,k\log_2 b$ at a time.
+Consider the set of ordered colliding pairs $(c, c') \in \mathcal{U} \times \mathcal{C}$ with $q(c) \ne q(c')$ whose image prefixes on the first $p - 1$ bits match.
+Initially ($p = 0$), there are at most $|\mathcal{U}||\mathcal{C}|$ such pairs.
+At bit position $p$, initialize two counter arrays $\mathrm{cnt}_{\mathcal{U}}$ and $\mathrm{cnt}_{\mathcal{C}}$ indexed by $p$-bit prefixes (size $2^p \le b^k$) to zero, and iterate over blocks $q$ in a fixed order.
+Let $\mathcal{U}_q$ and $\mathcal{C}_q$ be the subsets of $\mathcal{U}$ and $\mathcal{C}$ in block $q$.
+For each of the two choices $\beta \in \{0,1\}$ for the $p$-th bit of $e(q)$, compute the number of surviving pairs between block $q$ and all earlier blocks $q' < q$:
+\[
+  \mathrm{col}(q, \beta) := \sum_{c \in \mathcal{U}_q} \mathrm{cnt}_{\mathcal{C}}[\mathrm{pref}_{p,\beta}(c)] + \sum_{c' \in \mathcal{C}_q} \mathrm{cnt}_{\mathcal{U}}[\mathrm{pref}_{p,\beta}(c')],
+\]
+where $\mathrm{pref}_{p,\beta}(c)$ is the $p$-bit image prefix of $c$ under shift bit $\beta$.
+For every pair $(c, c')$ between $q$ and an earlier $q' < q$ whose $(p-1)$-bit prefixes matched, the $p$-th bit of $c'$ is already fixed, so its $p$-th bit matches that of $c$ for \emph{exactly one} choice of $\beta \in \{0,1\}$.
+Hence $\mathrm{col}(q, 0) + \mathrm{col}(q, 1)$ equals the exact number of previously surviving ordered pairs between $q$ and earlier blocks.
+Choosing $\beta \in \{0,1\}$ minimizing $\mathrm{col}(q, \beta)$ keeps at most half of them, and we then increment $\mathrm{cnt}_{\mathcal{U}}$ and $\mathrm{cnt}_{\mathcal{C}}$ for all boxes in $\mathcal{U}_q$ and $\mathcal{C}_q$.
+Because every pair $(c, c')$ with $q(c) \ne q(c')$ is counted at $\max(q(c), q(c'))$, the total number of surviving ordered pairs drops by at least a factor of $2$ at every bit position $p$.
+
+After all $k \log_2 b$ bits are fixed, at most $|\mathcal{U}||\mathcal{C}| / b^k \le |\mathcal{U}|/2$ ordered colliding pairs remain.
+Since boxes within the same block $q$ never collide, every non-isolated box $c \in \mathcal{U}$ participates in at least one surviving pair, so at most $|\mathcal{U}|/2$ boxes in $\mathcal{U}$ fail to be isolated.
+At least $|\mathcal{U}|/2$ boxes are therefore resolved in each round, taking at most $\lceil \log_2(|\mathcal{C}|+1) \rceil = O_k(\log N)$ rounds per level.
+Each bit position takes $O_k(b^k + |\mathcal{C}| + (L/b)^k) = O_k(b^k)$ time (since $(L/b)^k \le m \le b^{\alpha_k} \le b^k$), and counting images modulo $b^k$ identifies all isolated boxes in $O_k(b^k)$ time.
+Summing over $O_k(\log N)$ bits per round, $O_k(\log N)$ rounds per level, and $O(\log N)$ levels yields total time $\Otilde_k(s^k + Z) = \Otilde_k(N^{k^2/(k+\alpha_k)} + Z)$.
+\end{proof}
+
+\subsection{Self-Contained Fixed-Dimensional Rectangular \texorpdfstring{$h$}{h}-Wise Products}\label{subsec:rect-prod}
+
+We now prove \Cref{lem:rect-product}, giving a self-contained fixed-dimensional adaptation of Kintali's bit-pairing and subset-convolution recursion~\cite[Section~5]{Kin26}.
+
+\begin{proof}[Proof of \Cref{lem:rect-product}]
+If $m = 1$, direct evaluation over all $x \in \{0,\dots,N-1\}^h$ takes $O_h(N^h)$ ring operations modulo $Q$.
+Assume $m \ge 2$.
+We first solve a recursive bit-indexed formulation over the commutative ring $\Z/Q\Z$.
+
+\paragraph{Recursive subproblem.}
+Let $j \ge 0$ be an integer and set $K := 2^j$ and $H_j := 4096^j$.
+Suppose we are given $K$ outer words of $\ell$ bits each and an inner index $u \in \{0,1\}^a$ ($a \ge 1$).
+For every $u \in \{0,1\}^a$, there is a specified \emph{omitted-bit set} $S_u \subseteq [\ell]$ of size $|S_u| \ge s$, where
+\begin{equation}\label{eq:omitted-cond}
+  s \ge H_j a.
+\end{equation}
+We are given $K$ factor tables over $\Z/Q\Z$: for each $i \in [K]$ and $u \in \{0,1\}^a$, the $i$-th factor table depends on all bits of the other $K - 1$ outer words and only on the bits of the $i$-th outer word in $[\ell] \setminus S_u$, stored indexed by its visible bits.
+Our goal is to compute, for every $K$-tuple of $\ell$-bit outer words, the sum over all $u \in \{0,1\}^a$ of the product of the $K$ factors modulo $Q$.
+We prove by induction on $j$ that this can be solved deterministically in $2^{K\ell} \poly(K\ell, \log Q)$ time (with implicit constants depending only on the initial $j$).
+
+Recall that for a table $f$ indexed by subsets of a $w$-element ground set, the \emph{zeta transform} $(Zf)(D) := \sum_{J \subseteq D} f(J)$ is computed in $O((w+1) 2^w)$ ring operations by iterating over elements $e \in [w]$ and updating $f(D) \gets f(D) + f(D \setminus \{e\})$ for all $D \ni e$; reversing the updates with subtraction computes the exact inverse transform $Z^{-1}$ in the same time.
+
+\paragraph{Base case ($j = 0$, $K = 1$).}
+Here $H_0 = 1$, so $s \ge a$.
+Identify each $\ell$-bit word with its support $D \subseteq [\ell]$.
+Initialize an output table $T[J] := 0$ for all $J \subseteq [\ell]$.
+For each $u \in \{0,1\}^a$, let $V_u := [\ell] \setminus S_u$ ($|V_u| \le \ell - s$), apply the inverse zeta transform to the visible table $Y_1(\cdot, u)$ over subsets of $V_u$ to obtain coefficients $c_{u,J}$ ($J \subseteq V_u$), and add $c_{u,J}$ to $T[J]$.
+Finally, apply one full zeta transform to $T$ over $[\ell]$.
+For every $D \subseteq [\ell]$, since $J \subseteq V_u$ implies $(J \subseteq D \iff J \subseteq D \cap V_u)$, we obtain
+\[
+  (ZT)(D) = \sum_{u \in \{0,1\}^a} \sum_{J \subseteq D \cap V_u} c_{u,J} = \sum_{u \in \{0,1\}^a} Y_1(D \cap V_u, u).
+\]
+The total number of ring operations is $O((\ell+1)(2^{a + \ell - s} + 2^\ell)) = O((\ell+1) 2^\ell)$ because $s \ge a$.
+
+\paragraph{Inductive step ($j \ge 1$): separating indices and prefixes.}
+Set $D := 32a$, $d := 2D = 64a$, and $r := d - 1 = 64a - 1$.
+Note that $s \ge 4096 a > d > r$, so $\ell \ge s > r$.
+We use the following elementary Hamming-distance tail bound: for a uniformly random string in $\{0,1\}^w$, its Hamming distance $X$ to any fixed string satisfies $\mathbb{E}[2^{-X}] = (3/4)^w$, so by Markov's inequality,
+\[
+  \Pr(X < w/4) = \Pr(2^{-X} > 2^{-w/4}) \le 2^{w/4}(3/4)^w = \big(2^{-1/8} \cdot 2^{3/8} \cdot 3/4\big)^w \le 2^{-w/8},
+\]
+since $2^3 \cdot 3^8 = 52488 < 65536 = 4^8$.
+We use this purely as a counting bound and construct all combinatorial objects deterministically by greedy enumeration:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Index sets $W_u \subseteq [d]$.}
+  Partition $[d]$ into $D$ disjoint pairs.
+  Greedily pick $2^a$ strings in $\{0,1\}^D$ with pairwise Hamming distance at least $D/4$: at each step, fewer than $2^a \cdot 2^{-D/8} = 2^{a - 4a} < 1$ fraction of $\{0,1\}^D$ is excluded, so greedy search always succeeds.
+  For each $u \in \{0,1\}^a$, let $W_u \subseteq [d]$ select one element from each of the $D$ pairs according to its string.
+  Then $|W_v \setminus W_u| \ge D/4 = 8a$ for all $u \ne v$.
+
+  \item \emph{Hitting family $\mathcal{C} \subseteq 2^{[d]}$ of size $2^r$.}
+  For a uniform random subset $C \subseteq [d]$, the probability that $C$ misses $W_v \setminus W_u$ for some $u \ne v$ is at most $2^{2a} \cdot 2^{-D/4} = 2^{2a - 8a} < 1/2$.
+  Enumerating all $2^d$ subsets of $[d]$, we collect the first $2^r = 2^{d-1}$ subsets $C$ that intersect $W_v \setminus W_u$ for every $u \ne v$, and index $\mathcal{C}$ bijectively by $\{0,1\}^r$.
+
+  \item \emph{Suffix-splitting masks $B_C$.}
+  For each $u \in \{0,1\}^a$, set $E_u := S_u \cap \{r+1,\dots,\ell\}$, so $|E_u| \ge s - r$.
+  Greedily choose for each $C \in \mathcal{C}$ a binary string $B_C \in \{0,1\}^{\ell - r}$ (indexed by $\{r+1,\dots,\ell\}$) whose restriction to every $E_u$ has Hamming distance at least $|E_u|/4$ from $B_{C'}|_{E_u}$ for every previously chosen $C' \in \mathcal{C}$.
+  At each step, the excluded fraction is at most $|\mathcal{C}| \cdot 2^a \cdot 2^{-(s-r)/8} = 2^{r + a - (s-r)/8} < 1$, since $s \ge 4096 a$ and $r < 64 a$ give $(s-r)/8 > 504 a > 65 a > r + a$.
+\end{enumerate}
+The deterministic greedy construction costs at most $(2^{D+2a} + 2^{d+2a} + 2^{\ell+r+a}) \poly(K\ell)$ time.
+Because $K \ge 2$ and $\ell \ge s \ge 4096 a > d + 2a > r + a > D + 2a$, all three exponents are strictly less than $K\ell$.
+
+\paragraph{Pairing, disjoint subset convolution, and cancellation.}
+Pair the $K$ outer words into $(x_1, y_1),\dots,(x_{K/2}, y_{K/2})$.
+Iterate over all $2^{(K-1)r}$ choices for the $r$-bit prefixes of all words other than $x_1$.
+Fix one such prefix assignment and identify the $r$-bit prefix of $x_1$ with $C \in \mathcal{C}$.
+Represent the remaining $K(\ell - r)$ suffix bits as $K/2$ words $z_1,\dots,z_{K/2}$ of length $\ell' := 2(\ell - r)$, with coordinates indexed by $(e, \beta) \in \{r+1,\dots,\ell\} \times \{0,1\}$, decoded under $C \in \mathcal{C}$ via the suffix permutation
+\[
+  x_i(e) := z_i\big(e,\, B_C(e)\big),
+  \qquad
+  y_i(e) := z_i\big(e,\, 1 - B_C(e)\big)
+  \qquad (r < e \le \ell,\; 1 \le i \le K/2).
+\]
+Write $F_i(C, u)$ and $G_i(C, u)$ for the decoded factor values corresponding to $x_i$ and $y_i$ (suppressing the dependence on $z$), and set $F(C, u) := \prod_{i=1}^{K/2} F_i(C, u)$ and $G(C, u) := \prod_{i=1}^{K/2} G_i(C, u)$.
+Our objective for the fixed $(K-1)$ prefixes is to compute $\sum_{u \in \{0,1\}^a} F(C, u) G(C, u)$ for all $C \in \mathcal{C}$ and all $z \in (\{0,1\}^{\ell'})^{K/2}$.
+
+For every $U \subseteq [d]$ and every $V \subseteq [d]$, compute across all $z$ the sums
+\[
+  A(U) := \sum_{\substack{u \in \{0,1\}^a,\, C_1 \in \mathcal{C} \\ C_1 \cap W_u = U}} F(C_1, u),
+  \qquad
+  A'(V) := \sum_{\substack{u \in \{0,1\}^a,\, C_2 \in \mathcal{C} \\ C_2 \setminus W_u = V}} G(C_2, u).
+\]
+For a fixed $U$, $A(U)$ is a $(K/2)$-word recursive subproblem with inner index $(u, C_1)$ of length $a + r$: whenever $C_1 \cap W_u = U$, every factor $F_i(C_1, u)$ omits the exact same bit positions $\{(e, B_{C_1}(e)) : e \in E_u\}$ of its own word $z_i$ (at least $s - r$ bits); whenever $C_1 \cap W_u \ne U$, we set all factors to $0$ and take all $\ell'$ bits as omitted.
+(Note that $F_1(C_1, u)$ may ignore any bits of $C_1$ lying in $S_u$ since $C_1$ is part of the inner index.)
+Symmetrically, each $A'(V)$ is a $(K/2)$-word recursive subproblem whose valid factors $G_i(C_2, u)$ omit $\{(e, 1 - B_{C_2}(e)) : e \in E_u\}$.
+
+Next, for each $z \in (\{0,1\}^{\ell'})^{K/2}$, compute the disjoint subset convolution
+\[
+  J(C) := \sum_{U \sqcup V = C} A(U) A'(V) \pmod{Q}
+  \qquad \text{for all } C \in \mathcal{C}.
+\]
+This is computed over polynomials in $(\Z/Q\Z)[w]$ of degree at most $2d$ by forming the ranked zeta transforms of $A(U) w^{|U|}$ and $A'(V) w^{|V|}$, multiplying pointwise in $(\Z/Q\Z)[w]$, applying the inverse zeta transform, and reading the coefficient of $w^{|C|}$ at each $C \in \mathcal{C}$: the pointwise product at $L$ sums over $U \cup V \subseteq L$, the inverse transform restricts to $U \cup V = C$, and the degree $|U| + |V| = |C|$ enforces disjointness $U \cap V = \emptyset$.
+For each $z$, this costs $2^d \poly(d)$ ring operations.
+
+Fix $C \in \mathcal{C}$.
+Any term in $J(C)$ arises from some $(u, C_1)$ in $A(U)$ and $(v, C_2)$ in $A'(V)$ with $U = C_1 \cap W_u$, $V = C_2 \setminus W_v$, and $U \sqcup V = C$.
+Then $C = U \cup V \subseteq W_u \cup ([d] \setminus W_v) = [d] \setminus (W_v \setminus W_u)$, which contradicts the hitting property of $\mathcal{C}$ unless $u = v$.
+When $u = v$, $U \subseteq W_u$ and $V \subseteq [d] \setminus W_u$ are automatically disjoint, so $U \sqcup V = C$ holds if and only if
+\begin{equation}\label{eq:conv-cond}
+  C_1 \cap W_u = C \cap W_u
+  \qquad\text{and}\qquad
+  C_2 \setminus W_u = C \setminus W_u,
+\end{equation}
+and every triple $(u, C_1, C_2)$ satisfying~\eqref{eq:conv-cond} contributes exactly once to $J(C)$.
+The terms with $C_1 = C_2$ satisfy $C_1 = (C_1 \cap W_u) \cup (C_1 \setminus W_u) = C$, giving precisely the target sum $\sum_u F(C, u) G(C, u)$.
+
+To subtract the extraneous terms ($C_1 \ne C_2$), we solve for each $C \in \mathcal{C}$ one $(K/2)$-word recursive subproblem with inner index $(u, C_1, C_2)$ of length $a' := a + 2r \le 129 a$, whose $i$-th factor is $F_i(C_1, u) G_i(C_2, u)$ when~\eqref{eq:conv-cond} and $C_1 \ne C_2$ hold (and $0$ otherwise).
+For any valid $(u, C_1, C_2)$ with $C_1 \ne C_2$, whenever $e \in E_u$ satisfies $B_{C_1}(e) \ne B_{C_2}(e)$, we have $B_{C_1}(e) = 1 - B_{C_2}(e)$, so \emph{both} $F_i(C_1, u)$ and $G_i(C_2, u)$ omit the exact same coordinate $(e, B_{C_1}(e))$ of $z_i$.
+By property~(3) of $\{B_C\}$, the number of such common omitted coordinates is at least
+\[
+  s' \ge \frac{|E_u|}{4} \ge \frac{s - r}{4} \ge \frac{s}{8} \ge \frac{4096^j}{8}\, a = 512 \cdot 4096^{j-1} a \ge H_{j-1} a',
+\]
+verifying~\eqref{eq:omitted-cond} for all children (and similarly for $A(U), A'(V)$, which have $a+r \le a'$ and omitted count $\ge s - r \ge s'$).
+
+\paragraph{Recursive volume and table construction.}
+At any node, each input table has at most $2^{a + K\ell - s} \le 2^{K\ell}$ entries; building each child's visible table fills omitted bits with zero, decodes according to the child's prefix, and performs one or two table lookups into the parent tables (validity of omitted bits guarantees the value is independent of the zero-fill).
+Across all $2^{(K-1)r}$ prefix choices, the combined output volume of all $2^d + 2^d + 2^r$ recursive children is
+\[
+  2^{(K-1)r} \big(2 \cdot 2^d + 2^r\big) 2^{K(\ell - r)} = 2^{K\ell - r} \cdot 5 \cdot 2^r = 5 \cdot 2^{K\ell},
+\]
+and the total convolution cost across all prefixes and $z$ is $2^{(K-1)r} 2^{K(\ell-r)} \cdot 2^d \poly(d) = 2 \cdot 2^{K\ell} \poly(d)$.
+Since $K' \ell' = K(\ell - r) \le K\ell$ and the recursion depth $j$ is fixed, induction yields total time $2^{K\ell} \poly(K\ell, \log Q)$.
+
+\paragraph{Reduction from general $h$ to $T = 2^{\lceil \log_2 h \rceil}$.}
+Set $T := 2^t$, so $h \le T < 2h$ and $0 \le T - h < h$.
+Since $2 \le m \le N^{\alpha_h}$ with $\alpha_h = 1/(8 \cdot 4096^t)$, we have $\log_2 N \ge 8 \cdot 4096^t \ge 32768$.
+Set $b := \lceil \log_2 m \rceil \ge 1$ and $L := \lfloor (\log_2 N)/2 \rfloor$.
+Then $b \le 2 \log_2 m \le 2 \alpha_h \log_2 N = \frac{\log_2 N}{4 \cdot 4096^t}$, whence
+\[
+  H_t b = 4096^t b \le \frac{\log_2 N}{4} < \frac{\log_2 N}{2} - 1 < L.
+\]
+Partition the first $T - h$ outer indices of $\{0,\dots,N-1\}^h$ into chunks of length $2^{2L}$ and the remaining $2h - T \ge 1$ outer indices into chunks of length $2^L$.
+Because $2^{2L} \le N$, the padded volume along each index is $\lceil N / 2^{2L} \rceil \cdot 2^{2L} \le 2N$ (or $\lceil N / 2^L \rceil \cdot 2^L \le 2N$), so the sum of chunk volumes over all chunk combinations is at most $(2N)^h$.
+
+For each fixed chunk combination, represent each $2^{2L}$-chunk index by two $L$-bit words and each $2^L$-chunk index by one $L$-bit word, giving $2(T-h) + (2h-T) = T = 2^t$ outer words of length $L$.
+Assign each original factor $Y_i$ to the first $L$-bit word representing index $i$, and assign the constant-$1$ factor to the second $L$-bit word (if any) of index $i$.
+Each original factor $Y_i$ sets its value to $0$ whenever any index $i' \ne i$ (all of whose words are visible to $Y_i$) falls out of $\{0,\dots,N-1\}$; since $h \ge 2$, every out-of-bounds tuple is zeroed by at least one factor.
+Pad the inner index $u \in \{0,\dots,m-1\}$ to $\{0,1\}^b$ (setting factors to $0$ for $u \ge m$).
+At this root, every factor omits all $L$ bits of its assigned word, so $s = L \ge H_t b$, and the recursive algorithm computes the chunk in $2^{TL} \poly(TL, \log Q)$ time.
+Summing $2^{TL}$ over all chunk combinations gives at most $(2N)^h$, and since $TL = O_h(\log N)$ and $\log Q = O(\log N)$, the total word-RAM running time is $\Otilde_h(N^h)$.
+\end{proof}

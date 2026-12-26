@@ -1,0 +1,218 @@
+\section{Star Counting and an Elementary Algorithm for \texorpdfstring{$1 \le c < 3/2$}{1 <= c < 3/2}}\label{sec:small-coords}
+
+This section serves two purposes.
+First, in \Cref{subsec:star-counting}, we prove our reusable star-counting bound (\Cref{lem:star-counting}) controlling the number of light congruence edges that avoid heavy low-degree curves---a key ingredient for \emph{both} \Cref{thm:small-coords} and the general large-coordinate decomposition in \Cref{sec:short-gcd}.
+Second, in \Cref{subsec:curve-lattice,subsec:small-coords-proof}, we prove an elementary $O_D(U^{2/3})$ bound on lattice points on plane curves (\Cref{lem:curve-lattice-bound}) and combine it with \Cref{lem:star-counting} and \Cref{thm:spanning-tree} to obtain the self-contained small-coordinate algorithm of \Cref{thm:small-coords}.
+
+\subsection{Star-Counting Bound on Light Congruence Edges}\label{subsec:star-counting}
+
+The following lemma adapts the star-counting argument of Dutta, Polak, and Schmidt~\cite[Section~7.3]{DPS26}, relaxing global curve-size restrictions to edge-level avoidance of heavy curves so that it applies directly to cross-group edges in \Cref{sec:short-gcd} as well as to all edges in \Cref{subsec:small-coords-proof}.
+
+\begin{lemma}[Star-Counting Bound Avoiding Heavy Curves]\label{lem:star-counting}
+Fix real constants $A, K \ge 1$ and $0 < \theta, \gamma \le 1$, and set
+\[
+  r := \left\lceil \left(\frac{100 A}{\theta}\right)^2 \right\rceil,
+  \qquad
+  d := \lceil \sqrt{2r} \rceil,
+  \qquad
+  D := 2d.
+\]
+Let $n \ge 2$, let $P \subseteq ([-n^A, n^A] \cap \Z)^2$ be a set of at most $n$ distinct integer points, and let $E \subseteq \{(p,q) \in P^2 : p \ne q\}$ be a set of ordered pairs of distinct points, each equipped with a positive integer label $v(p,q)$ dividing both $|p_x - q_x|$ and $|p_y - q_y|$.
+Assume that:
+\begin{enumerate}[label=(\arabic*)]
+  \item For every point $p \in P$ and every positive integer $v$, at most $K n^{1-\theta}$ edges $(p,q) \in E$ have label $v(p,q) = v$.
+  \item For every polynomial $f \in \Q[X,Y]$ irreducible over $\Q$ with $1 \le \deg f \le D$, if $\{p \in P : f(p) = 0\}$ has size strictly greater than $K n^{1-\gamma}$, then no edge $(p,q) \in E$ has both $f(p) = 0$ and $f(q) = 0$.
+\end{enumerate}
+Then $|E| = O_{A, K, \theta, \gamma}(n^{2 - \gamma/(2r)})$.
+\end{lemma}
+
+\begin{proof}
+By enlarging the implicit constant for bounded $n$, we may assume $n$ is sufficiently large in terms of $A, K, \theta, \gamma$.
+Suppose for the sake of contradiction that $e := |E| \ge n^{2 - \gamma/(2r)}$.
+
+\paragraph{Step 1: Finding a leaf tuple with many high-LCM centers.}
+For each $p \in P$, let $e_p$ be the out-degree of $p$ in $E$.
+Count ordered $r$-stars $(p; q_1,\dots,q_r)$ with $(p, q_i) \in E$ for all $1 \le i \le r$ (allowing repeated leaves $q_i$).
+Padding with zeros up to $n$ terms and applying convexity of $x \mapsto x^r$, the total number of such stars is
+\[
+  \sum_{p \in P} e_p^r \ge n (e/n)^r \ge n^{r + 1 - \gamma/2}.
+\]
+Set $W := n^{\theta r / 2}$, and consider first those stars whose label least common multiple
+\[
+  m := \lcm\big(v(p,q_1),\dots,v(p,q_r)\big)
+\]
+satisfies $m < W$.
+We specify every such star by choosing the center $p$ (at most $n$ choices), choosing $m < W$ (at most $W$ choices), choosing $r$ positive divisors $v_1,\dots,v_r \mid m$ (at most $\tau(m)^r = n^{o(1)}$ choices by \Cref{lem:divisor-bound}, since $r$ and $\theta r / 2$ are fixed), and finally choosing each leaf $q_i$ with $(p,q_i) \in E$ and $v(p,q_i) = v_i$ (at most $K n^{1-\theta}$ choices each by assumption~(1)).
+Thus the number of stars with $m < W$ is at most
+\[
+  n \cdot W \cdot n^{o(1)} \cdot (K n^{1-\theta})^r = K^r n^{r + 1 - \theta r / 2 + o(1)}.
+\]
+Since $r \ge (100 A / \theta)^2$ and $A \ge 1, \theta \le 1, \gamma \le 1$, we have $\theta r \ge 10000 > \gamma$, so for sufficiently large $n$ strictly fewer than half of all stars have $m < W$.
+Consequently, at least $\frac{1}{2} n^{r + 1 - \gamma/2}$ stars satisfy $\lcm(v(p,q_1),\dots,v(p,q_r)) \ge W$.
+Since there are at most $n^r$ ordered $r$-tuples $(q_1,\dots,q_r) \in P^r$, averaging fixes a single tuple $(q_1,\dots,q_r) \in P^r$ and a set $S \subseteq P$ of at least $\frac{1}{2} n^{1 - \gamma/2}$ distinct centers $p$ such that $(p, q_i) \in E$ for all $i \in [r]$ and $\lcm(v(p,q_1),\dots,v(p,q_r)) \ge W$.
+
+\paragraph{Step 2: Low-height polynomial vanishing on the leaves.}
+Set $U := \lceil n^A \rceil \ge 2$.
+Consider all polynomials $\sum_{0 \le i, j < d} c_{ij} X^i Y^j$ with integer coefficients $c_{ij} \in \{0,\dots,U^{6d} - 1\}$.
+There are $U^{6 d^3}$ such polynomials.
+At any point $q \in [-U, U]^2$, every such polynomial evaluates to an integer of absolute value at most $d^2 U^{6d} U^{2d - 2} \le d^2 U^{8d}$, taking at most $(2d^2 + 1) U^{8d}$ values.
+Since $2d^2 + 1 \le 2^{2d} \le U^{2d}$ for all $d \ge 1$ and $U \ge 2$, the number of distinct evaluation vectors on $(q_1,\dots,q_r)$ is at most $(U^{10 d})^r = U^{10 d r}$.
+Because $d = \lceil \sqrt{2r} \rceil$, we have $d^2 \ge 2r$ and hence $6 d^3 \ge 12 d r > 10 d r$.
+By the pigeonhole principle, two distinct polynomials take identical values at every $q_i$; their difference is a nonzero polynomial $F \in \Z[X,Y]$ of total degree at most $2d - 2 < D$ with $\|F\|_\infty < U^{6d}$ vanishing at $q_1,\dots,q_r$.
+
+Factor $F$ in $\Q[X,Y]$ and normalize each irreducible factor to be a primitive polynomial in $\Z[X,Y]$.
+By Gauss's lemma, the product of primitive integer polynomials is primitive, so $F$ equals a nonzero integer times the product of these primitive irreducible factors.
+Let $F_0 \in \Z[X,Y]$ be the product of those primitive irreducible factors of $F$ that vanish on at least one leaf $q_i$, and write $F = F_0 F_1$ with $F_1 \in \Z[X,Y] \setminus \{0\}$ (hence $\|F_1\|_\infty \ge 1$).
+Because $F(q_1) = 0$, $F_0$ is nonconstant, and every leaf $q_1,\dots,q_r$ is still a zero of $F_0$.
+
+\paragraph{Step 3: Height preservation and congruence forcing.}
+On the finite-dimensional real vector space of bivariate polynomials of total degree at most $D$, the product of two unit spheres under $\|\cdot\|_\infty$ is compact and the continuous map $(f, g) \mapsto \|fg\|_\infty$ is strictly positive there, so there exists a constant $c_D > 0$ depending only on $D$ such that $\|fg\|_\infty \ge c_D \|f\|_\infty \|g\|_\infty$ for all $f, g$ of degree at most $D$.
+Applying this to $F = F_0 F_1$ with $\|F_1\|_\infty \ge 1$ gives $\|F_0\|_\infty \le c_D^{-1} \|F\|_\infty < c_D^{-1} U^{6d}$.
+Therefore, for every point $p \in P$,
+\[
+  |F_0(p)| \le \binom{D+2}{2} \|F_0\|_\infty U^D = O_D(U^{6d+D}) = O_{A,D}(n^{8Ad}).
+\]
+Since $r \ge 10000$, we have $d = \lceil \sqrt{2r} \rceil \le 2\sqrt{r}$, and hence
+\[
+  8 A d \le 16 A \sqrt{r} < 50 A \sqrt{r} \le \frac{\theta \sqrt{r}}{2} \cdot \sqrt{r} = \frac{\theta r}{2}.
+\]
+Thus $|F_0(p)| < n^{\theta r / 2} = W$ for all $p \in P$ once $n$ is sufficiently large.
+
+Now take any center $p \in S$.
+For every $i \in [r]$, since $v(p, q_i)$ divides both $p_x - q_{i,x}$ and $p_y - q_{i,y}$ and $F_0 \in \Z[X,Y]$, we have
+\[
+  F_0(p) \equiv F_0(q_i) = 0 \pmod{v(p, q_i)}.
+\]
+Hence $\lcm(v(p,q_1),\dots,v(p,q_r)) \mid F_0(p)$.
+Because the left-hand side is at least $W > |F_0(p)|$, we must have $F_0(p) = 0$.
+Therefore, every $p \in S$ vanishes on some irreducible factor $g$ of $F_0$.
+By definition of $F_0$, that factor $g$ also vanishes on some leaf $q_i$, and $(p, q_i) \in E$.
+By assumption~(2), every such irreducible factor $g$ contains at most $K n^{1-\gamma}$ points of $P$.
+Since $F_0$ has at most $\deg F_0 < D$ irreducible factors, we conclude that $|S| \le D K n^{1-\gamma}$, contradicting $|S| \ge \frac{1}{2} n^{1-\gamma/2}$ for sufficiently large $n$.
+\end{proof}
+
+\subsection{An Elementary Lattice-Point Bound on Plane Curves}\label{subsec:curve-lattice}
+
+In the small-coordinate regime $1 \le c < 3/2$, we do not need heavy curve extraction or the Bombieri--Pila theorem~\cite{BP89}; the following elementary grid-and-shift bound (in the spirit of Jarn\'ik's $O(U^{2/3})$ bound~\cite{Jar26}) suffices.
+
+\begin{lemma}[Grid-and-Shift Lattice-Point Bound]\label{lem:curve-lattice-bound}
+Fix a positive integer $D$.
+Let $U \ge 1$ and $P \subseteq [0, U]^2 \cap \Z^2$ be a point set such that every real line contains at most $L$ points of $P$.
+Then for every nonzero polynomial $F \in \R[X,Y]$ of total degree at most $D$,
+\[
+  \#\{p \in P : F(p) = 0\} \le D L + O_D(U^{2/3}),
+\]
+where the implicit constant depends only on $D$ (and not on the coefficients of $F$).
+Moreover, each irreducible factor $f \in \R[X,Y]$ of degree $d \ge 2$ individually has at most $O_D(U^{2/3})$ integer zeros in $[0, U]^2$ with no line hypothesis.
+\end{lemma}
+
+\begin{proof}
+Factor $F$ into irreducible polynomials over $\R[X,Y]$.
+Each linear factor contributes at most $L$ points of $P$, a nonzero constant has no zeros, and there are at most $D$ factors in total.
+It therefore suffices to prove that any irreducible polynomial $f \in \R[X,Y]$ of degree $d \ge 2$ has $O_d(U^{2/3})$ integer zeros in $[0, U]^2$.
+
+Assume $f$ has at least one real zero.
+First, $f$ cannot vanish identically on any real line $\ell$: after an affine change of coordinates making $\ell$ the line $X = 0$, vanishing on $X = 0$ would imply $X \mid f$, contradicting irreducibility since $d \ge 2$.
+Thus every real line intersects $\{f = 0\}$ in at most $d$ points.
+In particular, $\partial_Y f \not\equiv 0$ (otherwise $f \in \R[X]$ would vanish on a vertical line through any real zero).
+Since $f$ is irreducible and $\deg(\partial_Y f) < d$, $f$ and $\partial_Y f$ are coprime in $\R[X,Y]$, so by \Cref{lem:bezout} they have at most $d(d-1)$ common real zeros.
+
+Set $w := \lceil U^{1/3} \rceil$ and cover $[0, U]^2$ by the grid of $\lceil U/w \rceil \times \lceil U/w \rceil$ closed squares of side length $w$ aligned with the origin.
+The $O(1 + U/w)$ horizontal and vertical grid lines each intersect $\{f = 0\}$ in at most $d$ points, contributing $O_d(1 + U/w)$ boundary intersection points, each belonging to at most $4$ squares.
+Now consider any grid square $Q$ whose boundary contains no zero of $f$, yet whose interior contains a zero of $f$.
+Since $Q \cap \{f = 0\}$ is nonempty and compact, it has a point $p^* = (x^*, y^*)$ with maximum $x$-coordinate, necessarily in the interior of $Q$.
+We claim that $\partial_Y f(p^*) = 0$: otherwise, moving slightly up and down from $p^*$ along $x = x^*$ produces two interior points where $f$ takes opposite signs, and by continuity $f$ still takes opposite signs slightly to the right at $x^* + \eta$ inside $Q$, yielding a zero of $f$ in $Q$ with $x$-coordinate $x^* + \eta > x^*$ by the intermediate value theorem, contradicting the maximality of $x^*$.
+Since the interiors of distinct grid squares are disjoint, there are at most $d(d-1)$ such squares.
+Combining boundary-intersecting and interior-only squares, at most $O_d(1 + U/w)$ grid squares contain a zero of $f$.
+
+Assign every integer zero of $f$ in $[0, U]^2$ to one grid square containing it, and pick one \emph{base point} in each nonempty square (at most $O_d(1 + U/w)$ base points in total).
+Every non-base integer zero $q$ in a square with base point $p$ satisfies $q = p + v$ for a nonzero integer vector $v \in \Z^2$ with $\|v\|_\infty \le w$.
+Fix any such nonzero vector $v$.
+Then $p$ is a common zero of $f(X,Y)$ and $f_v(X,Y) := f((X,Y) + v)$.
+We claim $f$ and $f_v$ are coprime in $\R[X,Y]$: since $f$ and $f_v$ are both irreducible of the same degree $d$ and share the exact same degree-$d$ homogeneous part, failing to be coprime would force $f_v \equiv f$.
+In that case, starting from any real zero $p_0$ of $f$, every point $p_0 + j v$ ($j \in \Z_{\ge 0}$) would be a zero of $f$, forcing $f$ to vanish on the entire line $p_0 + \R v$, a contradiction.
+By \Cref{lem:bezout}, each of the $(2w+1)^2 - 1$ vectors $v$ admits at most $d^2$ base points $p$, and $(p, v)$ uniquely determines $q = p + v$.
+Summing base and non-base points yields at most
+\[
+  O_d\!\left(1 + \frac{U}{w} + w^2\right) = O_d(U^{2/3})
+\]
+integer zeros in $[0, U]^2$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:small-coords}}{Theorem 1.3}}\label{subsec:small-coords-proof}
+
+\thmsmallcoords*
+
+\begin{proof}
+If $n < k$, return NO immediately.
+Fix a rational number $c'$ such that $c < c' < 3/2$, and define the fixed rational parameters
+\[
+  \gamma := 1 - \frac{2c'}{3} > 0,
+  \qquad
+  \xi := \frac{\delta_k}{4(k-1)},
+  \qquad
+  \theta := \frac{\xi}{3},
+\]
+where $\delta_k$ is the exponent from \Cref{thm:spanning-tree}.
+Set $U := \lceil n^{c'} \rceil$, $t := \lfloor n^{1-\gamma} \rfloor = \lfloor n^{2c'/3} \rfloor$, and $t_\theta := \lceil n^{1-\theta} \rceil$, all computed exactly via integer powers and binary search; for bounded $n$ (say below the threshold where $U/t \ge 1$ and $U \le n^2$), solve the instance by brute force in $O_{k,c}(1)$ time.
+Assume $n$ is above this fixed threshold.
+
+\paragraph{Step 1: Short-direction enumeration stopping at $k$.}
+Enumerate all nonzero integer direction vectors $u = (u_x, u_y) \in \Z^2$ with $0 < \|u\|_\infty \le \lfloor U/t \rfloor$.
+For each $u$, sort $P$ by the integer key $u_x p_y - u_y p_x$ and scan maximal equal-key runs, which are precisely the intersections of $P$ with lines parallel to $u$.
+If any run has length at least $k$, return its first $k$ points as a witness and halt; otherwise continue (never halting on runs of length $3$).
+Note that $(0,1)$ is included, so vertical lines are covered.
+Since $t \ge n^{1-\gamma}/2$ and $U \le 2n^{c'}$, there are $O((U/t)^2) = O(n^{2c'/3}) = O(n^{1-\gamma})$ directions, so this step runs in $\Otilde(n (U/t)^2) = \Otilde(n^{2-\gamma})$ time.
+
+Assume Step~1 did not find a witness.
+Consider any line $\ell$ containing at least two points of $P$, with primitive integer direction $u = (u_x, u_y)$.
+If $\|u\|_\infty \le \lfloor U/t \rfloor$, then $u$ was scanned in Step~1, so $|P \cap \ell| \le k - 1$.
+Otherwise, $\|u\|_\infty > U/t$.
+Since $P \subseteq [0, U]^2$, any two points $p = p_* + \lambda_1 u$ and $q = p_* + \lambda_2 u$ in $P \cap \ell$ satisfy
+\[
+  h(p,q) = |\lambda_1 - \lambda_2| \le \frac{U}{\|u\|_\infty} < t,
+\]
+and consequently $|P \cap \ell| \le t$.
+Therefore, every real line contains at most $L := \max(k-1, t) = O_k(n^{1-\gamma})$ points of $P$, and every $k$-collinear subset $S \subseteq P$ (if one still exists) must lie on a line with $\|u\|_\infty > U/t$ and thus satisfy $1 \le h(p,q) < t$ for every pair of distinct points $p, q \in S$.
+
+\paragraph{Step 2: Heavy moduli $G$ and light-modulus pairs $E$.}
+Initialize empty lists $G$ and $E$.
+For each integer $v = 1, 2, \dots, t$, sort $P$ by the residue pair $(p_x \bmod v, p_y \bmod v)$ to partition $P$ into congruence classes modulo $v$.
+If some class has size at least $t_\theta = \lceil n^{1-\theta} \rceil$, classify $v$ as \emph{heavy} and append $v$ to $G$.
+Otherwise, classify $v$ as \emph{light}, and for every congruence class modulo $v$, append all unordered pairs of distinct points in that class to $E$.
+Finally, sort and deduplicate $E$.
+
+Excluding the output and deduplication of $E$, scanning all $t$ moduli takes $\Otilde(nt) = \Otilde(n^{2-\gamma})$ time.
+To bound $|G|$, note that every heavy $v \in G$ has a congruence class of size at least $n^{1-\theta}$, contributing $\Omega(n^{2-2\theta})$ distinct unordered pairs $\{p,q\} \subset P$ with $v \mid h(p,q)$.
+Since every distinct pair has $h(p,q) \le U \le n^2$ and hence $\tau(h(p,q)) = n^{o(1)}$ positive divisors by \Cref{lem:divisor-bound}, double counting over all $\binom{n}{2}$ pairs yields
+\[
+  |G| \le n^{2\theta + o(1)} = O_k(n^\xi),
+\]
+because $2\theta = 2\xi/3 < \xi$.
+
+To bound $|E|$, orient each unordered pair in the deduplicated set $E$ in both directions and label each directed edge $(p,q)$ by $h(p,q)$.
+Whenever $(p,q)$ is present in $E$, it was emitted at some light modulus $v \mid h(p,q)$.
+Because every congruence class modulo $h(p,q)$ is contained in a congruence class modulo $v$, its size is strictly less than $n^{1-\theta}$; hence for every $p \in P$ and positive integer $h$, at most $n^{1-\theta}$ outgoing edges from $p$ in $E$ have label $h$, verifying assumption~(1) of \Cref{lem:star-counting} with $K = 1$.
+Now set $A := 2$, $r := \lceil (200/\theta)^2 \rceil$, and $D := 2\lceil \sqrt{2r} \rceil$ in \Cref{lem:star-counting}.
+By \Cref{lem:curve-lattice-bound} and the line bound $L = O_k(n^{1-\gamma})$, every nonzero polynomial $f \in \Q[X,Y]$ of degree at most $D$ has at most
+\[
+  D L + O_D(U^{2/3}) = O_{D,k}(n^{1-\gamma}) + O_D(n^{2c'/3}) = O_{D,k}(n^{1-\gamma})
+\]
+zeros in $P$.
+Taking $K = K(D, k) \ge 1$ large enough makes assumption~(2) of \Cref{lem:star-counting} hold vacuously, so \Cref{lem:star-counting} gives $m := |E| = O_{k,c}(n^{2-\rho})$, where $\rho := \gamma/(2r) > 0$.
+Before deduplication, each pair $\{p,q\} \in E$ is emitted at most once per divisor $v \mid h(p,q)$, i.e., at most $n^{o(1)}$ times, so emitting and deduplicating $E$ takes $O_{k,c}(n^{2-\rho+o(1)})$ time.
+
+\paragraph{Step 3: Spanning-tree detection.}
+Invoke \Cref{thm:spanning-tree} on $P, G, E$ with $A = 2$ and $C_0 = 2$.
+Any returned witness consists of $k$ distinct collinear points of $P$.
+Conversely, if $P$ still contains a $k$-collinear subset $S$ after Step~1, then either $S$ contains a pair in $E$ (condition~(i) of \Cref{thm:spanning-tree}), or no pair of $S$ lies in $E$.
+In the latter case, every pair $\{p,q\} \subset S$ satisfies $1 \le h(p,q) < t$; since $\{p,q\}$ was not emitted to $E$ when scanning $v = h(p,q)$, the modulus $h(p,q)$ must have been heavy, so $h(p,q) \in G$.
+Thus the $G$-step graph on $S$ is a complete graph (in particular connected, condition~(ii)), and \Cref{thm:spanning-tree} is guaranteed to return a witness.
+
+Because $|G| = O_k(n^\xi)$ with $(k-1)\xi = \delta_k/4$ and $|E| = O_{k,c}(n^{2-\rho})$, Step~3 runs in time
+\[
+  \Otilde_{k,c}\!\left(n^{2 - \delta_k + (k-1)\xi} + n^{2 - \rho/2}\right)
+  = \Otilde_{k,c}\!\left(n^{2 - 3\delta_k/4} + n^{2 - \rho/2}\right).
+\]
+Choosing $\eps'_{k,c} := \min(\delta_k/2, \rho/4) > 0$ absorbs all polylogarithmic and $n^{o(1)}$ factors and completes the proof.
+\end{proof}

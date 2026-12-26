@@ -1,0 +1,221 @@
+\section{Technical Overview and Top-Down Proof of \texorpdfstring{\Cref{thm:main}}{Theorem 1.2}}\label{sec:overview}
+
+In this section, we first pinpoint the three concrete barriers that prevent $3$-collinearity algorithms from directly resolving $\Coll{k}$ for $k \ge 4$, then introduce the three mechanisms that overcome them, and finally state our three milestone theorems and assemble the full proof of \Cref{thm:main}.
+
+\subsection{Why \texorpdfstring{$k = 3$}{k = 3} Techniques Stall at \texorpdfstring{$k \ge 4$}{k >= 4}}\label{subsec:barriers}
+
+Let $P \subseteq \{0,\dots,\lfloor n^c\rfloor\}^2$ be a set of $n$ distinct integer points.
+For any two distinct points $p = (p_x, p_y)$ and $q = (q_x, q_y)$ in $\Z^2$, define their \emph{step length}
+\[
+  h(p,q) := \gcd(|p_x - q_x|, |p_y - q_y|) \ge 1.
+\]
+If a line $\ell$ passes through at least two integer points, then $\ell$ has a primitive integer direction vector $u = (u_x, u_y) \in \Z^2$ with $\gcd(|u_x|, |u_y|) = 1$, and fixing a base point $p_* \in \ell \cap \Z^2$, every integer point $p \in \ell \cap \Z^2$ takes the form $p = p_* + \lambda_p u$ with $\lambda_p \in \Z$.
+Crucially, for any two distinct points $p, q \in \ell \cap \Z^2$, the step length equals the exact integer spacing along $u$:
+\begin{equation}\label{eq:step-spacing}
+  h(p,q) = |\lambda_p - \lambda_q|.
+\end{equation}
+For $k = 3$, three distinct collinear points $p_0, p_1, p_2$ with $\lambda_0 < \lambda_1 < \lambda_2$ satisfy the single linear relation
+\[
+  (\lambda_2 - \lambda_1)\, p_0 + (\lambda_1 - \lambda_0)\, p_2 = (\lambda_2 - \lambda_0)\, p_1,
+\]
+whose coefficients are determined by just two step lengths $g_1 = h(p_0, p_1)$ and $g_2 = h(p_1, p_2)$.
+Once almost all pairs have step lengths confined to a short list $G$ of size $n^\xi$, guessing $(g_1, g_2) \in G^2$ immediately turns $3$-collinearity into a weighted integer $\ThreeSUM$ instance~\cite{DPS26,Yin26}.
+
+Moving to fixed $k \ge 4$ runs into three distinct obstructions:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Prescribed non-uniform spacings and multi-point detection.}
+  Any $k$-collinear subset $S = \{p_0,\dots,p_{k-1}\}$ determines $k$ unknown integer positions $\lambda_0,\dots,\lambda_{k-1}$ along $u$.
+  Even given a short list $G$ containing step lengths $h(p_i, p_j)$, $\ThreeSUM$ tests only three points at a time, whereas $\AP{k}$ algorithms assume equally spaced positions $t_i = i$.
+  Here the positions $t_i$ are arbitrary distinct integers of polynomial magnitude that vary with each guess from $G$.
+  Moreover, for cross-group witnesses, we only guarantee $h(p_i,p_j) \in G$ for \emph{cross-group} pairs, not pairs inside the same curve group.
+
+  \item \emph{Within-group existence is insufficient for $k \ge 4$.}
+  For arbitrary fixed $c \ge 1$, points can cluster densely on low-degree algebraic curves, where pairwise GCDs need not belong to a short list.
+  For $k = 3$, once points are partitioned into disjoint groups lying on $\Q$-irreducible curves of bounded degree $d \le D$, finding a collinear triple inside a single curve group is a pure existence problem solved by block-pair collinearity queries on convex chains~\cite{Yin26}.
+  For $k \ge 4$, discovering that a curve group contains a collinear triple says nothing about whether any line meets the group in $k$ points.
+  Worse, a cubic ($d = 3$) can contain $\Theta(m^2)$ collinear triples, so naive triple enumeration would be quadratic---yet for $k \ge 4$ we must distinguish $d=1$, $d \in \{2,3\}$, and $d \ge 4$ cleanly.
+
+  \item \emph{Factoring-free extraction of large prime-power GCDs.}
+  When $c \ge 3/2$, we cannot scan all moduli $v \le n^c$ to find heavy congruence classes.
+  Instead, low-height polynomials vanishing on small point blocks yield subquadratic-bit-length congruence records divisible by every prime $p \mid h(p_i, p_j)$.
+  Extracting large prime-power factors of $h(p_i,p_j)$ without factoring integers---and without relying on external algebraic number-field machinery---requires tracking how multiple large primes merge and split across congruence classes as coordinates are repeatedly rescaled.
+\end{enumerate}
+
+\subsection{Three Core Mechanisms}\label{subsec:mechanisms}
+
+We overcome these three barriers with three modular, self-contained mechanisms.
+
+\paragraph{Mechanism 1: Signed spanning-tree reduction and ring-of-primes affine detection (\Cref{sec:affine-trees}).}
+Suppose we are given a short positive integer list $G$ of size $g \le n^\xi$ and a sparse exceptional pair list $E$ of size $m \le n^{2-\rho}$.
+Exceptional pairs are checked directly via an offline dual-sweep line-counting routine (\Cref{lem:offline-lines}) in $\Otilde_k(n\sqrt m + m)$ time.
+For a non-exceptional $k$-collinear subset $S$ spanning at least two groups, every cross-group pair has $h(p,q) \in G$, so the graph on $S$ with edge set $\{\{p,q\} : h(p,q) \in G\}$ contains a complete multipartite graph with at least two nonempty parts and is therefore \emph{connected}.
+Enumerating all $k^{k-2} = O_k(1)$ labeled spanning trees on $\{0,\dots,k-1\}$ together with edge weights $w_{ij} \in G$ and signs $\sigma_{ij} \in \{-1, +1\}$ fixes the exact relative positions $t_0 = 0, t_1,\dots,t_{k-1}$ of all $k$ points along the primitive direction $u$, at a multiplicative overhead of only $O_k((2g)^{k-1}) = O_k(n^{(k-1)\xi})$.
+
+To decide whether $P$ contains $k$ distinct points $a + t_i d$ for a given position vector $(t_0,\dots,t_{k-1})$ (\Cref{thm:affine-pattern}), we encode $2$-dimensional vectors into scalars via a large base $R$, then deterministically select $k$ distinct primes $p_0,\dots,p_{k-1} \le B = \lceil n^{(1+\delta)/k}\rceil$ coprime to all $t_i - t_j$ whose product $M = \prod_{j=0}^{k-1} p_j$ controls both same-color collisions and false modular triples (\Cref{lem:mod-select}, evaluated via Karatsuba convolution).
+After removing colliding elements (which are checked exhaustively against all other points), we place the $k$ positions on a cycle with edge $(j, j+1)$ labeled by $p_j$ and parameterize $(a', d') \bmod p_j = u_j(-t_j, 1) + v_j(-t_{j+1}, 1)$.
+By the Chinese Remainder Theorem, grouping variables into vertex labels $y_i = (v_{i-1}, u_i) \in \F_{p_{i-1}} \times \F_{p_i}$ makes the $i$-th modular evaluation $z_i = a' + t_i d' \bmod M$ \emph{completely independent of $y_i$}, because the coefficients of $u_i \pmod{p_i}$ and $v_{i-1} \pmod{p_{i-1}}$ vanish identically.
+Thus modular solutions correspond bijectively to tuples satisfying $k$ Boolean tables $Y_i(y_{-i})$ each omitting one index.
+Because the number of false modular solutions plus constant tuples is at most a known subquadratic budget $Z = H + n$, we run a deterministic bounded-output enumeration algorithm (\Cref{prop:bounded-enum}) that aborts and reports YES as soon as the active box count exceeds $Z$, powered by a self-contained fixed-dimensional rectangular $k$-wise product algorithm (\Cref{lem:rect-product}).
+
+\paragraph{Mechanism 2: Factoring-free layered rescaling for short GCD lists (\Cref{sec:small-coords,sec:short-gcd}).}
+In the warm-up regime $1 \le c < 3/2$ (\Cref{sec:small-coords}), fixing a rational $c' \in (c, 3/2)$, a short direction enumeration eliminates all lines with more than $t = \lfloor n^{2c'/3} \rfloor$ points, an elementary grid-and-shift argument bounds lattice points on every irreducible curve of degree $2 \le d \le D$ by $O_D(U^{2/3})$ (and hence on any degree-$\le D$ curve by $O_{D,k}(n^{2c'/3})$), and a direct scan of moduli $1 \le v \le t$ splits moduli into heavy ($v \in G$) and light (emitted to $E$, bounded by a reusable star-counting lemma, \Cref{lem:star-counting}).
+
+For arbitrary $c \ge 1$ (\Cref{sec:short-gcd}), write $A := \lceil c \rceil$.
+We first extract all heavy $\Q$-irreducible curves of degree $1 \le l \le D$ deterministically by sampling blocks of size $\lceil n^{2\rho_0}\rceil$ (for a fixed small $\rho_0 > 0$) and intersecting heavy curves' zero sets; removing points lying on two or more extracted curves yields pairwise disjoint curve groups and ensures that no light cross-group congruence edge lies inside a heavy degree-$\le D$ curve, so \Cref{lem:star-counting} controls all light cross-group pairs.
+Next, we partition the remaining ungrouped points into blocks of size $t = \lceil n^\lambda \rceil$, construct a low-height vanishing polynomial $F$ of degree $O(\sqrt t)$ and bit-length $O(t^{3/4}\log n)$ via LLL basis reduction (\Cref{lem:low-height-poly}), divide out all extracted curve equations, and bound the remaining zeros of $F$ by a self-contained $p$-adic Hensel-lifting determinant argument.
+Evaluating each block's polynomial at all external points via small-prime tables and a balanced CRT tree emits congruence records of total bit-length $O(n^{2-\nu})$ such that for every cross-group pair $\{i,j\}$ and prime $p \mid h(p_i, p_j)$, both endpoints receive a record divisible by $p$.
+
+After scanning small moduli $v \le T^2$ ($T = \lfloor n^{1/8}\rfloor$) and stripping all primes $\le T$ via batch remainders of $T!$ modulo each record, we apply a factoring-free divide-and-conquer algorithm (\Cref{prop:factor-free-cong}) to partition the remaining primes by their exact record-occurrence sets and recursively refine 2D congruence classes modulo composite moduli without factoring.
+Whenever a cross-group congruence class $U$ at modulus factor $a_j$ is heavy ($|U| \ge n^{1-\theta}$), we compute the single integer
+\[
+  f = \gcd\big(a_j, \{x'_i - x'_{i_0}, y'_i - y'_{i_0} : i \in U\}\big),
+\]
+record $f$ in a base factor set $L$, translate and divide all coordinates in $U$ by $f$, and recurse with modulus $f$.
+Each step preserves exact completeness of congruence classes in the ambient point set, shrinks coordinates by a factor $f > n^{1/8}$ (capping recursion depth at $O_A(1)$), and guarantees that for every non-exceptional cross-group pair $\{i,j\}$, the product of the factors $f \in L$ collected along all branches where $i$ and $j$ stay together equals the \emph{exact} large-prime part of $h(p_i, p_j)$.
+Multiplying up to $O_A(1)$ elements of $L$ recovers the short GCD list $G$ of size at most $n^\xi$.
+
+\paragraph{Mechanism 3: Within-group degree-$\ge 4$ triple enumeration via unique-triple charging (\Cref{sec:within-group}).}
+Once cross-group and exceptional witnesses are ruled out, any remaining $k$-collinear subset must lie entirely inside a single curve group of size $m$ on a $\Q$-irreducible curve $F = 0$ of degree $1 \le d \le D$.
+If $m \le d^2$, brute force suffices; if $d = 1$, comparing $m$ against $k$ decides immediately.
+When $d \ge 2$ and $m > d^2$, a short linear-algebraic B\'ezout argument (\Cref{lem:convex-chains}) proves that $F$ is in fact \emph{complex irreducible}, so every line contains at most $d$ points of the group.
+Because $k \ge 4$, this immediately eliminates $d \in \{2, 3\}$.
+
+For $d \ge 4$, complex irreducibility unlocks the Raz--Sharir--de Zeeuw bound (\Cref{thm:rsdz}): the entire group contains only $O_D(m^{11/6})$ proper ordered collinear triples.
+After an explicit invertible integer shear (making all $x$-coordinates distinct while preserving vertical and non-vertical collinearities alike), Sturm sequences decompose the group into $O_D(1)$ monotone convex chains (\Cref{lem:convex-chains}).
+Using $O(\log^2 m)$ deterministic $3$-colorings separating every ordered triple and setting the padded group scale $N := \max\{m, \lceil n^{1/3}\rceil\}$, we slice the chains of the first two colors into fixed blocks of size $g = \lceil N^\tau \rceil$ ($\tau = 2^{-715}$).
+For each third-color point $c$, a discrete derivative analysis splits each chain into $O_D(1)$ strictly slope-monotone pieces plus at most $d$ singleton pieces for equal-slope points (preserving every collinear point), and a two-pointer merge selects $O_D(N/g + 1)$ candidate original block pairs $(U, V)$ per $c$.
+We query each distinct key $(c, U, V)$ with a deterministic block-pair collinearity oracle (\Cref{prop:block-query}), built via dual implicit rank search over a lifted affine-sign rectangle decomposition (\Cref{lem:rect-decomp}) and Sch\"onhage-identity thin matrix-product access (\Cref{lem:thin-matrix}).
+Whenever a key $(c, U, V)$ tests positive, we brute-force all $g^2$ pairs in $U \times V$ to output all collinear triples with $c$.
+Crucially, because blocks partition each color class, every proper ordered collinear triple $(a,b,c)$ witnesses at most \emph{one} positive key $(c, U, V)$ per coloring; thus at most $O_D(m^{11/6})$ keys test positive, charging the entire brute-force expansion to $\Otilde_D(m^{11/6} g^2) = O_D(N^{2-\sigma})$ time.
+Grouping the resulting triples by canonical line equations counts the exact number of group points on every line containing at least three points and finds any $k$-point witness.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.8cm and 1.15cm,
+    pillar/.style={draw, rounded corners=4pt, fill=blue!6, align=center, inner sep=5pt, font=\footnotesize, minimum width=3.95cm, minimum height=1.35cm},
+    sub/.style={draw, rounded corners=3pt, fill=gray!7, align=center, inner sep=4pt, font=\scriptsize, minimum width=3.85cm},
+    main/.style={draw, rounded corners=5pt, fill=ForestGreen!10, thick, align=center, inner sep=6pt, font=\small\bfseries, minimum width=10.6cm},
+    arr/.style={-{Latex[length=2.2mm]}, thick}
+  ]
+    \node[pillar] (p2) {\textbf{Short GCD List \&}\\\textbf{Curve Groups}\\(\Cref{thm:short-gcd}, \S\ref{sec:short-gcd})};
+    \node[pillar, left=of p2] (p1) {\textbf{Cross-Group \&}\\\textbf{Exceptional Detection}\\(\Cref{thm:spanning-tree}, \S\ref{sec:affine-trees})};
+    \node[pillar, right=of p2] (p3) {\textbf{Within-Group Detection}\\\textbf{\& Triple Enumeration}\\(\Cref{thm:within-group}, \S\ref{sec:within-group})};
+
+    \node[sub, below=of p1] (s1) {Offline line sweep (\S\ref{subsec:offline-lines})\\Prescribed-spacing affine (\S\ref{subsec:affine-proof})\\$k$-wise product \& XOR shifts (\S\ref{subsec:bounded-enum}--\ref{subsec:rect-prod})};
+    \node[sub, below=of p2] (s2) {Star counting (\S\ref{subsec:star-counting})\\LLL vanishing poly (\S\ref{subsec:low-height})\\Factoring-free congruence (\S\ref{subsec:factor-free})\\Hensel + layered rescaling (\S\ref{subsec:short-gcd-proof})};
+    \node[sub, below=of p3] (s3) {Complex irred.\ \& chains (\S\ref{subsec:convex-chains})\\Raz--Sharir--de Zeeuw (\Cref{thm:rsdz})\\Dual implicit rank search (\S\ref{subsec:block-query})\\Sch\"onhage matrix \& rect.\ (\S\ref{subsec:thin-matrix}--\ref{subsec:rect-decomp})};
+
+    \node[main, above=1.0cm of p2] (top) {\Cref{thm:main}: Deterministic $O_{k,c}(n^{2-\eps_{k,c}})$ Detection of $k$ Collinear Integer Points};
+
+    \draw[arr] (s1) -- (p1);
+    \draw[arr] (s2) -- (p2);
+    \draw[arr] (s3) -- (p3);
+    \draw[arr] (p2.west) -- node[above=1pt, font=\scriptsize] {$G, E$} (p1.east);
+    \draw[arr] (p2.east) -- node[above=1pt, font=\scriptsize, align=center] {curve\\[-2pt]groups} (p3.west);
+    \draw[arr] (p1.north) -- ($(top.south)-(3.5,0)$);
+    \draw[arr] (p2.north) -- (top.south);
+    \draw[arr] (p3.north) -- ($(top.south)+(3.5,0)$);
+  \end{tikzpicture}
+  \caption{Top-down dependency architecture of \Cref{thm:main}. \Cref{thm:short-gcd} decomposes $P$ into disjoint curve groups together with a sparse exceptional pair set $E$ and a short cross-group GCD list $G$; \Cref{thm:spanning-tree} detects any $k$-collinear witness containing a pair in $E$ or spanning at least two groups; and \Cref{thm:within-group} checks every curve group individually.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Top-Down Proof of \texorpdfstring{\Cref{thm:main}}{Theorem 1.2}}\label{subsec:top-down}
+
+We now state our three top-level milestone theorems and immediately deduce \Cref{thm:main} from them (see \Cref{fig:architecture}).
+
+\begin{restatable}[Cross-Group and Exceptional-Pair Detection via Signed Spanning Trees]{theorem}{thmspanningtree}\label{thm:spanning-tree}
+Fix an integer $k \ge 3$ and constants $A, C_0 \ge 1$, and set $\alpha_k := \frac{1}{8\cdot 4096^{\lceil\log_2 k\rceil}}$ and $\delta_k := \frac{\alpha_k}{2(k+\alpha_k)}$.
+There exists a deterministic algorithm on an $O(\log n)$-bit word RAM that, given $n \ge 2$ distinct integer points $P \subseteq ([-n^A, n^A]\cap\Z)^2$, a list $G$ of $g$ positive integers, and a list $E$ of $m$ unordered pairs of distinct points in $P$ with $g, m, \max(G \cup \{1\}) \le n^{C_0}$, runs in time
+\[
+  \Otilde_{k,A,C_0}\!\left((1+g)^{k-1}\, n^{2-\delta_k} + n\sqrt{m} + m\right)
+\]
+and either outputs $k$ distinct collinear points of $P$ (vertical lines allowed) or reports that none was found.
+Every returned witness is valid, and the algorithm is guaranteed to return a witness whenever there exists a $k$-element collinear subset $S \subseteq P$ satisfying at least one of the following:
+\begin{enumerate}[label=(\roman*)]
+  \item $S$ contains a pair belonging to $E$; or
+  \item the graph on vertex set $S$ with edge set $\{\{p,q\} \subset S : p \ne q \text{ and } h(p,q) \in G\}$ is connected.
+\end{enumerate}
+In particular, if $P$ is partitioned into groups such that every pair of points from distinct groups either lies in $E$ or satisfies $h(p,q) \in G$, then the algorithm succeeds whenever $P$ contains a $k$-collinear subset intersecting at least two groups.
+\end{restatable}
+
+\begin{restatable}[Factoring-Free Curve Decomposition and Short Cross-Group GCD List]{theorem}{thmshortgcd}\label{thm:short-gcd}
+Fix an integer $A \ge 1$ and a rational number $0 < \xi \le 1/8$.
+There exist a constant $\rho = \rho(A,\xi) \in (0,1]$, integers $D = D(A,\xi) \ge 1$ and $B = B(A,\xi) \ge A$, and a deterministic algorithm on a $\Theta(\log n)$-bit word RAM that, for all sufficiently large $n$ and any set $P \subseteq ([-n^A, n^A]\cap\Z)^2$ of $n$ distinct integer points, runs in worst-case time $O_{A,\xi}(n^{2-\rho})$ and outputs:
+\begin{enumerate}[label=(\roman*)]
+  \item at most $n^\xi$ pairwise disjoint nonempty subsets (curve groups) of $P$, each accompanied by a nonzero polynomial $F \in \Z[X,Y]$ irreducible over $\Q$ of total degree $1 \le \deg F \le D$ and coefficients of absolute value at most $n^B$ such that $F$ vanishes on the group (the remaining points of $P$ are regarded as singleton groups with no equation output);
+  \item a set $E$ of at most $n^{2-\rho}$ unordered pairs of distinct points of $P$; and
+  \item a list $G$ of at most $n^\xi$ positive integers, each at most $2n^A$,
+\end{enumerate}
+such that every pair $\{p,q\}$ of points belonging to two distinct groups satisfies either $\{p,q\} \in E$ or $h(p,q) \in G$.
+\end{restatable}
+
+\begin{restatable}[Within-Group $k$-Collinearity and High-Degree Triple Enumeration]{theorem}{thmwithingroup}\label{thm:within-group}
+Fix integers $k \ge 4$ and $D, B \ge 1$, and set $\sigma := 2^{-720}$.
+There exists a deterministic algorithm on a $\Theta(\log n)$-bit word RAM that, given $n \ge 2$ and a family of pairwise disjoint nonempty groups of distinct integer points of total size at most $n$, where each group is accompanied by a polynomial $F \in \Z[X,Y]$ irreducible over $\Q$ of total degree $1 \le d \le D$ vanishing on all points of the group, and all point coordinates and polynomial coefficients have absolute value at most $n^B$, runs in worst-case total time $O_{k,D,B}(n^{2-\sigma})$ and:
+\begin{enumerate}[label=(\roman*)]
+  \item decides whether some group contains at least $k$ points on a single line (including vertical lines in the original coordinates), and outputs $k$ such points as a witness when one exists; and
+  \item for every group whose accompanying polynomial has degree $d \ge 4$, lists all ordered triples of pairwise distinct collinear points in that group without duplicates.
+\end{enumerate}
+\end{restatable}
+
+We now show that \Cref{thm:spanning-tree,thm:short-gcd,thm:within-group} directly yield \Cref{thm:main}.
+
+\thmmain*
+
+\begin{proof}[Proof of \Cref{thm:main} assuming \Cref{thm:spanning-tree,thm:short-gcd,thm:within-group}]
+Fix an integer $k \ge 4$ and a constant $c \ge 1$.
+Set the integer coordinate exponent $A := \lceil c \rceil \ge 1$, so that $\{0,\dots,\lfloor n^c\rfloor\}^2 \subseteq ([-n^A, n^A] \cap \Z)^2$ without needing to evaluate the real power $n^c$ at runtime.
+Define the fixed positive rational parameters
+\[
+  \alpha := \alpha_k = \frac{1}{8\cdot 4096^{\lceil\log_2 k\rceil}},
+  \qquad
+  \beta := \delta_k = \frac{\alpha}{2(k+\alpha)},
+  \qquad
+  \xi := \frac{\beta}{4(k-1)}.
+\]
+Since $k \ge 4$, we have $0 < \xi < 1/8$.
+Let $\rho = \rho(A,\xi) \in (0,1]$, $D = D(A,\xi) \ge 1$, and $B = B(A,\xi) \ge A$ be the constants guaranteed by \Cref{thm:short-gcd}, and set $\sigma := 2^{-720}$ as in \Cref{thm:within-group}.
+
+Let $n_0 = n_0(k,c) \ge k$ be a fixed threshold large enough that \Cref{thm:short-gcd} applies and $2 n^A \le n^{A+1}$ for all $n \ge n_0$.
+If $n < k$, the algorithm immediately returns NO.
+If $k \le n < n_0$, the algorithm checks all $\binom{n}{2}$ pairs of points in $P$ in $O_{k,c}(1)$ time, counts points on each determined line via exact cross products, and returns $k$ collinear points if any line reaches count $k$, or NO otherwise.
+
+Assume now that $n \ge n_0$.
+We run the following three-stage deterministic algorithm:
+
+\paragraph{Stage 1: Curve decomposition and short GCD list.}
+Invoke \Cref{thm:short-gcd} on $P$ with parameters $A$ and $\xi$.
+In worst-case time $O_{k,c}(n^{2-\rho})$, we obtain at most $n^\xi$ pairwise disjoint nonempty curve groups (with $\Q$-irreducible equations of degree at most $D$ and coefficients bounded by $n^B$), an exceptional pair list $E$ of size $m \le n^{2-\rho}$, and a positive integer list $G$ of size $g \le n^\xi$ with $\max(G \cup \{1\}) \le 2n^A \le n^{A+1}$.
+Treating all ungrouped points of $P$ as singleton groups gives a partition of $P$ such that every pair of points in distinct groups lies in $E$ or has $h(p,q) \in G$.
+
+\paragraph{Stage 2: Cross-group and exceptional-pair detection.}
+Invoke \Cref{thm:spanning-tree} on $P, G, E$ with coordinate exponent $A$ and polynomial-size bound $C_0 = A + 2$.
+If it returns a $k$-point collinear witness, output YES together with that witness and halt.
+By \Cref{thm:spanning-tree}, every returned witness is valid, and since $(k-1)\xi = \beta/4$ and $m \le n^{2-\rho}$, this stage runs in worst-case time
+\[
+  \Otilde_{k,c}\!\left((1 + n^\xi)^{k-1}\, n^{2-\beta} + n\sqrt{n^{2-\rho}} + n^{2-\rho}\right)
+  = \Otilde_{k,c}\!\left(n^{2 - 3\beta/4} + n^{2 - \rho/2}\right).
+\]
+
+\paragraph{Stage 3: Within-group detection.}
+If Stage~2 reports that no witness was found, invoke \Cref{thm:within-group} on the family of curve groups output in Stage~1 (skipping the call if no curve group was output).
+Since the curve groups are pairwise disjoint subsets of $P$, their total size is at most $n$, their equations have degree at most $D$, and all coordinates and coefficients have absolute value at most $n^B$ (as $B \ge A$).
+In worst-case time $O_{k,c}(n^{2-\sigma})$, \Cref{thm:within-group} decides whether any curve group contains $k$ collinear points and returns a $k$-point witness whenever one exists.
+If Stage~3 returns YES and a witness, output YES with that witness; otherwise output NO.
+
+\paragraph{Correctness and running time.}
+Soundness is immediate because both Stage~2 and Stage~3 output only verified $k$-tuples of distinct collinear points of $P$ (including vertical lines).
+For completeness, suppose some line $\ell$ contains at least $k$ points of $P$, and pick any $k$-element subset $S \subseteq P \cap \ell$.
+If $S$ intersects at least two groups of the Stage~1 partition (whether curve groups or singleton groups), then by the grouped guarantee of \Cref{thm:spanning-tree}, Stage~2 is guaranteed to find a witness and return YES.
+Otherwise, $S$ is contained in a single group of the Stage~1 partition.
+Because $k \ge 4 > 1$, this group cannot be a singleton group, so it must be one of the curve groups passed to Stage~3, and Stage~3 is guaranteed to return YES with a witness.
+
+Every subroutine is deterministic and uses $O_{k,c}(\log n)$-bit words, which are simulated with $O_{k,c}(1)$ overhead on an $O(\log n)$-bit word RAM.
+Choosing
+\[
+  \eps_{k,c} := \min\!\left\{\frac{\beta}{2},\, \frac{\rho}{4},\, \frac{\sigma}{2}\right\} > 0
+\]
+absorbs all polylogarithmic factors, giving a total worst-case running time of $O_{k,c}(n^{2-\eps_{k,c}})$.
+\end{proof}

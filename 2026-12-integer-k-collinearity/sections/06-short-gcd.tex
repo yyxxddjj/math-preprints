@@ -1,0 +1,500 @@
+\section{Factoring-Free Curve Decomposition and Short GCD Lists}\label{sec:short-gcd}
+
+In this section, we prove \Cref{thm:short-gcd}, constructing disjoint algebraic curve groups, a sparse exceptional pair list $E$, and a short cross-group step-length list $G$ for arbitrary fixed polynomial coordinate bounds $n^A$.
+Following our top-down plan, \Cref{subsec:short-gcd-tools} states the two deterministic subroutines required---\Cref{lem:low-height-poly} (LLL-based low-height vanishing polynomials) and \Cref{prop:factor-free-cong} (factoring-free prime-occurrence sets and 2D congruence partitions)---\Cref{subsec:short-gcd-proof} presents the complete proof of \Cref{thm:short-gcd}, and \Cref{subsec:low-height,subsec:factor-free} prove the two subroutines.
+The overall architecture adapts the grouping and block-record ideas of~\cite[Sections~9--12]{Yin26} to integer coordinates, replacing weighted incidence estimates with \Cref{lem:star-counting} and eliminating integer factorization of pair labels via recursive layered rescaling.
+
+\subsection{Supporting Subroutines}\label{subsec:short-gcd-tools}
+
+\begin{lemma}[Deterministic Low-Height Vanishing Polynomials]\label{lem:low-height-poly}
+Fix a positive integer $A$.
+Given integers $n \ge 2$ and $1 \le t \le n$, and a set of at most $t$ integer points in $([-n^A, n^A] \cap \Z)^2$, there is a deterministic algorithm running in $\poly_A(t, \log n)$ bit operations that outputs a nonzero polynomial $F \in \Z[X,Y]$ vanishing at all given points, with total degree $\deg F = O(\sqrt{t})$ and every coefficient of bit-length $O_A(t^{3/4} \log n)$.
+\end{lemma}
+
+\begin{proposition}[Factoring-Free Prime-Occurrence Sets and Congruence Partitions]\label{prop:factor-free-cong}
+Let $n \ge 2$, and recall $\bitlen(b) = \lceil \log_2(1+b) \rceil$.
+Both of the following computations can be performed deterministically on a $\Theta(\log n)$-bit word RAM without factoring any input integer (assuming total input bit-length at most $n^{O(1)}$, with $\Otilde$ hiding fixed powers of $\log n$):
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Prime-occurrence sets.} Given a list of positive integers $w_1,\dots,w_k$ of total bit-length $L := \sum_{i=1}^k \bitlen(w_i) \ge 1$, define $D(p) := \{i \in [k] : p \mid w_i\}$ for every prime $p$.
+  In $\Otilde(L)$ bit operations, output once every nonempty set $D \subseteq [k]$ of the form $D = D(p)$, together with the positive integer
+  \[
+    M_D := \prod_{p\,:\,D(p)=D} p^{\min_{i \in D} v_p(w_i)}.
+  \]
+  The output satisfies $\sum_D |D|\, \bitlen(M_D) \le 2L$, and the moduli $M_D$ are pairwise coprime.
+
+  \item \emph{Simultaneous 2D congruence partitions.} Given an integer $b > 1$ and $s \ge 1$ labeled points in $\Z^2$ whose coordinates have $O(\log n)$ bits (duplicates allowed), in $\Otilde(s \bitlen(b))$ bit operations output pairwise coprime integers $b_1,\dots,b_r > 1$ with $\prod_{j=1}^r b_j = b$, and for each $b_j$ a partition of the $s$ point labels that coincides with the congruence-class partition of the two coordinates modulo $p$ for \emph{every} prime $p \mid b_j$.
+  (Points in the same class are not required to be congruent modulo $b_j$ itself.)
+\end{enumerate}
+\end{proposition}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:short-gcd}}{Theorem 2.2}}\label{subsec:short-gcd-proof}
+
+\thmshortgcd*
+
+\begin{proof}[Proof of \Cref{thm:short-gcd} assuming \Cref{lem:low-height-poly} and \Cref{prop:factor-free-cong}]
+Throughout the proof, we denote the input point set of size $n$ by $P_0$ (reserving $P \subseteq P_0$ for the working subset obtained after removing curve intersections below).
+All implicit constants in $O(\cdot)$ and $\Otilde(\cdot)$ may depend on $A$ and $\xi$, and $n$ is taken sufficiently large in terms of $A$ and $\xi$.
+Set
+\[
+  T := \lfloor n^{1/8} \rfloor,
+  \qquad
+  J := 32(A + 1),
+  \qquad
+  \theta := \frac{\xi}{4J}.
+\]
+Let $r := \lceil (100 A / \theta)^2 \rceil$, $d := \lceil \sqrt{2r} \rceil$, and $D := 2d$ be the parameters given by \Cref{lem:star-counting} for $A$ and $\theta$.
+Note that since $\theta \le \frac{1/8}{4 \cdot 64} = 2^{-11}$, we have $D > 200 A$.
+Set $h_0 := \binom{D+2}{2}$, and fix the positive rational number $\rho_0 := \frac{1}{2}\min\!\left\{\frac{\xi}{4},\, \frac{1}{100 h_0}\right\}$; we will apply \Cref{lem:star-counting} with $\gamma = \rho_0$.
+Initialize the exceptional pair set $E := \emptyset$.
+We proceed in three parts.
+
+\paragraph{Part I: Heavy curve extraction and disjoint grouping.}
+Set $K_0 := 1$ and $K_l := (2D)^l$ for $1 \le l \le D$.
+We iterate over degrees $l = 1, 2, \dots, D$, maintaining a set $P_{\mathrm{rem}}$ of remaining points (initially the full input set $P_0$ of size $n$).
+In round $l$, we list all $\Q$-irreducible polynomials $F \in \Z[X,Y]$ of total degree exactly $l$ (primitive, with positive leading coefficient in a fixed monomial order) whose zero set contains at least $K_l n^{1-\rho_0}$ points of $P_{\mathrm{rem}}$, record them, and simultaneously delete all points of $P_{\mathrm{rem}}$ lying on any of these curves.
+
+By induction on $l$, at the start of round $l$ no $\Q$-irreducible curve of degree strictly less than $l$ contains $K_{l-1} n^{1-\rho_0}$ points of $P_{\mathrm{rem}}$.
+Consequently, any degree-$l$ polynomial $F \in \Q[X,Y]$ vanishing on at least $K_l n^{1-\rho_0}$ points of $P_{\mathrm{rem}}$ is \emph{automatically} irreducible over $\Q$: otherwise $F$ would factor into at most $l \le D$ irreducible factors of degree strictly less than $l$, vanishing on strictly fewer than $D K_{l-1} n^{1-\rho_0} < K_l n^{1-\rho_0}$ points of $P_{\mathrm{rem}}$, a contradiction.
+
+To find all such curves deterministically in round $l$, partition $P_{\mathrm{rem}}$ arbitrarily into blocks of size $\lceil n^{2\rho_0} \rceil$ (the last block may be shorter), so there are at most $2 n^{1-2\rho_0}$ blocks.
+Set $h := \binom{l+2}{2} \le h_0$.
+In each block, enumerate all $(h-1)$-element subsets of points; whenever the $(h-1) \times h$ evaluation matrix of all monomials of degree at most $l$ has rank $h - 1$, form its unique (up to scaling) kernel vector from the signed $(h-1) \times (h-1)$ maximal minors, keep only those of exact total degree $l$, divide out the integer GCD of the coefficients, normalize the sign of the first nonzero coefficient, and deduplicate within the block.
+Because $l \le D$ is fixed, all determinant entries and coefficients have $O(\log n)$ bits.
+
+Consider any target irreducible degree-$l$ curve $C$ with at least $K_l n^{1-\rho_0}$ points in $P_{\mathrm{rem}}$.
+Blocks containing at most $D^2$ points of $C$ cover at most $2 D^2 n^{1-2\rho_0} = O(n^{1-2\rho_0})$ points of $C$, so for large $n$ the blocks containing strictly more than $D^2$ points of $C$ cover at least $\frac{1}{2} K_l n^{1-\rho_0} \ge n^{1-\rho_0}$ points of $C$.
+Hence at least $\frac{n^{1-\rho_0}}{2 \lceil n^{2\rho_0} \rceil} \ge \frac{1}{4} n^{1-3\rho_0}$ blocks each contain more than $D^2$ points of $C$.
+In any such block, by \Cref{lem:bezout}, every polynomial of degree at most $l$ vanishing on those $> D^2$ points of $C$ must be a scalar multiple of the equation $F_C$ of $C$, so the monomial matrix of those points has rank exactly $h - 1$; thus some $(h-1)$-element subset in that block generates $F_C$.
+Each block produces at most $\binom{\lceil n^{2\rho_0}\rceil}{h-1} = O(n^{2\rho_0(h-1)})$ candidates, so the total multiplicity of candidates across all blocks is $O(n^{1 + 2\rho_0(h-2)}) = O(n^{1 + 2\rho_0 h_0})$.
+Sorting all candidates globally, at most $O(n^{(2h_0 + 3)\rho_0})$ distinct candidates appear in at least $\frac{1}{4} n^{1-3\rho_0}$ blocks.
+Scanning all points of $P_{\mathrm{rem}}$ for each surviving candidate filters out the exact list of round-$l$ curves in $\Otilde(n^{1 + (2h_0 + 3)\rho_0})$ time; since $\rho_0 < 1/(100 h_0)$, this is $O(n^{1.05})$.
+
+We claim that at most $2 n^{\rho_0}$ curves are selected across all rounds $l = 1,\dots,D$.
+Indeed, any two distinct selected $\Q$-irreducible curves are coprime over $\Q$, hence over $\R$ by \Cref{lem:bezout}, so they intersect in at most $D^2$ points.
+If at least $M := \lceil 2 n^{\rho_0} \rceil$ curves were selected, each containing at least $n^{1-\rho_0}$ points of $P_0$, inclusion--exclusion would give at least $M n^{1-\rho_0} - \binom{M}{2} D^2 \ge 2n - O(n^{2\rho_0}) > n$ points in $P_0$ (as $\rho_0 < 1/4$), a contradiction.
+Since $\rho_0 < \xi/4$, the number of selected curves is $O(n^{\rho_0}) \le n^\xi$.
+
+Set $K := 2 K_D$.
+We claim that \emph{every} $\Q$-irreducible curve $C$ of degree $1 \le l \le D$ containing strictly more than $K n^{1-\rho_0}$ points of the original set $P_0$ was selected.
+Indeed, if $C$ were not selected in round $l$, then earlier rounds $1,\dots,l-1$ selected at most $O(n^{\rho_0})$ curves distinct from $C$, which together removed at most $O(D^2 n^{\rho_0}) < K_D n^{1-\rho_0}$ points from $C$; hence at round $l$, $C$ still retained strictly more than $K_D n^{1-\rho_0} \ge K_l n^{1-\rho_0}$ points in $P_{\mathrm{rem}}$ and would have been selected, a contradiction.
+
+Next, evaluate all $O(n^{\rho_0})$ selected curve equations at all $n$ points of $P_0$ in $\Otilde(n^{1+\rho_0})$ time.
+Every point of $P_0$ lying on at least two selected curves belongs to the pairwise intersection of $O(n^{\rho_0})$ curves, so there are at most $O(D^2 n^{2\rho_0})$ such intersection points.
+Add all unordered pairs between these intersection points and all other points of $P_0$ to $E$ (adding $O(n^{1+2\rho_0})$ pairs in $\Otilde(n^{1+2\rho_0})$ time), and delete these intersection points from $P_0$ to form our working point set $P \subseteq P_0$.
+The intersections $P \cap C$ for the selected curves $C$ are now \emph{pairwise disjoint}; keep the nonempty ones as our output curve groups (their equations have degree at most $D$ and coefficients of $O(\log n)$ bits, hence absolute value at most $n^B$ for a fixed integer $B = B(A,\xi) \ge A$).
+Let $S \subseteq P$ be the set of points in $P$ lying on no selected curve.
+In the output, each point of $S$ and each deleted intersection point forms a singleton group.
+Because every pair involving a deleted intersection point is already in $E$, it remains only to cover cross-group pairs $\{i,j\} \subseteq P$.
+
+Let $E_{\mathrm{light}}$ denote the set of all ordered cross-group pairs $(i,j) \in P^2$ that belong to some 2D congruence class of $P$ modulo some positive integer $v$ of total class size strictly less than $n^{1-\theta}$.
+Assign each $(i,j) \in E_{\mathrm{light}}$ one such witnessing modulus $v(i,j)$ as its label.
+For fixed $i \in P$ and $v$, all $j$ with label $v(i,j) = v$ lie in the mod-$v$ class of $i$ in $P$, so there are fewer than $n^{1-\theta}$ such $j$.
+Moreover, any $\Q$-irreducible curve $C$ of degree $1 \le l \le D$ with strictly more than $K n^{1-\rho_0}$ points in $P$ also has strictly more than $K n^{1-\rho_0}$ points in $P_0$, hence was selected, so all points of $P \cap C$ belong to a single group and no cross-group pair in $E_{\mathrm{light}}$ lies on $C$.
+Therefore \Cref{lem:star-counting} (with $A, K, \theta, \gamma = \rho_0$) gives
+\begin{equation}\label{eq:light-bound}
+  |E_{\mathrm{light}}| = O(n^{2 - \rho_0/(2r)}).
+\end{equation}
+
+\paragraph{Part II: Subquadratic-bit-length congruence records.}
+Fix the positive rational $\lambda := \frac{1}{2}\min\!\left\{\frac{\rho_0}{10},\, \frac{1}{4 a_1}\right\}$ (where $a_1 \ge 1$ is the absolute polynomial exponent from the per-block preprocessing bound below, independent of $\lambda$), and set $t := \lceil n^\lambda \rceil$.
+Partition $S$ arbitrarily into \emph{ordinary blocks} of size at most $t$ (only the last block may be shorter), giving $O(n/t)$ ordinary blocks.
+For each ordinary block $B$, invoke \Cref{lem:low-height-poly} to compute a nonzero polynomial $F_B \in \Z[X,Y]$ vanishing on $B$ with $\deg F_B = O(\sqrt{t})$ and coefficient bit-lengths $O(t^{3/4} \log n)$.
+Each selected curve group $P \cap C$ forms a \emph{curve block} equipped with its irreducible curve equation $F_C$.
+
+We first establish an elementary height bound for arbitrary integer divisors of $F_B$.
+
+\begin{claim}[Height of Integer Divisors]\label{claim:divisor-height}
+Suppose $F = B_0 H \in \Z[X,Y]$ with $B_0, H \in \Z[X,Y] \setminus \{0\}$, $l_0 := \deg F = O(\sqrt{t})$, and $\log_2(1 + \|F\|_\infty) = O(t^{3/4} \log n)$.
+Then every coefficient of $H$ also has bit-length $O(t^{3/4} \log n)$.
+The same holds for every primitive $\Q$-irreducible factor of $F$ in $\Z[X,Y]$.
+\end{claim}
+
+\begin{proof}[Proof of \Cref{claim:divisor-height}]
+Since $B_0 \not\equiv 0$ has degree at most $l_0$, some coefficient of $B_0$ as a polynomial in $Y$ is a nonzero polynomial in $X$ of degree at most $l_0$, so it has at most $l_0$ roots.
+Thus we can choose $l_0 + 1$ distinct integers $x_0,\dots,x_{l_0} \in \{0,\dots,2l_0\}$ such that $B_0(x_u, Y) \not\equiv 0$ for every $u$.
+For each such $x_u$, the nonzero univariate polynomial $B_0(x_u, Y)$ has at most $l_0$ roots, so we can choose $l_0 + 1$ distinct integers $y_{u,0},\dots,y_{u,l_0} \in \{0,\dots,2l_0\}$ with $B_0(x_u, y_{u,v}) \ne 0$.
+At every chosen grid point $(x_u, y_{u,v})$, since $B_0(x_u, y_{u,v})$ is a nonzero integer, we have
+\[
+  |H(x_u, y_{u,v})| \le |B_0(x_u, y_{u,v}) H(x_u, y_{u,v})| = |F(x_u, y_{u,v})|
+  \le \binom{l_0+2}{2} \|F\|_\infty (2l_0 + 1)^{l_0},
+\]
+whose bit-length is $O(t^{3/4} \log n)$ (as $l_0 \log(2l_0 + 2) = O(\sqrt{t} \log t)$).
+For each $u$, recover $H(x_u, Y)$ by Lagrange interpolation from $(y_{u,0},\dots,y_{u,l_0})$: every denominator $\prod_{v' \ne v} (y_{u,v} - y_{u,v'})$ is a nonzero integer (absolute value at least $1$), and every numerator polynomial $\prod_{v' \ne v} (Y - y_{u,v'})$ has sum of coefficient magnitudes at most $(1 + 2l_0)^{l_0}$.
+Interpolating each $Y$-coefficient in $X$ from $(x_0,\dots,x_{l_0})$ incurs the same factor $(l_0 + 1)(1 + 2l_0)^{l_0}$.
+Hence the two-stage interpolation adds only $O((l_0 + 1)\log(l_0 + 2)) = O(\sqrt{t} \log t)$ bits, preserving the $O(t^{3/4} \log n)$ bit-length bound.
+By Gauss's lemma, any primitive $\Q$-irreducible factor $G_0 \in \Z[X,Y]$ of $F$ admits an integer quotient $F / G_0 \in \Z[X,Y]$, so the bound applies directly to $G_0$.
+\end{proof}
+
+For each ordinary block $B$, divide its polynomial $F_B$ repeatedly by every selected curve equation $F_C$ (primitive in $\Z[X,Y]$) that divides $F_B$, replacing $F_B$ by the integer quotient until no selected curve equation divides $F_B$.
+Since $B \subseteq S$ is nonempty and avoids all selected curves, $F_B$ still vanishes on $B$ and remains nonconstant.
+Testing whether $F_C \mid F_B$ solves a linear system for the $\binom{\deg F_B - \deg F_C + 2}{2} = O(t)$ coefficients of the quotient via exact rational Gaussian elimination keeping intermediate rationals in reduced form (or via fraction-free Bareiss elimination); by \Cref{claim:divisor-height}, every intermediate quotient keeps bit-length $O(t^{3/4} \log n)$, so each trial division runs in $\poly(t, \log n)$ bit time (and there are at most $O(n^{\rho_0}) + \deg F_B = O(n^{\rho_0} + \sqrt{t})$ trial divisions per ordinary block).
+Because the final $F_B$ is coprime to every selected curve equation $F_C$, \Cref{lem:bezout} implies that $F_B$ has at most $\deg(F_B) \deg(F_C) = O(D\sqrt{t})$ zeros in each curve group $P \cap C$, hence $O(D n^{\rho_0} \sqrt{t})$ zeros in $P \setminus S$.
+
+Next, we bound the zeros of $F_B$ on $S$ using a self-contained $p$-adic determinant argument.
+
+\begin{claim}[Zeros of $F_B$ on $S$]\label{claim:S-zeros}
+After dividing out all selected curve equations, every ordinary block polynomial $F_B$ has at most $O(n^{1-\rho_0} \sqrt{t} + n^{1/2})$ zeros in $S$.
+\end{claim}
+
+\begin{proof}[Proof of \Cref{claim:S-zeros}]
+Factor $F_B$ theoretically (no algorithmic factorization is performed) into primitive $\Q$-irreducible factors in $\Z[X,Y]$.
+Each irreducible factor of degree at most $D$ is not a selected curve, hence has at most $K n^{1-\rho_0}$ zeros in $S$; since there are at most $\deg F_B = O(\sqrt{t})$ such factors, they contribute $O(n^{1-\rho_0} \sqrt{t})$ zeros in total.
+
+Now consider any irreducible factor $G_0 \in \Z[X,Y]$ of $F_B$ of degree $l > D$.
+Since $G_0$ is irreducible of degree $l \ge 2$, at least one partial derivative ($\partial_X G_0$ or $\partial_Y G_0$) is nonzero of degree strictly less than $l$, hence coprime to $G_0$; by \Cref{lem:bezout}, $G_0$ has at most $l(l-1)$ singular zeros in $\R^2$ (where both partial derivatives vanish).
+For every smooth point $p = (x,y) \in S$ with $G_0(p) = 0$, fix a coordinate direction $\eta \in \{X, Y\}$ with $\partial_\eta G_0(p) \ne 0$.
+By \Cref{claim:divisor-height}, $|\partial_\eta G_0(p)|$ is a positive integer of bit-length $O(t^{3/4} \log n)$, so it has at most $O(t^{3/4} \log n)$ distinct prime divisors.
+By \Cref{lem:prime-lower}, the interval $[n^{1/9}, n^{1/8}]$ contains $\Omega(n^{1/8} / \log n) - n^{1/9} = \Omega(n^{1/8} / \log n)$ primes, which strictly exceeds $O(t^{3/4} \log n)$ for large $n$ because $\lambda < \rho_0/10 < 1/1000$.
+Therefore, we can assign to each smooth point $p \in S \cap \{G_0 = 0\}$ a prime $p_0 \in [n^{1/9}, n^{1/8}]$ not dividing $\partial_\eta G_0(p)$.
+
+Group the smooth points of $S \cap \{G_0 = 0\}$ by the triple $(p_0, \eta, (x \bmod p_0, y \bmod p_0))$.
+There are at most $n^{1/8} \cdot 2 \cdot (n^{1/8})^2 = 2 n^{3/8}$ groups.
+Fix one group $\Gamma$, assuming by symmetry that $\eta = Y$, and pick a reference point $(x_*, y_*) \in \Gamma$.
+We construct a polynomial $y(z) = y_* + \sum_{j=1}^{h_0 - 1} c_j z^j \in (\Z/p_0^{h_0}\Z)[z]$ inductively for $j = 1,\dots,h_0-1$ so that $G_0(x_* + z, y(z)) \equiv 0 \pmod{z^{h_0}}$ in $(\Z/p_0^{h_0}\Z)[z]$: at step $j$, adding $c_j z^j$ shifts the $z^j$-coefficient of $G_0(x_* + z, y(z))$ by $\partial_Y G_0(x_*, y_*)\, c_j$, and since $\partial_Y G_0(x_*, y_*) \not\equiv 0 \pmod{p_0}$, it is a unit in $\Z/p_0^{h_0}\Z$, yielding a unique $c_j$.
+Now take any $(x, y) \in \Gamma$ and set $z := x - x_* \in p_0 \Z$.
+Then $z^{h_0} \equiv 0 \pmod{p_0^{h_0}}$, so $G_0(x, y(z)) \equiv 0 = G_0(x, y) \pmod{p_0^{h_0}}$.
+Writing $G_0(x, y) - G_0(x, y(z)) = (y - y(z))\, Q(x, y, y(z))$ with $Q \in \Z[X, Y_1, Y_2]$, we have $Q(x, y, y(z)) \equiv Q(x_*, y_*, y_*) = \partial_Y G_0(x_*, y_*) \not\equiv 0 \pmod{p_0}$, so $Q(x, y, y(z))$ is a unit modulo $p_0^{h_0}$, forcing $y \equiv y(z) \pmod{p_0^{h_0}}$.
+
+Suppose $|\Gamma| \ge h_0$, and take any $h_0$ distinct points $(x_1, y_1),\dots,(x_{h_0}, y_{h_0}) \in \Gamma$ with $z_i := x_i - x_* \in p_0 \Z$.
+Let $M$ be the $h_0 \times h_0$ integer matrix whose columns evaluate all $h_0 = \binom{D+2}{2}$ monomials $X^u Y^v$ ($u+v \le D$) at these $h_0$ points.
+Expanding $(x_* + z)^u (y(z))^v$ modulo $z^{h_0}$ in $(\Z/p_0^{h_0}\Z)[z]$ shows that each column of $M$ is an integer linear combination of the power vectors $(z_i^j)_{i=1}^{h_0}$ ($0 \le j < h_0$) plus $p_0^{h_0}$ times an integer vector.
+Expanding $\det(M)$ by multilinearity in the columns, any nonzero term picking $a$ residual columns and $h_0 - a$ power columns must choose $h_0 - a$ pairwise distinct exponents $j$, whose sum is at least $\binom{h_0 - a}{2}$.
+Since $p_0 \mid z_i$ for all $i$, every term is divisible by $p_0^{a h_0 + \binom{h_0 - a}{2}}$.
+Because $\binom{h_0}{2} - \binom{h_0 - a}{2} = \frac{a(2h_0 - a - 1)}{2} \le a h_0$, we conclude that $p_0^{\binom{h_0}{2}} \mid \det(M)$.
+On the other hand, $|\det(M)| \le h_0!\, n^{A D h_0}$ while $p_0^{\binom{h_0}{2}} \ge n^{h_0(h_0 - 1)/18}$.
+Since $D > 200 A$ and $h_0 = \binom{D+2}{2} > D^2/2$, we have $(h_0 - 1)/18 > D^2/36 > 5 A D > A D$, so $|\det(M)| < p_0^{\binom{h_0}{2}}$ for large $n$, forcing $\det(M) = 0$.
+
+Therefore, the monomial evaluation matrix of the entire group $\Gamma$ has rank strictly less than $h_0$ (trivially true if $|\Gamma| < h_0$ as well), so there exists a nonzero polynomial $H \in \Q[X,Y]$ of degree at most $D$ vanishing on $\Gamma$.
+Since $G_0$ is irreducible of degree $l > D \ge \deg H$, $G_0$ and $H$ are coprime, so $|\Gamma| \le D l$ by \Cref{lem:bezout}.
+Summing over all at most $2 n^{3/8}$ groups and then over all irreducible factors $G_0$ of degree $l > D$ (noting $\sum l \le \deg F_B = O(\sqrt{t})$ and $\sum l(l-1) \le (\deg F_B)^2 = O(t)$) yields at most $O(t + D \sqrt{t}\, n^{3/8}) = O(n^{1/2})$ zeros from high-degree factors.
+Combining with the low-degree factors proves \Cref{claim:S-zeros}.
+\end{proof}
+
+We now emit congruence records of the form $(j, w)$, where $j \in P$ is a point label and $w \in \Z_{\ge 1}$.
+For each block $B$ (ordinary or curve block, with polynomial $F_B$) and each external point $j \in P \setminus B$:
+\begin{itemize}
+  \item If $F_B(p_j) \ne 0$, emit one record $(j, |F_B(p_j)|)$.
+  \item If $F_B(p_j) = 0$, for every point $i \in B$ belonging to a different group than $j$, emit two short records $(i, g_{ij})$ and $(j, g_{ij})$, where $g_{ij} := h(p_i, p_j)$.
+\end{itemize}
+In addition, for every ordinary block $B$ and every pair of distinct points $\{i,j\} \subset B$ (recall points of $S$ are singleton groups), emit the two short records $(i, g_{ij})$ and $(j, g_{ij})$.
+
+\emph{Coverage property.}
+Let $\{i, j\} \subseteq P$ be any cross-group pair and let $p$ be any prime dividing $g_{ij}$.
+If $i$ and $j$ belong to the same ordinary block, both $(i, g_{ij})$ and $(j, g_{ij})$ were emitted and are divisible by $p$.
+Otherwise, $i$ belongs to a block $B_i$ not containing $j$, and $j$ belongs to a block $B_j$ not containing $i$.
+Since $p \mid g_{ij}$, we have $p_j \equiv p_i \pmod{p}$, hence $F_{B_i}(p_j) \equiv F_{B_i}(p_i) = 0 \pmod{p}$.
+Whether $F_{B_i}(p_j)$ is nonzero (emitting $(j, |F_{B_i}(p_j)|)$) or zero (emitting $(j, g_{ij})$), point $j$ receives a record divisible by $p$.
+Symmetrically, $B_j$ ensures that point $i$ receives a record divisible by $p$.
+
+\emph{Fast multipoint evaluation and record bit-length.}
+For each curve block $B = P \cap C$, $F_C$ has no zeros in $P \setminus B$ (since intersection points were removed from $P$), and evaluating $F_C$ directly at all $n$ points takes $\Otilde(n)$ time and produces $O(n)$ records of $O(\log n)$ bits; across $O(n^{\rho_0})$ curve blocks this totals $\Otilde(n^{1+\rho_0})$ time and bits.
+For each ordinary block $B$, by \Cref{claim:S-zeros} and the B\'ezout bound on curve groups, $F_B$ has $O(n^{1-\rho_0}\sqrt{t} + n^{1/2} + n^{\rho_0}\sqrt{t})$ zeros in $P \setminus B$, each generating at most $2t$ short records.
+Across all $O(n/t)$ ordinary blocks (plus $O(n/t \cdot t^2) = O(nt)$ within-block pairs), the total number of short records is
+\[
+  O\!\left(n^{2-\rho_0}\sqrt{t} + n^{3/2} + n^{1+\rho_0}\sqrt{t} + nt\right),
+\]
+each of $O(\log n)$ bits.
+
+To evaluate $F_B(p_j)$ quickly for an ordinary block $B$, compute an explicit upper bound $U_B := \binom{\deg F_B + 2}{2} \|F_B\|_\infty n^{A \deg F_B}$ on $\max_{j \in P} |F_B(p_j)|$, which has bit-length $M_B = O(t^{3/4}\log n)$.
+Sieve small primes in increasing order until their product $\Pi_B$ exceeds $2 U_B$: by \Cref{lem:prime-lower}, every chosen prime is $\poly(t, \log n)$ and the sum of their bit-lengths is $O(M_B) = O(t^{3/4}\log n)$.
+For each chosen prime $q$, precompute a full table of $F_B(x,y) \bmod q$ over $(x,y) \in \F_q^2$ (cost $\poly(t, \log n)$ per block), and build a balanced product tree with precomputed B\'ezout coefficients on the primes.
+Then for each $j \in P \setminus B$, read $(F_B(p_j) \bmod q)$ from each prime table in $O(1)$ word operations per prime (total $O(M_B)$ operations) and combine all residues bottom-up via the balanced CRT tree using \Cref{thm:fast-arith}; each tree level has total modulus bit-length $O(M_B)$, so reconstructing $F_B(p_j) \bmod \Pi_B$ (and recovering the exact signed integer in $(-U_B, U_B)$) takes $\Otilde(M_B) = \Otilde(t^{3/4})$ bit operations per point.
+Summing over $O(n/t)$ ordinary blocks and at most $n$ points per block, the evaluation and long-record bit-length cost is $\Otilde((n/t) \cdot n \cdot t^{3/4}) = \Otilde(n^2 / t^{1/4})$.
+Meanwhile, per-block LLL construction, trial divisions, and prime-table precomputation cost $\Otilde(n^{\rho_0} t^{a_1})$ per block for an absolute constant $a_1 \ge 1$ independent of $\lambda$, totaling $\Otilde(n^{1+\rho_0} t^{a_1})$.
+By our choice $\lambda = \frac{1}{2}\min\!\left\{\frac{\rho_0}{10},\, \frac{1}{4 a_1}\right\}$, we have $\rho_0 + a_1 \lambda < 1/2$, so setting $\nu := \lambda / 5 > 0$, both the construction time and the total bit-length $L_{\mathrm{rec}}$ of all emitted records are $O(n^{2-\nu})$.
+
+\paragraph{Part III: Small-modulus scan and factoring-free layered rescaling.}
+Initialize the base factor set $L := \{1\}$.
+First, for every integer $1 \le v \le T^2$ (recall $T = \lfloor n^{1/8} \rfloor$), sort $P$ by $(x_i \bmod v, y_i \bmod v, \mathrm{group}(i))$ to form the 2D congruence classes of $P$ modulo $v$.
+For each class $U$:
+\begin{itemize}
+  \item If $|U| < n^{1-\theta}$, emit all cross-group unordered pairs in $U$ into $E$ (scanning each point only against points following its contiguous group run inside $U$, taking $O(|U| + \text{output})$ time).
+  \item If $|U| \ge n^{1-\theta}$, insert $v$ into $L$.
+\end{itemize}
+The non-output scanning cost is $\Otilde(n T^2) = \Otilde(n^{5/4})$.
+Every emitted pair belongs to $E_{\mathrm{light}}$, and each pair $\{i,j\} \in E_{\mathrm{light}}$ is emitted at most once per divisor $v \mid g_{ij}$, hence at most $n^{o(1)}$ times by \Cref{lem:divisor-bound}.
+
+Next, we handle all primes $p > T$.
+Compute $W := T!$ via a balanced product tree in $\Otilde(T \log T) = \Otilde(n^{1/8})$ bit operations using \Cref{thm:fast-arith}.
+Let $b_{\max}$ be the maximum bit-length of any emitted record (skip if no records exist), and set $e := 2^{\lceil \log_2 b_{\max} \rceil} \ge b_{\max}$.
+Build a balanced product tree on all record values $w$, compute $W \bmod w$ for every record $w$ simultaneously via a top-down remainder tree, square $\lceil \log_2 b_{\max} \rceil$ times modulo $w$ to obtain $W^e \bmod w$, and replace $w$ by $w / \gcd(w, W^e \bmod w)$.
+Since $v_p(w) \le b_{\max} \le e$ for every prime $p \le T$, this strips all prime factors $p \le T$ from every record while preserving all prime factors $p > T$ with their exact exponents, in $\Otilde(L_{\mathrm{rec}} + T \log T) = O(n^{2-\nu+o(1)})$ bit operations.
+
+Discard records equal to $1$ and invoke \Cref{prop:factor-free-cong}(1) on the stripped records.
+For each output pair $(I, M_I)$ (with $M_I > 1$ having only prime factors $> T$), let $V_I \subseteq P$ be the deduplicated list of point labels attached to the records in $I$.
+By \Cref{prop:factor-free-cong}(1), the moduli $M_I$ are pairwise coprime and satisfy
+\[
+  \sum_I |V_I|\, \bitlen(M_I) \le \sum_I |I|\, \bitlen(M_I) \le 2 L_{\mathrm{rec}} = O(n^{2-\nu}).
+\]
+Moreover, by the coverage property of Part~II, for every prime $p \mid M_I$ and every congruence class $C$ of $P$ modulo $p$ that contains points from at least two groups (\emph{cross-group class}), every point $i \in C$ has a cross-group partner $j \in C$ with $p \mid g_{ij}$, so $i$ has a record divisible by $p$, hence $i \in V_I$; thus $C \subseteq V_I$.
+
+For each root pair $(V_I, M_I)$, launch the following recursive procedure $\textsc{Rescale}(V, a, w)$ starting at $(V_I, M_I, 1)$ with original coordinates $(x'_i, y'_i) := (x_i, y_i)$ (see \Cref{fig:rescaling}):
+\begin{enumerate}[label=\arabic*.]
+  \item Invoke \Cref{prop:factor-free-cong}(2) on the point list $V$ (with current coordinates $(x'_i, y'_i)$) and modulus $a > 1$ to obtain pairwise coprime factors $a_1,\dots,a_q > 1$ with $\prod_r a_r = a$ and, for each $a_r$, a partition of $V$ agreeing with the mod-$p$ partition of $(x'_i, y'_i)$ for every prime $p \mid a_r$.
+  \item For each $a_r$ and each equivalence class $U$ in its partition:
+  \begin{itemize}
+    \item If all points of $U$ belong to the same group, ignore $U$.
+    \item If $U$ is cross-group and $|U| < n^{1-\theta}$, emit all cross-group unordered pairs in $U$ into $E$ (in $O(|U|\log(|U|+1) + \text{output})$ time by sorting $U$ by group) and do not recurse on $U$.
+    \item If $U$ is cross-group and $|U| \ge n^{1-\theta}$, fix a reference point $i_0 \in U$, compute
+    \[
+      f := \gcd\!\big(a_r,\; \{x'_i - x'_{i_0},\; y'_i - y'_{i_0} : i \in U\}\big),
+    \]
+    insert $f$ into $L$, update the coordinates of every $i \in U$ to $((x'_i - x'_{i_0})/f,\; (y'_i - y'_{i_0})/f)$, and recurse with $\textsc{Rescale}(U, f, w f)$.
+  \end{itemize}
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    nd/.style={draw, rounded corners=3pt, fill=blue!6, align=center, inner sep=4pt, font=\scriptsize},
+    leaf/.style={draw, rounded corners=3pt, fill=orange!10, align=center, inner sep=4pt, font=\scriptsize},
+    arr/.style={-{Latex[length=2mm]}, thick}
+  ]
+    \node[nd] (root) at (0, 0) {Root $(V_I,\, a = M_I,\, w = 1)$\\(all primes $> T$; cross-group mod-$p$ classes complete)};
+    \node[nd] (c1) at (-3.5, -1.9) {Factor $a_1$: heavy class $U_1$ ($|U_1| \ge n^{1-\theta}$)\\compute $f_1 = \gcd(a_1, \Delta x', \Delta y') \in L$\\rescale by $f_1 \implies (U_1, f_1, f_1)$};
+    \node[leaf] (c2) at (3.6, -1.9) {Factor $a_2$: light class $U_2$ ($|U_2| < n^{1-\theta}$)\\emit cross-group pairs to $E$\\stop};
+    \node[nd] (g1) at (-5.5, -3.95) {Subfactor $a'_{1,1}$ ($p_1$ persists):\\heavy class $U'_1 \implies f'_1 \in L$\\rescale $\implies w = f_1 f'_1$};
+    \node[leaf] (g2) at (-0.8, -3.95) {Subfactor $a'_{1,2}$ ($p_2$ exhausted):\\$i, j$ separate mod $p_2$\\(no further factor for $\{i,j\}$)};
+
+    \draw[arr] (root.south west) -- (c1.north);
+    \draw[arr] (root.south east) -- (c2.north);
+    \draw[arr] (c1.south west) -- (g1.north);
+    \draw[arr] (c1.south east) -- (g2.north);
+  \end{tikzpicture}
+  \caption{Factoring-free layered rescaling in \Cref{thm:short-gcd}. Prime factors $> T$ travel together through composite moduli until their congruence partitions diverge, at which point \Cref{prop:factor-free-cong}(2) separates them into coprime factors automatically. For any non-exceptional cross-group pair $\{i,j\}$, the product of all heavy factors $f \in L$ collected across every branch containing $\{i,j\}$ equals the exact large-prime part of $g_{ij}$.}
+  \label{fig:rescaling}
+\end{figure}
+
+We verify the key invariants of $\textsc{Rescale}$:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Exact coordinate scaling and prime-support preservation.}
+  Inductively, at every call $(V, a, w)$, for all $i, i' \in V$ we have $x'_i - x'_{i'} = (x_i - x_{i'})/w$ and $y'_i - y'_{i'} = (y_i - y_{i'})/w$, and all prime divisors of $a$ exceed $T$.
+  For any heavy cross-group class $U$ of $a_r$, every prime $p \mid a_r$ divides $x'_i - x'_{i_0}$ and $y'_i - y'_{i_0}$ for all $i \in U$ (by \Cref{prop:factor-free-cong}(2)), so $p \mid f$.
+  Since $f \mid a_r$, the integer $f$ has the \emph{exact same} set of prime divisors as $a_r$; in particular $f \ge T + 1 > n^{1/8}$.
+  Moreover, since $|U| \ge 2$ contains distinct points, $f$ divides a nonzero coordinate difference of magnitude at most $2n^A$, so $n^{1/8} < f \le 2n^A$, and every rescaled coordinate $(x'_i - x'_{i_0})/f = (x_i - x_{i_0})/(wf)$ is an integer of absolute value at most $2n^A$ (hence $O(\log n)$ bits, satisfying \Cref{prop:factor-free-cong}(2)).
+
+  \item \emph{Completeness of congruence classes.}
+  We prove by induction on recursion depth that for every node $(V, a, w)$, every factor $a_r \mid a$, every prime $p \mid a_r$, and every cross-group class $U$ of $a_r$'s partition, $U$ is a \emph{complete} congruence class of the full working set $P$ modulo $w p$; moreover, when $U$ is heavy and rescaled by $f$, $U$ is a complete congruence class of $P$ modulo $w f$.
+  At the root ($w = 1$), let $U \subseteq V_I$ be a cross-group class of $a_r$, and let $p \mid a_r$.
+  The full mod-$p$ class $C$ of $P$ containing $U$ also contains points from at least two groups, so $C \subseteq V_I$ as shown above; since $U$ is a full mod-$p$ class within $V_I$, we have $C = U$.
+  Now assume at $(V, a, w)$ that a heavy cross-group class $U$ of $a_r$ is a complete mod-$(wp)$ class of $P$ for every $p \mid a_r$.
+  By definition of $f$, all points of $U$ are congruent modulo $wf$.
+  Conversely, if $q \in P$ is congruent modulo $wf$ to $p_{i_0} \in U$, picking any prime $p \mid a_r$ gives $p \mid f$, hence $wp \mid wf$, so $q \equiv p_{i_0} \pmod{wp}$, forcing $q \in U$ by completeness modulo $wp$.
+  Thus $U$ is a complete congruence class of $P$ modulo $wf$.
+  At the child node $(U, f, wf)$, for any subfactor $a'_s \mid f$, any prime $p \mid a'_s$, and any class $U' \subseteq U$ of $a'_s$, any $q \in P$ congruent to $p_{i_1} \in U'$ modulo $wfp$ is first congruent to $p_{i_0}$ modulo $wf$ (hence $q \in U$), and then has rescaled coordinates congruent to those of $p_{i_1}$ modulo $p$ (hence $q \in U'$); thus $U'$ is a complete congruence class of $P$ modulo $wfp$.
+
+  \item \emph{Bounded depth, bit-work, and duplicate emissions.}
+  Every recursive call $(U, f, wf)$ comes from a cross-group class $U$, so it contains a pair $\{i,j\}$ with $wf \mid g_{ij} \le 2n^A \le n^{A+1}$.
+  Since each step multiplies $w$ by $f > n^{1/8}$, the recursion depth is at most $d_{\max} := 8(A+1) + 1 = O(1)$.
+  At a node $(V, a, w)$ with $s = |V|$, \Cref{prop:factor-free-cong}(2) costs $\Otilde(s \bitlen(a))$ bit operations, and computing $f$ for each heavy class $U$ of $a_r$ takes at most $\Otilde(\bitlen(a_r) + |U|\log n)$ bit operations (after the first nonzero $O(\log n)$-bit coordinate difference, the running GCD drops to $O(\log n)$ bits).
+  Summing over all children of $(V, a, w)$: for each $a_r$, its classes $U$ are disjoint subsets of $V$ and $f \mid a_r$, so by~\eqref{eq:bitlen-subadd},
+  \[
+    \sum_{r} \sum_{U} |U|\, \bitlen(f) \le \sum_r s\, \bitlen(a_r) \le 2 s\, \bitlen(a).
+  \]
+  Hence across all $d_{\max} = O(1)$ levels, the total non-output bit-work (including the $O(|U|\log(|U|+1))$ group sorts on light classes, which sum to $\Otilde(s \bitlen(a))$ at each node) is at most
+  \[
+    2^{d_{\max}}\, \Otilde\!\left(\sum_I |V_I|\, \bitlen(M_I)\right) = \Otilde(n^{2-\nu}).
+  \]
+
+  By invariant~(b), every pair emitted to $E$ from a light cross-group class $|U| < n^{1-\theta}$ belongs to a complete congruence class of $P$ modulo $wp$ of size strictly less than $n^{1-\theta}$, hence belongs to $E_{\mathrm{light}}$.
+  Moreover, at any fixed recursion depth $d$, a fixed prime $p > T$ divides at most one root modulus $M_I$, enters at most one coprime factor $a_r$ at each step, and puts a fixed point $i$ into at most one class $U$; thus if a pair $\{i,j\}$ is emitted at multiple branches at depth $d$, their factors $a_r > 1$ are pairwise coprime, and every prime divisor $p \mid a_r$ satisfies $w p \mid g_{ij}$ and in particular $p \mid g_{ij} \le 2n^A$.
+  Therefore, the distinct emitting branches at depth $d$ carry pairwise disjoint nonempty subsets of the prime divisors of $g_{ij}$, of which there are at most $\log_2(2n^A) = O(\log n)$.
+  Hence each pair $\{i,j\} \in E_{\mathrm{light}}$ is emitted at most $O(\log n)$ times per depth and $O(\log n)$ times across the entire recursion.
+  Sorting and deduplicating $E$ therefore runs in $O(n^{2-\rho_0/(2r)+o(1)} + n^{1+2\rho_0})$ time and yields $|E| = O(n^{2 - \rho_0/(2r)} + n^{1+2\rho_0})$.
+\end{enumerate}
+
+\paragraph{Forming $G$ and verifying exact cross-group coverage.}
+We claim that $|L| \le n^{2\theta + o(1)}$.
+Indeed, every element $v \in L \setminus \{1\}$ (whether added during the small-modulus scan or as a rescaling factor $f$) came from a class $U \subseteq P$ of size at least $n^{1-\theta}$ such that $v \mid g_{ij}$ for all $\binom{|U|}{2} = \Omega(n^{2-2\theta})$ unordered pairs $\{i,j\} \subseteq U$ (including within-group pairs).
+Because every pair $\{i,j\} \subset P$ has $g_{ij} \le 2n^A$ and hence $\tau(g_{ij}) = n^{o(1)}$ divisors by \Cref{lem:divisor-bound}, double counting gives $|L| \le n^{2\theta + o(1)}$.
+
+Define $G$ to be the deduplicated set of all products of at most $J = 32(A+1)$ elements of $L$ (with repetition) that are at most $2n^A$.
+Since $\theta = \xi/(4J)$, the number of products enumerated is at most
+\[
+  (|L| + 1)^J \le n^{2\theta J + o(1)} = n^{\xi/2 + o(1)} \le n^\xi
+\]
+for large $n$, so $|G| \le n^\xi$ and forming $G$ takes $\Otilde(n^\xi)$ time.
+
+It remains to prove that every cross-group pair $\{i, j\} \subseteq P$ with $\{i,j\} \notin E$ satisfies $g_{ij} \in G$.
+Factor $g_{ij} = g_{\mathrm{small}} \cdot g_{\mathrm{large}}$, where every prime divisor of $g_{\mathrm{small}}$ is at most $T$ and every prime divisor of $g_{\mathrm{large}}$ is strictly greater than $T$.
+\begin{itemize}
+  \item \emph{Small-prime part $g_{\mathrm{small}}$.}
+  Write $g_{\mathrm{small}}$ as a product of primes (with multiplicity) each at most $T$, and greedily multiply them left-to-right into chunks, cutting off a chunk as soon as its product strictly exceeds $T$ (the final chunk may be at most $T$).
+  Every chunk is at most $T^2$ and divides $g_{ij}$; because $\{i,j\} \notin E$, the congruence class of $\{i,j\}$ modulo each chunk had size at least $n^{1-\theta}$ during the small-modulus scan, so every chunk belongs to $L$.
+  Every chunk except possibly the last exceeds $T$, hence exceeds $n^{1/8}$; since their product divides $g_{ij} \le n^{A+1}$, there are at most $8(A+1) + 1$ chunks.
+
+  \item \emph{Large-prime part $g_{\mathrm{large}}$.}
+  Let $\mathcal{F}_{ij}$ be the multiset of all heavy rescaling factors $f \in L$ generated across all recursive nodes where $i$ and $j$ fall into the same cross-group class $U$ of some factor $a_r$.
+  We verify $\prod_{f \in \mathcal{F}_{ij}} f = g_{\mathrm{large}}$ prime by prime:
+  \begin{enumerate}[label=(\roman*)]
+    \item No $f \in \mathcal{F}_{ij}$ is divisible by any prime $p \le T$ (all root moduli $M_I$ have only prime factors $> T$).
+    \item If $p > T$ and $p \nmid g_{ij}$, then $p$ divides no $f \in \mathcal{F}_{ij}$, because whenever $i, j \in U$ at $(V, a, w)$ we have $w f \mid g_{ij}$ and in particular $f \mid g_{ij}$.
+    \item Fix any prime $p > T$ dividing $g_{ij}$, and let $e := v_p(g_{ij}) \ge 1$.
+    By the coverage property of Part~II, $p$ divides the unique root modulus $M_I$ with $I = D(p)$, and both $i, j \in V_I$.
+    At every step of the recursion, $p$ passes into at most one coprime factor $a_r$ and $i$ lies in a unique class of $a_r$; hence $p$ follows a unique path $(V_0, a_0, w_0), (V_1, a_1, w_1), \dots$ while $i$ and $j$ remain together, and $p$ never divides any factor $f \in \mathcal{F}_{ij}$ off this path.
+    Along this path, $w_0 = 1$ and $w_{s+1} = w_s f_s \mid g_{ij}$, so $v_p(w_s) \le e$.
+    As long as $v_p(w_s) < e$, we have $w_s p \mid g_{ij}$, so the rescaled coordinates of $i$ and $j$ are congruent modulo $p$, forcing $i$ and $j$ into the same cross-group class $U_s$ of the unique factor $a_{s, r}$ divisible by $p$.
+    Since $\{i,j\} \notin E$, $U_s$ must be heavy, emitting $f_s \in \mathcal{F}_{ij}$ with $1 \le v_p(f_s) \le e - v_p(w_s)$ and passing $p \mid f_s$ and $i, j \in U_s$ to the next level.
+    When $v_p(w_s)$ reaches $e$, the rescaled coordinate differences are no longer both divisible by $p$, so $i$ and $j$ separate in the factor divisible by $p$ and the path terminates.
+    Therefore $v_p\!\left(\prod_{f \in \mathcal{F}_{ij}} f\right) = \sum_s v_p(f_s) = e = v_p(g_{\mathrm{large}})$.
+  \end{enumerate}
+  Because every $f \in \mathcal{F}_{ij}$ satisfies $f > n^{1/8}$ and $\prod_{f \in \mathcal{F}_{ij}} f = g_{\mathrm{large}} \le n^{A+1}$, we have $|\mathcal{F}_{ij}| \le 8(A+1)$.
+\end{itemize}
+Combining the small-prime chunks and $\mathcal{F}_{ij}$ expresses $g_{ij}$ as a product of at most $16(A+1) + 1 \le 32(A+1) = J$ elements of $L$, so $g_{ij} \in G$.
+
+Choosing $\rho := \min\!\left\{\frac{\rho_0}{4r},\, \frac{\nu}{2},\, \frac{1}{4}\right\} > 0$ absorbs all polylogarithmic and $n^{o(1)}$ factors, giving $|E| \le n^{2-\rho}$ and total worst-case running time $O_{A,\xi}(n^{2-\rho})$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{lem:low-height-poly}}{Lemma 6.1}}\label{subsec:low-height}
+
+\begin{proof}[Proof of \Cref{lem:low-height-poly}]
+If the input point set is empty, return $F = 1$.
+Otherwise, set $q := \lceil t^{3/4} \rceil$ and choose the smallest integer $l \ge 1$ such that $\binom{l+2}{2} \ge t + q$, so $l = O(\sqrt{t})$.
+Form the integer matrix evaluating all $\binom{l+2}{2}$ monomials $X^i Y^j$ ($i + j \le l$) at the given points.
+By exact rational Gaussian elimination, identify its rank $r \le t$, select $r$ linearly independent rows and $r$ pivot columns, and keep those $r$ pivot columns together with $q$ additional columns to form an $r \times m$ integer submatrix $M$ of rank $r$, where $m := r + q \le t + q$.
+Any nonzero integer vector $z \in \Z^m$ with $M z = 0$ pads with zeros to give the coefficients of a nonzero polynomial $F \in \Z[X,Y]$ of degree at most $l$ vanishing on all given points (since every remaining row is a linear combination of the $r$ selected rows).
+In Gaussian elimination over $\Q$ keeping intermediate fractions in reduced form (or via fraction-free Bareiss elimination), every intermediate entry is a ratio of minors of the original integer matrix (Schur-complement identity), so its bit-length stays $\poly_A(t, \log n)$ and extracting $M$ takes $\poly_A(t, \log n)$ bit operations.
+
+Let $H := \max(1, \max_{i,j} |M_{ij}|) \le n^{A l}$, so $\log_2 H = O_A(\sqrt{t} \log n)$, and define
+\[
+  U := (4 m H + 4)^{\lceil r/q \rceil + 1}.
+\]
+For $z \in \{0,\dots,U\}^m$, every entry of $M z$ lies in $[-m H U, m H U]$, so $M z$ takes at most $(2 m H U + 1)^r \le (2 m H + 1)^r (U + 1)^r$ values.
+Since $U + 1 > (4 m H + 4)^{r/q} > (2 m H + 1)^{r/q}$, we have $(2 m H U + 1)^r < (U + 1)^{r+q} = (U + 1)^m$.
+By the pigeonhole principle, there exists a nonzero integer vector $z^* \in [-U, U]^m$ with $M z^* = 0$ and Euclidean norm $\|z^*\| \le m U$.
+Note that $\lceil r/q \rceil \le t^{1/4} + 1$, so
+\[
+  \log_2(m U) = O_A\!\left(t^{1/4} \cdot \sqrt{t} \log n\right) = O_A(t^{3/4} \log n).
+\]
+
+To find a short kernel vector deterministically, set $L := 2^{2m} m U$ and apply LLL lattice basis reduction~\cite{LLL82} to the $m$ columns $b_1,\dots,b_m \in \Z^{m+r}$ of the block matrix $\binom{I_m}{L M}$.
+Let $b_1^*,\dots,b_m^*$ denote the Gram--Schmidt orthogonalization of the current basis and $\mu_{ij} := \langle b_i, b_j^* \rangle / \|b_j^*\|^2$.
+In each round:
+\begin{enumerate}[label=\arabic*.]
+  \item For $i = 1,\dots,m$ and $j = i-1,\dots,1$ in descending order, replace $b_i$ by $b_i - \lfloor \mu_{ij} + 1/2 \rfloor b_j$ so that all $|\mu_{ij}| \le 1/2$ (preserving every prefix lattice and all $b_j^*$).
+  \item If there is an index $i \in \{1,\dots,m-1\}$ violating the Lov\'asz condition
+  \[
+    \|b_{i+1}^*\|^2 + \mu_{i+1,i}^2 \|b_i^*\|^2 \ge \frac{3}{4} \|b_i^*\|^2,
+  \]
+  swap $b_i$ and $b_{i+1}$ for the smallest such $i$ and start the next round; otherwise terminate.
+\end{enumerate}
+
+For each $k \in [m]$, let $\Delta_k := \det(\Gram(b_1,\dots,b_k)) = \prod_{j=1}^k \|b_j^*\|^2 \in \Z_{\ge 1}$ (positive integers since the columns are linearly independent integer vectors), and define the potential $D := \prod_{k=1}^m \Delta_k \in \Z_{\ge 1}$.
+Initially, by Hadamard's inequality, $\log_2 D_0 = O(m^2 \log(m L H)) = \poly_A(t, \log n)$.
+Each swap decreases $\Delta_i$ by strictly more than a factor of $4/3$ and leaves all other $\Delta_k$ unchanged, so the number of rounds is $O(\log D_0) = \poly_A(t, \log n)$.
+
+Throughout the algorithm, $1 \le \Delta_k \le D \le D_0$ and $\|b_j^*\|^2 = \Delta_j / \Delta_{j-1} \in [D_0^{-1}, D_0]$ (with $\Delta_0 := 1$).
+At the end of any round (and for every already size-reduced $b_j$ with $j < i$), we have $\|b_j\|^2 = \|b_j^*\|^2 + \sum_{u < j} \mu_{ju}^2 \|b_u^*\|^2 \le m D_0$.
+Setting $R_0 := \max\!\left(\sqrt{1 + r L^2 H^2},\, \sqrt{m D_0}\right)$, every basis vector at the start of every round (including round~1 and every post-swap round) satisfies $\|b_i\| \le R_0$, with $\log_2 R_0 = \poly_A(t, \log n)$.
+During size-reduction of $b_i$, if its current norm is $R \ge 1$, subtracting $q_{ij} b_j$ (where $|q_{ij}| \le \|b_i\|/\|b_j^*\| + 1 \le R\sqrt{D_0} + 1$) increases its norm to at most $R + (R\sqrt{D_0} + 1)\sqrt{m D_0} \le 3 m D_0 R$.
+Across at most $m$ subtractions per vector, every vector's bit-length stays $O(\log R_0 + m \log(m D_0)) = \poly_A(t, \log n)$.
+Computing $\mu_{ij}$ and $\|b_j^*\|^2$ exactly from the symmetric positive-definite Gram matrix via reduced rational Gaussian elimination (or $LDL^T$ / Bareiss elimination) keeps all intermediate rational bit-lengths $\poly_A(t, \log n)$, so the entire reduction runs in $\poly_A(t, \log n)$ bit operations.
+
+At termination, $|\mu_{i+1,i}| \le 1/2$ and the Lov\'asz condition give $\|b_{i+1}^*\|^2 \ge \frac{1}{2} \|b_i^*\|^2$ for all $1 \le i < m$.
+Consider the nonzero lattice vector $v := (z^*, 0) = \sum_{i=1}^j c_i b_i$ with $c_i \in \Z$ and $c_j \ne 0$.
+Then $\|b_j^*\| \le |c_j| \|b_j^*\| \le \|v\| \le m U$, so for every $1 \le i \le j$,
+\[
+  \|b_i^*\| \le 2^{(j-i)/2} \|b_j^*\| \le 2^{m/2} m U < L.
+\]
+Suppose some $b_i$ ($1 \le i \le j$) had a nonzero bottom block (i.e., $M x_i \ne 0$, where $b_i = (x_i, L M x_i)$), and let $i$ be the smallest such index.
+Then $b_1,\dots,b_{i-1}$ all have zero bottom block, so subtracting their span from $b_i$ leaves the bottom block $L M x_i$ untouched; hence $\|b_i^*\| \ge \|L M x_i\| \ge L$, a contradiction.
+Therefore $b_1,\dots,b_j$ all lie in $\ker(M) \times \{0\}$, which forces $j \le \dim \ker(M) = m - r = q$.
+Consequently, the top block $x_1 \in \Z^m \setminus \{0\}$ of $b_1$ satisfies $M x_1 = 0$ and
+\[
+  \|x_1\| = \|b_1\| = \|b_1^*\| \le 2^{(j-1)/2} \|b_j^*\| \le 2^{(q-1)/2} m U.
+\]
+Since $q = \lceil t^{3/4} \rceil$, the bit-length of every entry of $x_1$ is $O(q + \log(m U)) = O_A(t^{3/4} \log n)$, giving the desired polynomial $F$.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:factor-free-cong}}{Proposition 6.2}}\label{subsec:factor-free}
+
+\begin{proof}[Proof of \Cref{prop:factor-free-cong}]
+All bit-complexity bounds below invoke \Cref{thm:fast-arith}, and indices and labels fit in $O(\log n)$ bits.
+
+\paragraph{Subroutine: Cross-refinement of two pairwise coprime lists.}
+Given two lists $(x_1,\dots,x_u)$ and $(y_1,\dots,y_v)$ of integers strictly greater than $1$, each list internally pairwise coprime, of total bit-length $T := \sum_a \bitlen(x_a) + \sum_b \bitlen(y_b)$, we want to split each $x_a$ into its coprime part $\prod_{p \mid x_a,\, p \nmid \prod y_b} p^{v_p(x_a)}$ and, for every $b$ with $\gcd(x_a, y_b) > 1$, its $y_b$-supported part $\prod_{p \mid \gcd(x_a, y_b)} p^{v_p(x_a)}$ (outputting only parts $> 1$ tagged with source indices).
+Empty lists are handled trivially.
+
+For any subset product $Q$ of the $y$-list and any integer $x$ of bit-length at most $T$, set $e := 2^{\lceil \log_2(T+1) \rceil} \ge T$.
+Because $v_p(x) \le \log_2 x \le T \le e$ for every prime $p \mid x$, the integer $\gcd(x, Q^e \bmod x)$ equals $\prod_{p \mid \gcd(x, Q)} p^{v_p(x)}$.
+Given a list of arriving integers $x$ of total bit-length $S$ and a modulus $Q$, we build a balanced product tree on the $x$-list (bit cost $\Otilde(S)$), compute $Q \bmod (\prod x)$ and propagate remainders down the tree to get $Q \bmod x$ for every $x$ (cost $\Otilde(S + \bitlen(Q))$), then square $\lceil \log_2(T+1) \rceil = O(\log n)$ times modulo $x$, take $\gcd(x, Q^e \bmod x)$, and divide $x$ by that GCD to obtain the complementary part (cost $\Otilde(S)$).
+
+Build a balanced product tree on $(y_1,\dots,y_v)$.
+At the root, split $(x_1,\dots,x_u)$ against $Q_{\mathrm{all}} := \prod_{b=1}^v y_b$: the complementary parts are output immediately as the coprime parts, and the remaining parts (each having all its primes dividing $Q_{\mathrm{all}}$) are passed down the $y$-tree.
+At each internal node of the $y$-tree, split the arriving $x$-parts against the left child's product $Q_{\mathrm{left}}$: the matched parts go to the left child, and the complementary parts go to the right child.
+Since the parts of each $x_a$ at any depth are pairwise coprime integers $> 1$ dividing $x_a$, \eqref{eq:bitlen-subadd} implies that at every depth of the $y$-tree, the total bit-length of all arriving $x$-parts is at most $2T$, and the total bit-length of all node products $Q_{\mathrm{left}}$ at that depth is at most $2T$.
+The tree depth is $O(\log(v+2)) = O(\log n)$, so cross-refinement takes $\Otilde(T)$ bit operations.
+Swapping the two lists performs the symmetric refinement in the same time bound.
+
+\paragraph{Part (1): Prime-occurrence sets.}
+Divide the input list $(w_1,\dots,w_k)$ in half recursively.
+At a leaf, return $(\{i\}, w_i)$ if $w_i > 1$, or the empty list if $w_i = 1$.
+To merge the left output $\{(D_a, M_a)\}$ and right output $\{(D'_b, M'_b)\}$, note that $\{M_a\}$ and $\{M'_b\}$ are each internally pairwise coprime.
+Run cross-refinement in both directions between $\{M_a\}$ and $\{M'_b\}$:
+\begin{itemize}
+  \item Every coprime part $M_a^{(0)} > 1$ of $M_a$ is retained with set $D_a$; symmetrically, every coprime part $(M'_b)^{(0)} > 1$ of $M'_b$ is retained with $D'_b$.
+  \item Every pair $(a, b)$ with $\gcd(M_a, M'_b) > 1$ produces a matched part $A_{a,b}$ from $M_a$ and a matched part $B_{a,b}$ from $M'_b$ having the exact same prime divisors.
+  Pair them by sorting pointers on $(a,b)$ and emit $\big(D_a \cup D'_b,\; \gcd(A_{a,b}, B_{a,b})\big)$.
+\end{itemize}
+For every prime $p \mid \gcd(M_a, M'_b)$, we have
+\[
+  v_p(\gcd(A_{a,b}, B_{a,b})) = \min(v_p(M_a), v_p(M'_b)) = \min_{i \in D_a \cup D'_b} v_p(w_i).
+\]
+Because $D_a$ and $D'_b$ lie in disjoint index halves, each merged set $D = D_a \cup D'_b$ uniquely determines $(D_a, D'_b)$ and never repeats, and the resulting moduli remain pairwise coprime.
+At every recursion node covering an input sublist of total bit-length $L_{\mathrm{node}}$, each index $i$ belongs to pairwise coprime moduli $M_D \ge 2$ whose product divides $w_i$, so~\eqref{eq:bitlen-subadd} gives
+\[
+  \sum_D |D|\, \bitlen(M_D)
+  \le 2 \sum_{w_i \ge 2} \sum_{D \ni i} \log_2 M_D
+  \le 2 \sum_{w_i \ge 2} \log_2 w_i
+  \le 2 L_{\mathrm{node}}.
+\]
+In particular, both the total modulus bit-length entering cross-refinement ($\sum \bitlen(M_D)$) and the total size of all index sets copied during merging ($\sum |D|$) are at most $2 L_{\mathrm{node}}$.
+Summing over $O(\log n)$ recursion levels yields total bit complexity $\Otilde(L)$.
+
+\paragraph{Subroutine: Simultaneous zero-testing and common refinement.}
+Given a modulus $a > 1$ and $r$ residues $u_1,\dots,u_r \in \{0,\dots,a-1\}$, we partition $a$ into pairwise coprime factors $a_j > 1$ with $\prod a_j = a$ according to the exact subset of $u_i$ divisible by each prime $p \mid a$.
+First set aside all indices $i$ with $u_i = 0$ (identically zero modulo every $p \mid a$).
+Apply Part~(1) to $w_0 := a$ together with all nonzero $u_i$ (total bit-length at most $(r+1)\bitlen(a)$), and retain all output pairs $(D, M_D)$ with $0 \in D$.
+Their prime sets partition the prime divisors of $a$, and for each $p \mid M_D$ the zero indices are $(D \setminus \{0\}) \cup \{i : u_i = 0\}$.
+Cross-refining the singleton list $(a)$ against $\{M_D : 0 \in D\}$ recovers the exact full prime-power factors $a_j > 1$ of $a$ with $\prod a_j = a$, in $\Otilde((r+1)\bitlen(a))$ bit operations.
+Similarly, given two pairwise coprime factorizations $(a_1,\dots)$ and $(a'_1,\dots)$ of $a$, cross-refining the first against the second yields their common pairwise coprime refinement (preserving all prime-power exponents and inheriting both attached data records) in $\Otilde(\bitlen(a))$ bit operations.
+By~\eqref{eq:bitlen-subadd}, any such factorization of $a$ has at most $\bitlen(a)$ factors and total bit-length at most $2\bitlen(a)$.
+
+\paragraph{Part (2): Simultaneous 2D congruence partitions.}
+We first solve the 1D problem for a single integer coordinate sequence $(z_1,\dots,z_s)$ and modulus $b > 1$ by divide-and-conquer on the point indices.
+At a leaf ($s = 1$), return modulus $(b)$ with the trivial one-class partition.
+To merge left and right sublists (covering $v$ points in total), first take the common refinement of their two pairwise coprime factorizations of $b$.
+Process each resulting factor $a > 1$ independently: for every prime $p \mid a$, both the left and right halves already have fixed equivalence-class partitions matching congruence modulo $p$.
+Pick one representative per left class (index set $I$, $|I| \le v$) and one representative per right class (index set $J$, $|J| \le v$).
+Note that for every $p \mid a$, the residues $\{z_i \bmod p : i \in I\}$ are pairwise distinct.
+Over the ring $\Z/a\Z$, define the monic polynomials
+\[
+  P(X) := \prod_{i \in I} (X - z_i),
+  \qquad
+  P_h(X) := \prod_{\substack{i \in I \\ \text{bit } h \text{ of } i \text{ is } 1}} (X - z_i)
+  \qquad (0 \le h < \lceil \log_2(s + 1) \rceil),
+\]
+taking empty products to be $1$.
+
+We evaluate $P$ and all $O(\log n)$ polynomials $P_h$ at every $z_j$ ($j \in J$) in $(\Z/a\Z)[X]$ in $\Otilde(v \bitlen(a))$ bit operations, despite possible zero divisors in $\Z/a\Z$:
+\begin{itemize}
+  \item \emph{Multiplication in $(\Z/a\Z)[X]$.}
+  To multiply two polynomials of degrees $d_1, d_2 \le 2v$, lift coefficients to $\{0,\dots,a-1\}$, pack each coefficient into a bit-field of width $W := 2\bitlen(a) + \lceil \log_2(2v + 2) \rceil + 1$ (so $2^W > (2v + 1) a^2$, preventing carries between convolution coefficients), multiply the resulting $O((d_1 + d_2 + 1) W)$-bit integers via \Cref{thm:fast-arith}, unpack, and reduce modulo $a$.
+  This takes $\Otilde(v(\bitlen(a) + \log(v+2))) = \Otilde(v \bitlen(a))$ bit operations.
+  \item \emph{Monic division in $(\Z/a\Z)[X]$.}
+  To divide $A(X)$ of degree at most $n_A$ by a \emph{monic} polynomial $B(X)$ of degree $n_B \le n_A$ (taking $n_A \ge \deg A$ as a formal degree upper bound in case leading coefficients vanish modulo $a$), let $Q(X) := X^{n_B} B(1/X)$ be the reversal of $B$.
+  Because $B$ is monic, $Q(0) = 1$, which is a unit in $\Z/a\Z$.
+  Starting from $T := 1$, Newton iteration $T \gets T(2 - Q T) \bmod X^{2^r}$ squares the error $1 - QT$ at each step and computes $Q^{-1} \bmod X^{n_A - n_B + 1}$ in $\lceil \log_2(n_A - n_B + 1) \rceil$ iterations (at most $2\lceil \log_2(n_A - n_B + 1) \rceil$ polynomial multiplications).
+  Multiplying $X^{n_A} A(1/X)$ by this inverse modulo $X^{n_A - n_B + 1}$ and reversing at degree $n_A - n_B$ yields the exact quotient $q(X)$ and remainder $A(X) - B(X) q(X)$ in $\Otilde((n_A + 1) \bitlen(a))$ bit operations.
+\end{itemize}
+Using balanced product trees of monic linear factors $(X - z_i)$ (to build $P$ and $P_h$) and a top-down remainder tree modulo the balanced product tree of $(X - z_j)$ ($j \in J$), we evaluate $P(z_j)$ and all $P_h(z_j)$ modulo $a$ for all $j \in J$ in $\Otilde(v \bitlen(a))$ bit operations.
+
+Now apply simultaneous zero-testing modulo $a$ to all $O(v \log n)$ evaluated residues $\{P(z_j), P_h(z_j) : j \in J\}$, refining $a$ into pairwise coprime factors $a'$ in $\Otilde(v \bitlen(a))$ bit operations.
+For any $a'$, any prime $p \mid a'$, and any $j \in J$, we have $P(z_j) \equiv 0 \pmod{p}$ if and only if there is a \emph{unique} $i \in I$ with $z_j \equiv z_i \pmod{p}$; when it exists, the zero-bits of $P_h(z_j) \bmod p$ read off the exact binary representation of $i$.
+Hence on each refined factor $a'$, the exact list of left--right class merges is identical for every $p \mid a'$, and we relabel the $v$ points with compact $O(\log n)$-bit class IDs.
+Because the factors $a$ before refinement satisfy $\sum \bitlen(a) \le 2\bitlen(b)$ and the refined factors $a'$ number at most $\bitlen(b)$, all work at a merge node of size $v$ (including copying $v$ class labels per factor $a'$) is $\Otilde(v \bitlen(b))$.
+Summing over all nodes at each of the $O(\log(s+1))$ recursion levels takes $\Otilde(s \bitlen(b))$ bit operations.
+
+Finally, run the 1D algorithm separately on the $x$-coordinates and the $y$-coordinates, take the common refinement of their two factorizations of $b$ into $\{b_j\}$, and for each $b_j$ sort the $s$ points by their pair of $(\text{class}_x, \text{class}_y)$ labels in $\Otilde(s)$ time.
+Since there are at most $\bitlen(b)$ factors $b_j$, the total bit complexity is $\Otilde(s \bitlen(b))$.
+\end{proof}

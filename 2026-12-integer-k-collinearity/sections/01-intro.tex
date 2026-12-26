@@ -1,0 +1,117 @@
+\section{Introduction}\label{sec:intro}
+
+Testing whether a set of $n$ points in the plane contains a collinear triple---known as \emph{collinearity testing}, \emph{general position testing}, or $\Coll{3}$---is one of the foundational problems of computational geometry.
+Via projective duality and line-arrangement construction, classical algorithms of Chazelle, Guibas, and Lee~\cite{CGL85} and Edelsbrunner, O'Rourke, and Seidel~\cite{EOS86} solve not only $\Coll{3}$, but also the general \emph{$k$-collinearity problem} ($\Coll{k}$: deciding whether some line contains at least $k$ of the $n$ input points), in deterministic $O(n^2)$ time.
+In their seminal paper introducing $\ThreeSUM$-hardness, Gajentaan and Overmars~\cite{GO95} proved that $\Coll{3}$ is $\ThreeSUM$-hard, establishing the quadratic barrier as a cornerstone of fine-grained complexity~\cite{Pat10}.
+While polylogarithmic improvements over $O(n^2)$ were later obtained for $\ThreeSUM$ and algebraic generalizations~\cite{GP18,Cha20,BCILOS19}, truly subquadratic $O(n^{2-\eps})$ algorithms remained out of reach for general integer inputs for three decades, with polynomial speedups restricted to structured inputs such as clustered sets~\cite{CL15}.
+
+In late 2026, a sequence of breakthroughs transformed this landscape.
+Alman and Vassilevska Williams~\cite{AVW26} refuted the integer $\ThreeSUM$ and $\APSP$ hypotheses by designing a deterministic truly subquadratic algorithm for thin matrix products via Sch\"onhage's ten-multiplication identity~\cite{Sch81}.
+Building on rectangular $k$-wise matrix multiplication ideas of Kintali~\cite{Kin26}, Bringmann and Gorbachev~\cite{BG26} unified these refutations and extended them to triangle listing, hyperclique detection, and $k$-term arithmetic progressions ($\AP{k}$).
+In parallel, Dutta, Polak, and Schmidt~\cite{DPS26} established a deterministic combinatorial reduction from $\AP{k}$ to $\Coll{k}$ for every fixed $k \ge 3$ (preserving running time up to an $n^{o(1)}$ factor via Behrend-type sphere constructions~\cite{Beh46}), and gave a truly subquadratic algorithm for $\Coll{3}$ on integer points in $\{0,\dots,\lfloor n^c\rfloor\}^2$ for every fixed $c < 3/2$.
+Soon thereafter, Yin~\cite{Yin26} achieved a deterministic truly subquadratic algorithm for $\Coll{3}$ on points with arbitrary bounded-degree algebraic coordinates of polynomial height (and in particular integer coordinates in $[-n^C, n^C]^2$ for any fixed $C$).
+
+Despite these advances for $k = 3$, the complexity of $\Coll{k}$ for fixed $k \ge 4$ remained open.
+Indeed, Dutta, Polak, and Schmidt~\cite[p.~2 and Problem~3.3]{DPS26} explicitly asked whether $\Coll{k}$ admits a truly subquadratic algorithm for fixed $k \ge 4$ on polynomially bounded integer grids, noting that moving from three collinear points to $k \ge 4$ collinear points introduces arbitrary unknown relative spacings along the witnessing line~\cite[p.~10]{DPS26}.
+Formally, we address the following problem.
+
+\begin{problem}[{\cite{DPS26}}]\label{prob:k-coll}
+Fix an integer $k \ge 4$ and a real constant $c \ge 1$.
+Does there exist a constant $\eps_{k,c} > 0$ and a deterministic algorithm on an $O(\log n)$-bit word RAM running in $O(n^{2-\eps_{k,c}})$ time that, given any integer $n \ge 1$ and $n$ distinct integer points $P \subseteq \{0,\dots,\lfloor n^c\rfloor\}^2$, decides whether some line (including vertical lines) contains at least $k$ points of $P$?
+\end{problem}
+
+Notice that the reduction of~\cite{DPS26} runs from $\AP{k}$ to $\Coll{k}$ and cannot be reversed to lift $\AP{k}$ algorithms to $\Coll{k}$, and detecting a collinear triple via~\cite{Yin26} does not suffice to decide whether any line contains $k \ge 4$ input points.
+
+\subsection{Our Results}\label{subsec:results}
+
+We resolve \Cref{prob:k-coll} completely and deterministically for every fixed $k \ge 4$ and every fixed $c \ge 1$.
+Moreover, whenever a $k$-collinear subset exists, our algorithm outputs a witness.
+
+\begin{restatable}[Deterministic Truly Subquadratic $k$-Collinearity]{theorem}{thmmain}\label{thm:main}
+For every fixed integer $k \ge 4$ and every fixed real constant $c \ge 1$, there exists a constant $\eps_{k,c} > 0$ and a deterministic algorithm on an $O(\log n)$-bit word RAM that, given any integer $n \ge 1$ and any set $P \subseteq \{0,\dots,\lfloor n^c\rfloor\}^2$ of $n$ distinct integer points, runs in worst-case time $O_{k,c}(n^{2-\eps_{k,c}})$ and decides whether there exists a line (including vertical lines) containing at least $k$ points of $P$.
+Whenever such a line exists, the algorithm also outputs $k$ distinct collinear points of $P$.
+\end{restatable}
+
+For smaller coordinates $1 \le c < 3/2$ (the regime studied for $k = 3$ by Dutta, Polak, and Schmidt~\cite{DPS26}), we also obtain a much simpler, completely elementary proof that avoids heavy algebraic curve extraction, lattice basis reduction, thin matrix-product data structures, and the Elekes--Szab\'o / Raz--Sharir--de Zeeuw incidence bound.
+
+\begin{restatable}[Elementary Algorithm for $1 \le c < 3/2$]{theorem}{thmsmallcoords}\label{thm:small-coords}
+For every fixed integer $k \ge 4$ and every fixed real constant $1 \le c < 3/2$, there exists a constant $\eps'_{k,c} > 0$ and a deterministic algorithm on an $O(\log n)$-bit word RAM that, given any integer $n \ge 1$ and any set $P \subseteq \{0,\dots,\lfloor n^c\rfloor\}^2$ of $n$ distinct integer points, decides in worst-case time $O_{k,c}(n^{2-\eps'_{k,c}})$ whether some line (including vertical lines) contains at least $k$ points of $P$, and outputs $k$ distinct collinear points of $P$ when one exists.
+\end{restatable}
+
+A central algorithmic primitive powering both \Cref{thm:main} and \Cref{thm:small-coords}---and of independent interest in fine-grained complexity---is a deterministic truly subquadratic algorithm for detecting nonconstant affine patterns of arbitrary prescribed integer spacings inside $k$ colored sets of bounded-dimension integer vectors.
+
+\begin{restatable}[Prescribed-Spacing Colored Affine Pattern Detection]{theorem}{thmaffine}\label{thm:affine-pattern}
+Fix integers $k \ge 3$ and $D \ge 1$, and a constant $C > 0$.
+Set
+\[
+  \alpha_k := \frac{1}{8 \cdot 4096^{\lceil \log_2 k \rceil}}
+  \qquad\text{and}\qquad
+  \delta_k := \frac{\alpha_k}{2(k + \alpha_k)}.
+\]
+There exists a deterministic algorithm on an $O(\log n)$-bit word RAM that, given an integer $n \ge 2$, pairwise distinct integers $t_0,\dots,t_{k-1} \in [-n^C, n^C]$ (not necessarily ordered or nonnegative), and $k$ sets $A_0,\dots,A_{k-1} \subseteq ([-n^C, n^C] \cap \Z)^D$ of size at most $n$ each (not necessarily disjoint), runs in worst-case time $\Otilde_{k,D,C}(n^{2-\delta_k})$ and decides whether there exist $a, d \in \Q^D$ with $d \ne 0$ such that
+\[
+  a + t_i d \in A_i \qquad \text{for all } 0 \le i < k,
+\]
+and returns a witnessing pair $(a,d)$ together with $(a+t_0 d,\dots,a+t_{k-1}d)$ whenever one exists.
+\end{restatable}
+
+\paragraph{Self-containedness and exact external dependencies.}
+Although our construction is heavily inspired by ideas from several recent preprints---namely the star-counting paradigm of~\cite{DPS26}, the pairing and subset-convolution technique of~\cite{Kin26}, the bucketing and deterministic XOR-shift separation of~\cite{BG26}, the Sch\"onhage-identity thin matrix-product query of~\cite{AVW26}, and the curve-grouping, congruence-splitting, and implicit-rank-search architecture of~\cite{Yin26}---we do \emph{not} invoke any theorem from these preprints as a black box.
+Instead, we reprove every required integer-coordinate algorithmic and structural ingredient from first principles (and in particular replace integer factorization on cross-group GCDs with a direct factoring-free layered rescaling procedure).
+Consequently, the entire proof of \Cref{thm:main} rests externally on only two classical, peer-reviewed results:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Fast integer arithmetic}: deterministic $O(s \log^2 s)$ bit-time multiplication, Euclidean division, greatest common divisor, and extended greatest common divisor for $s$-bit integers~\cite{SS71,Sch71,Mol08,GG13,HvdH21,Har25}; and
+  \item \emph{The Raz--Sharir--de Zeeuw collinear-triple bound}: any $m$ points on a complex irreducible plane algebraic curve of degree $d \ge 4$ determine at most $O_d(m^{11/6})$ proper ordered collinear triples~\cite[Corollary~6.2]{RSdZ16}.
+\end{enumerate}
+\Cref{thm:small-coords} and \Cref{thm:affine-pattern} are completely self-contained, requiring neither of these two external theorems.
+We emphasize that our saving exponent $\eps_{k,c} > 0$ in \Cref{thm:main} is purely asymptotic and extraordinarily small: it is bounded above by $2^{-721}$ and scales as a high-degree polynomial $\Omega(\min\{2^{-721}, c^{-8} k^{-56}\})$ in $1/c$ and $1/k$ (since $\alpha_k = \Theta(k^{-12})$ decays singly exponentially in $\lceil \log_2 k \rceil$), while the hidden multiplicative factor in $O_{k,c}(\cdot)$ grows super-exponentially in $k$ and $c$.
+Thus we make no claim of practical speedups.
+
+\subsection{Related Work}\label{subsec:related}
+
+\paragraph{Classical algorithms and $\ThreeSUM$-hardness.}
+In the real RAM model, constructing the dual line arrangement yields $O(n^2)$ time for $\Coll{k}$ for every $k \ge 3$~\cite{CGL85,EOS86}.
+Gajentaan and Overmars~\cite{GO95} showed that $\Coll{3}$ is $\ThreeSUM$-hard, and Fischer, Kaliciak, and Polak~\cite{FKP24} recently derandomized the additive-hashing toolkit behind $\ThreeSUM$-hardness reductions.
+Gr\o nlund and Pettie~\cite{GP18} broke the $O(n^2)$ barrier by sublogarithmic factors for real $\ThreeSUM$ and related linear degeneracy tests; Chan~\cite{Cha20} pushed the deterministic speedup to $O(n^2 (\log\log n)^{O(1)} / \log^2 n)$, and Barba et al.~\cite{BCILOS19} studied algebraic generalizations of $\ThreeSUM$ and general position testing on restricted curves.
+For clustered integer inputs, Chan and Lewenstein~\cite{CL15} obtained the first truly subquadratic algorithms via additive combinatorics.
+
+\paragraph{Recent truly subquadratic breakthroughs.}
+Alman and Vassilevska Williams~\cite{AVW26} obtained deterministic truly subquadratic integer $\ThreeSUM$ and truly subcubic $\APSP$ by pruning a variant of Coppersmith--Sch\"onhage rectangular matrix multiplication~\cite{Sch81} to answer sparse output queries on thin matrix products.
+Kintali~\cite{Kin26} introduced a bit-pairing and disjoint-subset-convolution method for evaluating multilinear products, which Bringmann and Gorbachev~\cite{BG26} combined with bucketing and deterministic XOR-shift separation to obtain rectangular $k$-wise matrix multiplication, triangle listing in $\Otilde(m^{1.49999}+t)$ time, and unified refutations of the Exact Triangle, $\ThreeSUM$, Hyperclique, and $\AP{k}$ hypotheses.
+Dutta, Polak, and Schmidt~\cite{DPS26} reduced $\AP{k}$ to $\Coll{k}$ and solved integer $\Coll{3}$ in truly subquadratic time for $c < 3/2$ via star counting and low-degree curve bounds.
+Yin~\cite{Yin26} solved deterministic truly subquadratic $\Coll{3}$ for all fixed-degree algebraic coordinates of polynomial height, combining short ideal-norm lists, algebraic curve decomposition, and dual implicit rank search on convex chains.
+\Cref{tab:comparison} summarizes the algorithmic landscape for $\Coll{k}$.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    Reference & Parameter $k$ & Coordinate regime & Time bound & Model \\
+    \midrule
+    \cite{CGL85,EOS86} & any $k \ge 3$ & arbitrary real & $O(n^2)$ & real RAM (det.) \\
+    \cite{DPS26} & $k = 3$ & integers in $[0, n^c]^2$, $c < 3/2$ & $O_c(n^{2-\eps_c})$ & word RAM \\
+    \cite{Yin26} & $k = 3$ & degree-$d$ algebraic, height $\le n^C$ & $O_{d,C}(n^{2-\eps_{d,C}})$ & word RAM (det.) \\
+    \textbf{\Cref{thm:small-coords}} & \textbf{fixed $k \ge 4$} & \textbf{integers in $[0, n^c]^2$, $1 \le c < 3/2$} & $\mathbf{O_{k,c}(n^{2-\eps'_{k,c}})}$ & \textbf{word RAM (det.)} \\
+    \textbf{\Cref{thm:main}} & \textbf{fixed $k \ge 4$} & \textbf{integers in $[0, n^c]^2$, any $c \ge 1$} & $\mathbf{O_{k,c}(n^{2-\eps_{k,c}})}$ & \textbf{word RAM (det.)} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Comparison of algorithms for $k$-collinearity ($\Coll{k}$), indicating coordinate regimes and computational models.}
+  \label{tab:comparison}
+\end{table}
+
+\paragraph{Incidence and arithmetic geometry tools.}
+A key theme in integer collinearity is controlling point--line incidences (classically bounded by the Szemer\'edi--Trotter theorem~\cite{ST83}) as well as lattice points and collinear configurations on low-degree plane algebraic curves.
+For strictly convex arcs, Jarn\'ik~\cite{Jar26} proved the sharp $O(U^{2/3})$ lattice-point bound, and Bombieri and Pila~\cite{BP89} introduced the determinant method bounding integer points on irreducible degree-$d$ curves in $[0,U]^2$ by $O_{d,\eps}(U^{1/d+\eps})$.
+In our elementary proof of \Cref{thm:small-coords}, a short grid-and-shift argument recovers the $O_D(U^{2/3})$ bound for every irreducible curve of degree $2 \le d \le D$ (and hence $O_{D,k}(n^{2c'/3})$ points of $P$ on any degree-$\le D$ curve) without invoking Bombieri--Pila; in our proof of \Cref{thm:main}, we use a self-contained $p$-adic Hensel-lifting determinant argument for high-degree vanishing polynomials constructed via LLL basis reduction~\cite{LLL82}.
+Finally, for points lying on a single irreducible curve of degree $d \ge 4$, the Elekes--Szab\'o dichotomy~\cite{ES12} as quantitatively refined by Raz, Sharir, and de Zeeuw~\cite{RSdZ16} yields the $O_d(m^{11/6})$ upper bound on proper collinear triples (note that lines and irreducible cubics are precisely the curves capable of hosting $\Theta(m^2)$ collinear triples, e.g., via the group law on elliptic curves, whereas for $k \ge 4$ every irreducible cubic already has at most $3 < k$ points per line).
+
+\subsection{Organization of the Paper}\label{subsec:org}
+
+In \Cref{sec:overview}, we explain the obstacles separating $k \ge 4$ from $k = 3$, overview our three core mechanisms, state our three top-level milestone theorems (\Cref{thm:spanning-tree,thm:short-gcd,thm:within-group}), and immediately derive \Cref{thm:main} from them.
+\Cref{sec:prelim} sets out the computational model, reusable elementary number-theoretic and algebraic lemmas, and the two external theorems.
+\Cref{sec:affine-trees} proves \Cref{thm:spanning-tree,thm:affine-pattern} via offline dual arrangement sweeps, deterministic modulus selection, XOR-shift bounded enumeration, and self-contained rectangular $k$-wise products.
+\Cref{sec:small-coords} proves the reusable star-counting lemma and deduces the elementary small-coordinate result (\Cref{thm:small-coords}).
+\Cref{sec:short-gcd} establishes the factoring-free curve decomposition and cross-group short GCD list (\Cref{thm:short-gcd}).
+\Cref{sec:within-group} proves the within-group $k$-collinearity and degree-$\ge 4$ triple enumeration theorem (\Cref{thm:within-group}) via convex chains, dual implicit rank search, Sch\"onhage-identity thin matrix queries, and deterministic affine-sign rectangle decomposition.
+We conclude with limitations and open problems in \Cref{sec:concluding}.

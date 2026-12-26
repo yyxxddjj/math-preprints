@@ -1,0 +1,519 @@
+\section{Within-Group \texorpdfstring{$k$}{k}-Collinearity and High-Degree Triple Enumeration}\label{sec:within-group}
+
+In this section, we establish \Cref{thm:within-group} in top-down order.
+\Cref{subsec:convex-chains} proves that any $\Q$-irreducible curve containing more than $d^2$ integer points is complex irreducible and decomposes into $O_D(1)$ convex chains via Sturm sequences (\Cref{lem:convex-chains}).
+\Cref{subsec:within-group-proof} immediately proves \Cref{thm:within-group} assuming \Cref{lem:convex-chains}, \Cref{thm:rsdz} (Raz--Sharir--de Zeeuw), and a deterministic block-pair collinearity query oracle (\Cref{prop:block-query}).
+\Cref{subsec:block-query} proves \Cref{prop:block-query} via dual implicit rank search, assuming our self-contained deterministic single-entry thin matrix-product data structure (\Cref{lem:thin-matrix}, proved in \Cref{subsec:thin-matrix}) and deterministic affine-sign rectangle decomposition (\Cref{lem:rect-decomp}, proved in \Cref{subsec:rect-decomp}).
+
+\subsection{Complex Irreducibility and Convex Chain Decomposition}\label{subsec:convex-chains}
+
+\begin{lemma}[Complex Irreducibility and Monotone Convex Chains]\label{lem:convex-chains}
+Fix positive integers $D, B$.
+Let $n \ge 2$ and let $F \in \Z[X,Y]$ be irreducible in $\Q[X,Y]$ of total degree $2 \le d \le D$ with $\|F\|_\infty \le n^B$.
+Suppose $S \subseteq ([-n^B, n^B] \cap \Z)^2$ is a set of $m$ distinct integer zeros of $F$ with $d^2 < m \le n$.
+Then:
+\begin{enumerate}[label=(\roman*)]
+  \item $F$ is irreducible in $\C[X,Y]$, and every real line contains at most $d$ points of $S$.
+  \item The explicit invertible integer shear $(x, y) \mapsto (x + u y, y)$ with $u := 2 n^B + 1$ maps $S$ to a set of points with pairwise distinct $x$-coordinates, preserving all collinearities (including originally vertical lines), with sheared coordinates and curve equation coefficients of size $n^{O_{D,B}(1)}$.
+  \item After this shear, a deterministic $\Theta(\log n)$-bit word-RAM algorithm runs in $O_{D,B}(m \polylog n)$ time and partitions the sheared points into $O_D(1)$ sequences (\emph{convex chains}), each having strictly increasing $x$-coordinates and monotone consecutive edge slopes (singletons allowed).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We establish complex irreducibility first, then construct the shear and critical abscissae, and finally classify the points via Sturm sequences.
+
+\paragraph{Complex irreducibility and line bound.}
+Suppose for contradiction that $F = G H$ is a nontrivial factorization in $\C[X,Y]$, with $\deg G < d$ and $\deg H < d$.
+Choose a $\Q$-basis $\{\alpha_1,\dots,\alpha_r\}$ of the finite-dimensional $\Q$-span of the coefficients of $G$, and write $G = \sum_{j=1}^r \alpha_j G_j$ with $G_j \in \Q[X,Y]$; choose $G_0 := G_1 \not\equiv 0$ (assuming $\alpha_1$ appears with a nonzero polynomial).
+For every rational point $p \in \Q^2$, $G(p) = 0$ implies $\sum_j \alpha_j G_j(p) = 0$, hence $G_0(p) = 0$ by $\Q$-linear independence of $\{\alpha_j\}$.
+Construct $H_0 \in \Q[X,Y] \setminus \{0\}$ from $H$ in the same way.
+Then $G_0 H_0 \in \Q[X,Y] \setminus \{0\}$ has total degree at most $\deg G + \deg H = d$ and vanishes at all $m$ rational points of $S$.
+Since $\deg G_0 < d$, $\deg H_0 < d$, and $F$ is irreducible in the unique factorization domain $\Q[X,Y]$, neither $G_0$ nor $H_0$ is divisible by $F$, so $F$ and $G_0 H_0$ are coprime in $\Q[X,Y]$.
+By \Cref{lem:bezout}, they remain coprime in $\R[X,Y]$ and share at most $d^2$ real zeros, contradicting $m > d^2$.
+Hence $F$ is irreducible in $\C[X,Y]$.
+Since $d \ge 2$, no real line divides $F$, so restricting $F$ to any real line produces a nonzero univariate polynomial of degree at most $d$, giving at most $d$ points of $S$.
+
+\paragraph{Invertible shear and critical abscissae.}
+Apply the shear $(x, y) \mapsto (x + u y, y)$ with $u := 2 n^B + 1$.
+For any two distinct points $(x_1, y_1), (x_2, y_2) \in S$: if $y_1 \ne y_2$, then $|u(y_1 - y_2)| \ge 2n^B + 1 > 2n^B \ge |x_1 - x_2|$, so $x_1 + u y_1 \ne x_2 + u y_2$; if $y_1 = y_2$, then $x_1 \ne x_2$, so again $x_1 + u y_1 \ne x_2 + u y_2$.
+Replace $F(X, Y)$ by $F(X - u Y, Y)$ (still denoted $F$); it preserves degree $d$ and complex irreducibility, and both sheared coordinates and curve coefficients have magnitude $n^{O_{D,B}(1)}$.
+
+Because $F$ is irreducible in $\C[X,Y]$ of degree $d \ge 2$, it must depend on $Y$ (otherwise $F \in \C[X]$ splits into linear factors).
+Let $c_0(X) \in \Z[X] \setminus \{0\}$ be the leading coefficient of $F$ as a polynomial in $Y$, and define the curvature polynomial
+\[
+  H(X, Y) := F_{XX} F_Y^2 - 2 F_{XY} F_X F_Y + F_{YY} F_X^2.
+\]
+Using the Sylvester resultant with respect to $Y$ (with the conventions $\Res_Y(F, g(X)) := g(X)^{\deg_Y F}$ whenever $\deg_Y g = 0$ and $\Res_Y(F, 0) := 0$), note first that $\Res_Y(F, F_Y) \not\equiv 0$: when $\deg_Y F = 1$ we have $F_Y = c_0(X)$ so $\Res_Y(F, F_Y) = c_0(X) \not\equiv 0$, and when $\deg_Y F \ge 2$ we have $0 < \deg_Y F_Y < \deg_Y F$ in characteristic zero while $F$ is irreducible in $\C(X)[Y]$.
+Define the nonzero univariate polynomial
+\[
+  R(X) := \begin{cases}
+    c_0(X)\, \Res_Y(F, F_Y)(X)\, \Res_Y(F, H)(X), & \text{if } \Res_Y(F, H) \not\equiv 0,\\
+    c_0(X)\, \Res_Y(F, F_Y)(X), & \text{if } \Res_Y(F, H) \equiv 0.
+  \end{cases}
+\]
+Recall that whenever $c_0(x_0) \ne 0$, the specialized polynomial $F(x_0, Y)$ retains full degree $\deg_Y F$, so specializing the Sylvester matrix at $x_0$ yields
+\[
+  \Res_Y(F, G)(x_0) = c_0(x_0)^{\deg_Y G - \deg_Y G(x_0, Y)} \Res_Y\big(F(x_0, Y),\, G(x_0, Y)\big)
+\]
+(or $0$ if $G(x_0, Y) \equiv 0$); hence $\Res_Y(F, G)(x_0) = 0$ whenever $F(x_0, Y)$ and $G(x_0, Y)$ share a complex root.
+Moreover, if $\Res_Y(F, H) \equiv 0$, then $F$ and $H$ share a nonconstant factor in $\C(X)[Y]$, so by irreducibility of $F$ and Gauss's lemma, $F \mid H$ in $\C[X,Y]$.
+
+The polynomial $R(X)$ has degree $O_D(1)$ and hence $O_D(1)$ real roots.
+Place each sheared point with $R(x) = 0$ into its own singleton chain (at most $O_D(1)$ such points, since all $x$-coordinates are distinct).
+On each open interval $I$ between consecutive real roots of $R(X)$ (including $(-\infty, r_{\min})$ and $(r_{\max}, +\infty)$), $c_0(x) \ne 0$ and $\Res_Y(F, F_Y)(x) \ne 0$, so $F(x, Y)$ has constant degree in $Y$ and only simple complex roots.
+By the implicit function theorem and continuity of roots, real roots extend smoothly across $I$ while non-real roots stay non-real, so the number of real roots is constant on $I$ and ordering them bottom-to-top defines at most $D$ disjoint smooth curves $y = f_j(x)$ on $I$.
+Differentiating $F(x, f_j(x)) = 0$ twice gives $f_j' = -F_X / F_Y$ and
+\[
+  f_j''(x) = -\frac{H(x, f_j(x))}{F_Y(x, f_j(x))^3}.
+\]
+Either $F \mid H$ (so $f_j'' \equiv 0$ on $I$), or $\Res_Y(F, H)$ never vanishes on $I$ (so $f_j''$ never vanishes and thus has constant sign on $I$).
+In both cases, by the mean value theorem, sorting the sheared points belonging to a given pair $(I, j)$ by ascending $x$-coordinate yields a chain with monotone consecutive edge slopes.
+There are $O_D(1)$ intervals $I$ and at most $D$ branches per interval, giving $O_D(1)$ chains in total.
+
+\paragraph{Deterministic classification via Sturm sequences.}
+To classify each sheared point $(x, y)$ without numerical root approximation, we determine (a) whether $R(x) = 0$, (b) the exact number of distinct real roots of $R$ in $(-\infty, x)$ (identifying the interval $I$), and (c) when $R(x) \ne 0$, the exact number of real roots of $F(x, Y)$ in $(-\infty, y)$ (identifying the branch index $j$).
+
+Given any nonzero univariate polynomial $Q(T) \in \Q[T]$ and rational evaluation point $t_0 \in \Q$: if $Q$ is a nonzero constant, it has $0$ real roots; otherwise, compute its squarefree part $P := Q / \gcd(Q, Q')$ and build its Sturm sequence $S_0 := P$, $S_1 := P'$, $S_{r+1} := -(S_{r-1} \bmod S_r)$ terminating at a nonzero constant $S_k$.
+Because consecutive terms have no common zeros, whenever an interior term vanishes its neighbors have opposite signs, so the number $V(t)$ of sign variations in $(S_0(t),\dots,S_k(t))$ (ignoring zeros) changes only at simple roots of $P$, where it drops by $1$ as $t$ increases.
+Hence the number of distinct real roots of $Q$ strictly to the left of $t_0$ equals $V(-\infty) - V(t_0^-)$.
+Here the sign of $S_r$ at $-\infty$ is determined by its leading term, and its sign at the left limit $t_0^-$ equals the sign of $(-1)^e S_r^{(e)}(t_0)$ where $e \ge 0$ is the smallest derivative order with $S_r^{(e)}(t_0) \ne 0$ (which exists since $S_r \not\equiv 0$).
+
+Since $\deg R = O_D(1)$ and $\deg_Y F \le D$, computing $R$ (as fixed-size Sylvester determinants), evaluating Sturm sequences for $R$ and $F(x, Y)$, and determining the interval and branch indices take $O_D(1)$ exact rational operations per point on $O_{D,B}(\log n)$-bit integers.
+Sorting the points by $(\text{interval}, \text{branch}, x)$ completes the decomposition in $O_{D,B}(m \polylog n)$ time.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:within-group}}{Theorem 2.3}}\label{subsec:within-group-proof}
+
+\thmwithingroup*
+
+We prove \Cref{thm:within-group} assuming the following deterministic block-pair collinearity query oracle, which is established in \Cref{subsec:block-query}--\Cref{subsec:rect-decomp}.
+
+\begin{proposition}[Block-Pair Collinearity Query Oracle]\label{prop:block-query}
+Fix constants $H, B \ge 1$, let $n \ge 2$, and set $\tau := 2^{-715}$ and $g := \lceil n^\tau \rceil$.
+Given three pairwise disjoint sets $A_1, A_2, A_3 \subseteq ([-n^B, n^B] \cap \Z)^2$ of size at most $n$ each whose combined $x$-coordinates are all pairwise distinct, together with fixed partitions of $A_1$ and $A_2$ each into at most $n/g + H$ pairwise disjoint blocks of size at most $g$ (short blocks allowed), there is a deterministic data structure on an $O(\log n)$-bit word RAM with preprocessing time $\Otilde_{B,H}(n^2 / g^{1/8})$ that answers any query $(c, U, V)$---consisting of a point $c \in A_3$, a block $U$ of $A_1$, and a block $V$ of $A_2$---in worst-case time $\Otilde_{B,H}(g^{61/64})$, deciding whether there exist $a \in U$ and $b \in V$ such that $a, b, c$ are collinear.
+\end{proposition}
+
+\begin{proof}[Proof of \Cref{thm:within-group}]
+Assuming \Cref{lem:convex-chains}, \Cref{thm:rsdz}, and \Cref{prop:block-query}, we process each group independently.
+Fix a group $S$ of size $m \le n$ with $\Q$-irreducible polynomial $F$ of degree $1 \le d \le D$, and set $N := \max\{m, \lceil n^{1/3} \rceil\}$.
+Notice that $n \le N^3$, so all coordinates and polynomial coefficients have absolute value at most $n^B \le N^{3B}$, and $\log N = \Theta(\log n)$.
+We show how to process $S$ in worst-case time $O_{k,D,B}(N^{2-\sigma})$, where $\sigma = 2^{-720} = \tau / 32$ and $\tau = 2^{-715}$.
+
+\paragraph{Small groups and degrees $d \le 3$.}
+If $m \le d^2$, enumerate all triples and lines in $S$ by brute force in $O_{D,B}(\polylog n)$ time (listing all proper ordered collinear triples if $d \ge 4$ and recording any $k$-point witness).
+If $d = 1$, all $m$ points lie on a single line; if $m \ge k$, record any $k$ points of $S$ as a witness (no degree-$\ge 4$ triples need to be listed).
+Assume now that $m > d^2$ and $d \ge 2$.
+Apply \Cref{lem:convex-chains} to $(S, F)$: in $O_{D,B}(m \polylog n)$ time we certify that $F$ is irreducible in $\C[X,Y]$ and that every real line contains at most $d$ points of $S$, and we obtain the invertible shear (preserving all collinearities, including original vertical lines) and a partition of the sheared set into at most $H = O_D(1)$ convex chains with pairwise distinct $x$-coordinates and coordinates bounded by $N^{O_{D,B}(1)}$.
+If $2 \le d \le 3$, then every line contains at most $d < 4 \le k$ points of $S$, so $S$ contains no $k$-collinear subset and no degree-$\ge 4$ triples; we finish with $S$ immediately.
+
+\paragraph{Degree $d \ge 4$: deterministic $3$-coloring and preprocessing.}
+Assume $d \ge 4$ and $m > d^2$.
+Since $F$ is irreducible in $\C[X,Y]$ of degree $d \ge 4$, \Cref{thm:rsdz} guarantees that $S$ contains at most $O_D(m^{11/6})$ ordered triples of pairwise distinct collinear points.
+
+Label the points of $S$ by $0,\dots,m-1$ using $b := \lceil \log_2 m \rceil$ bits.
+Construct a family of $O(\log^2 m) = O(\log^2 N)$ deterministic $3$-colorings of $S$ by iterating over all ordered pairs of bit positions $(b_1, b_2) \in \{0,\dots,b-1\}^2$ and all $3^4 = 81$ functions $\phi : \{0,1\}^2 \to \{1,2,3\}$, assigning point $p$ color $\phi(\mathrm{bit}_{b_1}(p), \mathrm{bit}_{b_2}(p))$.
+For any ordered triple $(p_1, p_2, p_3)$ of pairwise distinct points of $S$, pick a bit $b_1$ separating $p_1$ from $p_2$ (splitting $\{p_1, p_2, p_3\}$ into a singleton and a pair) and a bit $b_2$ separating the pair; then $(\mathrm{bit}_{b_1}(p_r), \mathrm{bit}_{b_2}(p_r))$ takes three distinct values for $r = 1, 2, 3$, so some $\phi$ colors $(p_1, p_2, p_3)$ as $(1, 2, 3)$.
+
+Fix one coloring $(A_1, A_2, A_3)$ from this family (skipping if any color class is empty).
+Notice that any subsequence of a convex chain remains a convex chain, because each new chord slope is a positive-weight average of the original edge slopes on disjoint consecutive intervals.
+Thus restricting each of the at most $H$ chains to $A_1$ (and to $A_2$) and dropping empty chains partitions $A_1$ and $A_2$ each into at most $H = O_D(1)$ convex chains (preserving point IDs).
+Set $g := \lceil N^\tau \rceil$.
+Slice each chain of $A_1$ and $A_2$ into consecutive \emph{original blocks} of size $g$ (the final block of each chain may be shorter), giving at most $m/g + H \le N/g + H$ blocks per color.
+Preprocess $(A_1, A_2, A_3)$ and these fixed original blocks using \Cref{prop:block-query} (with scale parameter $N$, $H = O_D(1)$, and sheared coordinate exponent $B' = O_{D,B}(1)$) in deterministic time $\Otilde_{D,B}(N^2 / g^{1/8})$.
+
+\paragraph{Slope-monotone splitting preserving all equal-slope points.}
+Fix a target point $c = (x_0, y_0) \in A_3$.
+Adapting the slope decomposition of~\cite[Section~6.1]{Yin26} while explicitly retaining every point on equal-slope runs, we decompose every chain of $A_1$ and $A_2$ around $c$ as follows.
+Split the chain by binary search on $x_0$ into its left side ($x_i < x_0$) and right side ($x_i > x_0$; no point has $x_i = x_0$).
+Consider one nonempty side with points $(x_1, y_1),\dots,(x_r, y_r)$ ordered by $x_1 < \dots < x_r$.
+If $r = 1$, keep it as a singleton segment.
+If $r \ge 2$, let $d_i := (y_{i+1} - y_i)/(x_{i+1} - x_i)$ ($1 \le i < r$) be the monotone chain edge slopes, and define
+\[
+  s_i := \frac{y_i - y_0}{x_i - x_0},
+  \qquad
+  h_i := (x_i - x_0) d_i - (y_i - y_0)
+  \qquad (1 \le i < r).
+\]
+Direct algebraic simplification gives
+\[
+  s_{i+1} - s_i = \frac{(x_{i+1} - x_i)\, h_i}{(x_i - x_0)(x_{i+1} - x_0)},
+  \qquad
+  h_{i+1} - h_i = (x_{i+1} - x_0)(d_{i+1} - d_i).
+\]
+Because $x_i - x_0$ has constant nonzero sign across this side and $d_i$ is monotone, $h_i$ is monotone in $i$, and $(x_{i+1} - x_i)/((x_i - x_0)(x_{i+1} - x_0)) > 0$, so $\sgn(s_{i+1} - s_i) = \sgn(h_i)$.
+Therefore, the sign sequence $(\sgn(h_1),\dots,\sgn(h_{r-1})) \in \{-1, 0, +1\}^{r-1}$ is monotone and splits $\{1,\dots,r-1\}$ into at most three contiguous runs (negative, zero, positive), which we locate in $O(\log N)$ exact rational operations via binary search.
+Each nonzero run ($h_i > 0$ or $h_i < 0$) yields a contiguous vertex segment on which $s_i$ is \emph{strictly} monotone.
+For the zero run ($h_i = 0$), every consecutive pair satisfies $s_{i+1} = s_i$, so all vertices incident to the zero run lie on a \emph{single} line through $c$.
+Since every line contains at most $d$ points of $S$, the zero run involves at most $d$ points, and we retain each of these at most $d$ points as its own singleton segment.
+In $O_D(\log N)$ operations per chain, we obtain $O_D(1)$ segments covering all points of the chain.
+
+\paragraph{Block-pair selection and unique-triple charging.}
+For each strictly monotone (or singleton) segment, intersect it with the fixed original blocks of its chain---only the first and last original blocks touched by the segment are truncated to sub-blocks---and reverse any strictly decreasing segment so that the closed slope intervals $[s_{\min}, s_{\max}]$ of consecutive truncated blocks along the segment are pairwise disjoint and strictly increasing.
+Computing each truncated block's slope interval requires reading only its two endpoint indices (never scanning interior points), costing $O(r_{\mathrm{seg}}/g + 1)$ time for a segment of length $r_{\mathrm{seg}}$.
+
+For every pair consisting of one segment of $A_1$ and one segment of $A_2$ ($O_D(1)$ pairs), run a linear two-pointer sweep over their two sorted lists of disjoint closed slope intervals.
+Whenever the two current intervals intersect, emit the key $(c, U, V)$ recording $c$ and the unique IDs of the two underlying \emph{original} blocks $U, V$.
+Advance the pointer whose interval has the strictly smaller right endpoint, or advance both pointers if their right endpoints are equal (the advanced interval cannot intersect any subsequent interval in the other list).
+Because $a \in A_1, b \in A_2, c \in A_3$ are collinear if and only if the slopes from $c$ to $a$ and from $c$ to $b$ coincide, every collinear triple $(a,b,c) \in A_1 \times A_2 \times \{c\}$ has its original block pair $(U, V)$ emitted.
+Across all $O_D(1)$ segment pairs for a fixed $c$, at most $O_D(N/g + 1)$ keys are emitted.
+Sort and deduplicate all keys $(c, U, V)$ across all $c \in A_3$ for this coloring, leaving $O_D(N^2 / g + N)$ distinct keys.
+
+Query \Cref{prop:block-query} once for each distinct key $(c, U, V)$ (using the full original blocks $U, V$), costing $\Otilde_{D,B}(g^{61/64})$ time per key.
+Whenever a key $(c, U, V)$ returns YES, brute-force all at most $g^2$ pairs $(a, b) \in U \times V$ via exact cross products and emit every collinear triple $(a, b, c)$.
+Crucially, for our fixed coloring $(A_1, A_2, A_3)$, every positive key $(c, U, V)$ contains at least one proper ordered collinear triple $(a, b, c) \in U \times V \times \{c\} \subseteq A_1 \times A_2 \times A_3$.
+Conversely, because original blocks partition $A_1$ and $A_2$, any proper ordered collinear triple $(a, b, c) \in S^3$ uniquely determines $c$, the unique block $U \ni a$, and the unique block $V \ni b$, and therefore witnesses \emph{at most one} positive key $(c, U, V)$ in this coloring.
+By \Cref{thm:rsdz}, at most $O_D(m^{11/6})$ keys test positive per coloring, so the brute-force expansion over all positive keys takes $O_D(m^{11/6} g^2)$ time per coloring.
+
+\paragraph{Deduplication, line counting, and running time.}
+After running all $O(\log^2 N)$ colorings, sort and deduplicate all emitted ordered triples $(a,b,c)$ by point IDs in $\Otilde_D(m^{11/6})$ time; this produces the exact list of all proper ordered collinear triples in $S$, fulfilling part~(ii).
+For each emitted triple $(a,b,c)$, compute the canonical integer equation of the line through $a$ and $b$ in the \emph{original} coordinates by taking the homogeneous cross product $(x_a, y_a, 1) \times (x_b, y_b, 1)$, dividing by the GCD of its three entries, and normalizing the first nonzero entry to be positive.
+Emit the three pairs $(\mathrm{key}, \mathrm{id}(a))$, $(\mathrm{key}, \mathrm{id}(b))$, $(\mathrm{key}, \mathrm{id}(c))$, and sort and deduplicate by $(\mathrm{key}, \mathrm{id})$.
+On every line containing at least $3$ points of $S$, every point of $S$ on that line participates in at least one proper collinear triple, so the number of distinct point IDs sharing $\mathrm{key}$ equals the exact number of points of $S$ on that line.
+If any line key reaches count at least $k$, record $k$ of its points as a witness for part~(i) (continuing through remaining groups to satisfy part~(ii)).
+
+Summing all steps over the $O(\log^2 N)$ colorings for group $S$ gives worst-case time
+\begin{align*}
+  &\Otilde_{k,D,B}\!\left(N + \frac{N^2}{g^{1/8}} + \left(\frac{N^2}{g} + N\right) g^{61/64} + N^{11/6} g^2\right) \\
+  &\qquad = \Otilde_{k,D,B}\!\left(N + N^{2 - \tau/8} + N^{2 - 3\tau/64} + N^{1 + 61\tau/64} + N^{11/6 + 2\tau}\right).
+\end{align*}
+Since $\tau = 2^{-715}$ and $\sigma = 2^{-720} = \tau/32 = 2\tau/64$, every term has exponent strictly less than $2 - \sigma$ (the tightest being $2 - 3\tau/64 < 2 - 2\tau/64 = 2 - \sigma$ and $11/6 + 2\tau < 2 - \sigma$), so all polylogarithmic factors are absorbed into $O_{k,D,B}(N^{2-\sigma})$ (handling bounded $N$ by brute force).
+Finally, because the groups are nonempty, pairwise disjoint, and satisfy $\sum m \le n$, superadditivity of $x \mapsto x^{2-\sigma}$ yields total time
+\begin{align*}
+  \sum_{\text{group}} O_{k,D,B}(N^{2-\sigma})
+  &\le O_{k,D,B}\!\left(\sum_{\text{group}} m^{2-\sigma} + n \lceil n^{1/3}\rceil^{2-\sigma}\right) \\
+  &\le O_{k,D,B}\!\left(n^{2-\sigma} + n^{1 + (2-\sigma)/3}\right)
+  = O_{k,D,B}(n^{2-\sigma}). \qedhere
+\end{align*}
+\end{proof}
+
+\subsection{Block-Pair Collinearity Queries via Dual Implicit Rank Search}\label{subsec:block-query}
+
+We now prove \Cref{prop:block-query}, adapting the dual implicit rank search of~\cite[Sections~6.2--6.5]{Yin26} to integer points using two self-contained lemmas proved in \Cref{subsec:thin-matrix,subsec:rect-decomp}.
+
+\begin{lemma}[Deterministic Single-Entry Thin Matrix-Product Queries]\label{lem:thin-matrix}
+Let $n \ge 2$, $\tau := 2^{-715}$, $g := \lceil n^\tau \rceil$, $N := \lceil 2n/g \rceil$, and $a := 2^{51}$.
+Given two $\{0,1\}$-matrices $X \in \{0,1\}^{N \times D}$ and $Y \in \{0,1\}^{D \times N}$ with inner dimension $1 \le D \le g^a$, there is a deterministic data structure on an $O(\log n)$-bit word RAM with preprocessing time $\Otilde(N^2 / g^{81/8})$ that answers any adaptive query $(i, j) \in [N]^2$ with the exact integer value $(XY)_{ij}$ in worst-case time $\Otilde(g^{61/64})$ (where $\Otilde$ hides fixed powers of $\log n$).
+\end{lemma}
+
+\begin{lemma}[Deterministic Rectangle Decomposition for Rational Affine Signs]\label{lem:rect-decomp}
+Fix positive integers $d, s \ge 1$ and set $p(d) := 16(d+1)^3 + 100$.
+Given $N \ge 2$, at most $N$ rows and at most $N$ columns, where each column is a point in $\Q^d$, each row specifies at most $s$ rational affine functions on $\Q^d$ together with a Boolean function on their sign vectors in $\{-1, 0, +1\}^{\le s}$ (all rational numerators and denominators having $O(\log N)$ bits), and an integer parameter $2 \le R \le N^{O(1)}$, a deterministic algorithm on an $O(\log N)$-bit word RAM runs in time
+\[
+  \Otilde_{d,s}\!\left(N R^{p(d)} + \frac{N^2}{R}\right)
+\]
+(where $\Otilde_{d,s}$ suppresses $\polylog N$ factors, with implicit constants depending also on the fixed bit-length multiplier in $O(\log N)$) and partitions all row--column pairs disjointly into $\Otilde_{d,s}(R^{p(d)})$ monochromatic rectangles (each given by a row list, a column list, and its constant Boolean value) plus $O_{d,s}(N^2 / R)$ individual exceptional pairs with their Boolean values.
+\end{lemma}
+
+\begin{proof}[Proof of \Cref{prop:block-query} assuming \Cref{lem:thin-matrix} and \Cref{lem:rect-decomp}]
+Set $N := \lceil 2n/g \rceil$.
+If $n/g + H > N$, then $n/g < H$, which bounds $n = O_H(1)$, and we answer every query by direct scan of $U \times V$.
+Otherwise, pad the block lists of $A_1$ and $A_2$ with empty blocks up to $N$ blocks each; note $N = \Theta(n/g)$ and $\log N = \Theta(\log n)$.
+
+\paragraph{Two implicit total orders per block pair.}
+Fix a block $U$ of $A_1$ and a block $V$ of $A_2$, numbering slots in each block by $1,\dots,g$ (missing slots in short blocks are marked invalid).
+Each slot pair $(i, j) \in [g]^2$ is a \emph{line label} ($L_{\mathrm{line}} := g^2$ potential labels), which is \emph{valid} iff both slot $i$ in $U$ and slot $j$ in $V$ are occupied.
+Because all $x$-coordinates are pairwise distinct, every valid line label defines a unique non-vertical line $\ell(x) = s_\ell x + b_\ell$ passing through $u_i \in U$ and $v_j \in V$ (different labels may yield coincident or parallel lines).
+Each unordered pair of distinct line labels $\{e_1, e_2\} \subset [g]^2$ is an \emph{event label} ($L_{\mathrm{event}} := \binom{g^2}{2} \le g^4$ potential labels), which is \emph{valid} iff $e_1, e_2$ are both valid and have distinct slopes ($s_{e_1} \ne s_{e_2}$); its key is the intersection abscissa $x(e_1, e_2) := (b_{e_2} - b_{e_1}) / (s_{e_1} - s_{e_2})$.
+
+Given a query point $c = (x_0, y_0) \in A_3$, we perform two searches over two implicit total orders on $(U, V)$:
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{Event search (Table 1).}
+  Order all valid event labels by ascending intersection abscissa $x(e)$, breaking ties by ascending event label ID.
+  Search for $x_0$: if a valid event satisfies $x(e) = x_0$, set $e_* := e$ ($x_* := x_0$); otherwise let $e_*$ be the predecessor (largest valid event with $x(e) < x_0$), or the sentinel $-\infty$ if no valid event has $x(e) \le x_0$.
+
+  \item \emph{Line search (Table 2, parameterized by $e_*$).}
+  If $e_*$ is a valid event with abscissa $x_*$, order all valid line labels by ascending $\ell(x_*)$, breaking ties by ascending slope $s_\ell$, and then by ascending line label ID.
+  If $e_* = -\infty$, order all valid line labels by \emph{descending} slope $s_\ell$, breaking ties by ascending intercept $b_\ell$, and then by ascending line label ID.
+  Search this order for a valid line satisfying $\ell(x_0) = y_0$.
+\end{enumerate}
+
+We verify that $\ell(x_0)$ is nondecreasing along the Table~2 order.
+If $e_* = -\infty$, then no two valid lines intersect at any abscissa in $(-\infty, x_0]$; for any two lines $\ell_1, \ell_2$ with $s_1 > s_2$, we have $\ell_1(x) < \ell_2(x)$ for all sufficiently negative $x$ and hence $\ell_1(x_0) < \ell_2(x_0)$, while if $s_1 = s_2$ then $\ell_1(x_0) - \ell_2(x_0) = b_1 - b_2$.
+If $e_*$ is a valid event with $x_* = x_0$, the order sorts directly by ascending $\ell(x_0)$.
+If $x_* < x_0$, no two valid lines intersect on $(x_*, x_0]$, so $\ell_1(x_*) < \ell_2(x_*)$ implies $\ell_1(x_0) < \ell_2(x_0)$, while $\ell_1(x_*) = \ell_2(x_*)$ and $s_1 < s_2$ implies $\ell_1(x_0) < \ell_2(x_0)$ (and $s_1 = s_2$ makes $\ell_1 \equiv \ell_2$).
+Thus searching for $y_0$ in Table~2 returns YES if and only if some $(a,b) \in U \times V$ is collinear with $c$.
+Notice that neither total order depends on $c$ (Table~2 depends only on $(U, V)$ and the discrete event label or sentinel $e_*$).
+
+\paragraph{Implicit rank-weighted binary search.}
+To search any total order $\preceq$ on an unknown subset of valid labels inside $[1, L]$ whose key is nondecreasing along $\preceq$ without explicitly constructing the sorted list, we maintain an open interval $(\mathrm{lo}, \mathrm{hi})$ (initialized to sentinel endpoints $(-\infty_{\mathrm{sent}}, +\infty_{\mathrm{sent}})$) and let $S$ be the set of valid labels strictly between $\mathrm{lo}$ and $\mathrm{hi}$.
+For any node interval $I \subseteq [1, L]$ of a fixed balanced binary tree on $[1, L]$, define the two counts
+\[
+  C(I) := |S \cap I|,
+  \qquad
+  W(I) := \#\{(u, t, v) \in S^3 : t \in I \text{ and } u \preceq t \preceq v\}
+\]
+(triples allow $u = t$ or $v = t$).
+In each round, first query $s := C([1, L])$; if $s = 0$ (or $L = 0$), terminate and return $\mathrm{lo}$ as the predecessor (or $-\infty$ if $\mathrm{lo} = -\infty_{\mathrm{sent}}$).
+Otherwise, if the elements of $S$ are ordered with ranks $1, \dots, s$, the rank-$j$ element $t \in S$ contributes $j(s + 1 - j)$ to $W(I)$, and by the sums of $j$ and $j^2$,
+\[
+  \frac{W([1, L])}{C([1, L])}
+  = \frac{1}{s} \sum_{j=1}^s j(s + 1 - j)
+  = \frac{(s+1)(s+2)}{6}.
+\]
+Starting at the root $I = [1, L]$ of the binary tree on $[1, L]$, repeatedly descend into whichever nonempty child ($C > 0$) maximizes the ratio $W/C$ (comparing exact integer cross-products) until reaching a leaf $\{t\}$.
+Because $W(I)/C(I)$ is a weighted average of its two children's ratios, the ratio never decreases, so the reached valid label $t \in S$ has rank $j$ satisfying
+\[
+  \min(j, s+1-j)\cdot (s+1) \ge j(s+1-j) = \frac{W(\{t\})}{C(\{t\})} \ge \frac{(s+1)(s+2)}{6},
+\]
+and hence $\min(j, s+1-j) \ge (s+2)/6$.
+Directly compute the exact key of $t$ from the underlying points in $U, V$ (at most $4$ points) and compare it with the target: if equal, halt and return $t$; if smaller, set $\mathrm{lo} \gets t$; if larger, set $\mathrm{hi} \gets t$.
+Either update shrinks $|S|$ to at most $s - (s+2)/6 < \frac{5}{6} s$ while preserving the invariant that $\mathrm{lo}$ is the largest valid label strictly smaller than the target among all eliminated elements.
+Hence each search finishes in $O(\log(L+1)) = O(\log(g+1))$ rounds, using $O(\log(g+1))$ count queries per round, for $O(\log^2(g+1))$ total count queries and $O(\log(g+1))$ direct comparisons.
+
+\paragraph{Lifting each count rule to $\Q^{11000}$.}
+A \emph{count rule} specifies the table (1 or 2), the count type ($C$ or $W$), the two endpoints $(\mathrm{lo}, \mathrm{hi})$, a binary-tree node interval $I$, and (for Table~2) the additional event label or sentinel $e_*$ (defining the rule's value to be $0$ whenever a required endpoint or $e_*$ is invalid).
+Table~1 has $O((g^4)^2 \cdot g^4) = O(g^{12})$ rules, each summing at most $g^{12}$ $\{0,1\}$-indicators (over $(u,t,v)$ for $W$ or $t$ for $C$).
+Table~2 has $O((g^2)^2 \cdot g^2 \cdot g^4) = O(g^{10})$ rules, each summing at most $g^6$ $\{0,1\}$-indicators.
+Across both tables, there are $O(g^{12})$ rules and $O(g^{24})$ total summands (counted with multiplicity).
+
+Fix a single summand of a rule, viewing the $N$ blocks of $A_1$ as rows and the $N$ blocks of $A_2$ as columns.
+A Table-1 $W$-summand reads at most $5$ event labels ($\mathrm{lo}, \mathrm{hi}, u, t, v$), involving at most $10$ line labels and thus at most $10$ slots of $U$ and $10$ slots of $V$; a Table-2 $W$-summand reads at most $5$ line labels plus $e_*$, involving at most $7$ slots per block.
+For a line through row point $(x, y)$ (constant for a fixed row) and column point $(X, Y)$ (variable), write
+\[
+  \ell(z) = \frac{a z + b}{d'},
+  \qquad\text{where}\qquad
+  a := Y - y, \quad b := y X - x Y, \quad d' := X - x,
+\]
+each affine in $(X, Y)$ (with $d' \ne 0$ when valid).
+Slope comparisons $a_1/d'_1 \lessgtr a_2/d'_2$ and intercept comparisons $b_1/d'_1 \lessgtr b_2/d'_2$ depend only on signs of degree-$\le 2$ polynomials in column variables ($a_1 d'_2 - a_2 d'_1$, $b_1 d'_2 - b_2 d'_1$, $d'_1$, $d'_2$).
+An event abscissa is $P/Q$ with $P := b_2 d'_1 - b_1 d'_2$ and $Q := a_1 d'_2 - a_2 d'_1$, both of degree at most $2$ in column variables.
+Comparing two event abscissae $P_1/Q_1 \lessgtr P_2/Q_2$ uses the numerator $P_1 Q_2 - P_2 Q_1$ of degree at most $4$ and denominators $Q_1, Q_2$ of degree at most $2$; comparing line heights $\ell_i(P/Q) \lessgtr \ell_j(P/Q)$ uses the numerator
+\[
+  (a_i d'_j - a_j d'_i) P + (b_i d'_j - b_j d'_i) Q
+\]
+of degree at most $4$ and denominators $d'_i, d'_j, Q$ of degree at most $2$.
+Represent invalid column slots by setting coordinates to $0$ and including up to $10$ explicit validity bits $v_r \in \{0,1\}$ (row validity is absorbed directly into the row's Boolean function, and fixed tie-breaking IDs and interval membership $t \in I$ are constants for the summand).
+
+Lift each column block to a vector in $\Q^{11000}$ consisting of all monomials of total degrees $1$ through $4$ in the at most $20$ column coordinates together with the at most $10$ validity bits (padded with zeros; indeed $\binom{20+4}{4} - 1 + 10 = 10635 < 11000$).
+Then every summand is an instance of \Cref{lem:rect-decomp} in fixed dimension $d = 11000$ with $s = O(1)$ rational affine functions per row, all numerators and denominators having $O_B(\log n)$ bits.
+
+\paragraph{Preprocessing and query cost.}
+Set $R := g^{24}$ and $p := p(11000) = 16 \cdot 11001^3 + 100$.
+For each of the $O(g^{24})$ summands, run \Cref{lem:rect-decomp} with parameter $R$, partitioning all $N^2$ block pairs into $\Otilde(g^{24 p})$ monochromatic rectangles and $O(N^2 / g^{24})$ exceptional pairs.
+For each count rule $\mathcal{R}$:
+\begin{itemize}
+  \item Collect every value-$1$ rectangle produced across all summands of $\mathcal{R}$: assign each such rectangle an inner index, placing its row indicator vector as a column of $X_{\mathcal{R}}$ and its column indicator vector as a row of $Y_{\mathcal{R}}$.
+  \item Accumulate the contributions of all value-$1$ exceptional pairs across all summands of $\mathcal{R}$ into a single sorted dictionary keyed by $(\mathcal{R}, U, V)$ (missing keys evaluate to $0$).
+\end{itemize}
+Because rectangles and exceptional pairs are disjoint within every summand, for every rule $\mathcal{R}$ and block pair $(U, V)$, the exact rule count equals $(X_{\mathcal{R}} Y_{\mathcal{R}})_{U, V}$ plus the dictionary entry for $(\mathcal{R}, U, V)$.
+
+Check the inner dimension $D_{\mathcal{R}}$ of $(X_{\mathcal{R}}, Y_{\mathcal{R}})$: each rule sums at most $g^{12}$ summands, so $D_{\mathcal{R}} = \Otilde(g^{12 + 24 p})$.
+Set $a_0 := 2^{51} \approx 2.25 \times 10^{15}$.
+Since $12 + 24 p = 12 + 24(16 \cdot 11001^3 + 100) < 5.12 \times 10^{14} < 2^{51} = a_0$, for all sufficiently large $n$ we have $D_{\mathcal{R}} \le g^{a_0}$ (if $D_{\mathcal{R}} > g^{a_0}$, then $n$ is bounded and we fall back to direct scanning).
+If $D_{\mathcal{R}} = 0$, we skip \Cref{lem:thin-matrix} for rule $\mathcal{R}$ and answer purely from the exception dictionary; otherwise we invoke \Cref{lem:thin-matrix} on $(X_{\mathcal{R}}, Y_{\mathcal{R}})$.
+
+The total preprocessing time across all $O(g^{24})$ summands and $O(g^{12})$ rules for \Cref{lem:rect-decomp}, matrix assembly, and sorting the exception dictionary is
+\[
+  \Otilde_{B,H}\!\left(g^{24} \cdot N g^{24p} + g^{24} \cdot \frac{N^2}{g^{24}} + g^{12} \cdot N g^{a_0}\right)
+  = \Otilde_{B,H}\!\left(n g^{a_0 + 11} + \frac{n^2}{g^2}\right)
+  = \Otilde_{B,H}\!\left(\frac{n^2}{g^{1/8}}\right),
+\]
+because $(a_0 + 11 + 1/8)\tau = (2^{51} + 89/8) 2^{-715} < 1$.
+Finally, preprocessing at most $O(g^{12})$ matrix pairs via \Cref{lem:thin-matrix} takes
+\[
+  O(g^{12}) \cdot \Otilde\!\left(\frac{N^2}{g^{81/8}}\right)
+  = \Otilde\!\left(\frac{n^2}{g^2} \cdot g^{15/8}\right)
+  = \Otilde\!\left(\frac{n^2}{g^{1/8}}\right).
+\]
+Each query runs $O(\log^2(g+1))$ count queries, each making at most one \Cref{lem:thin-matrix} query ($\Otilde(g^{61/64})$) and one binary search in the exception dictionary ($O(\log n)$), plus $O(\log(g+1))$ direct key comparisons, giving worst-case query time $\Otilde_{B,H}(g^{61/64})$.
+\end{proof}
+
+\subsection{Deterministic Single-Entry Thin Matrix Products}\label{subsec:thin-matrix}
+
+We now prove \Cref{lem:thin-matrix}, reconstructing the single-entry thin matrix-product data structure of Alman and Vassilevska Williams~\cite[Sections~2 and~4]{AVW26} via Sch\"onhage's identity~\cite{Sch81} in completely self-contained form.
+
+\begin{proof}[Proof of \Cref{lem:thin-matrix}]
+Set
+\[
+  \lambda := \lceil \log_2 g \rceil,
+  \qquad
+  m := 2^{50} \lambda,
+  \qquad
+  L := 2^{660} m = 2^{710} \lambda,
+  \qquad
+  t := \lceil \lambda / 64 \rceil,
+  \qquad
+  D' := 4^m.
+\]
+Note that $D' = 2^{2m} = (2^\lambda)^{2^{51}} \ge g^a \ge D$; pad $X$ and $Y$ with zero columns/rows to inner dimension $D'$.
+Because $\lambda \le \tau \log_2 n + 2 = 2^{-715} \log_2 n + 2$, we have $L = 2^{710}\lambda \le \frac{\log_2 n}{32} + 2^{711} \le \frac{\log_2 n}{16}$ for all sufficiently large $n$.
+If the exact integer test $16 L \le \lfloor \log_2 n \rfloor$ fails (or $K = \binom{L}{m} < 4$ or $2^{3L} > N$), then $n$ is bounded by an absolute constant; store $X, Y$ directly and compute dot products on demand.
+Assume henceforth that all these large-$n$ inequalities hold.
+
+\paragraph{One-coordinate Sch\"onhage bilinear identity.}
+Introduce three left outer variables $x_1, x_2, x_3$, four left inner variables $p_{ij}$ ($i, j \in \{1,2\}$), three right outer variables $y_1, y_2, y_3$, and four right inner variables $q_{ij}$ ($i, j \in \{1,2\}$).
+Extend $p$ to a $3 \times 3$ array $\widehat{p}$ by setting $\widehat{p}_{i,3} := 0$ ($i \in \{1,2,3\}$) and $\widehat{p}_{3,j} := -(p_{1,j} + p_{2,j})$ ($j \in \{1,2\}$) so that every column of $\widehat{p}$ sums to $0$.
+Symmetrically, extend $q$ to $\widehat{q}$ by setting $\widehat{q}_{3,j} := 0$ ($j \in \{1,2,3\}$) and $\widehat{q}_{i,3} := -(q_{i,1} + q_{i,2})$ ($i \in \{1,2\}$) so that every row of $\widehat{q}$ sums to $0$.
+Over the ten-symbol alphabet $\Sigma := \{0\} \cup \{1,2,3\}^2$, define the ten bilinear products
+\[
+  P_0 := \left(-\sum_{i=1}^3 x_i\right)\left(\sum_{j=1}^3 y_j\right),
+  \qquad
+  P_{ij} := (x_i + \widehat{p}_{ij})(y_j + \widehat{q}_{ij})
+  \qquad (i, j \in \{1,2,3\}).
+\]
+Summing all ten products cancels the outer terms $\sum_{i,j} x_i y_j$ against $P_0$, cancels all cross terms $\sum_i x_i (\sum_j \widehat{q}_{ij}) = 0$ and $\sum_j (\sum_i \widehat{p}_{ij}) y_j = 0$, and leaves only $\widehat{p}_{ij}\widehat{q}_{ij}$ for $i, j \in \{1,2\}$:
+\begin{equation}\label{eq:schonhage}
+  P_0 + \sum_{i=1}^3 \sum_{j=1}^3 P_{ij} = \sum_{i=1}^2 \sum_{j=1}^2 p_{ij} q_{ij},
+\end{equation}
+whereas each individual $P_{ij}$ equals $x_i y_j$ plus terms containing at least one inner variable.
+
+\paragraph{Multi-coordinate strip encoding.}
+Set $B_0 := 3^{L-m}$, $K := \binom{L}{m}$, $J := \lfloor \sqrt{K} \rfloor$, and $b := J B_0$.
+Note $b \le \sqrt{2^L}\, 3^L < 2^{3L} \le N$, and since $K \ge 4$, we have $K/4 \le J^2 \le K$.
+Partition the rows of $X$ into $\lceil N/b \rceil = O(N/b)$ strips of $b$ rows (padding the last strip with zeros), each strip comprising $J$ blocks of $B_0$ rows, and partition the columns of $Y$ analogously into $O(N/b)$ strips of $J$ blocks of $B_0$ columns.
+Fix an injection mapping every pair of block indices $(r_{\mathrm{blk}}, c_{\mathrm{blk}}) \in [J]^2$ to a distinct $m$-element subset $Q(r_{\mathrm{blk}}, c_{\mathrm{blk}}) \subset [L]$ (possible since $J^2 \le K$).
+
+For each row strip of $X$, build an array $\mathrm{Arr}_X$ indexed by the $7^L$ length-$L$ strings over the $7$ left variables $\{x_1, x_2, x_3, p_{11}, p_{12}, p_{21}, p_{22}\}$, initialized to $0$.
+For each $(r_{\mathrm{blk}}, c_{\mathrm{blk}}) \in [J]^2$ with $Q := Q(r_{\mathrm{blk}}, c_{\mathrm{blk}})$, populate all strings whose inner-variable positions are \emph{precisely} $Q$: interpret the $L - m$ outer positions $[L] \setminus Q$ (over $\{x_1, x_2, x_3\}$) as the row index in $[B_0]$ within row block $r_{\mathrm{blk}}$, interpret the $m$ inner positions $Q$ (over $\{p_{11}, p_{12}, p_{21}, p_{22}\}$) as the inner index in $[4^m]$, and store that $\{0,1\}$-entry of $X$.
+Because $Q(r_{\mathrm{blk}}, c_{\mathrm{blk}})$ is injective, distinct pairs never collide in $\mathrm{Arr}_X$, and each row strip is encoded independently of $Y$.
+Build the analogous $7^L$-entry array $\mathrm{Arr}_Y$ for each column strip of $Y$ using the $7$ right variables (with $[L] \setminus Q$ indexing column-within-block $c_{\mathrm{blk}}$ and $Q$ indexing $[4^m]$ in the exact same order).
+
+For every symbol string $w \in \Sigma^L$, evaluate the strip's linear combination
+\[
+  U_w := \sum_{s \in \{x_1,x_2,x_3,p_{11},p_{12},p_{21},p_{22}\}^L} \mathrm{Arr}_X[s] \prod_{k=1}^L \mathrm{coeff}_L(P_{w_k}, s_k),
+\]
+where $\mathrm{coeff}_L(P_{w_k}, s_k) \in \{-1, 0, +1\}$ is the coefficient of variable $s_k$ in the left factor of $P_{w_k}$, and define $V_w$ analogously for each column strip.
+For a pair of strips, call $U_w V_w$ the \emph{leaf value} at $w \in \Sigma^L$.
+
+Consider any output entry inside a strip pair, lying in block pair $(r_{\mathrm{blk}}, c_{\mathrm{blk}})$ with subset $Q := Q(r_{\mathrm{blk}}, c_{\mathrm{blk}})$, block-row string $\alpha \in \{1,2,3\}^{[L]\setminus Q}$, and block-column string $\beta \in \{1,2,3\}^{[L]\setminus Q}$.
+Fix $w_k := (\alpha_k, \beta_k)$ for all $k \notin Q$, and sum $U_w V_w$ over all $w|_Q \in \Sigma^Q$.
+For any nonzero entry pair $(\mathrm{Arr}_X[s], \mathrm{Arr}_Y[s'])$, the coefficient of $\mathrm{Arr}_X[s] \mathrm{Arr}_Y[s']$ in $\sum_{w|_Q \in \Sigma^Q} U_w V_w$ factors coordinatewise over $k \in [L]$.
+At every $k \in Q$, summing over all $10$ symbols in $\Sigma$ invokes~\eqref{eq:schonhage}, vanishing unless $s_k = p_{ab}$ and $s'_k = q_{ab}$ for matching $(a,b) \in \{1,2\}^2$.
+Because every nonzero entry of $\mathrm{Arr}_X$ and $\mathrm{Arr}_Y$ has \emph{exactly} $m = |Q|$ inner variables, both $s$ and $s'$ must have inner-variable support exactly $Q$ (hence both come from $(r_{\mathrm{blk}}, c_{\mathrm{blk}})$), and every $k \notin Q$ must hold outer variables $x_i, y_j$ in $s, s'$.
+For $k \notin Q$, the coefficient of $x_i y_j$ in $P_{\alpha_k, \beta_k}$ is $1$ iff $(i, j) = (\alpha_k, \beta_k)$ and $0$ otherwise.
+Therefore $\sum_{w|_Q \in \Sigma^Q} U_w V_w$ equals the exact target inner product $(XY)_{ij}$.
+
+\paragraph{Precomputed partial sums.}
+Extend $\Sigma$ with a wildcard $*$ signifying summation over all $10$ symbols of $\Sigma$.
+For every pair of strips, we precompute and store in a fixed-alphabet trie the partial sum $S(w)$ for every string $w \in (\Sigma \cup \{*\})^L$ satisfying two rules:
+\begin{enumerate}[label=(\roman*)]
+  \item the total number of positions $k \in [L]$ with $w_k \in \{0, *\}$ is at most $m - t$; and
+  \item every position with $w_k = *$ is strictly smaller than every position with $w_k = 0$.
+\end{enumerate}
+For a fixed count $f \in \{0,\dots,m-t\}$ of $\{0, *\}$-positions, choosing those $f$ positions ($\binom{L}{f}$ ways), the number of $*$'s among them ($f + 1$ ways, since all $*$'s precede all $0$'s), and the remaining $L - f$ nonzero symbols ($9^{L-f}$ ways) shows that the number of stored strings per strip pair is
+\[
+  \sum_{f=0}^{m-t} (f + 1) \binom{L}{f} 9^{L-f}.
+\]
+Let $T_f := \binom{L}{f} 9^{L-f}$, so $T_m = K 9^{L-m} =: M$ satisfies $b^2 \le M \le 4 b^2$.
+For every $1 \le f \le m$,
+\[
+  \frac{T_{f-1}}{T_f} = \frac{9 f}{L - f + 1} \le \frac{9 m}{(2^{660} - 1) m} < 2^{-655}.
+\]
+Summing the geometric series from $f = m - t$ down to $0$ bounds the number of stored partial sums per strip pair by $2(m + 1) M \cdot 2^{-655 t} = O(m\, b^2 \cdot 2^{-655 t})$.
+
+We compute these partial sums in increasing order of the number of $*$'s: strings with zero $*$'s are leaves computed directly as $U_w V_w$; for a string with at least one $*$, replacing its \emph{rightmost} (largest-index) $*$ by each of the $10$ symbols of $\Sigma$ produces $10$ strings that still satisfy rules~(i) and~(ii) (replacing the rightmost $*$ with $0$ preserves rule~(ii), and replacing it with a nonzero symbol decreases the $\{0, *\}$-count) and have one fewer $*$, so summing their already-stored values yields $S(w)$ in $\poly(L)$ time.
+
+\paragraph{Query evaluation.}
+Given $(i, j) \in [N]^2$, identify its strip pair, $Q \subset [L]$, and fixed nonzero symbols $w_k = (\alpha_k, \beta_k)$ for $k \notin Q$.
+Recursively expand the positions of $Q$ in \emph{descending} index order, branching over all $10$ symbols of $\Sigma$ at each position, and \emph{stop} along any branch as soon as $t$ nonzero symbols have been assigned inside $Q$, filling all remaining smaller positions of $Q$ with $*$.
+At every stopped branch, the string has exactly $m - t$ positions in $\{0, *\}$ (since $t$ positions of $Q$ are nonzero and all positions outside $Q$ are nonzero) and all $*$'s lie at strictly smaller indices than all $0$'s, so its exact partial sum is retrieved from the trie in $O(L)$ time.
+Any branch that exhausts all $m$ positions of $Q$ with $j < t$ nonzero symbols is a single leaf $w \in \Sigma^L$, evaluated directly as $U_w V_w$.
+
+This expansion partitions $\Sigma^Q$ disjointly: leaves with $j < t$ nonzero symbols number $\sum_{j=0}^{t-1} \binom{m}{j} 9^j$, and stopped branches are in bijection with choosing the $t$ largest nonzero positions in $Q$ and their $9^t$ nonzero symbols, numbering $\binom{m}{t} 9^t$.
+Setting $x := t / (9m) \in (0, 1]$, the total number of summed terms is
+\[
+  \sum_{j=0}^t \binom{m}{j} 9^j
+  \le x^{-t} (1 + 9x)^m
+  = \left(\frac{9m}{t}\right)^t \left(1 + \frac{t}{m}\right)^m
+  \le \left(\frac{9 e m}{t}\right)^t
+  \le 2^{61 t}
+  = O(g^{61/64}),
+\]
+since $m / t \le 2^{56}$, $9 e < 32 = 2^5$, $t \le \lambda/64 + 1$, and $2^\lambda < 2g$.
+Each branch takes $\poly(L) = \polylog(n)$ time, giving worst-case query time $\Otilde(g^{61/64})$.
+
+\paragraph{Total preprocessing cost and word size.}
+Precomputing the injection $Q$ takes $\Otilde(2^L)$ time.
+Even computing all $10^L$ values $U_w$ and $V_w$ directly from the $7^L$-entry arrays across all $O(N/b)$ strips takes at most $\Otilde(N \cdot 70^L) = \Otilde(N \cdot 2^{7L}) = \Otilde(N n^{7/16})$ time (since $L \le (\log_2 n)/16$ and $70 < 2^7$), which is well within $\Otilde(N^2 / g^{81/8})$ because $N = \Theta(n^{1-\tau})$ and $g = \Theta(n^\tau)$.
+Across all $O(N^2 / b^2)$ strip pairs, computing all stored partial sums costs
+\[
+  O(N^2 / b^2) \cdot \Otilde\!\left(m b^2 \cdot 2^{-655 t}\right)
+  = \Otilde\!\left(N^2 \cdot 2^{-655 t}\right)
+  = \Otilde\!\left(\frac{N^2}{g^{81/8}}\right),
+\]
+because $t \ge (\log_2 g)/64$ and $655/64 > 648/64 = 81/8$.
+Finally, every $|U_w|, |V_w| \le 7^L$, so every leaf value and every partial sum has magnitude at most $10^L \cdot 49^L = 490^L < 2^{9L} < n$, fitting in $O(1)$ words of $O(\log n)$ bits.
+\end{proof}
+
+\subsection{Deterministic Rectangle Decomposition for Rational Affine Signs}\label{subsec:rect-decomp}
+
+We complete this section by proving \Cref{lem:rect-decomp}, using a deterministic binary-tree discrepancy merge over small samples (cf.~\cite{Cha93,Mat95} and~\cite[Section~6.4]{Yin26}) while grouping only the $N$ input column points directly so that no full arrangement triangulation is needed.
+
+\begin{proof}[Proof of \Cref{lem:rect-decomp}]
+If the number of rows or columns is zero, return immediately.
+Eliminate all constant affine functions by substituting their fixed signs into the corresponding row Boolean functions.
+Index the remaining nonconstant affine functions across all rows as a multiset $\mathcal{H}$ of size $H \le s N$.
+If $H = 0$, every row is constant across all columns, giving at most two monochromatic rectangles.
+Assume $H \ge 1$.
+Fix a closed integer bounding box $B := [-M_0, M_0]^d$ containing all column points (choosing $M_0 \in \Z_{\ge 1}$ to be an integer strictly greater than the maximum coordinate magnitude of all columns; $M_0$ has $O(\log N)$ bits).
+
+\paragraph{Conflict sets and candidate vertices.}
+For any tuple $V$ of at most $d + 1$ points in $B$, define its \emph{conflict set} $I(V) \subseteq \mathcal{H}$ as the set of affine functions in $\mathcal{H}$ taking \emph{both} a strictly positive and a strictly negative value on $V$.
+If $f \notin I(V)$, then either $f \equiv 0$ on $V$, or $f \ge 0$ on $V$ with at least one strictly positive value, or $f \le 0$ on $V$ with at least one strictly negative value; in all three cases, $f$ takes the exact same sign in $\{-1, 0, +1\}$ at every strictly positive convex combination $x = \sum_{v \in V} \lambda_v v$ ($\lambda_v > 0$, $\sum \lambda_v = 1$), equal to its sign at the barycenter of $V$.
+
+Given any multiset sample $\mathcal{S}$ of $M \ge 1$ affine functions from $\mathcal{H}$, define its \emph{candidate vertices} as all intersection points in $B$ of $d$ hyperplanes with linearly independent normal vectors chosen from the $M$ zero-hyperplanes of $\mathcal{S}$ together with the $2d$ facet hyperplanes of $B$; there are at most $\binom{M + 2d}{d} \le (M + 2d)^d$ candidate vertices, each computable in $O_d(1)$ operations on $O_d(\log N)$-bit rationals.
+
+\begin{claim}[Conflict-Free Simplex Representation]\label{claim:simplex-rep}
+For every $x \in B$, there exists an affinely independent tuple $V$ of at most $d + 1$ candidate vertices of $\mathcal{S}$ such that $x$ is a strictly positive convex combination of $V$ and $V$ has no conflict in $\mathcal{S}$ (i.e., $I_{\mathcal{S}}(V) = \emptyset$).
+In particular, the sign vector of $\mathcal{S}$ at $x$ equals the sign vector of $\mathcal{S}$ at the barycenter of $V$.
+\end{claim}
+
+\begin{proof}[Proof of \Cref{claim:simplex-rep}]
+Let $P_x \subseteq B$ be the closed bounded convex polytope defined by the box constraints of $B$ together with all weak sign constraints of $\mathcal{S}$ at $x$: $f \ge 0$ if $f(x) > 0$, $f \le 0$ if $f(x) < 0$, and $f = 0$ if $f(x) = 0$.
+Every vertex of $P_x$ is an intersection of $d$ linearly independent defining hyperplanes and is thus a candidate vertex.
+We prove by downward induction on the rank $r \in \{0,\dots,d\}$ of the normal vectors of constraints active (satisfied with equality) at $x$ that $x$ is a strictly positive convex combination of vertices of $P_x$: if $r = d$, then $x$ itself is a vertex; if $r < d$, pick a nonzero vector $w$ orthogonal to all active normals and shoot the line $x + \tau w$ in both directions until hitting a previously inactive constraint (possible with strictly positive step lengths in both directions because $P_x$ is bounded and every inactive constraint is strictly slack at $x$).
+Both endpoints lie in $P_x$ with active rank at least $r + 1$, and $x$ is a strictly positive convex combination of them; induction represents $x$ as a strictly positive convex combination of vertices of $P_x$.
+Whenever the supporting vertices are affinely dependent, let $\sum \alpha_v v = 0$ with $\sum \alpha_v = 0$ be a nonzero affine dependence; replacing $\lambda_v$ by $\lambda_v - \theta \alpha_v$ for the smallest $\theta > 0$ that drives some positive weight to zero eliminates at least one vertex while keeping all remaining weights strictly positive.
+Repeating yields an affinely independent tuple $V$ of at most $d + 1$ vertices of $P_x$.
+Since $V \subseteq P_x$, no $f \in \mathcal{S}$ can take opposite strict signs on $V$, so $I_{\mathcal{S}}(V) = \emptyset$.
+\end{proof}
+
+Padding any short conflict-free tuple $V$ to length $d + 1$ by repeating one of its vertices does not change its barycenter's sign vector on $\mathcal{S}$.
+Hence enumerating all $(d+1)$-tuples of candidate vertices of $\mathcal{S}$ (at most $(M+2d)^{d(d+1)}$ tuples) and evaluating their barycenters lists every sign vector on $\mathcal{S}$ realized by any point in $B$.
+Because the conflict set $I_{\mathcal{S}}(V)$ of any tuple $V \in B^{\le d+1}$ depends only on the (at most $d+1$) sign vectors of its points on $\mathcal{S}$, enumerating all $(d+1)$-tuples of these realized sign vectors lists all possible conflict sets $I_{\mathcal{S}}(V)$ (possibly with duplicates), totaling at most
+\[
+  T(M) := \big(2(M + 2d)\big)^{d(d+1)^2 + 2(d+1)}
+\]
+sets, in $\Otilde_d(T(M)(M + 1))$ time.
+
+\paragraph{Binary-tree discrepancy merging.}
+Pad the multiset $\mathcal{H}$ by repeating arbitrary functions to a power of two $H' \le 2H$ and arrange the $H'$ elements as the leaves of a complete binary tree of height $h := \log_2 H' = O(\log N)$.
+Set $\Delta := \frac{1}{R(h+1)} \le 1/2$, and choose the sample size $m$ by doubling from $\lceil \Delta^{-4} \rceil$ until $2 T(2m) < 2^{\lfloor m \Delta^2 \rfloor}$.
+Since $T(2m)$ grows polynomially in $m$ while $2^{\lfloor m \Delta^2 \rfloor}$ grows exponentially in $m \Delta^2 \ge \Delta^{-2}$, this terminates deterministically at $m = O_d(\Delta^{-4}) = \Otilde_d(R^4)$.
+
+Each leaf sample consists of $m$ copies of its single affine function.
+Bottom-up in the binary tree, at every internal node whose two children carry samples of size $m$ each, combine them into a pool $\mathcal{P}$ of size $2m$ and deterministically select a multiset sample $\mathcal{S}$ of size $m$ from $\mathcal{P}$ such that for every conflict set $I \subseteq \mathcal{P}$ realizable on $\mathcal{P}$, the fraction of $\mathcal{S}$ in $I$ differs from the fraction of $\mathcal{P}$ in $I$ by at most $\Delta$.
+
+To see that such a sample exists and construct it deterministically, consider drawing $m$ elements independently and uniformly with replacement from $\mathcal{P}$.
+For a fixed set $I \subseteq \mathcal{P}$ of relative frequency $p_I = |I|/(2m)$, a single hit indicator $X \in \{0,1\}$ satisfies $\psi(t) := \log \mathbb{E}[e^{t(X - p_I)}]$ having $\psi(0) = \psi'(0) = 0$ and $\psi''(t) \le 1/4$ (variance of a tilted $\{0,1\}$-variable), so $\psi(t) \le t^2/8$ for all $t \in \R$; applying Markov's inequality to the sum of $m$ independent draws with $t = \pm 4\Delta$ gives Hoeffding's bound
+\[
+  \Pr\!\left(\left|\frac{\text{hits in } I}{m} - p_I\right| > \Delta\right) \le 2 e^{-2 m \Delta^2}.
+\]
+Because $m \Delta^2 \ge \Delta^{-2} \ge 4$ and $e^2 > 4$, we have $2 e^{-2m\Delta^2} < 2^{1 - 2m\Delta^2} \le 2^{-\lfloor m\Delta^2 \rfloor}$, so summing over all at most $T(2m)$ listed conflict sets $I$ makes the expected number of violating sets strictly less than $2 T(2m) \cdot 2^{-\lfloor m\Delta^2 \rfloor} < 1$.
+
+We construct $\mathcal{S}$ element-by-element ($k = 1,\dots,m$) via the method of conditional expectations.
+Given the first $k - 1$ chosen elements (so $j := m - k$ draws remain) and a candidate $k$-th element from $\mathcal{P}$ ($2m$ choices), let $h_I$ be the resulting hit count in set $I$ ($c_I := |I|$).
+The exact probability that set $I$ violates tolerance $\Delta$ after the remaining $j$ uniform draws is
+\[
+  \frac{1}{(2m)^j} \sum_{\substack{0 \le r \le j \\ |2(h_I + r) - c_I| > 2 m \Delta}} \binom{j}{r} c_I^r (2m - c_I)^{j-r}.
+\]
+All sets $I$ share the common integer denominator $(2m)^j$, so we sum the exact integer numerators over all listed sets $I$ and pick the candidate minimizing this sum; by linearity of conditional expectation, the final violation count is strictly less than $1$, hence $0$.
+Each numerator term is at most $(4m)^m$ of bit-length $O(m \log(2m))$, and across $m$ draws, $2m$ candidates, $T(2m)$ sets, and $m+1$ indices $r$, naive exact integer arithmetic runs in $\Otilde_d(T(2m)\, m^{12})$ time per merge node.
+
+Because the binary tree is complete, every internal node's two children cover the exact same number of leaves, so the frequency error for \emph{every} tuple $V \in B^{\le d+1}$ (even one chosen after inspecting the root sample) increases by at most $\Delta$ per level.
+At the root sample $\mathcal{S}_{\mathrm{root}}$ (size $m$), the frequency error is at most $h \Delta = \frac{h}{R(h+1)} < 1/R$.
+In particular, if $I_{\mathcal{S}_{\mathrm{root}}}(V) = \emptyset$, then the number of conflicting functions in the padded multiset (and hence in $\mathcal{H}$) is strictly less than $H'/R \le 2H/R \le 2sN/R$.
+
+\paragraph{Grouping actual columns into rectangles.}
+From $\mathcal{S}_{\mathrm{root}}$, generate all candidate vertices (at most $(m+2d)^d$) and enumerate in a fixed order all affinely independent tuples $V$ of at most $d + 1$ candidate vertices with $I_{\mathcal{S}_{\mathrm{root}}}(V) = \emptyset$ (at most $(m+2d)^{d(d+1)}$ tuples).
+For each of the at most $N$ input column points $x \in \Q^d$, test tuples $V$ in order by solving the full-column-rank linear system $\sum_{v \in V} \lambda_v v = x$, $\sum_{v \in V} \lambda_v = 1$ in $O_d(1)$ operations on $O_d(\log N)$-bit rationals, and assign $x$ to the \emph{first} valid tuple $V$ with all $\lambda_v > 0$ (which exists by \Cref{claim:simplex-rep}).
+This partitions the columns into at most $(m+2d)^{d(d+1)}$ nonempty disjoint column groups $G_V$.
+
+For each column group $G_V$, scan all at most $N$ rows:
+\begin{itemize}
+  \item If none of the row's at most $s$ affine functions conflicts with $V$, its Boolean value is identical across all columns in $G_V$ (equal to its value at the barycenter of $V$); place the row into the true-rectangle or false-rectangle for $G_V$ (at most $2$ rectangles per column group).
+  \item Otherwise, evaluate the row directly on every column in $G_V$ and output each pair as an exceptional pair.
+\end{itemize}
+Every column $x \in G_V$ has fewer than $2sN/R$ conflicting functions in $\mathcal{H}$, hence fewer than $2sN/R$ conflicting rows, so the total number of exceptional pairs is at most $2s N^2 / R = O_s(N^2 / R)$.
+The tree has $O(H) = O_s(N)$ nodes, and using $m = \Otilde_d(R^4)$ together with $4\big(d(d+1)^2 + 2(d+1) + 12\big) \le 16(d+1)^3 + 100 = p(d)$, both the number of rectangles and the total deterministic running time satisfy the stated bounds $\Otilde_{d,s}(R^{p(d)})$ and $\Otilde_{d,s}(N R^{p(d)} + N^2/R)$.
+\end{proof}
