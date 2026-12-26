@@ -1,5 +1,7 @@
 # Computing the Geometric Lang Exceptional Locus
 
+> **Earlier version · December 20, 2026.** This preprint has been superseded by [*Effective Lang Exceptional Loci in Projective Families and Applications to Hyperbolicity*](../2026-12-lang-exceptional-loci/) ([53-page PDF](../2026-12-lang-exceptional-loci/lang-exceptional-loci-en.pdf)), dated December 26, 2026. Theorems 1.1–1.2, Corollary 1.3, equations (1.1)–(1.3) and Proposition 4.1 retain their numbering. The original PDF and source files remain available here for existing citations.
+
 **Kun He** · Renmin University of China · [hekun2023@ruc.edu.cn](mailto:hekun2023@ruc.edu.cn)
 
 **Wenjie Jian** · Beijing Institute of Technology · [1120233310@bit.edu.cn](mailto:1120233310@bit.edu.cn)

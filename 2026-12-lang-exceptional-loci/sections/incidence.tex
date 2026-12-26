@@ -1,0 +1,195 @@
+\section{Recursing on families of possible images}\label{sec:incidence}
+
+We now prove the dense-open subroutine.
+We reduce it to a degree cutoff, proved in \Cref{sec:twist,sec:projection,sec:transfer}.
+Throughout this section $X$ is smooth integral projective over $k=\overline K$, $D$ is reduced \snc, $K_X+D$ is big, and $H$ is very ample.
+All geometric points, forms and maps may be taken over arbitrary algebraically closed extensions of $k$.
+
+\begin{proposition}[Computable hypersurface cutoff]\label{prop:cutoff}
+Let $(T,\Delta)$ be a smooth integral projective pair with reduced \snc\ divisor, $n=\dim T>0$, $K_T+\Delta$ big and $A$ the hyperplane class of a given embedding.
+One can compute $d_0\in\Z_{\ge1}$ and $\beta\in\Q_{>0}$ such that the following holds.
+Let $g:(W,S_W)\to(T,\Delta)$ be a marked map generically finite onto a positive-dimensional image.
+If every form of degree at most $d_0$ vanishing on $g(W)$ vanishes on $T$, then
+\begin{equation}\label{eq:cutoff}
+                    K_W+S_W-\beta g^*A
+                    \quad\text{is pseudoeffective}.
+\end{equation}
+The computation uses a finite list of data with the tests of \Cref{lem:finite}.
+For an embedded family over an integral base with the stated geometric generic fiber, it computes a nonempty base open on which the same constants work for every geometric fiber.
+Auxiliary data can be supplied on a finite surjective cover of that open.
+\end{proposition}
+
+This formulation includes the production of the open and of the constants in the situation of \cite[Proposition~14.2]{V}.
+We use it for resolved members of a moving family, even when the original inputs consist of a single pair.
+
+\subsection{A recursion with a fixed target}
+
+Let $B$ be a reduced scheme of finite type and $Z\subseteq X\times B$ a closed subset.
+We refer to $Z_u$ as a container for any closed image contained in it.
+No irreducibility or flatness of $Z\to B$ is required.
+
+\begin{lemma}[Families in a fixed target]\label{lem:containers}
+One can compute a proper closed $P\subsetneq X$ and a rational $\gamma>0$ such that for every geometric parameter $u$ and every marked map $f:(V,S)\to(X,D)$ generically finite onto a positive-dimensional image $W$,
+\begin{equation}\label{eq:familytask}
+ W\subseteq Z_u,\quad W\not\subseteq P
+ \quad\Longrightarrow\quad
+ K_V+S-\gamma f^*H\quad\text{is pseudoeffective}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}[Proof of \Cref{prop:dense} assuming \Cref{lem:containers}]
+Take $B$ to be a point and $Z=X$ with the given embedding.
+If necessary adjoin $D$ to $P$.
+The resulting closed set is proper by irreducibility.
+\end{proof}
+
+Two properties simplify the recursion.
+First, answers for finitely many covering families can be combined by taking the union of their $P$'s and the minimum of their coefficients.
+The union is proper because the fixed target is integral, and decreasing a coefficient preserves the assertion because $f^*H$ is nef.
+Second, containment in a union of finitely many closed subsets of a fiber implies containment in one of them for an integral image.
+Thus it suffices to cover each container by whole closed members of new families.
+We will not need any parameter space for all marked maps.
+
+\subsection{Why the generic member has big log canonical class}
+
+\begin{lemma}[Dominating family]\label{lem:sweep}
+Let $B'$ be smooth integral of dimension $t$, $T\to B'$ smooth projective with geometrically integral fibers of dimension $s>0$, and $e:T\to X$ dominant.
+Suppose $\Delta=(e^{-1}D)_{\red}$ is relative \snc\ and $e$ on the geometric generic fiber $F$ is generically finite onto its image.
+Then $K_F+\Delta_F$ is big.
+\end{lemma}
+
+\begin{proof}
+We spell out the exterior product argument of \cite[\S14.6]{V}.
+Write $n=\dim X$.
+At the generic point of $T$, differentials from $X$ have rank $n$ by dominance in characteristic zero.
+Their images in the relative cotangent space span all $s$ directions by separability and generic finiteness on the fiber.
+Consequently $s+t-n$ differentials from $B'$ complete them to a basis on $T$.
+Choose them rational on $B'$ and shrink so that they are regular.
+Pullback of logarithmic differentials is regular because the boundary pulls back monomially.
+Wedging with these additional differentials yields a generically nonzero homomorphism of line bundles
+\[
+                      e^*(K_X+D)\longrightarrow K_T+\Delta.
+\]
+Its restriction to $F$ is still nonzero.
+The right hand line restricts to $K_F+\Delta_F$ tensored with the constant determinant line from the base.
+We restrict the homomorphism of determinant lines, a step that keeps the contribution from the base even though base one-forms vanish as relative one-forms.
+
+Write a multiple of $K_X+D$ as an ample divisor plus an effective divisor up to linear equivalence.
+On $F$ the pullback of the first is big by generic finiteness.
+The second pulls back to an effective divisor on $F$ because the generic point of $T$ avoids its support.
+Thus the source line on $F$ is big, and the nonzero homomorphism proves the claim.
+\end{proof}
+
+\subsection{Construction and termination}
+
+\begin{proof}[Proof of \Cref{lem:containers} assuming \Cref{prop:cutoff}]
+The rank of a call is the lexicographically ordered pair
+\begin{equation}\label{eq:rank}
+                  (r,t)=\left(\max_{u\in B}\dim Z_u,\ \dim B\right).
+\end{equation}
+All dimensions are geometric.
+For empty input or $r\le0$ take $P=\varnothing,\gamma=1$.
+For a family whose projection to $X$ is not dense one can simply take the closure of that projection and $\gamma=1$.
+These are finite tests by \Cref{lem:finite}.
+Otherwise, within this call process the irreducible components of $B$ separately.
+This initial separation does not call the recursion at unchanged rank.
+
+\paragraph{Preparing one integral base.}
+Take the reduced geometric generic fiber and decompose it.
+After a common finite extension of the function field, spread the resulting components to closed families $Y\subseteq X\times B'$ on an integral finite cover of an open of the current base component.
+Shrink so that $B'$ is smooth, every $Y$ has geometrically integral fibers of its generic dimension, and the union of the $Y_u$ is the old fiber on supports for every lift $u$.
+The closures of the generic components are taken with integral total spaces.
+The requirements just listed are effective by \Cref{lem:finite}.
+If the generic fiber is empty one can take the list empty on the open where the old fiber is empty.
+Here and below, when further choices require a finite cover we may first extend the common function field and spread the generic data together.
+
+If $Y$ does not dominate $X$, include the closure of its image in $P$.
+A family of relative dimension zero needs no further action.
+For each remaining $Y$, of fiber dimension $s>0$, take a projective resolution of its geometric generic fiber principalizing the inverse boundary.
+There is a further open and finite cover with data
+\[
+       T\xrightarrow{\pi}Y\subseteq X\times B',\qquad
+       e=\operatorname{pr}_X\pi,\qquad
+       \Delta=(e^{-1}D)_{\red}.
+\]
+Here $T\to B'$ is smooth projective with geometrically integral fibers,
+$\Delta$ is relative \snc, and $\pi$ is an isomorphism over an open $O\subseteq Y$ dense in each fiber.
+Use a finite list of relative Cartier components of $\Delta$ and spread the divisor identities for the pullbacks of the components of $D$.
+Components absent on the generic fiber may be removed by shrinking.
+Smoothness of the family and the required strata is obtained by keeping smooth charts over the base from the generic fiber and deleting the failure sets.
+The inverse on $O$ and the full inverse image of $O$ are checked as maps of schemes.
+These choices are effective since they only use the tests in \Cref{lem:finite} and the searches of \Cref{sec:finite}.
+
+The generic fiber maps birationally onto the corresponding member of $Y$.
+Dominance to $X$ persists on the total space after the base extension and restriction, since the extended generic member maps dominantly to the old generic member.
+Consequently \Cref{lem:sweep} applies.
+Choose an embedding over a base open with hyperplane bundle $A$ such that $A-e^*H$ is generated on each fiber.
+For example use the graph of $e$ in the product of an initial relative embedding and the embedding by $H$, then the Segre embedding.
+Apply \Cref{prop:cutoff} to the generic pair with this embedding, keeping the good open and the constants $d_0,\beta$.
+All the shrinkings so far concern finitely many generic components.
+Take a common nonempty open downstairs, deleting the finite images of the bad sets upstairs.
+
+\paragraph{Parameters omitted by preparation.}
+On the closed complement of that open in the current integral base component, call the algorithm on the restriction of the \emph{original} $Z$.
+Its fibers have dimension at most $r$ and its base has dimension strictly less than $t$.
+This handles all parameters lost in the preparation, including those at which a component splits or the fiber dimension jumps.
+There is no need to extend a resolution across this complement.
+
+\paragraph{Images missed by the isomorphism open.}
+On the good cover call the algorithm on the closed family $Y\setminus O$ inside $X\times B'$.
+Each fiber has dimension at most $s-1$.
+Any remaining $W\subseteq Y_u$ meets $O_u$.
+Its map then lifts rationally to $T_u$.
+Resolving as in \Cref{lem:lift} gives a marked map $g$ with image $W'\subseteq T_u$ mapping onto $W$ and birational to it.
+The map $g$ is generically finite onto $W'$.
+If $W'$ lies on no proper section cut out by a form of degree at most $d_0$, then \Cref{prop:cutoff} followed by \Cref{lem:lift} gives \eqref{eq:familytask} with coefficient $\beta$.
+
+\paragraph{All small sections.}
+For each $1\le j\le d_0$, let $P_j$ consist of pairs $(u,[F])$ with $u\in B'$ and $[F]$ a projective class of degree-$j$ forms in the chosen relative embedding such that $F|_{T_u}$ is not identically zero.
+This is open since $T\to B'$ is smooth and hence open, applied after base change to the space of forms to the locus $F(x)\ne0$.
+It is computable by projection.
+Form the incidence and its reduced image
+\begin{equation}\label{eq:incidence}
+ \begin{split}
+      I_j&=\{(x,u,[F])\in T\times_{B'}P_j:F(x)=0\},\\
+      Z_j&=(e,\mathrm{id}_{P_j})(I_j)\subseteq X\times P_j .
+ \end{split}
+\end{equation}
+The incidence is projective over $P_j$, so its morphism to $X\times P_j$ is proper by the closed graph property.
+Its image is closed.
+On geometric points each fiber of the image is exactly the image of the corresponding fiber.
+Indeed the map onto its reduced image from the reduced incidence is surjective and remains so after every base change.
+Since $T_u$ is integral and $F|_{T_u}\ne0$, each incidence fiber has dimension at most $s-1$, and the same bound holds for each fiber of $Z_j$.
+Recurse on $Z_j$ in the \emph{original} target $X$.
+If $W'$ lies on the corresponding section, then all of $W$ lies in this fiber of $Z_j$.
+No condition on the singularities of the section or the degree of its image is required.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Family passed to a child & Maximum fiber dimension & Base dimension\\
+\midrule
+Original family over discarded parameters & $\le r$ & $<t$\\
+Complement of the isomorphism open & $\le s-1<r$ & unrestricted\\
+Image of a proper section incidence & $\le s-1<r$ & unrestricted\\
+\bottomrule
+\end{tabular}
+\caption{Every child decreases \eqref{eq:rank}. The relative dimension $s$ of a prepared component is at most $r$. The spaces of forms can have arbitrarily large dimension.}
+\label{tab:rank}
+\end{table}
+
+\paragraph{Combining the answers.}
+Take the union of the proper closed subsets returned by the children and the nondominant branches.
+Take the minimum of $1$, all returned coefficients and every $\beta$ of the prepared components.
+Each geometric parameter is either in a discarded branch or lifts to the good cover, and each integral image in its fiber is in at least one of the treated components.
+The preceding cases prove \eqref{eq:familytask} by induction.
+All calls have finitely many children and the rank strictly decreases as in \Cref{tab:rank}.
+This proves termination.
+\end{proof}
+
+\paragraph{Data actually used for correctness.}\label{par:cert}
+The dominance test and \Cref{lem:sweep} justify the search for a witness of bigness at a generic member.
+Once that witness and the cutoff data are supplied, no dominance test is needed to use them.
+Likewise, on a nondominant branch it suffices to exhibit a proper closed set containing the projected family.
+This distinction will let us specialize the recursion without requiring that closures of images commute with specialization.
