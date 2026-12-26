@@ -1,0 +1,195 @@
+% ==============================================================================
+\section{Technical Overview}\label{sec:overview}
+% ==============================================================================
+
+We now walk through the main ideas behind our algorithms, focusing first on why standard modular compression stalls on sparse \kAP\ and then introducing the four mechanisms that overcome these obstacles.
+
+\subsection{Why Existing Approaches Stall on Sparse \texorpdfstring{\kAP}{k-AP}}\label{subsec:barriers}
+
+Fix $k \ge 4$ and consider the general multichromatic setting: we are given distinct integer positions $t_0,\ldots,t_{k-1} \in [-n^C, n^C]$ and sets $A_0,\ldots,A_{k-1} \subseteq [-n^C, n^C] \cap \Z$ of size at most $n$ each.
+Writing $b := t_1 - t_0 \neq 0$, a tuple $(x_0,\ldots,x_{k-1}) \in \prod_{i=0}^{k-1} A_i$ satisfies $x_i = a + t_i d$ for some $a, d \in \Q$ if and only if all $k-2$ linear residuals vanish over $\Z$:
+\begin{equation}\label{eq:overview-residuals}
+  R_i(x_0, x_1, x_i) \;:=\; b x_i - (t_1 - t_i) x_0 - (t_i - t_0) x_1 \;=\; 0 \qquad (2 \le i < k).
+\end{equation}
+
+\paragraph{Barrier 1: Universe compression versus quadratic true subpatterns.}
+Dense \kAP\ algorithms~\cite{Fis26,ALPPW26,BG26} (and~\cite{CIMY26} for $k = 4$) run in time $O(U^{2-\eta_k})$ in the universe bound $U$, which reaches or exceeds $n^2$ as soon as $U \ge n^{2/(2-\eta_k)}$.
+To compress the universe from $n^C$ down to a slightly superlinear modulus $M = \Theta(n^{1+\delta})$ (for a small rational $\delta > 0$), one naturally reduces each $A_i$ modulo $M$.
+In \threeSUM\ detection~\cite{FKP24}, if the reduced instance modulo $M$ has too many solutions, one immediately answers ``yes,'' because every true solution of $a + b = c$ already certifies a yes-instance.
+In sparse \kAP\ ($k \ge 4$) and in exact counting, this shortcut completely fails:
+\begin{itemize}
+  \item A \emph{no-instance} of \fourAP\ can still contain $\Theta(n^2)$ genuine integer $3$-APs satisfying $R_2(x_0, x_1, x_2) = 0$ (whose fourth term $x_3$ is missing from $A_3$), so enumerating all modular solutions of $R_2 \equiv 0 \pmod M$ costs $\Omega(n^2)$ time even when there are zero $4$-APs.
+  \item Equally, in exact counting or detection of $k$-APs, a yes-instance can contain $\Theta(n^2)$ genuine $k$-APs, so listing all modular $k$-tuples modulo $M$ would again blow up to $\Theta(n^2)$ time.
+\end{itemize}
+Therefore, we must \emph{count} all retained modular $k$-tuples in truly subquadratic time \emph{without listing them}, and separately list \emph{only} false modular triples $(x_0, x_1, x_i)$ that violate $R_i = 0$—never allowing genuine integer triples with $R_i = 0$ to enter the output of our listing subroutine—before filtering their first-pair keys $(x_0, x_1)$ for extendability to full modular $k$-tuples.
+
+\paragraph{Barrier 2: Three subtle accounting pitfalls.}
+Even after choosing $M = \Theta(n^{1+\delta})$, three tempting simplifications break exactness (as formalized by our joint counterexample in \Cref{prop:counterexample}):
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Deduplicating residues before scoring candidate moduli:} The greedy choice of prime factors relies on the identity $\Phi(r) - E(r) = \sum_{i=2}^{k-1} T_i^*$, where $T_i^*$ is the number of true integer triples with $R_i = 0$ (independent of $r$). Deduplicating each $A_i \bmod r$ destroys this constant offset—indeed, \Cref{prop:counterexample}(i) exhibits an instance where deduplicated modular counts are strictly \emph{smaller} than $T_i^*$.
+  \item \emph{Double-counting colliding tuples:} After moving every same-color modular bucket of size $\ge 2$ into a removed set $P_i$, a single solution may have multiple coordinates in removed buckets; enumerating from each removed coordinate independently overcounts (\Cref{prop:counterexample}(ii)).
+  \item \emph{Subtracting false triples instead of extendable first-pair keys:} A single spurious modular $k$-tuple can trigger $M \mid R_i \neq 0$ at multiple positions $i$, while a false modular triple $(x_0, x_1, x_i)$ need not extend to all remaining colors $j \neq i$ (\Cref{prop:counterexample}(iii)).
+\end{enumerate}
+
+\paragraph{Barrier 3: Exact bijections for variable positions.}
+In the dense regime modulo $M$, Dudek et al.'s base-$q$ reduction~\cite[Lemma~5.7]{DFGJKMR26} from dense \kAP\ to $(k,k-1)$-hyperclique is tailored to fixed uniform positions $0, 1, \ldots, k-1$ and is only surjective (not bijective), which forbids exact counting and breaks when $t_0,\ldots,t_{k-1}$ vary with the input.
+
+\subsection{Four Core Mechanisms}\label{subsec:mechanisms}
+
+We resolve these barriers by combining four clean, modular primitives (see \Cref{fig:architecture}).
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    >=Latex,
+    box/.style={draw, rounded corners=3pt, align=center, inner sep=4.5pt, font=\footnotesize},
+    core/.style={box, fill=blue!7, draw=DarkBlue!70},
+    engine/.style={box, fill=green!7, draw=ForestGreen!75},
+    result/.style={box, fill=red!6, draw=DarkRed!75}
+  ]
+    % Row 1: Modulus selection + Two rectangular r-wise engines
+    \node[core]   (mod)  at (-5.1,  2.6) {Prime-Product Modulus\\(\Cref{thm:modulus}, \Cref{sec:modulus})};
+    \node[engine] (bg)   at (-0.2,  2.6) {Rectangular $r$-Wise MM\\\cite[Thms.~1.1, A.1]{BG26} (\Cref{thm:bg-rwise})};
+    \node[engine] (sc)   at ( 5.0,  2.6) {Coordinate Exchange \&\\Subset Conv.\ (\Cref{thm:self-contained-rwise})};
+
+    % Row 2: Dense modular interface + Shared dense building blocks (ample horizontal gap)
+    \node[core]   (dif)  at (-2.3,  0.5) {Dense Modular Interface\\(\Cref{thm:dense-interface}, \Cref{sec:dense})};
+    \node[core]   (crt)  at ( 3.1,  0.5) {CRT Bijection (\Cref{lem:crt})\\+ XOR-Shift Listing (\Cref{lem:box-listing})};
+
+    % Row 3: Main sparse results
+    \node[result] (spr)  at (-3.2, -1.5) {Sparse Multichromatic\\Exact Counting (\Cref{thm:sparse-count})};
+    \node[result] (list) at ( 4.4, -1.5) {Self-Contained Additive\\Listing \& Detection (\Cref{thm:listing})};
+
+    % Row 4: Consequences
+    \node[result] (kap)  at (-5.3, -3.3) {Sparse \kAP\ Detection \&\\Exact Counting (\Cref{thm:sparse-kap})};
+    \node[result] (vec)  at (-0.9, -3.3) {Vector $\Z^D$ Counting \&\\Witnesses (\Cref{thm:vector})};
+
+    % Arrows (all non-crossing and clean)
+    \draw[->, thick, ForestGreen!80] (bg.south) -- (dif.north);
+    \draw[->, thick, ForestGreen!80, rounded corners=5pt]
+      (sc.south west) -- ++(-0.35, -0.45) -| ([xshift=0.9cm]dif.north);
+    \draw[->, thick, ForestGreen!80]
+      ([xshift=0.7cm]sc.south) -- ([xshift=1.3cm]list.north);
+    \draw[->, thick, DarkBlue!80]    (crt.west) -- (dif.east);
+    \draw[->, thick, DarkBlue!80]    (crt.south) -- (list.north west);
+    \draw[->, thick, DarkBlue!80]    (mod.south) -- (spr.north west);
+    \draw[->, thick, DarkBlue!80]    (dif.south) -- (spr.north);
+    % Route mod -> list cleanly across the top and down the right margin
+    \draw[->, thick, DarkBlue!80, rounded corners=6pt]
+      (mod.north) -- ++(0, 0.55) -- ++(12.6, 0) |- ([yshift=-0.2cm]list.east);
+    \draw[->, thick, DarkRed!80]     (spr.south west) -- (kap.north);
+    \draw[->, thick, DarkRed!80]     (spr.south east) -- (vec.north);
+  \end{tikzpicture}
+  \caption{High-level dependency structure of the paper. Green boxes are the two rectangular $r$-wise $0$-$1$ product engines (the external engine of~\cite{BG26}, giving $\delta_4 = 1/9215$ for counting, and our self-contained engine of \Cref{thm:self-contained-rwise}). Blue boxes form the shared sparse-to-dense and dense modular infrastructure. Red boxes are the main sparse counting, detection, vector-witness, and additive listing theorems.}
+  \label{fig:architecture}
+\end{figure}
+
+\paragraph{1. Multiplicity-weighted prime-product modulus selection (\Cref{sec:modulus}).}
+Set $h := 3k$ and $B := \lceil n^{(1+\delta)/h} \rceil$, where $\delta \in (0, 1/5]$ is a fixed rational.
+Let $D(r)$ count ordered pairs of distinct elements within the same color $A_i$ congruent modulo $r$, let $T_i(r)$ count all triples in $A_0 \times A_1 \times A_i$ with $r \mid R_i(x,y,z)$ (preserving multiplicity), and let $F_i(r) = T_i(r) - T_i^*$ count the \emph{false} triples ($r \mid R_i$ and $R_i \neq 0$).
+Starting from $m = 1$, we greedily multiply $m$ by $h$ distinct primes $p_1,\ldots,p_h \in [B, 2B]$ avoiding all $\binom{k}{2}$ nonzero position differences $t_j - t_i$, at each step choosing $p$ to minimize $\Phi(mp) := n D(mp) + \sum_{i=2}^{k-1} T_i(mp)$.
+Because $T_i^*$ is independent of $r$, minimizing $\Phi(mp)$ minimizes the combined error $E(mp) := n D(mp) + \sum_{i=2}^{k-1} F_i(mp)$.
+Each nonzero integer difference or residual has magnitude at most $W \le 6 n^{2C}$ and hence at most $\log_B W = O_{k,C}(1)$ prime divisors in $[B, 2B]$, while Chebyshev's elementary bound supplies $\Omega(B / \log B)$ candidates.
+Averaging over candidates cuts $E(m)$ by a factor $O((\log n)/B)$ per round, giving
+\[
+  M = \prod_{j=1}^{3k} p_j = \Theta_k(n^{1+\delta})
+  \qquad\text{and}\qquad
+  n D(M) + \sum_{i=2}^{k-1} F_i(M) = \Ot_{k,C}(n^{2-\delta}).
+\]
+To evaluate $T_i(r)$ deterministically and bit-exactly without floating-point FFTs or NTT prime searches, we use elementary integer Toom-$8$ convolution~\cite{Too63} in $\Ot(r^{\log_8 15}) \subseteq \Ot(r^{4/3})$ time, keeping total selection time within $\Ot(n^{26/15}) \ll n^{9/5} \le n^{2-\delta}$.
+Simultaneously, we collect a list $Q$ of $L = \lceil \log_2(W+2) \rceil = O_C(\log n)$ small primes whose product strictly exceeds $W$, each of size $O_C(\log^2 n)$.
+
+\paragraph{2. Residue-excluded false-triple filtering and first-pair key calibration (\Cref{sec:sparse}).}
+Once $M$ is chosen, every position difference $t_j - t_i$ is a unit in $\cR := \Z/M\Z$.
+We move every same-color modular bucket of size $c \ge 2$ into $P_i$ (so $\sum_i |P_i| \le D(M)$ because $c \le c(c-1)$), keeping singleton buckets in $A_i^\circ$ (where $x \mapsto x \bmod M$ is a bijection onto $S_i \subseteq \cR$ with inverse $\iota_i$).
+Every solution touching at least one removed element is counted exactly once in $N_{\mathrm{out}}$ by scanning $(u, v) \in P_i \times A_{(i+1)\bmod k}$ and accepting only when $i$ is the \emph{minimum} removed position in the reconstructed tuple, in time $\Ot(n D(M)) = \Ot(n^{2-\delta})$.
+
+On the retained sets $A_i^\circ$, we first call our dense modular counting oracle to compute the exact number $N_{\mathrm{mod}}$ of modular solutions in $\prod_{i=0}^{k-1} S_i$.
+Because $b = t_1 - t_0$ is a unit modulo $M$, every modular solution is uniquely determined by its first pair $(x, y) \in A_0^\circ \times A_1^\circ$ via $s_j(x, y) := b^{-1}((t_1 - t_j)x + (t_j - t_0)y) \bmod M \in S_j$ ($2 \le j < k$).
+How do we count the spurious modular solutions without ever touching genuine integer triples with $R_i = 0$?
+For every $i \in \{2,\ldots,k-1\}$ and every small prime $q \in Q$, we bucket $A_0^\circ, A_1^\circ, A_i^\circ$ by their \emph{original integer values} modulo $q$.
+For each of the at most $q^3$ bucket triples $(u, v, w)$ satisfying $R_i(u, v, w) \not\equiv 0 \pmod q$, we pass the mod-$M$ residues of those three buckets to a three-color modular linear congruence lister.
+Crucially:
+\begin{itemize}
+  \item Every genuine integer triple has $R_i(x, y, z) = 0 \equiv 0 \pmod q$ and is \emph{completely excluded} from every call.
+  \item Conversely, every false retained triple has $0 < |R_i(x, y, z)| \le W < \prod_{q \in Q} q$, so at least one $q \in Q$ fails to divide $R_i$ and detects it.
+  \item Across all at most $(k-2)\sum_{q \in Q} q^3 = \poly_{k,C}(\log n)$ calls, the total output volume is bounded by $|Q| \sum_{i=2}^{k-1} F_i(M) = \Ot_{k,C}(n^{2-\delta})$.
+\end{itemize}
+Finally, we project each reported triple to its first-pair key $(x, y)$, sort and deduplicate all keys, and count the number $N_{\mathrm{bad}}$ of distinct keys satisfying $s_j(x, y) \in S_j$ for all $2 \le j < k$.
+By single-valuedness of $\iota_i$ and invertibility of $b$, an extendable key reported at index $i$ must agree with the third entry of the report and hence corresponds to a unique spurious modular solution, giving the exact identity $N = N_{\mathrm{out}} + N_{\mathrm{mod}} - N_{\mathrm{bad}}$.
+
+\paragraph{3. Cyclic balanced CRT bijection (\Cref{sec:dense}).}
+To solve both modular $k$-pattern counting and three-color congruence listing over $\cR = \Z/M\Z$ (where $M = \prod_{j=1}^h p_j$ with $\ell \mid h$, taking $\ell = k$ for counting and $\ell = 3$ for listing), we arrange the $\ell$ positions on a cycle and partition the $h$ primes equally into blocks $P_{j, j+1}$ of $h/\ell$ primes on each edge $(j, j+1)$ (see \Cref{fig:crt-cycle}).
+For each prime $p \in P_{j, j+1}$, position $j$ holds a coordinate $u_p \in \F_p$ and position $j+1$ holds a coordinate $v_p \in \F_p$.
+Setting $(a_p, d_p) := (-s_j u_p - s_{j+1} v_p,\; u_p + v_p) \pmod p$ defines an invertible linear map (with determinant $s_{j+1} - s_j \in \F_p^\times$), so CRT gives an exact bijection between full tuples of valid labels $y_i \in \{0,\ldots,D_i-1\}$ (where $D_i = \Theta_h(M^{2/\ell})$) and parameter pairs $(a, d) \in \cR^2$.
+Crucially, the $i$-th progression term satisfies
+\[
+  z_i \;\equiv\; a_p + s_i d_p \;\equiv\; (s_i - s_j) u_p + (s_i - s_{j+1}) v_p \pmod p.
+\]
+Whenever $i \in \{j, j+1\}$, the coefficient multiplying the coordinate owned by $i$ vanishes identically.
+Thus $z_i \in \cR$ depends \emph{only} on $y_{-i}$, yielding $\ell$ coordinate-omitting indicator tables $Y_i(y_{-i}) \in \{0,1\}$ on a power-of-two side length $N = \Theta_h(M^{2/\ell})$ whose product $\prod_{i=0}^{\ell-1} Y_i(y_{-i}) = 1$ stands in exact bijection with modular affine patterns—for arbitrary instance-dependent unit-difference positions $s_0,\ldots,s_{\ell-1}$.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    >=Latex,
+    vertex/.style={circle, draw=DarkBlue!80, fill=blue!8, minimum size=0.85cm, font=\small\bfseries},
+    edgelbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt, align=center}
+  ]
+    \node[vertex] (v0) at (90:1.85cm) {$0$};
+    \node[vertex] (v1) at (0:1.85cm) {$1$};
+    \node[vertex] (v2) at (-90:1.85cm) {$2$};
+    \node[vertex] (v3) at (180:1.85cm) {$3$};
+
+    \draw[->, thick, DarkBlue!70] (v0) to[bend left=18] node[edgelbl, above right=1pt] {$P_{0,1}$\\$(u_p\text{ at }0,\, v_p\text{ at }1)$} (v1);
+    \draw[->, thick, DarkBlue!70] (v1) to[bend left=18] node[edgelbl, below right=1pt] {$P_{1,2}$\\$(u_p\text{ at }1,\, v_p\text{ at }2)$} (v2);
+    \draw[->, thick, DarkBlue!70] (v2) to[bend left=18] node[edgelbl, below left=1pt] {$P_{2,3}$\\$(u_p\text{ at }2,\, v_p\text{ at }3)$} (v3);
+    \draw[->, thick, DarkBlue!70] (v3) to[bend left=18] node[edgelbl, above left=1pt] {$P_{3,0}$\\$(u_p\text{ at }3,\, v_p\text{ at }0)$} (v0);
+
+    \node[draw, rounded corners=3pt, fill=gray!6, align=left, font=\footnotesize, inner sep=5.5pt, right=2.1cm of v1] (formula) {
+      \textbf{At each prime $p \in P_{j, j+1}$:}\\[2pt]
+      $a_p \equiv -s_j u_p - s_{j+1} v_p \pmod p$,\\
+      $d_p \equiv u_p + v_p \pmod p$,\\[2pt]
+      $z_i \equiv (s_i - s_j) u_p + (s_i - s_{j+1}) v_p \pmod p$.\\[3pt]
+      $\bullet$ If $i = j$: coeff.\ of $u_p$ is $0$.\\
+      $\bullet$ If $i = j+1$: coeff.\ of $v_p$ is $0$.\\
+      $\bullet$ Otherwise: both $u_p, v_p$ lie in $y_{-i}$.\\[2pt]
+      $\Longrightarrow\; z_i$ depends \emph{only} on $y_{-i}$,\\
+      and $D_i = \prod_{p \in P_{i-1,i} \cup P_{i,i+1}} p = \Theta_h(M^{2/\ell})$.
+    };
+  \end{tikzpicture}
+  \caption{The cyclic balanced CRT bijection (\Cref{lem:crt}) illustrated for $\ell = 4$. Partitioning the $h$ prime factors of $M$ equally across the $\ell$ directed cycle edges assigns each position $i$ exactly $2h/\ell$ prime coordinates, while ensuring that $z_i = a + s_i d$ modulo $M$ is completely determined by the remaining $\ell - 1$ labels $y_{-i}$.}
+  \label{fig:crt-cycle}
+\end{figure}
+
+\paragraph{4. Two rectangular $r$-wise product engines and XOR-shift isolation (\Cref{sec:dense,sec:self-contained}).}
+With the CRT tables $Y_0,\ldots,Y_{k-1}$ of side $N = \Theta_k(M^{2/k})$ in hand, counting all modular $k$-tuples amounts to evaluating
+\[
+  \sum_{x \in \{0,\ldots,N-1\}^{k-1}} Y_{k-1}(x) \sum_{\lambda=0}^{N-1} \prod_{i=0}^{k-2} Y_i(x_{-i}, \lambda).
+\]
+Splitting the last coordinate $\lambda$ into blocks of length at most $m = \lfloor N^{\alpha_{k-1}} \rfloor$ reduces this sum to $O(N^{1-\alpha_{k-1}})$ calls to a $(k-1)$-wise rectangular $0$-$1$ product of shape $(N,\ldots,N,m)$, costing $\Ot_k(N^{k - \alpha_{k-1}}) = \Ot_k(M^{2 - 2\alpha_{k-1}/k})$.
+For three-color linear congruence listing ($a_0 u + a_1 v + a_2 w = 0$ in $\cR$), because $M$ is odd, scaling $(x_0, x_1, x_2) = (a_0 u,\, -2^{-1} a_1 v,\, a_2 w)$ converts the equation bijectively to $x_0 - 2x_1 + x_2 = 0$, which the $\ell = 3$ CRT bijection turns into triangle listing in a $3$-partite graph with $P = \Theta_k(M^{2/3})$ vertices per part.
+Adapting Bringmann and Gorbachev's hierarchical box refinement and deterministic bit-by-bit XOR-shift isolation (\Cref{lem:box-listing}) converts any Boolean $r$-wise product of shape $(b,\ldots,b, b^\alpha)$ in time $\Ot(b^r)$ into an additive-output lister running in time $\Ot(P^{r^2/(r+\alpha)} + z)$, which for $r = 3$ costs $\Ot_k(M^{2 - 2\alpha_3/(3+\alpha_3)} + z)$.
+
+To instantiate the rectangular $r$-wise product engine, we have two options:
+\begin{itemize}
+  \item \textbf{External sharper engine (\Cref{thm:bg-rwise}):} Bringmann and Gorbachev~\cite{BG26} give $\alpha_3 = 1/1536$ (and $\alpha_2 = 1/6$), yielding $\eta_4 = 1/3072$ and $\delta_4 = 1/9215$ for exact $4$-AP counting.
+  \item \textbf{Self-contained coordinate-exchange engine (\Cref{thm:self-contained-rwise}):} Building on Kintali's pairing-and-subset-convolution exact summation~\cite[Lemma~5.1]{Kin26} and fast ranked subset convolution~\cite{BHKK07}, we pad the $r$ outer coordinates to $K = 2^{\lceil \log_2 r \rceil}$ binary words of length $\ell$ and halve $K$ at each recursion level.
+  At each level, greedy codebooks build index-separating subsets $W_u \subseteq [p]$, admissible selector sets $C \in \cC$ meeting every directed difference $W_u \setminus W_v$, and swap strings $B_C$ having pairwise Hamming distance $> |E_u|/4$ on every omitted-bit set $E_u$.
+  Pairing words $(x_i, y_i)$ into $z_i$ via the selector-controlled coordinate swap $x_i(e) = z_i(e, B_C(e))$, $y_i(e) = z_i(e, 1 - B_C(e))$, a disjoint subset convolution $H(C) = \sum_{U \sqcup V = C} A(U) D(V)$ forces the left and right summation indices to agree ($u = v$).
+  Streamlining the off-diagonal selector pairs $(C_1, C_2)$ via a \emph{single} unconstrained $p$-bit subset $R = (C_1 \setminus W_u) \cup (C_2 \cap W_u)$ yields a single correction call per $C \in \cC$ whose factors share more than $s/8$ omitted positions, preserving the recursion invariant $s \ge 2 \cdot 264^j a$ down to $K = 1$ (where M\"obius and zeta transforms finish in $\Ot(2^\ell)$ time).
+  This yields $\gamma_r = (4 \cdot 264^{\lceil \log_2 r \rceil})^{-1}$ in a completely self-contained manner—and combining it with $r = k$ XOR-shift box listing gives our self-contained additive output-sensitive full lister (\Cref{thm:listing}).
+\end{itemize}
+
+\subsection{Putting the Exponents Together}\label{subsec:exponent-assembly}
+
+Let $\eta_k \in (0, 1/2]$ be the dense modular exponent savings in \Cref{thm:dense-interface}, so that both modular $k$-pattern counting and three-color congruence listing run in dense startup time $\Ot_k(M^{2 - \eta_k})$.
+Balancing the modulus-selection error bound $\Ot_{k,C}(n^{2-\delta})$ against the dense startup cost $\Ot_k(M^{2 - \eta_k}) = \Ot_k(n^{(1+\delta)(2-\eta_k)})$ leads directly to the equation
+\[
+  (1 + \delta)(2 - \eta_k) \;=\; 2 - \delta
+  \quad\Longleftrightarrow\quad
+  \delta \;=\; \frac{\eta_k}{3 - \eta_k}.
+\]
+Because $\eta_k \le 1/2$, we automatically have $\delta \le 1/5$, so the $\Ot(n^{26/15})$ preprocessing cost of modulus selection (\Cref{thm:modulus}) is strictly dominated by $n^{9/5} \le n^{2-\delta}$.
+Every remaining step—collision removal ($\Ot(n D(M))$), mod-$q$ bucketing ($\poly(\log n)$ calls with additive total output $\le |Q|\sum F_i(M)$), and key sorting/extendability checks—stays within $\Ot_{k,C}(n^{2-\delta})$.
+For $k = 4$ with $\alpha_3 = 1/1536$, this immediately gives $\eta_4 = 1/3072$ and $\delta_4 = 1/9215$.

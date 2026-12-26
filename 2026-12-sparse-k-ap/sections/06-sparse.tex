@@ -1,0 +1,274 @@
+% ==============================================================================
+\section{Sparse-to-Dense Reduction: Exact Counting, Vectors, and Calibration}\label{sec:sparse}
+% ==============================================================================
+
+We now assemble the modulus selection of \Cref{sec:modulus} and the dense modular interface of \Cref{sec:dense} to prove our main sparse exact-counting theorems (\Cref{thm:sparse-count,thm:sparse-kap,thm:vector}), and conclude the section by proving our joint counterexample (\Cref{prop:counterexample}) showing why each accounting safeguard in the reduction is indispensable.
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:sparse-count}}{Theorem 1.2}: Sparse Multichromatic Exact Counting}\label{subsec:sparse-count}
+
+\thmsparsecount*
+
+\begin{proof}[Proof of \Cref{thm:sparse-count}]
+Write $\eta := \eta_k \in (0, 1/2]$ and $\delta := \delta_k = \eta / (3 - \eta)$.
+Since $\eta \le 1/2$, we have $\delta \in (0, 1/5]$ and the balancing identity
+\begin{equation}\label{eq:sparse-balance}
+  (1 + \delta)(2 - \eta) \;=\; \frac{3}{3 - \eta} (2 - \eta) \;=\; 2 - \frac{\eta}{3 - \eta} \;=\; 2 - \delta.
+\end{equation}
+If any input set $A_i$ is empty, immediately return $0$.
+Otherwise, sort each set $A_0, \ldots, A_{k-1}$ in $O_k(n \log n)$ time so that membership queries run in $O(\log n)$ time by binary search.
+
+\paragraph{Step 1: Two-point determination and residual characterization.}
+Fix any two distinct positions $i \neq j$ and candidate elements $u \in A_i$, $v \in A_j$.
+Because $t_j - t_i \neq 0$, there is a unique pair $(a, d) \in \Q^2$ with $a + t_i d = u$ and $a + t_j d = v$, namely $d = (v - u)/(t_j - t_i)$ and $a = u - t_i d$.
+For every position $\ell \in \{0,\ldots,k-1\}$, the unique candidate value at position $\ell$ is
+\begin{equation}\label{eq:two-point-formula}
+  x_\ell(i, j; u, v) \;:=\; \frac{(t_j - t_\ell) u + (t_\ell - t_i) v}{t_j - t_i}.
+\end{equation}
+Testing whether $(t_j - t_i)$ divides the numerator and whether the quotient belongs to $A_\ell$ for every $\ell \in \{0,\ldots,k-1\}$ decides in $O_k(\log n)$ time whether $(u, v)$ extends to a valid affine tuple in $\prod_\ell A_\ell$ (note that this covers $d = 0$ identically).
+In particular, setting $b := t_1 - t_0 \neq 0$ and
+\[
+  R_i(x, y, z) \;:=\; b z - (t_1 - t_i) x - (t_i - t_0) y \qquad (2 \le i < k),
+\]
+a tuple $(x_0, \ldots, x_{k-1}) \in \prod_{\ell=0}^{k-1} A_\ell$ admits $a, d \in \Q$ with $x_\ell = a + t_\ell d$ if and only if $R_i(x_0, x_1, x_i) = 0$ over $\Z$ for every $i \in \{2,\ldots,k-1\}$.
+This also implies $N \le |A_0||A_1| \le n^2$.
+
+\paragraph{Step 2: Modulus selection and small-$n$ fallback.}
+Invoke \Cref{thm:modulus} with parameters $k, C, \delta$ (which satisfies $\delta \in (0, 1/5]$) in time $\Ot_{k,C}(n^{26/15})$.
+If \Cref{thm:modulus} reports the exceptional branch ($B < 3$ or fewer than $h = 3k$ eligible primes in $[B, 2B]$), simply enumerate all pairs $(x_0, x_1) \in A_0 \times A_1$ and test extension via~\eqref{eq:two-point-formula}; because this branch occurs only for $n < n_0(k, C, \delta)$, its cost is absorbed into the hidden constant depending on $k, C$, and $\delta$ (hence on $\alpha_3, \alpha_{k-1}$).
+
+Otherwise, we obtain $B \ge 3$, $3k$ distinct primes $p_1,\ldots,p_{3k} \in [B, 2B]$ avoiding all nonzero position differences $t_j - t_i$, their product $M = \prod_{j=1}^{3k} p_j$, and the auxiliary prime list $Q$ satisfying
+\begin{equation}\label{eq:sparse-mod-props}
+  M = \Theta_k(n^{1+\delta}), \qquad
+  M^{2 - \eta} = O_k(n^{2-\delta}), \qquad
+  n D(M) + \sum_{i=2}^{k-1} F_i(M) = \Ot_{k,C}(n^{2-\delta}),
+\end{equation}
+where the second relation follows from~\eqref{eq:sparse-balance}.
+Write $\cR := \Z / M\Z$.
+Because each prime factor $p_j$ avoids every nonzero $t_\ell - t_m$, every pairwise difference $t_\ell - t_m$ ($\ell \neq m$) is a unit in $\cR$.
+
+\paragraph{Step 3: Collision removal with the minimum-removed-position rule.}
+For each color $i \in \{0,\ldots,k-1\}$, bucket the elements of $A_i$ by their residue modulo $M$.
+Move every bucket of size $c \ge 2$ in its entirety into the \emph{removed} set $P_i \subseteq A_i$, and keep all singleton buckets in the \emph{retained} set $A_i^\circ := A_i \setminus P_i$.
+Tag each element of $A_i$ with a color-specific Boolean flag indicating membership in $P_i$.
+Since $c \le c(c-1)$ for every integer $c \ge 2$, summing over all buckets and colors yields
+\[
+  \sum_{i=0}^{k-1} |P_i| \;\le\; D(M).
+\]
+For each position $i \in \{0,\ldots,k-1\}$, fix the partner position $j(i) := (i + 1) \bmod k \neq i$.
+Initialize $N_{\mathrm{out}} := 0$.
+For every $i \in \{0,\ldots,k-1\}$, every $u \in P_i$, and every $v \in A_{j(i)}$ (ranging over the \emph{full} original set $A_{j(i)}$, not only $A_{j(i)}^\circ$), test via~\eqref{eq:two-point-formula} whether $(u, v)$ extends to a valid affine tuple $(x_0,\ldots,x_{k-1}) \in \prod_{\ell=0}^{k-1} A_\ell$; if so, increment $N_{\mathrm{out}}$ if and only if
+\[
+  i \;=\; \min\bigl\{\ell \in \{0,\ldots,k-1\} : x_\ell \in P_\ell\bigr\}.
+\]
+Every true affine solution $(x_0,\ldots,x_{k-1}) \in \prod_\ell A_\ell$ touching at least one removed set $P_\ell$ has a unique minimum index $i^*$ with $x_{i^*} \in P_{i^*}$, and is generated once (at $i = i^*$, $u = x_{i^*}$, $v = x_{j(i^*)}$) and accepted once; solutions lying entirely in $\prod_\ell A_\ell^\circ$ are never generated.
+Thus $N_{\mathrm{out}}$ is the exact number of solutions in $\bigl(\prod_\ell A_\ell\bigr) \setminus \bigl(\prod_\ell A_\ell^\circ\bigr)$.
+Bucketing and this enumeration run in time $\Ot_{k,C}(n + M + n D(M)) = \Ot_{k,C}(n^{2-\delta})$ (note $1 + \delta \le 6/5 < 9/5 \le 2 - \delta$).
+
+\paragraph{Step 4: Counting all retained modular solutions.}
+If $A_i^\circ = \varnothing$ for some $i$, no retained solution exists; return $N_{\mathrm{out}}$.
+Otherwise, for each $i \in \{0,\ldots,k-1\}$, let $S_i := \{x \bmod M : x \in A_i^\circ\} \subseteq \cR$.
+Because every bucket in $A_i^\circ$ is a singleton, the reduction map $A_i^\circ \to S_i$ is a bijection; store its color-specific inverse table $\iota_i : S_i \to A_i^\circ$.
+Invoke \Cref{thm:dense-interface}(1) on $S_0,\ldots,S_{k-1}$ and $(t_0 \bmod M, \ldots, t_{k-1} \bmod M)$ to compute in time $\Ot_k(M^{2-\eta}) = \Ot_k(n^{2-\delta})$ the exact count $N_{\mathrm{mod}}$ of modular affine tuples $(r_0,\ldots,r_{k-1}) \in \prod_{i=0}^{k-1} S_i$.
+
+Because $b = t_1 - t_0 \in \cR^\times$, compute $b^{-1} \bmod M$ via the extended Euclidean algorithm.
+For any first pair $(x, y) \in A_0^\circ \times A_1^\circ$, define the forced residues
+\begin{equation}\label{eq:forced-residues}
+  s_j(x, y) \;:=\; b^{-1}\bigl((t_1 - t_j) x + (t_j - t_0) y\bigr) \bmod M \;\in\; \cR \qquad (2 \le j < k).
+\end{equation}
+Call a pair $(x, y) \in A_0^\circ \times A_1^\circ$ \emph{extendable} if $s_j(x, y) \in S_j$ for every $j \in \{2,\ldots,k-1\}$.
+Since $(r_0,\ldots,r_{k-1}) \in \prod_i S_i$ satisfies $r_j \equiv a + t_j d \pmod M$ iff $d \equiv b^{-1}(r_1 - r_0)$, $a \equiv r_0 - t_0 d$, and hence $r_j \equiv s_j(\iota_0(r_0), \iota_1(r_1)) \pmod M$ for all $j \ge 2$, the bijections $\iota_i$ put modular affine solutions in $\prod_i S_i$ in exact bijection with extendable pairs $(x, y) \in A_0^\circ \times A_1^\circ$, via
+\[
+  (x, y) \;\longmapsto\; \tau(x, y) \;:=\; \bigl(x,\, y,\, \iota_2(s_2(x, y)),\, \ldots,\, \iota_{k-1}(s_{k-1}(x, y))\bigr) \;\in\; \prod_{i=0}^{k-1} A_i^\circ.
+\]
+Every true integer solution $(x_0,\ldots,x_{k-1}) \in \prod_i A_i^\circ$ satisfies $R_j(x_0, x_1, x_j) = 0$ over $\Z$, hence $x_j \equiv s_j(x_0, x_1) \pmod M$, so $(x_0, x_1)$ is extendable with $\tau(x_0, x_1) = (x_0,\ldots,x_{k-1})$.
+Conversely, an extendable pair $(x, y)$ produces a \emph{spurious} modular solution (i.e., $\tau(x, y)$ is not a true rational affine tuple) if and only if there exists at least one $i \in \{2,\ldots,k-1\}$ with $R_i(x, y, \iota_i(s_i(x, y))) \neq 0$.
+
+\paragraph{Step 5: Listing strictly false modular triples via mod-$q$ bucketing.}
+Initialize an empty list $\mathcal{K}$ of candidate first-pair keys $(x, y) \in A_0^\circ \times A_1^\circ$.
+For every position $i \in \{2,\ldots,k-1\}$ and every prime $q \in Q$:
+\begin{enumerate}[label=\arabic*.]
+  \item Partition $A_0^\circ, A_1^\circ, A_i^\circ$ into buckets $B_{0, u}, B_{1, v}, B_{i, w}$ ($u, v, w \in \{0,\ldots,q-1\}$) according to their \emph{original integer} residues modulo $q$.
+  \item For every triple $(u, v, w) \in \{0,\ldots,q-1\}^3$ such that all three buckets are nonempty and
+  \[
+    R_i(u, v, w) \;\not\equiv\; 0 \pmod q,
+  \]
+  let $U', V', W' \subseteq \cR$ be the mod-$M$ residue sets of $B_{0, u}, B_{1, v}, B_{i, w}$ (automatically duplicate-free because they are subsets of $A_0^\circ, A_1^\circ, A_i^\circ$).
+  Invoke \Cref{thm:dense-interface}(2) on $(U', V', W')$ with coefficients
+  \[
+    a_0 := -(t_1 - t_i) \bmod M, \qquad a_1 := -(t_i - t_0) \bmod M, \qquad a_2 := b \bmod M,
+  \]
+  all three of which are units in $\cR$.
+  \item For every listed triple $(r_0, r_1, r_i) \in U' \times V' \times W'$, map back via $\iota_0, \iota_1$ and append the key $(\iota_0(r_0), \iota_1(r_1))$ to $\mathcal{K}$.
+\end{enumerate}
+
+Every triple $(r_0, r_1, r_i)$ listed in Step~5 corresponds to a unique original triple $(x, y, z) = (\iota_0(r_0), \iota_1(r_1), \iota_i(r_i)) \in A_0^\circ \times A_1^\circ \times A_i^\circ$ satisfying $M \mid R_i(x, y, z)$ and $R_i(x, y, z) \equiv R_i(u, v, w) \not\equiv 0 \pmod q$, so necessarily $R_i(x, y, z) \neq 0$.
+(If $q \mid M$, then $M \mid R_i$ forces $q \mid R_i$, so such a call simply outputs nothing; coprimality between $q$ and $M$ is not required.)
+In particular, \emph{no genuine integer triple with $R_i(x,y,z) = 0$ is ever output}.
+For each fixed $i$ and $q$, any original triple $(x, y, z) \in A_0^\circ \times A_1^\circ \times A_i^\circ$ falls into a unique bucket triple $(u, v, w)$ and is output at most once.
+Since $A_\ell^\circ \subseteq A_\ell$, the total number of triples output across all calls—and hence $|\mathcal{K}|$—is at most
+\[
+  |\mathcal{K}| \;\le\; |Q| \sum_{i=2}^{k-1} F_i(M) \;=\; \Ot_{k,C}(n^{2-\delta}),
+\]
+using $|Q| = O_C(\log(2n))$ from \Cref{thm:modulus}(2) and~\eqref{eq:sparse-mod-props}.
+The total number of calls to \Cref{thm:dense-interface}(2) is at most $(k - 2) \sum_{q \in Q} q^3 = \poly_{k,C}(\log(2n))$, so even rebuilding bucket tables of length $M$ per call takes total startup time $\Ot_{k,C}(n + M + M^{2-\eta}) = \Ot_{k,C}(n^{2-\delta})$, and the additive output work sums to $\Ot_{k,C}(|\mathcal{K}|) = \Ot_{k,C}(n^{2-\delta})$.
+
+\paragraph{Step 6: First-pair key calibration and exactness.}
+Sort and deduplicate $\mathcal{K}$.
+For each distinct key $(x, y) \in \mathcal{K}$, test whether $(x, y)$ is extendable (i.e., $s_j(x, y) \in S_j$ for all $2 \le j < k$), and let $N_{\mathrm{bad}}$ be the number of distinct keys in $\mathcal{K}$ that pass this test.
+Return
+\[
+  N \;:=\; N_{\mathrm{out}} + N_{\mathrm{mod}} - N_{\mathrm{bad}}.
+\]
+
+We verify that $N_{\mathrm{bad}}$ equals the exact number of spurious modular solutions in $\prod_{i=0}^{k-1} S_i$:
+\begin{itemize}
+  \item \emph{Soundness:} Suppose $(x, y) \in \mathcal{K}$ is extendable, and suppose $(x, y)$ was appended to $\mathcal{K}$ from some output triple $(r_0, r_1, r_i)$ at index $i$ with original elements $(x, y, z) \in A_0^\circ \times A_1^\circ \times A_i^\circ$.
+  Then $M \mid R_i(x, y, z)$ and $R_i(x, y, z) \neq 0$.
+  Because $b$ is invertible modulo $M$, $M \mid R_i(x, y, z)$ forces $z \bmod M = s_i(x, y)$; because $\iota_i$ is single-valued on $S_i$ and $z \in A_i^\circ$, we must have $z = \iota_i(s_i(x, y))$.
+  Thus the full tuple $\tau(x, y)$ has $i$-th coordinate $z$ and satisfies $R_i(x, y, z) \neq 0$, so $\tau(x, y)$ is indeed a spurious modular solution.
+  \item \emph{Completeness:} Conversely, suppose $(x, y) \in A_0^\circ \times A_1^\circ$ is extendable and $\tau(x, y)$ is spurious.
+  Then for some $i \in \{2,\ldots,k-1\}$ and $z := \iota_i(s_i(x, y)) \in A_i^\circ$, we have $M \mid R_i(x, y, z)$ and $R_i(x, y, z) \neq 0$.
+  By \Cref{thm:modulus}(2), $0 < |R_i(x, y, z)| < \prod_{q \in Q} q$.
+  Because the primes in $Q$ are distinct, at least one $q \in Q$ does not divide $R_i(x, y, z)$.
+  In Step~5 for this $(i, q)$, the triple $(x, y, z)$ lands in a bucket triple with $R_i(u, v, w) \not\equiv 0 \pmod q$, so \Cref{thm:dense-interface}(2) outputs $(x \bmod M, y \bmod M, z \bmod M)$ and appends $(x, y)$ to $\mathcal{K}$.
+  Deduplicating $\mathcal{K}$ counts $(x, y)$ exactly once regardless of how many indices $i$ or primes $q$ reported it.
+\end{itemize}
+Therefore $N_{\mathrm{mod}} - N_{\mathrm{bad}}$ is the exact number of true rational affine solutions in $\prod_{i=0}^{k-1} A_i^\circ$, and adding $N_{\mathrm{out}}$ yields $N$.
+
+\paragraph{Total time and word length.}
+Because $\delta \le 1/5$, \Cref{thm:modulus} runs in time $\Ot_{k,C}(n^{26/15}) \subseteq \Ot_{k,C}(n^{2-\delta})$ (as $26/15 < 9/5 \le 2 - \delta$).
+Steps 1--6 all run within $\Ot_{k,C}(n^{2-\delta})$ time (sorting and checking $\mathcal{K}$ takes $\Ot_k(|\mathcal{K}| + 1) = \Ot_{k,C}(n^{2-\delta})$ time).
+Every intermediate integer, position difference, numerator/denominator in~\eqref{eq:two-point-formula}, modulus $M$, counter ($N_{\mathrm{mod}} \le n^2$), and address is bounded by $n^{O_{k,C}(1)}$, and $\log M = O_k(\log n)$, so $O_{k,C}(\log n)$-bit words suffice.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:sparse-kap}}{Theorem 1.1}: Sparse \texorpdfstring{\kAP}{k-AP} Detection and Counting}\label{subsec:sparse-kap}
+
+\thmsparsekap*
+
+\begin{proof}[Proof of \Cref{thm:sparse-kap}]
+If $n < k$, a positive common difference $d > 0$ requires $k$ distinct elements in $A$, so return $0$ (and ``no'' for detection) in $O(1)$ time.
+Assume henceforth that $n \ge k \ge 3$.
+Construct $k$ identical copies $A_0 = A_1 = \cdots = A_{k-1} := A$ and set the positions $t_i := i$ for $0 \le i < k$.
+These positions are pairwise distinct, and since $n \ge k$ and $c \ge 1$, every position and element satisfies $0 \le t_i \le k - 1 < n \le n^c$ and $0 \le x \le \lfloor n^c \rfloor \le n^c$.
+Because \Cref{thm:sparse-count} allows identical/overlapping color classes, invoke it with $C := c$ to obtain the exact ordered-tuple count
+\[
+  N \;=\; \#\bigl\{(x_0,\ldots,x_{k-1}) \in A^k : \exists\, a, d \in \Q,\; \forall i,\; x_i = a + i d\bigr\}.
+\]
+For $t_i = i$, we have $a = x_0 \in \Z$ and $d = x_1 - x_0 \in \Z$ automatically.
+The constant tuples ($d = 0$) contribute exactly $n$ tuples (one $(x,\ldots,x)$ for each $x \in A$).
+For nonzero $d$, reversing a progression $(a, d) \mapsto (a + (k-1)d, -d)$ preserves membership in $A$ and establishes a bijection between progressions with $d > 0$ and those with $d < 0$.
+Therefore, the exact number of $k$-APs with $d \in \Z_{>0}$ is $(N - n)/2$, and a nontrivial $k$-AP exists if and only if $N > n$.
+
+Instantiating \Cref{thm:sparse-count} with \Cref{thm:bg-rwise} (via \Cref{rem:dense-constants}(i)) gives $\eta_4 = 1/3072$ and hence $\delta_4 = \frac{1/3072}{3 - 1/3072} = 1/9215$, and $\eta_3 = 2/4609$ giving $\delta_3 = 2/13825$, proving part~(i).
+Instantiating \Cref{thm:sparse-count} with our self-contained \Cref{thm:self-contained-rwise} (proved independently in \Cref{subsec:self-rwise}, with \Cref{rem:dense-constants}(ii)) gives $\delta_k = \eta_k^{\mathrm{sc}}/(3 - \eta_k^{\mathrm{sc}})$, yielding $\delta_4 = 1/1{,}672{,}703$, $\delta_5 = 1/2{,}090{,}879$, and $\delta_k = \Omega(k^{-1 - \log_2 264})$, proving part~(ii).
+Building the input takes $O_k(n)$ time, $N \le n^2$ fits in $O(\log n)$ bits, and for fixed $k, c$ the polylogarithmic factors in $\Ot_{k,c}(n^{2-\delta_k})$ are bounded by $O_{k,c}(n^{\delta_k/2})$, yielding $O_{k,c}(n^{2-\eps_k})$ with $\eps_k = \delta_k/2 > 0$ on an $O(\log n)$-bit word RAM (by multi-word operand simulation, \Cref{subsec:model}).
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:vector}}{Theorem 1.3}: Fixed-Dimension Vectors and Witness Extraction}\label{subsec:vector}
+
+\thmvector*
+
+\begin{proof}[Proof of \Cref{thm:vector}]
+Let $H := \max\bigl(\{1\} \cup \{|t_i| : 0 \le i < k\} \cup \bigcup_{i=0}^{k-1} \{\|x\|_\infty : x \in V_i\}\bigr) \le n^C$, and set the radix
+\[
+  L \;:=\; 12 H^2 + 1.
+\]
+Define the $\Z$-linear encoding $f : \Z^D \to \Z$ by
+\[
+  f(v) \;:=\; \sum_{r=0}^{D-1} v_r L^r \qquad \text{for } v = (v_0,\ldots,v_{D-1}) \in \Z^D.
+\]
+We claim that $f$ vanishes on a vector $w \in \Z^D$ with $\|w\|_\infty < L$ if and only if $w = 0$.
+Indeed, if $f(w) = 0$, then $w_0 \equiv f(w) \equiv 0 \pmod L$; since $|w_0| < L$, this forces $w_0 = 0$.
+Dividing $f(w)$ by $L$ and repeating for $r = 1, \ldots, D-1$ gives $w = 0$.
+
+Consequently:
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{Injectivity on input points:} Any two vectors $u, v \in \bigcup_{i=0}^{k-1} V_i$ satisfy $\|u - v\|_\infty \le 2H < L$, so $f(u) = f(v) \implies f(u - v) = 0 \implies u = v$ (even with negative coordinates).
+  \item \emph{Exact equivalence of affine patterns:} Write $b := t_1 - t_0 \neq 0$. A vector tuple $(x_0,\ldots,x_{k-1}) \in \prod_{i=0}^{k-1} V_i$ admits $a, d \in \Q^D$ with $x_i = a + t_i d$ for all $i$ if and only if for every $i \in \{2,\ldots,k-1\}$,
+  \[
+    w_i \;:=\; b x_i - (t_1 - t_i) x_0 - (t_i - t_0) x_1 \;=\; 0 \in \Z^D
+  \]
+  (necessity follows by substitution; sufficiency follows by taking $d := (x_1 - x_0)/b$ and $a := x_0 - t_0 d$).
+  Since $\|w_i\|_\infty \le 2H \cdot H + 2H \cdot H + 2H \cdot H = 6H^2 < L$, we have $w_i = 0 \iff f(w_i) = 0$.
+  By $\Z$-linearity of $f$, $f(w_i) = b f(x_i) - (t_1 - t_i) f(x_0) - (t_i - t_0) f(x_1)$, so $(x_0,\ldots,x_{k-1})$ is a rational affine tuple in $\Z^D$ if and only if $(f(x_0),\ldots,f(x_{k-1}))$ is a rational affine tuple in $\Z$.
+  \item \emph{Polynomial magnitude bound:} Every $v \in \bigcup_i V_i$ satisfies
+  \[
+    |f(v)| \;\le\; D H L^{D-1} \;\le\; D \cdot 13^{D-1} H^{2D-1} \;\le\; D \cdot 13^{D-1} n^{(2D-1)C}.
+  \]
+  Since $n \ge 2$, choosing the fixed constant $C' := (2D - 1)C + \lceil \log_2(D \cdot 13^{D-1}) \rceil \ge C$ (depending only on $C$ and $D$) ensures $|f(v)| \le n^{C'}$ and $|t_i| \le n^C \le n^{C'}$ for all $n \ge 2$.
+\end{enumerate}
+
+Let $A_i := \{f(v) : v \in V_i\}$ for $0 \le i < k$, storing for each color $i$ the inverse lookup map $f(v) \mapsto v$ (valid by~(a)).
+Invoking \Cref{thm:sparse-count} on $t_0,\ldots,t_{k-1}$ and $A_0,\ldots,A_{k-1}$ with common size bound $n$ and exponent $C'$ computes the exact count $N_{\mathrm{all}}$ for task~(i) in time $\Ot_{k,D,C}(n^{2-\delta_k})$.
+
+For task~(ii), a rational affine tuple $(x_0,\ldots,x_{k-1})$ has $d = 0$ if and only if $x_0 = x_1 = \cdots = x_{k-1} \in \bigcap_{i=0}^{k-1} V_i$.
+Conversely, if $d \neq 0$, then for every $i \neq j$ we have $x_i - x_j = (t_i - t_j) d \neq 0$, so all $k$ points are automatically pairwise distinct.
+Computing $N_0 := \bigl|\bigcap_{i=0}^{k-1} V_i\bigr|$ by sorting and binary search in $\Ot_{k,D,C}(n)$ time yields the exact non-constant count $N_{\neq 0} := N_{\mathrm{all}} - N_0$.
+
+To extract a witness whenever $N_{\mathrm{all}} > 0$ (respectively, $N_{\neq 0} > 0$), shrink the color classes $V_0,\ldots,V_{k-1}$ sequentially down to singletons: for $i = 0, \ldots, k-1$, while $|V_i| > 1$, split $V_i = V_i' \sqcup V_i''$ into two halves of sizes $\lfloor |V_i|/2 \rfloor$ and $\lceil |V_i|/2 \rceil$, keep all other colors unchanged, and recompute the count (recomputing the intersection size for task~(ii)) with $V_i'$ in place of $V_i$, using the \emph{same} encoding $f$, upper bound $n$, and exponent $C'$.
+Because $V_i = V_i' \sqcup V_i''$ partitions the remaining solution set, retaining $V_i'$ if its count is positive and $V_i''$ otherwise preserves positivity and halves $|V_i|$.
+After at most $k \lceil \log_2 n \rceil$ additional calls to \Cref{thm:sparse-count} per witness (and note that when $N_{\neq 0} > 0$, a task~(ii) witness also serves as a task~(i) witness), every color is a singleton $\{x_i\}$; output $(x_0,\ldots,x_{k-1})$ together with the exact rational vectors $d = (x_1 - x_0)/b$ and $a = (b x_0 - t_0(x_1 - x_0))/b$ (stored via numerators and common denominator $b$).
+All preprocessing, intersection computations, and subset copies cost $\Ot_{k,D,C}(n)$ per step; since $\delta_k \le 1/5 < 1$, the total running time is $\Ot_{k,D,C}(n^{2-\delta_k}) \subseteq O_{k,D,C}(n^{2-\delta_k/2})$ on an $O_{k,D,C}(\log n)$-bit word RAM.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{prop:counterexample}}{Proposition 1.6}: Joint Counterexample to Three Naive Counting Rules}\label{subsec:counterexample}
+
+\propcounterexample*
+
+\begin{proof}[Proof of \Cref{prop:counterexample}]
+Set $n := 58^{12}$ and $t := (0, 59, 120, -1)$, so $b = t_1 - t_0 = 59$ and
+\[
+  R_i(x, y, z) \;=\; 59(z - x) - t_i(y - x) \qquad (i \in \{2, 3\}).
+\]
+By Bernoulli's inequality, $(59/58)^{9215} \ge 1 + 9215/58 > 159 > 58$, so $58 < 58^{1 + 1/9215} < 59$, which gives $B = \lceil n^{(1 + 1/9215)/12} \rceil = 59$.
+Sieving $\{59,\ldots,118\}$ by multiples of $2, 3, 5, 7$ yields exactly $14$ primes in $[59, 118]$:
+\[
+  59,\; 61,\; 67,\; 71,\; 73,\; 79,\; 83,\; 89,\; 97,\; 101,\; 103,\; 107,\; 109,\; 113.
+\]
+The six pairwise position differences $|t_j - t_i|$ are $1, 59, 60, 61, 120, 121$, whose prime factors in $[59, 118]$ are precisely $59$ and $61$.
+Consequently, exactly $12$ eligible primes remain, so the modulus
+\[
+  M \;=\; 67 \cdot 71 \cdot 73 \cdot 79 \cdot 83 \cdot 89 \cdot 97 \cdot 101 \cdot 103 \cdot 107 \cdot 109 \cdot 113
+\]
+is uniquely forced regardless of selection order.
+
+Define $P := \{2 + j M : j \in \{0, 1, 2, 3\}\}$ and the four color classes
+\[
+  A_0 = A_1 := P \cup \{0, 1, 3\}, \qquad
+  A_2 := P \cup \{M, M + 1, 3\}, \qquad
+  A_3 := P \cup \{M, 3\}.
+\]
+Each set has size at most $7 \le n$, and every element is nonnegative and at most $3M + 2 \le 3 \cdot 118^{12} + 2 < 58^{24} = n^2$, so the instance satisfies all hypotheses (with $C = 2$).
+
+\paragraph{Verification of (i).}
+Every element of every $A_i$ has standard residue modulo $M$ in $\{0, 1, 2, 3\}$.
+For any triple of residues $(r_0, r_1, r_i) \in \{0, 1, 2, 3\}^3$, we have $|59(r_i - r_0) - t_i(r_1 - r_0)| \le 3(59 + 120) = 537 < M$, so the congruence $R_i(r_0, r_1, r_i) \equiv 0 \pmod M$ is equivalent to the integer equality $59(r_i - r_0) = t_i(r_1 - r_0)$.
+Because both $t_2 = 120$ and $t_3 = -1$ are coprime to $59$, $59$ must divide $r_1 - r_0 \in \{-3,\ldots,3\}$, forcing $r_1 = r_0$ and hence $r_i = r_0$.
+Thus on the deduplicated residue sets $S_0^{\mathrm{all}} = S_1^{\mathrm{all}} = S_2^{\mathrm{all}} = \{0, 1, 2, 3\}$ and $S_3^{\mathrm{all}} = \{0, 2, 3\}$, the congruence $R_i \equiv 0 \pmod M$ has exactly $4$ solutions for $i = 2$ and $3$ solutions for $i = 3$ (whereas preserving multiplicity counts residue $2$ with weight $4^3 = 64$, giving $T_2(M) = 67$ and $T_3(M) = 66$).
+
+On the other hand, consider the true integer equation $R_i(x, y, z) = 0$ over $A_0 \times A_1 \times A_i$.
+Any solution must first satisfy $R_i \equiv 0 \pmod M$, so $x \equiv y \equiv z \equiv r \pmod M$ for some $r \in \{0, 1, 2, 3\}$.
+\begin{itemize}
+  \item If $r = 2$, write $x = 2 + j_0 M$, $y = 2 + j_1 M$, $z = 2 + j_i M$ with $j_0, j_1, j_i \in \{0,1,2,3\}$. Dividing $R_i(x, y, z) = 0$ by $M$ yields $59(j_i - j_0) = t_i(j_1 - j_0)$, which again forces $j_0 = j_1 = j_i$, yielding $4$ true triples.
+  \item If $r = 3$, then $(x, y, z) = (3, 3, 3)$ is a true triple.
+  \item If $r \in \{0, 1\}$ (noting that residue $1$ appears in $A_i$ only for $i = 2$, not for $i = 3$), then $x = y = r$ while $z = r + M$, giving $R_i(x, y, z) = 59 M \neq 0$.
+\end{itemize}
+Hence $T_2^* = T_3^* = 5$, which is strictly larger than both deduplicated modular counts $4$ and $3$.
+
+\paragraph{Verification of (ii).}
+A tuple $(x_0, x_1, x_2, x_3) \in \prod_{i=0}^3 A_i$ is a rational affine solution if and only if $R_2(x_0, x_1, x_2) = 0$ and $R_3(x_0, x_1, x_3) = 0$; by the analysis above, the true solutions are precisely the $5$ constant tuples $(v, v, v, v)$ for $v \in P \cup \{3\}$.
+In every color $i \in \{0, 1, 2, 3\}$, the unique residue bucket of size at least $2$ is the residue-$2$ bucket $P$, so $P_i = P$ for all $i$.
+All $4$ constant tuples with $v \in P$ have all $4$ coordinates removed; enumerating solutions independently from each removed position $i \in \{0, 1, 2, 3\}$ counts these $4$ solutions $4 \times 4 = 16$ times.
+
+\paragraph{Verification of (iii).}
+After removing $P$, the retained sets are $A_0^\circ = A_1^\circ = \{0, 1, 3\}$, $A_2^\circ = \{M, M + 1, 3\}$, and $A_3^\circ = \{M, 3\}$.
+By the analysis above, the false retained triples with $M \mid R_i$ and $R_i \neq 0$ are:
+\begin{itemize}
+  \item at $i = 2$: $(0, 0, M)$ and $(1, 1, M + 1)$ (both with $R_2 = 59M \neq 0$);
+  \item at $i = 3$: $(0, 0, M)$ (with $R_3 = 59M \neq 0$).
+\end{itemize}
+Thus there are $3$ false triples in total, projecting to $2$ distinct first-pair keys $(0, 0)$ and $(1, 1)$.
+However, residue $1$ is absent from $S_3 = \{0, 3\}$, so key $(1, 1)$ does not extend to color $3$.
+The retained modular $4$-tuples are precisely $(0, 0, 0, 0)$ (lifting to the spurious tuple $(0, 0, M, M)$) and $(3, 3, 3, 3)$ (lifting to the true tuple $(3, 3, 3, 3)$), so $N_{\mathrm{mod}} = 2$, $N_{\mathrm{bad}} = 1$, and the true total is $N = N_{\mathrm{out}} + N_{\mathrm{mod}} - N_{\mathrm{bad}} = 4 + 2 - 1 = 5$.
+Subtracting either $3$ or $2$ from $N_{\mathrm{out}} + N_{\mathrm{mod}} = 6$ gives the wrong answer ($3$ or $4$).
+\end{proof}

@@ -1,0 +1,121 @@
+% ==============================================================================
+\section{Preliminaries}\label{sec:prelim}
+% ==============================================================================
+
+This section fixes notation and computational conventions, recalls the rectangular $r$-wise matrix multiplication bound of~\cite{BG26}, and proves two elementary self-contained tools used in modulus selection: Chebyshev's lower bound on primes in dyadic intervals and deterministic exact Toom-$8$ integer polynomial multiplication.
+
+\subsection{Computational Model and Notation}\label{subsec:model}
+
+For a positive integer $a$, we write $[a] := \{1,\ldots,a\}$ when indexing $1$-based sets (such as bit positions or prime indices) and $\{0,\ldots,a-1\}$ explicitly whenever $0$-based indexing is used (such as residues or table coordinates).
+For a tuple $x = (x_0,\ldots,x_{r-1})$ (or $(x_1,\ldots,x_r)$), we write $x_{-i}$ for the $(r-1)$-tuple obtained by deleting the $i$-th coordinate while preserving the order of all remaining coordinates.
+We write $\ind{\varphi} \in \{0,1\}$ for the indicator of a predicate $\varphi$, and $U \sqcup V = C$ to denote a disjoint union ($U \cup V = C$ and $U \cap V = \varnothing$).
+
+\paragraph{Word RAM model and multi-word simulation.}
+We work on the deterministic word RAM with standard arithmetic, bitwise, comparison, and memory-access instructions on $w$-bit words.
+In our main theorems, the ambient parameters $k, c, C, D, r$ are fixed constants independent of the instance size $n$.
+Notice that every table or array allocated by our algorithms has size bounded by its $\Ot_{k,C,D}(n^2)$ running time (specifically, $M \le 4^{3k} n^{6/5}$ and all dense CRT and product tables have size at most $O_k(M^2) = O_k(n^{12/5})$), so all memory addresses fit in $(3 + o(1)) \log_2 n = O(\log n)$ bits with an absolute constant independent of $k, C, D$.
+Only \emph{integer operands} (such as input elements $|x| \le n^C$, residuals $|R_i| \le 6 n^{2C}$, radix-encoded vectors, and powers tested during binary search) require $O_{k,C,D,\delta}(\log n)$ bits; for fixed parameters, each such operand occupies $O_{k,C,D,\delta}(1)$ standard $\Theta(\log n)$-bit machine words, and every elementary arithmetic operation (addition, subtraction, multiplication, integer division with remainder, and extended Euclidean modular inversion) executes deterministically in $\poly_{k,C,D,\delta}(\log n)$ bit-exact word operations.
+Thus any algorithm in this paper whose running time is $\Ot_{k,C,D}(T)$ and whose allocated memory is $\Ot_{k,C,D}(T)$ on an $O_{k,C,D}(\log n)$-bit word RAM automatically runs in time $\Ot_{k,C,D}(T)$ on a standard $O(\log n)$-bit word RAM.
+
+\paragraph{Asymptotic conventions and rational power thresholds.}
+Throughout, $\Ot(\cdot)$ hides factors polynomial in $\log(2n)$ (or $\log M$ / $\log N$ in dense subroutines whose parameter is $M$ or $N$); subscripts such as $O_{k,C}(\cdot)$ and $\Ot_{k,C}(\cdot)$ indicate that the hidden constant and polylogarithmic exponent may depend only on the subscripted fixed parameters (and, in parametric statements, on the assumed $r$-wise product algorithms and their exponents), never on the input instance.
+Whenever an algorithm requires an integer threshold of the form $\lceil N^{u/v} \rceil$ or $\lfloor N^{u/v} \rfloor$ for a \emph{fixed} rational $u/v \in (0, 1]$, it is computed deterministically and without floating-point arithmetic via binary search over integers $x \in \{1,\ldots,N\}$ comparing $x^v$ against $N^u$ by repeated squaring in $\poly_{u,v}(\log(2N))$ time and $O_{u,v}(\log(2N))$ bits; likewise, the smallest power of two at least $N^{u/v}$ is found by binary search over exponents $e$ with $1 \le 2^e \le 2N$ (or $2^e \le N$ whenever $N$ is itself a power of two).
+
+\subsection{Rectangular \texorpdfstring{$r$}{r}-Wise Matrix Multiplication}\label{subsec:rwise}
+
+Let $r \ge 2$ be an integer, and let $N \ge 2$ and $m \ge 1$ be integers.
+Given $r$ tables $X_1,\ldots,X_r : \{0,\ldots,N-1\}^{r-1} \times \{0,\ldots,m-1\} \to \{0,1\}$, their \emph{exact integer $r$-wise product} of shape $(N,\ldots,N,m)$ is the table $T : \{0,\ldots,N-1\}^r \to \{0,\ldots,m\}$ defined by
+\begin{equation}\label{eq:rwise-int}
+  T(x) \;:=\; \sum_{\lambda=0}^{m-1} \prod_{i=1}^{r} X_i(x_{-i}, \lambda) \qquad \text{for all } x \in \{0,\ldots,N-1\}^r.
+\end{equation}
+Their \emph{Boolean $r$-wise product} is the table $T^{\mathrm{bool}} : \{0,\ldots,N-1\}^r \to \{0,1\}$ given by
+\begin{equation}\label{eq:rwise-bool}
+  T^{\mathrm{bool}}(x) \;:=\; \bigvee_{\lambda=0}^{m-1} \bigwedge_{i=1}^{r} X_i(x_{-i}, \lambda) \;=\; \ind{T(x) > 0}.
+\end{equation}
+Thus any deterministic algorithm computing the exact integer $r$-wise product~\eqref{eq:rwise-int} on $0$-$1$ tables immediately computes the Boolean $r$-wise product~\eqref{eq:rwise-bool} in the same time by testing positivity of each entry.
+
+In addition to our completely self-contained engine (\Cref{thm:self-contained-rwise}, proved in \Cref{subsec:self-rwise}), we obtain our sharpest explicit constant for $k = 4$ (and $k = 3$) by invoking the deterministic polylogarithmic-overhead integer branch of Bringmann and Gorbachev's rectangular $r$-wise matrix multiplication theorem.
+
+\begin{theorem}[{\cite[Theorem~1.1, Section~2, Section~3, and Theorem~A.1]{BG26}}]\label{thm:bg-rwise}
+Fix an integer $r \ge 2$. Define the sequence $(c_j)_{j \ge 2}$ by $c_2 := 6$ and $c_j := (32 c_{j-1})^2$ for $j \ge 3$, and set $\alpha_3^{\mathrm{BG}} := 1/1536$ and $\alpha_r^{\mathrm{BG}} := 1/c_r$ for $r \neq 3$.
+Given integers $N \ge 2$ and $1 \le m \le N^{\alpha_r^{\mathrm{BG}}}$, and $r$ tables $X_1,\ldots,X_r : \{0,\ldots,N-1\}^{r-1} \times \{0,\ldots,m-1\} \to \{0,1\}$, the exact integer $r$-wise product~\eqref{eq:rwise-int} can be computed deterministically in time $\Ot_r(N^r)$ on a word RAM with $O_r(\log N)$-bit words.
+\end{theorem}
+
+\begin{remark}[Verification of model and determinism in \Cref{thm:bg-rwise}]\label{rem:bg-model}
+We note for precision that~\cite[Section~2, p.~7]{BG26} explicitly specifies the integer word RAM model with $\Theta(\log \mathcal{N})$-bit words (where $\mathcal{N}$ is the input size, so $\Theta(\log \mathcal{N}) = \Theta_r(\log N)$ for $0$-$1$ inputs of shape $(N,\ldots,N,m)$ and outputs in $\{0,\ldots,m\}$).
+Both the $r = 3$ polylogarithmic-overhead bound $\alpha_3^{\mathrm{BG}} = 1/1536$~\cite[pp.~2, 11]{BG26} and the general-$r$ recursion $c_2 = 6$, $c_j = (32 c_{j-1})^2$~\cite[Theorem~A.1, pp.~24--27]{BG26} (which uses $c_3 = (32\cdot 6)^2$ rather than substituting the $r=3$ special case into the recursion) rely solely on deterministic greedy constructions of shy hash functions~\cite[Lemmas~4.2--4.3]{BG26} and deterministic classical rectangular matrix multiplication~\cite[Theorem~2.1]{BG26} (Coppersmith~\cite{Cop82}; see Williams~\cite[Lemma~C.1]{Wil18}), without invoking the $n^{o(1)}$-overhead branch~\cite[Theorem~2.2]{BG26} or assuming arbitrary-ring word arithmetic.
+\end{remark}
+
+\subsection{Elementary Prime Supply and Exact Toom-\texorpdfstring{$8$}{8} Convolution}\label{subsec:elementary-tools}
+
+To keep our prime-product modulus selection in \Cref{sec:modulus} entirely self-contained and free of analytic number theory black boxes or floating-point FFTs, we record two short classical lemmas with complete proofs.
+
+\begin{lemma}[Chebyshev's Dyadic Prime Supply]\label{lem:chebyshev}
+For all sufficiently large integers $u \ge 1$, the half-open interval $(u, 2u]$ contains $\Omega(u / \ln u)$ primes.
+\end{lemma}
+
+\begin{proof}
+Let $\vartheta(v) := \sum_{p \le v} \ln p$ (summed over primes $p \le v$).
+For every integer $v \ge 2$, every prime $p \in (\lceil v/2 \rceil, v]$ divides $v!$ and divides neither $\lfloor v/2 \rfloor!$ nor $\lceil v/2 \rceil!$, so $p$ divides $\binom{v}{\lfloor v/2 \rfloor}$.
+Consequently, $\vartheta(v) - \vartheta(\lceil v/2 \rceil) \le \ln \binom{v}{\lfloor v/2 \rfloor} \le v \ln 2$.
+Iterating $v_0 := v$, $v_{j+1} := \lceil v_j / 2 \rceil$ until $v_r = 1$ (which takes $r \le \lceil \log_2 v \rceil + 1$ steps, with $v_j \le v/2^j + 1$ by induction) gives
+\begin{equation}\label{eq:theta-upper}
+  \vartheta(v) \;\le\; \sum_{j=0}^{r-1} v_j \ln 2 \;\le\; \bigl(2v + O(\log v)\bigr) \ln 2.
+\end{equation}
+On the other hand, since $\binom{2u}{u}$ is the largest of the $2u+1$ terms in $(1+1)^{2u} = 4^u$, we have $\binom{2u}{u} \ge 4^u / (2u + 1)$.
+By Legendre's formula, the exponent of a prime $p$ in $\binom{2u}{u}$ is
+\[
+  e_p \;=\; \sum_{j \ge 1} \Bigl(\bigl\lfloor \tfrac{2u}{p^j} \bigr\rfloor - 2\bigl\lfloor \tfrac{u}{p^j} \bigr\rfloor\Bigr).
+\]
+Each summand lies in $\{0, 1\}$ and vanishes for $p^j > 2u$, so $e_p \ln p \le \ln(2u)$ for every $p \le \sqrt{2u}$.
+For $p > \sqrt{2u}$, only $j = 1$ can be nonzero, giving $e_p \in \{0,1\}$; moreover, if $2u/3 < p \le u$, then $\lfloor 2u/p \rfloor = 2$ and $\lfloor u/p \rfloor = 1$, so $e_p = 0$.
+Taking logarithms of $\binom{2u}{u} \ge 4^u/(2u+1)$ therefore yields
+\[
+  2u \ln 2 - \ln(2u + 1) \;\le\; \sqrt{2u}\ln(2u) + \vartheta\bigl(\lfloor 2u/3 \rfloor\bigr) + \bigl(\vartheta(2u) - \vartheta(u)\bigr).
+\]
+By~\eqref{eq:theta-upper}, $\vartheta(\lfloor 2u/3 \rfloor) \le \frac{4}{3} u \ln 2 + O(\log u)$.
+Subtracting gives $\vartheta(2u) - \vartheta(u) \ge \frac{2}{3} u \ln 2 - O(\sqrt{u}\ln u) = \Omega(u)$ for all sufficiently large $u$.
+Since each prime $p \in (u, 2u]$ contributes at most $\ln(2u)$ to $\vartheta(2u) - \vartheta(u)$, there are at least $\Omega(u / \ln u)$ primes in $(u, 2u]$.
+\end{proof}
+
+\begin{lemma}[Deterministic Exact Toom-$8$ Integer Convolution]\label{lem:toom8}
+Let $r \ge 1$ and $B_{\mathrm{val}} \ge 2$ be integers. Given two polynomials $U(X) = \sum_{a=0}^{r-1} U_a X^a$ and $V(X) = \sum_{a=0}^{r-1} V_a X^a$ with integer coefficients satisfying $|U_a|, |V_a| \le B_{\mathrm{val}}$, their exact integer product $W(X) = U(X)V(X) = \sum_{a=0}^{2r-2} W_a X^a$ can be computed deterministically in time $\Ot(r^{\log_8 15}) \subseteq \Ot(r^{4/3})$ on a word RAM with $O(\log(r B_{\mathrm{val}}))$-bit words, where $\Ot$ hides factors polynomial in $\log(2 r B_{\mathrm{val}})$.
+\end{lemma}
+
+\begin{proof}
+Pad both polynomials with zeros to length $s = 8^d$, the smallest power of $8$ with $s \ge r$ (so $s < 8r$ and $d = O(\log(2r))$).
+We describe a recursive procedure $\textsc{Mul}(P, Q, s)$ that multiplies two polynomials $P, Q \in \Z[X]$ of degree less than $s = 8^d$.
+If $s = 1$, return $P_0 Q_0$ directly.
+Otherwise, write $s' := s/8$ and decompose
+\[
+  P(X) = \sum_{j=0}^{7} P_j(X) Y^j, \qquad Q(X) = \sum_{j=0}^{7} Q_j(X) Y^j, \qquad \text{where } Y := X^{s'},
+\]
+and each block $P_j, Q_j$ has degree less than $s'$.
+For each evaluation point $y \in \{0, 1, \ldots, 14\}$, evaluate the two degree-$< s'$ polynomials
+\[
+  \widetilde{P}_y(X) := \sum_{j=0}^{7} y^j P_j(X), \qquad \widetilde{Q}_y(X) := \sum_{j=0}^{7} y^j Q_j(X),
+\]
+and recursively compute the $15$ products $\widetilde{R}_y(X) := \textsc{Mul}(\widetilde{P}_y, \widetilde{Q}_y, s')$ of degree at most $2s' - 2$.
+
+Viewed as a polynomial in $Y$, the bivariate product
+\[
+  R(X, Y) \;:=\; \biggl(\sum_{j=0}^7 P_j(X) Y^j\biggr)\biggl(\sum_{j=0}^7 Q_j(X) Y^j\biggr) \;=\; \sum_{m=0}^{14} R_m(X) Y^m
+\]
+has degree at most $14$ in $Y$ and exact integer-coefficient blocks $R_m(X) \in \Z[X]$ of degree at most $2s' - 2$, satisfying $R(X, y) = \widetilde{R}_y(X)$ for $y = 0, 1, \ldots, 14$.
+The $15 \times 15$ integer Vandermonde matrix $V = (y^m)_{0 \le y, m \le 14}$ is invertible (a nonzero polynomial of degree at most $14$ has at most $14$ roots) with fixed positive integer determinant $D := \det(V) = \prod_{m=1}^{14} m!$.
+Precompute the fixed $15 \times 15$ integer matrix $M_V := D \cdot V^{-1}$.
+For each $X$-degree $t \in \{0, \ldots, 2s' - 2\}$, multiplying the vector $(\widetilde{R}_0[t], \ldots, \widetilde{R}_{14}[t])^\top$ by $M_V$ and dividing each entry by $D$ is guaranteed to be exact and recovers the exact integer vector $(R_0[t], \ldots, R_{14}[t])^\top$.
+Finally, substitute $Y = X^{s'}$ by shifting each $R_m(X)$ by $m s'$ and summing (at most two blocks overlap at any degree).
+
+\paragraph{Bit-length analysis.}
+Let $\Lambda := \sum_{j=0}^{7} 14^j$ (a fixed absolute constant).
+At recursion depth $\tau \in \{0, \ldots, d\}$, every input coefficient of $\textsc{Mul}$ has absolute value at most $B_{\mathrm{val}} \Lambda^\tau \le B_{\mathrm{val}} \Lambda^d = B_{\mathrm{val}} s^{\log_8 \Lambda}$.
+Crucially, the recovered output at any node at depth $\tau$ is the \emph{exact} product of that node's two inputs of degree $< s/8^\tau$; hence every coefficient of $\widetilde{R}_y(X)$ at depth $\tau$ has absolute value at most $(s/8^\tau)(B_{\mathrm{val}} \Lambda^{\tau+1})^2 \le s B_{\mathrm{val}}^2 \Lambda^{2d}$.
+Multiplying by the fixed constant matrix $M_V$ before dividing by $D$ multiplies magnitudes only by a fixed absolute constant (never compounding across levels on the upward pass).
+Thus every intermediate integer throughout the recursion has magnitude at most $(r B_{\mathrm{val}})^{O(1)}$ and fits in $O(\log(r B_{\mathrm{val}}))$ bits, so each arithmetic operation takes $\poly(\log(2 r B_{\mathrm{val}}))$ time.
+
+\paragraph{Time bound.}
+Each call of size $s > 1$ makes $15$ recursive calls of size $s/8$ and performs $O(s)$ integer operations for evaluation, interpolation, and shift-addition.
+By the Master Theorem, the total number of integer operations is $O(s^{\log_8 15}) = O(r^{\log_8 15})$.
+Since $15 < 16 = 8^{4/3}$, we have $\log_8 15 < 4/3$, yielding total bit-exact time $\Ot(r^{\log_8 15}) \subseteq \Ot(r^{4/3})$.
+\end{proof}

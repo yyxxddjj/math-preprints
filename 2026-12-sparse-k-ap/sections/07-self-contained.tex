@@ -1,0 +1,364 @@
+% ==============================================================================
+\section{Self-Contained Rectangular \texorpdfstring{$r$}{r}-Wise Product and Additive Listing}\label{sec:self-contained}
+% ==============================================================================
+
+In this section we make all of our main results completely self-contained—eliminating any dependence on fast matrix multiplication or external preprints—and establish our deterministic additive output-sensitive listing and detection theorem (\Cref{thm:listing}).
+\Cref{subsec:self-rwise} proves \Cref{thm:self-contained-rwise}, adapting the coordinate-exchange and disjoint-subset-convolution framework of Kintali~\cite[Section~5, Lemma~5.1]{Kin26} (combined with fast ranked subset convolution~\cite{BHKK07}) and streamlining the correction index to a single unconstrained subset $R \subseteq [p]$ to obtain an explicit inverse-polynomial exponent $\gamma_r = (4 \cdot 264^{\lceil \log_2 r \rceil})^{-1}$ for every fixed order $r \ge 2$.
+\Cref{subsec:listing} then combines \Cref{thm:self-contained-rwise} with \Cref{thm:modulus}, \Cref{lem:crt}, and \Cref{lem:box-listing} to prove \Cref{thm:listing}.
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:self-contained-rwise}}{Theorem 1.4}: Coordinate Exchange and Ranked Subset Convolution}\label{subsec:self-rwise}
+
+\thmselfrwise*
+
+Because every entry of the target table $T(x) = \sum_{u=0}^{m-1} \prod_{i=1}^r X_i(x_{-i}, u)$ lies in $\{0, 1, \ldots, m\}$, it suffices to compute $T(x)$ over the commutative ring $\cR_m := \Z / (m+1)\Z$ and take the standard representative in $\{0,\ldots,m\}$.
+Note that our algorithm uses only ring additions, subtractions, and multiplications in $\cR_m$, with no divisions, so composite moduli $m+1$ pose no obstacle.
+
+We first solve a recursive generalization on a power-of-two number of binary words.
+
+\begin{lemma}[Recursive Exact Summation with Omitted Bit Positions]\label{lem:coord-exchange-rec}
+Fix an integer $j \ge 0$ and let $K := 2^j$.
+Let $m \ge 1$, $\ell \ge 1$, and $a \ge 1$ be integers, and let $\cR_m := \Z / (m+1)\Z$.
+Suppose that for every summation index $u \in \{0,1\}^a$, we are given a subset of omitted positions $S_u \subseteq [\ell]$ such that
+\begin{equation}\label{eq:s-invariant}
+  s \;:=\; \min_{u \in \{0,1\}^a} |S_u| \;\ge\; 2 \cdot 264^j \, a,
+\end{equation}
+together with $K$ factor functions $F_1,\ldots,F_K$ taking values in $\cR_m$, where for each $i \in [K]$ and each $u \in \{0,1\}^a$, the factor $F_i(x, u)$ depends only on $u$, the $K - 1$ words $x_{-i} \in (\{0,1\}^\ell)^{K-1}$, and the visible bits of word $x_i$ on $V_u := [\ell] \setminus S_u$, and is supplied as a table indexed by those visible bits (for each $u$, its visible-bit index and table offset are stored explicitly).
+Then there is a deterministic algorithm on an $O(K\ell + \log(m+1))$-bit word RAM that computes the entire table
+\[
+  T(x) \;:=\; \sum_{u \in \{0,1\}^a} \prod_{i=1}^{K} F_i(x, u) \;\in\; \cR_m \qquad \text{for all } x \in (\{0,1\}^\ell)^K
+\]
+in time $O_K\!\bigl(2^{K\ell} \cdot \poly(K\ell, \log(m+1))\bigr)$.
+\end{lemma}
+
+Observe first that for any instance of \Cref{lem:coord-exchange-rec}, letting $Q := 2^{K\ell}$ denote the output size, every factor table $F_i$ has total size at most
+\[
+  \sum_{u \in \{0,1\}^a} 2^{(K-1)\ell + (\ell - |S_u|)} \;\le\; 2^{a + K\ell - s} \;\le\; 2^{K\ell} \;=\; Q,
+\]
+since $s \ge 2 \cdot 264^j a \ge 2a > a$.
+Moreover, $2^a \le 2^{s/2} \le 2^{\ell/2} \le Q^{1/2} \le Q$, and $\ell \ge s \ge 2 \cdot 264^j a$.
+
+We prove \Cref{lem:coord-exchange-rec} by induction on $j \ge 0$.
+First, we isolate the two deterministic building blocks for the inductive step $j \ge 1$: greedy codebooks (\Cref{claim:codebooks}) and the pairing-convolution-cancellation identity (\Cref{claim:cancellation}).
+
+\begin{claim}[Greedy Separating Codebooks and Swap Strings]\label{claim:codebooks}
+Suppose $j \ge 1$ (so $K = 2^j \ge 2$) and $s \ge 2 \cdot 264^j a \ge 528a$.
+Set $d := 16a$, $p := 2d = 32a$, $f := p - 1 = 32a - 1$, $a' := a + p = 33a$, and $E_u := S_u \cap \{f+1,\ldots,\ell\}$ for each $u \in \{0,1\}^a$.
+Then in deterministic time $O(Q \cdot \poly(K\ell))$, one can construct:
+\begin{enumerate}[label=(\roman*)]
+  \item subsets $W_u \subseteq [p]$ for all $u \in \{0,1\}^a$ such that $|W_u \setminus W_v| > 4a$ for every ordered pair $u \neq v$;
+  \item a family $\cC$ of exactly $2^f$ distinct subsets $C \subseteq [p]$ (called \emph{admissible}) such that
+  \begin{equation}\label{eq:admissible}
+    C \cap (W_u \setminus W_v) \;\neq\; \varnothing \qquad \text{for every } C \in \cC \text{ and every ordered pair } u \neq v,
+  \end{equation}
+  together with an explicit bijection between $\{0,1\}^f$ and $\cC$ and a membership lookup table for $\cC$ of size $2^p$; and
+  \item for every $C \in \cC$, a binary swap string $B_C \in \{0,1\}^{\{f+1,\ldots,\ell\}}$ such that for all distinct $C, C' \in \cC$ and every $u \in \{0,1\}^a$, the Hamming distance of $B_C$ and $B_{C'}$ restricted to $E_u$ satisfies $\dist_{E_u}(B_C, B_{C'}) > |E_u| / 4$.
+\end{enumerate}
+\end{claim}
+
+\begin{proof}
+We first record an elementary Hamming tail bound: for any integer $D \ge 1$, any fixed string $y \in \{0,1\}^D$, and a uniformly random string $X \in \{0,1\}^D$, the Hamming distance $H := \dist(X, y)$ satisfies $\mathbb{E}[2^{-H}] = (\frac{1}{2}\cdot 1 + \frac{1}{2}\cdot \frac{1}{2})^D = (3/4)^D$.
+By Markov's inequality,
+\begin{equation}\label{eq:hamming-tail}
+  \Pr[H \le D/4] \;=\; \Pr[2^{-H} \ge 2^{-D/4}] \;\le\; 2^{D/4} (3/4)^D \;=\; \bigl(2^{1/4} \cdot \tfrac{3}{4}\bigr)^D \;<\; 2^{-D/8},
+\end{equation}
+where the strict inequality holds because $(4/3)^8 = 65{,}536 / 6{,}561 > 8$, equivalently $2^{1/4} \cdot (3/4) < 2^{-1/8}$.
+
+\emph{Part~(i).}
+Scan all $2^d$ strings in $\{0,1\}^d$ in lexicographic order, greedily adding a string whenever its Hamming distance to every previously chosen codeword exceeds $d/4 = 4a$, and stopping once $2^a$ codewords $(w_u)_{u \in \{0,1\}^a}$ have been collected.
+While fewer than $2^a$ codewords have been chosen,~\eqref{eq:hamming-tail} with $D = d = 16a$ shows that the fraction of $\{0,1\}^d$ excluded by the chosen codewords is strictly less than $2^a \cdot 2^{-d/8} = 2^a \cdot 2^{-2a} = 2^{-a} < 1$, so the greedy scan always succeeds in time $O(2^{d+a} d)$.
+Partition $[p] = [2d]$ into the $d$ disjoint pairs $\{2r-1, 2r\}$ ($1 \le r \le d$), and let $W_u \subseteq [p]$ select $2r - 1$ if bit $r$ of $w_u$ is $0$ and $2r$ if bit $r$ of $w_u$ is $1$.
+Whenever $u \neq v$, every coordinate where $w_u$ and $w_v$ disagree places one element into $W_u \setminus W_v$, so $|W_u \setminus W_v| = \dist(w_u, w_v) > 4a$.
+
+\emph{Part~(ii).}
+For a uniformly random subset $C \subseteq [p]$ and any fixed ordered pair $u \neq v$, $\Pr[C \cap (W_u \setminus W_v) = \varnothing] = 2^{-|W_u \setminus W_v|} < 2^{-4a}$.
+By a union bound over all $2^a(2^a - 1) < 2^{2a}$ ordered pairs, the fraction of inadmissible subsets $C \subseteq [p]$ is strictly less than $2^{2a} \cdot 2^{-4a} = 2^{-2a} \le 1/4 < 1/2$.
+Hence strictly more than $2^{p-1} = 2^f$ subsets $C \subseteq [p]$ are admissible.
+Enumerating all $2^p$ subsets $C \subseteq [p]$ in lexicographic order, testing~\eqref{eq:admissible} over all $u \neq v$, and taking the first $2^f$ admissible subsets constructs $\cC$, its bijection with $\{0,1\}^f$, and its $2^p$-entry membership table in time $O(2^{p+2a} p)$.
+
+\emph{Part~(iii).}
+For every $u \in \{0,1\}^a$, since $s \ge 528a = 16 a'$ and $f = 32a - 1$, we have
+\[
+  |E_u| \;\ge\; |S_u| - f \;\ge\; s - f \;\ge\; 496a + 1 \;>\; 495a \;=\; 15 a'.
+\]
+Scan all $2^{\ell-f}$ strings $B \in \{0,1\}^{\{f+1,\ldots,\ell\}}$ in lexicographic order, greedily accepting $B$ whenever $\dist_{E_u}(B, B') > |E_u|/4$ for every previously accepted string $B'$ and every $u \in \{0,1\}^a$, and stopping once $2^f$ strings are found (which we assign bijectively to $C \in \cC$).
+While fewer than $2^f$ strings have been accepted, applying~\eqref{eq:hamming-tail} on $E_u$ (with $D = |E_u| > 15 a'$) and taking a union bound over all $< 2^f \cdot 2^a = 2^{a' - 1}$ pairs $(B', u)$ shows that the excluded fraction of $\{0,1\}^{\{f+1,\ldots,\ell\}}$ is strictly less than
+\[
+  2^{a' - 1} \cdot 2^{-15a'/8} \;=\; 2^{-7a'/8 - 1} \;<\; 1.
+\]
+Thus the single greedy pass always succeeds and takes time $O(2^{\ell-f} \cdot 2^f \cdot 2^a \cdot \ell) = O(2^{\ell+a} \ell)$.
+
+Finally, since $K \ge 2$ and $\ell \ge s \ge 528a$, we have $p + 2a = 34a < K\ell$ and $\ell + a < 2\ell \le K\ell$, so all three constructions run in total time $O(Q \cdot \poly(K\ell))$.
+\end{proof}
+
+\begin{claim}[Pairing, Ranked Subset Convolution, and $R$-Indexed Cancellation]\label{claim:cancellation}
+In the setting of \Cref{claim:codebooks}, pair the $K$ words as $(x_1, y_1), \ldots, (x_{K/2}, y_{K/2})$ (with $x_1$ as the first word) and fix the $f$-bit prefixes of all $K - 1$ words other than $x_1$.
+Identify the $f$-bit prefix of $x_1$ with $C \in \cC$.
+Encode the $K$ suffixes of length $\ell - f$ into $K/2$ new words $z = (z_1,\ldots,z_{K/2})$ of length $\ell' := 2(\ell - f)$ indexed by $(e, \beta) \in \{f+1,\ldots,\ell\} \times \{0, 1\}$, via the selector-controlled decoding bijection
+\begin{equation}\label{eq:coord-swap}
+  x_i(e) \;:=\; z_i\bigl(e, B_C(e)\bigr),
+  \qquad
+  y_i(e) \;:=\; z_i\bigl(e, 1 - B_C(e)\bigr)
+  \qquad (1 \le i \le K/2,\; f < e \le \ell).
+\end{equation}
+For fixed $z$, $C \in \cC$, and $u \in \{0,1\}^a$, let $F_i(C, u)$ and $G_i(C, u)$ denote the parent factors for $x_i$ and $y_i$ evaluated at the decoded tuple $(x, y)$, and write $F(C, u) := \prod_{i=1}^{K/2} F_i(C, u)$ and $G(C, u) := \prod_{i=1}^{K/2} G_i(C, u)$.
+Define, for all $U, V, C \subseteq [p]$,
+\begin{align}
+  A(U) &\;:=\; \sum_{\substack{u \in \{0,1\}^a,\, C_1 \in \cC \\ C_1 \cap W_u = U}} F(C_1, u),
+  \qquad
+  D(V) \;:=\; \sum_{\substack{u \in \{0,1\}^a,\, C_2 \in \cC \\ C_2 \setminus W_u = V}} G(C_2, u), \label{eq:AD-defs} \\
+  H(C) &\;:=\; \sum_{U \sqcup V = C} A(U) D(V) \;\in\; \cR_m. \label{eq:H-conv}
+\end{align}
+For any $C \in \cC$, $u \in \{0,1\}^a$, and arbitrary subset $R \subseteq [p]$, define
+\begin{equation}\label{eq:C1C2-R}
+  C_1(C, u, R) \;:=\; (C \cap W_u) \cup (R \setminus W_u),
+  \qquad
+  C_2(C, u, R) \;:=\; (R \cap W_u) \cup (C \setminus W_u).
+\end{equation}
+Then for every admissible $C \in \cC$:
+\begin{enumerate}[label=(\roman*)]
+  \item The target sum satisfies the exact identity in $\cR_m$:
+  \begin{equation}\label{eq:cancel-identity}
+  \begin{aligned}
+    &\sum_{u \in \{0,1\}^a} F(C, u) G(C, u) \\
+    &\quad =\; H(C) \;-\; \sum_{\substack{u \in \{0,1\}^a,\, R \subseteq [p] \\ R \neq C,\; C_1(C, u, R),\, C_2(C, u, R) \in \cC}} F\bigl(C_1(C, u, R), u\bigr) G\bigl(C_2(C, u, R), u\bigr).
+  \end{aligned}
+  \end{equation}
+  \item For every valid term in the correction sum of~\eqref{eq:cancel-identity} (i.e., $R \neq C$ and $C_1, C_2 \in \cC$), we have $C_1 \neq C_2$, and for every $i \in [K/2]$, the product factor $F_i(C_1, u) G_i(C_2, u)$ does not depend on any coordinate $(e, B_{C_1}(e))$ of $z_i$ for $e \in E_u$ with $B_{C_1}(e) \neq B_{C_2}(e)$; there are strictly more than $|E_u|/4 > s/8$ such positions.
+  \item Given the tables $A(U)$ and $D(V)$ ($U, V \subseteq [p]$) at a fixed $z$, all values $H(C)$ ($C \subseteq [p]$) can be computed in $O(p^2 2^p)$ ring operations in $\cR_m$.
+\end{enumerate}
+\end{claim}
+
+\begin{proof}
+\emph{Part~(i).}
+Expand $H(C)$ for an admissible $C \in \cC$:
+\[
+  H(C) \;=\; \sum_{U \sqcup V = C}
+    \sum_{\substack{u,\, C_1 \in \cC \\ C_1 \cap W_u = U}}
+    \sum_{\substack{v,\, C_2 \in \cC \\ C_2 \setminus W_v = V}}
+    F(C_1, u) G(C_2, v).
+\]
+In any summand, $U = C_1 \cap W_u \subseteq W_u$ and $V = C_2 \setminus W_v \subseteq [p] \setminus W_v$, so
+\[
+  C \;=\; U \sqcup V \;\subseteq\; W_u \cup ([p] \setminus W_v) \;=\; [p] \setminus (W_v \setminus W_u),
+\]
+meaning $C \cap (W_v \setminus W_u) = \varnothing$.
+By admissibility~\eqref{eq:admissible} applied to the ordered pair $(v, u)$, this forces $u = v$.
+For a fixed $u = v$, since $U \subseteq W_u$ and $V \subseteq [p] \setminus W_u$, the condition $U \sqcup V = C$ uniquely forces $U = C \cap W_u$ and $V = C \setminus W_u$.
+Hence the surviving terms in $H(C)$ correspond bijectively to triples $(u, C_1, C_2) \in \{0,1\}^a \times \cC \times \cC$ satisfying
+\begin{equation}\label{eq:C1C2-cond}
+  C_1 \cap W_u = C \cap W_u \qquad\text{and}\qquad C_2 \setminus W_u = C \setminus W_u.
+\end{equation}
+For fixed $C$ and $u$, the map $(C_1, C_2) \mapsto R := (C_1 \setminus W_u) \cup (C_2 \cap W_u) \subseteq [p]$ is a bijection between all pairs $(C_1, C_2) \in 2^{[p]} \times 2^{[p]}$ satisfying~\eqref{eq:C1C2-cond} and all unconstrained subsets $R \subseteq [p]$, with explicit inverse~\eqref{eq:C1C2-R} (indeed, $C_1(R) \cap W_u = C \cap W_u$, $C_1(R) \setminus W_u = R \setminus W_u$, $C_2(R) \cap W_u = R \cap W_u$, and $C_2(R) \setminus W_u = C \setminus W_u$).
+Moreover, $C_1(R) = C_2(R)$ holds iff $C \cap W_u = R \cap W_u$ and $R \setminus W_u = C \setminus W_u$, i.e., iff $R = C$, in which case $C_1(C) = C_2(C) = C \in \cC$ yields precisely the target term $F(C, u) G(C, u)$.
+Separating the $R = C$ terms from the $R \neq C$ terms proves~\eqref{eq:cancel-identity}.
+
+\emph{Part~(ii).}
+By the preceding equivalence, $R \neq C$ implies $C_1 \neq C_2$.
+For any $i \in [K/2]$ and $e \in E_u \subseteq S_u$, the parent factor for $x_i$ omits bit $x_i(e) = z_i(e, B_{C_1}(e))$, and the parent factor for $y_i$ omits bit $y_i(e) = z_i(e, 1 - B_{C_2}(e))$.
+Whenever $B_{C_1}(e) \neq B_{C_2}(e)$, we have $B_{C_1}(e) = 1 - B_{C_2}(e)$, so \emph{both} $F_i(C_1, u)$ and $G_i(C_2, u)$ omit the exact same bit $(e, B_{C_1}(e))$ of $z_i$, and therefore their product omits it as well.
+By \Cref{claim:codebooks}(iii), because $C_1, C_2 \in \cC$ are distinct, the number of such positions $e \in E_u$ is strictly greater than $|E_u|/4 \ge (s - f)/4$.
+Since $s \ge 528a$ and $f = 32a - 1 < s/2$, we have $(s - f)/4 > s/8$.
+
+\emph{Part~(iii).}
+We use the fast ranked subset convolution algorithm of~\cite{BHKK07} directly over $\cR_m$.
+For each rank $h \in \{0,\ldots,p\}$ and $U, V \subseteq [p]$, set $A_h(U) := \ind{|U| = h} A(U)$ and $D_h(V) := \ind{|V| = h} D(V)$.
+Compute the zeta transforms $\widehat{A}_h(S) := \sum_{U \subseteq S} A_h(U)$ and $\widehat{D}_h(S) := \sum_{V \subseteq S} D_h(V)$ for all $h$ and $S \subseteq [p]$ in $O(p^2 2^p)$ additions in $\cR_m$ (iterating over elements $e \in [p]$, adding the $S \setminus \{e\}$ entry into the $S$ entry whenever $e \in S$).
+For each $S \subseteq [p]$ and each $h \in \{0,\ldots,p\}$, form the ranked product $\widehat{H}_h(S) := \sum_{q=0}^h \widehat{A}_q(S) \widehat{D}_{h-q}(S)$ in $O(p^2 2^p)$ operations.
+Finally, apply the inverse (M\"obius) transform to each $\widehat{H}_h$ (reversing the coordinate loop and subtracting instead of adding) to obtain
+\[
+  H_h(C) \;=\; \sum_{S \subseteq C} (-1)^{|C \setminus S|} \widehat{H}_h(S)
+  \;=\; \sum_{\substack{U, V \subseteq C \\ |U| + |V| = h}} A(U) D(V) \sum_{U \cup V \subseteq S \subseteq C} (-1)^{|C \setminus S|}.
+\]
+The inner alternating sum equals $\ind{U \cup V = C}$ over every commutative ring; hence setting $h = |C|$ enforces both $U \cup V = C$ and $|U| + |V| = |C|$, i.e., $U \sqcup V = C$, yielding $H_{|C|}(C) = H(C)$ in $O(p^2 2^p)$ ring operations.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{lem:coord-exchange-rec}]
+We proceed by induction on $j \ge 0$, where $K = 2^j$ and $Q = 2^{K\ell}$.
+
+\paragraph{Base case $j = 0$ ($K = 1$).}
+Here $s \ge 2a$ and $Q = 2^\ell$.
+Identify each binary word $x \in \{0,1\}^\ell$ with the subset $P \subseteq [\ell]$ of its $1$-positions.
+For each $u \in \{0,1\}^a$, the single factor $F_1(\cdot, u)$ is given as a table on subsets of $V_u = [\ell] \setminus S_u$ of size $2^{|V_u|} \le 2^{\ell - s}$.
+Apply the M\"obius transform on $V_u$ (iterating over $v \in V_u$ and subtracting entry $D \setminus \{v\}$ from entry $D$ for each $D \ni v$) to obtain coefficients $c_{u, D} \in \cR_m$ ($D \subseteq V_u$) satisfying
+\[
+  F_1(P \cap V_u, u) \;=\; \sum_{D \subseteq P \cap V_u} c_{u, D} \qquad \text{for all } P \subseteq [\ell].
+\]
+Allocate a single array $C[D]$ ($D \subseteq [\ell]$) of length $2^\ell$ initialized to $0$, and add each $c_{u, D}$ into $C[D]$ using its original bit positions in $[\ell]$.
+Finally, apply the zeta transform over all $[\ell]$ to $C$, yielding at every $P \subseteq [\ell]$ the value
+\[
+  \sum_{D \subseteq P} C[D] \;=\; \sum_{u \in \{0,1\}^a} \sum_{D \subseteq P \cap V_u} c_{u, D} \;=\; \sum_{u \in \{0,1\}^a} F_1(P \cap V_u, u) \;=\; T(P).
+\]
+The total number of coefficients inserted across all $u$ is at most $2^a \cdot 2^{\ell - s} \le 2^\ell = Q$ (as $s \ge 2a > a$), and both transforms take $O(\ell 2^\ell)$ ring operations, giving total time $O(Q \cdot \poly(\ell, \log(m+1)))$.
+
+\paragraph{Inductive step $j \ge 1$ ($K = 2^j \ge 2$).}
+Run \Cref{claim:codebooks} in time $O(Q \cdot \poly(K\ell))$ to obtain $W_u$, $\cC$, and $B_C$, with parameters $p = 32a$, $f = p - 1$, $a' = a + p = 33a$, and $E_u = S_u \cap \{f+1,\ldots,\ell\}$.
+Pair the $K$ words as $(x_1, y_1), \ldots, (x_{K/2}, y_{K/2})$ and loop over all $2^{(K-1)f}$ fixed settings of the $f$-bit prefixes of the $K - 1$ words other than $x_1$.
+
+For each fixed setting of those $K - 1$ prefixes, we introduce $K' := K/2 = 2^{j-1}$ new words $z_1, \ldots, z_{K'}$ of length $\ell' := 2(\ell - f)$, each recursive call having output size $Q' := 2^{K'\ell'} = 2^{K(\ell - f)}$ and index length $a' = a + p = 33a$:
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{Computing $A(U)$ for every $U \subseteq [p]$ ($2^p$ child calls):}
+  For a fixed $U \subseteq [p]$, define an index $v = (u, C_1) \in \{0,1\}^a \times \{0,1\}^p$ (identifying $C_1$ with its $p$-bit indicator vector).
+  Call $v$ \emph{valid} if $C_1 \in \cC$ and $C_1 \cap W_u = U$.
+  For valid $v$, take factor $i$ ($1 \le i \le K'$) to be $F_i(C_1, u)$ from~\eqref{eq:coord-swap}, with common omitted position set $S'_v := \{(e, B_{C_1}(e)) : e \in E_u\}$ of size $|E_u| \ge s - f > s/8$.
+  For invalid $v$, set all $K'$ factors identically to $0$ and take $S'_v$ to be all $\ell'$ positions (size $\ell' = 2(\ell - f) \ge 2(s - f) > s/8$).
+  By the induction hypothesis, this child call returns the full table of $A(U)$ over all $z \in (\{0,1\}^{\ell'})^{K'}$.
+  \item \emph{Computing $D(V)$ for every $V \subseteq [p]$ ($2^p$ child calls):}
+  Symmetrically, for each $V \subseteq [p]$ and index $v = (u, C_2) \in \{0,1\}^{a'}$, call $v$ valid if $C_2 \in \cC$ and $C_2 \setminus W_u = V$, taking factor $i$ to be $G_i(C_2, u)$ with common omitted set $S'_v := \{(e, 1 - B_{C_2}(e)) : e \in E_u\}$ of size $|E_u| > s/8$ (and zero factors with full omission on invalid $v$).
+  \item \emph{Ranked subset convolution:}
+  For each $z \in (\{0,1\}^{\ell'})^{K'}$, invoke \Cref{claim:cancellation}(iii) to compute $H(C)(z)$ for all $C \subseteq [p]$.
+  \item \emph{Computing the correction table for every $C \in \cC$ ($2^f$ child calls):}
+  For a fixed $C \in \cC$ and index $v = (u, R) \in \{0,1\}^a \times \{0,1\}^p$, compute $C_1 := C_1(C, u, R)$ and $C_2 := C_2(C, u, R)$ via~\eqref{eq:C1C2-R}.
+  Call $v$ \emph{valid} if $R \neq C$ and $C_1, C_2 \in \cC$.
+  For valid $v$, take factor $i$ ($1 \le i \le K'$) to be $F_i(C_1, u) G_i(C_2, u)$, with common omitted set $S'_v := \{(e, B_{C_1}(e)) : e \in E_u,\; B_{C_1}(e) \neq B_{C_2}(e)\}$.
+  By \Cref{claim:cancellation}(ii), $|S'_v| > s/8$ and every factor $i$ indeed omits all positions in $S'_v$.
+  For invalid $v$, set all $K'$ factors identically to $0$ and omit all $\ell'$ positions.
+  \item \emph{Subtraction and decoding:}
+  Subtract each correction table from $H(C)(z)$ modulo $m + 1$.
+  By \Cref{claim:cancellation}(i), this gives the exact target value for every $C \in \cC$ and $z$, which we write into the parent output table at the decoded tuple $(x, y)$ via~\eqref{eq:coord-swap}.
+\end{enumerate}
+
+\paragraph{Verification of the recursion invariant and runtime budget.}
+Because the parent satisfies $s \ge 2 \cdot 264^j a$ and $264 = 8 \cdot 33$, every child call has minimum omitted-set size
+\[
+  s' \;>\; \frac{s}{8} \;\ge\; \frac{2 \cdot 264^j a}{8} \;=\; 2 \cdot 264^{j-1} (33a) \;=\; 2 \cdot 264^{j-1} a',
+\]
+so the invariant~\eqref{eq:s-invariant} is preserved at level $j - 1$.
+To populate each child factor table without scanning omitted bits, for each of the $2^{a'} \le 2^{s'/2} \le Q'$ child indices $v$, we determine validity and compute $S'_v$ in $O(\ell)$ time; then for each visible address of factor $i$ at index $v$, we temporarily fill the omitted bits of $z_i$ in $S'_v$ with $0$, decode the corresponding parent tuple(s) $(x, y)$ via~\eqref{eq:coord-swap} (using $C_1$ for $F_i(C_1, u)$ and/or $C_2$ for $G_i(C_2, u)$), drop the omitted parent positions in $S_u$, and perform one (for $A$ or $D$) or two (for the correction call) lookups in the parent factor tables.
+Because the parent factors are independent of their omitted positions, temporary zero-padding never alters the retrieved value.
+Each child call has at most $K' Q'$ total factor-table entries across all $v$ (including invalid indices, where $2^{a'} \cdot 2^{(K'-1)\ell'} = 2^{K'\ell' - (\ell' - a')} \le Q'$ because $\ell' \ge s' \ge 2a' > a'$), and total word bit-length $K'\ell' = K(\ell - f) < K\ell$ does not increase.
+
+Across all $2^{(K-1)f}$ fixed prefix settings, there are $2^{(K-1)f} (2 \cdot 2^p + 2^f) = 5 \cdot 2^{Kf}$ child calls (as $p = f + 1$), whose output sizes sum to
+\[
+  5 \cdot 2^{Kf} \cdot Q' \;=\; 5 \cdot 2^{Kf} \cdot 2^{K(\ell - f)} \;=\; 5 Q.
+\]
+The ranked subset convolutions across all prefix settings and all $z$ perform $2^{(K-1)f} \cdot 2^{K(\ell - f)} \cdot O(p^2 2^p) = O(p^2 Q)$ ring operations in $\cR_m$ (again using $p - f = 1$).
+Writing $T_j(Q, B_0)$ for the worst-case time at level $j$ with total bit-length $K\ell \le B_0$, we obtain
+\[
+  T_j(Q, B_0) \;\le\; O\!\bigl(Q \cdot \poly(B_0, \log(m+1))\bigr) + \sum_{\text{children } c} T_{j-1}(Q_c, B_0)
+\]
+with $\sum_c Q_c = 5Q$.
+Unrolling over the constant depth $j = \log_2 K$ multiplies the work by at most $5^j = O_K(1)$, yielding $O_K\!\bigl(Q \cdot \poly(K\ell, \log(m+1))\bigr)$ total time on $O(K\ell + \log(m+1))$-bit words.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:self-contained-rwise}]
+Write $N = 2^L$ with $L \ge 1$.
+If $m = 1$, evaluate $T(x) = \prod_{i=1}^r X_i(x_{-i}, 0)$ directly for every $x \in \{0,\ldots,N-1\}^r$ in $O_r(N^r)$ time.
+
+Assume now that $2 \le m \le N^{\gamma_r} = 2^{L / (4 \cdot 264^t)}$, where $t = \lceil \log_2 r \rceil$.
+Set $a := \lfloor \log_2 m \rfloor \ge 1$, so $2^a \le m < 2^{a+1}$.
+Partition the inner index range $\{0,\ldots,m-1\}$ into at most two blocks of size $2^a$ (padding the second block with zeros for indices $u \ge m$).
+Because $a \le \log_2 m \le L / (4 \cdot 264^t)$, we have $L \ge 4 \cdot 264^t a$, and since $2 \cdot 264^t a$ is an integer, setting $\ell := \lfloor L / 2 \rfloor$ guarantees
+\[
+  \ell \;\ge\; 2 \cdot 264^t a \qquad\text{and}\qquad 2\ell \;\le\; L.
+\]
+Let $K := 2^t$, so $r \le K < 2r$ and hence $0 \le K - r < r$.
+Among the $r$ outer coordinates $x_1, \ldots, x_r \in \{0, 1\}^L$:
+\begin{itemize}
+  \item for each of the first $K - r$ coordinates, split its lowest $2\ell$ bits into two binary words of length $\ell$ each, and assign its original table $X_i$ to the first of these two words and the constant-$1$ function to the second word;
+  \item for each of the remaining $2r - K$ coordinates, take its lowest $\ell$ bits as one binary word of length $\ell$, and assign its original table $X_i$ to that word;
+  \item fix all remaining $r L - K\ell \ge 0$ high bits of the $r$ coordinates in an outer loop.
+\end{itemize}
+This yields $K = 2^t$ words of length $\ell$ and $K$ factors.
+For each fixed setting of the high bits and each of the $\le 2$ inner blocks of size $2^a$, every original factor $X_i$ is completely independent of coordinate $x_i$ (and every dummy constant-$1$ factor is independent of all words), so at the root of \Cref{lem:coord-exchange-rec} we may set $S_u := [\ell]$ for every $u \in \{0,1\}^a$, giving $s = \ell \ge 2 \cdot 264^t a$.
+Directly populating the root visible tables and invoking \Cref{lem:coord-exchange-rec} takes time $O_r(2^{K\ell} \poly(r L, \log(m+1)))$ per high-bit setting.
+Summing over all $2^{r L - K\ell}$ high-bit settings gives total output size $2^{r L - K\ell} \cdot 2^{K\ell} = 2^{r L} = N^r$ and total time $\Ot_r(N^r)$.
+Adding the results of the at most two inner blocks in $\cR_m = \Z / (m+1)\Z$ and taking the standard representative in $\{0,\ldots,m\}$ recovers the exact integer value $T(x)$ for every $x \in \{0,\ldots,N-1\}^r$.
+All addresses, bit indices, and ring elements fit in $O_r(\log N)$ bits.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{thm:listing}}{Theorem 1.5}: Self-Contained Additive Output-Sensitive Listing and Detection}\label{subsec:listing}
+
+\thmlisting*
+
+\begin{proof}[Proof of \Cref{thm:listing}]
+Write $\eta := \eta_k^{\mathrm{list}} = 2\gamma_k / (k + \gamma_k)$ and $\delta := \delta_k^{\mathrm{list}} = \eta / (3 - \eta) = 2\gamma_k / (3k + \gamma_k)$.
+Since $\gamma_k \le 1/(4 \cdot 264^2) < 1$, we have $\eta \in (0, 1/2]$, $\delta \in (0, 1/5]$, and $(1 + \delta)(2 - \eta) = 2 - \delta$.
+If any $A_i$ is empty, return ``no'' (for detection) or output nothing (for listing).
+Otherwise, sort each set $A_0, \ldots, A_{k-1}$ in $O_k(n \log n)$ time.
+
+\paragraph{Common preprocessing: modulus selection and collision removal.}
+Invoke \Cref{thm:modulus} with parameters $k, C, \delta$ in time $\Ot_{k,C}(n^{26/15}) \subseteq \Ot_{k,C}(n^{2-\delta})$ (as $26/15 < 9/5 \le 2 - \delta$).
+If \Cref{thm:modulus} reports the finite exceptional branch ($B < 3$ or fewer than $3k$ eligible primes), enumerate all pairs $(x_0, x_1) \in A_0 \times A_1$ and test~\eqref{eq:two-point-formula} (plus $x_1 \neq x_0$ if $d \neq 0$ is requested) in $O_{k,C}(1)$ time.
+
+Otherwise, we obtain $B \ge 3$, $3k$ distinct primes $p_1,\ldots,p_{3k} \in [B, 2B]$ avoiding all nonzero position differences $t_j - t_i$, their product $M = \Theta_k(n^{1+\delta})$ (satisfying $M^{2-\eta} = O_k(n^{2-\delta})$), and the auxiliary prime list $Q$ with
+\[
+  n D(M) + \sum_{i=2}^{k-1} F_i(M) \;=\; \Ot_{k,C}(n^{2-\delta}).
+\]
+As in Step~3 of the proof of \Cref{thm:sparse-count}, bucket each $A_i$ modulo $M$, move every bucket of size $c \ge 2$ into $P_i$ (so $\sum_i |P_i| \le D(M)$), keep singleton buckets in $A_i^\circ := A_i \setminus P_i$, and for each $i \in \{0,\ldots,k-1\}$ scan all $(u, v) \in P_i \times A_{(i+1)\bmod k}$.
+Whenever $(u, v)$ extends via~\eqref{eq:two-point-formula} to a valid tuple $(x_0,\ldots,x_{k-1}) \in \prod_\ell A_\ell$ satisfying the optional $d \neq 0$ constraint and $i = \min\{\ell : x_\ell \in P_\ell\}$, we accept it (returning ``yes'' immediately in detection mode, or outputting it in listing mode).
+This handles all solutions touching any removed set $P_\ell$ without repetition in time $\Ot_{k,C}(n + M + n D(M)) = \Ot_{k,C}(n^{2-\delta})$.
+
+If any retained set $A_i^\circ$ is empty, no retained solution exists; return ``no'' (in detection mode) or stop (in listing mode).
+Otherwise, set $\cR := \Z / M\Z$, let $S_i := \{x \bmod M : x \in A_i^\circ\} \subseteq \cR$, and store the per-color bijection inverse tables $\iota_i : S_i \to A_i^\circ$.
+Since all pairwise differences $t_j - t_i$ are units in $\cR$, apply \Cref{lem:crt} with $h = 3k$, $\ell = k$, and $s_i = t_i \bmod M$ to construct, in time $\Ot_k(N^{k-1})$, a power of two $N = \Theta_k(M^{2/k})$ (with $N \ge 16$) and $k$ indicator tables $Y_0, \ldots, Y_{k-1} : \{0,\ldots,N-1\}^{k-1} \to \{0,1\}$ whose product $\prod_{i=0}^{k-1} Y_i(y_{-i}) = 1$ stands in explicit bijection with the retained modular affine solutions in $\prod_{i=0}^{k-1} S_i$.
+Let $Z$ denote the total number of retained modular solutions.
+
+\paragraph{Part (ii): Full additive output-sensitive listing.}
+Testing positivity of each entry computed by \Cref{thm:self-contained-rwise} at order $r = k$ provides a deterministic Boolean $k$-wise product oracle for every power of two $b \ge 2$ and every $1 \le m \le b^{\gamma_k}$ in time $\Ot_k(b^k)$ on $O_k(\log b)$-bit words.
+Invoke \Cref{lem:box-listing} with $r = k$ and $\alpha = \gamma_k$ on $Y_0,\ldots,Y_{k-1}$ to list all $Z$ retained modular solutions without repetition in deterministic time
+\[
+  \Ot_k\!\bigl(N^{k^2/(k+\gamma_k)} + Z\bigr)
+  \;=\; \Ot_k\!\bigl(M^{2k/(k+\gamma_k)} + Z\bigr)
+  \;=\; \Ot_k\!\bigl(M^{2 - \eta} + Z\bigr)
+  \;=\; \Ot_k\!\bigl(n^{2 - \delta} + Z\bigr),
+\]
+which absorbs the $\Ot_k(N^{k-1})$ table construction of \Cref{lem:crt} because $k^2/(k+\gamma_k) > k - 1$.
+For each listed label tuple $y$, invert \Cref{lem:crt} and apply $(\iota_0,\ldots,\iota_{k-1})$ to recover the unique original tuple $x = (x_0,\ldots,x_{k-1}) \in \prod_{i=0}^{k-1} A_i^\circ$ in $\poly_{k,C}(\log n)$ time; test whether $R_i(x_0, x_1, x_i) = 0$ over $\Z$ for all $2 \le i < k$ (and $x_1 \neq x_0$ if $d \neq 0$ is requested), and output $x$ if so.
+
+To bound $Z$ in terms of the true output size $z$, classify each of the $Z$ retained modular solutions (via its unique lifted tuple $x \in \prod_i A_i^\circ$):
+\begin{itemize}
+  \item \emph{Accepted retained solutions:} at most $z$ of these.
+  \item \emph{Excluded constant solutions} (when $d \neq 0$ is requested): each satisfies $x_0 = x_1 = \cdots = x_{k-1} \in \bigcap_{i=0}^{k-1} A_i^\circ$, so there are at most $|\bigcap_i A_i^\circ| \le n$ of these.
+  \item \emph{Spurious retained modular solutions:} those with $R_i(x_0, x_1, x_i) \neq 0$ for at least one $i \in \{2,\ldots,k-1\}$.
+  Map each spurious solution $x$ to the pair $\bigl(i^*,\, (x_0, x_1, x_{i^*})\bigr)$ where $i^* := \min\{i \ge 2 : R_i(x_0, x_1, x_i) \neq 0\}$.
+  Because $b = t_1 - t_0 \in \cR^\times$ and every $\iota_j$ is bijective, the first pair $(x_0, x_1)$ uniquely determines the entire modular solution $x$; hence distinct spurious modular solutions have distinct first pairs $(x_0, x_1)$ and map to distinct triples $(x_0, x_1, x_{i^*}) \in A_0 \times A_1 \times A_{i^*}$ satisfying $M \mid R_{i^*}$ and $R_{i^*} \neq 0$.
+  By injectivity of this charging map, the number of spurious retained modular solutions is at most $\sum_{i=2}^{k-1} F_i(M)$.
+\end{itemize}
+Consequently,
+\[
+  Z \;\le\; z + n + \sum_{i=2}^{k-1} F_i(M) \;=\; z + \Ot_{k,C}(n^{2-\delta}),
+\]
+yielding total deterministic listing time $\Ot_{k,C}(n^{2-\delta} + z)$.
+
+\paragraph{Part (i): Self-contained detection independent of $z$.}
+If the collision-removal pass already found a qualifying solution, return ``yes.''
+Otherwise, we cannot immediately run the full listing pass of part~(ii), because $Z$ could be $\Theta(n^2)$ when there are quadratically many true solutions.
+Instead, we first compute an upper bound $H$ on the number of spurious retained modular solutions and the exact value of $Z$, and decide before listing:
+
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{Bounding spurious modular solutions by $H$:}
+  For each $i \in \{2,\ldots,k-1\}$ and each prime $q \in Q$, bucket $A_0^\circ, A_1^\circ, A_i^\circ$ by their original integer values modulo $q$.
+  For each triple of nonempty buckets $(u, v, w) \in \{0,\ldots,q-1\}^3$ with $R_i(u, v, w) \not\equiv 0 \pmod q$, transform the mod-$M$ residue sets of the three buckets via the unit scalings
+  \[
+    (x, y, w') \;\longmapsto\; (x_0, x_1, x_2) \;:=\; \bigl(-(t_1 - t_i) x,\; 2^{-1}(t_i - t_0) y,\; b w'\bigr) \pmod M
+  \]
+  (well-defined since $B \ge 3$ makes $2$ invertible in $\cR$).
+  Then $R_i(x, y, w') \equiv 0 \pmod M$ is equivalent to $x_0 - 2x_1 + x_2 \equiv 0 \pmod M$.
+  Applying \Cref{lem:crt} with $h = 3k$, $\ell = 3$, and positions $(0, 1, 2)$, together with \Cref{lem:box-listing} ($r = 3$, $\alpha = \gamma_3$) powered by \Cref{thm:self-contained-rwise} ($r = 3$), lists all modular solutions of $R_i \equiv 0 \pmod M$ inside that bucket triple in time $\Ot_k(M^{2 - 2\gamma_3/(3+\gamma_3)} + z_{i,q,u,v,w})$.
+  Let $H := \sum_{i, q, u, v, w} z_{i,q,u,v,w}$ be the total count of all triples listed across these calls.
+
+  Every counted triple has $M \mid R_i$ and $R_i \neq 0$, and for fixed $(i, q)$ each triple falls into a unique bucket triple, so $H \le |Q| \sum_{i=2}^{k-1} F_i(M) = \Ot_{k,C}(n^{2-\delta})$.
+  Conversely, every spurious retained modular solution has a unique first-pair key $(x_0, x_1)$ and at least one index $i \ge 2$ with $0 < |R_i(x_0, x_1, x_i)| < \prod_{q \in Q} q$, so at least one $q \in Q$ fails to divide $R_i$ and lists $(x_0, x_1, x_i)$; by injectivity from spurious solutions to $(i, x_0, x_1, x_i)$ (already shown above), the number of spurious retained modular solutions is at most $H$.
+  Since $\gamma_3 \ge \gamma_k$ and $3 \le k$, we have $2\gamma_3 / (3 + \gamma_3) \ge 2\gamma_k / (k + \gamma_k) = \eta$.
+  Because there are at most $(k - 2) \sum_{q \in Q} q^3 = \poly_{k,C}(\log(2n))$ calls, computing $H$ takes total deterministic time $\Ot_{k,C}(M^{2-\eta} + H) = \Ot_{k,C}(n^{2-\delta})$.
+
+  \item \emph{Computing the exact retained modular count $Z$:}
+  Using the $k$ tables $Y_0,\ldots,Y_{k-1}$ of side $N = \Theta_k(M^{2/k})$ from \Cref{lem:crt}, write $x = (y_0,\ldots,y_{k-2}) \in \{0,\ldots,N-1\}^{k-1}$ and $\lambda = y_{k-1} \in \{0,\ldots,N-1\}$, so that
+  \[
+    Z \;=\; \sum_{x \in \{0,\ldots,N-1\}^{k-1}} Y_{k-1}(x) \sum_{\lambda=0}^{N-1} \prod_{i=0}^{k-2} Y_i(x_{-i}, \lambda).
+  \]
+  Split $\lambda \in \{0,\ldots,N-1\}$ into $O(N^{1-\gamma_{k-1}})$ contiguous blocks of length at most $\lfloor N^{\gamma_{k-1}} \rfloor \ge 1$, evaluate each block via \Cref{thm:self-contained-rwise} at order $r = k - 1 \ge 2$ in time $\Ot_k(N^{k-1})$, and sum the exact nonnegative integer block counts (accumulators bounded by $N^k = \Theta_k(M^2)$).
+  Because $\gamma_{k-1} \ge \gamma_k$ implies $2\gamma_{k-1} / k > 2\gamma_k / (k + \gamma_k) = \eta$, computing $Z$ takes total time
+  \[
+    \Ot_k\!\bigl(N^{k - \gamma_{k-1}}\bigr) \;=\; \Ot_k\!\bigl(M^{2 - 2\gamma_{k-1}/k}\bigr) \;\subseteq\; \Ot_k\!\bigl(M^{2 - \eta}\bigr) \;=\; \Ot_k\!\bigl(n^{2 - \delta}\bigr).
+  \]
+
+  \item \emph{Threshold decision:}
+  If $Z > H + n$, then after excluding at most $H$ spurious modular solutions and at most $n$ constant tuples ($d = 0$), at least one valid qualifying solution must exist in $\prod_{i=0}^{k-1} A_i^\circ$; return ``yes'' immediately.
+  If $Z \le H + n$, then $Z = \Ot_{k,C}(n^{2-\delta})$, so running the full listing pass of part~(ii) checks every retained modular solution and decides existence exactly in total time $\Ot_{k,C}(n^{2-\delta} + Z) = \Ot_{k,C}(n^{2-\delta})$.
+\end{enumerate}
+
+Finally, for $k = 4$, $\gamma_4 = (4 \cdot 264^2)^{-1} = 1/278{,}784$, giving $\delta_4^{\mathrm{list}} = 2 / (12 \cdot 278{,}784 + 1) = 2 / 3{,}345{,}409$.
+For monochromatic $k$-AP listing on $A \subseteq \{0,\ldots,\lfloor n^c \rfloor\}$ of size $n$ (assuming $n \ge k$, else output nothing), setting $A_i = A$, $t_i = i$, requiring $d \neq 0$, and filtering the output of part~(ii) to retain only tuples with $x_1 > x_0$ outputs each positive-difference $k$-AP once while rejecting exactly its reversal (so the unfiltered listing size is $2z$), running in total deterministic time $\Ot_{k,c}(n^{2 - \delta_k^{\mathrm{list}}} + z)$.
+All intermediate numbers and addresses fit in $O_{k,C}(\log n)$ bits.
+\end{proof}

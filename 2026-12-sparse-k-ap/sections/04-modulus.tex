@@ -1,0 +1,161 @@
+% ==============================================================================
+\section{Deterministic Prime-Product Modulus Selection with Multiplicity}\label{sec:modulus}
+% ==============================================================================
+
+In this section we prove our deterministic modulus-selection theorem, which constructs a product $M$ of $3k$ distinct primes in $[B, 2B]$ that simultaneously makes all pairwise position differences invertible modulo $M$ and drives down a weighted combination of same-color collisions and false modular triples, while also outputting a small auxiliary prime list $Q$ for integer-residual verification.
+
+\begin{theorem}[Multiplicity-Preserving Modulus Selection]\label{thm:modulus}
+Fix an integer $k \ge 3$, a real constant $C > 0$, and a rational constant $\delta \in (0, 1/5]$.
+There is a deterministic algorithm on an $O_{k,C,\delta}(\log n)$-bit word RAM running in time $\Ot_{k,C,\delta}(n^{26/15})$ that, given $n \ge 2$, pairwise distinct integers $t_0,\ldots,t_{k-1}$, and (possibly overlapping) sets $A_0,\ldots,A_{k-1} \subseteq \Z$ each of size at most $n$ with $|t_i| \le n^C$ and $|x| \le n^C$ for all $0 \le i < k$ and all $x \in A_i$, defines
+\[
+  h := 3k, \qquad
+  B := \bigl\lceil n^{(1+\delta)/h} \bigr\rceil, \qquad
+  b := t_1 - t_0,
+\]
+and for each $i \in \{2,\ldots,k-1\}$ the linear residual
+\[
+  R_i(x, y, z) \;:=\; b z - (t_1 - t_i) x - (t_i - t_0) y,
+\]
+together with the same-color collision count and false-triple counts (for any positive integer $m$, preserving original element multiplicities)
+\begin{align*}
+  D(m) &\;:=\; \sum_{i=0}^{k-1} \#\bigl\{(x, x') \in A_i^2 : x \neq x' \text{ and } m \mid (x - x')\bigr\}, \\
+  F_i(m) &\;:=\; \#\bigl\{(x, y, z) \in A_0 \times A_1 \times A_i : m \mid R_i(x, y, z) \text{ and } R_i(x, y, z) \neq 0\bigr\},
+\end{align*}
+and produces both of the following outputs:
+\begin{enumerate}[label=(\arabic*)]
+  \item If $B < 3$ or the interval $[B, 2B]$ contains fewer than $h$ primes that do not divide any nonzero difference $t_j - t_i$ ($0 \le i < j < k$), the algorithm reports this exceptional event. This branch occurs only for $n$ bounded by a constant $n_0(k, C, \delta)$ depending solely on the fixed parameters. Otherwise, the algorithm outputs $h$ distinct primes $p_1,\ldots,p_h \in [B, 2B]$ avoiding all $t_j - t_i$ ($i \neq j$), together with their product $M = \prod_{j=1}^h p_j$, satisfying
+  \begin{equation}\label{eq:modulus-bounds}
+    n^{1+\delta} \;\le\; M \;\le\; 4^h n^{1+\delta}
+    \qquad\text{and}\qquad
+    n D(M) + \sum_{i=2}^{k-1} F_i(M) \;=\; \Ot_{k,C,\delta}(n^{2-\delta}).
+  \end{equation}
+  \item A list $Q$ of $O_C(\log(2n))$ distinct primes, each of magnitude $O_C(\log^2(2n))$, whose product satisfies $\prod_{q \in Q} q > |R_i(x, y, z)|$ for every $i \in \{2,\ldots,k-1\}$ and every $(x, y, z) \in A_0 \times A_1 \times A_i$.
+\end{enumerate}
+\end{theorem}
+
+We decompose the proof of \Cref{thm:modulus} into two supporting lemmas—supply of primes and evaluation of the multiplicity-preserving score—and then carry out the greedy selection.
+
+\begin{lemma}[Candidate Primes and Auxiliary Prime List $Q$]\label{lem:prime-supply}
+Under the setup of \Cref{thm:modulus}, let $H := \max(\{1\} \cup \{|t_i| : 0 \le i < k\} \cup \bigcup_{i=0}^{k-1} \{|x| : x \in A_i\})$ and $W := 6 H^2$.
+\begin{enumerate}[label=(\roman*)]
+  \item Every triple $(x,y,z) \in A_0 \times A_1 \times A_i$ ($2 \le i < k$) satisfies $|R_i(x,y,z)| \le W$, and every element difference $|x - x'|$ ($x, x' \in A_i$) and position difference $|t_j - t_i|$ is at most $2H \le W$.
+  \item The list $Q$ of the first $L := \lceil \log_2(W + 2) \rceil = O_C(\log(2n))$ primes satisfies $\prod_{q \in Q} q > W$, has maximum prime $O((1+L)^2) = O_C(\log^2(2n))$, and can be computed deterministically in $\poly_C(\log(2n))$ time.
+  \item The threshold $B = \lceil n^{(1+\delta)/h} \rceil$ and the list $\cP_0$ of all primes in $[B, 2B]$ not dividing any $t_j - t_i$ ($i \neq j$) can be computed deterministically in time $\Ot_{k,C,\delta}(B^2)$. Moreover, for all sufficiently large $n \ge n_0(k, C, \delta)$, we have $B \ge 3$ and $|\cP_0| = \Omega(B / \log B) \ge 2h$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), since $|t_j - t_\ell| \le 2H$ and $|x|, |y|, |z| \le H$, the triangle inequality gives
+\[
+  |R_i(x, y, z)| \;\le\; |b|\,|z| + |t_1 - t_i|\,|x| + |t_i - t_0|\,|y| \;\le\; 2H^2 + 2H^2 + 2H^2 \;=\; 6H^2 \;=\; W,
+\]
+and $|x - x'| \le 2H \le 6H^2 = W$.
+
+For (ii), since every prime is at least $2$, the product of the first $L$ primes is at least $2^L \ge W + 2 > W$.
+Applying \Cref{lem:chebyshev} with $u = L^2$ shows that for all sufficiently large $L$, the interval $(L^2, 2L^2]$ alone already contains $\Omega(L^2 / \log L) \ge L$ primes; hence the $L$-th prime is $O((1+L)^2) = O_C(\log^2(2n))$.
+Testing consecutive integers by trial division up to their square root finds all $L$ primes in $O((1+L)^3) = \poly_C(\log(2n))$ time, without ever computing their product.
+
+For (iii), write the fixed positive rational $(1+\delta)/h$ as $u/v$ in lowest terms; binary search comparing $x^v$ against $n^u$ computes $B$ in $\poly_{k,\delta}(\log(2n))$ time.
+Testing every integer $p \in [B, 2B]$ for primality by trial division up to $\sqrt{2B}$ and checking $p \nmid (t_j - t_i)$ for all $\binom{k}{2}$ pairs takes time $\Ot_{k,C}(B^{3/2}) \subseteq \Ot_{k,C}(B^2)$.
+Every nonzero integer $\Delta$ with $|\Delta| \le W \le 6 n^{2C}$ has at most
+\begin{equation}\label{eq:prime-divisor-bound}
+  \frac{\ln W}{\ln B} \;\le\; \frac{\ln(6 n^{2C})}{\frac{1+\delta}{h} \ln n} \;=\; O_{k,C}(1)
+\end{equation}
+distinct prime divisors at least $B$ (for $B \ge 2$).
+Hence at most $\binom{k}{2} \cdot O_{k,C}(1) = O_{k,C}(1)$ primes in $[B, 2B]$ are forbidden by position differences.
+Since $B \ge n^{1/h} \to \infty$ as $n \to \infty$, \Cref{lem:chebyshev} guarantees $|\cP_0| = \Omega(B / \log B) - O_{k,C}(1) = \Omega(B / \log B) \ge 2h$ and $B \ge 3$ for all $n \ge n_0(k, C, \delta)$.
+\end{proof}
+
+Next, for any modulus $r \ge 1$ and $i \in \{2,\ldots,k-1\}$, let
+\begin{align*}
+  T_i(r) &\;:=\; \#\bigl\{(x, y, z) \in A_0 \times A_1 \times A_i : r \mid R_i(x, y, z)\bigr\}, \\
+  T_i^* &\;:=\; \#\bigl\{(x, y, z) \in A_0 \times A_1 \times A_i : R_i(x, y, z) = 0\bigr\}.
+\end{align*}
+Define the computable score $\Phi(r)$ and the true error potential $E(r)$ by
+\begin{equation}\label{eq:score-potential}
+  \Phi(r) \;:=\; n D(r) + \sum_{i=2}^{k-1} T_i(r),
+  \qquad
+  E(r) \;:=\; n D(r) + \sum_{i=2}^{k-1} F_i(r) \;=\; \Phi(r) - \sum_{i=2}^{k-1} T_i^*.
+\end{equation}
+Because $T_i^*$ counts original triples with $R_i = 0$ (which satisfy $r \mid R_i$ for every $r$), the difference $\Phi(r) - E(r) = \sum_{i=2}^{k-1} T_i^*$ is independent of $r$.
+
+\begin{lemma}[Exact Multiplicity-Preserving Scoring]\label{lem:single-score}
+Under the setup of \Cref{thm:modulus}, given any integer modulus $r \in \{1, \ldots, (2B)^h\}$, the exact integer $\Phi(r)$ can be computed deterministically in time $\Ot_{k,C}(n + r^{4/3})$ on an $O_{k,C}(\log n)$-bit word RAM.
+\end{lemma}
+
+\begin{proof}
+To compute $D(r)$, for each color $i \in \{0,\ldots,k-1\}$ we allocate a bucket-count array of length $r$ initialized to zero, scan all $x \in A_i$, and increment the counter at $x \bmod r \in \{0,\ldots,r-1\}$.
+If bucket $s$ receives $c_s$ elements of $A_i$, it contributes $c_s(c_s - 1)$ ordered pairs of distinct original elements of $A_i$ congruent modulo $r$; summing over $s$ and $i$ yields $D(r)$ in $\Ot_{k,C}(n + r)$ time.
+
+To compute $T_i(r)$ for each fixed $i \in \{2,\ldots,k-1\}$, note that $R_i(x, y, z) \equiv 0 \pmod r$ if and only if
+\[
+  (t_1 - t_i) x + (t_i - t_0) y \;\equiv\; b z \pmod r.
+\]
+Construct three length-$r$ multiplicity histograms $U, V, Z$ indexed by $\{0,\ldots,r-1\}$:
+\begin{align*}
+  U_a &\;:=\; \#\bigl\{x \in A_0 : (t_1 - t_i) x \equiv a \pmod r\bigr\}, \\
+  V_{a'} &\;:=\; \#\bigl\{y \in A_1 : (t_i - t_0) y \equiv a' \pmod r\bigr\}, \\
+  Z_s &\;:=\; \#\bigl\{z \in A_i : b z \equiv s \pmod r\bigr\}.
+\end{align*}
+Each histogram entry lies in $\{0,\ldots,n\}$ and retains full multiplicity of collisions within each color as well as overlapping elements across colors.
+By \Cref{lem:toom8} (with $B_{\mathrm{val}} = n$), we compute the exact integer polynomial product $W(X) = \bigl(\sum_{a=0}^{r-1} U_a X^a\bigr)\bigl(\sum_{a'=0}^{r-1} V_{a'} X^{a'}\bigr) = \sum_{t=0}^{2r-2} W_t X^t$ in time $\Ot(r^{\log_8 15}) \subseteq \Ot(r^{4/3})$.
+Folding modulo $X^r - 1$ (setting $W_t := 0$ for $t > 2r - 2$) and taking the inner product with $Z$ yields
+\[
+  T_i(r) \;=\; \sum_{s=0}^{r-1} Z_s \bigl(W_s + W_{s+r}\bigr) \;=\; \sum_{s=0}^{r-1} Z_s \sum_{\substack{0 \le a, a' < r \\ a + a' \equiv s \pmod r}} U_a V_{a'}.
+\]
+Since $n^{(1+\delta)/h} \ge 1$ implies $B = \lceil n^{(1+\delta)/h} \rceil \le 2 n^{(1+\delta)/h}$, we have $r \le (2B)^h \le 4^h n^{1+\delta}$ and $\Phi(r) \le (2k - 2) n^3$, so all integers and array addresses fit in $O_{k,C}(\log n)$ bits, and the total time across all $k - 2$ indices $i$ is $\Ot_{k,C}(n + r^{4/3})$.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:modulus}]
+Compute $Q$, $B$, and the forbidden-free prime list $\cP_0 \subseteq [B, 2B]$ using \Cref{lem:prime-supply}.
+If $B < 3$ or $|\cP_0| < h$, report this branch and return $Q$; by \Cref{lem:prime-supply}(iii), this occurs only when $n < n_0(k, C, \delta)$.
+
+Otherwise, initialize $m_0 := 1$ and $\cP^{(0)} := \cP_0$.
+For rounds $s = 1, 2, \ldots, h$:
+\begin{enumerate}[label=\arabic*.]
+  \item For every available prime $p \in \cP^{(s-1)}$, evaluate $\Phi(m_{s-1} p)$ using \Cref{lem:single-score}.
+  \item Select $p_s \in \cP^{(s-1)}$ minimizing $\Phi(m_{s-1} p)$ (breaking ties in favor of the smallest prime).
+  \item Set $m_s := m_{s-1} p_s$ and $\cP^{(s)} := \cP^{(s-1)} \setminus \{p_s\}$.
+\end{enumerate}
+Output $p_1,\ldots,p_h$, $M := m_h = \prod_{s=1}^h p_s$, and $Q$.
+
+\paragraph{Correctness and error bound.}
+Since each $p_s \in [B, 2B]$ and $B = \lceil n^{(1+\delta)/h} \rceil$ satisfies $n^{(1+\delta)/h} \le B \le 2 n^{(1+\delta)/h}$ (as $n^{(1+\delta)/h} \ge 1$), we have
+\[
+  n^{1+\delta} \;\le\; B^h \;\le\; M \;\le\; (2B)^h \;\le\; 4^h n^{1+\delta}.
+\]
+By~\eqref{eq:score-potential}, in every round $s \in [h]$, choosing $p_s \in \cP^{(s-1)}$ to minimize $\Phi(m_{s-1} p)$ equally minimizes $E(m_{s-1} p)$.
+Consider any error item contributing to $E(m_{s-1})$: it is either an ordered same-color pair $(x, x') \in A_i^2$ ($x \neq x'$) with $m_{s-1} \mid (x - x')$ (weighted by $n$), or a triple $(x, y, z) \in A_0 \times A_1 \times A_i$ with $R_i(x,y,z) \neq 0$ and $m_{s-1} \mid R_i(x,y,z)$ (weighted by $1$).
+Because $p \in \cP^{(s-1)}$ is distinct from the prime factors of $m_{s-1}$, we have $m_{s-1} p \mid \Delta$ if and only if $m_{s-1} \mid \Delta$ and $p \mid \Delta$; in particular, moving from $m_{s-1}$ to $m_{s-1} p$ introduces no new errors, and every error item in $E(m_{s-1})$ survives for at most $\lfloor \ln W / \ln B \rfloor \le \kappa$ primes $p \in \cP^{(s-1)}$, where $\kappa = O_{k,C}(1)$ by~\eqref{eq:prime-divisor-bound}.
+Summing over all $p \in \cP^{(s-1)}$ and taking the minimum gives
+\[
+  E(m_s) \;=\; \min_{p \in \cP^{(s-1)}} E(m_{s-1} p)
+  \;\le\; \frac{1}{|\cP^{(s-1)}|} \sum_{p \in \cP^{(s-1)}} E(m_{s-1} p)
+  \;\le\; \frac{\kappa}{|\cP^{(s-1)}|} \, E(m_{s-1}).
+\]
+For $n \ge n_0(k, C, \delta)$, \Cref{lem:prime-supply}(iii) gives $|\cP^{(s-1)}| \ge |\cP_0| - (h-1) \ge |\cP_0|/2 = \Omega(B / \log B)$, so $E(m_s) \le O_{k,C,\delta}\bigl((\log n)/B\bigr)\, E(m_{s-1})$.
+(For the finitely many smaller $n$ that still satisfy $|\cP_0| \ge h$ and $B \ge 3$, the same bound holds after enlarging the hidden constant depending only on $k, C, \delta$.)
+Since $E(1) = n D(1) + \sum_{i=2}^{k-1} F_i(1) \le k n^3 + (k-2) n^3 = (2k-2) n^3$, iterating over $s = 1, \ldots, h$ yields
+\[
+  n D(M) + \sum_{i=2}^{k-1} F_i(M) \;=\; E(M)
+  \;\le\; O_{k,C,\delta}\!\left(\frac{(\log n)^h}{B^h}\right) n^3
+  \;=\; O_{k,C,\delta}\!\bigl(n^{2-\delta} (\log n)^h\bigr)
+  \;=\; \Ot_{k,C,\delta}(n^{2-\delta}),
+\]
+using $B^h \ge n^{1+\delta}$.
+
+\paragraph{Running time and word length.}
+There are $h = 3k$ rounds, at most $|\cP_0| \le 2B$ candidate primes per round, and every candidate modulus satisfies $r = m_{s-1} p \le (2B)^h$.
+Combining \Cref{lem:prime-supply} and \Cref{lem:single-score}, the total running time is
+\[
+  \Ot_{k,C,\delta}\!\Bigl(B^2 + B\bigl(n + ((2B)^h)^{4/3}\bigr)\Bigr).
+\]
+Since $B = O(n^{(1+\delta)/h})$, $h = 3k \ge 9$, and $1 + \delta \le 6/5$, we have:
+\begin{itemize}
+  \item $B^2 = O(n^{2(1+\delta)/h}) \le O(n^{4/15})$,
+  \item $B n = O(n^{1 + (1+\delta)/h}) \le O(n^{17/15})$, and
+  \item $B \cdot ((2B)^h)^{4/3} = O_k\bigl(n^{(1+\delta)(4/3 + 1/h)}\bigr) \le O_k\bigl(n^{(6/5)(13/9)}\bigr) = O_k(n^{26/15})$.
+\end{itemize}
+All terms are bounded by $\Ot_{k,C,\delta}(n^{26/15})$.
+Every table size, address, and intermediate integer is polynomially bounded in $n$ (with exponent depending only on $k, C, \delta$), so $O_{k,C,\delta}(\log n)$-bit words suffice.
+\end{proof}

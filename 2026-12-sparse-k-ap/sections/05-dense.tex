@@ -1,0 +1,297 @@
+% ==============================================================================
+\section{Cyclic CRT Bijection and the Dense Modular Interface}\label{sec:dense}
+% ==============================================================================
+
+This section builds the dense modular interface consumed by our sparse-to-dense reduction.
+We first state the main interface theorem (\Cref{thm:dense-interface}) parametrically over any deterministic short-inner-dimension $r$-wise $0$-$1$ product primitive, along with the two core building blocks that power it: the cyclic balanced CRT bijection (\Cref{lem:crt}) and the deterministic XOR-shift box-isolation listing reduction (\Cref{lem:box-listing}).
+We immediately derive \Cref{thm:dense-interface} from these two lemmas, and then prove \Cref{lem:crt,lem:box-listing} in \Cref{subsec:crt-proof,subsec:box-listing-proof}.
+
+\subsection{Dense Modular Interface and Top-Down Proof}\label{subsec:dense-interface}
+
+\begin{theorem}[Dense Modular Counting and Three-Color Congruence Listing]\label{thm:dense-interface}
+Fix an integer $k \ge 3$, and suppose there exist computable rational constants $\alpha_3, \alpha_{k-1} \in (0, 1]$ such that for $r \in \{3, k-1\}$, the exact integer $r$-wise product~\eqref{eq:rwise-int} of $0$-$1$ tables of shape $(N,\ldots,N,m)$ with $N \ge 2$ a power of two and $1 \le m \le N^{\alpha_r}$ can be computed deterministically in time $\Ot_r(N^r)$ on an $O_r(\log N)$-bit word RAM.
+Define
+\begin{equation}\label{eq:eta-def}
+  \eta_{\mathrm{c}} := \frac{2\alpha_{k-1}}{k},
+  \qquad
+  \eta_{\mathrm{l}} := \frac{2\alpha_3}{3 + \alpha_3},
+  \qquad
+  \eta_k := \min\!\left\{\eta_{\mathrm{c}},\; \eta_{\mathrm{l}},\; \frac{1}{2}\right\} \in \bigl(0, \tfrac{1}{2}\bigr].
+\end{equation}
+Given an integer $B \ge 3$ and a modulus $M = \prod_{j=1}^{3k} p_j$ together with its factorization into $3k$ distinct primes $p_j \in [B, 2B]$, set $\cR := \Z / M\Z$. All elements, positions, and coefficients are represented by their standard representatives in $\{0,\ldots,M-1\}$, and input subsets are given as duplicate-free lists or indicator tables (distinct subsets may overlap).
+Then on an $O_k(\log M)$-bit word RAM, there exist deterministic algorithms (supporting instance-dependent positions and coefficients) for both of the following tasks, where $\Ot_k$ suppresses polylogarithmic factors in $M$ and hidden constants, polylogarithmic exponents, and word-length constants may also depend on the fixed rationals $\alpha_3, \alpha_{k-1}$ and the assumed $r$-wise product algorithms:
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Exact modular pattern counting:} Given $S_0,\ldots,S_{k-1} \subseteq \cR$ and $t_0,\ldots,t_{k-1} \in \cR$ such that every pairwise difference $t_i - t_j$ ($i \neq j$) is a unit in $\cR$, compute in time $\Ot_k(M^{2 - \eta_k})$ the exact integer count of ordered tuples $(x_0,\ldots,x_{k-1}) \in \prod_{i=0}^{k-1} S_i$ admitting $a, d \in \cR$ with $x_i = a + t_i d$ for all $0 \le i < k$ (including $d = 0$).
+  \item \textbf{Three-color linear congruence listing:} Given $U, V, W \subseteq \cR$ and three units $a_0, a_1, a_2 \in \cR^\times$, list without repetition every triple $(u, v, w) \in U \times V \times W$ satisfying $a_0 u + a_1 v + a_2 w = 0$ in $\cR$, in time $\Ot_k(M^{2 - \eta_k} + z)$, where $z$ is the number of output triples (not known in advance).
+\end{enumerate}
+\end{theorem}
+
+\begin{lemma}[Cyclic Balanced CRT Bijection]\label{lem:crt}
+Fix integers $\ell \ge 3$ and $h \ge 1$ with $\ell \mid h$.
+Suppose we are given $B \ge 3$, a modulus $M = \prod_{j=1}^h p_j$ together with its factorization into $h$ distinct primes $p_j \in [B, 2B]$, elements $s_0,\ldots,s_{\ell-1} \in \cR := \Z / M\Z$ whose pairwise differences $s_i - s_j$ ($i \neq j$) are units in $\cR$, and subsets $S_0,\ldots,S_{\ell-1} \subseteq \cR$ (given as duplicate-free lists or indicator tables; positions and subsets may vary with the instance).
+Then there is a power of two $N = \Theta_h(M^{2/\ell})$ with $N \ge 16$ and $\ell$ indicator tables $Y_i : \{0,\ldots,N-1\}^{\ell-1} \to \{0,1\}$ ($0 \le i < \ell$) such that there is an explicit bijection between
+\[
+  \Bigl\{y \in \{0,\ldots,N-1\}^\ell : \prod_{i=0}^{\ell-1} Y_i(y_{-i}) = 1\Bigr\}
+  \qquad\text{and}\qquad
+  \Bigl\{z \in \prod_{i=0}^{\ell-1} S_i : \exists\, (a, d) \in \cR^2,\; \forall i,\; z_i = a + s_i d\Bigr\},
+\]
+including $d = 0$.
+On an $O_h(\log M)$-bit word RAM, the tables $Y_0,\ldots,Y_{\ell-1}$ can be constructed deterministically in time $\Ot_h(N^{\ell-1})$, and both directions of the bijection can be evaluated in $\poly_h(\log M)$ time per tuple.
+In particular, when $\ell = 3$, the tables define a simple $3$-partite graph with $N$ vertices per part whose triangles stand in bijection with the modular affine triples.
+\end{lemma}
+
+\begin{lemma}[Short-Inner-Dimension Boolean Product to Additive Listing]\label{lem:box-listing}
+Fix an integer $r \ge 3$ and a rational constant $\alpha \in (0, 1]$.
+Suppose that for every power of two $b \ge 2$ and every integer $1 \le m \le b^\alpha$, given $r$ tables $X_1,\ldots,X_r : \{0,\ldots,b-1\}^{r-1} \times \{0,\ldots,m-1\} \to \{0,1\}$, the Boolean $r$-wise product~\eqref{eq:rwise-bool} can be computed deterministically in time $\Ot(b^r)$ on an $O(\log b)$-bit word RAM.
+Then, given any power of two $N \ge 2$ and $r$ tables $Y_1,\ldots,Y_r : \{0,\ldots,N-1\}^{r-1} \to \{0,1\}$, one can deterministically list every tuple $x \in \{0,\ldots,N-1\}^r$ satisfying $\prod_{i=1}^r Y_i(x_{-i}) = 1$, each exactly once, on an $O(\log N)$-bit word RAM in time
+\[
+  \Ot\!\left(N^{r^2/(r+\alpha)} + z\right),
+\]
+where $z$ is the number of listed tuples (not known in advance), and the hidden constant and polylogarithmic degree may depend on $r$, $\alpha$, and the assumed Boolean product algorithm.
+\end{lemma}
+
+\begin{proof}[Proof of \Cref{thm:dense-interface} assuming \Cref{lem:crt,lem:box-listing}]
+Throughout, we fix the coordinate order of all tables so that deleting one coordinate preserves the order of the remaining coordinates.
+
+\paragraph{Part (1): Exact modular pattern counting.}
+Invoke \Cref{lem:crt} with $h = 3k$, $\ell = k$, and $s_i = t_i$ ($0 \le i < k$) to construct in time $\Ot_k(N^{k-1})$ a power of two $N = \Theta_k(M^{2/k})$ (with $N \ge 16$) and $k$ tables $Y_0,\ldots,Y_{k-1} : \{0,\ldots,N-1\}^{k-1} \to \{0,1\}$.
+Writing $x = (y_0,\ldots,y_{k-2}) \in \{0,\ldots,N-1\}^{k-1}$ and $\lambda = y_{k-1} \in \{0,\ldots,N-1\}$, the bijection of \Cref{lem:crt} shows that the desired count equals
+\[
+  \sum_{x \in \{0,\ldots,N-1\}^{k-1}} Y_{k-1}(x) \sum_{\lambda=0}^{N-1} \prod_{i=0}^{k-2} Y_i(x_{-i}, \lambda).
+\]
+Compute $m := \lfloor N^{\alpha_{k-1}} \rfloor \ge 1$ deterministically via binary search with integer powering (as $\alpha_{k-1} \in (0, 1]$ is a fixed rational and $N \ge 16$).
+Partition $\{0,\ldots,N-1\}$ into $\lceil N/m \rceil = O(N^{1-\alpha_{k-1}})$ contiguous blocks of length at most $m$ (note that $m \ge N^{\alpha_{k-1}}/2$ even if $m = 1$, since $m \le N^{\alpha_{k-1}} < m + 1 \le 2m$).
+For each block of length $m' \in \{1,\ldots,m\}$, copy the corresponding slice of each table $Y_0,\ldots,Y_{k-2}$ in time $O_k(m' N^{k-2}) \subseteq O_k(N^{k-1})$ and invoke the exact integer $(k-1)$-wise $0$-$1$ product primitive on shape $(N,\ldots,N,m')$ to obtain, in time $\Ot_k(N^{k-1})$, the exact nonnegative integer block sum for every $x \in \{0,\ldots,N-1\}^{k-1}$.
+
+Accumulate these block sums over the integers (rather than modulo $M$, which could wrap around): each block sum lies in $\{0,\ldots,m'\}$, the merged sum at each $x$ lies in $\{0,\ldots,N\}$, and the final inner product with $Y_{k-1}(x)$ over all $x$ lies in $\{0,\ldots,N^k\}$.
+Since $N^k = \Theta_k(M^2)$, every accumulator fits comfortably in $O_k(\log M)$ bits.
+Including the $\Ot_k(N^{k-1})$ table construction of \Cref{lem:crt}, the total running time is
+\[
+  \Ot_k\!\bigl(N^{k-1} + N^{1-\alpha_{k-1}} \cdot N^{k-1}\bigr)
+  \;=\; \Ot_k\!\bigl(N^{k - \alpha_{k-1}}\bigr)
+  \;=\; \Ot_k\!\bigl(M^{2 - 2\alpha_{k-1}/k}\bigr)
+  \;=\; \Ot_k\!\bigl(M^{2 - \eta_{\mathrm{c}}}\bigr)
+  \;\subseteq\; \Ot_k\!\bigl(M^{2 - \eta_k}\bigr).
+\]
+
+\paragraph{Part (2): Three-color linear congruence listing.}
+Because $B \ge 3$, every prime factor $p_j \in [B, 2B]$ of $M$ is odd, so $2$ is a unit in $\cR = \Z / M\Z$.
+Compute $2^{-1} \bmod M$ (and the inverses of $a_0, a_1, a_2$) via the extended Euclidean algorithm in $\poly(\log M)$ time.
+Apply the color-wise linear bijection
+\[
+  (u, v, w) \;\longmapsto\; (x_0, x_1, x_2) \;:=\; \bigl(a_0 u,\; -2^{-1} a_1 v,\; a_2 w\bigr) \in \cR^3.
+\]
+Because $a_0$, $-2^{-1} a_1$, and $a_2$ are units in $\cR$, each coordinate map is bijective.
+In $\Ot(M)$ time, form the three transformed sets $S_0 := a_0 U$, $S_1 := -2^{-1} a_1 V$, $S_2 := a_2 W \subseteq \cR$ together with three color-indexed inverse lookup tables mapping $x_0 \mapsto u$, $x_1 \mapsto v$, and $x_2 \mapsto w$.
+Observe that
+\[
+  a_0 u + a_1 v + a_2 w = 0
+  \;\Longleftrightarrow\;
+  x_0 - 2 x_1 + x_2 = 0
+  \;\Longleftrightarrow\;
+  \exists\, a, d \in \cR,\; x_j = a + j d \;\; (j \in \{0, 1, 2\}),
+\]
+taking $a = x_0$ and $d = x_1 - x_0$.
+For positions $(s_0, s_1, s_2) = (0, 1, 2)$, all pairwise differences lie in $\{\pm 1, \pm 2\} \subseteq \cR^\times$.
+Since $3 \mid 3k$, invoke \Cref{lem:crt} with $h = 3k$, $\ell = 3$, and $S_0, S_1, S_2$ to obtain in time $\Ot_k(P^2)$ a power of two $P = \Theta_k(M^{2/3})$ ($P \ge 16$) and three tables $Y_0, Y_1, Y_2 : \{0,\ldots,P-1\}^2 \to \{0,1\}$.
+
+Testing positivity of each output entry of our exact integer $3$-wise product primitive satisfies the hypothesis of \Cref{lem:box-listing} with $r = 3$ and $\alpha = \alpha_3$.
+Applying \Cref{lem:box-listing} lists all $z$ tuples $y \in \{0,\ldots,P-1\}^3$ with $Y_0(y_1, y_2) Y_1(y_0, y_2) Y_2(y_0, y_1) = 1$, each exactly once, in time $\Ot_k(P^{9/(3+\alpha_3)} + z)$.
+For each listed tuple $y$, invert the bijection of \Cref{lem:crt} to obtain $(x_0, x_1, x_2)$ and look up $(u, v, w)$ in the three per-color inverse tables in $\poly_k(\log M)$ time.
+Even if $U, V, W$ overlap or if $x_0 = x_1 = x_2$, both bijections preserve color distinctions and produce each valid $(u, v, w)$ exactly once.
+Since $\alpha_3 \le 1$ gives $9/(3+\alpha_3) > 2$ (absorbing both $\Ot(M)$ and the $\Ot_k(P^2)$ table construction), the total running time is
+\begin{align*}
+  \Ot_k\!\bigl(P^{9/(3+\alpha_3)} + z\bigr)
+  &\;=\; \Ot_k\!\bigl(M^{6/(3+\alpha_3)} + z\bigr) \\
+  &\;=\; \Ot_k\!\bigl(M^{2 - 2\alpha_3/(3+\alpha_3)} + z\bigr)
+  \;=\; \Ot_k\!\bigl(M^{2 - \eta_{\mathrm{l}}} + z\bigr)
+  \;\subseteq\; \Ot_k\!\bigl(M^{2 - \eta_k} + z\bigr).
+\end{align*}
+Every table size and word address is polynomial in $M$ (with degree depending only on $k$), so $O_k(\log M)$-bit words suffice throughout.
+\end{proof}
+
+\begin{remark}[Concrete dense exponents under our two engines]\label{rem:dense-constants}
+\mbox{}
+\begin{enumerate}[label=(\roman*)]
+  \item Instantiating \Cref{thm:dense-interface} with \Cref{thm:bg-rwise} ($\alpha_2^{\mathrm{BG}} = 1/6$, $\alpha_3^{\mathrm{BG}} = 1/1536$): for $k = 4$, $\eta_{\mathrm{c}} = 2(1/1536)/4 = 1/3072$ and $\eta_{\mathrm{l}} = 2(1/1536)/(3 + 1/1536) = 2/4609 > 1/3072$, so $\eta_4 = 1/3072$; for $k = 3$, $\eta_{\mathrm{c}} = 1/9$ and $\eta_{\mathrm{l}} = 2/4609$, so $\eta_3 = 2/4609$.
+  \item Instantiating \Cref{thm:dense-interface} with our self-contained engine \Cref{thm:self-contained-rwise} ($\gamma_r = (4 \cdot 264^{\lceil \log_2 r \rceil})^{-1}$): for $k = 4$, $\gamma_3 = 1/278{,}784$, giving $\eta_{\mathrm{c}}^{\mathrm{sc}} = 1/557{,}568 < 2/836{,}353 = \eta_{\mathrm{l}}^{\mathrm{sc}}$ and $\eta_4^{\mathrm{sc}} = 1/557{,}568$; for $k = 5$, $\gamma_4 = 1/278{,}784$, giving $\eta_5^{\mathrm{sc}} = 2\gamma_4/5 = 1/696{,}960$; and for every $k \ge 4$, $\gamma_{k-1} \le \gamma_3$ and $k \ge 4 > 3 + \gamma_3$ imply $\eta_k^{\mathrm{sc}} = 2\gamma_{k-1}/k = \Omega(k^{-1 - \log_2 264})$.
+\end{enumerate}
+\end{remark}
+
+\subsection{Proof of \texorpdfstring{\Cref{lem:crt}}{Lemma 5.2}: Cyclic Balanced CRT Bijection}\label{subsec:crt-proof}
+
+\begin{proof}[Proof of \Cref{lem:crt}]
+Arrange the $\ell$ positions $0, 1, \ldots, \ell - 1$ cyclically (reading position indices modulo $\ell$).
+Since $\ell \mid h$, partition the $h$ distinct prime factors $\{p_1,\ldots,p_h\}$ arbitrarily into $\ell$ disjoint blocks $P_{j, j+1}$ ($0 \le j < \ell$), each containing $h/\ell \ge 1$ primes and associated with the directed cycle edge $(j, j+1)$.
+Because $\ell \ge 3$, every edge $(j, j+1)$ connects two distinct positions, and the two edges $(i-1, i)$ and $(i, i+1)$ incident to any position $i$ are distinct, so $P_{i-1, i} \cap P_{i, i+1} = \varnothing$.
+
+For each edge $(j, j+1)$ and each prime $p \in P_{j, j+1}$, assign one residue coordinate $u_p \in \F_p = \{0,\ldots,p-1\}$ to position $j$ and one residue coordinate $v_p \in \F_p$ to position $j+1$.
+Thus position $i$ holds the $2h/\ell$ coordinates
+\[
+  (v_p)_{p \in P_{i-1, i}} \quad\text{and}\quad (u_p)_{p \in P_{i, i+1}},
+\]
+which we encode in a fixed order by mixed-radix encoding into an integer $y_i \in \{0, \ldots, D_i - 1\}$, where
+\[
+  D_i \;:=\; \prod_{p \in P_{i-1, i} \cup P_{i, i+1}} p.
+\]
+Since every prime lies in $[B, 2B]$ and $B^h \le M \le (2B)^h$, we have
+\[
+  B^{2h/\ell} \;\le\; D_i \;\le\; (2B)^{2h/\ell},
+  \qquad
+  \prod_{i=0}^{\ell-1} D_i \;=\; M^2,
+\]
+and therefore $2^{-2h/\ell} M^{2/\ell} \le D_i \le 2^{2h/\ell} M^{2/\ell}$.
+Let $N$ be the smallest power of two satisfying $N \ge \max_{0 \le i < \ell} D_i$.
+Then $N = \Theta_h(M^{2/\ell})$, and since $B \ge 3$ and $2h/\ell \ge 2$, we have $D_i \ge 3^2 = 9$ and hence $N \ge 16$.
+Call a label $y_i \in \{0,\ldots,N-1\}$ \emph{valid} if $y_i < D_i$, and call a tuple $y = (y_0,\ldots,y_{\ell-1}) \in \{0,\ldots,N-1\}^\ell$ \emph{fully valid} if every $y_i$ is valid.
+
+\paragraph{Explicit bijection on fully valid tuples.}
+Given a fully valid tuple $y$, decode every label $y_i$ to recover $(u_p, v_p) \in \F_p^2$ for every edge $(j, j+1)$ and every $p \in P_{j, j+1}$ (each coordinate $u_p, v_p$ appears in exactly one label $y_i$).
+For each $p \in P_{j, j+1}$, define $(a_p, d_p) \in \F_p^2$ by
+\begin{equation}\label{eq:crt-ad}
+  a_p \;\equiv\; -s_j u_p - s_{j+1} v_p \pmod p,
+  \qquad
+  d_p \;\equiv\; u_p + v_p \pmod p.
+\end{equation}
+Because $s_{j+1} - s_j$ is a unit in $\cR = \Z / M\Z$, it is invertible in $\F_p$; indeed, the $2 \times 2$ linear system~\eqref{eq:crt-ad} has determinant $s_{j+1} - s_j \in \F_p^\times$ and explicit inverse
+\begin{equation}\label{eq:crt-uv-inv}
+  u_p \;\equiv\; (a_p + s_{j+1} d_p)(s_{j+1} - s_j)^{-1} \pmod p,
+  \qquad
+  v_p \;\equiv\; -(a_p + s_j d_p)(s_{j+1} - s_j)^{-1} \pmod p.
+\end{equation}
+Precompute the CRT idempotents $e_p := (M/p) \cdot \bigl((M/p)^{-1} \bmod p\bigr) \in \cR$ for each $p \in \{p_1,\ldots,p_h\}$, so that $e_p \equiv 1 \pmod p$ and $e_p \equiv 0 \pmod{p'}$ for all $p' \neq p$.
+Then
+\[
+  a \;:=\; \sum_{p \mid M} a_p e_p \in \cR,
+  \qquad
+  d \;:=\; \sum_{p \mid M} d_p e_p \in \cR
+\]
+uniquely recombine the local pairs $(a_p, d_p)$ into $(a, d) \in \cR^2$ by the Chinese Remainder Theorem.
+Conversely, given $(a, d) \in \cR^2$, reducing modulo each $p \mid M$, applying~\eqref{eq:crt-uv-inv}, and mixed-radix encoding at each position $i$ recovers the unique fully valid tuple $y$.
+Furthermore, the map $(a, d) \mapsto (z_0,\ldots,z_{\ell-1})$ defined by $z_i := a + s_i d \in \cR$ is injective because $s_1 - s_0 \in \cR^\times$ determines $d = (z_1 - z_0)(s_1 - s_0)^{-1}$ and $a = z_0 - s_0 d$ uniquely.
+Hence fully valid tuples $y$ stand in explicit bijection with all modular affine tuples $(z_0,\ldots,z_{\ell-1}) \in \cR^\ell$ of the form $z_i = a + s_i d$ (including $d = 0$).
+
+\paragraph{Coordinate-omitting tables.}
+Fix a position $i \in \{0,\ldots,\ell-1\}$.
+For any edge $(j, j+1)$ and any prime $p \in P_{j, j+1}$, substituting~\eqref{eq:crt-ad} into $z_i = a + s_i d$ yields
+\begin{equation}\label{eq:crt-zi}
+  z_i \;\equiv\; a_p + s_i d_p \;\equiv\; (s_i - s_j) u_p + (s_i - s_{j+1}) v_p \pmod p.
+\end{equation}
+Examine which coordinates are needed to evaluate~\eqref{eq:crt-zi}:
+\begin{itemize}
+  \item If $i = j$, then $s_i - s_j = 0$, so $u_p$ (held by position $i$) drops out and $z_i \equiv (s_i - s_{j+1}) v_p \pmod p$ uses only $v_p$, held by $j + 1 = i + 1 \neq i$.
+  \item If $i = j + 1$, then $s_i - s_{j+1} = 0$, so $v_p$ (held by position $i$) drops out and $z_i \equiv (s_i - s_j) u_p \pmod p$ uses only $u_p$, held by $j = i - 1 \neq i$.
+  \item If $i \notin \{j, j+1\}$, then both $u_p$ (held by $j$) and $v_p$ (held by $j+1$) are contained in $y_{-i}$.
+\end{itemize}
+Therefore, whenever all $\ell - 1$ labels in $y_{-i}$ are valid,~\eqref{eq:crt-zi} and CRT recombination $z_i = \sum_{p \mid M} (z_i \bmod p) e_p \in \cR$ determine $z_i$ purely as a function of $y_{-i}$, without reading $y_i$.
+
+Define $Y_i(y_{-i})$ for $y_{-i} \in \{0,\ldots,N-1\}^{\ell-1}$ as follows: if any coordinate $y_j$ ($j \neq i$) satisfies $y_j \ge D_j$, set $Y_i(y_{-i}) := 0$; otherwise compute $z_i = z_i(y_{-i}) \in \cR$ via~\eqref{eq:crt-zi} and set $Y_i(y_{-i}) := \ind{z_i \in S_i}$.
+If a full tuple $y \in \{0,\ldots,N-1\}^\ell$ contains any invalid label $y_j \ge D_j$, choose any $i \neq j$; then $y_j$ is visible in $y_{-i}$, forcing $Y_i(y_{-i}) = 0$ and thus $\prod_{r=0}^{\ell-1} Y_r(y_{-r}) = 0$.
+If $y$ is fully valid, then $\prod_{i=0}^{\ell-1} Y_i(y_{-i}) = 1$ if and only if $z_i \in S_i$ for every $0 \le i < \ell$.
+This establishes the desired bijection.
+
+\paragraph{Complexity.}
+Building membership indicator arrays for $S_0,\ldots,S_{\ell-1}$ over $\{0,\ldots,M-1\}$ takes $O_h(M)$ time; since $\ell \ge 3$ implies $N^{\ell-1} = \Theta_h(M^{2(\ell-1)/\ell})$ with $2(\ell-1)/\ell \ge 4/3 > 1$, this $O_h(M)$ cost is absorbed by $O_h(N^{\ell-1})$.
+Precomputing modular inverses and CRT idempotents takes $\poly_h(\log M)$ time via the extended Euclidean algorithm.
+Evaluating each of the $\ell N^{\ell-1}$ table entries (as well as evaluating either direction of the bijection on a single tuple) performs $O_h(1)$ mixed-radix, modular arithmetic, and array-lookup operations on $O_h(\log M)$-bit integers, taking $\poly_h(\log M)$ time per entry and $\Ot_h(N^{\ell-1})$ time in total.
+When $\ell = 3$, viewing the three copies of $\{0,\ldots,N-1\}$ as disjoint vertex parts with adjacency matrices $Y_0, Y_1, Y_2$ gives a simple $3$-partite graph whose triangles correspond bijectively to the modular affine triples, with no conflation even when elements coincide across parts.
+\end{proof}
+
+\subsection{Proof of \texorpdfstring{\Cref{lem:box-listing}}{Lemma 5.3}: Deterministic XOR-Shift Box Listing}\label{subsec:box-listing-proof}
+
+Our proof of \Cref{lem:box-listing} adapts the hierarchical box-refinement and deterministic XOR-shift isolation framework of Bringmann and Gorbachev~\cite[Section~5 and Appendix~B]{BG26} to an arbitrary order $r \ge 3$ and any rational exponent $\alpha \in (0, 1]$ as a black-box reduction from any deterministic Boolean $r$-wise product oracle.
+
+\begin{proof}[Proof of \Cref{lem:box-listing}]
+Write $[a]_0 := \{0,\ldots,a-1\}$ throughout this proof.
+Let $s$ be the smallest power of two satisfying $s \ge N^{r/(r+\alpha)}$ (computed deterministically by binary search with integer powering).
+Since $N \ge 2$ is a power of two and $0 < r/(r+\alpha) < 1$, we have $2 \le s \le N$ and
+\begin{equation}\label{eq:box-s-bound}
+  \left(\frac{N}{s}\right)^r \;=\; \frac{N^r}{s^r} \;\le\; \frac{s^{r+\alpha}}{s^r} \;=\; s^\alpha.
+\end{equation}
+
+\paragraph{Hierarchical box refinement.}
+We iterate over power-of-two levels $L = s, 2s, 4s, \ldots, N$ (at most $\log_2 N + 1$ levels).
+At level $L$, partition $[N]_0^r$ into $L^r$ disjoint axis-aligned boxes indexed by $c \in [L]_0^r$, where box $c$ consists of all tuples $(N/L) c + \rho$ with $\rho \in [N/L]_0^r$ (operations coordinatewise).
+Call a box $c$ \emph{occupied} if it contains at least one solution $x \in [N]_0^r$ with $\prod_{i=1}^r Y_i(x_{-i}) = 1$.
+At level $L = s$, let the candidate set $C$ consist of all $s^r$ boxes.
+At every subsequent level $L > s$, let $C$ consist of the $2^r$ children of every occupied box found at level $L/2$; because occupied boxes are pairwise disjoint, there are at most $z$ occupied boxes at every level and hence $|C| \le 2^r z$ for every $L > s$.
+If $C = \varnothing$, terminate immediately.
+By induction on $L$, if we accurately determine which boxes in $C$ are occupied at each level, then no box outside $C$ is ever occupied, and at level $L = N$ the occupied boxes are precisely the $z$ solutions, each listed once.
+
+\paragraph{Batch occupancy queries via XOR shifts.}
+Fix a level $L \in \{s, 2s, \ldots, N\}$ and a power of two $b$ with $s \le b \le L$.
+Write each box index $c \in [L]_0^r$ uniquely as $c = b q + v$ with block index $q \in [L/b]_0^r$ and intra-block offset $v \in [b]_0^r$.
+Given a shift vector $e(q) \in [b]_0^r$ for every block $q \in [L/b]_0^r$, define the hash map $h : [L]_0^r \to [b]_0^r$ by coordinatewise bitwise XOR:
+\[
+  h(b q + v) \;:=\; v \oplus e(q) \in [b]_0^r.
+\]
+Within any fixed block $q$, the map $v \mapsto v \oplus e(q)$ is a bijection on $[b]_0^r$; hence distinct boxes in the same block never collide under $h$, and every image $y \in [b]_0^r$ has a unique preimage box in each block $q$.
+
+We claim that given the shifts $(e(q))$, one Boolean $r$-wise product query decides for every $y \in [b]_0^r$ whether at least one occupied box has image $y$, in time $\Ot(b^r)$.
+Indeed, let the inner index set be $W := [L/b]_0^r \times [N/L]_0^r$, of size
+\[
+  m \;:=\; |W| \;=\; \left(\frac{L}{b}\right)^r \left(\frac{N}{L}\right)^r \;=\; \left(\frac{N}{b}\right)^r \;\le\; \left(\frac{N}{s}\right)^r \;\le\; s^\alpha \;\le\; b^\alpha,
+\]
+using~\eqref{eq:box-s-bound} and $s \le b \le N$ (so $1 \le m \le b^\alpha$).
+For each coordinate $j \in \{1,\ldots,r\}$, each $y_j \in [b]_0$, and each inner index $w = (q, \rho) \in W$, define
+\[
+  g_j(y_j, w) \;:=\; \bigl(q_j b + (y_j \oplus e_j(q))\bigr) \cdot \frac{N}{L} + \rho_j \;\in\; [N]_0.
+\]
+Crucially, $g_j(y_j, w)$ depends only on $y_j$ and $w$ (not on $y_i$ for $i \neq j$, since the block $q$ and hence $e(q)$ are stored in the shared inner index $w$).
+Thus we can populate $r$ tables $X_1,\ldots,X_r : [b]_0^{r-1} \times W \to \{0,1\}$ by setting
+\[
+  X_i(y_{-i}, w) \;:=\; Y_i\bigl((g_j(y_j, w))_{j \neq i}\bigr).
+\]
+For a fixed $y \in [b]_0^r$ and $w = (q, \rho) \in W$, the tuple $x = (g_1(y_1, w),\ldots,g_r(y_r, w))$ is the point $(N/L) c + \rho$ in the unique box $c$ of block $q$ with $h(c) = y$, and conversely every point $x$ in every box with $h(c) = y$ arises from a unique $w = (q, \rho) \in W$.
+Hence $\bigvee_{w \in W} \bigwedge_{i=1}^r X_i(y_{-i}, w) = 1$ if and only if some occupied box has image $y$.
+Filling all $r$ tables touches $r b^{r-1} m \le r b^{r - 1 + \alpha} \le r b^r$ entries, and invoking the assumed Boolean $r$-wise product oracle takes $\Ot(b^r)$ time on $O(\log b)$-bit words.
+
+\paragraph{Choosing $b$ and deterministic shift isolation.}
+At the first level $L = s$, set $b = L = s$ with the zero shift $e(0) = 0$; one batch query decides all $s^r$ boxes in $\Ot(s^r)$ time.
+At any later level $L > s$ with candidate set $C \neq \varnothing$, let $b_0$ be the smallest power of two satisfying both $b_0 \ge s$ and $b_0^r \ge 2|C|$, and set $b := \min\{b_0, L\}$.
+Then $s \le b \le L$ is a power of two and $b^r \le b_0^r < 2^r \max\{s^r, 2|C|\} = O_r(s^r + z)$.
+If $b = L$, there is a single block $q = 0$, and one batch query with the zero shift decides every box in $C$.
+
+Suppose now that $b < L$, so $b = b_0$ and hence $b^r \ge 2|C|$.
+Initialize the set of undecided candidates $U := C$.
+Call a box $c \in U$ \emph{isolated} under shifts $(e(q))$ if no other box $c' \in C \setminus \{c\}$ satisfies $h(c') = h(c)$.
+For every isolated box $c \in U$, all other boxes mapping to $h(c)$ lie outside $C$ and are therefore empty; hence the batch query at $y = h(c)$ returns the exact occupancy of $c$.
+In each round while $U \neq \varnothing$, we deterministically compute shifts $(e(q))$ isolating at least $|U|/2$ boxes of $U$ from $C$, execute one batch query, scan $C$ to count image multiplicities in $O(b^r + |C|) = O(b^r)$ time, record the answers for all isolated boxes in $U$, and delete them from $U$ (while keeping all boxes in $C$ so previously decided boxes never mask remaining ones).
+At most $\lfloor \log_2 |C| \rfloor + 1 = O_r(\log N)$ rounds empty $U$.
+
+It remains to compute shifts $(e(q))$ isolating at least $|U|/2$ boxes of $U$ from $C$ deterministically in time $\Ot(b^r)$.
+Concatenate the $r$ coordinates of each image $h(c) \in [b]_0^r$ and shift $e(q) \in [b]_0^r$ into bitstrings of length $\ell_b := r \log_2 b$.
+For each block $q \in [L/b]_0^r$, let $C_q := \{c \in C : c = b q + v \text{ for some } v \in [b]_0^r\}$ and $U_q := U \cap C_q$ denote the subsets of $C$ and $U$ lying in block $q$.
+For every block $q$ with $C_q = \varnothing$, set $e(q) := 0$.
+Order the nonempty blocks $q$ (those with $C_q \neq \varnothing$) in a fixed sequence $q^{(1)}, \ldots, q^{(M_b)}$ (note $M_b \le |C|$ and also $(L/b)^r \le (N/b)^r \le b^\alpha \le b^r$).
+Call an ordered pair $(c, c') \in U \times C$ of boxes in \emph{distinct} blocks \emph{alive after $\pi$ bits} if the $\pi$-bit prefixes of $h(c)$ and $h(c')$ agree.
+Initially ($\pi = 0$), at most $|U||C|$ ordered pairs are alive.
+
+For $\pi = 1, 2, \ldots, \ell_b$, we decide the $\pi$-th shift bit $e_\pi(q^{(t)}) \in \{0, 1\}$ sequentially for $t = 1, \ldots, M_b$:
+\begin{itemize}
+  \item Maintain two zero-initialized frequency arrays $\mathrm{cnt}_U, \mathrm{cnt}_C$ indexed by $\{0,1\}^\pi$, recording the number of boxes of $U$ and of $C$ in already processed blocks $q^{(1)}, \ldots, q^{(t-1)}$ whose $\pi$-bit image prefix equals each $P \in \{0,1\}^\pi$.
+  \item When processing block $q = q^{(t)}$, for each trial bit $\beta \in \{0, 1\}$, compute the number of alive pairs crossing between block $q$ and the already processed blocks that remain alive if $e_\pi(q) = \beta$:
+  \[
+    \mathrm{surv}(\beta) \;:=\; \sum_{c \in U_q} \mathrm{cnt}_C\bigl(\mathrm{pref}_\pi(c, \beta)\bigr)
+    \;+\; \sum_{c' \in C_q} \mathrm{cnt}_U\bigl(\mathrm{pref}_\pi(c', \beta)\bigr),
+  \]
+  where $\mathrm{pref}_\pi(c, \beta)$ is the $\pi$-bit image prefix of $c$ under the already fixed first $\pi - 1$ shift bits of $q$ and trial $\pi$-th bit $\beta$.
+  Notice that if both $c, c'$ belong to $U$ (one in $q$, one in an earlier block), then $(c, c')$ is counted in the first sum and $(c', c)$ in the second, matching ordered pairs in $U \times C$ exactly.
+  \item Choose $e_\pi(q) \in \{0, 1\}$ minimizing $\mathrm{surv}(\beta)$ (ties broken to $0$), and then add the $\pi$-bit prefixes of all boxes in $U_q$ and $C_q$ to $\mathrm{cnt}_U$ and $\mathrm{cnt}_C$.
+\end{itemize}
+Every ordered pair $(c, c') \in U \times C$ in distinct blocks that is alive after $\pi - 1$ bits is tested exactly once during pass $\pi$ (at the later of its two blocks).
+Since the earlier block's $\pi$-th bit is already fixed, $\beta = 0$ and $\beta = 1$ flip the $\pi$-th image bit of the box in block $q$, so exactly one choice of $\beta$ keeps the pair alive.
+Choosing the smaller of $\mathrm{surv}(0)$ and $\mathrm{surv}(1)$ therefore ensures that the number of alive pairs at least halves at every bit $\pi$.
+After all $\ell_b = r \log_2 b$ bits, the number of alive ordered pairs $(c, c') \in U \times C$ in distinct blocks is at most
+\[
+  \frac{|U||C|}{2^{\ell_b}} \;=\; \frac{|U||C|}{b^r} \;\le\; \frac{|U|}{2}.
+\]
+Because boxes in the same block never share an image, every non-isolated box $c \in U$ participates as the first coordinate of at least one alive pair $(c, c')$; hence at most $|U|/2$ boxes in $U$ are non-isolated, so at least $|U|/2$ boxes of $U$ are isolated.
+Clearing $\mathrm{cnt}_U, \mathrm{cnt}_C$ of size $2^\pi \le b^r$ and scanning all boxes of $C$ takes $O(b^r + |C|) = O(b^r)$ time per bit $\pi$, hence $O(b^r \log b + (L/b)^r) = \Ot(b^r)$ time per round.
+
+\paragraph{Total complexity.}
+Across all $O(\log N)$ levels and $O_r(\log N)$ rounds per level, we have $b^r = O_r(s^r + z)$ and $s^r = O_r(N^{r^2/(r+\alpha)})$.
+The input table size $r N^{r-1}$ is absorbed because $\alpha \le 1$ gives $r^2/(r+\alpha) \ge r^2/(r+1) > r - 1$.
+Since $2 \le b \le N$ and pair counts are bounded by $N^{2r}$, all counters, prefixes, and addresses fit in $O_r(\log N)$ bits (hence $O(\log N)$ bits for fixed $r$).
+Summing over all levels yields total deterministic time $\Ot(N^{r^2/(r+\alpha)} + z)$.
+\end{proof}

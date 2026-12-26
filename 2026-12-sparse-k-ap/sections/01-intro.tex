@@ -1,0 +1,179 @@
+% ==============================================================================
+\section{Introduction}\label{sec:intro}
+% ==============================================================================
+
+Detecting fixed-length arithmetic progressions in finite sets of integers is a classic meeting point of additive combinatorics and fine-grained algorithm design.
+Given an integer $k \ge 3$ and a finite set $A \subseteq \Z$ of $n$ distinct integers, a (nontrivial) \emph{$k$-term arithmetic progression} ($k$-AP) in $A$ is a sequence $a, a+d, \ldots, a+(k-1)d \in A$ with $d \in \Z_{>0}$.
+Any two candidate terms $a_0 < a_1$ in $A$ uniquely determine $d = a_1 - a_0$ and all remaining terms $a_i = a_0 + i d$; sorting $A$ and sweeping $a_1 > a_0$ while advancing $k - 2$ monotone pointers for $a_0 + i(a_1 - a_0)$ ($2 \le i < k$) across the sorted array for each fixed $a_0 \in A$ yields a classical deterministic $O_k(n^2)$-time algorithm.
+For $k = 3$, the problem is equivalent under subquadratic ($n^{o(1)}$-overhead) reductions to \threeSUM~\cite{DGS20} (see~\cite{GO95}), and after decades of polylogarithmic improvements~\cite{BDP08,GP18,Cha20}, Alman and Vassilevska Williams~\cite{AVW26} recently broke the quadratic barrier by giving a deterministic $O(n^{1.9992})$-time algorithm for \threeSUM\ on polynomially bounded integers.
+
+For $k \ge 4$, however, the algorithmic landscape splits sharply between two parameterizations emphasized by Dutta, Polak, and Schmidt~\cite{DPS26}:
+\begin{itemize}
+  \item \textbf{Dense \kAP} (parameterized by the universe bound $U$, with $A \subseteq \{0,\ldots,U\}$): Dudek, Fischer, Gokaj, Jin, K\"unnemann, Mao, and Red\v{z}i\'c~\cite{DFGJKMR26} introduced the $k$-AP Hypothesis, conjecturing that $O(U^{2-\eps})$ time is impossible for fixed $k \ge 4$, and reduced dense \kAP\ to $(k, k-1)$-hyperclique detection on $O(U^{2/k})$ vertices per part. Subsequent refutations of the Hyperclique Hypothesis~\cite{Fis26,ALPPW26} (and~\cite{CIMY26} for $3$-uniform hypercliques, giving $k = 4$) together with the rectangular $k$-wise matrix multiplication framework of Bringmann and Gorbachev~\cite{BG26} yielded truly subquadratic algorithms running in time $O(U^{2-\eta_k})$ for every fixed $k \ge 4$ (in particular, $O(U^{1.9202})$ for $k = 4$~\cite{BG26}).
+  \item \textbf{Sparse \kAP} (parameterized by the input cardinality $n = |A|$, with $A \subseteq \{0,\ldots,\lfloor n^c \rfloor\}$ for an arbitrary fixed constant $c \ge 1$): as highlighted by Dutta, Polak, and Schmidt~\cite[Section~1 and Problem~3.1]{DPS26}, dense $O(U^{2-\eta_k}) = O(n^{c(2-\eta_k)})$ bounds fail to be truly subquadratic as soon as $c \ge 2/(2-\eta_k)$ (and become superquadratic for $c > 2/(2-\eta_k)$). Thus, for every fixed $k \ge 4$ and general polynomial universes $\{0,\ldots,\lfloor n^c \rfloor\}$, no algorithm faster than the classical $O_k(n^2)$ baseline was known.
+\end{itemize}
+
+The sparse setting also confronts a fundamental obstacle that does not arise in \threeSUM\ or dense \kAP.
+A natural first idea is to compress $A \subseteq \{0,\ldots,\lfloor n^c \rfloor\}$ modulo a carefully chosen modulus $M = \Theta(n^{1+\delta})$ so that the dense regime applies.
+In \threeSUM\ detection~\cite{FKP24}, if a modulus $M$ produces unexpectedly many solutions to $a + b \equiv c \pmod M$, one can safely declare a yes-instance because every true triple is a solution.
+By contrast, a sparse \fourAP\ instance with \emph{zero} $4$-APs can easily contain $\Theta(n^2)$ genuine integer $3$-APs (whose fourth term is missing from $A$), and in \emph{exact counting} or \emph{detection} of $k$-APs, listing all modular solutions modulo $M$ would spend $\Theta(n^2)$ time whenever the input contains quadratically many true progressions (or quadratically many true $3$-term subprogressions).
+Furthermore, Dutta, Polak, and Schmidt~\cite[Section~2.2]{DPS26} observed that extending their small-universe collinearity algorithm from $k = 3$ to $k \ge 4$ runs directly into an even more general sparse arithmetic primitive: detecting $k$-term progressions with \emph{instance-dependent prescribed step-widths} in $\Z^2$, noting that ``to the best of our knowledge, this variant is not known and does not easily reduce to ordinary $k$-AP.''
+
+In this paper, we resolve the sparse \kAP\ problem affirmatively and deterministically for every fixed $k \ge 4$ and $c \ge 1$—not merely for detection, but for exact counting, variable-position multichromatic vector patterns with witness extraction, and additive output-sensitive listing.
+
+\subsection{Our Results}\label{subsec:results}
+
+All algorithms in this paper are deterministic and operate on the standard word RAM with $O(\log n)$-bit words (all allocated memory addresses fit in $(3 + o(1))\log_2 n = O(\log n)$ bits with an absolute constant, while integer operands of $O_{k,C,D}(\log n)$ bits occupy $O_{k,C,D}(1)$ standard words for fixed parameters; see \Cref{subsec:model}).
+We write $\Ot_{k,C}(T)$ to suppress factors polylogarithmic in $n$ whose degree and hidden constants may depend on the subscripted parameters.
+
+\subsubsection*{Sparse $k$-AP Detection and Exact Counting}
+
+Our first main theorem settles the sparse \kAP\ question of~\cite{DPS26} across all fixed $k \ge 4$ and $c \ge 1$, with a polynomial savings exponent depending only on $k$ (independent of the universe exponent $c$).
+
+\begin{restatable}[Deterministic Truly Subquadratic Sparse \kAP\ Detection and Counting]{theorem}{thmsparsekap}\label{thm:sparse-kap}
+For every fixed integer $k \ge 3$, there exists a computable rational constant $\delta_k \in (0, 1/5]$ depending only on $k$ such that for every fixed real constant $c \ge 1$, there is a deterministic algorithm on an $O(\log n)$-bit word RAM that, given a set $A \subseteq \{0,\ldots,\lfloor n^c \rfloor\}$ of $n \ge 2$ distinct integers, computes the exact number of pairs $(a, d) \in \Z \times \Z_{>0}$ satisfying $a + i d \in A$ for all $0 \le i < k$ (and in particular decides whether a nontrivial $k$-AP exists in $A$) in time $\Ot_{k,c}(n^{2-\delta_k})$, hence in time $O_{k,c}(n^{2-\eps_k})$ with $\eps_k = \delta_k/2 > 0$.
+Specifically:
+\begin{enumerate}[label=(\roman*)]
+  \item Using the rectangular $r$-wise matrix multiplication algorithm of Bringmann and Gorbachev~\cite[Theorems~1.1, 2.1, and~A.1]{BG26}, one obtains an explicit $\delta_k > 0$ for every $k \ge 3$; in particular, $\delta_4 = 1/9215$ (running time $\Ot_c(n^{2 - 1/9215})$ for $4$-AP counting and detection) and $\delta_3 = 2/13825$.
+  \item Completely self-contained (relying on no fast matrix multiplication and no external preprints), one may take $\delta_k = \delta_k^{\mathrm{sc}} := \eta_k^{\mathrm{sc}} / (3 - \eta_k^{\mathrm{sc}})$ with $\eta_k^{\mathrm{sc}} := \min\{2\gamma_{k-1}/k,\, 2\gamma_3/(3+\gamma_3)\}$ and $\gamma_r := (4 \cdot 264^{\lceil \log_2 r \rceil})^{-1}$; in particular, $\delta_4^{\mathrm{sc}} = 1/1{,}672{,}703$, $\delta_5^{\mathrm{sc}} = 1/2{,}090{,}879$, and $\delta_k^{\mathrm{sc}} = \Omega(k^{-1 - \log_2 264})$ for all $k \ge 3$.
+\end{enumerate}
+\end{restatable}
+
+Notice an intriguing synergy between parts~(i) and~(ii): for $k = 3$ and $k = 4$, exact counting only invokes $r$-wise rectangular multiplication for $r \le 3$ (specifically $r = 2$ and $r = 3$ for $k = 3$, and $r = 3$ alone for $k = 4$), where~\cite[Theorems~1.1 and~2.1]{BG26} supply the sharper exponents $\alpha_2 = 1/6$ and $\alpha_3 = 1/1536$ (giving $\delta_4 = 1/9215$).
+For every $k \ge 5$, however, the unoptimized inductive exponent in~\cite[Theorem~A.1]{BG26} decays doubly exponentially in $k$, whereas our self-contained engine (\Cref{thm:self-contained-rwise}) gives an \emph{inverse-polynomial} exponent $\gamma_r = \Omega(r^{-\log_2 264})$ in $r$, thereby providing both a completely self-contained proof for all $k \ge 3$ and a strictly larger explicit savings exponent for all $k \ge 5$.
+
+\subsubsection*{General Multichromatic Affine Patterns and Vector Witnesses}
+
+\Cref{thm:sparse-kap} follows from a much more general sparse-to-dense exact-counting theorem supporting overlapping color classes and \emph{arbitrary instance-dependent} integer position parameters $t_0,\ldots,t_{k-1}$ (allowing rational slopes $d \in \Q$).
+To present both instantiations uniformly, we phrase the theorem parametrically over any deterministic short-inner-dimension $r$-wise $0$-$1$ multiplication primitive (defined formally in \Cref{subsec:rwise}).
+
+\begin{restatable}[Exact Counting of Sparse Multichromatic Affine Patterns]{theorem}{thmsparsecount}\label{thm:sparse-count}
+Fix an integer $k \ge 3$. Suppose there exist computable rational constants $\alpha_3, \alpha_{k-1} \in (0, 1]$ such that for $r \in \{3, k-1\}$, every exact integer $r$-wise product of $0$-$1$ tables of shape $(b,\ldots,b,m)$ with $b \ge 2$ a power of two and $1 \le m \le b^{\alpha_r}$ can be computed deterministically in $\Ot_r(b^r)$ time on an $O_r(\log b)$-bit word RAM. Set
+\[
+  \eta_k := \min\!\left\{\frac{2\alpha_{k-1}}{k},\; \frac{2\alpha_3}{3 + \alpha_3},\; \frac{1}{2}\right\}
+  \qquad\text{and}\qquad
+  \delta_k := \frac{\eta_k}{3 - \eta_k} \in \bigl(0, \tfrac{1}{5}\bigr].
+\]
+Then for every fixed real constant $C > 0$, there is a deterministic algorithm on an $O_{k,C}(\log n)$-bit word RAM that, given $n \ge 2$, pairwise distinct integers $t_0,\ldots,t_{k-1}$, and (possibly overlapping) integer sets $A_0,\ldots,A_{k-1}$ each of size at most $n$, with $|t_i| \le n^C$ and $|x| \le n^C$ for all $i$ and all $x \in A_i$, computes in time $\Ot_{k,C}(n^{2-\delta_k})$ the exact count
+\[
+  N \;=\; \#\Bigl\{(x_0,\ldots,x_{k-1}) \in \prod_{i=0}^{k-1} A_i \;:\; \exists\, a, d \in \Q,\; \forall i \in \{0,\ldots,k-1\},\; x_i = a + t_i d\Bigr\}.
+\]
+The positions $t_0,\ldots,t_{k-1}$ may vary arbitrarily with the input instance, and the count is ordered by position and includes constant tuples ($d = 0$).
+Here the hidden constants, polylogarithmic exponents, and word-length constants may also depend on the fixed rationals $\alpha_3, \alpha_{k-1}$ and the assumed $r$-wise product algorithms (and hence depend only on $k$ and $C$ once an engine such as \Cref{thm:bg-rwise} or \Cref{thm:self-contained-rwise} is fixed).
+\end{restatable}
+
+Using a linear radix encoding of $\Z^D$ into $\Z$ followed by binary search on the color classes, \Cref{thm:sparse-count} lifts immediately to fixed-dimension integer vectors, simultaneously supplying the variable-step-width vector primitive flagged as an open bottleneck in~\cite[Section~2.2]{DPS26}.
+
+\begin{restatable}[Fixed-Dimension Vector Affine Counting and Witness Extraction]{theorem}{thmvector}\label{thm:vector}
+Fix integers $k \ge 3$ and $D \ge 1$ and a real constant $C > 0$. Under the hypotheses of \Cref{thm:sparse-count} (with the same dependence of hidden constants and word lengths on $\alpha_3, \alpha_{k-1}$ and the assumed $r$-wise product algorithms), there is a deterministic algorithm on an $O_{k,D,C}(\log n)$-bit word RAM running in time $\Ot_{k,D,C}(n^{2-\delta_k})$ (hence $O_{k,D,C}(n^{2-\delta_k/2})$) that, given $n \ge 2$, pairwise distinct integers $t_0,\ldots,t_{k-1}$ (varying with the instance and in arbitrary order), and (possibly overlapping) sets $V_0,\ldots,V_{k-1} \subseteq \Z^D$ each of size at most $n$, with $|t_i| \le n^C$ and $\|x\|_\infty \le n^C$ for all $i$ and all $x \in V_i$, computes both of the following exact ordered-tuple counts and, whenever either count is positive, outputs a corresponding tuple $(x_0,\ldots,x_{k-1}) \in \prod_{i=0}^{k-1} V_i$ together with an exact rational parameter witness $(a, d) \in \Q^D \times \Q^D$:
+\begin{enumerate}[label=(\roman*)]
+  \item all $(x_0,\ldots,x_{k-1}) \in \prod_{i=0}^{k-1} V_i$ for which there exist $a, d \in \Q^D$ with $x_i = a + t_i d$ for all $0 \le i < k$;
+  \item all such tuples satisfying $d \neq 0$ (whose $k$ points $x_0,\ldots,x_{k-1}$ are automatically pairwise distinct).
+\end{enumerate}
+\end{restatable}
+
+\subsubsection*{Self-Contained $r$-Wise Product and Additive Output-Sensitive Listing}
+
+Our next two theorems remove all dependence on fast matrix multiplication and external preprints, while also upgrading detection and counting to \emph{additive output-sensitive full listing}.
+
+\begin{restatable}[Self-Contained Short-Inner-Dimension $r$-Wise Product]{theorem}{thmselfrwise}\label{thm:self-contained-rwise}
+Fix an integer $r \ge 2$, let $t := \lceil \log_2 r \rceil$, and define $\gamma_r := (4 \cdot 264^t)^{-1}$.
+There is a completely self-contained deterministic algorithm on an $O_r(\log N)$-bit word RAM that, given any power of two $N \ge 2$, any integer $1 \le m \le N^{\gamma_r}$, and any $r$ tables $X_i : \{0,\ldots,N-1\}^{r-1} \times \{0,\ldots,m-1\} \to \{0,1\}$ ($1 \le i \le r$), computes in time $\Ot_r(N^r)$ the exact integer values
+\[
+  T(x) \;=\; \sum_{u=0}^{m-1} \prod_{i=1}^r X_i(x_{-i}, u) \qquad \text{for all } x \in \{0,\ldots,N-1\}^r,
+\]
+where $x_{-i}$ omits the $i$-th coordinate of $x$.
+The algorithm uses only arithmetic in $\Z/(m+1)\Z$, greedy codebooks, coordinate swapping, and fast subset convolution, with no fast matrix multiplication.
+\end{restatable}
+
+\begin{restatable}[Self-Contained Additive Output-Sensitive Listing and Detection]{theorem}{thmlisting}\label{thm:listing}
+Fix an integer $k \ge 3$ and a real constant $C > 0$, and define
+\[
+  \gamma_j := \frac{1}{4 \cdot 264^{\lceil \log_2 j \rceil}},
+  \qquad
+  \eta_k^{\mathrm{list}} := \frac{2\gamma_k}{k + \gamma_k},
+  \qquad
+  \delta_k^{\mathrm{list}} := \frac{\eta_k^{\mathrm{list}}}{3 - \eta_k^{\mathrm{list}}} = \frac{2\gamma_k}{3k + \gamma_k}.
+\]
+There are completely self-contained deterministic algorithms on an $O_{k,C}(\log n)$-bit word RAM that, given $n \ge 2$, pairwise distinct integers $t_0,\ldots,t_{k-1}$, and (possibly overlapping) sets $A_0,\ldots,A_{k-1} \subseteq \Z$ of size at most $n$ each, with $|t_i| \le n^C$ and $|x| \le n^C$ for all $i$ and all $x \in A_i$, consider ordered tuples $x \in \prod_{i=0}^{k-1} A_i$ admitting $a, d \in \Q$ with $x_i = a + t_i d$ for all $i$ (with or without the optional constraint $d \neq 0$), and:
+\begin{enumerate}[label=(\roman*)]
+  \item decide whether at least one solution exists in time $\Ot_{k,C}(n^{2 - \delta_k^{\mathrm{list}}})$; and
+  \item list all $z$ solutions without repetition (without prior knowledge of $z$) in time $\Ot_{k,C}(n^{2 - \delta_k^{\mathrm{list}}} + z)$.
+\end{enumerate}
+For $k = 4$, one has $\delta_4^{\mathrm{list}} = 2/3{,}345{,}409$.
+In particular, for every fixed real constant $c \ge 1$ and every set $A \subseteq \{0,\ldots,\lfloor n^c \rfloor\}$ of $n \ge 2$ distinct integers (outputting nothing if $n < k$, and otherwise taking $t_i = i$, $A_i = A$, the constraint $d \neq 0$, and retaining only tuples with $x_1 > x_0$), all $z$ positive-difference $k$-APs of $A$ can be listed without repetition in deterministic time $\Ot_{k,c}(n^{2 - \delta_k^{\mathrm{list}}} + z)$.
+\end{restatable}
+
+\subsubsection*{Necessity of the Three Counting Calibrations}
+
+Finally, to clarify why our sparse-to-dense exact counting algorithm (\Cref{thm:sparse-count}) preserves multiplicities during modulus selection, enforces a minimum-removed-position rule on colliding buckets, and deduplicates plus filters false triples by extendable first-pair keys, we construct a single explicit $4$-position instance exhibiting all three failure modes simultaneously.
+
+\begin{restatable}[Joint Counterexample to Three Naive Counting Rules]{proposition}{propcounterexample}\label{prop:counterexample}
+Consider the $4$-position multichromatic affine counting problem with $\delta = 1/9215$, $B = \lceil n^{(1+\delta)/12} \rceil$, modulus $M$ equal to the product of $12$ distinct primes in $[B, 2B]$ avoiding all pairwise position differences $t_j - t_i$, and linear residuals
+\[
+  R_i(x, y, z) \;:=\; (t_1 - t_0)(z - x) - (t_i - t_0)(y - x)
+  \;=\; (t_1 - t_0) z - (t_1 - t_i) x - (t_i - t_0) y
+  \qquad (i \in \{2, 3\}).
+\]
+There exists a valid instance with $n = 58^{12}$, $t = (0, 59, 120, -1)$, sets $A_0, A_1, A_2, A_3 \subseteq \{0,\ldots,n^2\}$ of size at most $7$, and a uniquely forced modulus $M$ (independent of prime selection order) exhibiting all three of the following phenomena simultaneously:
+\begin{enumerate}[label=(\roman*)]
+  \item After deduplicating residues modulo $M$, the numbers of modular triples satisfying $R_i(x,y,z) \equiv 0 \pmod M$ are $4$ (for $i=2$) and $3$ (for $i=3$), both strictly smaller than the true integer triple count $5$ for each $i$, showing that deduplicated modular counts cannot preserve the constant offset needed for modulus scoring.
+  \item Removing every modular bucket of size at least $2$ from each color produces $4$ true integer solutions in which all $4$ positions are removed; counting solutions independently per removed position overcounts these $4$ solutions as $16$.
+  \item On the retained sets, there are $3$ false modular triples with $M \mid R_i$ and $R_i \neq 0$ (indexed by $i \in \{2,3\}$) yielding $2$ distinct first-pair keys $(x, y)$, yet only $1$ of those keys extends to a full spurious modular $4$-tuple. Thus subtracting either the raw false-triple count or the deduplicated key count without extendability checking produces an incorrect total.
+\end{enumerate}
+\end{restatable}
+
+\Cref{tab:comparison} summarizes how our algorithms compare with prior work across dense and sparse settings.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{5pt}
+  \caption{Comparison of deterministic running times for fixed-length arithmetic progressions and affine patterns. Here $n$ is the set size, $U$ is the universe bound, $c \ge 1$, $C > 0$, $k \ge 3$, and $D \ge 1$ are fixed constants, and $z$ is the output size. ``Self-contained'' indicates zero reliance on fast matrix multiplication or external preprints.}
+  \label{tab:comparison}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabular}{@{} >{\raggedright\arraybackslash}p{4.0cm} l >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.7cm} @{}}
+    \toprule
+    \textbf{Problem} & \textbf{Reference} & \textbf{Time bound} & \textbf{Notes} \\
+    \midrule
+    Dense \kAP\ ($k \ge 4$) & \cite{Fis26,ALPPW26,BG26} & $O(U^{2-\eta_k})$ & Universe-parameterized (\cite{CIMY26} for $k = 4$) \\
+    Dense \fourAP & \cite{BG26} & $O(U^{1.9202})$ & Balanced $3$-wise MM \\
+    Sparse \threeAP\ / \threeSUM & \cite{AVW26} & $O(n^{1.9992})$ & $k = 3$ only \\
+    Sparse \kAP\ ($k \ge 4$, $U \le n^c$) & Folklore / \cite{DPS26} & $O_k(n^2)$ & Prior best for general $c$ \\
+    \midrule
+    Sparse \fourAP\ exact count & \Cref{thm:sparse-kap}(i) & $\Ot_c(n^{2 - 1/9215})$ & Uses \cite{BG26} ($r = 3$) \\
+    Sparse \kAP\ exact count ($k \ge 3$) & \Cref{thm:sparse-kap}(ii) & $\Ot_{k,c}(n^{2 - \delta_k^{\mathrm{sc}}})$ & Self-contained, $\delta_k^{\mathrm{sc}} = \Omega(k^{-1-\log_2 264})$ \\
+    Variable-pos.\ $\Z^D$ count \& witness & \Cref{thm:vector} & $\Ot_{k,D,C}(n^{2-\delta_k})$ & Overlapping sets, $d \neq 0$ option \\
+    Sparse affine full listing ($k \ge 3$) & \Cref{thm:listing} & $\Ot_{k,C}(n^{2 - \delta_k^{\mathrm{list}}} + z)$ & Self-contained, $\delta_4^{\mathrm{list}} = 2/3{,}345{,}409$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Related Work}\label{subsec:related}
+
+\paragraph{Arithmetic progressions in combinatorics and algorithms.}
+Extremal questions on $k$-AP-free sets—starting with Behrend~\cite{Beh46}, Roth~\cite{Rot53}, and Szemer\'edi~\cite{Sze75}, and recently sharpened for $k = 3$ by Kelley and Meka~\cite{KM23}—have long inspired algorithmic analogues.
+In the sparse setting, Erickson~\cite{Eri99} gave deterministic $\Ot(n^2/k)$ algorithms when $k$ grows with $n$, while for fixed $k = 3$, polylogarithmic improvements over $O(n^2)$~\cite{BDP08,GP18,Cha20} culminated in the deterministic $O(n^{1.9992})$ algorithm for \threeSUM\ by Alman and Vassilevska Williams~\cite{AVW26}.
+For fixed $k \ge 4$, Dudek et al.~\cite{DFGJKMR26} formalized the dense $k$-AP Hypothesis ($A \subseteq \{0,\ldots,U\}$) and reduced it to $(k, k-1)$-hyperclique detection on $O(U^{2/k})$ vertices per part, connecting it to algebraic identity testing and to geometric problems via Fischer~\cite{Fis26b}.
+The subsequent refutations of the Hyperclique Hypothesis~\cite{Fis26,ALPPW26} (and~\cite{CIMY26} for the $3$-uniform / $4$-AP case) together with the unified rectangular $k$-wise matrix multiplication framework of Bringmann and Gorbachev~\cite{BG26} resolved dense \kAP\ in time $O(U^{2-\eta_k})$, leaving sparse \kAP\ for $k \ge 4$ over $\{0,\ldots,\lfloor n^c \rfloor\}$ open~\cite{DPS26}.
+Dutta, Polak, and Schmidt~\cite{DPS26} further gave a deterministic $n^{o(1)}$-overhead reduction from sparse \kAP\ to \kColl\ and a truly subquadratic algorithm for $3$-collinearity in $\{0,\ldots,\lfloor n^c \rfloor\}^2$ ($c < 3/2$), identifying variable-step-width \kAP\ in $\Z^2$ as a key missing ingredient for $k \ge 4$.
+
+\paragraph{Deterministic additive hashing and prime-product selection.}
+Randomized additive hashing modulo a random prime was introduced into fine-grained complexity by Baran, Demaine, and P\u{a}tra\c{s}cu~\cite{BDP08} and P\u{a}tra\c{s}cu~\cite{Pat10}.
+To derandomize such reductions, Chan and Lewenstein~\cite{CL15} and Chan and He~\cite{CH20} selected a modulus $M = \prod_j p_j$ as a product of smaller primes chosen greedily one by one to control pairwise collisions.
+Fischer, Kaliciak, and Polak~\cite{FKP24} extended this framework to control false \threeSUM\ triples using FFT-based scoring and obtained a deterministic universe reduction for \threeSUM.
+Our modulus selection (\Cref{thm:modulus}) adapts this greedy prime-product paradigm to simultaneously bound a weighted combination of same-color collisions and $(k-2)$ distinct three-variable linear residuals, while preserving exact multiplicities, avoiding all position differences so that every $t_j - t_i$ is a unit modulo $M$, and relying solely on elementary integer Toom-$8$ convolution~\cite{Too63}.
+
+\paragraph{Rectangular $k$-wise products, listing, and subset convolution.}
+The $k$-wise matrix product (also studied algebraically in~\cite{MB90} and algorithmically in~\cite{LVW18,BS21,ALPPW26}) was endowed with a rectangular short-inner-dimension regime by Bringmann and Gorbachev~\cite{BG26}, who combined Coppersmith's rectangular matrix multiplication~\cite{Cop82,Wil18} with shy hash functions to compute shape $(N,\ldots,N,N^{\alpha_r})$ in $\Ot_r(N^r)$ time, and introduced a hierarchical box-refinement and XOR-shift isolation reduction to achieve additive output-sensitive triangle and hyperclique listing~\cite{BG26} (building on the subgraph listing literature~\cite{VWX20,BG25}).
+Our self-contained engine (\Cref{thm:self-contained-rwise}) builds on the coordinate-exchange and disjoint-subset-convolution exact-summation framework of Kintali~\cite[Section~5, Lemma~5.1]{Kin26} together with fast ranked subset convolution~\cite{BHKK07}, streamlining the correction index to a single unconstrained subset to achieve an explicit inverse-polynomial exponent $\gamma_r = (4 \cdot 264^{\lceil \log_2 r \rceil})^{-1}$ for every fixed order $r \ge 2$.
+
+\subsection{Organization}\label{subsec:org}
+
+In \Cref{sec:overview}, we present a self-contained technical overview detailing why naive modular reductions fail, introducing our four core mechanisms, and showing how the exponents combine.
+In \Cref{sec:prelim}, we specify the word RAM model, recall the rectangular $r$-wise product theorem of~\cite{BG26}, and prove two elementary self-contained tools (Chebyshev's prime lower bound and exact Toom-$8$ polynomial multiplication).
+\Cref{sec:modulus} proves our deterministic prime-product modulus selection theorem.
+\Cref{sec:dense} develops the cyclic balanced CRT bijection and the deterministic XOR-shift listing reduction, establishing the dense modular interface.
+\Cref{sec:sparse} combines these ingredients to prove \Cref{thm:sparse-count,thm:sparse-kap,thm:vector} and \Cref{prop:counterexample}.
+\Cref{sec:self-contained} proves our self-contained rectangular $r$-wise product engine (\Cref{thm:self-contained-rwise}) and derives the self-contained additive output-sensitive listing and detection algorithms (\Cref{thm:listing}).
+We conclude with limitations and open problems in \Cref{sec:concluding}.
