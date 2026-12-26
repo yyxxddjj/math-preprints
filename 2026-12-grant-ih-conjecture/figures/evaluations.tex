@@ -1,0 +1,31 @@
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,>=Latex,
+    row/.style={draw=deepblue!50,fill=deepblue!3,rounded corners=1.5pt,
+                minimum height=7mm,minimum width=3.4cm},
+    flow/.style={->,draw=deepgreen,semithick}]
+\begin{scope}[shift={(0.25,0.12)},x={(1.03cm,0.11cm)},y={(0.28cm,0.96cm)}]
+  \fill[deepblue!5] (0,0)--(3,0)--(0,3)--cycle;
+  \foreach \i in {0,...,3}{
+   \pgfmathtruncatemacro{\m}{3-\i}
+   \draw[deepblue!35,thin] (0,\i)--(\m,\i) (\i,0)--(\i,\m);
+   \draw[deepblue!35,thin] (\i,0)--(0,\i);
+   \foreach \j in {0,...,\m}{\fill[deepblue] (\i,\j) circle[radius=1.9pt];}
+  }
+  \foreach \i/\j in {0/3,1/1,3/0}{
+   \fill[deepgreen] (\i,\j) circle[radius=2.7pt];
+   \node[above left,inner sep=2pt] at (\i,\j) {\scriptsize $(\i,\j)$};
+  }
+  \coordinate (p) at (0,3);
+  \coordinate (q) at (1,1);
+  \coordinate (r) at (3,0);
+\end{scope}
+\node[deepblue] at (1.9,4.1) {\bfseries Common marking};
+\node[deepblue] at (6.1,4.1) {\bfseries Evaluation};
+\node[deepblue] at (10.8,4.1) {\bfseries Arc marking};
+\foreach \point/\name/\yy in {p/{(0,3)}/3.1,q/{(1,1)}/1.8,r/{(3,0)}/0.5}{
+  \node[row] (a\point) at (6.1,\yy) {$P(v+A U\name)$};
+  \node[row,fill=deepgreen!3,draw=deepgreen!60] (b\point) at (10.8,\yy)
+                        {$P_{\name}(0)$};
+  \draw[flow] (\point) to[out=12,in=180] (a\point.west);
+  \draw[flow] (a\point.east)--(b\point.west);
+}
+\end{tikzpicture}

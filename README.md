@@ -99,6 +99,8 @@ These arguments recover or strengthen results from other work, including contemp
 
 #### Semiabelian varieties and integral points
 
+**Integral points of finite rank.** The [revised Grant–Ih preprint](2026-12-grant-ih-conjecture/) treats the full division group of a finitely generated subgroup. [Theorem 1.1](2026-12-grant-ih-conjecture/sections/intro.tex#L40-L51) requires one common translation for all components of the divisor. The converse allows a fixed enlargement of the set of places.
+
 | Topic | Result in QEG III | Theorem |
 |---|---|---|
 | **Elliptic and semiabelian lifting** | A single correction realizes all tests. The paper gives sharp bounds on the total logarithmic length of integer relations and on the dimensions of algebraic and torsion translates, including non-split extensions. | [1.1](2026-12-semiabelian-exponential-geometry/sections/01-intro.tex#L34-L46) · [1.3](2026-12-semiabelian-exponential-geometry/sections/01-intro.tex#L65-L86) |
@@ -146,6 +148,7 @@ These arguments recover or strengthen results from other work, including contemp
 | 2026-12-15 (rev. 12-15) | **Quantitative Exponential Geometry and Exact Computation** (QEG II) | Computational Algebra / Transcendence Theory | [PDF](2026-12-quantitative-exponential-geometry/quantitative-exponential-geometry-en.pdf) · [TeX](2026-12-quantitative-exponential-geometry/main.tex) · [ZIP](2026-12-quantitative-exponential-geometry/QEG-II-source.zip) |
 | 2026-12-15 (rev. 12-15) | **Quantitative Exponential Geometry on Semiabelian Varieties: Exact Lifting, Logarithmic Equidistribution and Integral Torsion Points** (QEG III) | Arithmetic Geometry / Transcendence Theory / Algorithms | [PDF](2026-12-semiabelian-exponential-geometry/semiabelian-exponential-geometry-en.pdf) · [TeX](2026-12-semiabelian-exponential-geometry/main.tex) · [ZIP](2026-12-semiabelian-exponential-geometry/QEG-III-source.zip) |
 | 2026-12-15 (rev. 12-15) | **Determinant Approximation in Virtually Polycyclic Groups: A Complete Dichotomy and Exact Heisenberg Limits** | $L^2$-Invariants / Number Theory / Group Theory | [PDF](2026-12-virtually-polycyclic-determinants/virtually-polycyclic-determinants-en.pdf) · [TeX](2026-12-virtually-polycyclic-determinants/main.tex) |
+| 2026-12-15 (rev. 12-25) | **Integral division points on semiabelian varieties** | Arithmetic Geometry / Diophantine Approximation | [PDF](2026-12-grant-ih-conjecture/grant-ih-conjecture-en.pdf) · [TeX](2026-12-grant-ih-conjecture/main.tex) · [ZIP](2026-12-grant-ih-conjecture/grant-ih-conjecture-en-source.zip) |
 | 2026-12-15 (rev. 12-16) | **Algebraic Independence of Semiabelian Logarithms of Dense Cyclic Generators and a Five-Dimensional Counterexample** | Transcendence Theory / Arithmetic Geometry | [PDF](2026-12-semiabelian-logarithm-independence/semiabelian-logarithm-independence-en.pdf) · [TeX](2026-12-semiabelian-logarithm-independence/Algebraic-Independence-of-Semiabelian-Logarithms.tex) |
 | 2026-12-16 | **An Explicit Power Lower Bound for Gaps Between Three Powerful Numbers** | Number Theory / Diophantine Approximation / Algorithms | [PDF](2026-12-erdos-powerful-gaps/erdos-powerful-gaps-en.pdf) · [TeX](2026-12-erdos-powerful-gaps/main.tex) |
 | 2026-12-18 | **Counterexamples to Lück's Torsion Approximation Conjectures on Closed Seven-Manifolds and Equivalence with Determinant Approximation** | $L^2$-Invariants / Geometric Topology / Spectral Geometry | [PDF](2026-12-luck-torsion-counterexample/luck-torsion-counterexample-en.pdf) · [TeX](2026-12-luck-torsion-counterexample/main.tex) |
@@ -299,6 +302,13 @@ These arguments recover or strengthen results from other work, including contemp
 - **Upstream references** — Table 1 summarizes the tools entering each result: the negative/Heisenberg/hyperbolic results (Theorem 1.4 and reverse implications of Theorem 1.2) are elementary and self-contained; the qualitative positive direction (Theorems 1.3, 1.5, 1.6 and `(i) => (ii)` of Theorem 1.2) cites the varying-field three-term $abc$ inequality (Theorem 2.1) from OpenAI's December 11, 2026 preprint *Vojta's Conjecture and Strong Bombieri–Lang*; and the uniform power-saving rate (Theorem 1.7) cites QEG I ([`2026-12-quantitative-schanuel`](2026-12-quantitative-schanuel/), Theorem 1.2(i)–(ii)).
 - **AI disclosure** — Large language model agents were used during proof exploration, intermediate verification checks, and manuscript drafting under human mathematical oversight and responsibility.
 - **Files** — [PDF, 74 pages](2026-12-virtually-polycyclic-determinants/virtually-polycyclic-determinants-en.pdf) · [LaTeX source](2026-12-virtually-polycyclic-determinants/)
+
+### Integral division points on semiabelian varieties
+- **Authors** — Kun He and Wenjie Jian
+- **History** — First posted on 2026-12-15, [withdrawn on 2026-12-24](https://github.com/yyxxddjj/math-preprints/commit/ab014dd3761aa37d92f497dc609db72bf541b491) and replaced on 2026-12-25.
+- **Main theorem** — The paper gives a proof of [Grant and Ih's Conjecture 1.1](https://math.colorado.edu/~grant/publications/compositio.pdf#page=3) for semiabelian varieties over number fields. It also proves a converse after enlarging the set of places.
+- **Revision** — The new proof treats directions separately on conditional Galois distributions and realizes each finite set of local comparisons on a single level. The [revision note](2026-12-grant-ih-conjecture/#revision-and-verification) describes the external inputs and the use of AI. The manuscript has not undergone external peer review or formal verification.
+- **Files** — [PDF, 233 pages](2026-12-grant-ih-conjecture/grant-ih-conjecture-en.pdf) · [LaTeX sources](2026-12-grant-ih-conjecture/) · [Source ZIP](2026-12-grant-ih-conjecture/grant-ih-conjecture-en-source.zip)
 
 ### Algebraic Independence of Semiabelian Logarithms of Dense Cyclic Generators and a Five-Dimensional Counterexample
 - **Authors** — Kun He and Wenjie Jian
