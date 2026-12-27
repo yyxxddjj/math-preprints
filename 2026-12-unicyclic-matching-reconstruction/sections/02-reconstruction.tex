@@ -1,0 +1,128 @@
+\section{Recovering the polynomial from its deck}\label{sec:recover}
+
+Summing the cards recovers all terms involving $x$. We show that
+the weights in \eqref{eq:tanh} let us use \cref{thm:range} for the remaining term.
+
+\subsection{The missing coefficient}
+
+Write $n=|V(G)|$ and abbreviate the card $F_c(G-v)$ to $D_v$.
+Each cover whose nonsingleton components occupy $2k$ vertices contributes
+a multiple of $x^{n-2k}y^k$. In particular,
+\[
+ F_c(G)=\sum_{k=0}^{\lfloor n/2\rfloor} f_k(G)\,x^{n-2k}y^k .
+\]
+Differentiating with respect to $x$ marks a singleton and removes
+its weight. Removing the marked vertex $v$ gives a cover of $G-v$,
+and inserting $v$ as a marked singleton reverses this operation. Thus
+\begin{equation}\label{eq:derivative}
+  \partial_x F_c(G)=\sum_v D_v,\qquad
+  f_k(G)=\frac{1}{n-2k}\sum_v [x^{n-1-2k}y^k]D_v
+       \quad (2k<n).
+\end{equation}
+This is the singleton case of the cover identity in
+\cite[Theorem~2.2]{MA}. It determines the polynomial in odd order.
+For even $n$, the remaining coefficient $f_{n/2}(G)$ is $P_c(G)$.
+In particular,
+\[
+  P_{\avc}(G)=\frac{1}{n!}\sum_\lambda \det B_\lambda
+     =\frac{1}{n!}\sum_\lambda \operatorname{Pf}(B_\lambda)^2 .
+\]
+
+There are two other useful interpretations of card coefficients.
+For $n\ge3$ a term with just one power of $y$ uses a single edge. Hence
+\begin{equation}\label{eq:degree}
+  |E(G)|= f_1(G), \qquad
+  \deg_G(v)=f_1(G)-[x^{n-3}y]D_v .
+\end{equation}
+In particular, each card reveals the degree of the deleted vertex.
+For even $n\ge2$, specifying the unique singleton $w$ on a card gives
+\begin{equation}\label{eq:two}
+  L_c(G,v)=\sum_{w\ne v}P_c(G-\{v,w\}).
+\end{equation}
+This sum is available as a single coefficient. We never need the
+individual polynomials after two deletions as input.
+
+\subsection{The weights of the labelling average}
+
+We check the normalization in \eqref{eq:tanh}, using $x=w_1$ and $y=w_2$
+as in \cite[Theorem~6.3, pp.~22--23]{MA}, and bound the weights in the same calculation.
+
+\begin{lemma}\label{lem:weights}
+The cycle weights in \eqref{eq:tanh} satisfy
+$1<2+c^\ast_{2j}<j$ for all $j\ge2$.
+\end{lemma}
+
+\begin{proof}
+In a nonzero determinant term, fixed points give $x$ and transpositions
+give $y$. A permutation cycle of length $k\ge3$ uses edges of $G$.
+Its entries multiply to $s^k(-1)^d$, where $d$ counts decreases of the
+label around the cycle. Reversing the direction replaces $d$
+by $k-d$. Odd cycles cancel in pairs. For even $k$ the permutation
+cycle has sign $-1$, so its two directions together give
+$-2(-1)^d y^{k/2}$. On disjoint vertex sets the relative label orders
+are independent and uniform, as one sees by assigning independent
+continuous uniform random numbers and ranking them.
+
+Let $b_m$ be the expected value of $(-1)^{\mathrm{des}(\pi)}$ for a
+uniform permutation $\pi$ of $m\ge1$ symbols, where $\mathrm{des}$
+counts descents at successive positions. Starting the traversal of a
+cycle at its largest label gives one initial decrease, the descents of a
+uniform permutation of the other $k-1$ labels and a final increase.
+For even $k$ the averaged weight is therefore $2b_{k-1}y^{k/2}$.
+
+We have $b_1=1$. In a permutation of size $m\ge2$, split the word
+at its largest symbol. The two end positions contribute $-b_{m-1}$
+and $b_{m-1}$, which cancel. If the two remaining parts
+have positive lengths $a,b$, their relative orders are independent
+and there is one extra descent from the maximum. Averaging over the position of the maximum gives
+\[
+   m b_m=-\sum_{\substack{a+b=m-1\\a,b\ge1}} b_a b_b .
+\]
+Consequently $B(z)=\sum_{m\ge1}b_m z^m$ satisfies $B'=1-B^2$ and
+$B(0)=0$. The unique formal solution is $\tanh z$, which proves
+\eqref{eq:tanh}. For $m=2j-1\ge3$, oddness of $\tanh z$ leaves only $j-1$
+pairs of odd indices in the sum.
+Since $|b_m|\le1$, we obtain
+\[
+  |b_{2j-1}|\le\frac{j-1}{2j-1}<\frac12 .
+\]
+Thus $1<2+c^\ast_{2j}<3$, which suffices for $j\ge3$. For $j=2$ the
+recurrence gives $b_3=-1/3$, so $2+c^\ast_4=4/3<2$.
+\end{proof}
+
+\subsection{The reconstruction rule}
+
+\reconstruction*
+
+\begin{proof}[Proof of \cref{thm:main} using \cref{thm:range}]
+Read $n$ from the number of cards and use \eqref{eq:derivative} for
+all $2k<n$. We may now assume $n$ is even. If $n=2$, the only graph
+under the stated promise is a single edge, and its polynomial is $x^2+y$.
+Otherwise compute the degrees by \eqref{eq:degree}.
+
+If a degree is one, $G$ lies in $\Gclass$ under either promise.
+By \cref{lem:weights,thm:range}, the missing coefficient is given by
+\eqref{eq:minimumintro}. If no degree is one, $G$ is connected unicyclic,
+with $n$ edges and minimum degree at least two. The degree sum $2n$
+forces every degree to be two, so $G=C_n$. Its covers without singletons
+are its two perfect matchings and the whole cycle. Hence the coefficient
+is $2+c^\ast_n$. These steps use only the polynomials and their
+multiplicities.
+\end{proof}
+
+\paragraph{Other weights.}
+For any fixed $c$ in the range of \cref{thm:range}, the same algorithm
+recovers $F_c(G)$ on the union in \cref{thm:main}. The rule for a bare
+even cycle uses the known coefficient $2+c_n$.
+
+\paragraph{Cost for the labelling average.}
+Summing all card coefficients and computing $b_1,\ldots,b_{n-1}$ by
+the recurrence take $O(n^2)$ arithmetic operations. The degree test and
+the minimum use $O(n)$ comparisons. With reduced rational input these
+operations involve integers of $O(n\log n)$ bits. Indeed, each card
+coefficient has denominator dividing $(n-1)!$ and absolute value at most
+$(n-1)!$ by the determinant expansion. We may sum on that common
+denominator. Similarly $b_m$ has denominator dividing $m!$ by its
+permutation interpretation. Each product $b_a b_b$ in the recurrence
+can use denominator $(m-1)!$, since $a+b=m-1$ and $a!\,b!$ divides
+$(m-1)!$. As $|b_m|\le1$, these sums also have numerators of $O(n\log n)$ bits.

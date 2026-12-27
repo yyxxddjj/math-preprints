@@ -1,0 +1,222 @@
+\section{The minimum formula for real cycle weights}\label{sec:alternating}
+
+The proof separates the role of the leaf from the role of the cycles.
+Let $u$ be a leaf with neighbour $v$. Every cover without singletons
+uses $uv$, since a leaf lies on no cycle. In $G-v$ the vertex $u$ is
+isolated, so any cover with one singleton must use $u$ as that singleton.
+For even $n$ this gives
+\begin{equation}\label{eq:leaf}
+  P_c(G)=P_c(G-\{u,v\})=L_c(G,v)
+\end{equation}
+for every graph and every choice of weights. To justify taking the minimum,
+we have to bound the coefficient on \emph{every} other card.
+
+\subsection{A product over alternating cycles}
+
+For a perfect matching $M$ of $H$, write $\ac_H(M)$ for the set of
+simple cycles whose edges alternate between $M$ and its complement.
+Write $q(C)=2+c_{|C|}$ for an even cycle $C$.
+
+\begin{lemma}[Factorization]\label{lem:factor}
+Let $H\in\Gclass$. If $H$ has no perfect matching then $P_c(H)=0$.
+Otherwise, for every perfect matching $M$ of $H$,
+\begin{equation}\label{eq:product}
+  P_c(H)=\prod_{C\in\ac_H(M)}q(C).
+\end{equation}
+The product over an empty set is one.
+\end{lemma}
+
+\begin{proof}
+Refining each cycle of a singleton-free cover into either of its
+two alternating matchings produces a perfect matching. This proves
+the first assertion.
+
+Fix $M$. At any vertex of an $M$-alternating cycle the incident edge
+of $M$ belongs to the cycle. Hence two members of $\ac_H(M)$ meeting
+at a vertex would share an edge, which is impossible for distinct
+even cycles in $\Gclass$. Recall the symmetric difference argument
+for perfect matchings \cite[Section~2.1]{EMHTW}. For another perfect
+matching $N$, each vertex of positive degree in $M\triangle N$ has
+one incident edge from each matching. The components with edges are
+therefore cycles alternating for both matchings. In particular, $N$
+agrees with $M$ except for switches along a subset of $\ac_H(M)$.
+Conversely, any subset can be switched since the cycles are disjoint.
+
+Now take a cover without singletons and refine it to $N$. Each cycle
+component $D$ of the original cover is $N$-alternating. If it meets
+a cycle of $M\triangle N$, the two are $N$-alternating and so must
+coincide. If it meets none, then $M$ agrees with $N$ at all its
+vertices. In either case $D$ belongs to $\ac_H(M)$.
+
+It follows that each cover is specified uniquely by using $M$ outside
+$\ac_H(M)$ and making one of three choices on each of its cycles.
+We may keep the matching edges, switch them, or use the whole cycle.
+Conversely all such choices give covers. Their weights at $y=1$ on
+one cycle are $1,1,c_{|C|}$, respectively, giving \eqref{eq:product}.
+\end{proof}
+
+The formula has a useful consequence for the sign. Every induced
+subgraph of a graph in $\Gclass$ still belongs to $\Gclass$. If
+$q(C)\ge0$ for all even cycles, every summand in \eqref{eq:two} is
+nonnegative. If all these factors are positive, the summand is
+positive exactly when the corresponding subgraph has a perfect matching.
+
+\subsection{Keeping the other factors}
+
+Fix a nonempty even-order graph $G\in\Gclass$ and a perfect matching
+$M$. Write $M(v)$ for the mate of $v$ and $\ac=\ac_G(M)$. For each
+$v$ we select terms of \eqref{eq:two} whose values are known exactly.
+
+% Keep the hyperlink target with the lemma below the six-cycle diagram.
+\newpage
+\begin{lemma}[Two deletions]\label{lem:deletion}
+If $v$ lies on no member of $\ac$, then
+\begin{equation}\label{eq:off}
+ P_c(G-\{v,M(v)\})=P_c(G).
+\end{equation}
+If $v$ lies on $C\in\ac$, then for each vertex $w$ in the opposite
+bipartition class of the cycle $C$,
+\begin{equation}\label{eq:on}
+ P_c(G-\{v,w\})=\prod_{D\in\ac\setminus\{C\}}q(D).
+\end{equation}
+The bipartition is taken on $C$ alone.
+\end{lemma}
+
+\begin{proof}
+In the first case $M(v)$ also lies on no member of $\ac$, since any
+alternating cycle through $M(v)$ would contain $vM(v)$. Restrict $M$
+to the remaining graph. All of $\ac$ survives, and every cycle
+alternating for the restriction already alternated for $M$. This gives
+\eqref{eq:off} by \cref{lem:factor}.
+
+In the second case the two arcs between $v$ and $w$ have odd edge
+lengths. Their interiors are paths of even order, possibly empty.
+Match consecutive vertices on each path and retain $M$ off $C$,
+giving a perfect matching $N$ of $G-\{v,w\}$.
+Every member of $\ac\setminus\{C\}$ survives and is $N$-alternating.
+
+Suppose a new $N$-alternating cycle meets a surviving vertex of $C$.
+It contains the $N$-edge at this vertex, which is an edge of $C$.
+The new cycle is distinct from $C$ because it avoids $v$. This contradicts
+the defining property of $\Gclass$ in the original graph. Away from $C$,
+the matching was unchanged. Thus the alternating cycles of $N$ are
+exactly $\ac\setminus\{C\}$, proving \eqref{eq:on}.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+    vert/.style={circle,inner sep=0pt,minimum size=4.6pt,fill=Ink},
+    pair/.style={Matched,line width=2.25pt,line cap=round},
+    remaining/.style={Ink!65,line width=.75pt},
+    gone/.style={Ink!35,densely dashed,line width=.6pt},
+    font=\small]
+  \foreach \panel/\choice/\tag in {0/-1/{M},1/1/{w=1},2/3/{w=3},3/5/{w=5}} {
+    \begin{scope}[xshift=\panel*3.65cm]
+      \foreach \k in {0,...,5} {
+        \coordinate (v\k) at ({90-60*\k}:.93);
+      }
+      \draw[gone] (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--cycle;
+      \ifnum\panel=0
+        \draw[remaining] (v0)--(v1)--(v2)--(v3)--(v4)--(v5)--cycle;
+        \draw[pair] (v0)--(v1) (v2)--(v3) (v4)--(v5);
+      \fi
+      \ifnum\panel=1
+        \draw[remaining] (v2)--(v3)--(v4)--(v5);
+        \draw[pair] (v2)--(v3) (v4)--(v5);
+      \fi
+      \ifnum\panel=2
+        \draw[pair] (v1)--(v2) (v4)--(v5);
+      \fi
+      \ifnum\panel=3
+        \draw[remaining] (v1)--(v2)--(v3)--(v4);
+        \draw[pair] (v1)--(v2) (v3)--(v4);
+      \fi
+      \foreach \k in {0,...,5} {
+        \pgfmathtruncatemacro{\isgone}{(\panel>0)&&((\k==0)||(\k==\choice))}
+        \ifnum\isgone=1
+          \draw[Deleted,line width=1.3pt] (v\k) +(-.09,-.09) -- +(.09,.09)
+                                            +(-.09,.09) -- +(.09,-.09);
+        \else
+          \node[vert] at (v\k) {};
+        \fi
+        \ifnum\k=0
+          \node[Ink] at (90:1.25) {$v$};
+        \else
+          \node[Ink] at ({90-60*\k}:1.24) {$\k$};
+        \fi
+      }
+      \node[DarkBlue] at (0,-1.8) {$\tag$};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{The three terms selected by \cref{lem:deletion} on a six-cycle.
+Heavy edges form a matching. Crosses mark the deleted vertex $v$ and the
+singleton $w$ of its card. Taking $w=3$ uses neither neighbour of $v$.
+In all three cases the matching outside the cycle stays fixed.}
+\label{fig:six}
+\end{figure}
+
+\begin{proposition}[Card inequality and equality]\label{prop:tight}
+Suppose $0\le2+c_{2j}\le j$ for every $j\ge2$.
+For any nonempty even-order graph $G\in\Gclass$ and any $v\in V(G)$,
+we have $L_c(G,v)\ge P_c(G)$. If $G$ has a perfect matching and
+$0<2+c_{2j}<j$ for every $j\ge2$, then
+\[
+ L_c(G,v)=P_c(G)\quad\Longleftrightarrow\quad
+ v\text{ has a neighbour of degree one}.
+\]
+\end{proposition}
+
+\begin{proof}
+If $G$ has no perfect matching then $P_c(G)=0$ and the claim follows
+from nonnegativity in \eqref{eq:two}. Otherwise fix $M$ as above.
+Off the alternating cycles, the single term \eqref{eq:off} suffices.
+On an alternating cycle $C$ of length $2j$, the $j$ possible vertices
+$w$ in \cref{lem:deletion} give distinct terms. With
+$R=\prod_{D\in\ac\setminus\{C\}}q(D)$ we obtain
+\begin{equation}\label{eq:inequality}
+   L_c(G,v)\ \ge\ jR\ \ge\ q(C)R=P_c(G).
+\end{equation}
+No division is needed if a factor vanishes. See \cref{fig:six} for $j=3$.
+
+Under the strict bounds, $R>0$ and $q(C)<j$, so a vertex of an
+alternating cycle cannot give equality. At a vertex $v$ off the cycles,
+let $u=M(v)$. If $u$ has another neighbour $a$, put $b=M(a)$.
+The four vertices $v,u,a,b$ are distinct. Replacing $vu,ab$ by $ua$
+gives a perfect matching of $G-\{v,b\}$. This gives a positive term
+of \eqref{eq:two} in addition to \eqref{eq:off}. Thus equality requires
+$u$ to be a leaf. The converse follows from \eqref{eq:leaf}.
+\end{proof}
+
+\subsection{Sharpness on connected unicyclic graphs}
+
+\minimumrule*
+
+\begin{proof}
+Under~\ref{it:range}, \cref{prop:tight} bounds every card from below
+and \eqref{eq:leaf} attains the bound, proving~\ref{it:all}.
+Every unicyclic graph belongs to $\Gclass$, so~\ref{it:all}
+implies~\ref{it:uni}.
+
+For the converse fix $j\ge2$ and write $q=2+c_{2j}$. We test
+\ref{it:uni} on two graphs built from a cycle $C_{2j}$ with a marked
+vertex $v$. Each attachment is a tree meeting the cycle only at $v$,
+so both graphs are connected, bipartite and unicyclic.
+
+\paragraph{Upper bound.}
+Add the path $vab$ on two new vertices $a,b$. The edge $ab$ is
+forced in any cover without singletons, so $P_c(G)=q$.
+Deleting $v$ leaves an edge and a path on $2j-1$ vertices.
+The singleton must be in one of the $j$ odd positions along the path.
+For each such position the remaining matching is unique. Thus
+$L_c(G,v)=j$ and the minimum formula requires $q\le j$.
+
+\paragraph{Lower bound.}
+Add a new vertex $a$ adjacent to $v$ and to three new leaves $b,d,e$.
+There is no perfect matching, so $P_c(G)=0$. After deleting $b$,
+exactly one of $d,e$ must be the singleton in a cover counted by
+$L_c(G,b)$. The other must be matched to $a$, leaving the entire
+cycle. Hence $L_c(G,b)=2q$. The minimum formula requires $0\le2q$,
+as desired.
+\end{proof}

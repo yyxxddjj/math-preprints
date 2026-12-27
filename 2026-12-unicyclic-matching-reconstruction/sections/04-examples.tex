@@ -1,0 +1,131 @@
+\section{Consequences and limitations}\label{sec:limits}
+
+For the labelling average the inequalities on the cycle factors are
+strict. By \cref{prop:tight}, on a graph in $\Gclass$ with a leaf and
+a perfect matching, the cards attaining the minimum are precisely those
+obtained by deleting neighbours of leaves. This identifies a submultiset
+of the deck even when several cards coincide.
+
+For an even-order unicyclic graph the missing coefficient has a
+particularly simple interpretation. Given one perfect matching, every
+other one must differ from it on the unique cycle. Thus there are at
+most two. The possible values of $P_{\avc}(G)$ are $0$ for no perfect
+matching, $1$ for one, and $2+c^\ast_g$ for two, where in the last
+case the unique cycle has even length $g$. The last value exceeds one
+by \cref{lem:weights}. Thus the reconstructed coefficient
+distinguishes these three possibilities.
+
+\subsection{Overlapping even cycles}
+
+The edge condition in \cref{thm:main} ensures the product
+\eqref{eq:product}. Without this condition even the specific weights of
+\eqref{eq:tanh} can make a card coefficient much too small.
+
+\begin{proposition}\label{prop:theta}
+For every $r\ge4$ there is a connected bipartite graph $G_r$ with a
+leaf and a vertex $v$ such that
+\[
+   P_{\avc}(G_r)=r+\frac{4}{15}\binom r2,\qquad
+   L_{\avc}(G_r,v)=r+1 .
+\]
+In particular, no constant multiple of the minimum bounds
+$P_{\avc}(G_r)$ from above for all $r$.
+\end{proposition}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[
+   vert/.style={circle,inner sep=0pt,minimum size=5pt,fill=Ink},
+   edge/.style={draw=Ink!75,line width=.8pt,line join=round},
+   pair/.style={Matched,line width=2.15pt,line cap=round},
+   font=\small]
+  \foreach \side in {0,1} {
+    \begin{scope}[xshift=\side*7.8cm]
+      \coordinate (v) at (0,0);
+      \coordinate (t) at (3.65,0);
+      \coordinate (a) at (-.95,0);
+      \coordinate (b) at (-1.9,0);
+      \draw[pair] (a)--(b);
+      \foreach \i in {1,...,4} {
+        \coordinate (u\i) at (1.16,{(2.5-\i)*.78});
+        \coordinate (w\i) at (2.49,{(2.5-\i)*.78});
+        \draw[edge] (u\i)--(w\i)--(t);
+      }
+      \ifnum\side=0
+        \draw[edge] (a)--(v);
+        \foreach \i in {1,...,4} { \draw[edge] (v)--(u\i); }
+        \draw[pair] (v)--(u2) (w2)--(t) (u1)--(w1) (u3)--(w3) (u4)--(w4);
+        \node[vert,label=above left:$v$] at (v) {};
+        \node[DarkBlue] at (.86,-1.9) {$G_4$};
+      \else
+        \draw[pair] (u1)--(w1) (w2)--(t) (u3)--(w3) (u4)--(w4);
+        \node[draw=Deleted,line width=1.1pt,circle,minimum size=10pt,inner sep=0pt] at (u2) {};
+        \node[DarkBlue] at (.86,-1.9) {$G_4-v$};
+      \fi
+      \node[vert,label=above:$a$] at (a) {};
+      \node[vert,label=above:$b$] at (b) {};
+      \node[vert,label=right:$t$] at (t) {};
+      \foreach \i in {1,...,4} {
+        \node[vert,label=above:{$u_{\i}$}] at (u\i) {};
+        \node[vert,label=above:{$w_{\i}$}] at (w\i) {};
+      }
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{Four paths of length three and a pendant path. On the left,
+the heavy edges give one of four perfect matchings. Each pair of long
+paths also gives a six-cycle. On the right, the singleton can be $t$ or
+any $u_i$, with $u_2$ circled here. The card has no cycle contribution.}
+\label{fig:theta}
+\end{figure}
+
+\begin{proof}
+Take $r$ internally disjoint paths $vu_iw_it$ of length three with common
+endpoints $v,t$, and attach the path $vab$ on two more vertices
+(\cref{fig:theta}). This gives a connected bipartite graph on $2r+4$
+vertices with leaf $b$. In a cover without singletons, $ab$ is forced.
+A perfect matching chooses $vu_i$ for some $i$, which forces $w_it$
+and every other middle edge $u_kw_k$. This gives $r$ choices.
+Any cycle uses two whole paths, and all cycles meet at $v,t$.
+There are $\binom r2$ six-cycles, each with a unique matching on
+the remaining vertices. The weight $c^\ast_6=4/15$ gives the stated
+value of $P_{\avc}(G_r)$.
+
+After deleting $v$ the graph consists of the edge $ab$ and a subdivided
+star centred at $t$. If $t$ is the singleton, every middle edge is
+forced. Otherwise $t$ is matched to some $w_i$, forcing the singleton
+$u_i$ and all other middle edges. These are precisely $r+1$ covers.
+Their total weight is smaller than $P_{\avc}(G_r)$ for $r\ge4$, and
+the ratio $P_{\avc}(G_r)/(r+1)$ tends to infinity.
+\end{proof}
+
+\subsection{The reconstruction question beyond the minimum}
+
+For $G_4$ the card at $a$ gives the correct value $28/5$ by
+\eqref{eq:leaf}, while the card at $v$ gives only $5$.
+A genuine failure of polynomial reconstruction requires equal decks
+and different full polynomials. In the example of \MA{}
+\cite[Remark~6.10]{MA} from the introduction, all six cards of both
+$C_6$ and $C_3\sqcup C_3$ equal $x^5+4x^3y+3xy^2$. Neither card
+type has an even cycle. Yet $P_{\avc}(C_6)=34/15$ and
+$P_{\avc}(C_3\sqcup C_3)=0$. The latter graph is disconnected and
+neither graph has a leaf.
+
+Does $\de_{\av}(G)$ determine $\av_G$ on all connected graphs with a
+leaf? By \eqref{eq:leaf}, for even order this amounts to selecting
+the correct value from the card coefficients $L_{\avc}(G,v)$.
+\Cref{prop:theta} rules out always selecting the smallest one.
+
+\paragraph{Computational checks.}
+The accompanying Python program compares the cover recursion with a
+direct average of the determinant expansion on all $33\,868$ labelled
+simple graphs of orders zero through six. For each permutation term it
+averages the sign over labellings and records the required edges, then
+sums over edge subsets. The checks also include the endpoints of the
+weight intervals and the examples above. All proofs are independent of
+these finite computations.
+
+\paragraph{AI assistance.}
+OpenAI models, including Codex, assisted with proof development, source
+checks, writing and the verification program. The mathematical review
+was an AI-assisted self-review. The computations give finite checks only.
