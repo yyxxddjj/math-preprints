@@ -1,0 +1,80 @@
+% ==============================================================================
+% Section 9: Reproducible Exact Computations, Concluding Remarks, and Open
+%            Problems
+% ==============================================================================
+\section{Reproducible Exact Computations, Concluding Remarks, and Open Problems}
+\label{sec:computations}
+
+\subsection{Exact Verification Protocol and Runtime Summary}
+\label{subsec:verification-protocol}
+
+Every finite-field character sum, periodic Pell congruence sieve, and certified rational interval bound invoked in \cref{sec:rational-classification,sec:padic-periods,sec:algebraic-classification} is performed by standalone, exact-arithmetic Python scripts (with zero floating-point approximation anywhere in the proof chain).
+Crucially, as emphasized in \cref{sec:intro}, \cref{thm:unconditional-nine} (all nine explicit $\Q$-rational surfaces and $u=1$) uses \emph{none} of these scripts—every geometric identity, Jacobian determinant, and Descartes sign table in \cref{sec:explicit-surfaces} can be checked by hand.
+
+The eight verification scripts are archived alongside the LaTeX source of this paper (in the companion \texttt{code/} directory).
+All eight scripts were re-executed from scratch on an Apple Silicon (arm64 macOS) workstation running Python~3.12.9, NumPy~2.4.6, and Homebrew GMP (\texttt{/opt/homebrew/lib/libgmp.dylib}, exposed via \texttt{DYLD\_LIBRARY\_PATH=/opt/homebrew/lib}).
+All eight scripts terminated with exit code~$0$ in a combined wall-clock time of $3\text{m}\,15\text{s}$:
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of all eight exact-arithmetic verification scripts and observed replay runtimes.}
+\label{tab:script-summary}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{5.2cm}r@{}}
+\toprule
+Script & Role & Key Certified Output & Runtime \\
+\midrule
+\texttt{s17\_cubic\_sieve.py} & \cref{thm:fam3-rational} & $6$th-power sieve $\to 2$; mod-$72$ sieve $10368\to 20$; $-3^{-9}$ excluded & $0.53\text{ s}$ \\
+\texttt{s17\_mixed\_node.py} & \cref{prop:fam4-local-obstructions}(3) & $7$ power sums at $p=5, u=1$; $C(25)C(-25)/25^8 \equiv 6 \pmod{(\Q^\times)^2}$ & $16.09\text{ s}$ \\
+\texttt{s17\_mixed\_sieve.py} & \cref{prop:fam4-model}(3) & $S_p(r)$ for $p \le 19$ ($37\to 2$); supplies \texttt{table($p$)} ($p \le 37$) to Pell sieve & $0.45\text{ s}$ \\
+\texttt{s17\_pell\_sieve.py} & \cref{prop:fam4-four-orbits,thm:fam4-rational} & $37\to 2$ finite list; Pell periodic sieves for $D\ne 3$ and $D=3$ & $8.02\text{ s}$ \\
+\texttt{s17\_five\_interval.py} & \cref{thm:exact-period-derivatives} & $152$-digit outward integer intervals; errors $<3\times 10^{-115}$ & $0.67\text{ s}$ \\
+\texttt{s17\_five\_quadratic\_all.py} & \cref{thm:fam1-quadratic} & $42\to 3$ norms over $\mathcal{P}$; norm-$1$ sieve $94\to 3\to 2$ over $\mathcal{Q}$ & $15.49\text{ s}$ \\
+\texttt{s17\_five\_cubic\_all.py} & \cref{thm:cubic-classification} & $62\to 13\to 0$ norms across $p\in\{11,13,17\}$ & $75.66\text{ s}$ \\
+\texttt{s17\_two\_prime\_degrees.py} & \cref{thm:two-prime-unbounded} & $411$ ($p=13$) vs.\ $895$ ($p=17$) orbits: $0$ common square classes & $77.59\text{ s}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In addition, an independent symbolic audit script (\texttt{independent\_audit\_checks.py}, included in \texttt{code/}) re-verifies from scratch in exact SymPy/Python arithmetic all nine surface parametrizations and Jacobian/sign verifications of \cref{sec:explicit-surfaces}, all $19$ rows of \cref{tab:fam1-19-rows}, all finite-field tables and $22 + 3$ disjoint prime pairs of \cref{tab:fam2-finite-table}, the mod-$9$ calculation in \cref{prop:fam3-mod9-and-cubic}, the quartic discriminant and all $31$ mod-$2$ orbits in \cref{prop:fam4-mod2-covers}, the dual vector $v_{\mathrm{fix}} = (1,1,6,22,61)^{\mathsf{t}}$, the mod-$5$ three-moment table, the five calibration rows of \cref{tab:fam1-11-13-17}, and the Wronskian mod-$p^2$ coefficients and cubic norm $n \equiv 131, 40 \pmod{169}$ of \cref{prop:fam1-wronskian-cubic}.
+
+\begin{remark}[Engineering notes for reproduction]
+All character-sum convolutions pack nonnegative integer vectors into large base-$2^{8w}$ integers with radix strictly exceeding the maximum possible sum of coefficients (guaranteed carry-free) and reduce cyclically by adding the high half back onto the low half.
+Rational square-class comparisons test exact integrality of $\lfloor\sqrt{ab}\rfloor^2 = ab$ using exact integer square roots, avoiding factorization.
+Note that \texttt{s17\_five\_quadratic\_all.py} accelerates large convolutions via GMP (with a built-in pure-Python fallback), whereas \texttt{s17\_five\_cubic\_all.py} and \texttt{s17\_two\_prime\_degrees.py} invoke GMP directly via \texttt{ctypes.util.find\_library('gmp')} for the packed $\F_{p^6}$ convolutions; on macOS with Homebrew GMP, setting \texttt{DYLD\_LIBRARY\_PATH} to \texttt{/opt/homebrew/lib} ensures automatic discovery.
+\end{remark}
+
+\subsection{Open Problems}
+\label{subsec:open-problems}
+
+Our classification raises several natural directions for future work.
+
+\begin{openproblem}[Remaining ten hypergeometric Calabi--Yau fourfold families]
+The four families classified here correspond to the four parameter sets among the $14$ classical rank-$5$ hypergeometric Calabi--Yau fourfold variations~\cite{CortiGolyshev2011,DembelePanchishkinVoightZudilin2022,RobertsRodriguezVillegasWatkins2022} that admit an elementary binomial double-cover model~\eqref{eq:Bu-Vu-def} with at least three linear factors.
+Can analogous explicit $\Q$-rational surfaces and global rational classifications be obtained for the remaining ten hypergeometric fourfold families, especially those with higher cyclotomic infinity monodromy $\Phi_5, \Phi_6, \Phi_8, \Phi_{10}, \Phi_{12}$?
+\end{openproblem}
+
+\begin{openproblem}[Degree $\ge 4$ algebraic parameters in Family $\Phi_2^5$]
+\cref{thm:cubic-classification,thm:two-prime-unbounded} rule out all algebraic parameters of degree $\le 3$ and all algebraic parameters of arbitrary degree admitting a $\Q_{13}$- and $\Q_{17}$-embedding (or a degree $\le 3$ non-exceptional residue factor at $p=13, 17$).
+What about algebraic parameters of degree $d \ge 4$ whose minimal polynomial stays irreducible (or splits only into factors of degree $\ge 4$) modulo both $13$ and $17$?
+More generally, does Family $\Phi_2^5$ admit \emph{any} algebraic jump parameter $u \in \Qbar^\times \setminus \{-1024, -4, -1/4, -1/1024\}$ at all?
+By the Cattani--Deligne--Kaplan algebraicity theorem~\cite{CattaniDeligneKaplan1995}, for each fixed bound on the polarization norm $Q(v,v) \le M$ only finitely many jump points can occur (so the full Hodge locus is countable), while finiteness of the entire atypical Hodge locus (since $\dim F^3 = 2 > \dim S = 1$) is predicted by the Zilber--Pink conjecture for variations of Hodge structure.
+\end{openproblem}
+
+\begin{openproblem}[Classical elimination of the mixed-motive comparison input]
+In \cref{sec:rational-classification,sec:algebraic-classification}, \cref{fact:goel-barez} (from Goel~\cite{Goel2026Dyadic,Goel2026Integral} and Barez~\cite{Barez2026}) is used exclusively to bridge a rational $(2,2)$-Hodge class on a rank-$5$ weight-$4$ hypergeometric motive to a finite-orbit $\ell$-adic Galois vector (and, for $\Phi_2\Phi_3\Phi_4$ and higher degrees in $\Phi_2^5$, $\ell$-independence of its Galois sign character).
+Because the four families studied here have explicit geometric realizations as double covers of torus hypersurfaces (and, in weight $4$, rank-$5$ orthogonal motives with $h^{4,0}=1$ analogous to K3-type or hypergeometric motives), can the Tate/Mumford--Tate comparison needed for these specific rank-$5$ families be proved directly by classical methods—for instance via Kuga--Satake correspondences, explicit period relations, or hypergeometric sheaf realizations~\cite{Katz1990,KellyVoight2026}—making the entire global classification unconditional on recent preprints?
+\end{openproblem}
+
+\begin{openproblem}[Conceptual geometry of the three odd-denominator surfaces]
+While the pentagon surface at $u = -1/1024$ (\cref{thm:fam1-pentagon}) and the cubic-section surface at $u = -1/48$ (\cref{thm:fam4-minus48}) resolve the three odd-denominator fibers left open in~\cite{LelongRidge314}, it would be illuminating to understand their moduli-theoretic or mirror-symmetric origin (for instance, their relation to cluster algebras, hypergeometric normal functions~\cite{Kerr2026}, and Ramanujan--Guillera $1/\pi^2$ formulas~\cite{Guillera2003,Zhang2026}).
+\end{openproblem}
+
+\subsection*{Acknowledgments and AI-Assistance / Preprint Disclosure}
+\addcontentsline{toc}{subsection}{Acknowledgments and AI-Assistance / Preprint Disclosure}
+
+This work was developed within an AI-assisted mathematical research and verification workflow, in which proof discovery, dependency decomposition, exact script verification, and manuscript auditing were conducted interactively with large language models and verified line-by-line by independent mathematical review and exact symbolic/integer recomputation.
+This manuscript is a research preprint and has not undergone formal journal peer review or computer-assisted formalization (e.g.\ in Lean).
+As documented in \cref{subsec:dependency-boundary} and \cref{rem:goel-barez-transparency}, \cref{thm:unconditional-nine} (all nine explicit $\Q$-rational surfaces and $u=1$) is completely classical and self-contained, whereas the parameter-exclusion theorems (\cref{thm:rational-classification,thm:cubic-classification,thm:two-prime-unbounded}) cite the December 2026 preprints of Goel~\cite{Goel2026Dyadic,Goel2026Integral} and Barez~\cite{Barez2026} for mixed-motive Mumford--Tate and Galois-transport inputs (noting in particular~\cite[\S2 and Remark~2.1]{Barez2026} regarding the upstream affine monodromy input).

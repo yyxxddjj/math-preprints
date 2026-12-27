@@ -1,0 +1,297 @@
+% ==============================================================================
+% Section 5: The Arithmetic Comparison Framework
+% ==============================================================================
+\section{The Arithmetic Comparison Framework}
+\label{sec:arithmetic-framework}
+
+To rule out all remaining rational and low-degree algebraic parameters, we pass from complex Hodge structures to $\ell$-adic Galois representations on smooth integral models.
+This section develops the general arithmetic toolkit used across all four families in \cref{sec:rational-classification} and in the higher-degree analysis of \cref{sec:algebraic-classification}:
+(i)~smooth equivariant integral compactifications over $\Z[1/m]$ and exact realization of boundary monodromy by local inertia (\cref{subsec:integral-inertia});
+(ii)~the mixed-motive comparison input from Goel~\cite{Goel2026Dyadic,Goel2026Integral} and Barez~\cite{Barez2026}, yielding discriminant square-class consistency across good places, dyadic orientation characters, and finite-field point-count bounds (\cref{subsec:galois-discriminant}); and
+(iii)~the elliptic tensor planes governing infinite cusps of Families $\Phi_2^3\Phi_4$, $\Phi_2^3\Phi_3$, and $\Phi_2\Phi_3\Phi_4$ (\cref{subsec:elliptic-tensor-planes}).
+
+\subsection{Integral Smooth Compactifications and Boundary Inertia}
+\label{subsec:integral-inertia}
+
+\begin{proposition}[Equivariant integral compactification of binomial product families]
+\label{prop:integral-compactification}
+Let $n \ge 2$ and let $a_1, b_1, \dots, a_n, b_n$ be positive integers.
+Put
+\begin{align*}
+  m &\defeq \prod_{i=1}^n a_i b_i, &
+  A &\defeq \prod_{i=1}^n a_i^{a_i} b_i^{b_i}, \\
+  B &\defeq \prod_{i=1}^n (a_i+b_i)^{a_i+b_i}, &
+  S &\defeq \Spec \Z\bigl[1/m,\, t,\, 1/t,\, 1/(Bt-A)\bigr].
+\end{align*}
+Let $X \to S$ be the open family $\prod_{i=1}^n z_i^{a_i}(1-z_i)^{b_i} = t$ inside $(\PP^1 \setminus \{0,1,\infty\})^n_S$.
+Then there exists a smooth projective $S$-scheme $\overline{X} \to S$ containing $X$ as a dense open subscheme whose complement is a relative simple normal crossings divisor with $S$-smooth projective components and intersections, such that every involution $z_i \mapsto 1 - z_i$ for an index with $a_i = b_i$ extends simultaneously to an $S$-automorphism of $\overline{X}$.
+In particular, for every prime $\ell$, the compactly supported $\Z/\ell^r\Z$-cohomology sheaves of $X \to S[1/\ell]$ are lisse and satisfy smooth-proper base change and comparison with complex Betti cohomology~\cite{Deligne1977SGA45}.
+Notice that primes dividing $a_i + b_i$ (but not $a_i b_i$) need \emph{not} be inverted in $S$; in particular, for $n=5$ with all $a_i = b_i = 1$, the model holds over $\Spec \Z[t, 1/t, 1/(1024t-1)]$, including at residue characteristic $2$.
+\end{proposition}
+
+\begin{proof}
+Work over $R \defeq \Z[1/m]$ starting from $(\PP^1_R)^n$ with coordinate boundary divisors $z_i = 0, 1, \infty$, labeling each boundary component by the order of $f \defeq \prod_{i=1}^n z_i^{a_i}(1-z_i)^{b_i}$ along it: $a_i$, $b_i$, and $-(a_i+b_i)$, respectively.
+Whenever two boundary components of opposite signs $a > 0$ and $-b < 0$ intersect, pick an intersecting pair maximizing $a + b$ and blow up the smooth intersection (together with all distinct translates under the group of coordinate flips $z_i \mapsto 1-z_i$ for $a_i = b_i$).
+By induction, distinct translates of any boundary component are disjoint (initially each flip swaps $0$ and $1$ on a single $\PP^1$ and preserves sign labels), so the centers in each orbit are disjoint and the new exceptional divisors inherit this property, with label $a - b$.
+Every new opposite-sign intersection involves a strict decrease of $|a| + |b|$ below the maximum, so the process terminates in finitely many blow-ups at a smooth projective $R$-scheme $Y$ carrying a projective morphism $f \colon Y \to \PP^1_R$ whose boundary over $\GG_{m,R}$ consists solely of components labeled $0$.
+
+We check relative smoothness and transversality of $f$ over $S \subset \PP^1_R$.
+On the open part $X$, simultaneous vanishing of all logarithmic derivatives $\frac{a_i - (a_i+b_i)z_i}{z_i(1-z_i)}$ modulo any residue characteristic $p \nmid m$ implies $a_i + b_i \not\equiv 0 \pmod{p}$ for all $i$ and $z_i = a_i/(a_i+b_i)$, hence $t = A/B$, excluded from $S$.
+At any boundary point of $Y$ lying over $S$, its image in $(\PP^1_R)^n$ must meet both an original zero divisor and an original pole divisor (otherwise $f$ or $1/f$ would vanish there).
+Choose an original zero divisor $w = z_i$ or $1 - z_i$ passing through the image; the derivation $D = w \partial_w$ is tangent to all coordinate boundary divisors and lifts across every coordinate blow-up $(x,y) \mapsto (x, y/x)$ via $D(y/x) = (d-c)(y/x)$ whenever $D(x)=cx$, $D(y)=dy$.
+The lifted derivation satisfies $D(f)/f = e - e'\frac{w}{1-w}$ (with $(e,e') = (a_i,b_i)$ or $(b_i,a_i)$), which evaluates to $e \in R^\times$ at $w=0$.
+Hence $df$ is surjective on every boundary stratum passing through the point, proving that $\overline{X} \defeq Y|_S \to S$ is smooth projective with relative simple normal crossings boundary.
+\end{proof}
+
+\begin{proposition}[Realization of boundary monodromy by local inertia]
+\label{prop:boundary-inertia}
+Let $\ell$ be a prime, $M \ge 1$ an integer, $b(t) \in \Z[t]$ with $b(0) \ne 0$, and $S \defeq \Spec \Z[1/M, t, 1/t, 1/b(t)]$.
+Let $\rho \colon \pi_1^{\et}(S) \to \GL_h(\Z_\ell)$ be a continuous representation with image $\Gamma$ and geometric monodromy image $N = \rho(\pi_1^{\et}(S_{\Qbar}))$, and let $T \in N$ denote the local monodromy along a small positively oriented loop around $t = 0$ in $S(\C)$ (up to conjugacy).
+Assume that $T^e$ is unipotent in $\GL_h(\Q_\ell)$ for some integer $e \ge 1$.
+\begin{enumerate}[label=(\arabic*)]
+  \item For every $g \in \Gamma$, the subgroup $g \overline{\langle T \rangle} g^{-1}$ is $N$-conjugate to $\overline{\langle T \rangle}$ (closures in the $\ell$-adic topology).
+  In particular, if $T$ has order $2$, then $g T g^{-1}$ is $N$-conjugate to $T$.
+  \item Let $K$ be a number field, let $v$ be a finite place of $K$ of residue characteristic $p \nmid \ell e M b(0)$, and let $a \in K^\times$ have normalized valuation $r \defeq v(a) > 0$.
+  Then the specialization of $\rho$ at $t = a$, restricted to the inertia group $I_v \subset G_{K_v}$, has image in $\Gamma$ conjugate (within $\Gamma$) to $\overline{\langle T^r \rangle}$; in particular, some element of $I_v$ acts on $\Z_\ell^h$ conjugately to $T^r$.
+  If $T$ consists of a single unipotent Jordan block of size $h > 1$ and $\rho$ preserves a nondegenerate symmetric bilinear form on $\Q_\ell^h$, then every vector fixed by an open subgroup of $I_v$ is isotropic.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Working modulo $\ell^n$ with finite quotient $G = \Gamma_n$ and passing to an inverse limit over compact nonempty sets of conjugating elements reduces both assertions to finite \'etale $G$-torsors over $S$.
+
+For~(1), $\pi_1^{\et}(S_\Q)$ surjects onto $\pi_1^{\et}(S)$, so the right $G$-torsor is connected over $\Q$, while its geometric connected components over $\Qbar$ correspond to right cosets of $N_n$ in $G$.
+Normalizing each geometric component over $t = 0 \in \A^1_{\Qbar}$ gives points above $0$ forming a single $N_n$-orbit whose right stabilizers are the $N_n$-conjugates of $\langle T \rangle$ (by comparison with complex punctured-disc covers).
+Right multiplication by $g \in G$ moves the base component to another component, which is also reached by an element of $\Gal(\Qbar/\Q)$ fixing the rational boundary point $t = 0$ and commuting with the right $G$-action.
+Hence the right stabilizer of a point above $0$ on the translated component equals the original stabilizer, whereas right multiplication by $g$ conjugates it by $g^{-1}$; transitivity of $N_n$ on the points above $0$ gives~(1).
+
+For~(2), since $T^e$ is unipotent on $\Z_\ell^h$, the order $D$ of $T$ in $G = \Gamma_n$ divides $e \ell^j$ for some $j$, so $p \nmid D$.
+Under the base change $t = s^D$, the pulled-back $G$-torsor has trivial complex monodromy around $s = 0$, hence fills in across $s = 0$ by Riemann's existence theorem and descends to $\Q$ by normalization in characteristic $0$.
+Let $R$ be the completion of the ring of integers of the maximal unramified extension of $K_v$, with uniformizer $\varpi$.
+Because $p \nmid M b(0)$, the $G$-torsor extends to the punctured spectrum of the $2$-dimensional regular strictly Henselian ring $A = R[[s]]$ by gluing the pullback on $s \ne 0$ with the characteristic-$0$ extension on $\varpi \ne 0$.
+By Zariski--Nagata purity~\cite{StacksProject}, every finite \'etale cover of $\Spec(A) \setminus \{\frakm_A\}$ is trivial.
+Fixing a trivialization of the right $G$-torsor over the punctured spectrum, the descent automorphism $s \mapsto \zeta_D s$ (where $\zeta_D \in R$ corresponds to $e^{2\pi\ii/D}$) acts by left multiplication by a constant element of $G$, conjugate to $T^{\pm 1}$ by specialization at $s=0$ in characteristic $0$.
+Writing $a = \varpi^r u$ with $u \in R^\times$ (which admits a $D$-th root in $R^\times$ as $p \nmid D$), the inertia group $I_v$ fixes $R$ and acts on $s = a^{1/D}$ by all elements of $\mu_D^r$ (since $X^D - \varpi$ is Eisenstein over $R$).
+Evaluating at $s = a^{1/D}$ therefore sends $I_v$ onto a $G$-conjugate of $\langle T^r \rangle$, and taking a coherent inverse limit (replacing the topological generator by its inverse if necessary) gives an element of $I_v$ conjugate to $T^r$ over $\Z_\ell$.
+Finally, if $T$ is a single unipotent block of size $h > 1$, then any positive power $J = T^{rm}$ in an open subgroup of $I_v$ is still a single unipotent block of size $h$, so $\ker(J - 1) \subseteq \im(J - 1) = \ker(J - 1)^\perp$ under any $J$-invariant nondegenerate symmetric form.
+\end{proof}
+
+\subsection{Mixed-Motive Comparison, Discriminant Square Classes, and Dyadic Orientation}
+\label{subsec:galois-discriminant}
+
+We now record the exact results from Goel~\cite{Goel2026Dyadic,Goel2026Integral} and Barez~\cite{Barez2026} invoked in our parameter-exclusion theorems, and derive the discriminant, dyadic orientation, finite-field, and inertia-rank tests built on them.
+
+\begin{fact}[Mixed-motive comparison inputs~\cite{Goel2026Dyadic,Barez2026,Goel2026Integral}]
+\label{fact:goel-barez}
+Let $K \subset \C$ be a number field and let $M$ be a rational Nori motive over $K$ with Betti realization $V$ of pure weight $0$ (in all our applications, a Tate-twisted weight-$4$ subquotient of a smooth projective variety $H^4(\overline{X},\Q)(2)$ cut out by finite-group idempotents and Gysin/restriction maps, and exterior powers thereof).
+\begin{enumerate}[label=(\alph*)]
+  \item \emph{De Rham absolute Hodge conjugation and $2$-adic transport}~\cite[Theorem~B and Theorem~8.1(2)]{Goel2026Dyadic}: Every rational Hodge vector $h \in \Hom_{\MHS}(\Q(0), V)$ satisfies $h_{\dR} \in V_{\dR} \otimes_K \Qbar$ in the de Rham realization $V_{\dR}$ over $K$ (its $\sigma$-conjugates for $\sigma \in \Aut(\C)$ remain rational Hodge classes on $M^\sigma$), and under the $2$-adic Betti--\'etale comparison the action of $G_K$ on $h$ matches the Galois action on its de Rham coordinates $h_{\dR}$.
+  \item \emph{All-prime Mumford--Tate comparison}~\cite[Proposition~1.2]{Goel2026Integral} (derived from~\cite[Theorems~A--B and Corollary~5.2]{Barez2026}): For every prime $\ell$, the identity component $G_\ell^\circ$ of the Zariski closure of the $G_K$-image in $\GL(V_{\Q_\ell})$ equals $\MT(V)_{\Q_\ell}$.
+  Consequently, the subspace of vectors in $V_{\Q_\ell}$ having finite $G_K$-orbit equals $\Hom_{\MHS}(\Q(0), V) \otimes_\Q \Q_\ell$.
+  \item \emph{$\ell$-independent transport of finite-orbit Hodge classes}~\cite[Theorems~A--C and Corollary~5.3]{Barez2026}: For every finite-orbit rational Hodge vector $h \in \Hom_{\MHS}(\Q(0), V)$, its $G_K$-orbit is transported by the same finite-image Galois representation on the $\Q$-span of its orbit across all coefficient primes $\ell$.
+\end{enumerate}
+\end{fact}
+
+\begin{remark}[Transparency on the upstream affine input]
+\label{rem:goel-barez-transparency}
+As explicitly noted in~\cite[\S2 and Remark~2.1]{Barez2026}, items~(b) and~(c) rely on an affine monodromy comparison assertion extracted from an OpenAI Lean archive whose geometric interpretation has not been independently certified by Comparator.
+Item~(a) uses only the dyadic comparison framework of~\cite{Goel2026Dyadic}.
+As tracked in \cref{tab:dependency-boundary}, \cref{thm:unconditional-nine} (and all of \cref{sec:cohomology-u1,sec:explicit-surfaces,sec:padic-periods}) makes \emph{zero} use of \cref{fact:goel-barez}; directly, the rational classification of $\Phi_2^5$ invokes only~(b), the rational classifications of $\Phi_2^3\Phi_4$ and $\Phi_2^3\Phi_3$ invoke~(a) and~(b) (never~(c)), and Family $\Phi_2\Phi_3\Phi_4$ together with \cref{thm:cubic-classification,thm:two-prime-unbounded} invoke~(a)--(c).
+\end{remark}
+
+We first record the pure linear-algebraic criterion behind all our Frobenius-trace exclusions.
+
+\begin{lemma}[Two-trace discriminant exclusion for rank-$5$ orthogonal representations]
+\label{lem:two-trace-criterion}
+Let $L$ be a field of characteristic $0$, let $(V,Q)$ be a $5$-dimensional nondegenerate symmetric bilinear space over $L$, and let $F \in \Orth(V,Q)$ satisfy
+\[
+  a \defeq \tr(F) \in \Q \setminus \Z, \qquad
+  b \defeq \tr(F^2) \in \Q, \qquad
+  c \defeq \frac{a^2 - b}{2}.
+\]
+For each $s \in \{+1,-1\}$, define $f_s(y) \defeq y^2 + (s-a)y + c - 1 - sa$.
+Suppose neither $f_{+1}$ nor $f_{-1}$ vanishes at any integer in $\{-2,-1,0,1,2\}$, and set
+\[
+  \Delta(F) \defeq \bigl\{ f_s(2) f_s(-2) \bmod (L^\times)^2 : s \in \{+1,-1\} \bigr\} \subseteq L^\times/(L^\times)^2.
+\]
+If a nonzero vector $v \in V$ is fixed by a positive power $F^m$ ($m \ge 1$), then $v$ is non-isotropic and $\det(Q|_{v^\perp}) \bmod (L^\times)^2 \in \Delta(F)$.
+In particular, if two operators $F_1, F_2$ in a group representation $\rho \colon \Gamma \to \Orth(V,Q)$ satisfy these hypotheses and $\Delta(F_1) \cap \Delta(F_2) = \varnothing$, then $\rho$ has no nonzero vector with finite $\Gamma$-orbit.
+\end{lemma}
+
+\begin{proof}
+Let $s \defeq \det(F) \in \{\pm 1\}$.
+Since eigenvalues of an orthogonal transformation occur in reciprocal pairs, odd dimension forces $s$ to be an eigenvalue, and
+\[
+  \det(XI - F) = (X - s)\, g_s(X), \qquad g_s(X) = X^2 f_s(X + X^{-1}).
+\]
+If $g_s$ had a root of unity $\zeta$ as a root, then $y = \zeta + \zeta^{-1} \in [-2,2]$ would be a real algebraic integer satisfying $f_s(y) = 0$.
+A rational root $y \in \Z \cap [-2,2]$ is excluded by hypothesis, while a quadratic root would have integral trace $a - s \in \Z$, contradicting $a \notin \Z$.
+Hence $g_s$ has no roots of unity, so $s$ is a simple eigenvalue of $F$, and any nonzero $v$ fixed by $F^m$ must span the unique $s$-eigenline.
+Since $\im(F - sI)$ is orthogonal to $\ker(F - sI)$ and complementary to it, $v$ is non-isotropic.
+Putting $D \defeq F|_{v^\perp}$, we have $\det(D) = 1$, $\det(XI-D) = g_s(X)$, and $D - D^{-1}$ is invertible and skew-adjoint for $Q|_{v^\perp}$.
+For any Gram matrix $H$ of $Q|_{v^\perp}$, the matrix $H(D - D^{-1})$ is invertible and skew-symmetric, so its determinant is a square in $L^\times$.
+Therefore
+\[
+  \det(H) \equiv \det(D - D^{-1}) = \det(D^2 - I) = g_s(1)g_s(-1) = f_s(2)f_s(-2) \pmod{(L^\times)^2}. \qedhere
+\]
+\end{proof}
+
+Combining this mechanism with \cref{fact:goel-barez}(a)--(b) yields the global square-class consistency and dyadic orientation theorem.
+
+\begin{theorem}[Global discriminant square-class consistency and dyadic orientation]
+\label{thm:discriminant-dyadic}
+Let $K \subset \C$ be a number field and let $M$ be a rational Nori motive over $K$ whose Betti realization $V$ is a pure weight-$0$ Hodge structure of odd rank $2m+1 \ge 3$, equipped with a nondegenerate symmetric Hodge pairing $Q \colon V \otimes V \to \Q(0)$ preserved by $G_K$ on each $V_\ell$ (i.e.\ coinciding up to a fixed nonzero $\Q_\ell$-scalar per $\ell$ with a $G_K$-invariant pairing on $V_\ell$).
+Assume that $\dim_\Q \Hom_{\MHS}(\Q(0), V) \le 1$, and that any nonzero Hodge vector is non-isotropic.
+Suppose $H \defeq \Hom_{\MHS}(\Q(0), V)$ is $1$-dimensional, and put $\Delta \defeq \det(Q|_{H^\perp}) \in \Q^\times/(\Q^\times)^2$.
+\begin{enumerate}[label=(\arabic*)]
+  \item Assume \cref{fact:goel-barez}(b). Suppose $P_v(T) \in \Q[T]$ is a monic polynomial that, for all but finitely many primes $\ell$, is the characteristic polynomial of some element of $G_K$ on $V_\ell$.
+  Write $\epsilon \defeq -P_v(0) \in \{\pm 1\}$ and $P_v(T) = (T - \epsilon) B_v(T)$.
+  If $B_v(1)B_v(-1) \ne 0$, then
+  \[
+    \Delta \equiv B_v(1) B_v(-1) \pmod{(\Q^\times)^2}.
+  \]
+  \item Assume \cref{fact:goel-barez}(b). When $m = 2$, if for all but finitely many $\ell$ some element $g_\ell \in G_K$ has $\ell$-independent rational traces $t = \tr(g_\ell)$ and $s = \tr(g_\ell^2)$, set
+  \[
+    a_\epsilon \defeq t - \epsilon, \qquad
+    b_\epsilon \defeq \frac{t^2 - s}{2} - \epsilon a_\epsilon, \qquad
+    d_\epsilon \defeq (2 + b_\epsilon)^2 - 4a_\epsilon^2 \qquad (\epsilon \in \{\pm 1\}).
+  \]
+  If $d_{+1} d_{-1} \ne 0$, then $\Delta \in \{d_{+1}, d_{-1}\} \bmod (\Q^\times)^2$ (and if $\det(g_\ell) = \epsilon$ is known for infinitely many $\ell$, then $d_\epsilon \ne 0$ alone forces $\Delta \equiv d_\epsilon \pmod{(\Q^\times)^2}$).
+  \item Assume \cref{fact:goel-barez}(a)--(b), and suppose in addition that $\dim_\C V^{0,0} = 1$, that $Q$ arises from a nondegenerate $K$-pairing on $V_{\dR}$, and that $V_{\dR}$ carries the Hodge filtration.
+  Then $H^\perp \otimes_\Q \Q_2$ is $G_K$-stable, and its $2$-adic determinant character $\det(H^\perp \otimes_\Q \Q_2)$ is the at-most-quadratic character of $K\bigl(\sqrt{(-1)^m \Delta}\bigr)/K$.
+  Consequently, every $g \in G_K$ has eigenvalue $\det(g|_{V_2}) \cdot \chi_{K(\sqrt{(-1)^m\Delta})/K}(g)$ on $H \otimes_\Q \Q_2$; this quadratic character is unramified wherever $V_2$ is unramified; and at any good odd place $v$ where $(-1)^m\Delta$ admits a $v$-adic unit representative in $\calO_{K,v}^\times$ whose reduction is a non-square in $k_v^\times$, if $P_v$ also gives the $2$-adic characteristic polynomial of $\Frob_v$, then $B_v(1)B_v(-1) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By \cref{fact:goel-barez}(b), $H \otimes_\Q \Q_\ell$ is the full finite-orbit subspace of $V_\ell$, hence $G_K$-stable, and so is $H^\perp \otimes_\Q \Q_\ell = (H \otimes_\Q \Q_\ell)^\perp$.
+For~(1), if $B_v(1)B_v(-1) \ne 0$, then $\epsilon$ is a simple eigenvalue and must be the eigenvalue on the $1$-dimensional orthogonal subspace $H \otimes_\Q \Q_\ell$, while $B_v$ is the characteristic polynomial of $g|_{H^\perp \otimes \Q_\ell}$.
+Just as in \cref{lem:two-trace-criterion}, $\Delta \equiv \det\bigl(g|_{H^\perp} - (g|_{H^\perp})^{-1}\bigr) = B_v(1)B_v(-1) \pmod{(\Q_\ell^\times)^2}$ for all but finitely many $\ell$.
+By Chebotarev's density theorem, two rational numbers whose ratio is a square in $\Q_\ell^\times$ for almost all $\ell$ have the same square class in $\Q^\times/(\Q^\times)^2$.
+Item~(2) follows by the same Chebotarev argument applied to the biquadratic field $\Q(\sqrt{d_{+1}/\Delta}, \sqrt{d_{-1}/\Delta})$: if neither $d_{+1}/\Delta$ nor $d_{-1}/\Delta$ were a rational square, infinitely many primes $\ell$ would fail to split both simultaneously, contradicting $\Delta \in \{d_{+1}, d_{-1}\} \bmod (\Q_\ell^\times)^2$ for almost all $\ell$.
+
+For~(3), let $h \in H \setminus \{0\}$.
+By \cref{fact:goel-barez}(a), $h_{\dR} \in V_{\dR} \otimes_K \Qbar$ and every $\sigma \in \Aut(\C/K)$ sends $h_{\dR}$ into $\Q \cdot h_{\dR}$; since $Q(h,h) \ne 0$ is preserved, $\sigma(h_{\dR}) = \pm h_{\dR}$.
+Normalizing $h_{\dR}$ by one of its nonzero algebraic coordinates yields a $G_K$-fixed generator in $V_{\dR}$, so the line $H_{\dR} \defeq (\C \cdot h_{\dR}) \cap V_{\dR}$ and its orthogonal complement $H^\perp_{\dR} \subset V_{\dR}$ are defined over $K$.
+Because $\dim_\C V^{0,0} = 1$, $F^1 V_{\dR} \subset H^\perp_{\dR}$ is a maximal isotropic subspace of dimension $m$ in the $2m$-dimensional $K$-space $H^\perp_{\dR}$; hence $H^\perp_{\dR}$ is split orthogonal with Gram determinant class $(-1)^m \in K^\times/(K^\times)^2$.
+Let $d \in \bigwedge^{2m} H^\perp \subset \bigwedge^{2m} V$ be the wedge of a $\Q$-basis of $H^\perp$ (a nonzero rational Hodge vector of type $(0,0)$), and let $e \in \bigwedge^{2m} H^\perp_{\dR}$ be the wedge of a $K$-basis.
+Then $d_{\dR} = c\, e$ with
+\[
+  c^2 = \frac{\det(Q|_{H^\perp})}{\det(Q|_{H^\perp_{\dR}})} \equiv (-1)^m \Delta \pmod{(K^\times)^2}.
+\]
+By \cref{fact:goel-barez}(a) applied to $\bigwedge^{2m} V$, the $2$-adic Galois action on $\det(H^\perp \otimes_\Q \Q_2) = \Q_2 \cdot d$ agrees with the action of $G_K$ on $c \in \Qbar^\times$, which is the quadratic character of $K(\sqrt{(-1)^m\Delta})/K$.
+Dividing $\det(V_2)$ by $\det(H^\perp_2)$ gives the eigenvalue on $H \otimes_\Q \Q_2$.
+At a good odd place $v$ where $(-1)^m\Delta$ has a non-square unit representative in $\calO_{K,v}^\times$, the eigenvalue of $\Frob_v$ on $H \otimes_\Q \Q_2$ is $-\det(\Frob_v|_{V_2}) = -\epsilon$, so $-\epsilon$ must be a root of $B_v(T)$, forcing $B_v(1)B_v(-1) = 0$.
+\end{proof}
+
+We also record two direct consequences of \cref{prop:integral-compactification,prop:boundary-inertia} and \cref{fact:goel-barez}(b) that apply uniformly across all families: the direct point-count bound at good primes and the boundary inertia-rank bound at bad primes.
+
+\begin{proposition}[Good-prime point-count factorization and Hodge-rank bound]
+\label{prop:point-count-bound}
+Let $d_1,\dots,d_4, p, q$ be positive integers with $\gcd(d_1,\dots,d_4) = \gcd(p,q) = 1$, and let $\lambda \in \Q^\times$ with $u \defeq \lambda (p+q)^{p+q}/(p^p q^q) \ne 1$.
+Let $V_u$ be the double cover $\prod_{i=1}^4 x_i^{d_i} z^p(1-z)^q = \lambda$, $w^2 = \prod_{i=1}^4 (1-x_i)$ on $x_i, z \in U$, with $h \defeq \dim W_4 H^4(V_u,\Q)$ and $D \defeq \sum_{i=1}^4 d_i + p + q - 1$.
+For any odd prime $l$ satisfying $l \nmid p q \prod_{i=1}^4 d_i$ and $v_l(\lambda) = v_l\bigl((p+q)^{p+q}\lambda - p^p q^q\bigr) = 0$, define for $n \ge 1$ (with $k = \F_{l^n}$ and $\chi_k$ the quadratic character on $k^\times$, extended by $\chi_k(0)=0$)
+\[
+  b_n \defeq -1 + \sum_{\substack{x_1,\dots,x_4 \in k^\times,\; z \in k \setminus \{0,1\} \\ \prod_{i=1}^4 x_i^{d_i} z^p(1-z)^q = \bar{\lambda}}} \prod_{i=1}^4 \chi_k(1 - x_i).
+\]
+Then $B(T) \defeq \exp\bigl(-\sum_{n\ge 1} b_n T^n/n\bigr) \in 1 + T\Z[T]$ factors in $1 + T\Z[T]$ as $B(T) = A(T) C(T)$, where:
+\begin{enumerate}[label=(\arabic*)]
+  \item $\deg C = h$ and every reciprocal root of $C$ has complex absolute value $l^2$, whereas $\deg A = D - h$ and every reciprocal root of $A$ is an algebraic integer of pure weight $j \in \{0,1,2,3\}$ (in particular $|b_n| \le D l^{2n}$);
+  \item assuming \cref{fact:goel-barez}(b) at $\ell = 2$, $\dim_\Q \Hom_{\MHS}(\Q(-2), W_4 H^4(V_u,\Q))$ is at most the multiplicity of roots of the form $l^2 \cdot (\text{root of unity})$ among the reciprocal roots of $C(T)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Consider the auxiliary five-variable family $X = \{\prod_{i=1}^4 [y_i(1-y_i)]^{d_i} z^p(1-z)^q = \lambda/4^{\sum d_i}\} \subset U^5$ with the product character $\chi$ of the four flips $y_i \mapsto 1 - y_i$.
+By \cref{prop:integral-compactification}, $X$ admits a smooth projective $\Z_{(l)}$-compactification $\overline{X}$ with relative simple normal crossings boundary $E$ carrying the four involutions (note $l \nmid p+q$ is \emph{not} required).
+In $H^4_c(X,\Q)_\chi$, the simultaneous trace kernel of rank $D$ splits off a $1$-dimensional weight-$0$ line pulled back from $U^4$ via forgetting $z$ (since $\gcd(p,q)=1$), which is $G_\Q$-fixed in $2$-adic comparison (its compactification graph closure gives a morphism of pairs).
+On the special fiber over $\F_{l^n}$, pushing forward along $x_i = 4y_i(1-y_i)$ gives the character sum $b_n + 1$ as $\tr(\Frob_l^n \mid H^4_c(X_{\overline{\F}_l},\Q_2)_\chi)$ by Grothendieck--Lefschetz; subtracting $1$ removes the fixed weight-$0$ line.
+On the exact sequence $H^4_c(X)_\chi \xrightarrow{j} H^4(\overline{X})_\chi \xrightarrow{k} H^4(X)_\chi$, the image of $j$ identifies with $W_4 H^4(V_u,\Q)$ (of pure weight $4$ by Deligne~\cite{Deligne1974} and \cref{thm:double-cover-id}), while $\ker(j)$ is a quotient of $H^3(E)_\chi$, whose Frobenius reciprocal roots come from $H^{3-s}$ of $(s+1)$-fold smooth projective boundary intersections ($0 \le s \le 3$) and hence are algebraic integers of weights $\le 3$~\cite{Deligne1974}.
+Setting $C(T) = \det(1 - T\Frob_l \mid \im(j))$ and $A(T) = \det(1 - T\Frob_l \mid \ker(j)/\text{fixed line})$ yields $B(T) = A(T) C(T) \in \Z[T]$ with $A, C \in \Z[T]$ (by weight separation of Galois orbits).
+Finally, by \cref{fact:goel-barez}(b) at $\ell = 2$ applied to the pure weight-$0$ motive $\im(j)(2) \subset H^4(\overline{X},\Q)(2)$, any linearly independent rational $(2,2)$-classes become fixed by a finite-index subgroup of $G_\Q$ in $2$-adic comparison, hence fixed by a positive power of $l^{-2}\Frob_l$.
+\end{proof}
+
+\begin{proposition}[Boundary inertia-rank bound at places of bad valuation]
+\label{prop:inertia-rank-bound}
+In the setting of~\eqref{eq:Bu-Vu-def} over a number field $K \subset \C$ with $u \in K \setminus \{0,1\}$, let $(c_i, d_i)_{i=1}^5$ be the five exponent pairs $(a_i, a_i)$ (and $(p,q)$ if $r=4$), $g_i = \gcd(c_i, d_i)$, $M = \prod_i c_i d_i$, $A = \prod_i c_i^{c_i} d_i^{d_i}$, $B = \prod_i (c_i+d_i)^{c_i+d_i}$, and let $P_0(T), P_\infty(T)$ be the reduced polynomials $A'(T), B'(T)$ of~\eqref{eq:AB-polys}.
+Assume \cref{fact:goel-barez}(b), and put $b \defeq \dim_\Q \Hom_{\MHS}(\Q(-2), W_4 H^4(V_u,\Q))$.
+Let $v$ be a finite place of $K$ (with $v(\varpi)=1$) satisfying either:
+\begin{itemize}
+  \item $v(M) = 0$ and $v(u) > v(B)$: set $\alpha \defeq 0$ and $n \defeq v(u) - v(B)$; or
+  \item $v(MB) = 0$ and $v(u) < 0$: set $\alpha \defeq \infty$ and $n \defeq -v(u)$.
+\end{itemize}
+Then for every odd prime $\ell$ distinct from the residue characteristic of $v$,
+\[
+  b \le \#\bigl\{\xi \in \overline{\Q}_\ell : P_\alpha(\xi) = 0,\; P_\alpha'(\xi) \ne 0,\; [\Q_\ell(\xi^n) : \Q_\ell] \le b\bigr\}.
+\]
+In particular, if $b = 1$, then $P_\alpha$ must have a simple root $\xi$ satisfying $\xi^{2n} = 1$.
+\end{proposition}
+
+\begin{proof}
+Set $t \defeq u A/B$ and put $S \defeq \Spec \Z[1/M, t, 1/t, 1/(Bt-A)]$.
+Form the smooth projective compactification $\overline{X}_t \to S$ of \cref{prop:integral-compactification}.
+Over $S[1/\ell]$, the image $N_\ell$ of $H^4_c(X_t,\Q_\ell)(2)_\chi \to H^4(\overline{X}_t,\Q_\ell)(2)_\chi$ forms a lisse orthogonal $\Q_\ell$-sheaf identifying at complex fibers with $W_4 H^4(V_u,\Q)(2) \otimes \Q_\ell$ (by \cref{prop:affine-polarization,thm:double-cover-id}), whose local monodromy at $t = 0$ (resp.\ $t = \infty$) has characteristic polynomial $P_0(T)$ (resp.\ $P_\infty(T)$) with a single Jordan block per eigenvalue (\cref{thm:binomial-trace-kernel}(3) and Beukers--Heckman~\cite{BeukersHeckman1989}, as $T_\infty^{-1} - T_0$ has rank $1$).
+By \cref{fact:goel-barez}(b), the finite-orbit subspace $H_\ell \subset N_{\ell, u}$ has dimension $b$, is $G_K$-stable, and is nondegenerate under the orthogonal pairing (since the pairing is positive definite on rational Hodge classes), giving a $G_K$-invariant orthogonal splitting $N_{\ell, u} = H_\ell \perp H_\ell^\perp$.
+In the first case ($v(M)=0, v(u)>v(B)$) we have $v(t) = n > 0$ and $Bt - A$ has unit constant term; in the second case ($v(MB)=0, v(u)<0$) we use $t^{-1}$ with $v(t^{-1}) = n > 0$ and $B - A t^{-1}$ has unit constant term.
+In either case, \cref{prop:boundary-inertia}(2) yields an inertia element $J \in I_v$ acting on $N_{\ell, u}$ conjugately to $T_\alpha^n$.
+Because $J$ has finite order on $H_\ell$, it is semisimple there, so every Jordan block of $J$ on $H_\ell$ has size $1$.
+In characteristic $0$, raising a Jordan block with nonzero eigenvalue $\xi$ to the $n$-th power preserves its block size; hence every eigenvalue of $J|_{H_\ell}$ comes from a simple root $\xi$ of $P_\alpha$ (a size-$1$ block of $T_\alpha$), with $[\Q_\ell(\xi^n):\Q_\ell] \le \dim H_\ell = b$.
+When $b=1$, $\Orth_1(\Q_\ell) = \{\pm 1\}$ forces $\xi^n = \pm 1$, i.e.\ $\xi^{2n} = 1$.
+\end{proof}
+
+\subsection{Elliptic Tensor Planes at Infinite Cusps}
+\label{subsec:elliptic-tensor-planes}
+
+For Families $\Phi_2^3\Phi_4$, $\Phi_2^3\Phi_3$, and $\Phi_2\Phi_3\Phi_4$, the reduced monodromy polynomial $P_\infty(T)$ at $u = \infty$ contains a simple cyclotomic factor $\Phi_d(T)$ ($d \in \{3,4\}$) alongside $\Phi_2^3$ (or $\Phi_2$).
+Whenever a rational parameter $u$ has negative $p$-adic valuation at a prime $p \nmid 2d$, the corresponding $2$-dimensional primitive $\mu_d$-eigenspace inside the tame inertia specialization is governed by the fourth tensor power of an explicit CM elliptic curve.
+
+\begin{proposition}[Elliptic tensor planes for $d = 3, 4$]
+\label{prop:elliptic-tensor-plane}
+Let $d \in \{3, 4\}$, let $p \nmid 2d$ be an odd prime, and let $\ell \ne p$ be a prime.
+Over $\F_p$, consider the hypersurface
+\[
+  Y \defeq \Bigl\{(z_1,z_2,z_3,z_4,y) : y^d \prod_{i=1}^4 z_i(1-z_i) = 1\Bigr\} \subset (\A^1 \setminus \{0,1\})^4 \times \GG_m.
+\]
+Let $U \subset H^4_c(Y_{\overline{\F}_p}, \Q_\ell(2))$ be the sum of the eigenspaces of $y \mapsto \zeta y$ ($\zeta \in \mu_d$) belonging to primitive characters of order $d$, endowed with the cup-product trace pairing, and let $F$ denote geometric Frobenius.
+\begin{enumerate}[label=(\arabic*)]
+  \item $U$ is a nondegenerate $2$-dimensional $F$-stable plane on which each involution $z_i \mapsto 1 - z_i$ ($1 \le i \le 4$) acts by $-1$, and for $d = 4$ the sign flip $y \mapsto -y$ also acts by $-1$.
+  \item For any composite $F' = F \circ (y \mapsto \xi y)$ ($\xi \in \mu_d$):
+  \begin{itemize}
+    \item if $p \equiv 1 \pmod{d}$, then $F'$ has \emph{no} root-of-unity eigenvalues on $U$;
+    \item if $p \equiv -1 \pmod{d}$, then $F'$ has two orthogonal eigenlines in $U$ with eigenvalues $+1$ and $-1$, and the self-pairing norm class $(v,v) \in \Q_\ell^\times/(\Q_\ell^\times)^2$ of a nonzero $\Q_\ell$-vector on each eigenline lies in $\{2, 6\}$ for $d = 3$ and in $\{1, 2\}$ for $d = 4$ (specifically, both lines have class $2$ when $d=4$ and $\xi = \pm 1$, and both have class $1$ when $d=4$ and $\xi = \pm\ii$).
+  \end{itemize}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $E^\circ$ be the affine curve $b^d = z(1-z) \ne 0$, whose smooth projective completion $E$ is the elliptic curve $w^2 = 1 - 4b^d$ (with $w = 2z - 1$), smooth over $\Z[1/(2d)]$.
+Let $J$ denote the pullback of $b \mapsto \zeta_d b$ on $H^1(E, \Q_\ell)$.
+Over $\C$, $db/w$ spans $H^{1,0}(E)$ and transforms by a primitive $d$-th root of unity under $J$ and by $-1$ under $z \mapsto 1-z$; smooth-proper comparison transfers this to $\F_p$.
+Since $E \setminus E^\circ$ consists of $2$ fixed points at $b=0$ and at most $2$ points at $\infty$ (which cannot support a primitive character of order $d \in \{3,4\}$), extension by zero identifies the primitive-$J$ part of $H^1_c(E^\circ)$ with $H^1(E)$, and all other degrees vanish.
+
+The map $(E^\circ)^4 \to Y$, $(z_i, b_i) \mapsto \bigl(z_i, (\prod b_i)^{-1}\bigr)$, is a finite \'etale Galois cover of degree $d^3$ with group $\ker(\prod \colon \mu_d^4 \to \mu_d)$.
+By K\"unneth and finite-\'etale transfer (which scales the trace pairing by $d^3$), $U$ pulls back to the sum of the two conjugate $1$-dimensional fourth tensor powers $L_+^{\otimes 4} \oplus L_-^{\otimes 4} \subset H^1(E, \Q_\ell)^{\otimes 4}(2)$, giving~(1) immediately (with $F$ acting via $G^{\otimes 4}/p^2$, where $G$ is geometric Frobenius on $H^1(E)$).
+
+\emph{Split primes $p \equiv 1 \pmod{d}$.}
+Counting points on $w^2 = 1 - 4b^d$ over $\F_p$ modulo $p$ via $(1-4b^d)^{(p-1)/2}$ (noting that at $d=4$ the extra point at $\infty$ cancels the $b^{2(p-1)}$ term) yields
+\[
+  \tr(G) = p + 1 - \#E(\F_p) \equiv \binom{(p-1)/2}{(p-1)/d} (-4)^{(p-1)/d} \not\equiv 0 \pmod{p}.
+\]
+Thus $E$ is ordinary: its Frobenius eigenvalues $\alpha, p/\alpha$ have distinct $p$-adic valuations $0$ and $1$, so $\alpha^4/p^2$ cannot be a root of unity, nor can any $\mu_d$-multiple of it.
+
+\emph{Inert primes $p \equiv -1 \pmod{d}$.}
+Set $D = 3$ (for $d=3$) or $D = 1$ (for $d=4$), and let $I = 2J + 1$ ($d=3$) or $I = J$ ($d=4$), so $I^2 = -D$.
+Work over the quadratic \'etale algebra $\Q_\ell[\rho]/(\rho^2 + D)$ with conjugation $\bar{\rho} = -\rho$.
+Pick $P \in H^1(E, \Q_\ell)$ such that $P, IP$ are linearly independent, with alternating pairing $k \defeq (P, IP) \ne 0$, and put $v \defeq P + \rho^{-1} IP$ and $e \defeq v^{\otimes 4}$.
+Then $Iv = \rho v$, $(e,e) = (\bar{e},\bar{e}) = 0$, and on $(E^\circ)^4$ we have $(e,\bar{e}) = (-2k/\rho)^4 = 16 k^4/D^2$ (nondegenerate).
+Since $p \equiv -1 \pmod{d}$, $G$ anticommutes with $I$: writing $GP = aP + bIP$ gives $GIP = DbP - aIP$, $a^2 + Db^2 = -p$, and $Gv = (a - b\rho)\bar{v}$.
+Setting $c \defeq (a - b\rho)^2/p$ (so $c\bar{c} = 1$) and rescaling $e_0 \defeq c^{-1} e$ preserves pairings while making $F$ swap $e_0$ and $\bar{e}_0$.
+Thus $F'$ maps $e_0 \mapsto \xi \bar{e}_0$ and $\bar{e}_0 \mapsto \xi^{-1} e_0$ for $\xi \in \mu_d$.
+When $d=3$, multiplying $e_0$ by a cube root of unity reduces to $\xi = 1$ (since squaring is bijective on $\mu_3$).
+In the orthogonal $\Q_\ell$-basis $u_1 = (e_0+\bar{e}_0)/2$, $u_2 = \rho(e_0-\bar{e}_0)/2$, dividing by the cover degree $d^3$ gives self-pairings
+\[
+  (u_1, u_1) = \frac{8k^4}{D^2 d^3}, \qquad (u_2, u_2) = \frac{8k^4}{D d^3}.
+\]
+When $\xi = \pm 1$, the eigenlines are spanned by $u_1$ and $u_2$, giving square classes $8/(9\cdot 27) \equiv 6$ and $8/(3\cdot 27) \equiv 2$ for $d=3$, and $8/64 \equiv 2$ for both lines when $d=4$.
+When $d=4$ and $\xi = \pm\ii$, the eigenlines are spanned by $u_1 \pm u_2$, whose self-pairing is twice that of $u_1$, hence class $1 \in \Q_\ell^\times/(\Q_\ell^\times)^2$.
+\end{proof}
