@@ -1,0 +1,326 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage{microtype,booktabs,enumitem,fancyhdr}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{26,61,92}
+\definecolor{pine}{RGB}{12,94,82}
+\usepackage[colorlinks,linkcolor=ink,citecolor=pine,urlcolor=ink,
+  bookmarksnumbered=true,pdfauthor={Kun He and Wenjie Jian},
+  pdftitle={The generalized Nagao conjecture and Frobenius averages in fibrations}]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape The generalized Nagao conjecture}
+\fancyhead[R]{\small Kun He and Wenjie Jian}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2em}
+\allowdisplaybreaks[1]
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\bk}{\bar k}
+\newcommand{\bK}{\overline K}
+\newcommand{\cX}{\mathcal X}
+\newcommand{\cV}{\mathcal V}
+\newcommand{\cH}{\mathcal H}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\halfplane}{\Re s>\tfrac12}
+\newcommand{\fin}{\mathrm{fin}}
+\newcommand{\et}{\mathrm{\acute et}}
+\newcommand{\avg}[1]{\langle #1\rangle_\Gamma}
+\newcommand{\an}{\mathrm{an}}
+\newcommand{\tb}{\mathrm{tb}}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\NS}{NS}
+\DeclareMathOperator{\Alb}{Alb}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator*{\Res}{Res}
+\DeclareMathOperator{\Spec}{Spec}
+\title{\vspace{-1.1em}\LARGE\bfseries The generalized Nagao conjecture and\\[2pt]
+  Frobenius averages in fibrations}
+\author{Kun He\\[-1pt]\small Renmin University of China\\[-1pt]
+  \small\href{mailto:hekun2023@ruc.edu.cn}{\texttt{hekun2023@ruc.edu.cn}}
+  \and Wenjie Jian\\[-1pt]\small Beijing Institute of Technology\\[-1pt]
+  \small\href{mailto:1120233310@bit.edu.cn}{\texttt{1120233310@bit.edu.cn}}}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\begin{abstract}
+For a fibration over a number field, two averages of Frobenius traces on its
+fibers predict the Mordell--Weil rank of the generic Picard variety modulo
+the constant part and the rank of the generic N\'eron--Severi group.
+We prove both predictions of Hindry, Pacheco and Wazir for proper flat
+fibrations of smooth projective varieties with geometrically integral
+generic fiber. Each prime sum has a power-saving error, and the prime
+series continue meromorphically to $\Re s>1/2$ in a common normalization.
+For geometrically integral bases, restricting primes by Frobenius class
+in a fixed finite Galois extension recovers the characters of both groups
+after extension of constants. We isolate two subquotients
+of the second cohomology of the total space and apply the dyadic
+Mumford--Tate comparison and OpenAI's prime trace estimates.
+For geometrically integral bases of positive dimension, changing the
+denominator to the point count introduces a correction from the Albanese
+variety. Omitting the constant trace changes the first residue by a term
+involving the Rosati involution and the rank of the constant part.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+For an elliptic curve $E$ over $\Q(T)$, fix an integral Weierstrass
+equation and count points on its reductions as $T$ ranges over $\F_p$.
+Write $a_p(E_t)=p+1-\#E_t(\F_p)$ at smooth
+parameters and put $a_p(E_t)=0$ at the remaining parameters, following
+\cite[Introduction]{RS}.
+Nagao's question \cite[\S3, pp.~213--214]{Nagao94} concerns the identity
+\begin{equation}\label{eq:nagao}
+ \lim_{x\to\infty}\frac1x\sum_{p\le x}
+ \left(-\frac1p\sum_{t\in\F_p}a_p(E_t)\right)\log p
+ =\rk E(\Q(T)).
+\end{equation}
+The rank on the right counts independent sections. The average on the
+left uses only point counts over finite fields. We obtain
+\eqref{eq:nagao} for elliptic curves with zero $\Q(T)/\Q$-trace, with
+a power saving before division by $x$. The distinction between the
+generic rank and averages of ranks at integer parameters is essential
+here. The latter problem, discussed for instance in
+\cite[\S5]{KM}, involves a different order of averaging.
+
+Two features emerge in higher dimension. A constant abelian variety in
+the Picard variety contributes traces of size up to $q^{1/2}$ at a
+place of norm $q$. Once these traces are removed, the remaining first
+trace average is bounded. At precisely this scale the second cohomology
+of the fibers also contributes. Counting the points of the total space
+determines the \emph{sum} of the two normalized averages. To read off
+the two ranks separately, one must also identify the contribution that
+survives restriction to the generic fiber.
+
+\subsection{Two averages and two characters}\label{sec:setup}
+Let $k$ be a number field and
+$f\colon\cX\to Y$ a proper flat surjective morphism of smooth projective
+geometrically integral $k$-varieties. Let $K=k(Y)$ and assume the generic
+fiber $X/K$ is geometrically integral. It is smooth by generic smoothness.
+Set $m=\dim Y$, $d=\dim X$ and $n=m+d$. We first take $m,d\ge1$.
+\Cref{sec:constants} treats dimension zero and the scalar formulas for a
+connected base with a larger field of constants. Write
+\[
+ C=\Pic^0_{X/K},\qquad B=\operatorname{Tr}_{K/k} C,\qquad
+ \tau\colon B_K\longrightarrow C .
+\]
+Here $\tau$ is the trace map. It is injective in this setting, and we
+suppress it in quotients. For a field $F$ between $K$ and $\bK$ write
+$\NS(X/F)$ for the subgroup of $\NS(X_{\bK})$ represented by divisors
+over $F$. Put
+\[
+ r=\rk(C(K)/B(k)),\qquad \rho=\rk\NS(X/K).
+\]
+
+Fix a finite exceptional set $S$ of finite places of $k$, containing
+the places above $2$ and those of bad reduction of the data. We enlarge
+$S$ finitely when needed. Write $q_v=\#\kappa(v)$, and use the same
+letters for varieties and their good reductions when the field is clear.
+All sums over $v$ omit $S$. Use geometric Frobenius $F_v$ on
+\'etale cohomology, and write $\sigma_v=F_v^{-1}$ for arithmetic
+Frobenius. We use $\Q_2$-coefficients and fix an isomorphism
+$\overline{\Q}_2\simeq\C$ for interpreting traces. For a fiber $Z$ over
+$\kappa(v)$ let $a_v(Z)$ and $b_v(Z)$ be the traces of $F_v$ on
+$H_c^1(Z_{\overline{\kappa(v)}})$ and $H_c^2(Z_{\overline{\kappa(v)}})$.
+This convention includes singular fibers. For proper $Z$ these are
+ordinary cohomology groups. Define
+\begin{align}
+ A_v&=q_v^{-m}\sum_{y\in Y_v(\kappa(v))}a_v(\cX_y),&
+ B_v&=q_v^{-m}\sum_{y\in Y_v(\kappa(v))}b_v(\cX_y),\label{eq:avg}\\
+ u_{1,v}&=-A_v^*=a_v(B)-A_v,&
+ u_{2,v}&=B_v/q_v. \label{eq:coeff}
+\end{align}
+In particular $B_v$ denotes a number. The variety $B$ occurs in $a_v(B)$.
+
+For a finite Galois extension $l/k$ with group $\Gamma$, omit its
+ramified places and let $g_v$ be the class of $\sigma_v$ in $\Gamma$.
+The two rational $\Gamma$-modules of interest are
+\[
+ M_1(l)=\big(C(Kl)/B(l)\big)\otimes\Q,\qquad
+ M_2(l)=\NS(X/Kl)\otimes\Q .
+\]
+We use the natural action on points and divisors. For a complex class
+function $b$ on $\Gamma$ and a representation $M$, put
+\[
+ \avg{b,M}=\frac{1}{|\Gamma|}\sum_{g\in\Gamma} b(g)\Tr(g\mid M).
+\]
+There is no conjugation in this notation.
+
+\begin{theorem}[Generalized Nagao averages]\label{thm:main}
+For $i=1,2$ the numbers $u_{i,v}$ are bounded. Fix $l/k$ and $b$ as
+above and set $h_i=\avg{b,M_i(l)}$. For some $\delta>0$,
+\begin{equation}\label{eq:sharp}
+ \sum_{q_v\le x} b(g_v)u_{i,v}\log q_v
+       =h_i x+O(x^{1-\delta}).
+\end{equation}
+For every $\psi\in C_c^\infty(\R)$ and every $\eps>0$,
+\begin{equation}\label{eq:smooth}
+ \sum_v b(g_v)u_{i,v}\frac{\log q_v}{q_v}
+              \psi\big(\log(q_v/x)\big)
+    = h_i\int_\R\psi(t)\,dt+O_{\psi,\eps}(x^{-1/2+\eps}).
+\end{equation}
+Moreover, the function
+\begin{equation}\label{eq:series}
+ \sum_v b(g_v)u_{i,v}\frac{\log q_v}{q_v^s}
+       -\frac{h_i}{s-1},
+ \qquad \Re s>1,
+\end{equation}
+extends holomorphically to $\halfplane$. Constants may depend on the
+fibration, $S$, $l/k$ and $b$. The exponent in \eqref{eq:sharp} can be
+chosen for both indices and all $b$ on the fixed group.
+\end{theorem}
+
+An admissible range of exponents in terms of the second Betti number
+of $\cX$ is given in \eqref{eq:delta}.
+For the trivial extension and $b=1$ we have $(h_1,h_2)=(r,\rho)$.
+For a conjugacy class $\mathcal D$ with representative $g$ we obtain
+$|\mathcal D|\Tr(g\mid M_i(l))/|\Gamma|$ by using its indicator.
+Taking $b=\overline{\chi_\pi}$ gives the multiplicity of the individual
+irreducible complex representation $\pi$ in $M_i(l)_\C$.
+
+We use the labels of Hindry, Pacheco and Wazir (HPW)
+\cite[pp.~3--5]{HPW}. The first coordinate gives $N_{\an}$ and
+$N_{\tb}$. For the second one, replacing $s$ by $s-1$ in the prime
+series gives
+\[
+ \Res_{s=2}\sum_v B_v\frac{\log q_v}{q_v^s}=\rho ,
+ \qquad
+ \sum_{q_v\le x}\frac{B_v}{q_v}\log q_v=\rho x+O(x^{1-\delta}).
+\]
+These are $T_{\fin}$ and its Tauberian version. Addition in the common
+variable of \eqref{eq:series} gives $M_{\an}$ with residue $r+\rho$
+and the corresponding sharp sum. A zero residue here means holomorphy.
+For an elliptic surface with zero trace, one can omit the fiber at
+infinity and the bounded number of exceptional parameters of a fixed
+Weierstrass equation at a cost $O(p^{-1/2})$ per prime, as shown in
+\cref{sec:counts}. This gives \eqref{eq:nagao}.
+
+\subsection{Two changes of normalization}\label{sec:changes}
+Write $J=\Alb_Y$ and $\Hom^0=\Hom\otimes\Q$, with the same superscript
+convention for endomorphisms. Choose a $k$-polarization of $B$ and
+denote its Rosati involution by $\dagger$. Set
+\[
+ \tau_B=\Tr(\dagger\mid\End^0_k B),
+ \qquad \tau_0=0 .
+\]
+The effect of changing the denominator is already visible for the
+projection $E\times E\to E$ over $\Q$. Dividing by the number of points
+of the base gives exactly $a_p(E)$, so the reduced coefficient vanishes
+at every good prime. Yet the identity map of $E$ gives a section
+independent of all constant sections.
+
+\begin{theorem}[Normalization formulas]\label{thm:changes}
+Assume $Y$ is geometrically integral and $m\ge1$.
+\begin{enumerate}
+\item Replace $q_v^m$ in \eqref{eq:avg} by $\#Y_v(\kappa(v))$, omitting
+the finitely many zero denominators. Keep the subtraction in
+\eqref{eq:coeff}. Then \cref{thm:main} holds with $h_1$ replaced by
+\[
+ h_1-\avg{b,\Hom_l^0(J_l,B_l)}
+\]
+and $h_2$ unchanged. In particular the scalar first mean becomes
+$r-\dim_\Q\Hom^0_k(J,B)$.
+\item Keep $q_v^m$ and omit the subtraction. With $b=1$ the prime series
+for $-A_v$, initially absolutely convergent for $\Re s>3/2$, extends
+meromorphically to the union of $\Re s>1$ and a disk about $1$, with
+\begin{equation}\label{eq:raw}
+ \Res_{s=1}\sum_v(-A_v)\frac{\log q_v}{q_v^s}
+      =\rk C(K)-\frac{\tau_B}{2}.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+These changes occur in \cite[Remarks 1.6--1.7]{HPW} and
+\cite[\S2, pp.~279--281]{HP}. All references to numbered assertions of
+HPW in this paper concern arXiv version~2. In \cref{sec:normal} we also
+compare the product in \cite[(1.10)]{HPW} with the product over all
+closed points. The former can have a half-integral logarithmic
+residue. We make no assertion of a sharp prime mean for the unreduced
+coefficient in \eqref{eq:raw}.
+
+\subsection{Prior work and method}
+Nagao introduced the limit in the search for curves of high rank
+\cite{Nagao94}. Rosen and Silverman
+\cite[Theorem 1.3]{RS} deduced its analytic form for non-split elliptic
+surfaces from the Tate conjecture for the surface, obtained the sharp
+limit with additional nonvanishing on $\Re s=2$, and proved both forms
+for rational elliptic surfaces. Wong \cite[Theorem 1]{Wong} treated
+higher-genus fibrations of surfaces under the Tate conjecture for the
+surface, with zero trace and a condition on fiber multiplicities.
+Wazir \cite[Theorems 1.1 and 1.2]{Wazir} studied combined residues
+under Tate hypotheses, including fibrations with trivial trace, a
+section and a rational point on the total space. Hindry and Pacheco
+\cite[Theorem 1.3]{HP} supplied the trace correction for Jacobians
+over function fields of curves under the Tate conjecture for the surface,
+with an additional boundary nonvanishing hypothesis for the sharp limit.
+For results on twist families using Sato--Tate, see
+Kim \cite[Theorems 1.2--1.4]{Kim}.
+
+The reduction for general fibrations is due to HPW. Their
+Theorem~1.2 relates the combined formula to the two divisor pole
+formulas for $\cX$ and $Y$. Their Corollary~1.3 and Remark~1.4(4)
+explain which additional input separates the two conclusions.
+We retain their point count and Shioda--Tate argument
+\cite[Propositions 2.2 and 2.6, (4.9)]{HPW}. We organize it as a
+filtration on $H^2(\cX_{\bk})(1)$. After removing the base and the extra
+vertical divisors, restriction to the generic fiber gives a quotient
+accounting for $u_{2,v}$. Its kernel accounts for $u_{1,v}$. In
+particular both traces can be treated with the same weight and over
+the same coefficient field.
+
+Two recent inputs are important. We use Goel's number-field
+dyadic comparison \cite[Corollary 3.5]{Goel}, coming from
+\cite[Theorem 15.3]{ZP}, to identify finite Galois constituents with
+divisors. We use the prime estimates and pole theorem obtained by
+OpenAI using synthetic arithmetic cohomology
+\cite[Theorems 9.2 and 9.7]{OAI} to pass from these representations to
+the two sums and the continued series. Only \eqref{eq:raw} and the
+related product calculation use the central order of the $L$-function
+of $B$. In particular the sharp estimate in \eqref{eq:sharp} comes
+directly from a prime estimate. No Tauberian converse for signed
+coefficients is needed.
+
+\input{averages}
+\input{geometry}
+\input{counts}
+\input{normalizations}
+
+\section*{AI use and verification}
+AI systems were used in developing the mathematical arguments, searching
+and checking sources, drafting the text and reviewing the proofs.
+Separate AI readers examined the arguments and their interfaces.
+The comparison and prime trace theorems cited above are used as
+literature results. Their hypotheses and the deductions made here were
+checked against the specified versions. The full proofs of the cited
+preprints were not independently reproduced. There is no claim of
+independent human peer review or formal verification of this paper.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
