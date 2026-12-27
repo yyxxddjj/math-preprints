@@ -1,0 +1,211 @@
+\section{Technical Overview}\label{sec:overview}
+
+This section outlines the architecture of the proofs of \cref{thm:main-pi,thm:main-super,thm:main-three}.
+The argument splits naturally into two halves coupled by the algebraicity of the differential class $(2\pi\ii)^{-2} H(D)[\Omega]$ on the fiber at $u_* = -1/48$, followed by an explicit cohomological refinement in $\A^5$.
+\cref{fig:proof-arch} displays the global dependency graph.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=0.85cm and 0.95cm,
+  box/.style={
+    rectangle, rounded corners=3pt, draw=Ink, thick, fill=Ink!5,
+    text width=4.3cm, align=center, font=\footnotesize, inner sep=5pt
+  },
+  thm/.style={
+    rectangle, rounded corners=3pt, draw=DarkRed, very thick, fill=DarkRed!8,
+    text width=4.3cm, align=center, font=\footnotesize\bfseries, inner sep=5pt
+  },
+  cert/.style={
+    rectangle, rounded corners=3pt, draw=ForestGreen, thick, dashed, fill=ForestGreen!7,
+    text width=4.1cm, align=center, font=\footnotesize, inner sep=4pt
+  },
+  arr/.style={-{Stealth[length=5pt]}, thick, draw=Ink!85}
+]
+  % Row 1: Foundations
+  \node[box] (periods) {\textbf{\cref{sec:periods}: Hypergeometric Fourfold $X_u$}\\
+    Rank-$5$ VHS $W$, Gram matrix $G$, Mellin periods $p(u)$, bilinear identity $Y G^{-1} Y^{\transpose} = 192\pi^4 B^{-1}$};
+  \node[box, right=of periods] (surface) {\textbf{\cref{sec:surface}: Explicit Surface $Z \subset V_{u_*}$}\\
+    $\Q$-rational surface, \cref{cor:hodge}, torus $\TT$, bound $0 < \abs{m} \le 12$, $h^{\transpose}D^2 p = 96\pi^2/7$};
+  \node[cert, right=of surface] (cert1) {\textbf{Certificate 1 (\cref{app:computations})}\\
+    $\norm{h' - a_0/216}_\infty < 1.1 \times 10^{-45}$\\
+    $\implies P[Z_X] = \frac{m}{48} a_0$};
+
+  % Row 2: Beilinson & Theorem 1.1
+  \node[box, below=of periods] (beilinson) {\textbf{\cref{sec:integral-periods}: Integral dR Comparison}\\
+    Equivariant $\Z$-model, tangent vector fields $v(g)=8g(6912-g)$, Beilinson denominator $24$, $D_{AB} < 10^{72}$};
+  \node[thm, below=of surface] (thm1) {\cref{thm:main-pi}\\
+    $(H(D)p)(u_*) = -864(2\pi\ii)^2 Gh$\\
+    $(H(D)F)(u_*) = 48/\pi^2$\\
+    Algebraicity of $H(D)[\Omega]/(2\pi\ii)^2$};
+  \node[cert, below=of cert1] (cert2) {\textbf{Certificate 2 (\cref{app:computations})}\\
+    Cramer residual $< 10^{-197} \ll 10^{-72}$\\
+    $\implies A = 5,\; B = 63$};
+
+  % Row 3: Cartier & Supercongruences & Three-term
+  \node[box, below=of beilinson] (cartier) {\textbf{\cref{sec:cartier}: Odd Chern \& Cartier}\\
+    GRR matrix lift, log-pole control, Koszul identity $\sum(-1)^j\psi(\rho_j)=p^3\psi$\\
+    $\implies \lambda(C_p\omega) = p^2\lambda(\omega)$};
+  \node[thm, below=of thm1] (thm2) {\cref{thm:main-super}\\
+    $5$th-order telescoping \& $p$-adic interp.\\
+    $S(pN) - p^2 S(N) = -N^5 b_N t_*^N J_p(N)$\\
+    $v_p(S(mp^r)-p^2 S(mp^{r-1})) \ge 5r + \cdots$};
+  \node[thm, below=of cert2] (thm3) {\cref{thm:main-three}\\
+    Exact Jacobian sign $Z\cdot\TT_0 = -2$\\
+    $\implies m = -2$, $96\Psi(A,B') = \Theta + \dd\eta$};
+
+  % Arrows
+  \draw[arr] (periods) -- (surface);
+  \draw[arr] (cert1) -- (surface);
+  \draw[arr] (periods) -- (beilinson);
+  \draw[arr] (surface) -- (thm1);
+  \draw[arr] (beilinson) -- (thm1);
+  \draw[arr] (cert2) -- (thm1);
+  \draw[arr] (thm1) -- (thm2);
+  \draw[arr] (cartier) -- (thm2);
+  \draw[arr] (thm1) -- (thm3);
+  \draw[arr] (surface.south east) -- ++(0.32,-0.32) |- ($(thm3.west)+(0,0.35)$);
+\end{tikzpicture}
+\caption{Logical architecture of the proofs of \cref{thm:main-pi,thm:main-super,thm:main-three} and \cref{cor:hodge}.}
+\label{fig:proof-arch}
+\end{figure}
+
+\subsection{Why the problem resists standard methods}\label{subsec:barriers}
+
+Three distinct obstacles have historically blocked a proof of \eqref{eq:guillera-formula} and \eqref{eq:super-tower-intro}:
+\begin{enumerate}
+  \item \emph{From numerical period relations to exact rational identities.}
+  Given a candidate surface $Z \subset V_{u_*}$ whose cohomology class lies in the rank-$5$ Hodge structure $W$, the vanishing of $\int_Z \Omega = \int_Z D\Omega = 0$ and the bilinear period identity force $(A + B D + 252 D^2) p(u_*) = -864(2\pi\ii)^2 G h$ for a unique pair of complex numbers $(A,B)$.
+  High-precision evaluation shows $A \approx 5$ and $B \approx 63$ to hundreds of digits, yet numerical agreement alone can never prove $A, B \in \Q$, let alone bound their denominators.
+  Without an \emph{a priori} rationality theorem and an explicit denominator bound for the periods of $D^3\Omega$ and $D^4\Omega$ over $Z$, one cannot bridge numerical certification and exact equality.
+  \item \emph{Turning geometric algebraicity into a $p$-adic Cartier eigenvalue.}
+  Even once $(2\pi\ii)^{-2} H(D)[\Omega]$ is known to be algebraic on $X_{u_*}$, standard $p$-adic comparison theorems act on global crystalline cohomology of a smooth projective compactification, whereas truncated hypergeometric sums $S(N)$ are extracted by the $p$-adic Cartier operator $C_p$ acting on differential forms with poles along the hypersurface $1 - t L = 0$ inside the affine torus $\Gm^5$.
+  One needs a direct $p$-adic mechanism showing that the specific algebraic-residue differential form $\omega_H$ satisfies $C_p \omega_H - p^2\omega_H - (1-p^2)c\Phi \in \dd\Omega^4_{\Adag[1/p]}$, and hence $\lambda(C_p\omega_H) = p^2 \lambda(\omega_H)$ for every $\Q$-linear de~Rham functional $\lambda$ vanishing on $\Phi$ (extended continuously to overconvergent forms without unbounded denominator growth).
+  \item \emph{Extracting quintic-precision supercongruences from the Cartier relation.}
+  Even given $\lambda(C_p\omega_H) = p^2\lambda(\omega_H)$, the Cartier operator transforms the Picard--Fuchs form $\omega_H = W(H)$ into a form built from $p$-adic factorials rather than a rational multiple of $W(H)$.
+  Matching these two sides modulo exact forms requires a fifth-order telescoping identity and a $p$-adic interpolation estimate strong enough to preserve a full factor of $p^5$ across all powers $N \ge 1$.
+\end{enumerate}
+
+Our proof overcomes all three obstacles through four interlocking mechanisms.
+
+\subsection{Mechanism 1: Explicit surface, torus intersection, and rough lattice locking}\label{subsec:mech1}
+
+The hypergeometric fourfold $X_u$ admits an explicit degree-$8$ finite {\'e}tale quotient $X_u^* \to V_u$ (away from the fixed hyperplanes $z_i = 1/2$, $1 \le i \le 4$) onto the double cover $V_u$ of a rational fourfold.
+In \cref{sec:periods}, we identify the simultaneous $(-1)$-eigenspace $W \subset W_4 H^4(X_u,\Q)$ with the irreducible rank-$5$ hypergeometric variation of parameters $\alpha = (0,0,0,0,0)$ and $\beta = (\tfrac{1}{4},\tfrac{1}{3},\tfrac{1}{2},\tfrac{2}{3},\tfrac{3}{4})$.
+Applying Picard--Lefschetz reflection $R(y) = y - Q(y,v)v$ to the vanishing $4$-sphere $v \subset X_u \cap (0,1)^5$ yields the generating series
+\[
+  1 + \sum_{n=1}^{\infty} Q(T^n v, v)\, t^n
+  = \frac{(1+t)(1+t^2)(1+t+t^2)}{(1-t)^5}
+  = 1 + 7t + 28t^2 + 83t^3 + 202t^4 + \cdots,
+\]
+giving the symmetric Gram matrix $G$ in \eqref{eq:Gram-intro} with $\det G = 12^5$.
+A Mellin--Barnes integral expresses each period $I_j(u) = \int_{T^j v}\Omega$ explicitly as a logarithmic series, and formal anti-self-adjointness $\LL^* = -\LL$ of the fifth-order Picard--Fuchs operator $\LL = D^5 - u\prod_{\alpha \in \beta}(D+\alpha)$ produces the exact bilinear relation
+\begin{equation}\label{eq:overview-bilinear}
+  Y(u)\, G^{-1}\, Y(u)^{\transpose} = 192\pi^4\, B(u)^{-1},
+\end{equation}
+where $Y(u)$ is the $5 \times 5$ Wronskian matrix with $i$-th row $(D^i p(u))^{\transpose}$ and $B(u)$ is an explicit rational matrix satisfying $(B^{-1})_{ij} = 0$ for $i+j < 4$ and $(B^{-1})_{22} = 1/(1-u)$.
+
+In \cref{sec:surface}, we exhibit an explicit $\Q$-rational surface $Z \subset V_{u_*}$ constructed via a cubic rational section on a fibered elliptic curve over the $(t,s)$-plane.
+To prove that $Z$ represents a nonzero class in $W$ and to control its coordinates without computing the arithmetic monodromy group, we introduce an explicit compact $4$-torus $\TT \subset X_u$ with radii $(A,B,C,F)$ satisfying $A F = 16/81$.
+On the one hand, homological deformation of $\TT$ toward $u = 0$ evaluates $\int_{\TT} \Omega = (2\pi\ii)^4 F(u)$, which identifies the projection of $\TT$ in the vanishing-sphere basis as $l/12$ where $l = (1,-4,6,-4,1)^{\transpose}$.
+On the other hand, solving the radius equations on $Z$ reduces to a single sextic polynomial $P(\xi)$ on the circle $\abs{c} = 1/2$, whose roots are localized rigorously by Descartes's rule of signs; for a generic radius $B$ near $1/2$ this immediately gives an integer intersection bound $\abs{m} \le 12$ where $m = \langle [Z_X], \TT \rangle$.
+Since $G l = (12,12,12,12,12)^{\transpose}$, the coordinate vector $\mu \in \frac{1}{12^5}\Z^5$ of $P[Z_X]$ satisfies $\sum_{j=0}^4 \mu_j = m$ and $\mu^{\transpose} p(u_*) = \mu^{\transpose} D p(u_*) = 0$.
+Because the $G$-unit-norm cofactor vector $h' \in \R^5$ orthogonal to $p(u_*)$ and $Dp(u_*)$ is certified by our first interval script to agree with $a_0/216$ to $45$ decimal places (far beyond $1/(48 \cdot 12 \cdot 12^5)$), the integrality of $48 \abs{m}\cdot 12^5 (\mu/m - a_0/48)$ forces the exact equality
+\[
+  P[Z_X] = \frac{m}{48}\, a_0,
+  \qquad
+  0 < \abs{m} \le 12,
+  \qquad
+  a_0 = (215,-482,552,-302,65)^{\transpose}.
+\]
+Immediately from \eqref{eq:overview-bilinear} and $h = a_0/216$ ($h^{\transpose} G h = 1$), the plane spanned by $p, Dp$ is maximal isotropic for $G^{-1}$, so $Gh$ lies in $\operatorname{span}(p, Dp, D^2 p)$ and $(h^{\transpose} D^2 p)^2 = 192\pi^4 / (1 - u_*) = (96\pi^2/7)^2$.
+Matching the positive sign from the first interval certificate locks the leading coefficient $252$ of $H(D)$:
+\begin{equation}\label{eq:overview-AB}
+  (A + B D + 252 D^2)\, p(u_*) = -864\,(2\pi\ii)^2\, G h
+\end{equation}
+for unique complex numbers $A, B \in \C$.
+
+\subsection{Mechanism 2: Beilinson's integral derived de~Rham comparison and denominator bounds}\label{subsec:mech2}
+
+To prove $A = 5$ and $B = 63$ unconditionally, \cref{sec:integral-periods} proves that $A$ and $B$ are \emph{rational numbers with an explicit common denominator $D_{AB} < 10^{72}$}.
+The key insight is to compute the normalized periods
+\[
+  d_k := (2\pi\ii)^{-2}\, c^{\transpose} D^k p(u_*) \qquad (0 \le k \le 4, \quad c = 216 h = a_0)
+\]
+not only over $\C$, but integrally via Beilinson's derived de~Rham comparison theorem \cite{Bei12}:
+\begin{enumerate}
+  \item \emph{Universal denominator $24$ for algebraic periods (\cref{prop:beilinson-24}).}
+  Let $X$ be a smooth projective fourfold over $\Q$, $\Gamma \subset X$ a $\Q$-rational codimension-$2$ algebraic cycle whose rational homology class comes from an integral class $\gamma \in H_4(X(\C),\Z)$, and $\omega \in H^4_{\dR}(X/\Q)$ an arbitrary de~Rham class (in particular, not required to lie in $F^2$).
+  Suppose that for every prime $p$, there exists a projective $\Z_p$-model $\XX$ of $X_{\Q_p}$ (possibly singular) such that $\omega_{\Q_p} \bmod F^3$ lifts to the modulo-$F^3$ derived de~Rham hypercohomology $\mathbb{H}^4\bigl(\XX, L\Omega_{\XX/\Z_p}/F^3\bigr)$.
+  Applying Beilinson's integral comparison morphism to $R\Gamma_{\et}(X_{\overline{\Q}_p},\Z_p) \otimes^{\mathbf{L}} A$ (where $A$ is the derived $p$-completion of $L\Omega_{\OO_{\bar{K}}/\Z_p}/F^3$) together with $\gr^2_F A = \frac{1}{2}\mathfrak{a}^2(2)$, we show that the rational period $y = (2\pi\ii)^{-2} \int_{\gamma} \omega \in \Q$ satisfies $v_2(y) \ge -3$, $v_3(y) \ge -1$, and $v_p(y) \ge 0$ for all $p \ge 5$; hence $24 y \in \Z$.
+  \item \emph{Constructing an integral derived de~Rham lift via boundary-tangent vector fields (\cref{prop:derived-lift}).}
+  For a dominant projective morphism $g : \YY \to \A^1_{\Z}$ from an integral scheme $\YY$ smooth of relative dimension~$5$ over $\Z$, a global $5$-form $\Xi \in \Gamma(\YY,\Omega^5_{\YY/\Z})$, and a polynomial $P(g) \in \Z[g]$ admitting local integral vector fields $v$ with $v(g) = P(g)$, an explicit {\v C}ech--simplicial bar cocycle lifts the weighted Gauss--Manin derivatives $2 P(g_*)^2 \theta_j \bmod F^3$ ($j \ge 0$) to $\mathbb{H}^4(\XX, L\Omega_{\XX/\Z_p}/F^3)$ on $\XX = \{g = g_*\}_{\Z_p}$ for every prime $p$, without requiring smoothness of the special fiber over $\F_p$.
+  For our family $g(z) = 6912/f(z)$ on $(\PP^1_{\Z})^5$, an equivariant coordinate blowup yields a smooth integral quasi-projective $\Z$-scheme $\YY$ projective over $\A^1_{\Z}$ whose boundary divisor carries local integral tangent vector fields realizing $P(g) = g R(g)$ with $R(g) = 8(6912 - g)$ \emph{without inverting $2$ or $3$}.
+  \item \emph{Triangular elimination and massive certification margin.}
+  Evaluating at $g_* = -24^4$ gives $P_0 = P(g_*) = -898\,948\,399\,104$ and $R_0 = R(g_*) = 2\,709\,504$.
+  The factor $24 \cdot 2m/48 = m$ cleanly cancels $48$, and integral triangular elimination proves $m P_0^3 R_0^k d_k \in \Z$ for $0 \le k \le 4$, so $N = \abs{m}\abs{P_0}^3 R_0^4 < 10^{64}$ is a common denominator of $d_3$ and $d_4$.
+  Pairing \eqref{eq:overview-AB} with $q_j = G^{-1} D^j p / (2\pi\ii)^2$ expresses $d_3, d_4$ linearly in $A, B$ via the exact matrix $K = 12 B(u_*)^{-1}$:
+  \[
+    d_3 = \frac{144 B}{49} + \frac{2592}{343},
+    \qquad
+    d_4 = -\frac{144 A}{49} - \frac{216 B}{2401} + \frac{227196}{16807}.
+  \]
+  Consequently $A, B \in \Q$ with common denominator $D_{AB} = 144^2 \cdot 7^3 N < 10^{72}$.
+  Our second interval certificate evaluates the first two rows of \eqref{eq:overview-AB} to $200$ digits and proves $\abs{A - 5}, \abs{B - 63} < 10^{-197} \ll 10^{-72}$, forcing $A = 5$ and $B = 63$ with over $125$ orders of magnitude to spare.
+  Finally, contracting \eqref{eq:five-column-intro} with $l = (1,-4,6,-4,1)^{\transpose}$ uses $l^{\transpose} p = 12(2\pi\ii)^4 F$ and $l^{\transpose} G h = 8/3$ to yield $(H(D)F)(u_*) = 48/\pi^2$.
+\end{enumerate}
+
+\subsection{Mechanism 3: Odd Chern character lifts, Koszul identities, and Cartier eigenvalue \texorpdfstring{$p^2$}{p\^{}2}}\label{subsec:mech3}
+
+To pass from \cref{thm:main-pi} to the $p$-adic supercongruence tower in \cref{thm:main-super}, we shift from $X_u$ to the birationally equivalent Laurent hypersurface $Y_t = \{1 - t L(y) = 0\} \subset \Gm^5$ associated with the $(3,4)$ simplex-product polynomial
+\[
+  L(y) = \frac{(1+y_1+y_2)^3}{y_1 y_2}\cdot\frac{(1+y_3+y_4+y_5)^4}{y_3 y_4 y_5},
+  \qquad
+  t = \frac{u}{6912}.
+\]
+At $t_* = -1/24^4$, the differential form $\omega_H := H(D)\bigl(\frac{1}{1 - t L}\bigr) \Phi\big|_{t=t_*}$ (where $\Phi = \bigwedge_{i=1}^5 \dlog y_i$) on $U = \{1 - t_* L \neq 0\} \subset \Gm^5$ has Poincar{\'e} tube residue $\RR([\omega_H]) = 2\pi\ii\, H(D)[\Omega_Y]$, which by \cref{thm:main-pi}\textup{(iii)} is a rational algebraic surface class in $H^4(Y_{t_*},\Q)$ multiplied by $(2\pi\ii)^3$.
+
+In \cref{sec:cartier}, we work with the coordinate ring $A = \Q[y_1^{\pm 1},\dots,y_5^{\pm 1},(1-t_*L)^{-1}]$ and its overconvergent $p$-adic subalgebra $\Adag \subset \varprojlim_m (\Z/p^m\Z)[y_i^{\pm 1},(1-t_*L)^{-1}]$, showing that for every sufficiently large prime $p$ there exists $c \in \Q$ with $C_p\omega_H - p^2\omega_H - (1-p^2)c\Phi \in \dd\Omega^4_{\Adag[1/p]}$.
+Consequently, \emph{every} $\Q$-linear functional $\lambda : \Omega^5_{A/\Q}/\dd\Omega^4_{A/\Q} \to \Q$ satisfying $\lambda(\Phi) = 0$ extends continuously to $\Adag[1/p]\Phi$ (for $p \gg_{\lambda} 0$) and obeys
+\begin{equation}\label{eq:overview-cartier}
+  \lambda(C_p \omega_H) = p^2\,\lambda(\omega_H),
+\end{equation}
+where $C_p$ is the $p$-adic Cartier operator $C_p\bigl(y^k \Phi\bigr) = y^{k/p}\Phi$ (zero unless $p \mid k$).
+The proof of \eqref{eq:overview-cartier} proceeds in four clean algebraic steps:
+\begin{enumerate}
+  \item \emph{Odd Chern character lift of the surface class (\cref{prop:odd-chern-lift}).}
+  Applying Grothendieck--Riemann--Roch on a smooth projective compactification $\overline{X}$ of $X = Y_{t_*}$, restricting to the affine hypersurface $X$, and resolving finite projective modules over $\C[y_i^{\pm 1}]/(1-t_*L)$ by invertible matrices $M_i \in \GL_{r_i}(A)$ (then descending from $\C$ to $\Q$ via restriction of scalars), we write $\omega_H = c\Phi + \sum_i b_i \psi(M_i) + \dd\eta_0$ over $\Q$, where $\psi(g) := \Tr\bigl((g^{-1}\dd g)^5\bigr)$ represents $30(2\pi\ii)^3 u_r \in H^5(\GL_r(\C),\C)$.
+  \item \emph{Effective logarithmic denominator control (\cref{prop:log-denom}).}
+  Any $\Q$-linear functional $\lambda : \Omega^5_{A/\Q}/\dd\Omega^4_{A/\Q} \to \Q$ loses at most $O(\log_p(N+1))$ in $p$-adic valuation on forms of polynomial degree $N$; this follows on a smooth projective compactification $\overline{Y}$ with simple normal crossings boundary $E = \bigcup E_i$ via {\'e}tale local coefficient sections and Cartan's null-homotopy $-(p^a/h)\iota_{z\partial_z}$, yielding the continuous extension of $\lambda$ to $\Adag[1/p]\Phi$.
+  \item \emph{Integral Koszul identity (\cref{lem:koszul-identity}).}
+  For the $p$-th symmetric power action of $\GL_r$, the exact Koszul complex on $S^p V$ yields integral representations $\rho_j : \GL_r \to \GL(K_j)$ ($K_j = \ker(\kappa|_{S^{p-j}V \otimes \Lambda^j V})$, $0 \le j \le p-1$) satisfying the universal matrix-form identity
+  \[
+    \sum_{j=0}^{p-1} (-1)^j\, \psi\bigl(\rho_j(g)\bigr) = p^3\,\psi(g)
+    \qquad \text{in } \Omega^5_{\GL_r / \Q}.
+  \]
+  \item \emph{Overconvergent homotopy to $C_p$ (\cref{thm:cartier-eigenvalue}).}
+  For each matrix $M = M_i$, the $p$-th power Frobenius pullback $\phi(M)$ matches the unique surviving $H^0$-block of $K_{\bullet} \bmod p$; lifting the adapted mod-$p$ bases to block-upper-triangular matrices $B_j \equiv N_j := \rho_j(M) \pmod{p}$ in $\Adag$ and interpolating along $G(t) = N_j(1 + t p U_j)$ yields convergent exact differences $\psi(B_j) - \psi(N_j) \in \dd\Omega^4_{\Adag}$ and hence $\phi^*\psi(M) - p^3\psi(M) \in \dd\Omega^4_{\Adag}$.
+  Applying $C_p$ via $C_p \circ \phi^*|_{\Omega^5} = p^5\,\mathrm{id}$ and $C_p \circ \dd = p\,\dd \circ C_p$ divides $p^5$ by $p^3$ to yield $C_p\psi(M) - p^2\psi(M) \in \dd\Omega^4_{\Adag[1/p]}$, establishing \eqref{eq:overview-cartier}.
+\end{enumerate}
+
+\subsection{Mechanism 4: Fifth-order telescoping, \texorpdfstring{$p$}{p}-adic interpolation, and three-term representation}\label{subsec:mech4}
+
+In \cref{sec:supercongruences}, we apply \eqref{eq:overview-cartier} to the rational $5$-forms $W(H) := \sum_j H_j V_j(t)$ (expanded formally near $t = 0$ as $\sum_{n\ge 0} H(n) t^n L^n \Phi$).
+For any simplex-product polynomial $L$ of block sizes $(3,4)$ (total dimension $d = 5$), an explicit divergence computation on $\Gm^5$ yields the fifth-order exactness identity
+\begin{equation}\label{eq:overview-telescope}
+  W\bigl(Z^5 J(Z) - t\,Q(Z)\,J(Z+1)\bigr) \in \dd\Omega^4_A,
+  \qquad
+  Q(Z) = 12\,(3Z+1)(3Z+2)(4Z+1)(4Z+2)(4Z+3),
+\end{equation}
+valid for every polynomial $J(Z) \in \Q[Z]$.
+For $p \ge 11$, $p$-adically interpolating the factorial ratios $W_{pn+k}(pu)/W_n(u)$ yields a convergent power series $B(Z) \in \Z_p[[Z]]$ whose coefficients satisfy $v_p(B_j) \ge \max(j/2, \min(j,5))$, whose integer evaluations are $B(n) = \sum_{k=0}^{p-1} (b_{pn+k}/b_n) t^{(p-1)n+k} H(pn+k)$, and which satisfies $C_p W(H) = W(B) + \dd\eta$ (\cref{prop:p-adic-interp}).
+Because the five differential forms $V_0(t_*), \dots, V_4(t_*)$ are linearly independent modulo $\dd\Omega^4_{A/\Q} + \Q\Phi$ (proved via the non-degeneracy of the bilinear pairing $Y G^{-1} Y^{\transpose}$ in \cref{sec:periods}), we pick five dual $\Q$-linear functionals $\lambda_0,\dots,\lambda_4$ vanishing on $\Phi$.
+Applying \eqref{eq:overview-cartier} to each $\lambda_k$ gives $\lambda_k(W(B - p^2 H)) = 0$.
+Dividing $B(Z) - p^2 H(Z)$ by the fifth-order recurrence operator $M(J) = Z^5 J(Z) - t Q(Z) J(Z+1)$ leaves a degree-$\le 4$ remainder $U(Z)$ killed by all five dual functionals $\lambda_0,\dots,\lambda_4$, which therefore vanishes identically.
+Thus $B(Z) - p^2 H(Z) = Z^5 J_p(Z) - t Q(Z) J_p(Z+1)$ for a unique series $J_p \in p^5 \Z_p[[Z]]$ with $v_p(a_i) \ge \max(5,(i+5)/2)$.
+Multiplying by $b_n t^n$ and summing from $n = 0$ to $N - 1$ telescopes immediately to the endpoint formula \eqref{eq:endpoint-intro}, and substituting $N = m p^{r-1}$ yields the full quintic-precision supercongruence tower \eqref{eq:super-tower-intro} and \eqref{eq:exact-val-intro}.
+
+Finally, \cref{sec:three-term} establishes \cref{thm:main-three} directly without invoking $\A^1$-homotopy theory.
+An explicit orientation computation at the two conjugate intersection points of $Z$ and $\TT_0$ shows that the real $4 \times 4$ Jacobian determinant is strictly negative at both points, giving $Z \cdot \TT_0 = -2$ and hence $m = -2$.
+Since $Z|_Y = \{A_1 = A_2 = A_3 = 0\} \subset Y \subset \A^5$ is a connected smooth transverse complete intersection, passing in $H^5(O(\C),\C)$ to the smooth homotopy representative $\widetilde{\Psi} = A^*(s^*\Psi_0)$ on $\A^5 \setminus Z|_Y$, taking a cutoff relative Thom lift via fiber integration on $D^2 \times Y$, and applying Stokes's theorem on the affine quadric $Q_5 = \{u \cdot v = 1\} \subset \C^6$ shows $\RR([\Psi(A,B')]) = +(2\pi\ii)^3[Z|_Y]$, matching $\RR([\Theta]) = 2\pi\ii[\omega|_Y] = 96(2\pi\ii)^3[Z|_Y]$.
+Since $\A^5$ is contractible, $96\Psi(A,B') - \Theta$ is exact in analytic cohomology of $O = \A^5 \setminus Y$, and Grothendieck's algebraic de~Rham theorem \cite{Gro66} produces an algebraic $4$-form $\eta \in \Omega^4_{O/\Q}$ satisfying $96\Psi(A,B') = \Theta + \dd\eta$.

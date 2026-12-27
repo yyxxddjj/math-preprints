@@ -1,0 +1,107 @@
+\section{Certified Interval Computations and \texorpdfstring{$p$}{p}-Adic Numerical Checks}\label{app:computations}
+
+This appendix documents the two self-contained, outward-rounded integer interval arithmetic certificates used in the proofs of \cref{prop:rough-bound} and \cref{thm:main-pi}, followed by direct $p$-adic numerical verification of \cref{thm:main-super} for small primes.
+All three accompanying Python scripts (\texttt{cert\_vanishing\_interval.py}, \texttt{cert\_period\_residual.py}, and \texttt{verify\_supercongruences.py}) use only Python's standard library (arbitrary-precision integers, exact rational arithmetic, and standard-library decimal arithmetic) and execute in a few seconds on standard hardware.
+
+\subsection{Outward-rounded integer interval arithmetic}\label{app:subsec-interval}
+
+Fix a decimal scale $\Sigma = 10^K$ ($K = 75$ in Certificate~1 and $K = 250$ in Certificate~2).
+A real number $x \in \R$ is enclosed by a pair of integers $(a, b)$ representing the closed interval $[a/\Sigma, b/\Sigma] \ni x$.
+Every arithmetic operation is rounded strictly outward using exact integer arithmetic:
+\begin{itemize}
+  \item Addition and subtraction are exact: $[a,b] + [c,d] = [a+c, b+d]$, $-[a,b] = [-b, -a]$.
+  \item Multiplication of $[a,b]$ and $[c,d]$ computes the four exact integer products $\{ac, ad, bc, bd\}$, taking floor division $\floor{m / \Sigma}$ for the minimum $m$ and ceiling division $\ceil{M / \Sigma} = -\floor{(-M) / \Sigma}$ for the maximum $M$.
+  \item Division by a strictly positive interval $[c,d]$ ($c > 0$) multiplies the numerator interval by the outward-rounded reciprocal interval $[\floor{\Sigma^2 / d},\, \ceil{\Sigma^2 / c}]$; division by a strictly negative interval negates both numerator and denominator.
+  \item Square root of a strictly positive interval $[a,b]$ ($a > 0$) computes $\floor{\sqrt{a \Sigma}}$ via exact integer square root (\texttt{math.isqrt}) for the lower endpoint and $\floor{\sqrt{b \Sigma}} + 1$ for the upper endpoint, which is strictly outward since $(\floor{\sqrt{b\Sigma}} + 1)^2 > b\Sigma$.
+\end{itemize}
+Real and imaginary parts of complex quantities are tracked separately as real intervals.
+
+\subsection{Series representations and rigorous truncation bounds}\label{app:subsec-truncation}
+
+Both interval scripts evaluate the constants $\pi$, $\log 24$, $\zeta(2)$, $\zeta(3)$, $\zeta(4)$ and the truncated period series
+\begin{equation}\label{eq:app-Prj}
+  P_{r,j} := 12 \sum_{n=0}^{\infty} \tilde{b}_n \left(-\frac{1}{48}\right)^n
+    [\epsilon^4]\!\left((n-\epsilon)^r \exp\!\left(\sum_{k=1}^4 L_{k,n,j}\,\epsilon^k\right)\right)
+  \qquad (r \in \{0,1,2\})
+\end{equation}
+at $u_* = -1/48$ (with $\log 6912 - \log u_* = 4\log 24 - \pi\ii$, so $L_{1,n,j} = 4\log 24 - (2j+1)\pi\ii + h_{n,1}$ and $L_{k,n,j} = \bigl((-1)^k(7 - 3^k - 4^k)\zeta(k) + h_{n,k}\bigr)/k$ for $2 \le k \le 4$, where $h_{n,k} = 7 H_{n,k} - 3^k H_{3n,k} - 4^k H_{4n,k}$).
+All truncations are rigorously enclosed by explicit tail bounds:
+\begin{enumerate}
+  \item \emph{Machin's formula and $\log 24$.}
+  We use $\pi = 16\arctan(1/5) - 4\arctan(1/239)$ and $\log 24 = 8\operatorname{arctanh}(1/3) + 2\operatorname{arctanh}(1/5)$ (since $\bigl(\frac{1+1/3}{1-1/3}\bigr)^4 \bigl(\frac{1+1/5}{1-1/5}\bigr) = 2^4 \cdot \frac{3}{2} = 24$).
+  Keeping $100$ terms in Certificate~1 (resp.\ $300$ terms in Certificate~2) bounds the geometric tail by $< 10^{-80}$ (resp.\ $< 10^{-260}$).
+  \item \emph{Euler-transformed zeta series.}
+  For $k \in \{2,3,4\}$,
+  \[
+    (1 - 2^{1-k})\zeta(k)
+    = \sum_{j=0}^{\infty} 2^{-j-1} \sum_{a=0}^j \frac{(-1)^a \binom{j}{a}}{(a+1)^k}.
+  \]
+  Indeed, $\sum_{a=0}^j \frac{(-1)^a\binom{j}{a}}{(a+1)^k} = \int_{[0,1]^k} (1 - x_1\cdots x_k)^j\,\dd x \in (0, 1)$, and summing geometrically gives $\int_{[0,1]^k} \frac{\dd x}{1 + x_1\cdots x_k} = \sum_{m=1}^{\infty} \frac{(-1)^{m-1}}{m^k} = (1 - 2^{1-k})\zeta(k)$.
+  Truncating at $j < J$ leaves a strictly positive tail bounded by $2^{-J}$ before dividing by $1 - 2^{1-k} \ge 1/2$, hence at most $2^{1-J}$ ($< 2^{-214}$ for $J = 215$ in Certificate~1; $< 2^{-819}$ for $J = 820$ in Certificate~2).
+  \item \emph{Uniform tail bound for $P_{r,j}$.}
+  With $\beta = (\tfrac{1}{2},\tfrac{1}{3},\tfrac{2}{3},\tfrac{1}{4},\tfrac{3}{4})$ as in \cref{thm:periods}, $\tilde{b}_{n+1}/\tilde{b}_n = \prod_{\alpha \in \beta}(n+\alpha)/(n+1)^5 \le 1$, so $0 < \tilde{b}_n \le 1$ for all $n \ge 0$.
+  For $n \ge 40$, $H_{m,k} \le m$ and $\zeta(k) \le 2$ ($k \ge 2$) imply $\abs{L_{k,n,j}} \le (34n)^k$ for $1 \le k \le 4$ and $0 \le j \le 4$.
+  Expanding $\exp(\sum_{k=1}^4 L_k \epsilon^k)$ to order $\epsilon^4$, each coefficient $[\epsilon^m]$ ($0 \le m \le 4$) is a sum of at most $5$ monomials each bounded by $(34n)^m$, so $\abs{[\epsilon^4]((n-\epsilon)^r \exp(\sum L_k \epsilon^k))} \le 16(34n)^4(n+1)^2$ for $r \in \{0,1,2\}$.
+  Therefore, summing from $n = N_{\mathrm{cut}}$ to $\infty$ yields a uniform tail bound for every real and imaginary part of $P_{r,j}$:
+  \[
+    \sum_{n = N_{\mathrm{cut}}}^{\infty} \frac{12 \cdot 16\,(34n)^4 (n+1)^2}{48^n}
+    < \begin{cases}
+        6.4 \times 10^{-50} < 10^{-47} & (N_{\mathrm{cut}} = 40,\text{ Certificate~1}), \\
+        1.8 \times 10^{-206} < 10^{-200} & (N_{\mathrm{cut}} = 135,\text{ Certificate~2}).
+      \end{cases}
+  \]
+  This tail interval $[-T_{\mathrm{tail}}, +T_{\mathrm{tail}}]$ is added to every real and imaginary component of $P_{r,j}$ \emph{before} computing any determinant, norm, normalization, or residual.
+\end{enumerate}
+
+\subsection{Certified interval outputs}\label{app:subsec-outputs}
+
+Running the two scripts establishes the following rigorous inequalities used in \cref{prop:rough-bound} and \cref{thm:main-pi}.
+
+\begin{proposition}[Certificate~1: vanishing-sphere cofactor vector]\label{prop:cert-vanishing}
+Let $M_{\mathrm{re}} \in \R^{4 \times 5}$ have rows $\RePart P_{0,\bullet}, \ImPart P_{0,\bullet}, \RePart P_{1,\bullet}, \ImPart P_{1,\bullet}$ from \eqref{eq:app-Prj}, let $w_j := (-1)^j \det((M_{\mathrm{re}})_{\widehat{j}})$ oriented so that $w_0 > 0$, and let $h' := w / \sqrt{w^{\transpose} G w}$.
+Then \texttt{cert\_vanishing\_interval.py} (scale $10^{75}$, $N_{\mathrm{cut}} = 40$) certifies:
+\begin{enumerate}
+  \item $w_0 \in (7.3335 \times 10^{16},\; 7.3336 \times 10^{16})$ and $w^{\transpose} G w \in (5.4282 \times 10^{33},\; 5.4283 \times 10^{33})$;
+  \item $\norm{1296\,h' - 6 a_0}_{\infty} < 1.33 \times 10^{-42}$ (hence $\norm{h' - a_0/216}_{\infty} < 1.1 \times 10^{-45} < 10^{-19}$);
+  \item $\RePart(P_{2,\bullet} \cdot h') / \pi^2 \in (13.7142857142,\; 13.7142857143) \subset (13, 14)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proposition}[Certificate~2: two-row linear system residual]\label{prop:cert-residual}
+For $j \in \{0,1\}$, let $x_j := \RePart P_{0,j}$, $y_j := \RePart P_{1,j}$, and $z_j := \RePart P_{2,j}$, and set $(c_0, c_1) := (576, 1344)$.
+Running the script \texttt{cert\_period\_residual.py} (scale $10^{250}$, $N_{\mathrm{cut}} = 135$) certifies:
+\begin{enumerate}
+  \item $\abs{x_j}, \abs{y_j} < 30000$ for $j \in \{0,1\}$, and $-4 \times 10^7 < x_0 y_1 - x_1 y_0 < -3.9 \times 10^7$;
+  \item $\abs{5 x_j + 63 y_j + 252 z_j - 16\pi^2 c_j} < 3.21 \times 10^{-198} < 10^{-197}$ for $j \in \{0,1\}$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Direct \texorpdfstring{$p$}{p}-adic verification of \texorpdfstring{\cref{thm:main-super}}{Theorem 1.3} for small primes}\label{app:subsec-padic}
+
+As an independent computational check of \cref{thm:main-super} and \cref{subsec:small-primes}, our accompanying script \texttt{verify\_\allowbreak supercongruences.py} computes $S(N)$ exactly modulo high powers of $p$ via incremental integer arithmetic without floating-point approximations.
+First, the $60$-term partial sum of \eqref{eq:guillera-formula} agrees with $48/\pi^2$ to within $1.49 \times 10^{-101}$.
+Second, \cref{tab:supercongruences} summarizes the supercongruence checks across all $24$ primes $5 \le p \le 101$ ($r = 1$, $1 \le m \le 6$), higher prime powers up to $N = 5202$, and direct tests of the endpoint ratio $J_p(N)$.
+Every test passed without exception.
+
+\begin{table}[ht]
+\centering
+\caption{Direct exact $p$-adic verification of \cref{thm:main-super} (\texttt{verify\_supercongruences.py}). Here $\mathrm{exc}_p := \min_{1 \le m \le 6}\bigl(v_p(S(mp) - p^2 S(m)) - (5 + 5v_p(m) + v_p(b_m))\bigr)$.}
+\label{tab:supercongruences}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcclcc@{}}
+\toprule
+Primes $p$ & Range tested & $v_p(S(p^r))$ & $\mathrm{exc}_p$ & Higher powers $(r, m_{\max})$ & Status \\
+\midrule
+$p = 5$ & $r \le 3,\, m \le 5$ & $2r+1$ ($v_5(S(125))=7$) & $0$ & $(3,5)$, $N \le 625$ & Pass \\
+$p = 7$ & $r \le 3,\, m \le 4$ & $2r$ ($v_7(S(343))=6$) & $+1$ & $(3,4)$, $N \le 1372$ & Pass \\
+$p = 11$ & $r \le 3,\, m \le 3$ & $2r$ ($v_{11}(S(1331))=6$) & $0$ & $(3,3)$, $N \le 3993$ & Pass \\
+$p = 13$ & $r \le 2,\, m \le 15$ & $2r$ ($v_{13}(S(169))=4$) & $+1$ & $(2,15)$, $N \le 2535$ ($13 \mid m$) & Pass \\
+$p = 17$ & $r \le 2,\, m \le 18$ & $2r$ ($v_{17}(S(289))=4$) & $0$ & $(2,18)$, $N \le 5202$ ($17 \mid m$) & Pass \\
+$p \in \{19,23,29,31,37\}$ & $r \le 2,\, m \le 5,4,3,3,2$ & $2r$ & $0$ & $r=2$, $N \le 2883$ & Pass \\
+$14$ primes $41 \le p \le 101$ & $r = 1,\, m \le 6$ & $2$ & $0$ & --- & Pass \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Furthermore, evaluating $J_p(N) = -(S(pN) - p^2 S(N)) / (N^5 b_N (-24^4)^{-N})$ directly for $p \in \{5, 7, 11, 13, 17\}$ (up to $N = 2p + 2$) confirms $J_p(N) \in p^5\Z_p$ for all $N$, with $v_p(J_p(N+p) - J_p(N)) \ge 7$ (and $\ge 8$ for $p = 11$) and $J_p(1)/p^5 \equiv 3, 0, 10, 0, 9 \pmod{p}$ for $p = 5, 7, 11, 13, 17$ respectively.
