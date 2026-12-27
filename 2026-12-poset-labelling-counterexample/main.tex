@@ -1,0 +1,708 @@
+% Build with latexmk -pdf -halt-on-error main.tex
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\ifdefined\pdfglyphtounicode
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks[2]
+\usepackage{enumitem,booktabs,array}
+\setlist[enumerate]{leftmargin=2em,label=\textup{(\roman*)}}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[dvipsnames]{xcolor}
+\definecolor{ink}{rgb}{0.08,0.20,0.43}
+\definecolor{claret}{rgb}{0.52,0.10,0.13}
+\definecolor{pine}{rgb}{0.05,0.35,0.26}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[colorlinks=true,linkcolor=claret,citecolor=pine,urlcolor=ink,
+  bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=1,
+  pdftitle={Nonreal zeros of matching determinants averaged over linear extensions},
+  pdfauthor={Kun He and Wenjie Jian},
+  pdfsubject={Counterexamples to Schubr's conjecture on labelling averages},
+  pdfkeywords={matching matrix, linear extension, skew-adjacency matrix, real-rootedness}]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\usepackage{thmtools,thm-restate}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\LE}{\mathcal L}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\diag}{diag}
+\newcommand{\scriptname}[1]{\texttt{\small #1}}
+\newcommand{\checkurl}[2]{\href{https://github.com/yyxxddjj/math-preprints/blob/main/2026-12-poset-labelling-counterexample/scripts/#1}{\scriptname{#2}}}
+\title{Nonreal Zeros of Matching Determinants\\Averaged over Linear Extensions}
+\author{Kun He\thanks{Renmin University of China.
+  \href{mailto:hekun2023@ruc.edu.cn}{\texttt{hekun2023@ruc.edu.cn}}.}
+  \and Wenjie Jian\thanks{Beijing Institute of Technology.
+  \href{mailto:1120233310@bit.edu.cn}{\texttt{1120233310@bit.edu.cn}}.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Orient each edge of a graph from its earlier endpoint to its later endpoint in a random vertex order.
+For a uniform order, the average characteristic polynomial of the resulting Hermitian adjacency matrix is real-rooted.
+Schubr conjectured that this remains true for a uniform linear extension of any partial order.
+We disprove the conjecture on two disjoint four-cycles by prescribing the relative order of four vertices.
+The two component determinants have the same mean and strictly positive covariance, so the average has no real zero.
+We also give a seven-vertex counterexample on a complete bipartite graph with one edge removed.
+Combining exact enumeration with interlacing, we show that seven vertices are necessary in general and that the minimum for a single prescribed $k$-element chain is $\max\{8,k+2\}$ for every $k\ge4$.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Let $G=(V,E)$ be a finite simple graph on $n$ vertices.
+A labelling is a bijection $\lambda:V\to\{1,\ldots,n\}$.
+Orient every edge towards its endpoint with larger label and let $B_\lambda$ be the skew-adjacency matrix, with entry $1$ on a forward edge, $-1$ on a backward edge and $0$ elsewhere.
+For a partial order $P$ on $V$, write $\LE(P)$ for its linear extensions, viewed as labellings.
+We study
+\begin{equation}\label{eq:average}
+ A_P(G,x)=\frac{1}{\abs{\LE(P)}}\sum_{\lambda\in\LE(P)}
+       \det(xI+\ii B_\lambda),\qquad \ii^2=-1.
+\end{equation}
+The matching matrix $xI+\ii B_\lambda$ is the specialization $w_1=x$, $s=\ii$ in~\cite[Eq.~(13)]{mira}.
+Its determinant is the characteristic polynomial of $-\ii B_\lambda$ and is invariant under transposition.
+
+For an antichain $P$, Mira-Alban\'es~\cite[Conjecture~6.6]{mira} conjectured that the average is real-rooted.
+Schubr~\cite[Corollary~1.4]{schubr} proved this by assigning independent uniform random numbers to the vertices and exposing them one at a time.
+Conditioning these numbers to respect $P$ gives the distribution in \eqref{eq:average}, but the numbers can become dependent.
+In the first edition of his preprint, Schubr~\cite[Conjecture~7.1, p.~6]{schubr} conjectured real-rootedness for every $G$ and $P$.
+He singled out the case of a chain on a subset of the vertices.
+We call this a \emph{prescribed $k$-chain} if the chain has $k$ elements and every other vertex is incomparable with every distinct vertex.
+
+\begin{theorem}\label{thm:two}
+Let $G$ consist of the disjoint cycles $(a,u,c,v)$ and $(b,s,d,t)$ in cyclic order.
+For the prescribed chain $a<b<c<d$,
+\[
+ A_P(G,x)=\left(x^4-4x^2+\frac85\right)^2+\frac{16}{525}.
+\]
+In particular, this polynomial of degree eight has no real zero.
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.02cm,y=.86cm,
+ dot/.style={circle,draw=ink,fill=white,line width=.85pt,minimum size=5.5mm,inner sep=0pt},
+ anchorvertex/.style={dot,fill=ink,text=white},
+ chain/.style={claret,densely dashed,line width=.95pt,-{Stealth[length=2.2mm]}}]
+ \foreach \x/\v in {0/a,1.36/b,2.72/c,4.08/d}
+   \node[anchorvertex] (\v) at (\x,0) {$\v$};
+ \foreach \x/\y/\v in {1.36/1.84/u,1.36/.92/v,2.72/-.92/s,2.72/-1.84/t}
+   \node[dot] (\v) at (\x,\y) {$\v$};
+ \draw[ink,thick] (a)--(u)--(c)--(v)--(a);
+ \draw[ink,thick] (b)--(s)--(d)--(t)--(b);
+ \draw[chain] (a)--(b);
+ \draw[chain] (b)--(c);
+ \draw[chain] (c)--(d);
+ \begin{scope}[xshift=6.4cm]
+   \draw[black!55] (-.65,0)--(5.15,0);
+   \foreach \x/\v in {0/a,1.5/b,3/c,4.5/d}
+      \node[anchorvertex] at (\x,0) {$\v$};
+   \draw[ink,line width=1.1pt] (0,.53)--(0,.77)--(3,.77)--(3,.53);
+   \draw[pine,line width=1.1pt] (1.5,-.53)--(1.5,-.77)--(4.5,-.77)--(4.5,-.53);
+   \node[ink,above,font=\small] at (1.5,.79) {inside for $u,v$};
+   \node[pine,below,font=\small] at (3,-.79) {inside for $s,t$};
+   \node[claret,fill=white,inner sep=1pt,font=\footnotesize] at (2.25,0) {both};
+ \end{scope}
+\end{tikzpicture}
+\caption{The two squares and the prescribed chain. Solid lines are graph edges.
+Dashed arrows impose comparisons only. The intervals $(a,c)$ and $(b,d)$ share the gap between $b$ and $c$.}
+\label{fig:squares}
+\end{figure}
+
+\paragraph{Why two squares suffice.}
+For one square the only coefficient that varies with the order is the constant term, which takes the values $0$ and $4$.
+The average over either square in \Cref{fig:squares} still has four real zeros.
+If the two induced orders were independent, the average for $G$ would be the square of this quartic.
+In fact, the indicators of the two nonzero constant terms have covariance $1/525$.
+Multiplication before averaging therefore adds a positive constant to the square.
+Any positive correction eliminates all eight real zeros.
+
+The minimum size depends on the allowed comparisons. Only the small-order lower bounds use a computer.
+
+\begin{restatable}{theorem}{minorders}\label{thm:min}
+\leavevmode
+\begin{enumerate}
+\item The minimum number of vertices for which $A_P(G,x)$ can have a nonreal zero is seven.
+Among seven-vertex counterexamples the minimum number of edges is eleven, attained by $K_{3,4}$ with one edge removed.
+\item For each $k\ge4$, the minimum number of vertices for a counterexample with a prescribed $k$-chain is $\max\{8,k+2\}$.
+\end{enumerate}
+\end{restatable}
+
+For $k\ge6$ the construction leaves just two vertices free.
+With only one free vertex, deleting it gives a fixed principal submatrix, which forces real-rootedness by interlacing.
+For $k=4$ we also give a connected planar bipartite example.
+A different partial order gives a connected planar bipartite example of maximum degree three on eight vertices.
+
+\paragraph{Three ways to average.}
+For independent uniform edge orientations the average is the ordinary matching polynomial~\cite{yan}, as shown in~\cite[Lemma~2.1]{greaves} and~\cite[Proposition~6.4]{mira}.
+Its real-rootedness is the Heilmann--Lieb theorem~\cite[Theorem~3.1]{mss}.
+The interlacing method for edge signings of Marcus, Spielman and Srivastava~\cite{mss} also applies to edge orientations~\cite[Theorem~3.4]{greaves}.
+Uniform vertex labellings give a different law. An acyclic orientation receives weight proportional to the number of linear extensions of its reachability order~\cite[pp.~1--2]{iriarte}.
+With a prescribed poset, only extensions respecting both orders count.
+
+The dependence on orientation enters the determinant through even cycles~\cite[Theorem~2.3]{hou}.
+In fact, all orientations have the same skew spectrum exactly when the graph has no even cycle~\cite[Theorem~4.2]{cavers}.
+Mira-Alban\'es~\cite[Theorems~4.4 and~6.3]{mira} expands the determinant over disjoint even cycles and computes the unrestricted labelling average. In that average, the relative orders on disjoint cycles are independent.
+Our examples show what can change when one conditions on comparisons between cycles.
+
+\paragraph{The unrestricted results.}
+A Lean proof for the uniform average over all labellings was proposed in a public pull request on 21 December 2026~\cite{omega}, before Schubr's preprint.
+Stone~\cite[Section~3]{stone} gave a multivariate stability argument using mixed determinants~\cite[Theorem~2.6]{bb}.
+Schubr's Theorem~1.3(a)~\cite{schubr} applies more generally to Hermitian matrices whose entries are functions of independent finite-valued variables at their endpoints.
+His proof of Corollary~1.4 passes to uniform continuous marks by a limit.
+The conditioning in \Cref{thm:two} falls outside this argument.
+
+We prove the two-square formula and construct longer chains in \Cref{sec:two}.
+\Cref{sec:connected} gives the seven-vertex example and the planar constructions.
+\Cref{sec:factor} examines when averaging can preserve factorization across components.
+We prove the lower bounds in \Cref{sec:small}.
+
+\section{Two squares and a single chain}\label{sec:two}
+
+We first reduce the question to two events in a random order.
+The same reduction will apply when some of the free vertices are placed at the end of the chain.
+
+\subsection{One coefficient per square}
+
+Write $D=x^4-4x^2$.
+For the cycle $(a,u,c,v)$ with $a$ preceding $c$, let $I$ indicate that exactly one of $u,v$ falls strictly between $a$ and $c$.
+Define $J$ on $(b,s,d,t)$ in the same way, using the interval $(b,d)$.
+
+\begin{lemma}\label{lem:square}
+The determinant of the first square is $D+4I$.
+Under any distribution of orders respecting $a<c$ and $b<d$, put
+$p=\E I$, $q=\E J$ and $r=\E(IJ)$.
+The expected determinant of the disjoint union is
+\begin{equation}\label{eq:complete}
+    \bigl(D+2(p+q)\bigr)^2+16\left(r-\frac{(p+q)^2}{4}\right).
+\end{equation}
+It has no real zero if $4r>(p+q)^2$ and is real-rooted otherwise.
+\end{lemma}
+
+\begin{proof}
+For a bipartite graph with the two classes listed consecutively, write $S$ for the rectangular block of $B_\lambda$ from the first class to the second.
+Conjugating $xI+\ii B_\lambda$ by the unitary matrix $\diag(I,-\ii I)$ gives
+\[
+ \begin{pmatrix}xI&S\\ S^{\mathsf T}&xI\end{pmatrix}.
+\]
+Here the classes are $(a,c)$ and $(u,v)$.
+The determinant is $\det(x^2I-SS^{\mathsf T})=D+(\det S)^2$ since the sum of the four squared entries is $4$.
+A column of $S$ has opposite entries precisely when its vertex is between $a$ and $c$.
+Thus the columns are proportional if $I=0$ and orthogonal if $I=1$.
+This proves the first assertion.
+The two blocks of the disjoint union give
+\[
+ \E\big[(D+4I)(D+4J)\big]=D^2+4(p+q)D+16r,
+\]
+which yields \eqref{eq:complete}.
+
+For the converse to strict positivity, suppose $4r\le(p+q)^2$.
+The last polynomial factors as $(D+h_-)(D+h_+)$, where
+$h_\pm=2(p+q)\pm2\sqrt{(p+q)^2-4r}$.
+Both are nonnegative since $r\ge0$.
+Replacing $I,J$ by $1-I,1-J$ preserves the radicand and changes $h_\pm$ to $4-h_\mp$.
+Thus $h_\pm\le4$ as well.
+For $0\le h\le4$ the roots of $D+h$ satisfy $x^2=2\pm\sqrt{4-h}$ and hence are real.
+\end{proof}
+
+\subsection{Counting insertions}
+
+Start with $k\ge4$ vertices in a fixed order beginning with $a,b,c,d$ and set $m=k+1$.
+There are $m$ gaps, including the two exterior gaps.
+Inserting named free vertices successively in uniformly chosen current gaps generates a uniform extension.
+Indeed, removing the inserted vertices in reverse order recovers their choices uniquely, and every choice sequence has the same probability.
+
+\begin{proof}[Proof of \Cref{thm:two}]
+Here $m=5$.
+Of the $5\cdot6$ ways to insert $u,v$, exactly $2\cdot2\cdot3$ give $I=1$.
+There are two choices of which vertex lies inside, two inside gaps and three outside gaps.
+Splitting a gap on one side leaves the number of gaps on the other side unchanged.
+Consequently $p=q=2/5$, where for $q$ we may insert $s,t$ first.
+
+To count $I=J=1$, insert $u,v$ first.
+Given $I=1$, let $\ell$ count how many of them also lie in $(b,d)$.
+The vertex inside $(a,c)$ may go into $(a,b)$ or $(b,c)$.
+Of the three outside gaps only $(c,d)$ belongs to $(b,d)$.
+After the first two insertions, $2+\ell$ of the seven gaps lie in $(b,d)$.
+The table counts the successful choices at each step.
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c@{\qquad}c}
+\toprule
+ \ell & \text{insertions of }u,v & \text{choices for }s,t
+       & \text{joint count}\\
+\midrule
+ 0 &4& 2\cdot2\cdot5 &80\\
+ 1 &6& 2\cdot3\cdot4 &144\\
+ 2 &2& 2\cdot4\cdot3 &48\\
+\bottomrule
+\end{array}
+\]
+Thus $r=272/(5\cdot6\cdot7\cdot8)=17/105$.
+In particular $r-pq=17/105-4/25=1/525$.
+Substitution into \eqref{eq:complete} proves the formula.
+\end{proof}
+
+\subsection{Longer chains with fewer free vertices}
+\label{sec:long}
+
+\begin{proposition}\label{prop:long}
+For every $k\ge4$, take two disjoint squares and $\max\{0,k-6\}$ isolated vertices. There is a prescribed $k$-chain on this graph for which $A_P(G,x)$ has exactly eight nonreal zeros, counted with multiplicity.
+\end{proposition}
+
+\begin{proof}
+Use \Cref{thm:two} when $k=4$.
+For $k=5$, append $v$ to the chain.
+The event $I=1$ now means simply that $u$ lies in $(a,c)$.
+Inserting $u$ into one of six gaps gives $p=1/3$.
+Inserting $s,t$ first instead gives $q=2\cdot2\cdot4/(6\cdot7)=8/21$.
+If $u$ is inserted first and lands in $(a,b)$, two gaps are available inside $(b,d)$.
+If it lands in $(b,c)$, three are available.
+Thus
+\[
+ r=\frac{2(2\cdot5+3\cdot4)}{6\cdot7\cdot8}=\frac{11}{84},
+ \qquad A_P(G,x)=\left(D+\frac{10}{7}\right)^2+\frac{8}{147}.
+\]
+The unequal marginal probabilities still satisfy $4r>(p+q)^2$.
+
+For $k\ge6$, take the chain to begin $a<b<c<d<v<t$ and use $k-6$ isolated vertices of the graph for its remaining elements.
+Only $u$ and $s$ are free.
+Each must land in its respective interval for both indicators to equal one.
+The two successful gaps for $u$ leave either two or three successful gaps for $s$.
+With $m=k+1$, this gives
+\[
+ p=q=\frac2m,\qquad r=\frac5{m(m+1)},\qquad
+ r-pq=\frac{m-4}{m^2(m+1)}>0.
+\]
+The isolated vertices multiply the determinant by $x^{k-6}$.
+The remaining factor is strictly positive on $\R$ by \Cref{lem:square}.
+\end{proof}
+
+\begin{remark}\label{rem:fourfree}
+One can also keep all four free vertices and append $k-4$ isolated vertices to the original chain.
+The counts of first insertions in the three rows above become $2(m-3),2(m-2),2$.
+There are then $2(2+\ell)(m-\ell)$ ways to insert $s,t$ successfully.
+Hence
+\[
+ p=q=\frac{4(m-2)}{m(m+1)},\qquad
+ r=\frac{4(5m^2-11m-2)}{m(m+1)(m+2)(m+3)}.
+\]
+Writing $z=m-5$, one obtains
+\[
+ r-pq=\frac{4z^4+40z^3+108z^2+136z+96}
+ {m^2(m+1)^2(m+2)(m+3)}>0.
+\]
+This construction keeps the comparisons on the two squares unchanged as $k$ grows.
+\end{remark}
+
+\section{Connected examples}\label{sec:connected}
+
+The smallest example uses a dense bipartite graph in which only two edge directions vary.
+We then return to the two squares and connect them by bridges to retain planarity.
+
+\subsection{Seven vertices and eleven edges}
+
+\begin{proposition}\label{prop:seven}
+Let $G$ be bipartite with parts $\{u,v,w\}$ and $\{a,b,c,d\}$, with all possible edges between them except $wd$.
+Let $P$ be generated by
+\[
+ a<w<b<c<d,\qquad a<u<c,\qquad v<b .
+\]
+Then
+\[
+ A_P(G,x)=\frac{x}{11}\left(11x^6-121x^4+178x^2-72\right)
+\]
+has four nonreal zeros.
+\end{proposition}
+
+\begin{figure}[!ht]
+\centering
+\begin{tikzpicture}[x=1.1cm,y=.76cm,
+ vertex/.style={circle,fill=white,draw=ink,line width=.75pt,inner sep=0pt,minimum size=5.4mm},
+ comp/.style={-{Stealth[length=1.8mm]},line width=.78pt,draw=ink}]
+ \foreach \v/\x/\y in {a/0/0,w/1/0,b/2/0,c/3/0,d/4/0,u/1.5/1.12,v/1/-1.12}
+    \node[vertex] (\v) at (\x,\y) {$\v$};
+ \foreach \i/\j in {a/w,w/b,b/c,c/d,a/u,u/c,v/b}
+    \draw[comp] (\i)--(\j);
+ \node[font=\small] at (2,-1.93) {Cover relations of $P$};
+ \begin{scope}[xshift=6.65cm]
+   \foreach \x/\v in {0/a,1.25/b,2.5/c,3.75/d}
+     \node[vertex] (B\v) at (\x,1.04) {$\v$};
+   \foreach \x/\v in {0/v,1.25/u,3.1/w}
+     \node[vertex] (B\v) at (\x,-1.04) {$\v$};
+   \foreach \i/\j in {u/a,u/c,u/d,v/b,v/c,v/d,w/a,w/b,w/c}
+     \draw[ink!75,line width=.65pt] (B\i)--(B\j);
+   \foreach \i/\j in {v/a,u/b}
+     \draw[claret,line width=1.2pt,dashed] (B\i)--(B\j);
+   \node[font=\small] at (1.875,-1.93) {Edges of $G$};
+ \end{scope}
+\end{tikzpicture}
+\caption{The seven-vertex example. Comparisons increase along the arrows on the left.
+The two dashed edges on the right are the only edges whose orientations vary.}
+\label{fig:seven}
+\end{figure}
+
+\begin{proof}
+The last two vertices are $c,d$ in that order.
+Let $R$ indicate $v<a$ in the extension and let $T$ indicate $b<u$.
+These comparisons determine the two variable signs in \Cref{fig:seven}.
+If neither event occurs, the first five vertices begin with $a$ and end with $b$, with the other three in arbitrary order.
+If only $R=1$, the initial segment is $v,a$, followed by $u,w$ in either order and then $b$.
+If only $T=1$, we have $a$, then $v,w$ in either order, then $b,u$.
+Both events force $v,a,w,b,u$.
+Thus the counts are $6,2,2,1$.
+
+With rows $(u,v,w)$ and columns $(a,b,c,d)$, the rectangular block is
+\[
+ S=\begin{pmatrix}
+   -1 & 1-2T & 1 & 1\\
+   2R-1 & 1 & 1 & 1\\
+   -1 & 1 & 1 & 0
+ \end{pmatrix}.
+\]
+As in \Cref{lem:square}, eliminating the $xI_4$ block gives $x\det(yI_3-SS^{\mathsf T})$ with $y=x^2$, first for $x\ne0$ and then identically.
+The Gram matrix has diagonal $(4,4,3)$ and entries
+$4-2R-2T,3-2T,3-2R$ in positions $12,13,23$, respectively.
+Consequently
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c}
+\toprule
+ R+T & \text{number of extensions} & \det(yI_3-SS^{\mathsf T})\\
+\midrule
+ 0 & 6 & y^3-11y^2+6y\\
+ 1 & 4 & y^3-11y^2+26y-8\\
+ 2 & 1 & y^3-11y^2+38y-40\\
+\bottomrule
+\end{array}
+\]
+Averaging gives the stated formula.
+The discriminant of $11y^3-121y^2+178y-72$ is $-4\,363\,612$.
+It has a nonreal conjugate pair and one real root, which is positive since the polynomial is strictly negative for $y\le0$.
+Each nonreal root gives two nonreal square roots.
+\end{proof}
+
+\subsection{Connecting the squares}
+
+Write $F(H)$ for the determinant on $H$ with a fixed order inherited by all its subgraphs. For a bridge $e=ab$ of $H$ we have
+\begin{equation}\label{eq:bridge}
+ F(H)=F(H-e)-F(H-\{a,b\}).
+\end{equation}
+A permutation using a bridge must transpose its endpoints. The matrix entries multiply to $1$ in either direction, and the transposition has sign $-1$. In particular, a three-vertex path gives $x(x^2-2)$.
+
+A nonreal zero of $f$ gives nonreal zeros of $f(x^2)$. We use the fact that every real-rooted $f$ satisfies
+\begin{equation}\label{eq:test}
+ L_f(y):=f'(y)^2-f(y)f''(y)\ \ge 0\qquad (y\in\R).
+\end{equation}
+Away from the roots, $L_f/f^2$ is the sum of $(y-\rho)^{-2}$ over the roots $\rho$ with multiplicities.
+Continuity covers the roots.
+
+\begin{proposition}\label{prop:bridge}
+There is an eight-vertex connected planar bipartite counterexample of maximum degree three with a poset of width two.
+\end{proposition}
+\begin{proof}
+Take cycles $(a,b,u,v)$ and $(c,d,s,t)$ and add the bridge $ac$.
+Place $u<v<s<t$ before all of $a,b,c,d$, and impose just $a<c$ and $b<d$ on the last four vertices.
+The latter form two disjoint two-element chains, so the width is two.
+The suffixes are $acbd,abcd,abdc,bdac,badc,bacd$.
+The two square determinants are $D+4I$ and $D+4J$, where $I$ indicates $a<b$ and $J$ indicates $c<d$.
+Indeed, $v$ is between $u$ and $a$, so the first indicator equals one exactly when $b$ follows $a$.
+The counts for $(0,0),(0,1),(1,0),(1,1)$ are $2,1,1,2$.
+
+Using \eqref{eq:bridge}, the bridge subtracts the product of two path determinants.
+With $y=x^2$, the average is
+\[
+ (y^2-4y+2)^2+\frac43-y(y-2)^2
+   =\frac{f(y)}3,\qquad f(y)=3y^4-27y^3+72y^2-60y+16.
+\]
+At $y=1/2$ the values of $f,f',f''$ are $13/16,-27/4,72$.
+Thus $L_f(1/2)=-207/16$, violating \eqref{eq:test}.
+\end{proof}
+
+\begin{proposition}\label{prop:star}
+There is a connected planar bipartite counterexample on fourteen vertices with a prescribed four-chain.
+\end{proposition}
+\begin{proof}
+Use the squares and the order in \Cref{thm:two}.
+Join a new vertex $z$ to $a,b$ and to five new leaves.
+All six new vertices are free, so deleting them from a uniform extension yields a uniform extension on the original vertices.
+All new edges are bridges. The graph is planar and bipartite, with $a,b$ in the same class.
+
+Set $y=x^2$ and $U=y^2-4y+8/5$.
+In a determinant term, $z$ can be fixed or transposed with one neighbor.
+Fixing it gives $x^6$ times the old determinant, and transposing it with a leaf gives $-x^4$ times that determinant for each of five choices.
+Transposing it with $a$ or $b$ leaves five isolated vertices, a three-vertex path and one square of mean $U$.
+Thus the average is $x^4 f(y)/105$, where
+\begin{align*}
+ f(y)&=105\left((y-5)(U^2+16/525)-2y(y-2)U\right)\\
+     &=105y^5-1575y^4+7476y^3-13440y^2+7664y-1360 .
+\end{align*}
+At $y=2/5$ the values of $f,f',f''$ are $-3488/625,2768/25,-59136/5$.
+It follows that $L_f(2/5)=-167957248/3125<0$.
+\end{proof}
+
+\section{Factorization across components}\label{sec:factor}
+
+To compare univariate real-rootedness with multivariate stability, fix any law on orders of $V$ and set
+\[
+ F_S(\mathbf z)=\E\det\bigl(\diag(z_v:v\in S)+\ii B_\lambda[S]\bigr),
+ \qquad S\subseteq V .
+\]
+Here $B_\lambda[S]$ is a principal submatrix, and $F_\varnothing=1$.
+The expectation always uses the marginal of the original distribution.
+In particular, restricting a uniform extension need not give a uniform extension of the induced poset.
+Each $F_S$ is real and multiaffine, with coefficient $1$ on the product of all its variables.
+A real polynomial is \emph{real stable} if it is nonzero whenever all variables have positive imaginary part.
+
+\begin{proposition}\label{prop:stable}
+Suppose $V=A\sqcup B$ and no edge joins $A$ to $B$.
+Under any distribution on vertex orders, $F_V$ is real stable if and only if $F_A,F_B$ are real stable and
+\[
+                   F_V=F_A F_B .
+\]
+\end{proposition}
+
+\begin{proof}
+The reverse implication follows by multiplication.
+For the forward implication, we use one direction of Br\"and\'en's criterion~\cite[Theorem~5.6]{branden}.
+For distinct $i,j$, a real stable multiaffine $F$ satisfies
+\begin{equation}\label{eq:rayleigh}
+ \partial_i F\,\partial_j F-F\,\partial_i\partial_j F\ge0
+\end{equation}
+at every real assignment.
+For completeness, fix all variables except $z_i,z_j$ at real values, obtaining $a+bz_i+cz_j+dz_iz_j$.
+If $bc-ad<0$, then for $z_j$ in the upper half-plane the root
+$z_i=-(a+cz_j)/(b+dz_j)$ has imaginary part $(ad-bc)\operatorname{Im}(z_j)/|b+dz_j|^2>0$.
+The denominator cannot vanish there. Small positive imaginary perturbations of the fixed variables preserve this violation. This proves \eqref{eq:rayleigh}.
+
+The inequality passes to every $F_S$ for $i,j\in S$.
+Indeed, setting all variables outside $S$ equal to a real number $t$ and dividing $F_V$ by $t^{|V\setminus S|}$ gives $F_S$ in the coefficientwise limit as $t\to+\infty$.
+Suppose the factorization fails, and choose a smallest $S$ with
+$F_S\ne F_{S\cap A} F_{S\cap B}$.
+Write $C=S\cap A$ and $D'=S\cap B$.
+Each side has at least two vertices, since a sole vertex on one side would be isolated in $G[S]$.
+For every $v\in S$, differentiating in $z_v$ deletes that vertex.
+By minimality of $S$, all first derivatives of the difference vanish, so
+\[
+                    F_S=F_C F_{D'}+\delta
+              \qquad\text{for some real }\delta\ne0 .
+\]
+For $i\in C$ and $j\in D'$, the left side of \eqref{eq:rayleigh} becomes
+$-\delta\,\partial_i F_C\,\partial_j F_{D'}$.
+Each derivative is a nonconstant multiaffine polynomial taking both signs on real inputs. To see this, fix all but one of its variables so that the coefficient of the remaining variable is nonzero.
+The two derivatives use disjoint variables, contradicting \eqref{eq:rayleigh}.
+Thus $F_V=F_AF_B$, and stability of each factor follows.
+\end{proof}
+
+For two squares, the multivariate determinant on each component has the form
+\[
+ z_1z_2z_3z_4-\sum_{ij\in E(C_4)}z_i z_j+4I,
+\]
+where the sum uses that the complement of an edge in a square is the opposite edge.
+For a mean $p\in[0,1]$ the averaged polynomial is real stable.
+Indeed, replace the rectangular block of the square by
+$\left(\begin{smallmatrix}1&1\\1&e^{\ii\theta}\end{smallmatrix}\right)$ and the opposite block by its conjugate transpose, with $|1-e^{\ii\theta}|^2=4p$.
+All edge entries still have modulus one, and the new constant term is $4p$. Adding a diagonal with positive imaginary parts gives an invertible matrix, since its quadratic form has strictly positive imaginary part on every nonzero vector.
+The difference $F_V-F_AF_B$ for the two squares is $16\Cov(I,J)$.
+By \Cref{prop:stable}, multivariate stability is therefore equivalent to zero covariance.
+
+For example, change just the chain in \Cref{thm:two} to $a<c<b<d$.
+Each interval now contains one of the original five gaps, so $p=q=2\cdot1\cdot4/30=4/15$.
+Of the eight insertions of $u,v$ with $I=1$, six leave one gap in $(b,d)$ and two leave two.
+The joint count is $6\cdot2\cdot1\cdot6+2\cdot2\cdot2\cdot5=112$.
+Hence $r=1/15$ and $r-pq=-1/225$.
+The univariate average is real-rooted by \Cref{lem:square}, but the multivariate average fails stability.
+
+\paragraph{When the component averages multiply.}
+Call a vertex \emph{marked} if it belongs to a strict comparison in $P$.
+The following observation locates the role of the four marks in \Cref{fig:squares}.
+
+\begin{proposition}\label{prop:rotate}
+If at most one component contains two or more marked vertices, then $F_V$ for a uniform extension of $P$ is the product of the component averages.
+If, in addition, no component contains more than two marked vertices, then $A_P(G,x)$ is real-rooted.
+\end{proposition}
+
+\begin{proof}
+Give each vertex an independent uniform point in $[0,1)$ and condition on the comparisons.
+All total orders initially have the same probability, so the conditioned order is uniform on $\LE(P)$.
+This is the simplex decomposition of the order polytope~\cite[Section~5]{stanley}.
+Given the marked points, all unmarked points remain independent and uniform.
+
+Moving the first vertex of an order to the end reverses exactly its incident edges.
+It conjugates the matching matrix by a diagonal sign matrix and hence preserves even the multivariate determinant.
+We may therefore put the points on a circle and rotate a component to place any chosen marked vertex at $0$.
+In a component with just one mark, the rotated unmarked points are again independent uniform points, so the conditional mean is independent of the marked positions.
+Conditional independence between components now gives the product formula, since at most one factor can depend on the marked points.
+
+In a component with two marks, rotate the first chosen mark to $0$.
+The position of the other has some distribution independent of all rotated unmarked points, as their conditional joint law is constant.
+Thus every component average in the second assertion comes from independent vertex variables.
+To apply Schubr's finite-valued theorem~\cite[Theorem~1.3(a)]{schubr}, round the positions down to a mesh of size $1/N$ and break ties in a fixed order.
+Each entry of the resulting Hermitian matrix depends only on the variables at its endpoints.
+The rounded order eventually agrees with the original one almost surely, since all positions are distinct almost surely.
+There are only finitely many possible determinant polynomials, so their expectations converge coefficientwise.
+The real-rooted monic polynomials of fixed degree form a closed set.
+Taking the product completes the proof.
+\end{proof}
+
+\section{Sharp vertex bounds}\label{sec:small}
+
+We separate an elementary restriction on the number of free vertices from the finite computation.
+The latter handles all partial orders on at most seven vertices, including the cases where a chain leaves several vertices free.
+
+\begin{lemma}\label{lem:free}
+If deleting a vertex leaves a total order, then the average is real-rooted under any distribution on the extensions.
+\end{lemma}
+\begin{proof}
+Deleting the corresponding row and column of $-\ii B_\lambda$ gives the same principal submatrix for all extensions.
+By Cauchy interlacing, its characteristic polynomial interlaces each summand in \eqref{eq:average}.
+Their convex combinations are real-rooted by the common interlacing criterion~\cite[Lemma~4.5]{mss}.
+\end{proof}
+
+\begin{proposition}[Exact enumeration]\label{prop:finite}
+For $n=6$, the polynomial $A_P(G,x)$ is always real-rooted.
+On seven vertices this holds whenever $G$ has at most ten edges or $P$ prescribes a single chain.
+\end{proposition}
+
+\begin{proof}
+We give the reduction to integers, the full enumeration algorithm and its counts.
+The implementation is \checkurl{small_orders.cpp}{small\_orders.cpp}.
+
+\paragraph{A cubic test.}
+For $n=6,7$, put $a=\abs{\LE(P)}$ and $m=\abs E$.
+The sum of the determinants has the form
+\begin{equation}\label{eq:cubic}
+ a A_P(G,x)= x^{n-6} f(x^2),\qquad f(y)=ay^3-am y^2+cy-d .
+\end{equation}
+Indeed, the principal minors of a real skew-symmetric matrix vanish in odd orders and are nonnegative in even orders, by conjugate pairing of its nonzero eigenvalues.
+The order-two minors sum to $m$.
+The integers $c,d$ are respectively the sums of the order-four and order-six principal minors of $B_\lambda$ over all extensions.
+The alternating signs in \eqref{eq:cubic} come from the powers of $\ii$.
+
+Since $f(y)<0$ for $y<0$, it suffices to decide whether all three roots are real.
+For $u=am^2-3c$ and $v=2am^3-9mc+27d$, the cubic discriminant is
+\[
+            \operatorname{disc}(f)=\frac a{27}\bigl(4u^3-av^2\bigr).
+\]
+A real cubic has three real roots with multiplicities exactly when its discriminant is nonnegative.
+Thus only the sign of the integer $4u^3-av^2$ is needed.
+
+\paragraph{Orders.}
+Use the $\binom n2$ pairs $i<j$ as bit positions.
+A poset can be numbered along a linear extension, so its strict comparisons then form a subset of these pairs.
+Scan every subset, retaining exactly the transitive ones.
+For each retained $P$ whose mask has yet to be processed or marked, enumerate all permutations $\lambda$ satisfying $\lambda(i)<\lambda(j)$ for $(i,j)\in P$.
+Mark the masks formed by replacing each pair $(i,j)\in P$ by
+\[
+ \bigl(\lambda(i),\lambda(j)\bigr)
+ \quad\text{or, for the dual, by}\quad
+ \bigl(n+1-\lambda(j),n+1-\lambda(i)\bigr).
+\]
+Each transformation is applied to the entire set.
+This visits every increasing numbering of the poset and its dual.
+Relabelling permutes the list of graphs, and reversing an extension transposes the matching matrix.
+It therefore suffices to process one mask per class.
+A mask is a single chain with free vertices exactly when all pairs of vertices occurring in the mask are comparable.
+We include the empty mask in this test.
+
+\paragraph{All graphs for one poset.}
+Use the same bit positions for graph edges.
+For $j=4,6$, start an array $T_j$ of zeros indexed by edge sets.
+For each extension $\lambda$ and each permutation $\pi$ moving exactly $j$ vertices, put
+\[
+ H_\pi=\{\{i,\pi(i)\}:\pi(i)\ne i\},\qquad
+ b_{\lambda,\pi}=\operatorname{sgn}(\pi)
+     \prod_{i:\pi(i)\ne i}\operatorname{sgn}\bigl(\lambda(\pi(i))-\lambda(i)\bigr).
+\]
+Add $b_{\lambda,\pi}$ to $T_j(H_\pi)$.
+A transposition uses a single edge twice in the product and only once in $H_\pi$.
+By the determinant expansion, this term contributes to graph $G$ precisely when $H_\pi\subseteq E$.
+Hence $c$ and $d$ are the subset sums of $T_4$ and $T_6$ at $E$.
+
+For each possible edge $e$ in turn, update each array by
+\[
+       T_j(S)\ \gets\ T_j(S)+T_j(S\setminus\{e\})
+             \qquad\text{for every }S\ni e .
+\]
+After processing a set of edges, the entry at $S$ sums over all ways to delete processed edges from $S$.
+This proves the subset-sum rule by induction and gives all graph tests in one pass of Yates's algorithm~\cite[Section~2.1]{yates}.
+
+\paragraph{Arithmetic and counts.}
+Every intermediate array entry has magnitude at most $(7!)^2<2^{25}$, since each extension and permutation pair contributes at most once.
+For $a\le5040$ and $m\le21$, these bounds give $|u|<2^{27}$ and $|v|<2^{33}$.
+The arrays use signed 32-bit integers, $u,v$ use signed 64-bit integers, and the discriminant test uses signed 128-bit arithmetic starting with the first multiplication.
+The counts are as follows.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & Poset classes & Graphs per poset & Tests & Zero & Negative\\
+\midrule
+6 & 184 & $32\,768$ & $6\,029\,312$ & $70\,897$ & 0\\
+7 & $1\,082$ & $2\,097\,152$ & $2\,269\,118\,464$ & $8\,851\,208$ & 116\\
+\bottomrule
+\end{tabular}
+\end{center}
+The poset counts agree with the table in Hibi and Higashitani~\cite[p.~12]{hibi}.
+For $m=11,12,\ldots,17$ the negative counts are respectively
+$12,8,2,4,66,15,9$, and all other edge counts give zero.
+None of the negative tests has a single-chain mask.
+These counts retain all labelled graphs for each representative up to poset isomorphism and duality.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:min}]
+Adjoining isolated vertices with no new comparisons preserves the uniform law on the old extensions because each has the same number of completions.
+It multiplies the polynomial by a power of $x$.
+The six-vertex test thus covers every smaller graph.
+The seven-vertex test and \Cref{prop:seven} give both minima in part~\textup{(i)}.
+For part~\textup{(ii)}, the tests require at least eight vertices, and \Cref{lem:free} requires at least $k+2$ vertices since a total order also gives a real-rooted polynomial.
+\Cref{prop:long} attains the larger bound.
+\end{proof}
+
+\begin{corollary}
+Eight is the minimum number of vertices for a connected planar bipartite counterexample, and also for a counterexample of maximum degree at most three.
+\end{corollary}
+\begin{proof}
+On seven vertices, a simple connected planar bipartite graph has at most $2\cdot7-4=10$ edges by Euler's formula, and a subcubic graph has at most $\lfloor 3\cdot7/2\rfloor=10$ edges.
+Apply \Cref{thm:min,prop:bridge}.
+\end{proof}
+
+\section{The remaining chain size}\label{sec:end}
+
+Prescribing the order of two vertices leaves the unrestricted average unchanged.
+Indeed, reversal pairs the extensions of either order with those of the other and preserves the determinant.
+Together with \Cref{thm:min}, this leaves one chain size undecided by our results.
+
+\begin{quote}
+\emph{Does a prescribed three-element chain always give a real-rooted average?}
+\end{quote}
+
+By \Cref{prop:rotate}, a counterexample would have to put all three marks in one component.
+Other components would contribute only unrestricted real-rooted factors and could be removed.
+Thus it suffices to consider connected graphs with at least eight vertices.
+
+\paragraph{Verification and AI assistance.}
+The finite lower bounds use the exact search in \Cref{sec:small}.
+The additional program \checkurl{check_examples.py}{check\_examples.py} checks the explicit examples by integer determinant expansions and rational arithmetic.
+The file \checkurl{TwoSquares.lean}{TwoSquares.lean} verifies the four-by-four algebra after the change of phase, the insertion counts and positivity of the collected sum in \Cref{thm:two}.
+The translation from graphs to these expressions, the bijection with linear extensions, the other constructions and the exhaustive search are outside this Lean verification.
+OpenAI models, including Codex, assisted with proof development, the search for examples, source checking, programming, writing and self-review.
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+\end{document}
