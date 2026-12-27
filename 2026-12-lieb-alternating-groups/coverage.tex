@@ -1,0 +1,132 @@
+\section{Exact coverage of the finite range}\label{app:coverage}
+
+This appendix specifies the finite proof of \cref{prop:finite}.
+All strict comparisons in the supplement use integers or fractions.
+The bounds for a prefix apply to every possible completion. No computation
+over a mesh of Gram matrices is involved.
+
+\subsection{Complete lists through order 90}
+
+Enumerate all distinct odd partitions recursively, using odd choices
+$t$ at most the remaining size and strictly less than the preceding part.
+At remainder zero return the list. Compute \eqref{eq:f} and
+\eqref{eq:recursion} in increasing order of size, and store
+$B_m^*=\max_{|h|=m}U(h)$ for $3\le m\le90$, with
+$B_0^*=B_1^*=1$. Here $|h|$ means the sum of the entries.
+There is no remainder of size two.
+For $26\le m\le90$ check $B_m^*\le2^{26-m}$.
+
+To use \cref{lem:finite-test}, square its first comparison once more
+so that the exact check is
+\begin{equation}\label{eq:lowtest}
+ K_0^4 \left(\frac{n!\,n^e}{f^2}\right)^2
+ 2^{2b-j}\left(\frac{V_n(x)}{j}\right)^{2j}<\delta_n^4 .
+\end{equation}
+Use $x=19/100$ unless otherwise specified.
+Of the $22{,}803$ lists at orders $26$ through $90$, exactly $22{,}797$
+pass both tests with this $x$ and $K_0=K_n$. For the three lists
+\[
+ (21,5),\qquad (29,5,3,1),\qquad (31,5,3,1)
+\]
+both tests hold with $x=1/4$, for which $V_n(x)=2/3+5(n-1)/27$.
+The other three pass \eqref{eq:lowtest} and use \cref{lem:bands}.
+For the separate assertion at order $49$ check \eqref{eq:lowtest} with
+$K_0=300{,}000$, and use \cref{lem:bands,lem:seven}.
+In applying the recursive estimate to a larger diagram, the checker uses
+only $B_m^*$, never a trace-dependent or small-$Q$ estimate.
+
+At orders $8$ through $25$, set aside the nine hooks and two deleted
+squares in \cref{cor:all}. On the others test $U(h)<(19g_n/100)^2$,
+and for every success check \eqref{eq:lowtest} with $K_0=1$.
+The complement of these successes must equal the set in
+\texttt{code/exchanges.json}. In particular no list is silently discarded.
+
+\subsection{Grouping orders 91 through 639}
+
+Let $a=\lfloor\sqrt n\rfloor$ and set
+\[
+ V=4(97/40)^{2n}(0.42^2a)^a,\qquad
+ L_n=(\delta_n/K_n)^2,\qquad F_n=\lfloor\sqrt{V/L_n}\rfloor.
+\]
+Thus the integer test $f>F_n$ implies $D_\lambda^2<L_n$ by
+\eqref{eq:coarse}. Consider a prefix $p=(p_1,\ldots,p_l)$ of positive
+length with remainder $m=n-\sum_i p_i$. Discard empty families using the
+count below. Put $u=p_l-2$. At a nonempty remainder every unseen hook is
+at most $u$. For $t\in p$ define the lower bound on its interaction
+with the unseen hooks by
+\[
+ c(t,m,u)=
+ \begin{cases}
+  ((t-m)/(t+m))^2,&m<t,\\
+  ((t-u)/(t+u))^{\lceil 2m/u\rceil},&m\ge t .
+ \end{cases}
+\]
+The first case uses superadditivity of $\arctanh$ as in \eqref{eq:chord}.
+The second uses its chord up to $u/t$ and rounds the exponent up
+since the base is below one. Define
+\[
+ q_i^*=c(p_i,m,u)\prod_{j=i+1}^l
+       \left(\frac{p_i-p_j}{p_i+p_j}\right)^2,\qquad
+ f_0=\left\lfloor\frac{n!\,b_m}{m!}
+        \prod_{i=1}^l\frac{q_i^*}{p_i((p_i-1)/2)!^2}\right\rfloor ,
+\]
+where $b_m=\max(1,\lfloor2^m/(4.1\sqrt m)\rfloor)$ for $m>0$.
+By \cref{lem:degree}, $f_0\le f$ and $q_1^*\le q(h)$ for every completion.
+
+Visit prefixes in the following order, starting with each possible first hook.
+\begin{enumerate}
+\item At depth one, test whether $n!/\big((p_1+1)/4+n/(p_1+1)\big)^n>F_n$.
+This suffices by \eqref{eq:mean}, since $f$ is integral.
+\item If $m=0$, check $U(p)<L_n$ directly. Any failure stops verification.
+\item Otherwise accept if $f_0>F_n$. If that fails, accept if
+$R_{p_1} B_{n-p_1}^* < L_n(q_1^*)^2$, by \eqref{eq:peel}.
+\item If neither test succeeds, append each possible next odd hook and
+repeat on every nonempty subfamily.
+\end{enumerate}
+After checking all prefixes at order $n$, set $B_n^*=L_n$.
+Only already established lower orders are used in step three.
+The output of \texttt{code/bounds.py} is summarized in \cref{tab:coverage}.
+
+\begin{table}[htb]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Terminating test & Prefixes & Greatest depth & Complete shapes\\
+\midrule
+Mean hook & $27{,}196$ & 1 & $8{,}344{,}946{,}569{,}889$\\
+Dimension from a prefix & $260{,}182$ & 3 & $204{,}966{,}116{,}085$\\
+First hook & $36{,}172$ & 2 & $7{,}914{,}461{,}170$\\
+Exact recursion & $949$ & 6 & $949$\\
+\bottomrule
+\end{tabular}
+\caption{Coverage for $91\le n\le639$. The last column counts all
+completions of accepted prefixes. Including orders $26$ through $90$
+gives $8{,}557{,}827{,}170{,}896$ shapes.}
+\label{tab:coverage}
+\end{table}
+
+The number of completions is $[z^m]\prod_{j<p_l,\ j\ {\rm odd}}(1+z^j)$
+with positive $j$. At every expansion the children must sum to this count.
+At each order we compare the root total with the coefficient of the
+unrestricted product, and independently with
+\[
+ [z^n]\sum_{d\ge0} z^{d^2}\prod_{j=1}^d(1-z^{2j})^{-1}.
+\]
+The last expression records a square and a partition with at most $d$
+parts in one of two transposed wings. This completes the finite proof.
+
+\subsection{Numerical enclosures}
+
+For a positive rational argument write $x=2^i y$, $1\le y\le2$.
+With $t=(y-1)/(y+1)$ use
+\[
+ 0\le\log y-2\sum_{j=0}^{24}\frac{t^{2j+1}}{2j+1}
+ \le \frac{2t^{51}}{51(1-t^2)} .
+\]
+Enclose $\log2$ the same way and reverse endpoints when multiplying by
+a negative $i$. The checker uses this rule for \eqref{eq:bands} and the
+endpoint tests in \cref{sec:uniform}. Integer square roots are used for
+floors. For upper bounds on a nonnegative rational square root it uses
+$(1+\lfloor\sqrt{\lfloor 10^{24}x\rfloor}\rfloor)/10^{12}$.
+The inequality in \eqref{eq:midpoint} enters the coarse test through
+its analytic proof, with $\ee<2.72$ in the numerical coefficient.

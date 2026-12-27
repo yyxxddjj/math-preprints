@@ -1,0 +1,58 @@
+\clearpage
+\section{An eight-vertex certificate for the rate}\label{app:witness}
+
+Index the first seven coordinates by $\mathbb Z/7\mathbb Z$. Put $Q_{ii}=0$
+and, for $i\ne j$, put $Q_{ij}=1$ if $j-i\in\{1,2,4\}$ and $-1$
+otherwise. Write $J_7=\one\one^{\mathsf T}$. The matrix is
+\[
+ 10^4 B=
+ \begin{pmatrix}
+ 8526 I_7+198 J_7+3222\ii Q & (-1624-1451\ii)\one\\
+ (-1624+1451\ii)\one^{\mathsf T} & 3350
+ \end{pmatrix}.
+\]
+Direct multiplication gives $Q^{\mathsf T}=-Q$, $Q\one=0$ and
+$Q^{\mathsf T}Q=7I_7-J_7$. On $\one^\perp$ in the first seven coordinates,
+positivity follows from $8526^2-7\cdot3222^2=23688>0$. The remaining
+two-dimensional block has positive trace and determinant
+$9912\cdot3350-7(1624^2+1451^2)=5761>0$. Hence $B\succ0$.
+
+Write $10^{32}K_B(t)=\sum_{j=0}^8 k_j t^j$ and
+$10^{32}L_B(t)=\sum_{j=1}^4 l_j t^j$. The program
+\texttt{code/witness.py} computes
+\begin{align*}
+ a&=\sum_j k_j=8801928660232380972255647015139840,\\
+ s&=\sum_j j k_j=33336365758735982750264327936000000,
+\end{align*}
+and verifies the inequalities
+\[
+ \sum_{i=0}^j \big(a(i+1)k_{i+1}-s k_i\big)>0\quad(0\le j\le7),\qquad
+ 36^8\left|\sum_j l_j\right|>25^8a .
+\]
+For $\alpha=s/a$, the partial sums show $K_B'-\alpha K_B$ is $1-t$
+times a polynomial with positive coefficients. Indeed the displayed
+partial sums, divided by $a\cdot10^{32}$, are its quotient coefficients,
+and the derivative difference vanishes at one. It follows that
+$M_\alpha(K_B)=\ee^{-\alpha}K_B(1)$. Evaluating the numerator just at
+one in \eqref{eq:even} gives
+\[
+ \rho\ge\left(\frac{|L_B(1)|}{K_B(1)}\right)^{1/8}>\frac{25}{36}.
+\]
+
+For reproducibility, $k_j$ is computed by visiting rows in order,
+either skipping a row or assigning it an unused column. For $l_j$,
+choose first the path containing the smallest remaining label. Sum over
+its even cardinality, its other vertices, and all internal orders.
+The sign is the product of the internal signs and the shuffle sign
+that brings the selected path to the front. Recurse on the complement.
+Every term with $j$ skipped rows or $j$ paths has $8-j$ matrix entries,
+so the integer matrix requires the additional factor $10^{4j}$.
+
+As a separate check, for $z=0,\ldots,8$, the code computes the permanent
+of $10^4(B+z\one\one^{\mathsf T})$ and the signed sum over all directed
+paths through these eight labels, multiplied by $10^4z$.
+The answers are $\sum_j j! k_j z^j$ and $\sum_j j!l_j z^j$,
+respectively. For the first identity expand the constant entries on
+the unused rows and columns. For the second use the cuts of
+\eqref{eq:moment}. These evaluations determine both polynomials
+independently of the subset recursions for their coefficients.

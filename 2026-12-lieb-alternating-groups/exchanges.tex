@@ -1,0 +1,263 @@
+\section{Small-order certificates by marked exchanges}\label{app:exchange}
+
+We explain the inequalities verified by \texttt{code/exchanges.py}.
+The signed rows for squares use exchanges of up to four positions.
+This allows the same argument for the squares of orders $9$, $16$ and
+$25$. The general square calculation below extends the two-position
+construction of \cite[Section~5]{WPfinite} and \cite[Lemma~5.A]{PW}.
+
+\subsection{The linear implication}
+
+Fix a target $\lambda=\lambda'\vdash n$. Put $X_\nu=f^\nu I_\nu$ and
+$L_\lambda=f^\lambda|\Delta_\lambda|$. Each row $(v,p)$ expresses
+\begin{equation}\label{eq:row}
+ \sum_\nu v_\nu X_\nu\ge p L_\lambda,\qquad
+ \sum_\nu v_\nu f^\nu=0,\qquad p\ge0 .
+\end{equation}
+The coefficients of a certificate are positive rational numbers $a_i$
+such that
+\begin{equation}\label{eq:certificate}
+ y=\mathbf e_\lambda+\sum_i a_i v_i\ge0\ \text{coordinatewise},\qquad
+ \sum_i a_i p_i\ge1 .
+\end{equation}
+Then $\sum_\nu y_\nu f^\nu=f^\lambda$, so adding the inequalities and
+using ordinary dominance gives
+\[
+ f^\lambda(I_\lambda+|\Delta_\lambda|)
+ \le\sum_\nu y_\nu X_\nu\le f^\lambda P .
+\]
+It remains to justify the allowed rows, including their normalization.
+
+Use the Young orthogonal basis of the Specht module $V_\nu$, with content
+defined as column minus row. We use one-cell branching, the horizontal
+and vertical strip rules and the adjacent interchange matrices in
+\cite[Section~2.1]{WPfinite}. A horizontal strip has at most one cell
+per column, a vertical strip at most one per row.
+For fixed initial tableau, the trivial line on a skew suffix occurs
+with multiplicity one for a horizontal strip and zero otherwise.
+The sign line follows the transposed rule.
+
+\paragraph{Averaging.}
+Suppose $Y$ is a Hermitian element of the group algebra of $S_n$ with
+nonnegative expectation on every product tensor. Denote its block on
+$V_\nu$ by $Y_\nu$. Average conjugates by $A_n$.
+On a nonsplit restriction the average in this block is scalar with
+value $\tr(Y_\nu)/f^\nu$. On a split restriction the two values are
+$(\tr(Y_\nu)\pm\tr(J_\nu Y_\nu))/f^\nu$.
+The squared norms of the two components of a Gram product are
+$(f^\nu)^2(I_\nu\pm\Delta_\nu)/(2n!)$ by the central projector
+formula, since the $A_n$ types here occur in no other $S_n$ block.
+Thus multiplication by $n!$ gives
+\begin{equation}\label{eq:twisted}
+ \sum_{\nu\vdash n}X_\nu\tr(Y_\nu)
+ +\sum_{\nu=\nu'}f^\nu\Delta_\nu\tr(J_\nu Y_\nu)\ge0 .
+\end{equation}
+The naming of the eigenspaces fixes the signs in this identity. Averaging
+over $S_n$ keeps just the first sum.
+
+\subsection{Rows of price zero}
+
+Let $\xi\subset\beta$, with $J_0=\beta/\xi$ a horizontal $k$-strip,
+and set $q=n-|\beta|\ge k\ge1$. Fix a tableau of $\xi$, take its unit
+symmetric extension on $J_0$ in $V_\beta$, and symmetrize the last $q$
+positions. These two projections act separately on the first $n-q$
+and last $q$ positions of a product tensor. Swap the $k$ marked positions
+with the first $k$ of the last $q$, and compress by the projections.
+The expectation is nonnegative because it is a trace of a product of
+positive reduced matrices. On each possible terminal diagram $\nu$ the
+projection has rank one exactly when $X=\nu/\beta$ is a horizontal
+$q$-strip. Let $a_\nu$ be the swap expectation on that line, and zero
+on other diagrams. Its full-group average gives the row $v_\nu=a_\nu$.
+The degree-weighted sum vanishes by testing on orthogonal Gram vectors,
+since the swapped labels cross between two disjoint spaces.
+
+Here is the expression of \cite[Lemma~3.A]{PW}, also
+\cite[(6.6)]{WPfinite}, used for row \texttt{p}. Identify a cell with
+its content inside products. Put $F_X(z)=0$ if $X$ meets the column of the
+marked cell of content $z$, and $F_X(z)=\prod_{x\in X}(1+1/(x-z))$ otherwise.
+Then on a legal output
+\begin{equation}\label{eq:marked}
+ a_\nu=\binom qk^{-1}\sum_{I\subseteq J_0}(-1)^{k-|I|}
+ \prod_{\substack{z\in I\\b\in J_0\setminus I}}\left(1+\frac1{z-b}\right)
+ \prod_{z\in I}F_X(z).
+\end{equation}
+For a vertical exchange transpose all shapes and multiply the horizontal
+answer by $(-1)^k$, the sign of the swap. A negative stored $q$ requests
+this rule with input shapes given in horizontal coordinates.
+
+For \texttt{b}, move a bottom singleton of $\mu$ to the end of the first
+row to obtain $\nu$. Use $v_\nu=1/f^\nu$, $v_\mu=-1/f^\mu$.
+For completeness, delete the singleton to get $\beta$.
+For each removable content $c$ of $\beta$, define
+$S(\beta,c)_{\beta+\square_x}=1/(x-c)$ on the addable contents and
+zero elsewhere. These are the one-position cases of \eqref{eq:marked}.
+With $g_x=f^{\beta+\square_x}$ the rows $(g_x/(x-c))_x$ have sum zero.
+They are pairwise orthogonal in the inner product with weights $1/g_x$,
+by taking differences of the zero sums. They span the zero-sum subspace
+because the addable and removable corners interlace. The vector placing
+$+1$ on the highest addition and $-1$ on the lowest has positive inner
+product with each. Its expansion yields the claimed inequality in normalized
+coordinates, as in \cite[Section~3.5]{PW}.
+
+\subsection{The one-position signed rows}
+
+Write $B_j$ for the permutation exchanging the last $j$ old positions
+with $j$ new ones, the old positions being the first $n-j$.
+For any $W\in\C[S_{n-j}]$ the form $Y=W^*B_jW$ is nonnegative on product
+tensors. After applying $W$ the tensor is a vector in the old positions
+times a vector in the new ones. The swap expectation is the squared
+norm after contraction with the new vector on the last $j$ old positions.
+Thus \eqref{eq:twisted} applies. We recall the one-position consequences
+of \cite[Section~7.2]{WPfinite} and \cite[Section~5.4, rules 0 and 31]{PW}.
+
+\paragraph{A diagonal corner (\texttt{d}).}
+Let $\beta=\lambda-\square_0$, and take $c>0$ removable from $\beta$.
+On $V_\beta$ let $E$ project onto the branch through
+$\delta=\beta-\square_c$, and set $W=E(I+\epsilon J_\beta)/2$ there,
+zero elsewhere, for $\epsilon=\pm1$. Such block choices are realized
+by the group algebra via matrix coefficient orthogonality.
+As $J_\beta E J_\beta$ projects onto the distinct transposed branch,
+$WW^*=E/2$. On an extension by content $x$ the ordinary trace of $Y$
+is $f^\delta/(2(x-c))$ by the adjacent interchange formula.
+The only self-conjugate extension is $\lambda$. The intertwiner on its
+$\beta$ branch equals $\pm J_\beta$, so the twisted trace is the ordinary
+trace times $\pm\epsilon$. Dividing by $f^\delta/2$ and using both signs
+gives $v=S(\beta,c)$ and $p=1/c$.
+
+\paragraph{Paired corners (\texttt{c}).}
+Suppose $\lambda$ has removable contents $\pm c$, $c>0$, and let
+$\beta=\lambda-\square_{-c}$. Take transposed input tableaux in $\beta$
+and $\beta'$ and send them to the two basis vectors extending the same
+tableau of the common grandparent by $c$ and $-c$, with respective
+amplitudes $1$ and $z$. All other inputs map to zero. The ordinary
+trace row is $S(\beta,c)+|z|^2 S(\beta',-c)$.
+Only $\lambda=\beta\cup\beta'$ can contribute to the twisted trace.
+The last swap has off-diagonal modulus $s_c=\sqrt{1-1/(4c^2)}$
+on the two output paths by Young's formula. The two cross terms are
+conjugate, and choosing the phase of $z$ realizes either sign of
+$2|z|s_c$. Taking $|z|=u/s_c$ with positive rational $u$ gives
+\[
+ v=S(\beta,c)+\frac{u^2}{1-1/(4c^2)}S(\beta',-c),\qquad p=2u .
+\]
+
+\subsection{Several positions at a square}
+
+\begin{proposition}[Square exchange, \texttt{many}]\label{prop:many}
+Let $\lambda=(d^d)$, $2\le j<d$, and put
+\[
+ \beta=(d^{d-j},(d-1)^j),\quad
+ \beta'=(d^{d-1},d-j),\quad
+ \xi=(d^{d-j-1},(d-1)^j,d-j).
+\]
+Let $U$ be the horizontal row on $\xi\subset\beta$ and $V$ the vertical
+row on $\xi\subset\beta'$, with $q=k=j$. For any $t>0$,
+\[
+ \sum_\nu(U_\nu+t^2V_\nu)X_\nu\ge 2t L_\lambda .
+\]
+\end{proposition}
+\begin{proof}
+Fix a standard tableau of $\xi$. There is a unique symmetric line on the
+old marked positions in $\beta/\xi$ and a unique alternating line in
+$\beta'/\xi$, by the strip rules. Take real unit vectors $u,v$ on them.
+In $V_\beta,V_{\beta'}$ choose input basis vectors $e_Q,e_{Q^t}$ indexed
+by transposed tableaux. Take $W$ sending them to $u,zv$, respectively,
+with $|z|=t$, and killing all other inputs. This is possible since the
+two old shapes are distinct.
+
+For the ordinary trace of $W^*B_jW$, the domain branches are orthogonal.
+In the first branch we may project the new block onto its symmetric
+part in computing the trace. Indeed the swap sends the old symmetry to
+the new positions, so the diagonal expectation on any orthogonal new
+component vanishes. The symmetric part has dimension one for each legal
+horizontal addition, and its trace is exactly the marked coefficient.
+The same argument with signs works in the second branch. The ordinary
+trace is therefore $U_\nu+t^2V_\nu$.
+
+The sign intertwiner sends each tableau line to its transpose, as follows
+from negation of the Jucys--Murphy eigenvalues \cite[Section~2.3]{WPfinite}.
+A nonzero twisted trace must therefore contain both old shapes.
+Their union is the square with its southeast corner removed. It has
+size $n-1$ and its only self-conjugate one-cell extension is $\lambda$.
+Inside $\lambda$ each of the two input tableaux has exactly one extension,
+since one suffix is a column and the other is a row. The intertwiner
+exchanges the inputs up to unit phases.
+
+We also need the modulus of the swap between the two \emph{output} lines.
+The extension of $u$ is symmetric on the old marked positions and alternating
+on the new ones. The swap preserves the common tableau of $\xi$ and
+reverses these symmetries. Removing a horizontal $j$-strip from a square
+can only remove the last $j$ cells of its bottom row. This forces the
+intermediate shape $\beta'$, and its alternating line over the given
+prefix is unique. Thus the swap takes the first output unit vector to
+the second up to a unit phase. The reverse follows from $B_j^2=I$.
+
+Consequently the twisted trace is $2\operatorname{Re}(\omega z)$
+for a fixed $|\omega|=1$, up to conjugating $z$. Both extreme signs are
+available in \eqref{eq:twisted}. No suffix multiplicity enters this trace.
+\end{proof}
+
+\subsection{Independent row computation}
+
+The file \texttt{exchanges.json} contains pairs of a principal-hook list
+and a list of operations with rational multipliers. There are $1{,}422$
+rows of type \texttt{p}, five of type \texttt{b}, $21$ of type \texttt{d},
+$82$ of type \texttt{c} and eight of type \texttt{many}.
+The checker enumerates every horizontal output by interlacing, evaluates
+\eqref{eq:marked}, and checks it again by adjacent interchanges, including
+outputs of coefficient zero.
+
+Here are details of the second calculation. Use function coordinates
+on standard tableaux. With $a=c_{i+1}-c_i$ the action is
+\[
+ (s_iF)(T)=a^{-1}F(T)+(1-a^{-1})F(s_iT)
+\]
+with the second term omitted if the swap is illegal.
+For the change to orthonormal coordinates multiply by the square root
+of the product of $1+1/(c_j-c_i)$ over $i<j$ with $|c_j-c_i|>1$.
+For a legal adjacent interchange the weight ratio is $(a-1)/(a+1)$,
+giving the off-diagonal entry $\sqrt{1-a^{-2}}$ in orthonormal coordinates.
+The symmetric line is constant in the function coordinates of a horizontal
+strip. Its order probabilities are proportional to
+$\prod_{i<j}(1+1/(c_j-c_i))$ within the strip, since the additional
+unit differences give a constant factor. An illegal order has weight zero
+from a reversed consecutive pair in a row.
+
+Start with the indicator of the old intermediate shape. Apply the $k^2$
+adjacent interchanges moving the new $k$ positions across the old $k$.
+The resulting function is symmetric separately on the old positions,
+the exchanged new positions and the untouched new positions.
+For a fixed set of first $k$ new cells it is therefore enough to read one
+legal order in each segment. Average over that set with the order
+probabilities above. The routine \texttt{block} marks each cell by its
+original segment so that the final indicator is unambiguous even for
+coincident contents. The checker finally verifies \eqref{eq:row} at the
+identity and every condition in \eqref{eq:certificate}.
+
+\paragraph{A worked row.}
+For the square $(3^3)$ take $j=2$, $\beta=(3,2,2)$ and $\xi=(2,2,1)$.
+The marks have contents $2,-1$. On the output $(5,2,2)$ the two new
+contents are $3,4$, so the two $F_X$ values are $3,3/2$. Thus the
+horizontal coefficient is
+\[
+ 1-\tfrac43\cdot3-\tfrac23\cdot\tfrac32+3\cdot\tfrac32=\tfrac12 .
+\]
+For comparison, all nonzero coefficients of the two rows are shown below.
+For the vertical row the horizontal input in the transposed computation
+has prefix $\xi'=(3,2)$.
+\begin{center}
+\begin{tabular}{lrr@{\hspace{12mm}}lrr}
+\toprule
+$\nu$ & $f^\nu$ & $U_\nu$ & $\nu$ & $f^\nu$ & $V_\nu$\\
+\midrule
+$(5,2,2)$   & 120 & $1/2$    & $(4,4,1)$     & 84  & $1$\\
+$(4,3,2)$   & 168 & $-1/4$   & $(4,3,2)$     & 168 & $-1/2$\\
+$(4,2,2,1)$ & 216 & $-11/20$ & $(4,3,1,1)$   & 216 & $-1/4$\\
+$(3,3,2,1)$ & 168 & $1/2$    & $(3,3,2,1)$   & 168 & $1/4$\\
+$(3,2,2,2)$ & 84  & $1/5$    & $(3,3,1,1,1)$ & 120 & $1/10$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both degree-weighted column sums vanish. The two \texttt{many} operations
+in the certificate for $(5,3,1)$ use $U+V$ and $U+25V/16$ with respective
+prices $2$ and $5/2$. Here $(5,3,1)$ is the list of principal hooks, whereas
+the table uses ordinary row lengths.

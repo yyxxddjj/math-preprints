@@ -1,0 +1,1758 @@
+% Full preprint. Build with latexmk -pdf main.tex.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,needspace}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{ink}{RGB}{23,58,95}
+\definecolor{teal}{RGB}{0,100,92}
+\definecolor{wine}{RGB}{125,35,47}
+\usepackage[colorlinks=true,linkcolor=wine,citecolor=teal,urlcolor=ink,
+ hypertexnames=false,bookmarksopen=true,bookmarksnumbered=true,
+ pdftitle={The Minimum Permanent of a Correlation Matrix with Prescribed Least Eigenvalue},
+ pdfsubject={Pierce's conjecture and sharp permanent bounds for complex correlation matrices},
+ pdfkeywords={permanent, correlation matrix, least eigenvalue, regular simplex, Pierce's conjecture, Bernstein coefficients},
+ pdfauthor={Kun He and Wenjie Jian}]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\usepackage{thmtools,thm-restate}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\DeclareMathOperator{\per}{per}
+\DeclareMathOperator{\tr}{tr}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\corr}{\mathcal C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\inn}[2]{(#1,#2)_0}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\nn}[1]{\lVert #1\rVert_0}
+\newcommand{\lo}{\lambda_{\min}}
+\newcommand{\doiurl}[1]{\href{https://doi.org/#1}{DOI~\nolinkurl{#1}}}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{1.35em}
+\allowdisplaybreaks[1]
+\widowpenalty=9000
+\clubpenalty=9000
+\raggedbottom
+
+\title{The Minimum Permanent of a Correlation Matrix\\
+       with Prescribed Least Eigenvalue}
+\author{\textbf{Kun He}\\[2pt]
+  \small Renmin University of China\\
+  \small\texttt{hekun2023@ruc.edu.cn}
+  \and
+  \textbf{Wenjie Jian}\\[2pt]
+  \small Beijing Institute of Technology\\
+  \small\texttt{1120233310@bit.edu.cn}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Pierce conjectured that a regular simplex minimizes the permanent among singular
+correlation matrices, with uniqueness up to diagonal unitary similarity.
+We extend Schubr's result through order eight to all orders and determine
+the minimum at every prescribed least eigenvalue.
+For $n\ge 2$ and $0\le t\le 1$, the unique minimizer up to diagonal unitary
+similarity among complex correlation matrices of order $n$ with least eigenvalue
+$1-t$ has every off-diagonal entry equal to $-t/(n-1)$.
+The spectral parameter makes induction possible because a principal submatrix
+of a singular minimizer can be positive definite.
+At a singular minimizer we use stationarity to determine the normalized
+permanental cofactors and a two-vector Gram matrix to bound the coordinates
+of a unit null vector. Summing a second inequality from the same Gram matrix
+along one row forces these coordinates to have equal modulus.
+The proof includes exact rational certificates for scalar inequalities in
+at most four variables.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+How small can the permanent of a Gram matrix of $n$ unit vectors be if the
+vectors are linearly dependent?
+For an $n\times n$ matrix $A$ the permanent is
+\[
+   \per A=\sum_{\pi\in S_n}\prod_{i=1}^n A_{i,\pi(i)}.
+\]
+A \emph{correlation matrix} is a Hermitian positive semidefinite matrix with
+diagonal entries one. We write $\corr_n$ for the set of such matrices over
+$\C$. On this set the permanent is real and at least one, with the identity
+as the unique minimizer. Linear dependence excludes the identity. Making just
+two vectors coincide gives permanent two if the remaining vectors are
+orthonormal and orthogonal to this pair. Spreading the dependence over all
+vectors can do better.
+
+Let $J=\one\one^*$ denote the all-ones matrix. The unit vectors pointing
+from the center of a regular simplex to its vertices have Gram matrix
+$(nI-J)/(n-1)$. Pierce conjectured that this matrix minimizes the permanent
+on the singular part of $\corr_n$ and that each minimizer is obtained by
+changing the phases of these vectors. We use the formulation recorded by
+Frenzen and Fischer~\cite[abstract]{FF} and by Schubr~\cite[Conjecture~1.1]{Schubr}.
+
+\subsection{The minimum at a prescribed least eigenvalue}
+
+For $n\ge 2$ and $0\le t\le 1$ put
+\begin{equation}\label{eq:model}
+ Y_n(t)= I+\frac{t}{n-1}(I-J),\qquad P_n(t)=\per Y_n(t).
+\end{equation}
+The spectrum of $Y_n(t)$ consists of $1-t$ on $\C\one$ and
+$1+t/(n-1)$ on its orthogonal complement. Every $A\in\corr_n$ has trace $n$,
+so its least eigenvalue belongs to $[0,1]$. This gives a natural family of
+extremal problems that includes the singular case.
+
+\begin{restatable}{theorem}{minimumtheorem}\label{thm:main}
+Let $n\ge2$ and $0\le t\le1$. For every complex correlation matrix $A$ of
+order $n$ with $\lo(A)=1-t$,
+\[
+                         \per A\ \ge\ P_n(t).
+\]
+Equality holds if and only if $A=U Y_n(t) U^*$ for a diagonal unitary matrix $U$.
+\end{restatable}
+
+Every term in the permanent is invariant under diagonal unitary conjugation.
+Thus the displayed value is attained. In the real case the same statement
+holds with $U$ a diagonal sign matrix. Indeed, for $t>0$ all ratios of its
+diagonal phases must be real, and for $t=0$ the only feasible matrix is $I$.
+In particular we obtain the following conclusion.
+
+\begin{corollary}[Pierce's conjecture]\label{cor:pierce}
+For every $n\ge2$, the minimum permanent of a singular matrix in $\corr_n$ is
+\[
+   P_n(1)=\frac{1}{(n-1)^n}\sum_{j=0}^n(-1)^j\frac{n!}{(n-j)!}\,n^{\,n-j}.
+\]
+The minimizers are precisely the diagonal unitary conjugates of $(nI-J)/(n-1)$.
+\end{corollary}
+
+The formula is the specialization of the rank-one expansion in
+\eqref{eq:integral} below. The first four minima, starting at order two, are
+$2,3/2,40/27$ and $185/128$. The functions $P_n$ are strictly increasing in
+$t$ and strictly decreasing in $n$ for $t>0$. Consequently the same minimum
+and equality cases as in \Cref{thm:main} hold under the relaxed condition
+$\lo(A)\le 1-t$. In particular the sharp lower bound independent of the
+order is $e^t/(1+t)$, as we show in \Cref{sec:conclusion}. For singular
+correlation matrices this gives the strict inequality $\per A>e/2$.
+
+There is also a quantitative result for one natural family. A corank-one
+orthogonal projection with positive diagonal can be rescaled to have unit
+diagonal. On this family we prove a sharp weighted lower bound for the excess
+over $P_n(1)$ by a separate symmetrization argument
+(\Cref{app:projection}). It uses only the comparison between consecutive orders.
+
+\subsection{Proof overview}\label{sec:overview}
+
+\paragraph{Why keep the least eigenvalue?}
+For $n\ge3$, let $A$ minimize the permanent on the singular part of $\corr_n$.
+Write $A_{-i}$ for the principal submatrix obtained by deleting index $i$.
+If one of these matrices is singular, the block inequality
+$\per A\ge\per A_{-i}$ and the conjecture in order $n-1$ give a lower bound
+strictly larger than $P_n(1)$. This rules out the very case in which induction
+on the singular problem would apply. Even for the simplex, deletion gives
+\[
+      Y_n(1)_{-i}=Y_{n-1}\bigl(1-1/(n-1)\bigr)\succ0.
+\]
+The parameter in \Cref{thm:main} allows us to proceed with exactly these
+submatrices.
+
+First consider the reverse direction. Given the singular theorem in order $n$
+and the full theorem in order $n-1$, minimize
+\[
+   \frac{\per(I+t(B-I))}{P_n(t)}
+\]
+over singular $B\in\corr_n$ and $t\in[0,1]$. A value below one must be
+attained in the interior of the $t$-interval. At an interior minimum, the
+radial derivative and the derivatives tangent to the singular constraint
+determine the diagonal cofactors. Deleting the \emph{smallest} coordinate of
+a unit null vector then gives a tangent inequality between $P_n$ and $P_{n-1}$
+which forces the ratio to be at least one.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,
+ block/.style={draw=ink,rounded corners=2pt,fill=ink!4,inner sep=5pt,
+               align=center,minimum height=12mm},
+ arrow/.style={->,semithick,color=ink}]
+ \node[block] (low) at (0,0) {Orders $n-2,n-1$\\all $t$};
+ \node[block] (end) at (4.75,0) {Order $n$\\$t=1$};
+ \node[block] (full) at (9.55,0) {Order $n$\\all $t$};
+ \draw[arrow] (low) -- node[above,font=\footnotesize] {two deletions} (end);
+ \draw[arrow] (end) -- node[above,font=\footnotesize] {radial minimum} (full);
+ \draw[arrow] (low.south) -- ++(0,-.55) -| (full.south);
+ \node[fill=white,inner sep=2pt,text=teal,font=\footnotesize] at (4.75,-1.15)
+    {order $n-1$ after one deletion};
+\end{tikzpicture}
+\caption{One step of the induction for $n\ge5$. The singular problem uses
+both lower orders at positive least eigenvalues. The passage to all $t$ uses
+only order $n-1$ and the singular result just proved in order $n$.}
+\label{fig:induction}
+\end{figure}
+
+\paragraph{What fails at the endpoint.}
+The derivative in $t$ need not vanish there. Write $u$ for a unit null vector
+of a singular minimizer, and set $p_i=|u_i|^2$. Tangential stationarity still
+gives, for a common scalar $\beta$,
+\[
+   \frac{\per A_{-i}}{\per A}=1-\beta p_i,\qquad
+        \beta\le\frac{P_n'(1)}{P_n(1)}.
+\]
+This upper bound leaves room for the permanent to fall below the conjectured
+minimum. We will need more information about the $p_i$.
+
+\paragraph{Two consequences of deleting a pair.}
+For $n\ge5$, normalize phases so that $u_i=\sqrt{p_i}>0$. Write $A$ as the Gram matrix of
+vectors and represent each vector by multiplication by a linear form $L_i$,
+with adjoint $D_i$ in the Fischer inner product. The permanent is the squared
+norm of the product of the forms. For $f_{ij}$ equal to the product with
+factors $i,j$ removed, consider the two vectors
+\[
+                     D_i f_{ij},\qquad D_j f_{ij}.
+\]
+Their Gram determinant bounds the sum of the squared norms of
+$D_iD_j f_{ij}$ over a row. A lower bound for the same sum comes from
+$\sum_j u_jD_j=0$. Together with the one-deletion bound, these estimates
+confine the rescaled coordinates $np_i$ to a short interval. In particular,
+the largest is less than two and the smallest is greater than $0.67$.
+
+A different consequence of the same Gram matrix comes from the squared norm of
+$u_jD_i f_{ij}-u_iD_j f_{ij}$. With $p=p_i$, $q=p_j$ and
+$c=-2\sqrt{pq}\,\operatorname{Re} A_{ij}$ it gives
+\begin{equation}\label{eq:preview}
+       (p+q+c)\frac{\per A_{-ij}}{\per A}
+                  \le p+q-\beta(p-q)^2 .
+\end{equation}
+The crossed weights produce the square on the right. The Rayleigh quotient of
+the remaining coordinates of $u$ bounds $\lo(A_{-ij})$ by
+$(p+q-c)/(1-p-q)$. As $c$ increases, the first factor in \eqref{eq:preview}
+increases strictly. The inductive lower bound for the second factor is
+nondecreasing and stays constant while the Rayleigh quotient exceeds one.
+
+\paragraph{A comparison along one row.}
+Choose $i$ with $p_i$ largest. The null equation requires $\sum_{j\ne i} c=2p$.
+The reference values $c_*=2pq/(1-1/n)$ have sum $2p(1-p)/(1-1/n)$,
+which falls short whenever $p>1/n$. We bound how far each $c$ can exceed
+$c_*$ by taking a tangent in \eqref{eq:preview}. An upper chord in the variable
+$nq$ then bounds the sum of the corrections using only $\sum_{j\ne i}q=1-p$.
+The total correction is strictly smaller than the shortfall. When $p=1/n$
+the argument forces equality in every two-deletion Rayleigh quotient, which
+also fixes the complex phases.
+
+\subsection{Related work and scope}
+
+\paragraph{Permanent inequalities.}
+Lieb's block inequality~\cite[p.~127, Conjecture~8]{Lieb} follows from
+his coefficient theorem, for which Djokovi\'c~\cite[Theorem]{Djo} gives a
+short proof. Iterating over singleton blocks gives the permanent analogue
+of Hadamard's inequality. See also F.~Zhang~\cite[p.~3]{FZ} for the relation
+between these bounds. We give the polynomial proof of the block inequality
+in \Cref{lem:fischer}.
+
+Grone and Pierce~\cite[abstract]{GP} proved $\per A\ge \norm{A}_F^2/n$
+on $\corr_n$, where $\norm{\cdot}_F$ denotes the Frobenius norm. If
+$\lo(A)=1-t$, Cauchy--Schwarz on the other $n-1$ eigenvalues gives
+$\norm{A}_F^2/n\ge1+t^2/(n-1)$, with equality in this spectral comparison
+at $Y_n(t)$. At $n=4$ and $t=1$ the resulting bound $4/3$ falls short of
+$40/27$. Pate~\cite{Pate} obtains the sharp bound $n!/2^{n-1}$ when the
+matrix is real and has rank at most two. See Wanless~\cite[Theorems~5
+and~6, Corollary~5]{Wanless} for these bounds. We give a short illustration
+of the rank-two case after \Cref{lem:fischer}.
+
+\paragraph{The singular minimum.}
+Frenzen and Fischer~\cite[abstract]{FF} proved that $P_n(1)$ decreases strictly
+with $n$. We recover this comparison on the whole interval $0<t\le1$ from
+the deletion inequality. Schubr's preprint~\cite[edition~10, Theorem~1.2]{Schubr}
+proves the singular conjecture, including uniqueness, for arbitrary complex
+correlation matrices in orders three through eight. We use the trace argument
+and the four-cycle decomposition of his Lemmas~2.1 and~4.1, giving complete
+proofs below. His order-five argument uses a comparison of cycles and
+matchings. Order six uses a determinant multiple and a sum of squares. In
+orders seven and eight, bordering reduces the problem to matrix polynomial
+inequalities for which he gives separate sum-of-squares certificates
+\cite[\S\S 6--11]{Schubr}. His Theorem~12.1 also treats normalized projections
+in order eight. Our induction starts at order five and uses none of those
+certificates.
+
+\paragraph{Polynomial methods.}
+The Fischer product realizes Gram permanents as polynomial inner products,
+as in Prabha and Pattekar~\cite[Lemmas~2.1 and~2.2]{PP} on block permanents.
+In his work on Chollet's conjecture, T.~Zhang~\cite[Lemma~2.2, (2.6)--(2.10)]{TZ}
+uses the Gaussian form of this identity and differentiates a product with two
+factors omitted to bound permutation marginals. We retain the full two-vector
+Gram matrix and use the null equation to relate the mixed derivatives for
+different deleted pairs.
+
+\paragraph{Organization and computation.}
+\Cref{sec:induction,sec:radial} establish the induction scheme and the passage
+from singular matrices to all least eigenvalues. \Cref{sec:pair,sec:reverse,sec:row}
+prove the singular step. The only computer-assisted parts are scalar estimates
+in \Cref{app:curve,app:kernel,app:chord}. The proofs specify the polynomial
+and rational tests on closed intervals, including a uniform treatment of all
+$n\ge100$. \Cref{app:check} explains the certificates and the independent
+interpolation check. All terminating decimals denote exact rational numbers.
+
+
+\section{Induction and the reference curve}\label{sec:induction}
+
+Write $\mathcal T_n$ for the assertion of \Cref{thm:main} in order $n$,
+including the equality cases, and $\mathcal S_n$ for its specialization to
+$t=1$. Two propositions implement \Cref{fig:induction}.
+
+\begin{proposition}[Extension from the endpoint]\label{prop:radial}
+For $n\ge3$, the assertions $\mathcal T_{n-1}$ and $\mathcal S_n$ imply
+$\mathcal T_n$.
+\end{proposition}
+
+\begin{proposition}[Singular step]\label{prop:singular}
+For $n\ge5$, the assertions $\mathcal T_{n-2}$ and $\mathcal T_{n-1}$ imply
+$\mathcal S_n$.
+\end{proposition}
+
+\minimumtheorem*
+
+\begin{proof}[Proof of \Cref{thm:main} using \Cref{prop:radial,prop:singular}]
+For $n=2$, a correlation matrix with off-diagonal entry $a$ has least
+eigenvalue $1-|a|$ and permanent $1+|a|^2$. A diagonal phase change makes
+$a=-|a|$, proving $\mathcal T_2$. We prove $\mathcal S_3$ and $\mathcal S_4$
+in \Cref{lem:base}. Applying \Cref{prop:radial} successively gives
+$\mathcal T_3$ and $\mathcal T_4$. For each $n\ge5$, assume all lower orders.
+\Cref{prop:singular} gives $\mathcal S_n$, after which \Cref{prop:radial}
+gives $\mathcal T_n$. This proves the theorem by strong induction.
+\end{proof}
+
+\subsection{Products of linear forms}
+
+We use the inner product conjugate-linear in the first variable. If
+$A_{ij}=\ip{v_i}{v_j}$ with $v_i\in\C^d$, let $L_i$ denote both the linear
+form $\sum_a v_{ia}z_a$ and multiplication by that form. On the space of
+holomorphic polynomials use the inner product
+$\ip{z^\alpha}{z^\gamma}=\mathbf 1_{\alpha=\gamma}\,\alpha!$, where
+$\alpha!=\prod_a\alpha_a!$. The adjoint of $L_i$ is
+$D_i=\sum_a\overline{v_{ia}}\partial_{z_a}$ on the successive homogeneous
+spaces. In particular
+\begin{equation}\label{eq:comm}
+ [D_i,L_j]=A_{ij}I,\qquad
+ \norm{L_i g}^2=A_{ii}\norm g^2+\norm{D_i g}^2 .
+\end{equation}
+For $S\subseteq[n]=\{1,\ldots,n\}$ write $f_S=\prod_{k\notin S}L_k$,
+as a polynomial. We abbreviate $f_{\{i\}}, f_{\{i,j\}}$ to $f_i,f_{ij}$
+and use $A_{-S}$ for the principal submatrix on $[n]\setminus S$.
+Write $A_{\widehat S,\widehat T}$ for deletion of rows $S$ and columns $T$.
+
+\begin{lemma}[Fischer product and the block inequality]\label{lem:fischer}
+If $|S|=|T|$, then
+$\ip{f_S}{f_T}=\per A_{\widehat S,\widehat T}$.
+For any partition $[n]=S\sqcup T$,
+\[
+                \per A\ge \per A_{-S}\,\per A_{-T}.
+\]
+In particular, for $A\in\corr_n$ every principal permanent is at least one.
+\end{lemma}
+\begin{proof}
+Moving one factor from the first slot to the second applies its adjoint
+to the product there. By \eqref{eq:comm} this gives the row expansion of
+the permanent. Iteration proves the first assertion, with empty product one.
+
+For any polynomial $g$, multiplication $L_g$ satisfies
+\[
+ L_g^* L_g=\sum_{\alpha}\frac{1}{\alpha!}
+                L_{\partial^\alpha g}L_{\partial^\alpha g}^* .
+\]
+Indeed, in $\overline g(\partial)(g h)$ group the terms of the product rule
+by the multi-index $\alpha$ of derivatives hitting $g$. A monomial
+$\overline{g_\gamma}\partial^\gamma$ contributes the factor
+$\overline{g_\gamma}\binom{\gamma}{\alpha}\partial^{\gamma-\alpha}$ acting on
+$h$, as on the right. For homogeneous $g$ of degree $k$, the terms
+$|\alpha|=k$ sum to $\norm g^2 I$, and every other term is positive
+semidefinite. Thus $\norm{gh}^2\ge\norm g^2\norm h^2$. Apply this to the
+two complementary products. Iteration proves the final assertion.
+\end{proof}
+
+For a nonzero off-diagonal entry $A_{ij}$ the block on $i,j$ has permanent
+$1+|A_{ij}|^2>1$. This also gives uniqueness of the unrestricted minimum.
+
+\paragraph{A rank-two example.}
+For a real planar configuration write $v_j=(\cos\theta_j,\sin\theta_j)$.
+A unitary change of coordinates replaces each vector by
+$(e^{\mathrm i\theta_j},e^{-\mathrm i\theta_j})/\sqrt2$. In the product of
+the resulting forms, the coefficients of $z_1^n$ and $z_2^n$ both have
+modulus $2^{-n/2}$. Their contributions alone give
+$\per A\ge2n!/2^n$. For $\theta_j=\pi j/n$, the ratios
+$e^{2\mathrm i\theta_j}$ run through all $n$th roots of unity. The product
+is then proportional to $z_2^n-(-z_1)^n$, attaining the bound. This simple
+argument depends on having only two coordinates. In the corank-one problem
+the ambient dimension can grow with $n$.
+
+\subsection{A tangent inequality between adjacent orders}\label{sec:tangent}
+
+Let $\E$ mean integration against $e^{-x}\,dx$ on $[0,\infty)$.
+For $a=t/(n-1)$ and $V=1+a-ax$ we have
+\begin{equation}\label{eq:integral}
+ P_n(t)=\sum_{j=0}^n \binom nj j!(-a)^j(1+a)^{n-j}
+       =\E V^n.
+\end{equation}
+Indeed, choose $j$ rows from the rank-one part of $(1+a)I-aJ$.
+The other rows fix their columns, leaving $j!$ terms. The expectation uses
+$\E x^j=j!$. For $t>0$ the factor $V$ changes sign, so positivity of the
+integrals below requires some care.
+
+\begin{lemma}[Moment signs]\label{lem:moments}
+For integers $k\ge1$, $r\ge0$ put $G_{k,r}(L)=\E x^{k-1}(L-x)^r$.
+This is nonnegative for $L\ge k+r-1$, and positive there if $r\ne1$.
+For $r\ge2$ it is nonnegative already for $L\ge k+r-2$.
+\end{lemma}
+\begin{proof}
+The initial values are $(k-1)!$ and $(L-k)(k-1)!$. Integrating the
+derivative of $x^k(L-x)^{r-1}e^{-x}$ gives, for $r\ge2$,
+\[
+ G_{k,r}=(L-k-r+1)G_{k,r-1}+(r-1)L G_{k,r-2}.
+\]
+Induction proves the first assertion. For the second, $r=2$ is immediate.
+When $r\ge3$, set $z=k+r-2$. Two applications of the recurrence give
+\[
+ G_{k,r}(z)=z\big[(r-1)G_{k,r-2}(z)-(r-2)G_{k,r-3}(z)\big].
+\]
+Here $G_{k,r-2}(z)\ge G_{k,r-3}(z)\ge0$, by the initial values for $r=3$
+and by the recurrence with leading coefficient one for $r\ge4$. On
+$[z,\infty)$ the derivative $rG_{k,r-1}$ is nonnegative by the first assertion.
+\end{proof}
+
+\begin{lemma}[Shape of the curve]\label{lem:shape}
+For $n\ge2$, $P_n'(0)=0$ and $P_n'(t)>0$ for $0<t\le1$.
+The curve is strictly convex on $[0,1]$. For $n\ge6$ one also has
+$P_n^{(4)}(t)\ge0$ on $[0,1]$.
+\end{lemma}
+\begin{proof}
+Integration by parts using $(xe^{-x})'=(1-x)e^{-x}$ gives
+\begin{equation}\label{eq:pprime}
+ P_n'(t)=\frac n{n-1}\E(1-x)V^{n-1}
+         =\frac{nt}{n-1}\E x V^{n-2}.
+\end{equation}
+For $t>0$, write $V=a(L-x)$ with $L=1+1/a\ge n$ and apply
+\Cref{lem:moments} with $k=2,r=n-2$ (also $L>2$ when $r=1$).
+For $j\in\{2,4\}$ and $n\ge j+2$, the sign of $P_n^{(j)}(t)$ is that of
+$\E(1-x)^j V^{n-j}$. The part on $(0,1)$ is positive. For $t>0$, shifting
+the remaining part by one gives
+$e^{-1}a^{n-j} G_{j+1,n-j}(L-1)\ge0$ by the second bound in
+\Cref{lem:moments}. At zero the sign is immediate. Finally
+$P_2(t)=1+t^2$ and $P_3(t)=1+3t^2/4-t^3/4$ are strictly convex on $[0,1]$.
+\end{proof}
+
+\begin{lemma}[One deletion]\label{lem:tangent}
+For $n\ge3$, $0\le t\le1$ and $0\le p\le 1/n$,
+\begin{equation}\label{eq:tangent}
+ P_{n-1}\left(t\frac{1-2p}{1-p}\right)
+          \ge P_n(t)-tpP_n'(t)>0.
+\end{equation}
+The first inequality is an equality at $p=1/n$ and is strict for $t>0$
+and $p<1/n$. In particular, $P_{n-1}(t)>P_n(t)$ for $t>0$.
+\end{lemma}
+\begin{proof}
+Set $y=1/n$ and $s(p)=t(1-2p)/(1-p)$. At $\sigma=s(y)=(n-2)t/(n-1)$ the
+linear factor in \eqref{eq:integral} is unchanged, so
+\begin{equation}\label{eq:deleteone}
+      P_{n-1}(\sigma)=\E V^{n-1}=P_n(t)-tyP_n'(t).
+\end{equation}
+This and \Cref{lem:fischer,lem:shape} imply the claimed positivity.
+We show that
+\begin{equation}\label{eq:slope}
+ P_{n-1}'(\sigma)\ge (1-y)P_n'(t).
+\end{equation}
+For $t>0$ the difference, by \eqref{eq:pprime}, is
+$ta\,\E x(x-1)V^{n-3}$. Put $r=n-3$, $M_j=\E x^j(L-x)^r$ with $L=1+1/a$.
+Integrating the derivative of $x^2(L-x)^{r+1}e^{-x}$ yields
+\[
+ (L+r+3)(M_2-M_1)=(L-r-3)M_1+M_3\ge0
+\]
+by $L\ge r+3$ and \Cref{lem:moments}. This proves \eqref{eq:slope}, also
+valid at $t=0$. Since $s(p)-\sigma=t(y-p)/[(1-p)(1-y)]$, the tangent at
+$\sigma$ gives
+\[
+ P_{n-1}(s(p))\ge P_{n-1}(\sigma)+\frac{t(y-p)}{1-p}P_n'(t)
+                \ge P_n(t)-tpP_n'(t).
+\]
+Strict convexity makes the first comparison strict if $t>0$ and $p<y$.
+Taking $p=0$ proves the last assertion.
+\end{proof}
+
+\subsection{Initial singular orders}
+
+\begin{lemma}\label{lem:base}
+The assertions $\mathcal S_3$ and $\mathcal S_4$ hold.
+\end{lemma}
+\begin{proof}
+For singular $A\in\corr_n$, put $S=\sum_{i<j}|A_{ij}|^2$.
+The nonzero eigenvalues sum to $n$ and number at most $n-1$, so
+\[
+     n+2S=\tr A^2\ge n^2/(n-1),\qquad S\ge n/[2(n-1)] .
+\]
+Equality forces $A=\frac n{n-1}(I-uu^*)$ for a unit vector $u$.
+The diagonal forces $|u_i|^2=1/n$ for every $i$. These are precisely the
+desired matrices. For $n=3$ the identity $\per A-\det A=2S$ suffices.
+
+For $n=4$ we use the decomposition of Schubr~\cite[Lemma~4.1]{Schubr}.
+Set $B=A-I$ and $\delta=S-2/3$. Let $z_1,z_2,z_3$ be the products of
+the two edge moduli in the three perfect matchings of $K_4$, and put
+$D=\sum_i z_i^2$. Let $C$ be the sum of the real parts of the three
+undirected four-cycle products, choosing either orientation for each.
+The odd permutations are the transpositions and four-cycles. Therefore
+\[
+ \per A=2S+4C=2S+2D-2\det B,\qquad \det B=D-2C .
+\]
+Each four-cycle is the union of two matchings. Hence
+$C\le\sum_{i<j}z_i z_j\le D$ and $D\ge-\det B$.
+
+Write the eigenvalues of $B$ as $-1,1/3+\eta_1,1/3+\eta_2,1/3+\eta_3$.
+Then $\sum\eta_i=0$, $\sum\eta_i^2=2\delta$ and
+\[
+ -\det B=1/27-\delta/3+\eta_1\eta_2\eta_3
+            \ \ge\ 1/27-\delta/3-2(\delta/3)^{3/2}.
+\]
+Indeed, for $\delta>0$ the two constraint gradients are independent. At a
+product extremum subtracting two Lagrange equations gives
+$(\eta_i-\eta_j)(\eta_k+2\mu)=0$ for all distinct $i,j,k$, with a common
+multiplier $\mu$. Two coordinates must coincide, giving the stated bound.
+
+For $0<\delta\le1/6$ use $D\ge-\det B$. For $1/6\le\delta\le1$ use $D\ge0$.
+The respective lower bounds for $\per A-40/27$ are
+\[
+  2\delta/3-8(\delta/3)^{3/2},\qquad
+  4\delta/3-2/27-4(\delta/3)^{3/2}.
+\]
+Both are positive on their indicated ranges, since $\sqrt{\delta/3}<1/4$
+in the first and $4/3-4/(3\sqrt3)>4/9$ in the second.
+If $\delta\ge1$, averaging \Cref{lem:fischer} over the three matchings
+gives $\per A\ge1+S/3\ge14/9>40/27$. As $P_4(1)=40/27$, only the
+trace equality case remains.
+\end{proof}
+
+
+\section{Stationarity and extension from the endpoint}\label{sec:radial}
+
+For $t>0$ every $A\in\corr_n$ with $\lo(A)=1-t$ can be written uniquely as
+$A=I+t(B-I)$ with $B\in\corr_n$ singular. In fact
+$B=(A-(1-t)I)/t$. We work with this parametrization for the extension
+step and use it again at $t=1$. Set
+\[
+    P=P(t,B)=\per A,\qquad
+    C_{ij}=\frac{\per A_{\widehat j,\widehat i}}{P}.
+\]
+The order of the deleted indices makes $C$ the normalized gradient for the
+trace pairing, so $d\log P=\tr(C\,dA)$ and $(AC)_{ii}=1$. Both statements
+follow by expanding in a row. The matrix $C$ is Hermitian.
+
+\begin{lemma}[Stationarity at fixed radius]\label{lem:stationary}
+Let $n\ge3$ and assume $\mathcal T_{n-1}$. Fix $0<t\le1$ and minimize $P(t,B)$
+over singular $B\in\corr_n$. At every minimizer, each $B_{-i}$ is positive
+definite and $\ker B$ is spanned by a unit vector $u$ with no zero entries.
+Writing $p_i=|u_i|^2$ and $\beta=\partial_t\log P(t,B)$ with $B$ fixed, we have
+\begin{equation}\label{eq:station}
+ C=\operatorname{diag}\bigl(1+(1-t)\beta p_i\bigr)-\beta uu^*,
+ \qquad
+ C_{ii}=\frac{\per A_{-i}}P=1-t\beta p_i,\qquad \beta\ge0.
+\end{equation}
+For $p=p_i=\min_jp_j$,
+\begin{equation}\label{eq:one}
+ (1-t\beta p)P\ \ge\
+ P_{n-1}\left(t\frac{1-2p}{1-p}\right)
+      \ \ge\ P_n(t)-tpP_n'(t).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The feasible set is compact since its entries are bounded by one. Taking
+$B=Y_n(1)$ shows $P\le P_n(t)$. If $B_{-i}$ were singular, the matrix
+$A_{-i}$ would have least eigenvalue $1-t$. Then
+$\per A\ge\per A_{-i}\ge P_{n-1}(t)>P_n(t)$ by
+\Cref{lem:fischer,lem:tangent} and the induction hypothesis. This proves the
+rank and support statements as well, since a null vector with a zero entry
+would give a singular deletion.
+
+On the real affine space of Hermitian matrices with unit diagonal, the
+constraint near $B$ is just $\det B=0$. The other $n-1$ eigenvalues stay
+positive. The determinant gradient is a positive multiple of $uu^*$ and has
+nonzero projection onto the zero-diagonal subspace. Since $t>0$, the
+Lagrange multiplier rule and orthogonality for the trace pairing give
+$C=D-\gamma uu^*$ for a real diagonal $D$ and $\gamma\in\R$.
+Taking the trace against $B-I$ shows that
+$\partial_t\log P=\tr(C(B-I))=\gamma$, since $Bu=0$.
+Using $(AC)_{ii}=1$ and $Au=(1-t)u$ now gives \eqref{eq:station}.
+The sign of $\beta$ follows from $\per A\ge\per A_{-i}$.
+
+For a minimizing coordinate, the vector $u_{-i}$ has squared norm $1-p$
+and $u_{-i}^*B_{-i}u_{-i}=p$, by $Bu=0$ and $B_{ii}=1$. Thus
+\[
+    1-\lo(A_{-i})=t(1-\lo(B_{-i}))\ge t\frac{1-2p}{1-p}.
+\]
+Apply $\mathcal T_{n-1}$, monotonicity, and \Cref{lem:tangent}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{prop:radial}]
+Minimize $R(t,B)=P(t,B)/P_n(t)$ on the product of the singular set with
+$[0,1]$. The minimum is at most one. At $t=0$ the ratio is one, and at
+$t=1$ it is at least one by $\mathcal S_n$. At any interior minimum,
+\[
+ \beta=\partial_t\log P(t,B)=P_n'(t)/P_n(t).
+\]
+By \eqref{eq:one} the ratio times $P_n(t)-tpP_n'(t)$ is at least this
+same positive quantity. Hence the minimum is one.
+
+Every interior equality case is now an interior minimum. Strictness in
+\Cref{lem:tangent} implies $\min_i p_i=1/n$, so all the $p_i$ equal $1/n$.
+For every $i$, equality in \eqref{eq:one} and strict increase of $P_{n-1}$
+force the Rayleigh quotient to be minimal. Thus
+$B_{-i}u_{-i}=u_{-i}/(n-1)$, and $Bu=0$ gives
+$B_{ji}=-u_j/((n-1)u_i)$ for $j\ne i$. It follows that $B=U Y_n(1)U^*$
+with $U_{ii}=\sqrt n\,u_i$, as required. The endpoints follow from
+$A=I$ at zero and the assumed equality statement at one.
+\end{proof}
+
+\paragraph{The boundary information.}
+For the rest of the main proof let $n\ge5$, assume $\mathcal T_{n-2}$ and
+$\mathcal T_{n-1}$, and let $A$ minimize the permanent among singular
+matrices in $\corr_n$. We use \Cref{lem:stationary} with $B=A$, $t=1$.
+Conjugate by a diagonal unitary to make $u_i=\sqrt{p_i}>0$. We have
+\begin{equation}\label{eq:boundary}
+       C=I-\beta uu^*,\qquad
+       P\le P_n(1)<2,\qquad 0\le\beta\le\beta_n:=P_n'(1)/P_n(1).
+\end{equation}
+For the upper bound on $\beta$, replace $P$ in the left side of
+\eqref{eq:one} by $P_n(1)$, using $1-\beta p>0$ and $p>0$. This step
+requires no radial extremality at the endpoint.
+
+
+\section{Two deletions at a singular minimizer}\label{sec:pair}
+
+We next derive two restrictions on every off-diagonal entry. The first
+controls a row of mixed derivatives and will be used in \Cref{sec:reverse}.
+The second is \eqref{eq:preview}, which we keep for \Cref{sec:row}.
+Both follow from a single $2\times2$ Gram matrix.
+
+Define the dimensionless parameters
+\begin{equation}\label{eq:parameters}
+ y=1/n,\quad m=n\min_i p_i,\quad M=n\max_i p_i,\quad
+ \alpha=n(2\beta-1),\quad B_n=n(2\beta_n-1).
+\end{equation}
+In particular $0<m\le1\le M$. We use the following facts about the model
+curve. Their proof, including the uniform estimates in the order $n$, is
+in \Cref{app:curve}.
+
+\begin{lemma}[Reference values]\label{lem:reference}
+For $n\ge5$, let
+\[
+   t_i=1-\frac{i}{n-1},\qquad F_i(z)=\frac{P_{n-i}(z)}{P_n(1)}
+       \qquad(i=1,2).
+\]
+Then $0<B_n<1$, $\beta_n<3/5$ and
+\begin{equation}\label{eq:values}
+\begin{aligned}
+ F_1(t_1)&=1-y\beta_n, & F_1'(t_1)&=\frac{(1-y)^2(1-\beta_n)}{1-2y},\\
+ F_2(t_2)&=1-y, & F_2'(t_2)&=\frac{(1-y)^2[\beta_n-(1+\beta_n)y]}{1-3y}.
+\end{aligned}
+\end{equation}
+For $n\ge9$ put $\tau=\max\{0.229,\,0.25-0.42y\}$. We have
+\begin{equation}\label{eq:B}
+     0.35<\frac{B_n-1/2}{y}<0.41
+\end{equation}
+and the two estimates
+\begin{align}
+ F_1(z)&\ge F_1(t_1)+F_1'(t_1)(z-t_1)+0.235(z-t_1)^2
+     &&(t_1\le z\le1),\label{eq:quad1}\\
+ F_2(z)&\ge F_2(t_2)+F_2'(t_2)(z-t_2)+\tau(z-t_2)^2
+     &&\left(1-\frac4{n-4}\le z\le1\right).\label{eq:quad2}
+\end{align}
+\end{lemma}
+
+\subsection{The derivative Gram matrix}
+
+Use the forms from \Cref{sec:induction} for $A$, scaling the inner product
+in \emph{every} degree by the same factor $1/P$. Thus
+\[
+       \inn gh=\ip gh/P,\qquad \nn g^2=\inn gg .
+\]
+In this notation $\nn{f_\varnothing}^2=1$ and
+\begin{equation}\label{eq:normalized}
+ \inn{f_i}{f_j}=C_{ji}=\mathbf 1_{i=j}-\beta u_i u_j,\qquad
+              \sum_j u_jD_j=0 .
+\end{equation}
+The first identity uses the transpose of the gradient in
+\Cref{lem:stationary}. The second follows from $\sum_j u_jv_j=0$ and the
+reality of $u_j$.
+
+Fix distinct $i,j$ and, for this pair, abbreviate
+\[
+ \begin{gathered}
+  p=p_i,\quad q=p_j,\quad r=\sqrt{pq},\quad S=p+q,\quad
+  a=A_{ij},\quad b=-\operatorname{Re} a,\\
+  s=\nn{f_{ij}}^2=\per A_{-ij}/P,\qquad x=1-s,\\
+  X_{ij}=D_i f_{ij},\qquad Z_{ij}=D_iD_j f_{ij},\qquad
+  d_{ij}=\nn{Z_{ij}}^2.
+ \end{gathered}
+\]
+By \Cref{lem:fischer} and \eqref{eq:boundary}, $1\ge s\ge1/P>1/2$.
+In particular $0\le x<1/2$.
+
+\begin{lemma}[Pair inequalities]\label{lem:pair}
+For every such pair,
+\begin{align}
+ x&\ge\beta\max\{p,q\},\qquad s\ge1-\beta S,\label{eq:rangeS}\\
+ 2\beta r b-s|a|^2 &\ge \frac{\beta p}{1-2\beta p}\,d_{ij},\label{eq:resid}\\
+ (S+2rb)s &\le S-\beta(p-q)^2.\label{eq:cross}
+\end{align}
+Moreover $\beta>0$ and $0\le b\le |a|\le 2\beta r/(1-\beta S)$.
+\end{lemma}
+\begin{proof}
+Since $f_i=L_j f_{ij}$ and $f_j=L_i f_{ij}$, \eqref{eq:comm} gives
+\begin{equation}\label{eq:gram}
+ \operatorname{Gram}_0(X_{ij},X_{ji})=
+ \begin{pmatrix}
+    x-\beta q & -\beta r-\overline a\,s\\
+    -\beta r-a s & x-\beta p
+ \end{pmatrix}.
+\end{equation}
+In particular the first diagonal entry uses $q$. For the upper right
+entry, move $L_j$ to the second slot and use
+$D_j L_i=L_iD_j+\overline a I$ to obtain
+$\inn{f_i}{f_j}=\inn{X_{ij}}{X_{ji}}+\overline a\,s$.
+
+Write $g_i=D_i f_i$. From $L_i f_i=f_\varnothing$ we get
+$\nn{g_i}^2=1-\nn{f_i}^2=\beta p$. Expand
+$g_i=a f_{ij}+L_j X_{ij}$. The mixed inner product
+$\inn{f_{ij}}{L_j X_{ij}}=\inn{X_{ji}}{X_{ij}}=-\beta r-a s$
+occurs with scalar $\overline a$. Thus
+\[
+ \beta p=|a|^2s+x-\beta q+d_{ij}
+           +2\operatorname{Re}\big[\overline a(-\beta r-a s)\big].
+\]
+Setting $\delta=\beta S-x$ yields
+\begin{equation}\label{eq:mixed}
+    d_{ij}=\delta+s|a|^2-2\beta r b .
+\end{equation}
+Taking the determinant of \eqref{eq:gram} and substituting \eqref{eq:mixed}
+gives
+\[
+  0\le (x-\beta p)(x-\beta q)-|\beta r+\overline a\,s|^2
+                     =(1-2x)\delta-s d_{ij}.
+\]
+Since $1-2x>0$, we have $\delta\ge0$. Together with the diagonal entries
+this proves \eqref{eq:rangeS}. Also
+\[
+   2\beta r b-s|a|^2=\delta-d_{ij}
+     \ge\frac{x}{1-2x}\,d_{ij}
+     \ge\frac{\beta p}{1-2\beta p}\,d_{ij}.
+\]
+If $\beta=0$, all off-diagonal entries vanish by this inequality, contradicting
+singularity. It also gives $b\ge0$ and the claimed upper bound for $|a|$,
+since $1-\beta S>0$.
+
+Finally evaluate the quadratic form in \eqref{eq:gram} at $(u_j,-u_i)$.
+This gives the identity
+\[
+  \nn{u_jX_{ij}-u_iX_{ji}}^2
+       = S-\beta(p-q)^2-(S+2rb)s,
+\]
+which proves \eqref{eq:cross}.
+\end{proof}
+
+\subsection{Estimates in the row of a largest coordinate}
+
+Choose $i$ with $p=p_i=My$, and let $j$ vary over the other indices.
+The real part of the $i$th null equation gives $\sum_{j\ne i}rb=p$,
+where $r,b,q$ always refer to the pair $i,j$.
+Put $w=2\beta p=(1+\alpha y)My$ and $R_k=\sum_{j\ne k}|A_{kj}|^2$.
+
+\begin{lemma}[Row and spectral bounds]\label{lem:row}
+We have $0\le\alpha\le B_n<1$, $w<1$, and
+\begin{equation}\label{eq:spread}
+ \frac{\alpha}{m}\ge \frac{M-1}{2-y(M+m)} .
+\end{equation}
+The row, the mixed derivatives and the spectral norm satisfy
+\begin{align}
+ \frac{p}{1-p}\le R_i&\le \frac{w}{1-w},&
+ \sum_{j\ne i}d_{ij}&\le\frac{(2\beta-1)(1-w)}{\beta(1-p)},\label{eq:upper}\\
+ \norm A_{\op}&\le\Omega:=
+      \frac{1}{1-y}+\sqrt{\frac{2\beta}{1-w}-\frac1{1-y}} .\label{eq:omega}
+\end{align}
+\end{lemma}
+\begin{proof}
+We have $w<1$ directly from $\beta p\le x<1/2$ for any $j\ne i$.
+The bound for $|a|$ in \Cref{lem:pair} gives
+\[
+ 1\le 2\beta\sum_{j\ne i}\frac{q}{1-\beta(p+q)}
+       \le\frac{2\beta(1-p)}{1-2\beta p}.
+\]
+Hence $2\beta\ge1$, and \eqref{eq:boundary} gives $\alpha\le B_n$.
+Multiply the first inequality by $1-2\beta p$ and retain the difference
+between $p$ and $q$. This gives
+\[
+  2\beta-1\ \ge\
+     2\beta^2\sum_{j\ne i}\frac{q(p-q)}{1-\beta(p+q)}
+       \ \ge\ \frac{2\beta^2 m y (M-1)}{1-\beta y(M+m)},
+\]
+where $q\ge my$ and $\sum_{j\ne i}(p-q)=M-1$.
+Divide by $my$ and use $\beta\ge1/2$ to get \eqref{eq:spread}.
+
+Cauchy--Schwarz in the null equation gives $p\le(1-p)R_i$.
+On the other hand, summing \eqref{eq:resid} and using $s\ge1-w$ gives
+\[
+ (1-w)R_i+\frac{\beta p}{1-w}\sum_{j\ne i}d_{ij}
+                      \le 2\beta p .
+\]
+This proves the upper bound on $R_i$. Substitution of its lower bound leaves
+at most $p(2\beta-1)/(1-p)$ for the second term, proving \eqref{eq:upper}.
+
+For any row $k$, the same argument using the global bound $s\ge1-w$
+gives $R_k\le2\beta p_k/(1-w)$. The $n-1$ positive eigenvalues $\lambda_j$
+of $A$ have sum $n$ and sum of squares $n+\sum_k R_k$. Consequently
+\[
+    \sum_{j=1}^{n-1}\left(\lambda_j-\frac n{n-1}\right)^2
+       =\sum_k R_k-\frac n{n-1}
+       \le \frac{2\beta}{1-w}-\frac1{1-y}.
+\]
+This implies \eqref{eq:omega}.
+\end{proof}
+
+
+\section{A lower bound from mixed derivatives}\label{sec:reverse}
+
+The numerator $M-1$ in \eqref{eq:spread} makes that bound weak when the
+largest coordinate is close to the mean. We now obtain a separate restriction
+on $\alpha$. The key is to estimate the same mixed derivatives as in
+\eqref{eq:upper} by projecting a linear combination onto one vector.
+Throughout this section $p=My$ and $i$ is the chosen largest coordinate.
+
+\Needspace{6\baselineskip}
+\begin{lemma}[A second necessary inequality]\label{lem:reverse}
+With the notation of \Cref{lem:row},
+\begin{equation}\label{eq:reverse}
+  1-\frac{\alpha}{M(1+\alpha y)}-\frac{w}{1-w}
+   \ \le\ \frac{\sqrt{\beta(1-p)w}}{1-w}
+     +\sqrt{\frac{(1-3y)\alpha\Omega}{\beta(1-p)}} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Recall $g_i=D_i f_i$ and define $H_i=D_i g_i$, $\ell=\nn{H_i}^2$.
+First we compute
+\begin{equation}\label{eq:H}
+ \ell=R_i-2\beta p\le\frac{w^2}{1-w},\qquad
+ \inn{X_{ij}}{H_i}=A_{ij}+2\beta u_i u_j.
+\end{equation}
+Indeed, the product rule gives $g_i=\sum_{k\ne i} A_{ik} f_{ik}$ and
+$L_i g_i=\sum_{k\ne i} A_{ik} f_k$. By \eqref{eq:comm} the squared norm of
+$L_i g_i$ in the scaled inner product is $\beta p+\ell$. By
+\eqref{eq:normalized} it is $R_i-\beta|\sum_{k\ne i}A_{ik}u_k|^2=R_i-\beta p$.
+This and \eqref{eq:upper} give the first assertion. For the second, the
+polarized form of \eqref{eq:comm} gives
+\begin{align*}
+ \inn{X_{ij}}{H_i}
+ &=\inn{L_i f_{ij}}{L_i g_i}-\inn{f_{ij}}{g_i}\\
+ &=\sum_{k\ne i}A_{ik}\inn{f_j}{f_k}-\inn{L_i f_{ij}}{f_i}\\
+ &= A_{ij}+\beta u_i u_j+\beta u_i u_j .
+\end{align*}
+
+For $j\ne i$, differentiate $g_i=A_{ij} f_{ij}+L_j X_{ij}$ to obtain
+$D_j g_i=X_{ij}+A_{ij} X_{ji}+L_j Z_{ij}$. Applying the null relation
+$\sum_j u_j D_j=0$ to $g_i$ gives
+\begin{equation}\label{eq:T}
+ T_i:=\sum_{j\ne i}u_j L_j Z_{ij}
+   =-u_i H_i-\sum_{j\ne i}u_j X_{ij}
+                 -\sum_{j\ne i}u_j A_{ij} X_{ji}.
+\end{equation}
+The first two terms can be estimated jointly. By \eqref{eq:H},
+\[
+  \inn{\sum_{j\ne i}u_j X_{ij}}{H_i}
+    =-\sqrt p\,\kappa,\qquad
+   \kappa=1-2\beta(1-p)=w-\alpha y>0 .
+\]
+Here $w\ge y$ and $\alpha<1$. In particular $\ell>0$.
+By \eqref{eq:gram} and \eqref{eq:rangeS},
+$\nn{X_{ji}}^2=x-\beta p\le\beta q$. The last sum in
+\eqref{eq:T} has norm at most
+$\sqrt{\beta}\sum_{j\ne i}q|A_{ij}|\le\sqrt{\beta p(1-p)R_i}$,
+using $\sum_{j\ne i}q^2\le p(1-p)$.
+Taking the real projection of \eqref{eq:T} onto $H_i/\sqrt\ell$ now yields
+\begin{equation}\label{eq:lowerT}
+      \nn{T_i}\ \ge\ \sqrt p\,\frac{\kappa-\ell}{\sqrt\ell}
+                        -\sqrt{\beta p(1-p)R_i}.
+\end{equation}
+
+For the upper bound, let $\mathcal H_k$ denote the homogeneous space of
+degree $k$, with the scaled norm. The map
+\[
+    \mathcal L:\bigoplus_{j\ne i}\mathcal H_{n-4}\longrightarrow\mathcal H_{n-3},
+       \qquad (h_j)_{j\ne i}\longmapsto\sum_{j\ne i}u_j L_j h_j
+\]
+satisfies $\mathcal L\mathcal L^*=\sum_{j\ne i}p_j L_jD_j$.
+In a unitary coordinate system diagonalizing
+$K=\sum_{j\ne i}p_j v_jv_j^*$, this operator is
+$\sum_a\lambda_a(K)z_a\partial_{z_a}$. Such a change of coordinates preserves
+the inner product by the Gram formula on products of linear forms, which
+span each homogeneous space. The eigenvalue on $z^\gamma$ is
+$\sum_a\gamma_a\lambda_a(K)\le(n-3)\norm K_{\op}$.
+As $K\preceq p\sum_j v_jv_j^*$ and $\sum_j v_jv_j^*$ has the same nonzero
+spectrum as $A$, it follows that
+\[
+     \nn{T_i}^2\le(n-3)p\Omega\sum_{j\ne i} d_{ij}.
+\]
+The factor $n-3$ comes from the degree after multiplication by $L_j$.
+
+Combine this upper bound with \eqref{eq:upper} and \eqref{eq:lowerT} and divide by
+$\sqrt{p(1-w)}>0$. The function $(\kappa-\ell)/\sqrt\ell$ decreases in
+$\ell>0$, so we can substitute $\ell=w^2/(1-w)$ in the lower bound.
+After this substitution the first term becomes
+$\kappa/w-w/(1-w)$, with $\kappa/w=1-\alpha/[M(1+\alpha y)]$.
+Using $R_i\le w/(1-w)$ and $(n-3)(2\beta-1)=(1-3y)\alpha$ gives
+\eqref{eq:reverse}. No sign assumption on the left side was used.
+\end{proof}
+
+\subsection{The resulting coordinate range}
+
+Here is the scalar consequence of the preceding estimates. A lower bound
+depending on $M$ lets us use one comparison for all $n\ge9$. Define $h$
+and $K_n$ for the indicated ranges by
+\begin{equation}\label{eq:h}
+\begin{aligned}
+    K_5&=3/2,\qquad K_6=K_7=K_8=7/4,\qquad K_n=2\quad(n\ge9),\\
+    h&=18/25 \quad(5\le n\le8),\\
+    h&=0.74-0.075l+0.205l^2-y(0.18+0.02l+1.46l^2)
+                 \quad(n\ge9),\qquad l=M-1 .
+\end{aligned}
+\end{equation}
+
+\begin{lemma}[Localization]\label{lem:local}
+For $n\ge5$, suppose $0<m\le1\le M$, $M+(n-1)m\le n$,
+$0\le\alpha\le B_n$, and put $\beta=(1+\alpha y)/2$,
+$p=My$, $w=2\beta p<1$, where $\Omega$ is given by \eqref{eq:omega}.
+Suppose \eqref{eq:spread} and \eqref{eq:reverse} hold together with
+\begin{equation}\label{eq:localinput}
+             1-\beta my\ \ge\ F_1\left(\frac{1-2my}{1-my}\right).
+\end{equation}
+Then
+\[
+        1\le M<K_n,\qquad 0.67<h<0.88,\qquad h<m\le1 .
+\]
+\end{lemma}
+
+We prove \Cref{lem:local} in \Cref{app:kernel}. The role of
+\eqref{eq:localinput} is to bound $\alpha$ from above as a function of the
+smallest coordinate. Small $m$ makes this upper bound incompatible with
+either \eqref{eq:spread} or \eqref{eq:reverse}. All the hypotheses hold at
+our minimizer. The sum condition follows from $\sum_i p_i=1$ and
+\eqref{eq:localinput} from \eqref{eq:one} with $P\le P_n(1)$.
+
+
+\section{Summing the two-deletion inequalities}\label{sec:row}
+
+We finish the singular step using the full spectral statement in order $n-2$.
+Keep $i$ fixed with $p=p_i=My$ and let $Q=nq=np_j$ for $j\ne i$.
+By \Cref{lem:local}, $h\le Q\le M\le K_n$. Define
+\begin{equation}\label{eq:z}
+ S=y(M+Q),\qquad c=2\sqrt{pq}\,b,\qquad
+ z(c)=1-\frac{S-c}{1-S}.
+\end{equation}
+We have $S<1$ and $0\le c\le S$, using \Cref{lem:pair} and $|A_{ij}|\le1$.
+The truncated null vector on the remaining indices has squared norm $1-S$.
+Its quadratic form under $A_{-ij}$ is
+$\norm{u_i v_i+u_jv_j}^2=S-c$. It follows from $\mathcal T_{n-2}$ and
+\eqref{eq:boundary} that
+\begin{equation}\label{eq:twoind}
+ s=\frac{\per A_{-ij}}{P}
+   \ \ge\ F_2(1-\lo(A_{-ij}))
+   \ \ge\ F_2(\max\{0,z(c)\}).
+\end{equation}
+
+\subsection{A tangent bound for each pair}
+
+On the range of $z(c)$ define
+\begin{equation}\label{eq:f}
+ f(z)=
+ \begin{cases}
+   F_2(\max\{0,z\}),&5\le n\le8,\\
+   1-y+d(z-t_2)+\tau(z-t_2)^2,\quad d=F_2'(t_2),&n\ge9.
+ \end{cases}
+\end{equation}
+For $n\ge9$ we have $S\le4y$, so
+$z(c)\ge1-4/(n-4)\ge1/5$ even at $c=0$. Thus \Cref{lem:reference} gives
+$s\ge f(z(c))$ in both ranges.
+
+On this interval $f$ is positive, nondecreasing and convex. In the small
+orders use \Cref{lem:shape} and $F_2'(0)=0$. For $n\ge9$, write
+\[
+ d=\frac{(1-y)^2}{2}
+       \left(1+\frac{y(1-y)B_n}{1-3y}\right).
+\]
+By \eqref{eq:B}, $(1-y)^2/2\le d<0.55$. Also
+$z-t_2\ge 2y/(1-y)-4y/(1-4y)\ge-0.55$,
+since the latter difference decreases on $[0,1/9]$.
+These bounds and $\tau\le1/4$ give $f>0$ and $f'>0$.
+
+For fixed $M,Q$, put
+\[
+   \psi(c)=(S+c) f(z(c)),\qquad c_*=\frac{2y^2 M Q}{1-y}.
+\]
+This function is strictly increasing and convex on $[0,S]$, as the product
+of positive nondecreasing convex functions with strictly increasing first
+factor. Moreover $0<c_*<S$ since $c_*/S\le\max\{p,q\}/(1-y)<1$.
+By \eqref{eq:cross}, \eqref{eq:twoind} and $\beta\ge1/2$,
+\[
+           \psi(c)\le S-\tfrac12 y^2(M-Q)^2 .
+\]
+Taking the tangent to $\psi$ at $c_*$ and using $\psi'(c_*)>0$ gives
+\begin{equation}\label{eq:Hdef}
+  c\le c_*+y^3 H(M,Q),\qquad
+  H(M,Q)=\frac{S-\tfrac12y^2(M-Q)^2-\psi(c_*)}{y^3\psi'(c_*)}.
+\end{equation}
+The scale $y^3$ extracts the first possible correction. The cancellations
+that justify this choice also keep the coefficient tests bounded in degree
+as $y$ tends to zero. When $M=Q=1$, we have $z(c_*)=t_2$ and
+$\psi(c_*)=(S+c_*)(1-y)=S$. Hence
+\begin{equation}\label{eq:zeroH}
+                          H(1,1)=0 .
+\end{equation}
+
+\subsection{From a chord to a strict row bound}
+
+The two inequalities needed to sum \eqref{eq:Hdef} are scalar. We state
+them on a full interval so they can be checked independently of the
+existence of a minimizer.
+
+\begin{lemma}[Upper chord and endpoint comparison]\label{lem:chord}
+For $n\ge5$, $1\le M\le K_n$ and $h\le Q\le M$, with $h$ as in
+\eqref{eq:h}, we have
+\begin{equation}\label{eq:chord}
+ H(M,Q)\le \frac{Q-h}{M-h}H(M,M)+\frac{M-Q}{M-h}H(M,h).
+\end{equation}
+If $M>1$, then
+\begin{equation}\label{eq:gap}
+ \big[1-h-y(M-h)\big]\frac{H(M,M)}{M-1}+H(M,h)
+                    <\frac{2M(M-h)}{1-y}.
+\end{equation}
+\end{lemma}
+
+The proof in \Cref{app:chord} uses convexity in $Q$ for $n\ge9$ and
+checks the chord directly in the four smaller orders. We now use the lemma
+to prove the strict inequality required in the overview.
+
+\begin{proof}[Proof of \Cref{prop:singular}]
+First suppose $M>1$. For the chosen row,
+\[
+ \sum_{j\ne i} c=2p,\qquad
+ \sum_{j\ne i} c_*=\frac{2p(1-p)}{1-y},\qquad
+ \sum_{j\ne i} Q=n-M .
+\]
+Thus \eqref{eq:Hdef} implies
+\begin{equation}\label{eq:shortfall}
+       y\sum_{j\ne i} H(M,Q)\ge \frac{2M(M-1)}{1-y}.
+\end{equation}
+On the other hand, summing the chord \eqref{eq:chord} and then applying
+\eqref{eq:gap} gives
+\[
+ y\sum_{j\ne i}H(M,Q)
+ \le \left(\frac{1-h}{M-h}-y\right)H(M,M)
+          +\frac{M-1}{M-h}H(M,h)
+ < \frac{2M(M-1)}{1-y} .
+\]
+This contradicts \eqref{eq:shortfall}.
+
+It remains to identify the matrix when $M=1$. All $p_i$ equal $y$, so
+every row can play the role of the chosen row. By \eqref{eq:zeroH} we have
+$c\le c_*$ for each pair. The two row sums agree, forcing $c=c_*$ for
+all pairs. To determine the imaginary parts, return to the full inequality
+\eqref{eq:twoind}. Here $z(c_*)=t_2>0$, and \eqref{eq:cross} gives
+\[
+       1-y=\frac{S}{S+c_*}\ \ge\ s
+         \ \ge\ F_2(1-\lo(A_{-ij}))\ \ge\ F_2(t_2)=1-y .
+\]
+Strict increase of $F_2$ forces equality in the two-deletion Rayleigh
+quotient. The all-ones vector on the remaining indices is therefore an
+eigenvector of $A_{-ij}$ with eigenvalue $1-t_2=2/(n-1)$. Since
+$A\one=0$, for any three distinct indices we get the \emph{complex} equality
+\[
+                    A_{ki}+A_{kj}=-\frac{2}{n-1}.
+\]
+For fixed $k$ there are at least three other indices. Comparing two pairs
+sharing one of them shows that all off-diagonal entries in row $k$ coincide.
+Each equals $-1/(n-1)$.
+
+Undoing the phase normalization gives exactly the orbit of $Y_n(1)$.
+Since this orbit is feasible and we considered an arbitrary minimizer, this
+proves $\mathcal S_n$ and completes the induction.
+\end{proof}
+
+\section{Concluding remarks}\label{sec:conclusion}
+
+\paragraph{A sharp bound independent of dimension.}
+For fixed $0<t\le1$, we have
+\[
+      P_n(t)\ \downarrow\ \frac{e^t}{1+t}\qquad(n\longrightarrow\infty).
+\]
+Strict decrease follows from \Cref{lem:tangent}. To evaluate the limit,
+use \eqref{eq:integral}. On the region $V\ge0$, extend $V^n$ by zero
+outside this region. The resulting function is bounded by
+$(1+t/(n-1))^n\le e^2$ and converges pointwise to $e^{t(1-x)}$.
+The integral of $|V|^n$ over $V<0$ is at most $n!/(n-1)^n$, which tends
+to zero since the ratio of successive bounds is $(1+1/n)(1-1/n)^n\le
+3/(2e)$. Dominated convergence gives the limit. By \Cref{thm:main} the
+infimum over all orders at least two with $\lo(A)\le1-t$ is therefore
+$e^t/(1+t)$. No finite order attains it. At $t=0$ the infimum is one,
+attained at the identity in every order.
+
+\paragraph{Further directions.}
+The spectral extension explains why a bound on the singular boundary is
+useful even for positive definite matrices. In particular,
+\Cref{prop:radial} alone transfers the singular result through any finite
+order to the entire parameter interval through that order. The proof of
+\Cref{prop:singular} in turn uses the extension twice, at two different
+orders.
+
+One remaining question is quantitative. For fixed $n$ and $t>0$, how does
+the excess $\per A-P_n(t)$ control the squared Frobenius distance to the
+minimizing orbit? Compactness gives a positive gap away from each neighborhood
+of the orbit. It gives no rate as the neighborhood shrinks.
+\Cref{app:projection} gives a sharp estimate for a specific weighted measure
+of nonuniformity on the normalized projections. A bound for general matrices
+would also have to control changes in the nonzero spectrum. A second question
+is whether the two-deletion comparison can be proved directly without the
+scalar certificates.
+
+\Needspace{9\baselineskip}
+\section*{Computation and AI assistance}
+
+The exact scalar checks are part of the proof. The accompanying code
+regenerates them from the formulas in the appendices. AI assistance was
+used in developing the proof, checking derivations, preparing the code,
+examining references and drafting this manuscript. The additional tests of
+individual matrices and the local Lean checks have the limited scope
+described in \Cref{app:check}. This preprint has not undergone journal
+peer review or end-to-end formal verification.
+
+\Needspace{9\baselineskip}
+\pdfbookmark[1]{References}{bib}
+\bibliographystyle{alpha}
+\bibliography{refs}
+
+\clearpage
+\appendix
+
+
+\section{Estimates for the reference curve}\label[appendix]{app:curve}
+
+We prove \Cref{lem:reference}. The only dependence on unbounded orders in
+the computation will be through a moment bounded uniformly for $n\ge100$.
+We use the exact coefficient test of \Cref{app:check} on $0\le y\le1/100$.
+For $5\le n\le100$ integer moments give a separate finite check, including
+the transition order in both ranges.
+
+\subsection{Deletion identities and the Taylor remainder}
+
+In \eqref{eq:integral} take $t=1$, so that $V=(1-yx)/(1-y)$. Define
+$R_j=\E V^{n-j}/P_n(1)$ for $0\le j\le n$ in this appendix.
+By \eqref{eq:deleteone}, $R_0=1$ and $R_1=1-y\beta_n$.
+Integration by parts gives, for $a\ge1$,
+\[
+   \E V^a=(1-y)^{-a}-\frac{ay}{1-y}\E V^{a-1}.
+\]
+Eliminate the first term between exponents $n-j+1$ and $n-j$ to get
+\begin{equation}\label{eq:Rrec}
+ (1-jy) R_{j+1}=(1-y)^2R_{j-1}-(j-1)y(1-y)R_j
+                     \qquad(1\le j<n).
+\end{equation}
+In particular $R_2=1-y$. At $z=t_i$ the linear factor in the integral for
+$P_{n-i}(z)$ equals $V$, and its derivative is $(V-1)/t_i$. Hence, for
+$i=1,2$ and $0\le k\le n-i$,
+\begin{equation}\label{eq:derivs}
+ F_i^{(k)}(t_i)=
+       \frac{\prod_{a=0}^{k-1}(n-i-a)}{t_i^k}
+       \sum_{j=0}^k(-1)^j\binom kj R_{i+j}.
+\end{equation}
+Taking $k=0,1$ and substituting $R_2,R_3$ gives \eqref{eq:values}.
+
+For $n\ge9$, the two orders $n-i$ are at least seven. By
+\Cref{lem:shape}, the cubic Taylor polynomial at $t_i$ is a lower bound on
+$[0,1]$, on both sides of $t_i$, since the fourth-order remainder has sign
+given by $F_i^{(4)}$. Write $D_{ik}=F_i^{(k)}(t_i)$. It suffices to prove
+\begin{align}
+ D_{12}/2&>0.235,\qquad D_{13}>0,\label{eq:A1}\\
+ D_{22}/2+D_{23}\Delta/6&>\tau \quad
+    \text{at }\ \Delta=\frac{2y}{1-y}-\frac{4y}{1-4y},\
+                       \frac{2y}{1-y}.\label{eq:A2}
+\end{align}
+Indeed, the expression in \eqref{eq:A2} is affine in $\Delta=z-t_2$, while
+$z-t_1\ge0$ in \eqref{eq:quad1}.
+
+For integer orders $5\le n\le100$ compute $I_0=1$, $I_k=n^k-k I_{k-1}$ for
+$1\le k\le n$. Integration by parts gives $I_k=\E(n-x)^k$, and thus
+$R_j=(n-1)^j I_{n-j}/I_n$. The function \texttt{levels} in
+\texttt{verify.py} checks $0<B_n<1$, $\beta_n<3/5$ throughout this range,
+and \eqref{eq:B}, \eqref{eq:A1}, \eqref{eq:A2} from order nine on by
+substitution in \eqref{eq:derivs}. For example, the values of $\beta_n$
+at $n=5,6,7,8$ are respectively $41/74,17/31,5097/9442,4843/9061$.
+
+\subsection{Reduction of the infinite range to two endpoints}
+
+Suppose $n\ge100$. Let
+\[
+    M_j=\E x^j(1-yx)^n,\qquad T_j=M_j/M_0 .
+\]
+We first show $|T_7|\le 16\cdot7!$. For $j=0,7$ the integral over $x\ge n$
+has absolute value at most $(n+j)!/n^n$ by $|1-yx|\le x/n$ there. The
+ratio of this bound at $n+1$ to that at $n$ is at most
+$(n+8)/(2(n+1))<1$, using $(1+1/n)^n\ge2$. Thus the tail is at most
+$107!/100^{100}<0.001$. On $[0,1]$ we have
+$(1-yx)^n\ge(1-1/n)^n\ge1/4$ (the sequence increases, by differentiating
+$s\log(1-1/s)$ for $s>1$). On $[0,n]$ the integrand for $M_0$ is
+nonnegative. It follows that
+$M_0>1/8-0.001$ and $|M_7|\le7!+0.001$, proving the bound.
+
+Integrating the derivative of $x^j(1-yx)^{n+1}e^{-x}$ for $j=0$ gives
+$1/M_0=2+y-yT_1$. Also $\E(1-yx)^{n-1}=1-M_0$ by integration by parts.
+Using $R_1$ yields
+\begin{equation}\label{eq:betaT}
+  \beta_n=(2n-1)-(n-1)/M_0=y+(1-y)T_1 .
+\end{equation}
+For $j\ge1$ the same derivative integrates to zero, giving
+$yT_{j+1}=(2+(j+1)y)T_j-jT_{j-1}$. Rescale to $W_j=y^{j-1}T_j$ for
+$j\ge1$. Then
+\[
+ \begin{aligned}
+ W_1&=T_1,\quad W_2=(2+2y)T_1-1,\\
+ W_{j+1}&=(2+(j+1)y)W_j-jyW_{j-1}\qquad (j\ge2).
+ \end{aligned}
+\]
+If $W_7=a(y)T_1+b(y)$, then
+\begin{equation}\label{eq:W7}
+                   T_1=\frac{y^6T_7-b(y)}{a(y)}.
+\end{equation}
+The coefficient test gives $a(y)>0$ on $[0,1/100]$. The denominator in
+\eqref{eq:W7} is independent of $T_7$, so \eqref{eq:betaT},
+\eqref{eq:Rrec} and \eqref{eq:derivs} express each required quantity as
+an affine function of $T_7$. We check both endpoints $T_7=\pm80640$.
+
+For precision, the comparisons made by \texttt{tail} at each endpoint
+are \eqref{eq:B}, \eqref{eq:A1} and
+\begin{equation}\label{eq:A3}
+ D_{22}/2>1/4-0.32y,\qquad 0<D_{23}<1/4 .
+\end{equation}
+Here is the denominator clearing used for those seven strict signs. Let
+$L=1-y$, $b_*=y a+L(y^6T_7-b)$ and $V_*=a\prod_{j=1}^4(1-jy)$.
+Then $\beta_n=b_*/a$ in the endpoint substitution. Use \eqref{eq:Rrec}
+to put $R_0,\ldots,R_5$ over the positive denominator $V_*$.
+For $D_{ik}$ first divide the alternating numerator sum in \eqref{eq:derivs}
+by $y^k$, then multiply by $L^k\prod_{j=0}^{k-1}(1-(i+j)y)$.
+The resulting denominator is $V_*(1-(i+1)y)^k$. In \eqref{eq:B} use
+$(2b_*-(1+y/2)a)/y^2$ over $a$. In the tests of
+$D_{22}-(1/2-0.64y)$ and $1/4-D_{23}$ remove one further factor $y$
+from the cleared numerator. Every division by a power of $y$ is exact,
+as checked by a zero remainder. The reduced polynomials are positive on
+the closed interval including zero. The strict assertions before cancellation
+are used only at $y>0$.
+
+Finally $\Delta\ge-2.2y$ in \eqref{eq:A2}, since
+$2.2(1-y)(1-4y)+2(1-4y)-4(1-y)>0$ on $[0,1/100]$.
+By \eqref{eq:A3}, the left side of \eqref{eq:A2} exceeds
+$1/4-(0.32+2.2/24)y\ge \tau$, using $0.32+2.2/24<0.42$ and
+$\tau=1/4-0.42y$ here. This proves \Cref{lem:reference}.
+
+
+\section{Localization of the null vector}\label[appendix]{app:kernel}
+
+This appendix proves \Cref{lem:local}. We work only with its scalar hypotheses.
+For the one-deletion estimate we need monotonicity of an upper bound on
+$\alpha/m$. For the second-derivative estimate we use the monotonicity
+visible in the normalized form \eqref{eq:reverse}.
+
+\subsection{An upper bound from one deletion}
+
+For $0<z\le1$ define $U(z)$ as follows. For $n\ge9$ set
+$B=1/2+0.41y$ and use
+\begin{equation}\label{eq:U}
+ zU(z)=B-\frac{(1-z)[1+z-2zy-(1-y)B]}{(1-2y)(1-zy)}
+         -\frac{0.47(1-z)^2}{(1-y)^2(1-zy)^2}.
+\end{equation}
+For $5\le n\le8$ use the exact expression
+\begin{equation}\label{eq:Usmall}
+ U(z)=\frac1y\left[\frac{2}{yz}
+       \left(1-F_1\left(\frac{1-2yz}{1-yz}\right)\right)-1\right].
+\end{equation}
+Then $\alpha\le U(m)$. For \eqref{eq:Usmall} this is
+\eqref{eq:localinput}. For \eqref{eq:U}, use \eqref{eq:quad1} with
+\[
+ \Delta=\frac{1-2my}{1-my}-t_1
+           =\frac{y(1-m)}{(1-y)(1-my)}\ge0.
+\]
+After subtracting the constant and linear terms and dividing by $y^2/2$,
+use the identity
+\[
+ (1-y)(1-yB_n)-(1-2y)(1-my)=y[1+m-2my-(1-y)B_n].
+\]
+This gives $\alpha m$ bounded by the right side of \eqref{eq:U} with
+$z=m$ and $B_n$ in place of $B$. It increases with $B_n$, so \eqref{eq:B}
+allows the indicated replacement.
+
+For both definitions $U(z)/z$ increases strictly on $(0,1]$. Here are
+the precise polynomial tests. Write $U=N/D$. In \eqref{eq:U} use
+\[
+ D=z(1-2y)(1-zy)^2(1-y)^2.
+\]
+In \eqref{eq:Usmall} use $D=y^2zP_n(1)(1-yz)^{n-1}$ and
+\[
+ N=(2-yz)P_n(1)(1-yz)^{n-1}
+     -2(1-yz)^{n-1}P_{n-1}\left(\frac{1-2yz}{1-yz}\right).
+\]
+Both denominators are positive for $0<z\le1$. The polynomial
+\begin{equation}\label{eq:Utest}
+         \frac{N'\cdot zD-N\cdot(zD)'}{z},
+\end{equation}
+with derivatives in $z$, has positive Bernstein coefficients on
+$[0,1]\times[0,1/9]$ in $(z,y)$ for the large orders, and on $[0,1]$ for
+each fixed small order. The division by $z$ is exact. This proves the
+monotonicity by the quotient rule. Consequently if $m\le z\le1$ then
+\begin{equation}\label{eq:amp}
+            0\le\alpha/m\le U(z)/z,\qquad 0\le\alpha\le U(z).
+\end{equation}
+
+\subsection{A rational test for the second-derivative estimate}
+
+At fixed $y,M$, we can replace $\alpha$ in \eqref{eq:reverse} by any larger
+$A<1$ for which $(1+Ay)My<1$. Indeed,
+$\alpha/(1+\alpha y)$ and $w$ increase, so the left side decreases.
+On the right, $\beta$, $w$, $\Omega$ and $\alpha/\beta$ all increase.
+For bounding $\Omega$ we use the identity
+\[
+     \frac{2\beta}{1-w}-\frac1{1-y}
+         =\frac{y[\alpha+M-1+\alpha y(M-1)]}{(1-y)(1-w)} .
+\]
+
+Consider a closed rectangle $a\le y\le b$, $L\le M\le R$, where
+$0\le a\le b<1/3$ and $1\le L\le R$. Given such an upper bound $A$ on
+$\alpha$, put $w_+=(1+Ab)bR<1$ and
+\begin{equation}\label{eq:rect}
+\begin{aligned}
+ X&=1-\frac{A}{(1+Aa)L}-\frac{w_+}{1-w_+},
+ &Y&=\frac{(1+Ab)(1-aL)w_+}{2(1-w_+)^2},\\
+ Z&=\frac{2(1-3a)A}{(1+Aa)(1-bR)},
+ &u&=\frac{1}{1-b},\\
+ V&=\frac{b[A+R-1+Ab(R-1)]}{(1-b)(1-w_+)} .
+\end{aligned}
+\end{equation}
+On replacing $\alpha$ by $A$, the left side of \eqref{eq:reverse} is at
+least $X$. The two terms on the right are at most $\sqrt Y$ and
+$\sqrt{Z(u+\sqrt V)}$, respectively, by taking separate upper bounds for
+each numerator factor and lower bounds for the positive denominators.
+The argument applies unchanged for $a=b$. The value $a=0$ refers only
+to a closed enclosure of positive $y$.
+
+To exclude a rectangle we prove the strict reverse inequality
+\begin{equation}\label{eq:separate}
+               X>\sqrt Y+\sqrt{Z(u+\sqrt V)} .
+\end{equation}
+All computations are rational. Check $Y,Z,V\ge0$, $u>0$ and define
+\[
+       D=X^2+Y-Zu,\qquad G=D^2-4X^2Y-Z^2V.
+\]
+The sufficient tests are
+\begin{equation}\label{eq:safe}
+  X>0,\qquad X^2>Y,\qquad D>0,\qquad G>0,\qquad
+  G^2>16 X^2YZ^2 V.
+\end{equation}
+Indeed the last two imply $G>4XZ\sqrt{YV}$. Hence
+$D^2>(2X\sqrt Y+Z\sqrt V)^2$, and $D>0$ implies
+$(X-\sqrt Y)^2>Z(u+\sqrt V)$. The first two tests ensure
+$X-\sqrt Y>0$. This proves \eqref{eq:separate} even when one of the
+radicands vanishes. In particular, a negative left side can never be
+used to exclude a rectangle by squaring.
+
+\subsection{All orders from nine on}
+
+The upper bound in \eqref{eq:amp} with $z=1$ gives
+$\alpha/m\le B$. If $M\ge2$, \eqref{eq:spread} would imply
+\[
+      \alpha/m\ge\frac1{2-2y}>\frac12+0.41y,
+\]
+a contradiction. The denominator in \eqref{eq:spread} is positive since
+$M+(n-1)m\le n$. On $[0,1/9]\times[1,2]$, the two polynomials
+$h-0.67$ and $0.88-h$ have positive Bernstein coefficients.
+It remains to exclude $m\le h$ on this rectangle.
+
+For a subrectangle as in \eqref{eq:rect} define
+\begin{align*}
+ z&=\max\{h(a,L),h(a,R)\},\qquad B_+=1/2+0.41b,\\
+ c_-&=1+z-2zb-(1-a)B_+,\\
+ A_+&=\frac1z\left[B_+
+      -\frac{(1-z)c_-}{(1-2a)(1-za)}
+      -\frac{0.47(1-z)^2}{(1-a)^2(1-za)^2}\right].
+\end{align*}
+The function $h$ decreases with $y$ and is convex in $M$ because
+$0.205-1.46y>0$. Thus $m\le h$ implies $m\le z$. We check $0<z<1$ and
+$c_->0$ on each rectangle. In \eqref{eq:U}, $B\le B_+$, the bracket in
+the first numerator is at least $c_-$, and the two denominators are at
+most their values at $a$. Hence $U(z)\le A_+$.
+
+The check starts with $[0,1/9]\times[1,2]$ at depth zero and applies the
+following rules in order.
+\begin{enumerate}
+ \item If $2A_+<z(L-1)$, exclude the rectangle by
+ $\alpha/m\le A_+/z$ and \eqref{eq:spread}.
+ \item Otherwise $A_+\ge0$. Use $A=\min\{A_+,B_+\}$ in \eqref{eq:rect},
+ justified by \eqref{eq:amp} and $\alpha\le B_n\le B_+$. If
+ \eqref{eq:safe} holds, exclude the rectangle.
+ \item If neither test succeeds, bisect the $M$ interval at even depth
+ and the $y$ interval at odd depth. Check both closed halves.
+\end{enumerate}
+The exact evaluation in \texttt{large\_kernel} gives 83 leaves by the
+first rule and 218 by the second, with maximum depth 12. The full binary
+tree has 300 internal nodes. As the children at every split cover the parent,
+the 301 leaves prove $m>h$ throughout the required range.
+
+\subsection{Orders five through eight}
+
+Set $h=18/25$ and $A=U(h)$ using \eqref{eq:Usmall}. Suppose $m\le h$.
+For $n=5$, $A<0$ contradicts \eqref{eq:amp}. For $n=6,7,8$ the checks give
+$0<A<0.084$. Since $\alpha/m\le A/h$, \eqref{eq:spread} gives
+\[
+       \frac{M-1}{2-yM}\le A/h,\qquad
+       M\le R:=\frac{2A+h}{h+Ay}.
+\]
+For each order use \eqref{eq:rect} with $a=b=1/n$, $L=1$ and this $R$.
+We have $1<R<K_n$, $w_+<1$, and all tests in \eqref{eq:safe} hold.
+This proves $m>h$.
+
+Finally, $M\ge K_n$ would imply $m\le z:=1-(K_n-1)/(n-1)$ by the sum
+condition. Equations \eqref{eq:spread} and \eqref{eq:amp} would give
+\[
+       K_n-1\le [2-y(K_n+h)]\,U(z)/z .
+\]
+The strict reverse holds in each of the four orders. These substitutions
+are performed by \texttt{low\_kernel}. This proves \Cref{lem:local}.
+
+
+\section{The upper chord and the endpoint inequality}\label[appendix]{app:chord}
+
+We prove \Cref{lem:chord}. The task is to bound a rational function $H$
+without solving the implicit inequality for $c$. After specifying the
+polynomials below, all signs follow from one coefficient transformation,
+described in \Cref{app:check}.
+
+Write $H=N/E$ with $E>0$. For fixed $y$ and $M$ define the four polynomials
+\[
+   A_1=\frac{N(M,M)}{M-1},\quad B_1=E(M,M),\quad
+   A_0=N(M,h),\quad B_0=E(M,h).
+\]
+Extra parameters in $N,E$ remain fixed in these substitutions. The first
+division is polynomial division with zero remainder, also at $M=1$ by
+extension. It is valid because of \eqref{eq:zeroH} and the formulas below,
+and is checked symbolically. For $M>1$, multiplying \eqref{eq:gap} by the
+positive number $(1-y)B_1B_0$ gives the equivalent test
+\begin{equation}\label{eq:testgap}
+ \mathcal G=2M(M-h) B_1 B_0
+   -(1-y)\big[(1-h-y(M-h))A_1B_0+A_0B_1\big]>0 .
+\end{equation}
+We test this polynomial even on the face $M=1$. In the matrix argument that
+face was handled by equality in the Rayleigh quotient.
+
+\subsection{The quadratic comparison for large orders}
+
+For $n\ge9$ put $\nu=(B_n-1/2)/y$. Restrict temporarily to $y>0$ and let
+\[
+\begin{array}{lll}
+ L=1-y, & J_0=M+Q, & G=1-yJ_0,\\
+ W=J_0L+2yMQ, & T=2G-J_0 L+2yMQ, & b=2(1-3y),\\
+ \multicolumn{3}{l}{a=L^2\big[1-3y+yL(1/2+\nu y)\big].}
+\end{array}
+\]
+Then $d=a/b$, $S+c_*=yW/L$, $z(c_*)-t_2=yT/(LG)$.
+At the reference point we have
+\[
+  \psi'(c_*)= f(z(c_*)) + \frac{S+c_*}{G} f'(z(c_*)).
+\]
+Use $E=bL^3G^2\psi'(c_*)$. In the numerator of \eqref{eq:Hdef} the
+contribution from the constant part $1-y$ of $f$ combines with the other
+two terms to give
+\[
+       S-\tfrac12y^2(M-Q)^2-(S+c_*)(1-y)=\tfrac12 y^2 J_0(2-J_0).
+\]
+It follows that
+\begin{align}
+ N&=\frac{\tfrac12J_0(2-J_0)bL^3G^2-WaTLG-W\tau yT^2 b}{y},
+                       \label{eq:highN}\\
+ E&=bL^4G^2+a y(T+W)L^2G+\tau y^2 T(T+2W)bL .\label{eq:highE}
+\end{align}
+At $y=0$ the numerator of \eqref{eq:highN} is
+$J_0(2-J_0)-J_0(2-J_0)=0$. The checker removes the full factor $y^3$
+in \eqref{eq:Hdef} after clearing denominators and verifies divisibility.
+Hence $N$ is polynomial on each interval of linearity of $\tau$.
+The factors $L,G,b$ are positive throughout both boxes below.
+
+For the sign tests take $1\le M\le2$, $0.67\le Q\le2$,
+$0.35\le\nu\le0.41$, and
+\[
+\begin{array}{c|cc}
+ &0\le y\le 1/20 &1/20\le y\le1/9\\ \hline
+ \tau &1/4-0.42y &0.229
+\end{array}
+\]
+The two definitions agree at $1/20$. On each closed box the tests of
+\texttt{high\_chord} and \texttt{chord} are positivity of $E$,
+$\mathcal G$ from \eqref{eq:testgap} with $h$ from \eqref{eq:h}, and
+\begin{equation}\label{eq:convex}
+       \mathcal V=(N''E-NE'')E-2(N'E-NE')E',
+\end{equation}
+where the derivatives are in $Q$. Since $\mathcal V=E^3\partial_Q^2H$,
+these signs prove convexity in $Q$ and the strict endpoint comparison.
+In particular, convexity applies on $[h,M]$ by the bounds on $h$ in
+\Cref{app:kernel}. This proves \eqref{eq:chord} and \eqref{eq:gap}
+for $n\ge9$.
+
+\subsection{The four smaller orders}
+
+Fix $5\le n\le8$. Put $k=n-2$, $w_0=1-S$, $v=1-2S+c_*$.
+On the rectangle $1\le M\le K_n$, $h\le Q\le K_n$, the coefficient tests
+give $v>0$ and $w_0-v>0$. Thus $z(c_*)=v/w_0$ lies strictly between zero
+and one. This check is needed because $z(0)$ can be negative.
+Define the homogeneous evaluations
+\[
+  Z=w_0^kP_k(v/w_0),\qquad R=w_0^{k-1}P_k'(v/w_0).
+\]
+To compute them we group permutations by the number of moved indices to obtain
+\begin{equation}\label{eq:derange}
+  P_k(z)=\sum_{j=0}^k\binom kj D_j\left(\frac{-z}{k-1}\right)^j,
+ \qquad D_0=1,\quad D_1=0,\quad D_j=(j-1)(D_{j-1}+D_{j-2}) .
+\end{equation}
+Here $D_j$ counts derangements of $j$ symbols. For the recurrence, choose
+the image of the first symbol, then distinguish a two-cycle from a longer
+cycle in which the first symbol can be removed.
+
+Multiplying numerator and denominator in \eqref{eq:Hdef} by
+$P_n(1)w_0^k$ gives
+\begin{align}
+ N&=\big[S-\tfrac12y^2(M-Q)^2\big]P_n(1)w_0^k-(S+c_*)Z,
+                                      \label{eq:lowN}\\
+ E&=y^3[Z+(S+c_*)R].\label{eq:lowE}
+\end{align}
+We test positivity of $E$ and \eqref{eq:testgap} on the indicated rectangle.
+For the remaining inequality put $Q=h+t(M-h)$, $0\le t\le1$. The chord
+minus $H$, multiplied by $B_0B_1 E(M,Q)$, vanishes at $t=0,1$.
+The polynomial
+\begin{equation}\label{eq:smalltest}
+ \mathcal W=
+ \frac{\big[(1-t)A_0 B_1+t(M-1)A_1B_0\big]E(M,Q)
+                        -N(M,Q)B_0B_1}{t(1-t)}
+\end{equation}
+is positive on $[1,K_n]\times[0,1]$. The functions \texttt{low\_chord}
+and \texttt{chord} check both exact divisions and the coefficient signs.
+Thus the chord bounds $H$ on the open interval and agrees with it at both
+ends. This proves \Cref{lem:chord}.
+
+\section{Exact certificates and independent reconstruction}\label[appendix]{app:check}
+
+The proof needs only elementary integer and rational operations. The file
+\texttt{verify.py} computes all the signs, including the rectangle cover
+and the finite-order comparisons. It then compares a summary to
+\texttt{certificate.json}. The file is a record of the computation and
+supplies no assumptions to the sign tests. The algorithm below specifies
+how to reproduce them without the code.
+
+\subsection{Coefficient certificate on a closed box}
+
+Suppose a polynomial $p$ has degree at most $d$ in a coordinate $z$ on
+$[a,b]$. Make the substitution $z=(a+bT)/(1+T)$ and multiply by
+$(1+T)^d$. On powers the map is
+\begin{equation}\label{eq:transform}
+ z^k\longmapsto(a+bT)^k(1+T)^{d-k}.
+\end{equation}
+Apply this in each coordinate independently. The resulting coefficients
+divided by the respective products of binomial coefficients
+$\prod_j\binom{d_j}{i_j}$ are the ordinary tensor Bernstein coefficients
+on the box. For the univariate basis conversion see also
+Titi and Garloff~\cite[(3)--(4)]{TG}. Indeed, writing $s=T/(1+T)$ turns
+$T^i/(1+T)^d$ into $s^i(1-s)^{d-i}$. The Bernstein basis functions
+$\binom di s^i(1-s)^{d-i}$ are nonnegative and sum to one, including
+at $s=0,1$. Thus the minimum coefficient bounds the polynomial from below
+on the entire closed box. A constant coordinate needs no transformation.
+
+For explicit reproduction, start with the rational monomial coefficients
+of each test polynomial after the indicated exact divisions. In coordinate
+$j$ replace the coefficient at exponent $k$ by its contributions to exponents
+$i=0,\ldots,d_j$, with multipliers
+\[
+     \sum_{\ell=0}^k \binom k\ell a^{k-\ell}b^\ell
+                                \binom{d_j-k}{i-\ell}.
+\]
+We take out-of-range binomial coefficients to be zero. Add contributions
+at equal exponents and proceed to the next coordinate. The implementation
+uses common positive denominators and takes the actual degree in each
+coordinate. It checks every coefficient, including missing monomials
+interpreted as zeros. All coefficients tested here are strictly positive.
+
+\begin{table}[ht]
+\centering
+\caption{Direct coefficient checks. Each polynomial is tested on one closed
+box. The last two rows repeat the indicated tests for each order or each
+piece of $\tau$. Finite substitutions and the 301 leaves of the rectangle
+cover are separate.}
+\label{tab:cert}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Test group & Polynomials & Coefficients\\
+\midrule
+Moment denominator, shift and endpoint tests (\Cref{app:curve}) &16&212\\
+Derivative in \eqref{eq:Utest} and two bounds on $h$, $n\ge9$ &3&84\\
+Derivative, $v$, $w_0-v$, $E$, $\mathcal W$, $\mathcal G$, $5\le n\le8$ &24&862\\
+$E$, $\mathcal V$, $\mathcal G$ for the two pieces of $\tau$ &6&16,020\\
+\midrule
+Total&49&17,178\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent interpolation}
+
+The file \texttt{interpolate.py} independently reconstructs
+$\mathcal V,\mathcal G$ in the two large-order boxes and
+$\mathcal W,\mathcal G$ in the four small orders. It starts with the
+definition \eqref{eq:Hdef}, using \eqref{eq:integral} for the small curves
+and \eqref{eq:Rrec} for the large-order slope. It uses
+$E=bL^3G^2\psi'(c_*)$ in the large orders and
+$E=y^3P_n(1)w_0^k\psi'(c_*)$ in the small ones.
+For \eqref{eq:convex} it substitutes $Q+\epsilon$ in $H$ modulo
+$\epsilon^3$ and multiplies the coefficient of $\epsilon^2$ by $2E^3$.
+For \eqref{eq:testgap} it evaluates the difference between the right and
+left sides of \eqref{eq:gap}, multiplied by $(1-y)B_1B_0$.
+For \eqref{eq:smalltest} it uses the corresponding chord difference
+multiplied by $B_0B_1 E(M,Q)/[t(1-t)]$.
+
+We use the following degree bounds for interpolation.
+\[
+\begin{array}{lll}
+ \text{Polynomial} &\text{Coordinates}&\text{Degree bounds}\\ \hline
+ \mathcal V &(y,M,Q,\nu)&(28,8,6,3)\\
+ \mathcal G\ (n\ge9)&(y,M,\nu)&(25,16,2)\\
+ \mathcal W &(M,t)&(5k+3,k+2)\\
+ \mathcal G\ (5\le n\le8)&M&4k+4
+\end{array}
+\]
+To verify these bounds, \eqref{eq:highN} and \eqref{eq:highE} have
+multidegrees at most $(8,4,4,1)$ and $(10,2,2,1)$, respectively.
+The two $Q$ derivatives reduce the combined $Q$ degree by two.
+Substitution of $h$ for $Q$ adds at most one degree in $y$ and two in $M$
+per power of $Q$. Substitution of $M$ for $Q$ adds one degree in $M$
+per power. The products in \eqref{eq:testgap} now give the second row.
+For \eqref{eq:lowN} and \eqref{eq:lowE} the separate degrees in $M,Q$
+are at most $k+2$ and $k$. The substitution $Q=h+t(M-h)$ makes these
+bounds $2k+4$ and $2k$ in $M$ and preserves them in $t$.
+For the chord, a sharper bound of $2k+2$ in $M$ for the substituted $N$
+follows because $S$ and $w_0$ are linear and $v,c_*$ are quadratic in $M$.
+The same applies to $N(M,M)$. Multiplication in
+\eqref{eq:smalltest} and \eqref{eq:testgap} gives the last two rows.
+
+In each coordinate of degree bound $d$ use the affine parameter
+$s=(z-a)/(b-a)$ and evaluate at $s=j/(d+2)$ for $1\le j\le d+1$.
+These interior nodes avoid the removable singularities. Tensor-product
+Lagrange interpolation reconstructs the power coefficients exactly.
+For example the basis polynomial for node $j$, multiplied by $d!$, is
+\[
+ (-1)^{d+1-j}\binom d{j-1}
+           \prod_{\substack{1\le r\le d+1\\r\ne j}}((d+2)s-r).
+\]
+After discarding identically zero highest powers, convert $s^k$ to degree
+$d'$ Bernstein coefficients $\binom ik/\binom{d'}k$ for $0\le i\le d'$,
+where $d'$ is the actual degree. This identity follows by factoring out
+$s^k$ from the binomial expansion of $s^k(s+1-s)^{d'-k}$.
+
+The 12 reconstructions use 18,180 grid points in total. The second program
+also compares two extra evaluations per polynomial and the degrees, minima
+and digests of the normalized coefficient arrays with the first computation.
+The signs are verified on the reconstructed arrays themselves. The extra
+evaluations and digest comparisons only help detect implementation errors.
+
+\subsection{Scope of additional checks}
+
+The optional program \texttt{gram.py} computes with Gaussian integers for
+two regular simplices and two nonreal examples with nonuniform null vectors,
+in orders five and six. It tests the adjoint, deletion and conjugation
+identities, restricting stationary formulas to the simplices.
+The supplementary Lean files verify selected algebraic implications and
+closed arithmetic tests for moments, rectangle subdivision and coefficient
+signs. The interpretation of those arithmetic expressions, including the
+packed integer computation described in the accompanying notes, is
+mathematical. Neither these local checks nor the examples formalize
+the extremal argument or the induction. The main computation is the
+rational procedure of \Cref{app:curve,app:kernel,app:chord} and
+\Cref{tab:cert}.
+
+
+\section{A sharp remainder for normalized projections}\label[appendix]{app:projection}
+
+Schubr~\cite[Theorem~12.1]{Schubr} treats normalized projections in order
+eight. Here we combine the least-support argument of Wu and Peng~\cite[p.~29,
+proof of (7.2)]{WP} with the strict decrease of $p_n=P_n(1)$ in \Cref{lem:tangent}.
+
+For a unit vector $v\in\C^n$ put $x_i=|v_i|^2$ and assume that
+$\max_i x_i<1$. With $D=\operatorname{diag}(1-x_i)$ define
+\[
+   A_v=D^{-1/2}(I-vv^*)D^{-1/2},\qquad
+   V_n(x)=\sum_{i<j}(x_i-x_j)^2(1-x_i-x_j).
+\]
+Thus $A_v$ has unit diagonal and null vector $D^{1/2}v$.
+
+\begin{proposition}\label{prop:projection}
+For $n\ge3$ the constant
+\[
+  c_n=\min_{2\le r<n}
+       \frac{r^2(1-1/r)^r(p_r-p_n)}{(r-1)(n-r)}
+\]
+is positive, and
+\begin{equation}\label{eq:project}
+    (\per A_v-p_n)\prod_{i=1}^n(1-x_i)\ge c_n V_n(x).
+\end{equation}
+The constant $c_n$ is best possible. We also have $\per A_v\le2$, and
+$\per A_v=p_n$ holds precisely when every $x_i=1/n$.
+\end{proposition}
+\begin{proof}
+A symmetric multiaffine polynomial on the closed probability simplex is
+minimized at a point uniform on its support. Indeed, take a minimizer of
+least support. With all but two coordinates fixed, the polynomial has form
+$C_0+C_1(a+b)+C_2ab$. If $a,b$ are positive and unequal, $ab$ is interior
+to its range at fixed sum. Minimality forces $C_2=0$, so replacing the pair
+by $(a+b,0)$ contradicts least support.
+
+Let $e_j$ be the elementary symmetric polynomial of degree $j$, with
+$e_0=1$. Expanding the permanent of the rank-one perturbation gives
+\[
+   N(x)=\per(I-vv^*)=\sum_{j=0}^n(-1)^j j!\, e_j(x),\qquad
+   d(x)=\prod_i(1-x_i),\qquad \per A_v=N(x)/d(x).
+\]
+The identity $\sum_i x_i=1$ also gives
+\[
+ V_n(x)=(n-2)\sum_{i<j}x_ix_j(x_i+x_j)-6e_3(x)
+                =(n-2)e_2(x)-3n e_3(x).
+\]
+For the first equality expand $1-x_i-x_j=\sum_{k\ne i,j}x_k$.
+For the second expand $e_2(x)\sum_i x_i$.
+Hence $N-p_n d-c_n V_n$ and $2d-N$ are symmetric multiaffine on the
+simplex, including its vertices where $N=d=V_n=0$.
+
+At a uniform support of size $r\ge2$, a permutation and phase changes give
+$Y_r(1)\oplus I_{n-r}$. Thus $d=(1-1/r)^r$, $N=dp_r$ and
+$V_n=(r-1)(n-r)/r^2$. Since $p_2=2$ and $p_r$ decreases strictly,
+$c_n>0$ and both polynomials are nonnegative at all these points, hence
+everywhere. A minimizing $r$ in $c_n$ gives equality in \eqref{eq:project}
+with $V_n>0$, proving sharpness.
+
+With at least three positive coordinates all weights $1-x_i-x_j$ are
+positive. With just two, pairing either with a zero coordinate contributes
+strictly. Thus $V_n=0$ only at the uniform point, as required.
+\end{proof}
+
+\end{document}
