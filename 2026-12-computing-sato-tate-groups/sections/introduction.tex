@@ -1,0 +1,194 @@
+\section{Introduction}\label{sec:intro}
+
+Consider the elliptic curve $y^2=x^3-x$ over $\Q$. The automorphism
+$(x,y)\mapsto(-x,iy)$ gives an operator $J$ on rational homology.
+On each rational Tate module, Galois over $\Q(i)$ commutes with $J$.
+Over $\Q$, it preserves the pair $\{J,-J\}$. The two conditions have the same infinitesimal content.
+They describe different groups, and the extra component over $\Q$
+accounts for half of the primes in the limiting trace distribution.
+Even the distinction between fixing $J$ and fixing $J\otimes J$
+matters in a computation by tensors.
+
+For an arbitrary abelian variety, there need be no convenient list of
+endomorphisms playing the role of $J$. One can use Hodge tensors of
+higher degree, provided one can find enough of them and determine how
+Galois acts on them. These are separate computational problems. A
+procedure that produces genuine tensors indefinitely still needs a way to
+recognize when its list suffices. A list of rational vectors, on its own,
+does not specify their Galois conjugates.
+
+Gallese, Goodson and Lombardo identify the problem of computing the
+Sato--Tate group in general \cite[abstract and p.~3]{GGL}.
+Gallese and Lombardo raise the corresponding issue for the connected
+monodromy field \cite[p.~2]{GL}. We give a single terminating procedure
+for both problems. It takes equations as input and works in arbitrary
+dimension.
+
+\subsection{Results}
+
+Let $K$ be a finitely generated field of characteristic zero and let
+$A/K$ be an abelian variety of dimension $g>0$. Write
+$\GK K=\Gal(\overline K/K)$ and let
+\[
+  \rho_\ell:\GK K\longrightarrow\GL(T_\ell A),\qquad
+  G_\ell=\overline{\rho_\ell(\GK K)}^{\,\Zar}
+          \ \subseteq\ \GL(V_\ell A),\qquad
+  V_\ell A=T_\ell A\otimes_{\Z_\ell}\Q_\ell .
+\]
+We use covariant Tate modules. A polarization over $K$ gives a symplectic
+similitude representation with multiplier $\nu=\chi_\ell$, the cyclotomic
+character. In a complex realization put $V=H_1(A(\C),\Q)$ and denote the
+polarization form by $\psi$, with the Betti Tate line trivialized.
+Following \cite[Definition~2.1.1]{GGL} over number fields, we use the
+same convention for all $K$ considered here. The group $\ST(A/K)$ is
+a maximal compact subgroup of the complex points of the multiplier
+kernel of $G_\ell$ after passage to $\C$ via an embedding $\Q_\ell\hookrightarrow\C$. We specify the compact subgroup up to
+conjugacy inside $\USp(2g)=\Sp_{2g}(\C)\cap\mathrm U(2g)$.
+
+\begin{theorem}\label{thm:main}
+There is a deterministic Turing algorithm with the following input and
+output. The input consists of a finite presentation of $K$ as above,
+projective equations for an abelian variety $A/K$ of positive dimension,
+and a polarization over $K$, which may be the one from the embedding.
+The algorithm returns
+\begin{enumerate}
+\item rational equations in a Betti marking for a group
+$M\subseteq\GSp(V,\psi)$ and its identity component $D$, with
+\[
+      M_{\Q_\ell}=G_\ell\quad\text{for every prime }\ell,\qquad
+      D=\MT(A),
+\]
+where the comparisons use that marking,
+\item polynomial equations over $\R\cap\Qbar$ in the real and imaginary
+parts of the entries of a representative of $\ST(A/K)$ in $\USp(2g)$,
+up to $\USp(2g)$-conjugacy, and
+\item a finite Galois extension $\kconn K/K$ and the isomorphism
+$\Gal(\kconn K/K)\simeq\pi_0(M)$ inducing the component map of
+$\rho_\ell$ for every $\ell$. For every finite extension
+$F/K$ in $\overline K$ and every $\ell$, the monodromy group of $A_F$
+is connected if and only if $\kconn K\subseteq F$.
+\end{enumerate}
+The algorithm can also compute the joint algebraic monodromy group
+with any given finite Galois quotient of $\GK K$.
+\end{theorem}
+
+Here $\pi_0$ denotes geometric components with their group law. They
+are individually defined over $\Q$ in the output. We give equations
+for them and identify the corresponding components of the compact group.
+In particular the field in (iii), also denoted $K(\varepsilon_A)$, is
+the smallest field giving connected monodromy, even if one allows
+arbitrary algebraic extensions in the minimality assertion.
+The theorem computes Zariski closures. It makes no claim to compute the
+infinite integral Galois images.
+
+Over a number field we choose an embedding in $\C$ by isolating algebraic
+roots. In positive transcendence degree the marking uses a fiber over a
+number field on a smooth model. Transport along a complex path identifies
+this marking with a generic fiber for any embedding extending the chosen
+embedding of the constants. We specify the path ambiguity in
+\cref{sec:marking}. No coordinates of transcendental points are required
+by the algorithm.
+
+\subsection{Two stopping tests}
+
+First suppose that $K$ is a number field. At a finite stage of the
+algorithm we have a list of rational Hodge tensors and its pointwise
+stabilizer $S$. For an integer $r\geq 2$, let $K_r=K(A[2^r])$.
+The inequalities governing the search are
+\begin{equation}\label{eq:bounds}
+  \log_2[K_{r+1}:K_r]\ \leq\ \dim D\ \leq\ \dim S .
+\end{equation}
+The right side can be computed by differentiating equations in Betti
+coordinates. The left side needs only a degree of a finite extension.
+In particular the algorithm never has to match a torsion basis to a
+Betti basis.
+
+Andr\'e's theorem on motivated classes supplies a geometric enumeration
+that makes the upper bound sharp. Bogomolov's openness theorem makes
+the lower bound sharp for all sufficiently large $r$. The
+Mumford--Tate theorem for abelian varieties in the preprint of
+OpenAI \cite[Theorem~1.1]{MT} identifies the two limiting dimensions.
+The first equality of the bounds certifies $S^\circ=D$. It gives no
+certificate for $S=D$, as the example of $J\otimes J$ suggests.
+We therefore keep $D$ fixed and continue adding tensors until an
+equality test on algebraic sets gives $S=D$.
+
+At this point each tensor comes with a recipe made of varieties, maps,
+cycles and rational cohomology operations. To find a component we
+conjugate those data and run the recipes again, always in the original
+Betti marking of $A$. The equations sending the first tuple to the
+second cut out one coset of $D$. Their finite union gives $M$.
+The stabilizer of the original tuple in the finite Galois group of
+the data gives $\kconn K$.
+
+For a field of positive transcendence degree we compute the monodromy
+of the family along topological loops. We supplement it by the two
+arithmetic monodromy groups of closed fibers. Linear disjointness of the
+residue fields over the constant field implies a product decomposition
+of the arithmetic fundamental group. For each fixed finite
+quotient, combining these three groups takes the image closure
+of \emph{one} multiplication map.
+Neither closed fiber has to be certified as having generic monodromy.
+
+\subsection{Relation to earlier work}
+
+The field in \cref{thm:main} and its independence of $\ell$ go back to
+Serre \cite[Theorem~2.11 and Corollary~2.12]{SZ}. Cantoral-Farf\'an
+and Commelin \cite[\S3]{CFC} deduce the algebraic Sato--Tate
+conjecture from Mumford--Tate comparison for abelian motives.
+Gallese, Goodson and Lombardo \cite[Theorem~2.2.2]{GGL} describe the
+$\ell$-adic group on points by prescribing the action on a finite
+space of tensors. They carry out explicit computations for the
+Jacobians $J_m$ of $y^2=x^m+1$, which they call Fermat Jacobians. Gallese and Lombardo \cite[Theorem~1.3 and Remarks~1.4--1.5]{GL}
+describe a period criterion in the CM case. Their discussion on
+pp.~3--4 distinguishes recognition of algebraic numbers from certification
+of the identities involving them. We compute the Betti data by
+semialgebraic triangulation, real closed field tests and rational
+linear algebra.
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.30\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Method & Data used & Scope of the computation\\
+\midrule
+Zywina \cite[\S1.6]{Zywina} &
+Two Frobenius polynomials satisfying rank and splitting conditions &
+Root datum and weights for the connected group, under the comparisons
+in that work\\[4pt]
+Gallese--Goodson--Lombardo \cite[\S3]{GGL} &
+The exponent $m$ for $J_m$, using explicit formulas for the tensor action &
+Components as well as the connected part\\[4pt]
+Gallese--Lombardo\newline \cite[\S1]{GL} &
+CM data and periods in an eigenbasis &
+Connected monodromy field, with computations for CM Jacobians\\[4pt]
+\Cref{thm:main} &
+Projective equations and polarization &
+Full group, compact representative and connected monodromy field in all dimensions\\
+\bottomrule
+\end{tabularx}
+\caption{Inputs and outputs of related computations. Each closed fiber
+in our reduction supplies a complete number-field problem with its
+own defining equations.}\label{tab:prior}
+\end{table}
+
+Zywina \cite[Theorems~1.1 and 1.6, \S1.6]{Zywina} works with Frobenius
+polynomials under his Conjectures~4.3 and~4.5. Knowledge of the rank
+and the order of the Weyl group permits a deterministic search for a
+suitable pair of primes in that setting. Our stopping tests use neither
+integer. The different inputs are summarized in \cref{tab:prior}.
+
+The rational coset construction also occurs in the proof of
+\cite[Theorem~9.8, pp.~72--73]{VII}. Goel
+\cite[Theorem~8.1]{GoelM} describes the component quotient for mixed
+motives over finitely generated fields at the primes covered there,
+including $2$. Over number fields \cite[Corollary~8.3]{GoelM} describes
+the period orbit. A separate result \cite[Theorem~1.2]{GoelP} gives
+an algorithm for algebraic relations among periods supplied as
+absolutely convergent Kontsevich--Zagier integrals. We use neither a period-relation
+algorithm nor a comparison theorem for general motives. Our contribution
+is to obtain a sufficient list and its action from equations, with
+stopping tests for both dimension and components, and to make the
+compact and function-field constructions effective. The distribution
+theorem in \cite{VII} is used only in \cref{sec:applications} to interpret
+the resulting Haar moments.
