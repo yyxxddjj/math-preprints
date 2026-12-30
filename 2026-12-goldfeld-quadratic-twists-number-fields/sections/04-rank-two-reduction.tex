@@ -1,0 +1,378 @@
+\section{Cross Cassels--Tate Pairing and Reduction to a Nilpotent Graph}\label{sec:rank-two-reduction}
+
+In this section we prove \Cref{prop:milestone-A,prop:milestone-B} completely from first principles.
+First, in \Cref{subsec:shared-tools}, we collect four reusable arithmetic and combinatorial tools: the global-to-local injectivity of $H^2(G_S, M)$, the invariance of ramification sections under $K(C)$-refinement, the box-free subset bound, and the Haar-averaged effective Chebotarev equidistribution lemma.
+In \Cref{subsec:cross-ct}, we construct the mod-$2$ cross Cassels--Tate pairing on $V \oplus V$ and prove \Cref{prop:milestone-A}.
+Finally, in \Cref{subsec:nilpotent-compression}, we deduce \Cref{prop:milestone-B} in both the irreducible and reducible cases, and record as a quick corollary how a single real embedding already rules out rank $2$.
+
+\subsection{Shared Cohomological, Combinatorial, and Equidistribution Tools}\label{subsec:shared-tools}
+
+Let $S \supseteq \Sigma$ be any finite set of places of $F$, and let $G_S$ be the Galois group of the maximal extension of $F$ unramified outside $S$.
+
+\begin{lemma}[Global-to-Local Injectivity on $H^2$]\label{lem:h2-injective}
+For every finite set of places $S \supseteq \Sigma$ and for $M \in \{ \F_2, V \}$ (with $V = T/\pi T$, $T \in \mathcal{L}_{\mathrm{cand}}$), the localization map
+\begin{equation}\label{eq:h2-loc}
+  H^2(G_S, M) \longrightarrow \bigoplus_{v \in S} H^2(F_v, M)
+\end{equation}
+is injective.
+\end{lemma}
+
+\begin{proof}
+By Poitou--Tate duality~\cite[I, Theorem~4.10(a)]{MilneADT}, the kernel $\ker^2(G_S, M)$ of~\eqref{eq:h2-loc} is Pontryagin dual to $\ker^1(G_S, M^\vee) := \ker\bigl(H^1(G_S, M^\vee) \to \bigoplus_{v \in S} H^1(F_v, M^\vee)\bigr)$ (note that at archimedean places Tate cohomology agrees with ordinary cohomology in degrees $1$ and $2$).
+Since $M$ is self-dual via the Weil pairing (for $M = V$) or trivially (for $M = \F_2$), we have $M^\vee \cong M$.
+Let $c \in \ker^1(G_S, M)$.
+Because $c$ is locally trivial at every $v \in S \setminus \Sigma$, it is in particular unramified outside $\Sigma$, hence lies in $H^1(G_\Sigma, M)$ and is locally trivial at every $v \in \Sigma$.
+If $M = \F_2$, then $c = 0$ directly by~\eqref{eq:unpacked-inj} for $L = F$ (\Cref{lem:strong-unpacking}(ii)).
+If $M = V$, restricting to $L = F(V)$ yields $c|_{G_{L,\Sigma}} \in H^1(G_{L,\Sigma}, V) \cong H^1(G_{L,\Sigma}, \F_2)^2$, which is locally trivial at all places above $\Sigma$, hence zero by~\eqref{eq:unpacked-inj} for $L = F(V)$.
+By inflation--restriction and \Cref{lem:h1-canonical}(i) ($H^1(\Gal(F(V)/F), V) = 0$), we conclude $c = 0$.
+Thus $\ker^1(G_S, M^\vee) = 0$ and~\eqref{eq:h2-loc} is injective.
+\end{proof}
+
+\begin{lemma}[Section Invariance under $K(C)$-Refinement]\label{lem:kc-invariance}
+Let $C \supseteq \Sigma$ be a finite set of places of $F$, and let $M \in \{\F_2, V, U/\pi U\}$.
+For each $K$-prime $\fq$ above an $F$-prime $q \notin C$ that splits completely in $K/F$, let $B_{\fq, M}(w) \in H^1(F, M)$ be the fixed ramification section~\cite[Definition~3.10]{SmithI} attached to $w \in M$ (choosing a single section and cocycle representative per $K$-prime $\fq$, reused across all extensions above $\fq$, which is valid since $G_K$ fixes $M$).
+If two $K$-primes $\fq_1, \fq_2$ have the same Frobenius element in $\Gal(K(C)/K)$, then $B_{\fq_1, M}(w) - B_{\fq_2, M}(w)$ has trivial local cohomology class at every $v \in C$.
+\end{lemma}
+
+\begin{proof}
+Set $z := B_{\fq_1, M}(w) - B_{\fq_2, M}(w) \in H^1(F, M)$.
+At every $v \in \Sigma$, $z|_v = 0$ by the $\Sigma$-compatibility property of Smith's ramification sections~\cite[Definition~3.10(3)]{SmithI}.
+Now let $v \in C \setminus \Sigma$, so $z|_v$ is unramified.
+Given any admissible dual inertia vector $w^\vee \in (M^\vee)^{F_v}$, the unpackedness of $(K/F, \Sigma, 2)$ supplies a global dual class $z^\vee \in H^1(F, M^\vee)$ ramified only at $\Sigma \cup \{v\}$ with inertia reading $w^\vee$ at $v$ and local compatibility on $\Sigma$.
+Since $z^\vee$ is unramified outside $C$, its restriction to $G_K$ factors through $\Gal(K(C)/K)$.
+Applying global Brauer reciprocity to $z \cup z^\vee$, the terms at $\Sigma$ vanish by section compatibility, and the terms at the two primes $q_1, q_2$ cancel because $z^\vee$ is unramified there with identical Frobenius readings at $\fq_1$ and $\fq_2$ (if $q_1 = q_2$ with two distinct $K$-primes above it, bilinearity splits the local contribution into the same cancelling sum).
+Hence $\inv_v(z \cup z^\vee) = 0$ for every $w^\vee \in (M^\vee)^{F_v}$.
+Under local Tate duality~\cite[I, Corollary~2.3]{MilneADT}, the unramified subgroup $H^1_{\unr}(F_v, M) \cong M/(F_v - 1)M$ pairs perfectly with the inertia quotient of $H^1(F_v, M^\vee)$, whose image is $(M^\vee)^{F_v}$.
+Therefore $z|_v = 0$.
+\end{proof}
+
+\begin{lemma}[Box-Free Subsets and Independent Difference Rows]\label{lem:box-free}
+Fix integers $d_0 \ge 1$ and $N_{\boxn} \ge 2$, and let $\cW = \prod_{j=1}^{d_0} \cW_j$ with $|\cW_j| = N_{\boxn}$ and $M := |\cW| = N_{\boxn}^{d_0}$.
+A \emph{non-degenerate box} in $\cW$ is a product $\prod_{j=1}^{d_0} \{a_j, b_j\}$ with $a_j \neq b_j$ in $\cW_j$ for every $j$.
+\begin{enumerate}
+  \item Any subset $S \subseteq \cW$ containing no non-degenerate box has size at most
+  \begin{equation}\label{eq:box-free-bound}
+    b_{N_{\boxn}} := M \left(\frac{d_0}{N_{\boxn}}\right)^{1/2^{d_0}} = o_{N_{\boxn}}(M).
+  \end{equation}
+  \item For any subset $Z \subseteq \cW$, the indicator vectors $D_\square \in \F_2^Z$ (defined by $D_\square(w) = 1$ for $w \in \square$ and $0$ otherwise) of non-degenerate boxes $\square \subseteq Z$ span a subspace of $\F_2^Z$ of dimension at least $|Z| - b_{N_{\boxn}}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Draw pairs $(x_j, y_j) \in \cW_j^2$ independently and uniformly (allowing $x_j = y_j$) for $1 \le j \le d_0$.
+We show by induction on $d_0$ that for any $S \subseteq \cW$ of density $\beta = |S|/M$,
+\[
+  \Prob\Bigl( \prod_{j=1}^{d_0} \{x_j, y_j\} \subseteq S \Bigr) \ge \beta^{2^{d_0}}.
+\]
+For $d_0 = 0$ this is trivial.
+For $d_0 \ge 1$, slice $S$ along the last coordinate into fibers $S_u \subseteq \prod_{j < d_0} \cW_j$ ($u \in \cW_{d_0}$).
+Conditioning on $(x_{d_0}, y_{d_0})$ and applying the induction hypothesis to $S_{x_{d_0}} \cap S_{y_{d_0}}$, followed by Jensen's inequality for the convex map $t \mapsto t^{2^{d_0 - 1}}$, yields
+\[
+  \Prob\Bigl( \prod_{j=1}^{d_0} \{x_j, y_j\} \subseteq S \Bigr)
+  \ge \Exp_{x_{d_0}, y_{d_0}}\!\left[ \left(\frac{|S_{x_{d_0}} \cap S_{y_{d_0}}|}{N_{\boxn}^{d_0-1}}\right)^{2^{d_0 - 1}} \right]
+  \ge \left( \Exp_{x_{d_0}, y_{d_0}}\!\left[ \frac{|S_{x_{d_0}} \cap S_{y_{d_0}}|}{N_{\boxn}^{d_0-1}} \right] \right)^{2^{d_0 - 1}}.
+\]
+By Cauchy--Schwarz over $v \in \prod_{j < d_0} \cW_j$, the inner expectation equals
+\[
+  \frac{1}{N_{\boxn}^{d_0 - 1}} \sum_v \left( \frac{\#\{u : (v,u) \in S\}}{N_{\boxn}} \right)^2 \ge \beta^2,
+\]
+completing the induction.
+If $S$ contains no non-degenerate box, then $\prod_{j=1}^{d_0} \{x_j, y_j\} \subseteq S$ forces $x_j = y_j$ for some $j$, an event of probability at most $d_0 / N_{\boxn}$ by the union bound.
+Hence $\beta^{2^{d_0}} \le d_0 / N_{\boxn}$, giving~\eqref{eq:box-free-bound}.
+
+(ii) Repeatedly pick any non-degenerate box $\square$ contained in the remaining subset of $Z$, record its row $D_\square$, and delete one corner $w_\square \in \square$ from the subset until no non-degenerate box remains.
+Each newly chosen row is $1$ at $w_\square$, whereas every subsequently chosen row is $0$ at $w_\square$, so the selected rows are triangular and linearly independent over $\F_2$.
+By part~(i), at most $b_{N_{\boxn}}$ vertices remain undeleted, so at least $|Z| - b_{N_{\boxn}}$ independent rows are chosen.
+\end{proof}
+
+\begin{lemma}[Haar-Averaged Effective Chebotarev Equidistribution]\label{lem:chebotarev-haar}
+Fix a good grid with large interval $[Y, Y(1+\eps_H))$ ($\log Y \ge \exp(\sqrt{L_2})$, $\log(1/\eps_H) \ll \exp(L_2^{1/4})$), frozen support $C \supseteq \Sigma$ with $|C| = O(1 + L_2^2)$, and a prescribed Frobenius element $\sigma_0 \in \Gal(K(C)/K(\Sigma))$.
+Let $\Omega/K$ be a finite Galois extension containing $K(C)$ such that
+\begin{equation}\label{eq:omega-bound}
+  [\Omega : \Q] + \log |\disc \Omega| \le \exp\bigl( O_{\mathrm{params}}(1 + L_2^2) \bigr),
+\end{equation}
+and let $\cF(\sigma_0) := \{ g \in \Gal(\Omega/K) : g|_{K(C)} = \sigma_0 \}$.
+Sample a pair $(\fq, h)$ by drawing a $K$-prime $\fq$ of norm in $[Y, Y(1+\eps_H))$ with $\Frob_\fq|_{K(C)} = \sigma_0$ uniformly, independently choosing $h \in G_K$ according to Haar probability measure, and letting $g(\fq, h) := \Frob_{h\bar\fq}|_\Omega \in \cF(\sigma_0)$ (for a fixed baseline extension $\bar\fq$ of $\fq$).
+Assume the Extended Riemann Hypothesis for Dedekind zeta functions~\cite[Theorem~1.1]{OpenAI-ERH26}.
+Then for \emph{every} subset $B \subseteq \cF(\sigma_0)$ (not necessarily conjugacy-invariant),
+\begin{equation}\label{eq:haar-cheb}
+  \Prob_{(\fq, h)}\bigl\{ g(\fq, h) \in B \bigr\} = \frac{|B|}{|\cF(\sigma_0)|} + o_H(1),
+\end{equation}
+uniformly over all choices of $\Omega$, $\sigma_0$, and $B$ obeying~\eqref{eq:omega-bound}.
+Moreover, the total number of $K$-primes $\fq$ of absolute residue degree $1$ in the fiber $\Frob_\fq|_{K(C)} = \sigma_0$ within $[Y, Y(1+\eps_H))$ is $Y^{1 - o(1)}$, while those of absolute residue degree $> 1$ contribute $O_K(\sqrt{Y})$.
+\end{lemma}
+
+\begin{proof}
+Let $G := \Gal(\Omega/K)$.
+Since $K(C)/K$ is abelian, $\cF(\sigma_0)$ is a union of conjugacy classes $\cC \subseteq G$.
+For any unramified $K$-prime $\fq$ with Frobenius conjugacy class $\cC_\fq \subseteq G$, the group $G$ acts transitively on the extensions $\mathfrak{Q} \mid \fq$ in $\Omega$, and the stabilizer of any $\mathfrak{Q}$ is the cyclic decomposition group $\langle \Frob_{\mathfrak{Q}} \rangle \le Z_G(\Frob_{\mathfrak{Q}})$.
+Therefore, under the Haar measure on $h \in G_K$, the conjugate $g(\fq, h) = \Frob_{h\bar\fq}|_\Omega$ is uniformly distributed on the conjugacy class $\cC_\fq$:
+\[
+  \Prob_h\bigl\{ g(\fq, h) \in B \bigr\} = \frac{|B \cap \cC_\fq|}{|\cC_\fq|}.
+\]
+Let $N_{\cC}$ be the number of unramified $K$-primes $\fq$ with $\Norm\fq \in [Y, Y(1+\eps_H))$ and $\Frob_\fq = \cC$, and set $M_0 := \Li(Y(1+\eps_H)) - \Li(Y)$.
+By the Extended Riemann Hypothesis for Dedekind zeta functions~\cite[Theorem~1.1]{OpenAI-ERH26} and the effective Chebotarev estimate of Greni\'e--Molteni~\cite[Corollary~1.2, second display]{GM19} applied at the two endpoints $Y$ and $Y(1+\eps_H)$ over $K$, we have
+\[
+  N_{\cC} = \frac{|\cC|}{|G|} M_0 + E_{\cC},
+\]
+where the total error summed over all conjugacy classes satisfies
+\[
+  \sum_{\cC \subseteq G} |E_{\cC}| \ll |G| \sqrt{Y} \bigl(\log|\disc\Omega| + [\Omega:\Q] \log Y\bigr).
+\]
+By~\eqref{eq:omega-bound} and $\log Y \ge \exp(\sqrt{L_2})$, we have $L_2^2 = o(\log Y)$, so both $[\Omega:\Q]$ and $\log|\disc\Omega|$ are $Y^{o(1)}$.
+Hence $\sum_{\cC} |E_{\cC}| \le Y^{1/2 + o(1)}$, and the same bound absorbs the $O_K(\sqrt{Y})$ primes of absolute residue degree $> 1$ and the ramified primes of $\Omega/K$.
+Meanwhile, since $\log(1/\eps_H) \ll \exp(L_2^{1/4}) = o(\log Y)$ and $[K(C):K] \le 2^{O(1+|C|)} = Y^{o(1)}$, the fiber size is
+\[
+  N_{\mathrm{fib}} = \sum_{\cC \subseteq \cF(\sigma_0)} N_{\cC}
+  = \frac{|\cF(\sigma_0)|}{|G|} M_0 + O(Y^{1/2 + o(1)}) = Y^{1 - o(1)}.
+\]
+Summing over $\cC \subseteq \cF(\sigma_0)$ with weights $|B \cap \cC|/|\cC| \in [0,1]$ gives
+\[
+  \sum_{\cC \subseteq \cF(\sigma_0)} N_{\cC} \frac{|B \cap \cC|}{|\cC|}
+  = \frac{|B|}{|G|} M_0 + O\!\left(\sum_{\cC} |E_{\cC}|\right)
+  = \frac{|B|}{|\cF(\sigma_0)|} N_{\mathrm{fib}} + O(Y^{1/2 + o(1)}).
+\]
+Dividing by $N_{\mathrm{fib}} = Y^{1 - o(1)}$ yields~\eqref{eq:haar-cheb}.
+\end{proof}
+
+\subsection{Mod-2 Cross Cassels--Tate Contraction (Proof of \texorpdfstring{\Cref{prop:milestone-A}}{Proposition 2.1})}\label{subsec:cross-ct}
+
+Fix $T \in \mathcal{L}_{\mathrm{cand}}$ and define the non-degenerate alternating (and symmetric in characteristic $2$) bilinear form $b$ on $V \oplus V$ by
+\begin{equation}\label{eq:b-form}
+  b\bigl((u_1, u_2), (v_1, v_2)\bigr) := e(u_1, v_2) + e(u_2, v_1) \in \F_2.
+\end{equation}
+For any pair $(x,y) \in S_1^\chi(T)^2$ such that both $x$ and $y$ lift to $S_k^\chi(T)$ (for a fixed integer $k \ge 1$), choose a lift $X_k \in S_k^\chi(T)$ of $x$ and define the cross Cassels--Tate pairing
+\begin{equation}\label{eq:fk-mod2}
+  f_k(x,y) := \CT(X_k, e(-,y)) \in \F_2
+\end{equation}
+associated to the short exact sequence $0 \to V \xrightarrow{\pi^k} M_{k+1}^\chi \to M_k^\chi \to 0$ (identifying $\frac{1}{2}\Z/\Z \simeq \F_2$).
+By Morgan--Smith~\cite[Theorem~1.3]{MS23}:
+\begin{itemize}
+  \item $f_k(x,y)$ is independent of the choice of lift $X_k$: any two lifts differ by a class from $S_{k-1}^\chi(T)$ (via the pullback property of Kummer conditions), and pulling back the short exact sequence along $\pi$ makes the middle term $M_k^\chi$, to which $y$ lifts, killing the pairing of the difference (vacuous when $k = 1$).
+  \item If $x$ and $y$ both lift to $S_{k+1}^\chi(T)$, then $f_k(x,y) = 0$.
+\end{itemize}
+
+\begin{proof}[Proof of \Cref{prop:milestone-A}]
+There are only finitely many $\Gamma$-stable subspaces $Q \le V \oplus V$ for which $b|_Q \neq 0$.
+Fix such a $Q$, and pick two vectors $u = (u_1, u_2)$ and $v = (v_1, v_2)$ in $Q$ such that $b(u,v) = 1$.
+For each $k \ge 1$, let $A_k^{\mathrm{cross}}(H)$ be the normalized expectation (over $\{\chi : h(\chi) \le H\}$) of ordered canonical pairs $(x,y) \in S_1^\chi(T)^2$ on the maximal-good-grid event $\cM_T$ such that $Q(x,y) = Q$, $m_s(x,y) \in Q$ for all $s \in \cS$, and both $x, y$ lift to $S_k^\chi(T)$.
+By \Cref{prop:first-layer-stats}(i) applied to $T \oplus T$, $A_1^{\mathrm{cross}}(H)$ is uniformly bounded in $H$.
+Actual rational points lift to every layer $k$ (and translating to canonical representatives preserves liftability to every layer).
+Hence, to prove \Cref{prop:milestone-A}, it suffices to show that for every fixed $k \ge 1$,
+\begin{equation}\label{eq:cross-contraction}
+  A_{k+1}^{\mathrm{cross}}(H) \le \frac{1}{2} A_k^{\mathrm{cross}}(H) + o_k(1) \qquad (H \to \infty).
+\end{equation}
+
+\paragraph{Step 1: Marking, $K(C)$-refinement, and bounded background.}
+On $\cM_T$, choose $k+2$ ordered distinct indices $D = P \cup \{a, b\}$ ($P = \{1,\dots,k\}$) uniformly without replacement from $J$.
+Call a pair $(x,y)$ \emph{marked} if $m_j(x,y) = (0,0)$ for all $j \in P$, $m_a(x,y) = u$, and $m_b(x,y) = v$.
+By \Cref{prop:first-layer-stats}(iii) applied to $T \oplus T$, every good canonical pair with $Q(x,y) = Q$ matches the marking with probability $c_k + o_k(1)$ where $c_k = |Q|^{-(k+2)}$, so counting marked pairs multiplies $A_j^{\mathrm{cross}}(H)$ by $c_k$ up to $o_k(1)$.
+It therefore suffices to show that among marked $k$-liftable pairs, the expectation of $(-1)^{f_k(x,y)}$ is $o_k(1)$:
+\begin{equation}\label{eq:cross-exp-zero}
+  \Exp_{\chi, \text{marks}}\!\left[ \sum_{\substack{(x,y) \text{ marked}\\ k\text{-liftable}}} (-1)^{f_k(x,y)} \right] = o_k(1).
+\end{equation}
+
+Freeze the good grid, the marking $D$, all primes outside $D$, and the background character.
+Set $C := \Sigma \cup (\cS \setminus D)$.
+Subdivide each moving interval $j \in D$ according to the Frobenius of the chosen $K$-prime $\fq_j$ in $\Gal(K(C)/K)$.
+By \Cref{lem:kc-invariance}, varying $\fq_j$ within a fixed $K(C)$-fiber preserves $\chi|_C$ and leaves the local cohomology classes on $C$ of the fixed ramification sections $B_{\fq_j, V\oplus V}(w)$ invariant.
+Every marked first-layer pair decomposes uniquely as
+\begin{equation}\label{eq:cross-bg}
+  (x,y) = (x_0, y_0) + B_{\fq_a, V\oplus V}(u) + B_{\fq_b, V\oplus V}(v),
+\end{equation}
+where $(x_0, y_0)$ is unramified outside $C$ (having fixed once and for all a cocycle representative for each single-prime section and each $C$-unramified class).
+Let $D_C(T) \subseteq H^1(G_C, V)$ be the space of classes satisfying the first-layer Kummer condition at every $v \in C$, and set $s_C := \dim_{\F_2} D_C(T)$.
+Imposing the local condition at the $k+2$ moving primes cuts down $D_C(T)$ to $S_1^\chi(T)$ by at most $2(k+2)$ linear equations, so $s_C \le \dim_{\F_2} S_1^\chi(T) + 2(k+2)$.
+By~\eqref{eq:selmer-moments} and Cauchy--Schwarz, discarding all fibers with $s_C > R$ changes~\eqref{eq:cross-exp-zero} by $o_R(1)$ uniformly in $H$.
+On the remaining fibers, there are at most $2^{2R + 4}$ admissible background pairs $(x_0, y_0)$ (since coboundaries have dimension at most $2$ per component), which we fix one at a time.
+Notice that fixing $(x_0, y_0)$ fixes $Q(x,y) = Q$ and the canonical representative property on the entire fiber.
+
+\paragraph{Step 2: Labels, mixed difference divisibility, and corner completion.}
+Let $Z_C \subseteq Z^1(G_C, V)$ be the space of all $1$-cocycles representing $D_C(T)$ (including coboundaries), so $\dim_{\F_2} Z_C \le R + 2$.
+Pick at most $R + 2$ fixed elements of $G_F$ whose joint evaluation is injective on $Z_C$.
+At any grid vertex (a choice of one prime option for each $j \in D$, where each $K$-prime is equipped with a fixed baseline extension and conjugated by a Haar-random $h \in G_K$ as in \Cref{lem:chebotarev-haar}), if the pair $(x,y)$ in~\eqref{eq:cross-bg} lifts to layer $k$, choose actual cocycles $X, Y \in Z^1(F, M_k^\chi)$ lifting the exact cocycle representatives $x, y$ in~\eqref{eq:cross-bg} (adjusting coboundaries if needed) whose classes lie in $S_k^\chi(T)$.
+Record a \emph{label} consisting of:
+\begin{itemize}
+  \item the values of $X$ and $Y$ on the fixed test elements of $G_F$;
+  \item for each $j \in D$, the value of $\chi$ on the chosen Frobenius lift, and the values of $X, Y$ on the chosen tame inertia generator and Frobenius lift at $j$.
+\end{itemize}
+The number of possible labels $L_{\mathrm{lbl}} = L_{\mathrm{lbl}}(R, k)$ is bounded independently of $H$.
+At any vertex and fixed label, the cocycle pair $(X, Y)$ is \emph{unique}: the lowest nonzero $\pi$-adic coefficient of the difference of two lifts belongs to $Z_C$ (unramified at all moving primes because inertia readings match, Kummer at $C$ by the pullback property) and vanishes on the test elements, hence is zero.
+Moreover, if two vertices share the same label and the same prime option at $j \in D$, their local cocycles at that prime are identical (wild inertia acts trivially and contributes nothing at odd residue characteristic, so the local quotient is topologically generated by Frobenius and tame inertia).
+
+Call a $(k+2)$-dimensional \emph{box} a product of two distinct $F$-prime options at each $j \in D$, indexed by $\eps \in \{0,1\}^D$.
+For any subset $I \subseteq D$, let $\Delta_I$ denote the alternating mixed difference over $I$ and set $d(I) := |I| - \ind_{I \cap \{a,b\} \neq \emptyset}$.
+On any face of a box lying entirely inside the support $Y_\lambda$ of a fixed label $\lambda$, both $B \in \{X, Y\}$ satisfy
+\begin{equation}\label{eq:cross-div}
+  \Delta_I B \equiv 0 \pmod{\pi^{\min(k, d(I))}}.
+\end{equation}
+Indeed, along each direction $j \in D$ the Galois action changes by $(-1)^{\nu_j}$ (where $\nu_j \colon G_F \to \F_2$ is the difference character of the two options at $j$), so a $J$-fold difference of the action is divisible by $\pi^{|J|}$.
+By induction on $|I|$ applied to the cocycle equation, if~\eqref{eq:cross-div} failed, the lowest failing coefficient would be a $V$-valued cocycle in $Z_C$ (Kummer at $C$ by the pullback property; unramified at moving primes because for $|I| \ge 2$ inertia readings are constant on each active face, and for $|I| = 1$ with $j \in P$ it vanishes by~\eqref{eq:cross-bg}), killed by the fixed test evaluations---contradiction.
+
+From~\eqref{eq:cross-div}, \emph{corner completion} holds: if all $2^{k+2}-1$ corners of a box except the all-ones corner lie in $Y_\lambda$, then defining $X, Y$ at the missing corner by $\Delta_D X = \Delta_D Y = 0$ produces valid layer-$k$ Selmer cocycles with the same label $\lambda$.
+Indeed, in the Boolean expansion $B(\eps) = \sum_{I\subseteq D} B_I \eps_I$ ($B_D = 0$), any product of a nonempty action coefficient $J$ and a proper cocycle coefficient $I$ with $I \cup J = D$ has $\pi$-adic valuation at least $|J| + d(I) \ge k + 1$ (or vanishes mod $\pi^k$ when $d(I) \ge k$), so the cocycle equation holds at the missing corner; linear constraints at $C$, mod-$\pi$ reduction~\eqref{eq:cross-bg}, and test values are preserved; and for each $j \in D$, on the $(k+1)$-dimensional face containing the active option of the missing corner, the total difference vanishes by~\eqref{eq:cross-div} (since $d(D\setminus\{j\}) \ge k$), recovering the exact local cocycle and $\chi$-Frobenius value (and unramifiedness at the inactive option).
+
+\paragraph{Step 3: Truncated ring $R_0$, top-term completion, and cross reciprocity.}
+Let a full box lie in $Y_\lambda$, with pairs of distinct $F$-primes $Q_j$ at each $j \in D$, $Q_P := \bigcup_{j\in P} Q_j$, and $C_\delta := C \cup Q_P \cup Q_\delta$ ($\delta \in \{a,b\}$).
+Denote by $x_\delta, y_\delta$ the first-order mod-$2$ differences along $\delta \in \{a,b\}$, so $x(\eps) = x(0) + \eps_a x_a + \eps_b x_b$ and similarly for $y(\eps)$.
+Set $R_0 := \F_2[t_j : j \in P]/(t_j^2)$, $T_0 := \prod_{j\in P} t_j$, and equip $V \otimes R_0$ with the group action $\rho_*(\sigma) := \bar\rho(\sigma)\prod_{j\in P}(1 + \nu_j(\sigma)t_j)$ and differential $d_*$.
+For each $s \in \{x, y\}$ (with corresponding $S \in \{X, Y\}$) and $\delta \in \{a,b\}$, define
+\begin{equation}\label{eq:X-delta-mod2}
+  X_\delta^s := \sum_{I \subsetneq P} t_I \bigl(\pi^{-|I|} \Delta_{I \cup \{\delta\}} S(0) \bmod \pi\bigr) \in C^1(F, V \otimes R_0).
+\end{equation}
+By~\eqref{eq:cross-div}, $X_\delta^s$ is completely determined by $S \bmod \pi^k$ and is independent of the opposite endpoint variable (taking one further difference raises the $\pi$-valuation by $1$).
+Choose a mod-$\pi^{k+1}$ cochain lift $\wt{X}$ of $X$ by lifting each nonzero Boolean coefficient $X_I$ while preserving~\eqref{eq:cross-div} and lifting zero coefficients (including $I = D$ and $I = P \cup \{\delta\}$ when $d(I) \ge k$) to $0$, and set $U^x(\eps) := \pi^{-k} d_{\chi(\eps)} \wt{X}(\eps) \in Z^2(F, V)$.
+Expanding the coboundary in Boolean variables yields identically
+\[
+  U^x_D = 0, \qquad d_* X_\delta^x = T_0 U^x_{P \cup \{\delta\}} \qquad (\delta \in \{a,b\}).
+\]
+Furthermore, $X_a^x \bmod (T_0)$ factors through $G_{C_a}$: on $C$ all $\nu_j = 0$ and each coefficient is a local first-layer Kummer cocycle (with constant term $x_a$ locally trivial by \Cref{lem:kc-invariance}); at each $q \in Q_j$ ($j \in P$), $X_{a,I}^x|_q = 0$ for $j \notin I$ (evaluating on the active face of $q$), so $t_j \mid X_a^x|_q$; and at $Q_b$ every coefficient vanishes on the active face.
+The same holds for $U^x_{P\cup\{a\}}$: it vanishes locally at $C$ (no variable action), at $Q_a$ (every $\nu_j$ is locally trivial because $\chi(\Frob_q)$ is fixed by the label), and at $Q_j$ ($j \in P$, where all $\nu_i$ for $i \neq j$ vanish locally and $t_j \mid X_a^x|_q$ kills the remaining $t_j\nu_j$ term).
+By \Cref{lem:h2-injective} applied to $G_{C_a}$ and $V$, there exists a $1$-cochain $h_a^x \in C^1(G_{C_a}, V)$ with $dh_a^x = U^x_{P\cup\{a\}}$, so that $\mathcal{X}_a^x := X_a^x + T_0 h_a^x \in Z^1(G_{C_a}, V \otimes R_0)$ is a $1$-cocycle.
+Symmetrically, we construct $h_b^x, h_a^y, h_b^y$ and $1$-cocycles $\mathcal{X}_b^x, \mathcal{X}_a^y, \mathcal{X}_b^y$.
+
+Now compute $\Delta_D f_k(x,y)$ via Morgan--Smith's cochain definition~\cite[Definition~3.2]{MS23}: at each corner $\eps$, $f_k = \sum_v \inv_v(W_v^x \cup_e y - \eta_\eps|_v)$ where $W_v^x = \pi^{-k}(\wt{X}|_v - X_v^+)$ and $d\eta_\eps = U^x(\eps) \cup_e y(\eps)$ (allowing $\eta_\eps$ to take values in $\ov{F}^\times$ so real places require no $H^3(F,\mu_2) = 0$ hypothesis).
+Since $U^x_D = 0$, we have $\Delta_D(U^x \cup_e y) = U^x_{P\cup\{a\}} \cup_e y_b + U^x_{P\cup\{b\}} \cup_e y_a = d(h_a^x \cup_e y_b + h_b^x \cup_e y_a)$.
+Replacing $\Delta_D \eta_\eps$ by the explicit global $2$-cochain $h_a^x \cup_e y_b + h_b^x \cup_e y_a$ alters the sum by a global $\ov{F}^\times$-valued $2$-cocycle, which has total Brauer invariant zero by global reciprocity.
+Checking $\Delta_D(W_v^x \cup_e y) - (h_a^x \cup_e y_b + h_b^x \cup_e y_a)|_v$ place by place:
+\begin{itemize}
+  \item At $v \in C$ (including real places): $h_a^x, h_b^x$ are closed and $y_a, y_b$ are locally trivial, so the preimage contributes $0$; meanwhile $\Delta_D W_v^x, \Delta_{P\cup\{a\}} W_v^x, \Delta_{P\cup\{b\}} W_v^x$ belong to the first-layer Kummer condition by the pullback property (since $\wt{X}$ has zero top differences) and pair to $0$ against $y$ by self-orthogonality~\cite[Proposition~6.1]{MS23}.
+  \item At $q \in Q_j$ ($j \in P$): $y_a|_q = y_b|_q = 0$, so $y|_q$ is constant and locally trivial on the active face (since $m_j(y) = 0$), hence vanishes identically as a cocycle on $V$.
+  \item At $q \in Q_b$: $y_a|_q = 0$, so $y$ is constant on each $b$-face; on the active face of $q$, a single local lift $X_q^+$ makes $\Delta_{P\cup\{a\}} W_q^x = 0$, while on the inactive face unramified lifts make $\Delta_{P\cup\{a\}} W_q^x$ an unramified cocycle (its differential is $U^x_{P\cup\{a\}}|_q = 0$) pairing to $0$ against unramified $y|_q$. Thus only $\inv_q(h_a^x \cup_e y_b)$ remains (and symmetrically $\inv_q(h_b^x \cup_e y_a)$ at $q \in Q_a$).
+  \item Outside $C \cup Q_P \cup Q_a \cup Q_b$, everything is unramified and contributes $0$.
+\end{itemize}
+Therefore,
+\begin{equation}\label{eq:cross-delta-10}
+  \Delta_D f_k(x,y) = \sum_{q \in Q_b} \inv_q(h_a^x \cup_e y_b) + \sum_{q \in Q_a} \inv_q(h_b^x \cup_e y_a).
+\end{equation}
+Next, take the $[T_0]$-coefficient of $\mathcal{X}_b^x \cup_e \mathcal{X}_a^y \in Z^2(F, R_0 \otimes \mu_2)$ (in characteristic $2$, $\rho_*$ preserves $e$ with trivial involution on $R_0$) and apply global reciprocity: at $C$, proper-subset coefficients are local Kummer classes (self-orthogonal) and top terms pair against locally trivial $x_b, y_a$; at $Q_j$ ($j \in P$), both factors are divisible by $t_j$ so $t_j^2 = 0$ kills the product; at $Q_a$, $\mathcal{X}_b^x$ has only $T_0 h_b^x$ pairing with $y_a$; at $Q_b$, $\mathcal{X}_a^y$ has only $T_0 h_a^y$ pairing with $x_b$; elsewhere everything is unramified.
+Global reciprocity thus gives $\sum_{q \in Q_a} \inv_q(h_b^x \cup_e y_a) = \sum_{q \in Q_b} \inv_q(h_a^y \cup_e x_b)$, and substituting into~\eqref{eq:cross-delta-10} yields
+\begin{equation}\label{eq:cross-delta-11}
+  \Delta_D f_k(x,y) = \sum_{q \in Q_b} \inv_q\bigl( h_a^x \cup_e y_b + h_a^y \cup_e x_b \bigr).
+\end{equation}
+
+\paragraph{Step 4: Nested commutators, pattern counting, and contraction.}
+Fix an integer $N_{\boxn} \ge 2$ and form an old grid $\cW = \prod_{j \in P\cup\{a\}} \cW_j$ of $M = N_{\boxn}^{k+1}$ vertices by selecting $N_{\boxn}$ distinct $F$-prime options (with their fixed extensions) in each old $K(C)$-fiber.
+On the last-coordinate sampling space $\cM_{\mathrm{last}} = \{(\fq_b, h)\}$ of \Cref{lem:chebotarev-haar}, each pair $(\fq_b, h)$ determines for every label $\lambda \in \{1,\dots,L_{\mathrm{lbl}}\}$ the support $Y_\lambda(\fq_b, h) \subseteq \cW$ of vertices admitting a label-$\lambda$ lift in that column.
+Form the fixed \emph{old-box table}: for each label $\lambda$, list every non-degenerate old box $\square \subseteq \cW$ that is contained in $Y_\lambda(\fq_b, h)$ for at least one $(\fq_b, h) \in \cM_{\mathrm{last}}$, and fix one such realizing column as its reference.
+Delete from $\cM_{\mathrm{last}}$ all columns sharing an underlying $F$-prime with any table reference (a fraction $o_H(1)$ since $N_{\boxn}, R, k$ are fixed).
+On every remaining column, each $Y_\lambda$ is closed under corner completion for every box in the table.
+Choosing a minimal generating subset $G_\lambda \subseteq Y_\lambda$ under these table rules, $G_\lambda$ cannot contain any non-degenerate old box (otherwise that box lies in $Y_\lambda$, hence in the table, and deleting one corner would still generate $Y_\lambda$).
+By \Cref{lem:box-free}(i), $|G_\lambda| \le b_{N_{\boxn}} = o_{N_{\boxn}}(M)$, so the number of realizable support patterns $\Pi = (Y_1, \dots, Y_{L_{\mathrm{lbl}}})$ on remaining columns is at most
+\begin{equation}\label{eq:cross-pattern-count}
+  \left(\sum_{i=0}^{b_{N_{\boxn}}} \binom{M}{i}\right)^{L_{\mathrm{lbl}}} = \exp\bigl(o_{N_{\boxn}}(M)\bigr).
+\end{equation}
+
+Fix one realizable pattern $\Pi = (Y_1, \dots, Y_{L_{\mathrm{lbl}}})$, disjoin it as $Z_\lambda := Y_\lambda \setminus \bigcup_{\mu < \lambda} Y_\mu$, and set $Z := \bigcup_\lambda Z_\lambda$, $m := |Z|$.
+Within each $Z_\lambda$, \Cref{lem:box-free}(ii) chooses linearly independent difference rows $D_\square$ of non-degenerate old boxes $\square \subseteq Z_\lambda$; combining across the disjoint $Z_\lambda$ yields $r \ge m - L_{\mathrm{lbl}} b_{N_{\boxn}}$ linearly independent rows over $\F_2$, forming an $r \times m$ matrix $D'$.
+For each chosen box $\square$, its reference column fixes $X_{a,\square}^x, X_{a,\square}^y$ and the global completions $\mathcal{X}_{a,\square}^x, \mathcal{X}_{a,\square}^y$ (since $X_a^s$ is independent of the $b$-column); by~\eqref{eq:cross-delta-11}, for every remaining column $(\fq_b, h)$ realizing $\Pi$ with Frobenius $g = \Frob_{h\bar\fq_b}$,
+\begin{equation}\label{eq:cross-row-eq}
+  \Delta_\square f_k(\cdot, \fq_b) = c_\square + e\bigl([T_0]\mathcal{X}_{a,\square}^x(g), v_2\bigr) + e\bigl([T_0]\mathcal{X}_{a,\square}^y(g), v_1\bigr) \pmod 2,
+\end{equation}
+where $c_\square \in \F_2$ depends only on the reference column.
+
+Let $\Omega_\Pi/K$ be the Galois closure over $K$ of the compositum of $K(C)$ with the finite extensions reading $\rho_{*,\square}$ and $\mathcal{X}_{a,\square}^x, \mathcal{X}_{a,\square}^y$ for the $r \le M$ boxes.
+Because each semidirect representation has degree $O_k(1)$, there are $O_{N_{\boxn},k}(1)$ boxes, $|C| = O(1+L_2^2)$, and every ramified prime has norm at most $H$, standard discriminant bounds (including the base-field contribution $[\Omega_\Pi : K]\log|\disc K|$) give $[\Omega_\Pi:\Q] + \log|\disc\Omega_\Pi| \le \exp(O_{N_{\boxn},R,k}(1+L_2^2))$, fulfilling~\eqref{eq:omega-bound}.
+Let $\cB_\Pi \subseteq \cF(\sigma_0) \subseteq \Gal(\Omega_\Pi/K)$ be the necessary subset where for every box $\square$, $\rho_{*, \square}(g) = I$ and all non-top coefficients of $\mathcal{X}_{a,\square}^x(g), \mathcal{X}_{a,\square}^y(g)$ vanish.
+For each vertex $w \in \cW$, let $\tau_1, \dots, \tau_k, \tau_a \in G_K$ be the tame inertia generators at the prime options of $w$ and set
+\[
+  z_w := [\tau_k, [\dots, [\tau_1, \tau_a]\dots]], \qquad [r,t] = rtr^{-1}t^{-1}.
+\]
+Then $z_w \in [G_K, G_K]$ acts trivially on $K(C)$ and on $\rho_{*,\square}$.
+For any $1$-cocycle $\mathcal{X}$ and any $r, t \in G_K$ with $\rho_{*,\square}(t) = I$, the cocycle identity directly gives $\mathcal{X}(r t r^{-1} t^{-1}) = (\rho_{*,\square}(r) - I)\mathcal{X}(t)$ (without requiring $\mathcal{X}(r) = 0$).
+Since $\rho_{*,\square}(\tau_a) = I$, $\rho_{*,\square}(\tau_j) = 1 + \delta_j t_j$ ($\delta_j = \ind_{w_j \in \square}$), and $\mathcal{X}_{a,\square}^s(\tau_a)$ has constant term $\delta_a u_s$ (with any top $T_0 h_{a,\square}^s(\tau_a)$ term annihilated at the first step by $\delta_1 t_1$ since $t_1 T_0 = 0$ in $R_0$), iterating this commutator identity for $j = 1, \dots, k$ gives $[T_0]\mathcal{X}_{a,\square}^x(z_w) = D_\square(w) u_1$ and $[T_0]\mathcal{X}_{a,\square}^y(z_w) = D_\square(w) u_2$.
+Hence left multiplication by $z_w$ preserves $\cB_\Pi$ and shifts the $\square$-coordinate of the right-hand side of~\eqref{eq:cross-row-eq} by
+\[
+  D_\square(w)\bigl(e(u_1, v_2) + e(u_2, v_1)\bigr) = D_\square(w)\, b(u,v) = D_\square(w) \pmod 2.
+\]
+Since the $r$ rows $D_\square$ are linearly independent over $\F_2$, the column vectors span $\F_2^r$, so the right-hand side of~\eqref{eq:cross-row-eq} is uniformly distributed on $\F_2^r$ as $g$ varies uniformly in $\cB_\Pi$ (when $\cB_\Pi \neq \emptyset$).
+
+For any fixed $\eta_0 > 0$, the number of vectors $F \in \F_2^m$ satisfying $\bigl|\sum_{w\in Z} (-1)^{F_w}\bigr| > \eta_0 M$ is at most $2 \cdot 2^m \exp(-\eta_0^2 M^2 / (2m)) \le 2^{m+1}\exp(-\eta_0^2 M/2)$ by Hoeffding's inequality ($m = 0$ is vacuous).
+Each such $F$ fixes $D' F \in \F_2^r$, which is matched by a fraction $2^{-r}$ of $\cB_\Pi$.
+Applying \Cref{lem:chebotarev-haar} to the necessary event $B_\Pi \subseteq \cB_\Pi$ where~\eqref{eq:cross-row-eq} admits such a biased $F$, and summing over all $\exp(o_{N_{\boxn}}(M))$ patterns in~\eqref{eq:cross-pattern-count}, the total proportion of biased columns in $\cM_{\mathrm{last}}$ is at most
+\[
+  \exp\bigl(-\eta_0^2 M/2 + o_{N_{\boxn}}(M)\bigr) + o_H(1),
+\]
+uniformly over all grids, backgrounds, and fibers with $s_C \le R$.
+For fixed $k, R, \eta_0, N_{\boxn}$, first average over random choices of $\cW$ from the old $K(C)$-fibers (distinct $F$-primes fail with probability $o_H(1)$ uniformly since each fiber has size $Y^{1-o(1)}$ by \Cref{lem:chebotarev-haar}), sum over all at most $2^{2R+4}$ backgrounds $(x_0, y_0)$, and average with the original sampling weights over all good grids, markings, and $K(C)$-fibers with $s_C \le R$.
+Since every $o_H(1)$ error term is uniform across these fibers, we may then take $\limsup_{H\to\infty}$, followed sequentially by $N_{\boxn} \to \infty$, $\eta_0 \downarrow 0$, and finally $R \to \infty$, establishing~\eqref{eq:cross-exp-zero} and hence~\eqref{eq:cross-contraction}.
+Iterating~\eqref{eq:cross-contraction} proves \Cref{prop:milestone-A}.
+\end{proof}
+
+\subsection{Elimination of Rank \texorpdfstring{$\ge 3$}{at Least 3} and Nilpotent Compression (Proof of \texorpdfstring{\Cref{prop:milestone-B}}{Proposition 2.2})}\label{subsec:nilpotent-compression}
+
+We now extract the complete structural consequences of \Cref{prop:milestone-A} in both the irreducible and reducible cases.
+
+\begin{proof}[Proof of \Cref{prop:milestone-B}]
+Discard the finite union of bad grids and the zero-density exceptional sets from \Cref{prop:first-layer-stats}(ii), \Cref{lem:reach-full}, and \Cref{prop:milestone-A} over all $T \in \mathcal{L}_{\mathrm{cand}}$.
+
+\paragraph{Case 1: $W = V_2 E$ is irreducible.}
+Suppose $r_\chi \ge 2$.
+By \Cref{lem:reach-full}, there is a maximal lattice $T \in \mathcal{L}_{\mathrm{cand}}$ and a primitive point $P \in \cP_T$ whose canonical mod-$2$ class $x$ satisfies $Q(x) = V$.
+Pick a second point $P' \in \cP_T$ such that $P, P'$ are linearly independent in $\cP_T / 2\cP_T$, with canonical mod-$2$ class $y$, and set $Q := Q(x,y) \subseteq V \oplus V$.
+By \Cref{prop:milestone-A}, $Q$ is totally isotropic for the non-degenerate alternating form $b$ on $V \oplus V$, so $\dim_{\F_2} Q \le 2$.
+Since $Q$ surjects onto the first factor $Q(x) = V$ (of dimension $2$), we have $\dim_{\F_2} Q = 2$ and $Q = \{(w, Nw) : w \in V\}$ for a unique $\Gamma$-equivariant linear map $N \in \End_\Gamma(V)$.
+The isotropy condition $b((w, Nw), (w', Nw')) = 0$ reads
+\[
+  e(w, Nw') + e(Nw, w') = \tr(N)\, e(w, w') = 0 \qquad (w, w' \in V),
+\]
+so $\tr(N) = 0$.
+If $N \in \{0, I\}$, then $P'$ or $P' + P$ (which is still primitive in $\cP_T$) would have zero ramification difference space, contradicting \Cref{lem:h1-canonical}(iii).
+Thus $N$ is a non-scalar trace-zero matrix in $M_2(\F_2)$, so $N^2 = \det(N) I$.
+If $\det(N) = 1$, replace $P'$ by $P' + P$, replacing $N$ by $N + I$ so that $(N+I)^2 = 0$ and $N + I \neq 0$.
+Hence we obtain
+\begin{equation}\label{eq:nilpotent-N}
+  N \neq 0, \qquad N^2 = 0, \qquad \im N = \ker N =: \ell_0,
+\end{equation}
+and picking any $u \in V \setminus \ell_0$ gives $e(u, Nu) = 1$ and $m_{s,y} = N m_{s,x}$ for all $s \in \cS$.
+
+Now suppose for contradiction that $r_\chi \ge 3$, and pick a third point $P'' \in \cP_T$ such that $P, P', P''$ are linearly independent in $\cP_T / 2\cP_T$, with canonical mod-$2$ class $z$.
+Applying the preceding paragraph to $(x,y)$ and $(x,z)$ gives trace-zero non-scalar operators $B, C \in \End_\Gamma(V)$ such that $m_{s,y} = B m_{s,x}$ and $m_{s,z} = C m_{s,x}$.
+Applying \Cref{prop:milestone-A} to $(y,z)$ gives $e(Bw, Cw') + e(Cw, Bw') = 0$ for all $w, w' \in V$.
+Because every trace-zero $2 \times 2$ matrix over $\F_2$ is self-adjoint for $e$ (as $e(Bw, v) + e(w, Bv) = \tr(B) e(w,v) = 0$), this simplifies to $e(w, (BC + CB)w') = 0$, hence $BC = CB$.
+However, the centralizer of any non-scalar matrix $B \in M_2(\F_2)$ is the $2$-dimensional algebra $\F_2[I, B]$, so $I, B, C$ are linearly dependent over $\F_2$.
+The corresponding nontrivial $\F_2$-linear combination of $P, P', P''$ is primitive in $\cP_T$ yet has zero ramification difference space, contradicting \Cref{lem:h1-canonical}(iii).
+Therefore $\Prob_{h(\chi)\le H}\{r_\chi \ge 3\} \to 0$.
+
+Finally, in the surviving $r_\chi = 2$ configuration~\eqref{eq:nilpotent-N}, \Cref{prop:first-layer-stats}(ii) ensures that both $\graph(N) \le V \oplus V$ and $\ell_0 = Q(y) \le V$ are cofavored.
+In a basis $\{Nu, u\}$ of $V$ (so $N = \bigl(\begin{smallmatrix} 0 & 1 \\ 0 & 0 \end{smallmatrix}\bigr)$), the invertible centralizer of $N$ in $\GL_2(\F_2)$ is $\{I, I + N\}$, so $\bar\rho(\Gamma) \subseteq \{I, I + N\}$.
+For any $g \in \Gamma$ with $\bar\rho(g) = I$, write $\rho(g) = I + 2B$.
+Since $\graph(N)$ is cofavored, $g$ fixes the mod-$2$ quotient of $(T \oplus T) + \frac{1}{2}\wt{\graph(N)}$ pointwise; acting on $(w, \wt{N}w)/2$ immediately yields
+\begin{equation}\label{eq:cofav-id}
+  (B \bmod 2) N = N (B \bmod 2), \qquad \text{whence } \det\rho(g) \equiv 1 \pmod 4.
+\end{equation}
+For any $g \in \Gamma$ with $\bar\rho(g) = I + N$, writing $\rho(g) = \bigl(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\bigr)$ (with $a,b,d$ odd and $c$ even), the action on the neighbor lattice $T' = T + \frac{1}{2}\wt{\ell_0}$ has matrix $\bigl(\begin{smallmatrix} a & 2b \\ c/2 & d \end{smallmatrix}\bigr)$; since $\ell_0$ is cofavored, the fixed space of $g$ on $T'/2T'$ must still have dimension $1$, forcing
+\begin{equation}\label{eq:cofav-unip}
+  c \equiv 2 \pmod 4.
+\end{equation}
+
+\paragraph{Case 2: $W = V_2 E$ is reducible.}
+By \Cref{lem:finite-lattices}(ii), $T = T_1 \oplus T_2$ is always pointwise maximal, $V = \F_2 e_1 \oplus \F_2 e_2$ has trivial $\Gamma$-action, and the two coordinate idempotents are integral in $\End_F(E_T)\otimes\Z_2$.
+Since twisting by $\chi$ is given by the central element $-1$, every twist $E_T^\chi$ retains the same imaginary quadratic endomorphism algebra $\End_F^0(E)$, so $E_T^\chi(F)\otimes\Q$ is a vector space over $\End_F^0(E)$ (hence $r_\chi$ is even) and the two coordinate point lattices $\cP_{T_1}, \cP_{T_2}$ in $\cP_T = \cP_{T_1} \oplus \cP_{T_2}$ each have $\Z_2$-rank $r_\chi / 2$.
+By Kummer naturality, the $\End_F(E_T^\chi)\otimes\Z_2$-equivariant $2$-adic Kummer map carries $\cP_T = \cP_{T_1} \oplus \cP_{T_2}$ into $\varprojlim_k S_k^\chi(T)$ (and since $E_T^\chi(F) \to (E_T^\chi(F)\otimes\Z_2)/2^m$ is surjective for every $m \ge 1$, every element of $\cP_{T_i}$ shares its mod-$2$ and mod-$4$ Kummer classes with an actual $F$-rational point and lifts to every $S_k^\chi(T)$, so \Cref{prop:milestone-A} applies verbatim to pairs in $\cP_{T_1} \times \cP_{T_2}$).
+In particular, the ramification readings of any primitive point $x \in \cP_{T_1}$ lie in $\F_2 e_1$ (hence $Q(x) = \F_2 e_1$ by \Cref{lem:h1-canonical}(iii)) and those of any primitive $y \in \cP_{T_2}$ have $Q(y) = \F_2 e_2$.
+For any such pair $(x,y)$, $Q(x,y) \subseteq \F_2(e_1, 0) \oplus \F_2(0, e_2)$ surjects onto both axes.
+Were $\dim_{\F_2} Q(x,y) = 2$, then $(e_1, 0)$ and $(0, e_2)$ would both lie in $Q(x,y)$, giving $b((e_1, 0), (0, e_2)) = e(e_1, e_2) = 1$, contradicting \Cref{prop:milestone-A}.
+Hence $Q(x,y) = \F_2(e_1, e_2)$ is the diagonal line.
+
+If $r_\chi \ge 4$, choosing two $\F_2$-independent primitive points $x_1, x_2 \in \cP_{T_1}$ and one primitive $y \in \cP_{T_2}$ forces the $\F_2$-coordinates of $m_s(x_1)$ and $m_s(x_2)$ along $e_1$ to both agree with that of $m_s(y)$ along $e_2$ up to constant shifts, so $x_1 + x_2$ has $Q(x_1 + x_2) = 0$, contradicting \Cref{lem:h1-canonical}(iii).
+Thus $\Prob_{h(\chi)\le H}\{r_\chi \ge 3\} = \Prob_{h(\chi)\le H}\{r_\chi \ge 4\} \to 0$.
+
+If $r_\chi = 2$, pick primitive points $x \in \cP_{T_1}$ and $y \in \cP_{T_2}$.
+Defining $N \in \End_\Gamma(V)$ by $N(e_1) = e_2$ and $N(e_2) = 0$, and setting $u := e_1 \in Q(x)$, we again have $m_{s,y} = N m_{s,x}$, $N^2 = 0$, and $e(u, Nu) = e(e_1, e_2) = 1$.
+Moreover, $Q(x + y) = \F_2(e_1 + e_2) \le V$ is cofavored by \Cref{prop:first-layer-stats}(ii).
+Writing the diagonal action of $g \in \Gamma$ on $T_1 \oplus T_2$ as $\operatorname{diag}(a_g, b_g)$ with $a_g, b_g \in \Z_2^\times$, triviality of $g$ modulo $2$ on $T + \frac{1}{2}\Z_2(e_1 + e_2)$ acts on $(e_1 + e_2)/2$ to force
+\begin{equation}\label{eq:reducible-mod4}
+  a_g \equiv b_g \pmod 4 \qquad (g \in \Gamma),
+\end{equation}
+so $\rho(g)$ is scalar modulo $4$ (and in particular $\det\rho(g) = a_g b_g \equiv 1 \pmod 4$, forcing $\sqrt{-1} \in F$).
+This completes the proof of \Cref{prop:milestone-B}.
+\end{proof}
+
+\begin{remark}[How a single real embedding bypasses the mod-$4$ engine]\label{rem:real-place}
+If $F$ admits even one real embedding, then $F$ contains no imaginary quadratic subfield (so $W$ is automatically irreducible) and complex conjugation $g \in \Gamma$ satisfies $g^2 = 1$, $\det\rho(g) = -1$, and $\tr\rho(g) = 0$.
+If $\bar\rho(g) = I$, then~\eqref{eq:cofav-id} gives the contradiction $-1 = \det\rho(g) \equiv 1 \pmod 4$.
+If $\bar\rho(g) = I + N$, then in the basis $\{Nu, u\}$ we have $d = -a$ and $a^2 + bc = 1$; since $a, b$ are odd, $a^2 \equiv 1 \pmod 8$ forces $8 \mid c$, contradicting~\eqref{eq:cofav-unip}.
+Thus a single real place already kills $r_\chi = 2$ (and similarly when $x^2 + y^2 = -1$ has no solution in $F$, cf.~\cite[Remark~1.19]{Smith25} and \cite[Example~3.4]{SmithII}).
+The remaining totally imaginary and CM cases---in which~\eqref{eq:cofav-id}, \eqref{eq:cofav-unip}, and~\eqref{eq:reducible-mod4} are all satisfiable---are precisely what require the mod-$4$ double-point machinery developed in \Cref{sec:mod4-surface,sec:global-preimage,sec:local-invariants,sec:commutators-contraction}.
+\end{remark}

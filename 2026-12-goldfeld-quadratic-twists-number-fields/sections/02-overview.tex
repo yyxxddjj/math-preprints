@@ -1,0 +1,154 @@
+\section{Technical Overview}\label{sec:overview}
+
+Before turning to the detailed constructions, we explain why existing mod-$2$ Selmer methods stall over totally imaginary fields or in the presence of complex multiplication and extra mod-$2$ automorphisms, introduce the four mechanisms that break this barrier, and assemble the top-level proof of \Cref{thm:rank-bound} from three milestone propositions.
+
+\subsection{Why the Mod-2 Barrier Persists in the Exceptional Cases}\label{subsec:barrier}
+
+For an elliptic curve $E/F$ and a $2$-adic isogeny model $E_T$ with $V = T/2T = E_T[2]$, the $2$-Selmer class of a rational point $P \in E_T^\chi(F)$ produces, at every good odd prime $s \in \cS$ ramified in $\chi$, a local ramification reading $m_s(P) = x(\tau_s) \in V^{F_s}$ where $\tau_s$ is a tame inertia generator.
+The differences of Galois conjugates of these vectors span the \emph{ramification difference subspace}
+\[
+  Q(x) = \langle \sigma m_s - \tau m_t : s,t \in \cS,\; \sigma,\tau \in G_F \rangle_{\F_2} \subseteq V,
+\]
+and analogously for a pair of classes $(x,y)$ we obtain the joint subspace $Q(x,y) \subseteq V \oplus V$.
+
+A first natural step is to apply a mod-$2$ cross Cassels--Tate pairing $f_k(x,y) = \CT(X_k, e(-,y)) \in \F_2$ between a $k$-th layer lift $X_k$ of $x$ and the mod-$2$ class $y$.
+As we prove in \Cref{sec:rank-two-reduction}, whenever $Q(x,y)$ is not totally isotropic for the alternating form
+\[
+  b\bigl((u_1,u_2),(v_1,v_2)\bigr) = e(u_1,v_2) + e(u_2,v_1),
+\]
+box differences of $f_k(x,y)$ over $(k+2)$-dimensional prime hypercubes fluctuate equidistributedly via nested inertia commutators, forcing the expectation of $k$-liftable pairs to contract by $1/2$ at each step.
+Consequently, outside a zero-density set of twists, every pair of actual points satisfies $b|_{Q(x,y)} = 0$.
+
+When $r_\chi \ge 3$, simple $2 \times 2$ linear algebra over $\F_2$ shows that three independent points cannot have pairwise isotropic joint graphs without producing a primitive linear combination with zero ramification difference space, which is impossible.
+When $r_\chi = 2$ and $V_2 E$ is irreducible, moving along a chain of cofavored isogenies yields a maximal lattice $T$ on which $Q(x) = V$ and $Q(x,y) = \{(v, Nv) : v \in V\}$ for a unique nonzero nilpotent $\F_2$-endomorphism $N \in \End_{G_F}(V)$ with $N^2 = 0$; when $V_2 E$ is reducible, $T = T_1 \oplus T_2$ and $Q(x,y)$ is the diagonal line, again expressed as $m_{s,y} = N m_{s,x}$ with $N^2 = 0$ and $e(u, Nu) = 1$ for some $u \in Q(x)$.
+
+Here is where previous approaches hit a wall:
+\begin{itemize}
+  \item If $F$ admits a real embedding, complex conjugation $g \in G_F$ is an involution of determinant $-1$ and trace $0$. The cofavored constraints on $\graph(N)$ and $\ker N$ force either $\det\rho(g) \equiv 1 \pmod 4$ (when $\bar\rho(g) = I$) or $8 \mid c$ contradicting $c \equiv 2 \pmod 4$ for the lower-left matrix entry $c$ of $\rho(g)$ in the basis $\{Nu, u\}$ (when $\bar\rho(g) = I + N$; see \Cref{rem:real-place}). Thus a single real place eliminates rank $2$ immediately.
+  \item More generally, if $x^2 + y^2 = -1$ has no solution in $F$ and $F$ contains no imaginary quadratic subfield, no elliptic curve over $F$ can satisfy the cofavored constraints~\cite[Remark~1.19]{Smith25}.
+  \item Over $F = \Q(i)$ (or any totally imaginary field in which $-1$ is a sum of two squares), or when $E$ has CM over $F$, the nilpotent relation $m_{s,y} = N m_{s,x}$ is completely compatible with every mod-$2$ Galois constraint and every mod-$2$ Cassels--Tate pairing. In particular, in any box difference of a mod-$2$ pairing between $x$ and $y$, the two endpoint terms carry $e(u, Nu) + e(Nu, u) = 1 + 1 = 0 \pmod 2$ and cancel identically.
+\end{itemize}
+
+\subsection{Four Key Mechanisms}\label{subsec:mechanisms}
+
+To break this mod-$2$ cancellation, we keep track of one additional $2$-adic bit simultaneously for both points, working modulo $4$ with $\pi = -2$.
+
+\paragraph{Mechanism 1: Maximal isogeny lattices and cross-pairing compression (\Cref{sec:prelim,sec:rank-two-reduction}).}
+We first internalize and execute in characteristic $2$ the maximal-lattice framework and cross Cassels--Tate contraction.
+This eliminates $r_\chi \ge 3$ unconditionally for all $E/F$ and compresses every positive-density rank-$2$ configuration to the single relation $m_{s,y} = N m_{s,x}$ with $N^2 = 0$, $e(u,Nu) = 1$, and a commuting mod-$4$ lift $L \in \End(T/4)$ satisfying $[L, \rho(g)] \equiv 0 \pmod 4$ for all $g \in G_F$ (\Cref{lem:commuting-L}).
+Notice that $\chi_{\cyc} = \det\rho \bmod 4$ may still be nontrivial when $F(E_T[2]) = F(\sqrt{-1}) \neq F$; every subsequent cohomological identity is proved retaining $\chi_{\cyc} \bmod 4$.
+
+\paragraph{Mechanism 2: The mixed isogeny surface $A_U$ and second-bit sampling (\Cref{sec:mod4-surface}).}
+From $L$ we form the enlarged lattice
+\[
+  U := \bigl\{ (a,b)/\pi \in V_2 E^2 : a,b \in T,\; b \equiv L a \pmod\pi \bigr\},
+\]
+corresponding to the abelian surface $A_U = E_T^2 / \graph(N)$.
+Because $[L,\rho(g)] \equiv 0 \pmod 4$, the quotient $U/\pi U$ is canonically isomorphic as a $G_F$-module to $V \oplus V$ via $(a,b)/\pi \mapsto (a\bmod\pi,\; (b-La)/\pi\bmod\pi)$.
+We show explicitly that the dual lattice $U^\vee$ is isomorphic (after rescaling and swapping factors) to $U$, so $U$ is maximal among \emph{all} mixed lattices in $V_2 E^2$ and Smith's first-layer statistics apply directly to $A_U[2^\infty]$ without requiring a principal polarization.
+Every pair $(X_2, Y_2)$ of mod-$4$ Kummer cocycles satisfying $Y_2 \equiv N X_2 \pmod\pi$ defines a first-layer Selmer class $\xi = (X_2, Y_2)/\pi \bmod \pi U \in S_1^\chi(U)$.
+Normalizing $L \mapsto L + \pi D$ ensures $(u,0) \in Q(\xi)$, so first-layer equidistribution produces $(k+2)$-tuples of completely split large primes $P = \{1,\dots,k\}, a, b$ where $m_j(\xi) = 0$ ($j\in P$) and $m_a(\xi) = m_b(\xi) = (u,0)$---enforcing the \emph{exact mod-$4$ relation} $Y_2(\tau) \equiv L X_2(\tau) \pmod 4$ at every marked prime.
+We then test liftability from layer $k$ to layer $k+2$ via the $\Z/4$-valued Cassels--Tate pairing $f \in \Z/4$ associated to $0 \to M_2^\chi \xrightarrow{\pi^k} M_{k+2}^\chi \to M_k^\chi \to 0$.
+
+\paragraph{Mechanism 3: Group-ring scaling, global $\mu_4$-preimage $\eta$, and the two critical signs (\Cref{sec:global-preimage,sec:local-invariants,sec:commutators-contraction}).}
+To avoid losing a power of $\pi$ during corner completion, we enforce local Kummer conditions at moving primes only up to layer $k$, while recording weak global lifts $X_n, Y_n$ to layer $n = k+1$ with fixed local error classes at core places $C$.
+Packaging mixed differences over a $(k+2)$-dimensional prime hypercube into the group ring
+\[
+  R_D = (\Z/4)[t_i : i \in D] / (t_i^2 - \pi t_i)
+\]
+via integral rescaling $\mathcal{X} = X + t_b Z = \sum_{I\subseteq D} t_I \pi^{1-|I|} \Delta_I \wt{X}(0)$ preserves the crucial quadratic overlap relation $t_i^2 = \pi t_i$.
+On a fixed reference column $\fb_0$, we complete $H_0 = (Y - LX)/\pi \bmod \pi$ to a $1$-cocycle and solve $d\alpha = B_2 := \pi^{-1}[T_*](X \cup_* Y) \bmod\pi$ with $\alpha$ unramified at $\fb_0$.
+Using the commuting homotopy $\kappa$ and the invariant quadratic form $q$ on $\ov{R}_P$, we construct an explicit global $\mu_4$-valued $2$-cochain $\eta$ (\Cref{thm:global-preimage}) whose differential equals $[T_* t_b](d_{**}\mathcal{X} \cup_{**} \mathcal{Y})$ identically even for non-trivial $\chi_{\cyc} \bmod 4$.
+
+Local invariant evaluation then produces a remarkable two-sign conspiracy:
+\begin{enumerate}
+  \item At core places $C$ and all old ramified primes $q_j$, the local invariants vanish identically (at old primes, active-face cancellation leaves genuine linear overlap terms with $t_B d$, which we compute explicitly and prove unramified).
+  \item At the new final prime $\fb_1$, after subtracting the unramified restriction, the residual $2$-cocycle factors through the abelian tame quotient $(\Z/4)^2 = \langle \bar g \rangle \times \langle \bar\tau \rangle$ and vanishes on both axes. Because the active inertia acts as $\rho_{\act}(\tau) = -I$ (the \textbf{first critical sign}), the commutator $\gamma_v(g,\tau) - \gamma_v(\tau,g)$ evaluates to $\pi\Phi(g) \pmod 4$, where
+  \[
+    \Phi(g) = (\tr L / 2)\, e(h(g), u) + e(u, h_H(g)) + \bigl(1 + \ell(c(g))\bigr)\ell(h(g)) + \alpha(g) \pmod 2.
+  \]
+  \item Acting on the left by the nested inertia commutator $s_w = [\tau_k, [\dots, [\tau_1, \tau_a]\dots]]$ of an old box vertex $w$ shifts $h \mapsto h + u D_\square(w)$ and leaves $h_H, c$ unchanged. Although $\alpha(s_w) = 0$ (using $q(T_0) = 2^{k-1} \equiv 0 \pmod 2$ for $k \ge 3$), the cocycle relation $d\alpha = B_2$ forces a nontrivial quadratic shift $\alpha(s_w g) - \alpha(g) = B_2(s_w, g) = D_\square(w)\ell(c(g))$ (the \textbf{second critical sign}). Plugging both shifts into $\Phi(g)$ cancels $\ell(c(g))$ identically:
+  \[
+    \Phi(s_w g) - \Phi(g) = \bigl(1 + \ell(c(g))\bigr) D_\square(w) + \ell(c(g)) D_\square(w) = D_\square(w) \pmod 2.
+  \]
+\end{enumerate}
+
+\paragraph{Mechanism 4: Haar-averaged prime extensions, corner-completion closure, and two-bit Hoeffding contraction (\Cref{sec:commutators-contraction}).}
+Because $\Phi(g)$ involves the $2$-cochain $\alpha$ and is not conjugacy-invariant in the bounded-degree central Galois extension $\Omega_\Pi/K$, we sample prime extensions by pairing each $K$-prime $\fq_b$ in the prescribed $K(C)$-fiber with a Haar-random $h \in G_K$, which weights every element of each Frobenius conjugacy class equally.
+Over an $N_{\boxn}^{k+1}$-vertex old grid $\cW$, corner completion limits the total number of realizable support patterns $\Pi = (Y_1,\dots,Y_{L_{\mathrm{fine}}})$ to $\exp(o_{N_{\boxn}}(M))$.
+Fixing a common reference column $\fb_0$ for each pattern $\Pi$ defines $\Omega_\Pi/K$ without circularity, and writing $f = l + 2d \in (\Z/4)^m$ separates the mod-$2$ bit $l$ (at most $2^{m-r}$ solutions) from the upper bit $d$, where $\Phi(g) = D' d + c_l$ hits any given $d$ with probability $2^{-r}$.
+A Hoeffding union bound over bad upper bits $d$ combines with effective Chebotarev under~\cite{OpenAI-ERH26} and~\cite{GM19} to force $A_{k+2}(H) \le \frac{1}{2}A_k(H) + o_k(1)$.
+
+\subsection{Architecture and Top-Down Proof of \texorpdfstring{\Cref{thm:rank-bound}}{Theorem 1.1}}\label{subsec:top-down}
+
+The modular architecture of the proof is summarized in \Cref{fig:architecture}, built around three milestone propositions.
+
+\begin{figure}[htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    node distance=0.85cm and 0.85cm,
+    box/.style={draw=ink, thick, rounded corners=3pt, fill=ink!6, align=center, inner sep=6pt, font=\small, minimum width=4.1cm},
+    core/.style={draw=wine, thick, rounded corners=3pt, fill=wine!7, align=center, inner sep=6pt, font=\small, minimum width=4.3cm},
+    final/.style={draw=pine, very thick, rounded corners=3pt, fill=pine!8, align=center, inner sep=6pt, font=\small, minimum width=4.6cm}
+  ]
+    \node[box] (prelim) {\textbf{\Cref{sec:prelim}}\\Maximal lattices, strong\\unpacking, 1st-layer stats};
+    \node[box, right=of prelim] (propA) {\textbf{\Cref{prop:milestone-A} (\Cref{sec:rank-two-reduction})}\\Mod-$2$ cross CT pairing\\forces $b|_{Q(x,y)} = 0$};
+    \node[box, right=of propA] (propB) {\textbf{\Cref{prop:milestone-B} (\Cref{sec:rank-two-reduction})}\\$r_\chi \ge 3$ zero density;\\$r_\chi = 2 \Rightarrow m_{s,y} = N m_{s,x}$};
+
+    \node[core, below=1.05cm of prelim] (surface) {\textbf{\Cref{sec:mod4-surface}}\\Commuting $L \bmod 4$,\\mixed surface $A_U$, pairing $f \in \Z/4$};
+    \node[core, below=1.05cm of propA] (preimage) {\textbf{\Cref{sec:global-preimage,sec:local-invariants}}\\Global $\mu_4$-preimage $\eta$,\\old-prime overlaps, $\Phi(g)$ at $\fb_1$};
+    \node[core, below=1.05cm of propB] (propC) {\textbf{\Cref{prop:milestone-C} (\Cref{sec:commutators-contraction})}\\Commutators + Chebotarev:\\$A_{k+2}(H) \le \frac{1}{2}A_k(H) + o_k(1)$};
+
+    \node[final, below=1.05cm of surface, xshift=1.4cm] (thm1) {\textbf{\Cref{thm:rank-bound}}\\$\Pr\{r_\chi \ge 2\} \to 0$ \& uniform $\Exp[e^{tr_\chi}]$\\(conductor, $\Norm\fd$, $\Norm_{\min}$)};
+    \node[final, below=1.05cm of propC, xshift=-1.4cm] (thm2) {\textbf{\Cref{thm:main,thm:cm-cubic,prop:38b1}}\\Exact $r_\chi = a_\chi = b_\chi$, moments,\\CM groups, \texttt{38B1} over $\Q(i)$};
+
+    \draw[-{Latex[length=2.3mm]}, thick] (prelim) -- (propA);
+    \draw[-{Latex[length=2.3mm]}, thick] (propA) -- (propB);
+    \draw[-{Latex[length=2.3mm]}, thick] (propB.south) -- ++(0,-0.48) -| (surface.north);
+    \draw[-{Latex[length=2.3mm]}, thick] (surface) -- (preimage);
+    \draw[-{Latex[length=2.3mm]}, thick] (preimage) -- (propC);
+    \draw[-{Latex[length=2.3mm]}, thick] (propC.south) -- ++(0,-0.42) -| (thm1.north);
+    \draw[-{Latex[length=2.3mm]}, thick] (propB.east) -- ++(0.35,0) |- ($(propC.south east)+(0.35,-0.42)$) -| (thm1.north);
+    \draw[-{Latex[length=2.3mm]}, thick] (thm1) -- (thm2);
+  \end{tikzpicture}}
+  \caption{Dependency structure of the proof. The top row (\Cref{sec:prelim,sec:rank-two-reduction}) eliminates rank $\ge 3$ and isolates the nilpotent mod-$2$ relation via mod-$2$ cross pairings. The middle row (\Cref{sec:mod4-surface,sec:global-preimage,sec:local-invariants,sec:commutators-contraction}) executes the mod-$4$ double-point contraction on the mixed isogeny surface $A_U$. The bottom row (\Cref{sec:applications}) transfers the bounds to standard orderings and extracts the arithmetic and analytic consequences.}
+  \label{fig:architecture}
+\end{figure}
+
+We state the three milestones here in the exact form proved in \Cref{sec:rank-two-reduction,sec:commutators-contraction}.
+Here $h(\chi) := \prod_{s \in \cS} \Norm s$ denotes the height outside the fixed finite set $\Sigma$ (defined in \Cref{subsec:maximal-lattices}), and $A_k(H)$ denotes the normalized expectation of $k$-liftable mod-$4$ cocycle pairs $(X_2, Y_2)$ realizing a fixed tuple of nilpotent data $(T, N, L, u, Q)$ on the event that $T$ is maximal and the twist lies in a good grid (\Cref{subsec:ct-mod4}).
+
+\begin{proposition}[Milestone A: Mod-2 Cross-Pairing Isotropy, proved in \Cref{sec:rank-two-reduction}]\label{prop:milestone-A}
+For every maximal-candidate lattice $T \subset V_2 E$, outside a zero-density subset of twists ordered by $h(\chi) \le H$, whenever $T$ is maximal every pair of $F$-rational points on $E_T^\chi$ has joint ramification difference space $Q(x,y) \subseteq V \oplus V$ satisfying $b|_{Q(x,y)} = 0$.
+\end{proposition}
+
+\begin{proposition}[Milestone B: Elimination of Rank $\ge 3$ and Nilpotent Compression, proved in \Cref{sec:rank-two-reduction}]\label{prop:milestone-B}
+Assuming \Cref{prop:milestone-A}, we have $\lim_{H\to\infty} \Prob_{h(\chi)\le H}\{r_\chi \ge 3\} = 0$.
+Moreover, outside a zero-density subset of twists ordered by $h(\chi) \le H$, every twist $\chi$ with $r_\chi = 2$ admits one of finitely many tuples $(T, N, u)$ (with $T$ maximal, $N \in \End_{G_F}(V)$ satisfying $N^2 = 0$, and $u \in V$ satisfying $e(u, Nu) = 1$) and two primitive points in $\cP_T$ whose canonical mod-$2$ ramification readings satisfy $m_{s,y} = N m_{s,x}$ for all $s \in \cS$ with $u \in Q(x)$, together with the cofavored mod-$4$ constraints ensuring a commuting lift $L \in \End(T/4)$ of $N$.
+\end{proposition}
+
+\begin{proposition}[Milestone C: Mod-4 Double-Point Contraction, proved in \Cref{sec:commutators-contraction}]\label{prop:milestone-C}
+For each fixed tuple of nilpotent data $(T, N, L, u, Q)$ arising in \Cref{prop:milestone-B} and every fixed integer $k \ge 3$, the expectations $A_k(H)$ are uniformly bounded as $H \to \infty$ and satisfy
+\begin{equation}\label{eq:contraction-overview}
+  A_{k+2}(H) \le \frac{1}{2} A_k(H) + o_k(1) \qquad (H \to \infty).
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof of \Cref{thm:rank-bound} assuming \Cref{prop:milestone-B,prop:milestone-C}]
+Fix one of the finitely many tuples $(T, N, L, u, Q)$ produced by \Cref{prop:milestone-B}.
+By \Cref{prop:milestone-C}, $A_3(H) \le C_0$ uniformly in $H$, and iterating \eqref{eq:contraction-overview} over odd indices $k = 3, 5, 7, \dots$ gives
+\[
+  \limsup_{H\to\infty} A_{3 + 2j}(H) \le 2^{-j} \limsup_{H\to\infty} A_3(H) \le 2^{-j} C_0
+\]
+for every fixed integer $j \ge 0$, whence $\lim_{j\to\infty} \limsup_{H\to\infty} A_{3+2j}(H) = 0$.
+Every twist $\chi$ of rank $2$ realizing the tuple $(T,N,L,u,Q)$ contributes at least one pair of actual rational points whose mod-$4$ Kummer cocycles lift to $S_k^\chi(T)$ for \emph{every} $k \ge 3$ (see \Cref{sec:mod4-surface}).
+Summing over the finitely many tuples $(T,N,L,u,Q)$ and combining with $\Prob_{h(\chi)\le H}\{r_\chi \ge 3\} \to 0$ from \Cref{prop:milestone-B} yields
+\begin{equation}\label{eq:h-zero-density}
+  \lim_{H\to\infty} \Prob_{h(\chi)\le H}\{ r_\chi \ge 2 \} = 0.
+\end{equation}
+Moreover, every twist $\chi$ lies in $\{T \text{ is maximal}\}$ for at least one $T \in \mathcal{L}_{\mathrm{cand}}$ (so $\bigcup_{T \in \mathcal{L}_{\mathrm{cand}}} \{T \text{ is maximal}\}$ covers \emph{all} twists with $h(\chi) \le H$, including bad grids).
+On each maximal-lattice event we have $r_\chi \le \dim_{\F_2} S_1^\chi(T)$, and summing the unrestricted moment bounds~\eqref{eq:selmer-moments} of \Cref{prop:first-layer-stats}(i) over the finite set $\mathcal{L}_{\mathrm{cand}}$ yields $\sup_H \Exp_{h(\chi)\le H}[e^{t r_\chi}] < \infty$ for every fixed $t \in \R$ by choosing an integer $d$ with $d\log 2 > |t|$.
+Finally, as verified in \Cref{subsec:ordering-transfer}, the conductor norm $\Norm\ff(\chi)$, the relative discriminant norm $\Norm\fd(F_\chi/F)$, and the minimal integral representative norm $\Norm_{\min}([d])$ are all comparable up to bounded constants to $h(\chi)$, and all sample counts grow linearly in $H$ (by~\cite[Theorem~3.1]{Wood10} and~\cite[Proposition~8.1]{SmithII}).
+Hence both \eqref{eq:h-zero-density} and the uniform exponential moment bound transfer directly to all three orderings, proving \Cref{thm:rank-bound}.
+\end{proof}

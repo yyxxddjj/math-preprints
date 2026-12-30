@@ -1,0 +1,32 @@
+\section{Reproducible Finite Computational Checks}\label{app:computation}
+
+To provide an independent sanity check on the intricate mod-$4$ group-ring algebra, local $(\Z/4)^2$ signs, old-prime linear overlaps, nested commutators, $2 \times 2$ matrix constraints, and the explicit \texttt{38B1} arithmetic over $\Q(i)$, we accompany this paper with a self-contained Python~3 script \texttt{verify.py} using only the Python standard library.
+Running \texttt{python3 verify.py} (with standard assertions enabled, without \texttt{-O}) deterministically executes six suites of finite checks using fixed random seeds and prints a JSON summary.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{} >{\raggedright\arraybackslash}p{3.4cm} l >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    Check Suite & Seed / Mode & Sample Size & Verified Outcome \\
+    \midrule
+    Gaussian dyadic strata \& \texttt{38B1} (\Cref{prop:38b1}) & Exact & $1 \le j \le 5$ & Strata $[2,0,2,0,4,8]$; probs $1087/2172$, $2177/4344$, $23/32$; $P=(-3,1+4i)$ mod $5$ order $10$; $c_4=1$, $\Delta=-608$, nodes \\
+    \addlinespace[2pt]
+    Global $\mu_4$-preimage $d\eta$ (\Cref{thm:global-preimage}) & \texttt{387129} & $480$ simplices ($k=3,4,5$) & Exact match to~\eqref{eq:total-cup} with $\det\rho \in \{1,3\}$; values $\{0: 227,\; 2: 253\} \subset \Z/4$ \\
+    \addlinespace[2pt]
+    Local $(\Z/4)^2$ commutator (\Cref{prop:inv-b1}) & \texttt{387133} & $192 \times 4096$ triples & Full $2$-cocycle \& axis vanishing; exact match to~\eqref{eq:Phi-def} \& shift $+2\bmod 4$; values $\{0: 107,\; 2: 85\}$ \\
+    \addlinespace[2pt]
+    Old-prime linear overlaps (\Cref{prop:inv-old}) & \texttt{387990} & $384$ trials ($k=3,4,5$) & Exact match to~\eqref{eq:old-overlap-formula} via $t_i^2 = 2t_i$; $149/384$ nonzero top--linear overlap terms \\
+    \addlinespace[2pt]
+    Nested commutators in $\wt{G}_0$ (\Cref{lem:alpha-sw,prop:phi-shift}) & \texttt{387149} & $120$ trials ($60$ in / $60$ out) & Exact match to~\eqref{eq:Xbar-sw}, \Cref{lem:alpha-sw}, \eqref{eq:B2-sw-g}, \eqref{eq:Phi-shift}; net shift $\{0: 60,\; 1: 60\}$ \\
+    \addlinespace[2pt]
+    $M_2(\F_2)$ \& mod-$8$ involutions (\Cref{prop:milestone-B,rem:real-place}) & Exhaustive & $16$ / $4096$ matrices & $8$ isotropic graphs; $40$ jointly isotropic pairs; $0$ rank-$3$ triples; $48$ (id) \& $16$ (unip) involutions violate~\eqref{eq:cofav-id}--\eqref{eq:cofav-unip} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Summary of finite algebraic and arithmetic checks implemented in \texttt{verify.py}.}
+  \label{tab:verify}
+\end{table}
+
+\paragraph{Scope of computational verification.}
+These finite checks guard against sign errors, group-ring multiplication mistakes, missing linear overlap terms, and $2$-adic precision loss in the local and algebraic steps of the proof, and verify the arithmetic invariants of \texttt{38B1} over $\Q(i)$.
+They do \emph{not} verify the existence of global cochains, Selmer group distributions, effective Chebotarev error bounds, or asymptotic density limits, all of which are established exclusively by the mathematical proofs in \Cref{sec:prelim,sec:rank-two-reduction,sec:mod4-surface,sec:global-preimage,sec:local-invariants,sec:commutators-contraction,sec:applications}.
