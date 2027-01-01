@@ -1,0 +1,283 @@
+\section{Local Regulators and the \texorpdfstring{$p$}{p}-Adic Birch and Swinnerton-Dyer Formula}\label{sec:analytic-bsd}
+
+In this section we pass from the algebraic Kato leading-term formula (\Cref{thm:kato-leading}) to the analytic $p$-adic Birch and Swinnerton-Dyer leading-term formulas across all non-additive reduction types at odd primes~$p$, proving \Cref{thm:padic-bsd} in full.
+
+\subsection{Analytic \texorpdfstring{$p$}{p}-Adic \texorpdfstring{$L$}{L}-Functions and Unified Height Convention}\label{subsec:analytic-setup}
+
+Let $E/\Q$ have good or multiplicative reduction at the odd prime $p$.
+For good reduction, let $\alpha$ be a root of $X^2 - a_p X + p$ with $v_p(\alpha) < 1$ and put $\beta_0 := p/\alpha$.
+For multiplicative reduction, set $\alpha := a_p \in \{\pm 1\}$ and $\beta_0 := p/\alpha$.
+For a primitive finite character $\chi$ of $\Gamma$ of conductor $p^m > 1$, let $\tau_+(\chi) := \sum_{a \bmod p^m} \chi(a) \zeta_{p^m}^a$ be the Gauss sum.
+Normalized by our primitive real period $\Omega_Y$, the $S$-imprimitive $p$-adic $L$-function $\Lscr_{S,\alpha}$ is the unique distribution on $\Gamma$ of growth order at most $v_p(\alpha)$ (\cite[\S\S16.2--16.3]{Kato04}) satisfying
+\begin{equation}\label{eq:L-interp}
+  \Lscr_{S,\alpha}(\chi) = \frac{\tau_+(\chi)}{\alpha^m} \frac{L_S(E, \chi^{-1}, 1)}{\Omega_Y}
+  \quad (\operatorname{cond}(\chi) = p^m > 1),
+  \qquad
+  \Lscr_{S,\alpha}(1) = \frac{1 - \alpha^{-1}}{1 - \beta_0^{-1}} \frac{L_S(E, 1)}{\Omega_Y}.
+\end{equation}
+We write $\Lscr_\alpha := \Lscr_{S,\alpha} \cdot \prod_{q \in S_f \setminus \{p\}} P_{E,q}(\bar q^{-1}/q)^{-1}$ for the $p$-adic $L$-function with all auxiliary Euler factors away from $p$ restored (still normalized by $\Omega_Y$; note $P_{E,q}(q^{-1}) = e_q \neq 0$).
+
+We fix the height convention $h_\alpha$ uniformly as follows.
+In the Selmer complex $\widetilde{C}^\bullet(G_{\Q,S}, V)$ and its dual $\widetilde{C}^\bullet(G_{\Q,S}, W)$ (using the local conditions $D^+_\alpha(V)$ and $D^+_\alpha(W)$ below, with differential $d(a, b, h) = (da, db, f(a) - g(b) - dh)$ and compactly supported trace assigning $+\inv_p$ to positive local insertions $(0, h)$), define $h_\alpha(x, y)$ by taking the negative Bockstein $-\partial_{\widetilde{C}}(y)$ of the second variable, forming the Selmer cup product $x \smile (-\partial_{\widetilde{C}}(y))$ with $x$ first, taking the compactly supported trace, and mapping $I/I^2 \to \Qp$ via $t \mapsto g_\gamma = \log_p \chi_{\cyc}(\gamma)$.
+We write $\overline{h}_\alpha := g_\gamma^{-1} h_\alpha$ for the coordinate in the basis $t$ of $I/I^2$.
+For $P_1, \dots, P_r$ a $\Z$-basis of $M = E(\Q)_{\tf}$, set $R_\alpha := \det(h_\alpha(P_i, j P_j))_{1 \le i,j \le r}$, and in split multiplicative reduction let $R_{\norm} := \det(h_{\norm}(P_i, j P_j))$ be the determinant of the Schur complement along the extra Tate direction (with empty determinant $1$ when $r = 0$).
+
+\begin{remark}[Sign comparison with Benois's Hodge height]\label{rem:benois-sign}
+Benois~\cite[\S3.2.1, (67)--(69), and \S3.2.3, (82)]{Benois20} places the inverse-action connecting map $\partial^- = -\ell \smile -$ in the first variable, uses the opposite cone path sign ($h \mapsto -h$), and normalizes $\inv_{\mathrm{Ben}}(\ell \smile \delta_{\Kum}(a)) = +\log_p(a)$~\cite[(117)]{Benois20}, whereas our arithmetic Brauer invariant~\cite[(2.10)]{OpenAI-ATC-XVA} satisfies $\inv_p(\ell \smile \delta_{\Kum}(a)) = -\log_p(a)$ (so $\inv_p = \epsilon\, \inv_{\mathrm{Ben}}$ with $\epsilon = -1$).
+Using skew-symmetry of Selmer heights~\cite[Theorem~3.2.4]{Benois20} and the proven comparisons $h^{\mathrm{norm}} = h^{\mathrm{spl}} = h^{\mathrm{Hodge}} = -h^{\mathrm{sel}}$ of~\cite[Theorem~5.2.2, Proposition~6.2.3, and Theorem~6.3.3]{Benois20} (avoiding the misprinted middle term of~\cite[Corollary~6.3.4]{Benois20}, which contradicts the cited theorems), we have
+\[
+  h_\alpha(x, y) = \tr\bigl(x \smile (-\partial^- y)\bigr)
+  = \epsilon\, \tr_{\mathrm{Ben}}(x \smile \partial^- y)
+  = -\epsilon\, h^{\mathrm{sel}}_{\mathrm{Ben}}(x, y)
+  = \epsilon\, h^{\mathrm{Hodge}}_{\mathrm{Ben}}(x, y).
+\]
+Thus, in non-exceptional reductions with our arithmetic Brauer invariant ($\epsilon = -1$), $h_\alpha = -h^{\mathrm{Hodge}}_{\mathrm{Ben}}$; substituting Benois's Hodge determinant into~\eqref{eq:intro-padic-bsd} simply multiplies the right-hand side by $(-1)^r$.
+In our unified height convention $h_\alpha$, no extra $(-1)^r$ appears in~\eqref{eq:intro-padic-bsd}.
+\end{remark}
+
+\subsection{Good Reduction: Analytic Kernel and Two-Endpoint Selmer Calibration}\label{subsec:good-red}
+
+Assume $E$ has good reduction at the odd prime $p$, and fix a root $\alpha$ of $X^2 - a_p X + p$ with $v_p(\alpha) < 1$ (covering both the unit root in ordinary reduction and both roots in supersingular reduction, including $p = 3$ with $a_3 = \pm 3$).
+Let $C/\Qp$ be a finite extension containing $\alpha$ and $\beta_0 = p/\alpha$, and let $\HH$ be the $C$-valued distribution algebra on $\Gamma$ (analytic functions on the open unit disk).
+
+Let $\nu_\alpha \in \Dcris(V) \otimes_{\Qp} C$ be the $\varphi$-eigenvector of eigenvalue $\alpha/p$ normalized by $\omega(\nu_\alpha) = 1$, let $D^+_\alpha(V) \subset \Drig(V)$ be the associated saturated rank-$1$ $(\varphi,\Gamma)$-submodule, let $D^+_\alpha(W) := D^+_\alpha(V)^\perp \subset \Drig(W)$ be its orthogonal annihilator (with $\Dcris(D^+_\alpha(W)) = \Ann(\nu_\alpha)$), and write $D^-_\alpha$ for the corresponding quotients.
+By purity and \Cref{thm:abelian-elliptic}(ii) (checking Benois's conditions S) and N2*) of~\cite[\S0.5.2 and \S6.3.1]{Benois20}), the local cohomology maps $H^1(\Qp, D^+_\alpha(V)) \to H^1_f(\Qp, V)$ and $H^1(\Qp, D^+_\alpha(W)) \to H^1_f(\Qp, W)$ are isomorphisms, and $H^0(\Qp, D^-_\alpha) = H^2(\Qp, D^+_\alpha) = 0$ on both sides.
+
+Let $\mathfrak{L}_W$ be Perrin-Riou's $p$-adic regulator map on $H^1_{\Iw}(\Qp, W)$ (extended $\HH$-linearly to $H^1_{\Iw,\an}(\Drig(W))$), and define $\Col_\alpha(y) := \langle \mathfrak{L}_W(y), \nu_\alpha \rangle_{\mathrm{dR}}$ (projected onto the trivial tame component, preserving the trace normalization~\eqref{eq:shapiro-spec}).
+
+\begin{lemma}[Interpolation and analytic kernel of $\Col_\alpha$]\label{lem:good-col}
+\leavevmode
+\begin{enumerate}
+  \item For every $y \in H^1_{\Iw}(\Qp, W)$ (and hence $\HH$-linearly on $H^1_{\Iw,\an}(\Drig(W))$), we have the interpolation formulas
+  \begin{equation}\label{eq:col-interp}
+    \Col_\alpha(y)(1) = \frac{1 - \alpha^{-1}}{1 - \beta_0^{-1}} \exp_\omega^*(y_0),
+    \qquad
+    \Col_\alpha(y)(\chi) = \frac{\tau_+(\chi)}{\alpha^m} \exp_\omega^*(y_\chi)
+    \quad (\operatorname{cond}(\chi) = p^m > 1),
+  \end{equation}
+  and $\Col_\alpha(\loc_p Z_Y) = \Lscr_{S,\alpha}$ in $\Frac(\HH)$.
+  \item The analytic Iwasawa cohomology of the positive submodule lies in the kernel of $\Col_\alpha$:
+  \begin{equation}\label{eq:col-kernel}
+    \Col_\alpha\bigl(H^1_{\Iw,\an}(D^+_\alpha(W))\bigr) = 0.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), $W$ has Hodge--Tate weights $0, 1$ and Frobenius eigenvalues of complex absolute value $p^{-1/2}$, so condition~$(\dagger)$ of Loeffler--Zerbes~\cite[p.~36]{LZ14} holds (no trivial quotient and no eigenvalue $1$ or $p^{-1}$).
+Since $\nu_\alpha$ has eigenvalue $\alpha/p$, the quotient $\Dcris(W)/\Ann(\nu_\alpha)$ has eigenvalue $p^{-1}/(\alpha/p) = \alpha^{-1}$.
+For $j = 0$ and even $\chi$, $p^m / \tau_+(\chi^{-1}) = \tau_+(\chi)$, so~\cite[Lemma~B.4 and Theorem~B.5(a)]{LZ14} give~\eqref{eq:col-interp} (scaling once by $\pm 1$ if needed to match the invariant sign in~\eqref{eq:dual-exp-def}).
+For growth order,~\cite[Proposition~4.8]{LZ14} applied to the zero subspace in supersingular reduction yields growth order at most $1/2 = v_p(\alpha)$ for the entire vector-valued regulator (including $p=3$, $a_3 = \pm 3$), and growth order $0$ for the unit root in ordinary reduction.
+Choosing a nonzero denominator $d \in \Lambda$ so that $d Z_Y \in H^1(G_{\Q,S}, \WW)$, multiplying by the bounded element $d$ preserves the growth class $\Hscr_{1,C}$ ($|a_n|_p = o(n)$).
+Because $\Col_\alpha(\loc_p(d Z_Y))$ and $d \Lscr_{S,\alpha}$ agree at all sufficiently deep finite characters by~\eqref{eq:kato-interp},~\eqref{eq:L-interp}, and~\eqref{eq:col-interp}, uniqueness in $\Hscr_{1,C}$ (\cite[Remark~16.3(1)]{Kato04}) forces $\Col_\alpha(\loc_p(d Z_Y)) = d \Lscr_{S,\alpha}$, and dividing by $d$ gives $\Col_\alpha(\loc_p Z_Y) = \Lscr_{S,\alpha}$.
+
+For~(ii), set $D := \Drig(W)$, $D_+ := D^+_\alpha(W)$, $U := \Dcris(D_+) = \Ann(\nu_\alpha)$, and $Q := \Frac(\HH)$.
+Because $\Lambda[1/p]$ is a regular $1$-dimensional domain and $\HH$ is torsion-free over it, $\HH$ is flat over $\Lambda[1/p]$, so Pottharst's theorem~\cite[Theorem~2.8.2(ii), (v)]{Benois20} yields
+\[
+  \HH \otimes_{\Lambda} H^1_{\Iw}(\Qp, T') \simeq H^1_{\Iw,\an}(D),
+  \qquad
+  \rank_{\HH} H^1_{\Iw,\an}(D_+) = 1.
+\]
+By~\cite[Theorem~3.3(2)]{Nakamura14}, $H^1_{\Iw,\an}(D_+) \to H^1_{\Iw,\an}(D)$ is injective in $\psi = 1$ coordinates.
+Both $D_+$ and $D$ are crystalline with $\Fil^{-1}$ equal to the entire space, and no $\varphi$-eigenvalue of $D$ (hence none of $D_+$) is an integral power of $p$ by the Weil bound.
+Therefore the exceptional terms in Nakamura's~\cite[Lemma~3.18]{Nakamura14} vanish for both $D_+$ and $D$, and the differential equations and big exponential maps $\Omega_{D_+,1}, \Omega_{D,1}$ of~\cite[Definition~3.19 and Remark~3.20]{Nakamura14} commute with the inclusion $D_+ \hookrightarrow D$:
+\[
+  \begin{array}{ccc}
+    \HH \otimes_C U & \xrightarrow{\ \Omega_{D_+,1}\ } & H^1_{\Iw,\an}(D_+)/\tor \\
+    \downarrow & & \downarrow \\
+    \HH \otimes_C \Dcris(W) & \xrightarrow{\ \Omega_{D,1}\ } & H^1_{\Iw,\an}(D)/\tor.
+  \end{array}
+\]
+By~\cite[Definition~3.19 and Theorem~3.21]{Nakamura14}, the top horizontal arrow is injective, hence becomes an isomorphism after tensoring with $Q$.
+On the bottom row,~\cite[Hypothesis~4.5 and Theorem~4.6]{LLZ11} give $\mathfrak{L}_W \circ \Omega_{D,1} = \pm (\log(1+t)/g_\gamma)\, \id$ over $Q$.
+Thus $\mathfrak{L}_W$ maps $H^1_{\Iw,\an}(D_+)$ into $Q \otimes_C U = Q \otimes_C \Ann(\nu_\alpha)$, so pairing with $\nu_\alpha$ vanishes in $Q$.
+Since $\HH \subset Q$ is torsion-free,~\eqref{eq:col-kernel} holds in $\HH$ (never dividing by $\log(1+t)$ at finite characters).
+\end{proof}
+
+\begin{lemma}[Two-endpoint Selmer cup calibration]\label{lem:two-endpoint}
+Let $\widetilde{C}^\bullet$ denote the Selmer complex with differential $d(a, b, h) = (da, db, f(a) - g(b) - dh)$, where $f$ is global restriction and $g$ is the local inclusion of the orthogonal positive submodules $D^+_\alpha(V)$ and $D^+_\alpha(W)$ (placed in a common local complex $K^\bullet$ as in~\cite[\S3.1.4 and Theorem~3.1.5]{Benois20}).
+For $(a, b, h) \in \widetilde{C}^i(V)$ and $(a', b', h') \in \widetilde{C}^j(W)$, the two cup products into $K^{i+j}(\Qp(1))$ defined by
+\begin{align*}
+  (a, b, h) \smile_1 (a', b', h') &:= \bigl(a \smile a',\; h \smile g(b') + (-1)^i f(a) \smile h'\bigr), \\
+  (a, b, h) \smile_2 (a', b', h') &:= \bigl(a \smile a',\; h \smile f(a') + (-1)^i g(b) \smile h'\bigr)
+\end{align*}
+are chain maps and are chain homotopic via $H((a, b, h), (a', b', h')) := (0, -(-1)^i h \smile h')$.
+In particular:
+\begin{enumerate}
+  \item If a class $y_0 \in H^1(\widetilde{C}^\bullet(W))$ lifts to $y$ globally and $y^+$ in $H^1_{\Iw,\an}(D^+_\alpha(W))$ satisfying $f(y) - g(y^+) = t v$ in cohomology (with $v_0 = v \bmod t$), then for every $x \in H^1(\widetilde{C}^\bullet(V))$,
+  \begin{equation}\label{eq:selmer-local-row}
+    \overline{h}_\alpha(x, y_0) = +\inv_p\bigl(\loc_p(x) \smile v_0\bigr) = \log_\omega(x)\, \exp_\omega^*(v_0).
+  \end{equation}
+  \item If $x \in K_p(V)$ is strict (represented by $(a, 0, h)$ with $b = 0$), then for every $z \in H^1(\widetilde{C}^\bullet(W))$,
+  \begin{equation}\label{eq:selmer-strict-row}
+    \overline{h}_\alpha(x, z) = \frac{\beta(z)(x)}{t}.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+This is Benois's~\cite[(27) and Proposition~1.2.2]{Benois20} at parameters $0$ and $1$ after reversing all path signs to match $d_K(a,h) = (da, \res(a) - dh)$.
+Direct verification using $g(b) \smile g(b') = 0$ (orthogonality of $D^+_\alpha(V)$ and $D^+_\alpha(W)$) shows that both $\smile_1$ and $\smile_2$ commute with $d_K$, and that
+\[
+  \bigl(d_K H + H(d \otimes 1 + (-1)^i \otimes d)\bigr)\bigl((a,b,h), (a',b',h')\bigr)
+  = \bigl(0,\, h \smile (g(b') - f(a')) + (-1)^i (f(a) - g(b)) \smile h'\bigr),
+\]
+which equals $\smile_1 - \smile_2$.
+For~(i), choose a local $0$-cochain $h_y$ modulo $t^2$ so that $f(y) - g(y^+) - dh_y = t v$ at the cochain level; then $-\partial_{\widetilde{C}}(y_0)$ is represented by $(0, 0, -v_0)$ in degree~$2$.
+Evaluating $\smile_1$ at $i = 1$ gives $(a, b, h) \smile_1 (0, 0, -v_0) = (0, (-1)^1 f(a) \smile (-v_0)) = (0, +f(a) \smile v_0)$.
+Taking the trace (with positive local insertion yielding $+\inv_p$ and away-from-$p$ local cohomology vanishing rationally) gives~\eqref{eq:selmer-local-row}.
+For~(ii), evaluating $\smile_2$ on $(a, 0, h)$ and $-\partial_{\widetilde{C}}(z) = (-\partial_A z, b', h')$ yields $(a \smile (-\partial_A z), h \smile f(-\partial_A z))$, which is the compactly supported cup product $a_c \smile \beta(z)$, giving~\eqref{eq:selmer-strict-row}.
+\end{proof}
+
+\begin{proof}[Proof of \Cref{thm:padic-bsd}(i), good reduction case]
+When $r = 0$, $R_\alpha = 1$, $u_{E,p} = 1$, and~\eqref{eq:L-interp} divided by $\prod_{q \in S_f \setminus \{p\}} e_q$ gives $\Lscr_\alpha(1) = \frac{1-\alpha^{-1}}{1-\beta_0^{-1}} e_p \AAcal_Y = (1 - \alpha^{-1})^2 \AAcal_Y$, since $e_p = (1-\alpha^{-1})(1-\beta_0^{-1})$.
+
+Now assume $r > 0$.
+Set $y := t^{1-r} Z_Y$ in the localization of $H^1(G_{\Q,S}, \WW)$ at $(t)$, with specialization $y_0 \in H^1(G_{\Q,S}, W) = j M_{\Qp}$ given by \Cref{thm:kato-leading}(ii).
+Because $H^2(\Qp, D^+_\alpha(W)) = 0$,~\cite[Theorem~2.8.2(iii)]{Benois20} gives $H^2_{\Iw,\an}(D^+_\alpha(W))/t = 0$, so by Nakayama's lemma its localization at $(t)$ vanishes and $H^1_{\Iw,\an}(D^+_\alpha(W))_{(t)} \twoheadrightarrow H^1(\Qp, D^+_\alpha(W)) \simeq H^1_f(\Qp, W)$ is surjective.
+Since $\loc_p(y_0) \in H^1_f(\Qp, W)$ and the specialization kernel on $H^1_{\Iw,\an}(\Drig(W))_{(t)}$ is multiplication by~$t$, we obtain a decomposition
+\begin{equation}\label{eq:loc-y-decomp}
+  \loc_p y = y^+ + t v, \qquad y^+ \in \im H^1_{\Iw,\an}(D^+_\alpha(W))_{(t)}.
+\end{equation}
+By \Cref{lem:good-col}, $\Col_\alpha(y^+) = 0$, so $\Lscr_{S,\alpha} = t^{r-1} \Col_\alpha(\loc_p y) = t^r \Col_\alpha(v)$ vanishes to order at least $r$, with
+\[
+  [t^r]\Lscr_{S,\alpha} = \Col_\alpha(v)(1) = \frac{1 - \alpha^{-1}}{1 - \beta_0^{-1}} \exp_\omega^*(v_0).
+\]
+In the adapted basis $x_1, \dots, x_r$ of \Cref{subsec:cofactor-kato} ($l_1 = \log_\omega(x_1) \neq 0$, $x_2, \dots, x_r$ spanning $K_0$), \Cref{lem:two-endpoint}(ii) identifies rows $2, \dots, r$ of $\overline{h}_\alpha$ with the Bockstein matrix $B$.
+Substituting \Cref{thm:kato-leading}(ii) ($y_0 = u_{E,p} C_S l_1 \sum_{j=1}^r (-1)^{j+1} \det(B_{\widehat{j}})\, j x_j$) into \Cref{lem:two-endpoint}(i) at $x = x_1$ and expanding along the first row gives
+\begin{equation}\label{eq:cofactor-to-height}
+  l_1 \exp_\omega^*(v_0) = \overline{h}_\alpha(x_1, y_0) = u_{E,p}\, C_S\, l_1 \det\bigl(\overline{h}_\alpha(x_i, j x_j)\bigr).
+\end{equation}
+Canceling $l_1 \neq 0$, multiplying by $g_\gamma^r$ to pass from $[t^r]$ to the $(s-1)^r$-coefficient $\Lscr_{S,\alpha}^{[r]}$, dividing by $\prod_{q \in S_f \setminus \{p\}} e_q$, and using $e_p = (1 - \alpha^{-1})(1 - \beta_0^{-1})$ yields
+\[
+  \Lscr_\alpha^{[r]} = u_{E,p}\, (1 - \alpha^{-1})^2 \AAcal_Y R_\alpha,
+\]
+which is nonzero by \Cref{thm:abelian-elliptic}(ii) (and $\alpha \neq 1$ by the Weil bound), establishing $\ord_{s=1}\Lscr_\alpha = r$ and the first line of~\eqref{eq:intro-padic-bsd}.
+\end{proof}
+
+\begin{remark}[Supersingular root field intersecting $\Q_p(\mu_p)$]\label{rem:p3-trace}
+Our derivation via \Cref{lem:good-col} avoids a subtle issue in~\cite[(6.3.1)--(6.3.2)]{BKS24}, where $\Tr_{L(\mu_{p^{n+1}})/L_n}$ cannot be read as the compositum field trace when the Frobenius splitting field $L = \Qp(\alpha)$ contains $\mu_p$.
+For instance, for $E : y^2 = x^3 - x$ at $p = 3$, we have $a_3 = 0$ and $L = \Q_3(\sqrt{-3}) = \Q_3(\mu_3)$, so $L_n = \Q_3(\mu_{3^{n+1}})$ and the compositum trace is the identity.
+For any $m \ge 2$ and any even primitive character $\chi$ of conductor $3^m$ with $\chi(1 + 3^{m-1}) = \zeta_3$, omitting the coset $-1 \bmod 3$ leaves $\sum_{a \equiv 1 \pmod 3} \chi(a) \zeta_{3^m}^a = 0$ (multiplying $a$ by $1 + 3^{m-1}$ scales every term by $\zeta_3^2$; checked in \texttt{verify.py}), whereas the full Gauss sum $\tau_+(\chi)$ is nonzero.
+The remedy is to take $1_L \otimes \Tr_{\Qp(\mu_{p^m})/\Q_{m-1,p}}$ inside $L \otimes_{\Qp} \Qp(\mu_{p^m})$ before passing to the compositum, which is automatic in our tensor-valued regulator $\Col_\alpha$.
+\end{remark}
+
+\subsection{Non-Split Multiplicative Reduction}\label{subsec:nonsplit-mult}
+
+\begin{proof}[Proof of \Cref{thm:padic-bsd}(i), non-split multiplicative case]
+Here $V_p$ is the unramified quadratic twist $\epsilon_{\ur}$ of the Tate extension, with $\alpha = a_p = -1$ and $\beta_0 = -p$.
+Take the positive subrepresentation $F^+ V = \Qp(1) \otimes \epsilon_{\ur}$ (corresponding to $\ker N$) and $F^+ W = \Qp(1) \otimes \epsilon_{\ur}$.
+Since the cyclotomic tower is totally ramified at $p$, $\epsilon_{\ur}$ remains nontrivial on every layer $\Q_{n,p}$, so $H^0(\Q_{n,p}, F^- W) = H^2(\Q_{n,p}, F^+ W) = 0$ and $H^1(\Q_{n,p}, F^+ W) \xrightarrow{\sim} H^1_f(\Q_{n,p}, W)$ at every layer.
+Hence conditions S) and N2*) of~\cite[\S0.5.2.2 and Proposition~6.3.2]{Benois20} hold, and the lift~\eqref{eq:loc-y-decomp} exists directly in ordinary rational Iwasawa cohomology $H^1_{\Iw}(\Qp, F^+ W)_{(t)}$.
+
+To construct $\Col_{-1}$, apply Kato's~\cite[Theorems~16.4 and~16.6]{Kato04} with $V_{\mathrm{Kato}} := W(1)$, $V_{\mathrm{Kato}}^*(1) = V(-1)$, and $r_{\mathrm{Kato}} = 1$ (so $\Fil^0 \DdR(V(-1))$ is the whole space, satisfying~\cite[(16.4.1)]{Kato04}; untwisting $\nu_{-1}$ to $\eta$ shifts the $\varphi$-eigenvalue from $-1/p$ to $\alpha = -1$).
+Twisting $y \in H^1_{\Iw}(\Qp, W)$ to $x \in H^1_{\Iw}(\Qp, W(1))$ with $x_{-1} = y$ and evaluating at $\chi_{\cyc} \chi$ gives a $\Lambda$-linear map $\Col_{-1}$ valued in $\Hscr_{1,\Qp}$ ($h = 1$, i.e., $|a_j|_p = o(j)$) satisfying the exact same interpolation formulas~\eqref{eq:col-interp} with $\alpha = -1$ and $\beta_0 = -p$.
+On any ordinary Iwasawa class $y^+ \in H^1_{\Iw}(\Qp, F^+ W)$, $\exp_\omega^*(y^+_\chi) = 0$ at every finite character $\chi$ (since $F^+ W$ lands in $H^1_f$ at every layer), so uniqueness in $\Hscr_{1,\Qp}$ (\cite[Remark~16.3(1)]{Kato04}) gives $\Col_{-1}(y^+) = 0$ directly.
+The exact same steps~\eqref{eq:loc-y-decomp}--\eqref{eq:cofactor-to-height} now apply.
+Since $e_p = 1 + p^{-1} = 1 - \beta_0^{-1}$, the denominator $1 - \beta_0^{-1}$ cancels, leaving $(1 - \alpha^{-1}) = 2$:
+\[
+  \Lscr_{-1}^{[r]} = u_{E,p}\, 2\, \AAcal_Y R_{-1} \neq 0
+\]
+by \Cref{thm:abelian-elliptic}(ii) (and $r = 0$ follows directly from~\eqref{eq:L-interp} with $u_{E,p} = 1$).
+\end{proof}
+
+\subsection{Split Multiplicative Reduction: Extra Zero and Norm-Adapted Height}\label{subsec:split-mult}
+
+\begin{proof}[Proof of \Cref{thm:padic-bsd}(i), split multiplicative case]
+Maintain the notation of \Cref{subsec:proof-thm-abelian}: $q = q_E$, $m = \ord_p(q) > 0$, $\LL(E) = \log_p(q)/m \neq 0$, and $\tau^* \omega = c_\omega\, du/u$ with $c_\omega \in \Zp^\times$.
+Let $\Col_1$ be the bounded local Coleman map on $H^1_{\Iw}(\Qp, W)$ satisfying~\eqref{eq:col-interp} at nontrivial characters with $\alpha = 1$, and $\Col_1(v)(1) = 0$ at the trivial character.
+
+\medskip\noindent\textbf{Step 1: Local Coleman derivative with $c_\omega$ cancellation.}
+By~\eqref{eq:dual-exp-def} and $\log_\omega = c_\omega l_{\mathrm{T}}$, we have $\exp_{\mathrm{T}}^* = c_\omega \exp_\omega^*$ on the Tate curve differential $\omega_{\mathrm{T}} = du/u$, while the bounded Coleman map normalized by $\omega$ is $\Col_1 = c_\omega^{-1} \Col_{\mathrm{T}}$ (fixed by nontrivial-character interpolation).
+By Kobayashi's local derivative theorem~\cite[Theorem~4.1 and (2), (6), p.~574]{Kobayashi06} (matching our cup order $T$ first, $T'$ second, and Fourier normalization~\eqref{eq:shapiro-spec}), for every rational Iwasawa class $v \in H^1_{\Iw}(\Qp, W)_{(t)}$ (as $\Col_1(v)(0) = 0$, localizing at $(t)$ introduces no denominator derivative term),
+\[
+  g_\gamma [t]\Col_{\mathrm{T}}(v) = (1 - p^{-1})^{-1} \LL(E) \exp_{\mathrm{T}}^*(v_0).
+\]
+Dividing both sides by $c_\omega$ cancels $c_\omega$ identically and yields
+\begin{equation}\label{eq:kobayashi-deriv}
+  g_\gamma [t]\Col_1(v) = (1 - p^{-1})^{-1} \LL(E) \exp_\omega^*(v_0).
+\end{equation}
+In particular, $\Col_1(\loc_p Z_Y) = \Lscr_{S,1}$, and when $r = 0$, substituting $\exp_\omega^*(Z_Y(1)) = L_S(E,1)/\Omega_Y$ and $e_p = 1 - p^{-1}$ directly gives $\Lscr_1^{[1]} = \LL(E) \AAcal_Y$ ($u_{E,p} = 1$).
+
+\medskip\noindent\textbf{Step 2: Lifting the log-zero positive class to the cyclotomic tower.}
+Assume $r > 0$ and set $y = t^{1-r} Z_Y$ with specialization $y_0 \in j M_{\Qp}$.
+The positive subrepresentation of $W$ is $F^+ W = \Qp(1)$, and the Kummer map
+\[
+  H^1(\Qp, \Qp(1)) \simeq \Qp^\times \widehat{\otimes} \Qp \twoheadrightarrow H^1_f(\Qp, W)
+\]
+is surjective with kernel $\Qp [q]$.
+Because $\log_p q \neq 0$ by~\eqref{eq:L-inv-transc}, $\loc_p(y_0) \in H^1_f(\Qp, W)$ admits a \emph{unique} lift $a_0 \in H^1(\Qp, \Qp(1))$ with $\log_p(a_0) = 0$: explicitly, for any lift $a$, the log-zero lift is $a - (\log_p a / \log_p q)[q] \in \Qp[p]$.
+Because $[p]$ lifts norm-compatibly through the cyclotomic tower via $N_{\Qp(\mu_{p^{n+1}})/\Q_{n,p}}(1 - \zeta_{p^{n+1}})$ (whose initial-layer norm is $p$), $a_0$ lifts to a class $y^+ \in H^1_{\Iw}(\Qp, \Qp(1))$.
+Since the specialization kernel on the full local Iwasawa module $H^1_{\Iw}(\Qp, W)_{(t)}$ is multiplication by~$t$, we again obtain
+\[
+  \loc_p y = y^+ + t v
+\]
+for some $v \in H^1_{\Iw}(\Qp, W)_{(t)}$.
+At every layer, the image of $H^1(\Q_{n,p}, \Qp(1))$ lies in $H^1_f(\Q_{n,p}, W)$ via the Tate uniformization, so $\Col_1(y^+) = 0$ by boundedness.
+Applying~\eqref{eq:kobayashi-deriv} yields
+\begin{equation}\label{eq:split-t2}
+  g_\gamma [t^2]\Col_1(\loc_p y) = (1 - p^{-1})^{-1} \LL(E) \exp_\omega^*(v_0)
+\end{equation}
+(simultaneously proving $[t^0]\Col_1(\loc_p y) = [t^1]\Col_1(\loc_p y) = 0$).
+
+\medskip\noindent\textbf{Step 3: Extended Selmer orthogonality and Schur complement.}
+Let $\widetilde{y}_0 \in \widetilde{H}^1_f(\Q, W)$ be the extended Selmer class determined by the positive lift $a_0 \in \Qp[p]$ (unique since $H^0(\Qp, W) = 0$ and the extra Tate line maps to $\Qp[q]$).
+In the extended Selmer complex $\widetilde{C}^\bullet$ with local condition $F^+ W = \Qp(1)$ (and $F^+ V = \Qp(1)$), taking global lift $y$, positive lift $y^+$, and local $0$-cochain $h_y$ gives $-\partial_{\widetilde{C}}(\widetilde{y}_0) = (0, 0, -v_0)$.
+Applying \Cref{lem:two-endpoint} (using $\smile_1$ on an arbitrary extended class $\widetilde{x}$ projecting to $x \in M_{\Qp}$) gives
+\begin{equation}\label{eq:ext-selmer-pair}
+  \overline{h}_{\ext}(\widetilde{x}, \widetilde{y}_0) = \log_\omega(x)\, \exp_\omega^*(v_0).
+\end{equation}
+We verify directly that the extra Tate direction $\eta = (0, \kappa(q) e, -f)$ pairs with $\widetilde{y}_0$ to~$0$ and with itself to $\log_p q \neq 0$:
+in the Tate torsion basis $(e, f) = (\zeta_{p^a}, q^{1/p^a})$ with $df = \kappa(q) e$,~\cite[\S56.1]{OpenAI-ATC-XIV} gives $j(f)(e) = -1$ and $j(e)(f) = +1$ (proved on the universal Tate curve by complex embedding).
+Hence an extended class $\widetilde{z}$ with positive component $\kappa(a) e$ has $j\widetilde{z}$ with positive component $\kappa(a) f^\vee$ and negative Bockstein $\ell \smile \kappa(a) f^\vee$, so $\smile_1$ gives
+\[
+  h_{\ext}(\eta, j\widetilde{z}) = -\inv_p(\ell \smile \kappa(a)) = +\log_p(a).
+\]
+In particular, $h_{\ext}(\eta, j\eta) = \log_p q \neq 0$, $h_{\ext}(\eta, j\widetilde{x}_{\mathrm{unit}}) = l_{\mathrm{T}}(x)$, and $h_{\ext}(\eta, \widetilde{y}_0) = 0$ (both from $\log_p(a_0) = 0$ and from setting $x = 0$ in~\eqref{eq:ext-selmer-pair}).
+Therefore $\widetilde{y}_0$ is the unique lift of $y_0$ orthogonal to the extra Tate direction, so~\eqref{eq:ext-selmer-pair} computes the Schur complement pairing $\overline{h}_{\norm}(x, y_0)$ with the exact correction matrix~\eqref{eq:h-norm}.
+Moreover, for any strict $x \in K_0$, its compactly supported lift $(a, 0, h)$ is automatically orthogonal to the extra direction (as $\eta$ has zero global component), so \Cref{lem:two-endpoint}(ii) gives $\overline{h}_{\norm}(x, jz) = \beta(jz)(x)/t$.
+
+Repeating the cofactor expansion~\eqref{eq:cofactor-to-height} with $\overline{h}_{\norm}$ yields
+\[
+  \exp_\omega^*(v_0) = u_{E,p}\, C_S \det\bigl(\overline{h}_{\norm}(x_i, j x_j)\bigr).
+\]
+Substituting into~\eqref{eq:split-t2}, multiplying by $g_\gamma^r$ (combining with the $g_\gamma$ already on the left of~\eqref{eq:split-t2} to form $g_\gamma^{r+1}$), dividing by $\prod_{q \in S_f \setminus \{p\}} e_q$, and canceling $e_p = 1 - p^{-1}$ against $(1 - p^{-1})^{-1}$ gives
+\[
+  \Lscr_1^{[r+1]} = u_{E,p}\, \LL(E)\, \AAcal_Y R_{\norm},
+\]
+which is nonzero by \Cref{thm:abelian-elliptic}(ii).
+This completes the proof of \Cref{thm:padic-bsd}(i).
+\end{proof}
+
+\subsection{Completion of \texorpdfstring{\Cref{thm:padic-bsd}(ii)}{Theorem 1.5(ii)}: Exact CM Formula at All Characters}\label{subsec:cm-analytic-complete}
+
+\begin{proof}[Proof of \Cref{thm:padic-bsd}(ii)]
+At the trivial character $\chi = 1$, $u_{E,p} = 1$ by \Cref{thm:kato-leading}(iii), giving exact equality in~\eqref{eq:intro-padic-bsd}.
+
+Now let $\chi \neq 1$ be any nontrivial finite character of $\Gamma$ of order $p^n$ and conductor $p^m$ ($m = n + 1 \ge 2$), with $E/\Q$ having CM and good reduction at the odd prime $p$.
+Write $u := \chi(\gamma)^{-1}(1 + t) - 1$ and $d = d_n$.
+When $d = 0$,~\eqref{eq:L-interp} divided by $\prod_{q \in S_f \setminus \{p\}} P_{E,q}(\chi(q)^{-1}/q)$ directly gives $\Lscr_\alpha(\chi) = \alpha^{-m} \tau_+(\chi) L(E, \chi^{-1}, 1)/\Omega_Y = \alpha^{-m} (C_\chi)_p$ (with $R_{\alpha,\chi} = R_{\infty,\chi} = 1$).
+
+Assume $d > 0$.
+Change coordinates in the analytic distribution algebra via $1 + t = \chi(\gamma)(1 + u)$, so that the twisted Galois action on $\WW$ becomes $\chi(g)^{-1}(1 + u)^{-n(g)}$ (where $\bar g = \gamma^{n(g)}$) and the negative connecting homomorphism in the $u$-basis remains $+\frac{1}{g_\gamma}(\ell \smile -)$.
+Because $E$ has good reduction at $p$ and $\chi$ is ramified at $p$, over the splitting field $K = F_p = \Q_{n,p}$ the twisted $(\varphi, \Gamma)$-modules $D^+_\alpha(V_\chi)$ and $D^+_\alpha(W_\chi)$ are potentially crystalline splitting submodules with zero crystalline invariants over $\Qp$ (as inertia acts via $\chi^{\pm 1} \neq 1$), so Benois's conditions S) and N2*) hold (\cite[Propositions~4.1.4 and~6.3.2]{Benois20}) and $H^2(\Qp, D^+_\alpha(W_\chi)) = 0$.
+Localizing~\eqref{eq:col-kernel} at $u = 0$ and applying the same lifting argument~\eqref{eq:loc-y-decomp} to $y := u^{1-d} Z_Y$ yields $\loc_p y = y^+ + u v$ with $\Col_\alpha(y^+) = 0$, and hence by~\eqref{eq:col-interp},
+\[
+  [u^d]\Lscr_{S,\alpha} = \Col_\alpha(v)(\chi) = \frac{\tau_+(\chi)}{\alpha^m} \exp_\omega^*(v_\chi).
+\]
+By \Cref{lem:two-endpoint} (adapted to the $u$-deformation) and the trace-restriction cancellation of \Cref{subsec:cm-nontrivial}, for any $x \in U_p(V_\chi)$ whose local logarithm in the $G$-invariant basis $a_\chi D_\omega \otimes b_\chi$ equals $l_\chi(x) \in D_{\chi,p}$, restricting to $K = F_p$ gives
+\[
+  \overline{h}_{\alpha,\chi}(x, y_\chi) = \inv_p\bigl(\loc_p(x) \smile v_\chi\bigr) = a_{\chi,p} l_\chi(x)\, \exp_\omega^*(v_\chi),
+\]
+where $a_{\chi,p} = \tau_+(\chi)_p \in \Qpbar^\times$ is the image of $a_\chi$ under our fixed $p$-adic embeddings, while on strict $x \in K_p(V_\chi)$ we have $\overline{h}_{\alpha,\chi}(x, z) = \beta_\chi(z)(x)/u$.
+Substituting the exact CM specialization~\eqref{eq:zY-chi-lt} of \Cref{prop:cm-nontrivial-spec} into $\overline{h}_{\alpha,\chi}(x_1, y_\chi)$ and expanding along the first row gives
+\[
+  l_1\, a_{\chi,p} \exp_\omega^*(v_\chi) = (C_{\chi,S})_p\, l_1 \det\bigl(\overline{h}_{\alpha,\chi}(x_i, z_j)\bigr).
+\]
+Since $l_1 \neq 0$ and $a_{\chi,p} = \tau_+(\chi)$ cancels the Gauss sum $\tau_+(\chi)$ in $[u^d]\Lscr_{S,\alpha}$ identically, restoring the Euler factors at $q \in S_f \setminus \{p\}$ and multiplying by $g_\gamma^d$ yields
+\[
+  [u^d]\Lscr_\alpha \cdot g_\gamma^d = \alpha^{-m}\, (C_\chi)_p\, R_{\alpha,\chi},
+\]
+where $R_{\alpha,\chi} = \det(g_\gamma \overline{h}_{\alpha,\chi}(x_i, z_j))$ (independent of the choice of bases $x_i, z_j$, since changing either basis scales $R_{\infty,\chi}$ and $R_{\alpha,\chi}$ by the same determinant).
+This establishes~\eqref{eq:intro-cm-twisted} and completes the proof of \Cref{thm:padic-bsd}.
+\end{proof}
