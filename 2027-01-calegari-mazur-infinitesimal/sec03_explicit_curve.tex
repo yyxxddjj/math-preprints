@@ -1,0 +1,135 @@
+\section{The Explicit Elliptic Curve Starting Point}\label{sec:curve}
+
+In this section we establish all arithmetic and residual properties of the explicit starting representation $\rho_0$ underlying \Cref{thm:counterexample}.
+Every finite computation below is also independently verified by the accompanying Python script \texttt{verify\_curve.py}.
+
+Let $K = \Q(i)$ with ring of integers $\OO_K = \Z[i]$, set $p = 5$, put $a := 1 + 5i \in \OO_K$, and consider the Weierstrass curve
+\begin{equation}\label{eq:E-def}
+  E : y^2 + xy = x^3 + a \qquad \text{over } K.
+\end{equation}
+The standard Weierstrass invariants are $b_2 = 1$, $b_4 = 0$, $b_6 = 4a$, $b_8 = a$, and hence
+\[
+  c_4 = 1, \qquad c_6 = -1 - 864a = -865 - 4320i, \qquad \Delta = -a(1 + 432a) = 10367 - 4325i.
+\]
+Since $c_4 = 1$, the model~\eqref{eq:E-def} is global minimal and semistable at every finite place of~$K$.
+Computing norms in $\Z[i]$ yields
+\[
+  N_{K/\Q}(a) = 26 = 2 \cdot 13, \qquad N_{K/\Q}(1 + 432a) = 433^2 + 2160^2 = 4853089,
+\]
+where $4853089$ is a rational prime.
+Thus $N_{K/\Q}(\Delta) = 2 \cdot 13 \cdot 4853089$ is squarefree, and $E$ has multiplicative reduction of Kodaira type $\mathrm{I}_1$ ($\ord_w(\Delta) = 1$) at precisely three finite places:
+\[
+  w_2 = (1 + i), \qquad w_{13} = (3 + 2i), \qquad w_{4853089} = (433 + 2160i),
+\]
+and good reduction everywhere else.
+Let $v_1, v_2$ denote the two split places of $K$ above $p = 5$ (corresponding to $i \equiv 2, 3 \pmod 5$), and set
+\[
+  S := \{\infty, v_1, v_2, w_2, w_{13}, w_{4853089}\}.
+\]
+Let $V_5 E = T_5 E \otimes_{\Z_5} \Q_5$ be the rational $5$-adic Tate module, and define
+\[
+  \rho_0 := (V_5 E)^\vee \simeq H^1_\et(E_{\overline{K}}, \Q_5) : G_{K,S} \longrightarrow \GL_2(\Q_5).
+\]
+By the Weil pairing, $\det(V_5 E) = \chi_\cyc$, so $\det \rho_0 = \chi_\cyc^{-1}$.
+Let $\bar\rho : G_{K,S} \to \GL_2(\F_5)$ denote the mod-$5$ reduction of a $G_{K,S}$-stable lattice in $\rho_0$.
+
+\subsection{Ordinarity and point counts}\label{subsec:point-counts}
+
+For each split prime $v \in \{v_1, v_2\}$ above $5$ and each split prime $w_{17}, w'_{17}$ above $17$ (corresponding to $i \equiv 4, 13 \pmod{17}$), the reduction of~\eqref{eq:E-def} is smooth over $\F_q$ ($q = 5$ or $17$).
+Direct enumeration over $x \in \F_q$ yields the point counts and Frobenius traces $a_v = q + 1 - \#\widetilde{E}(\F_q)$ recorded in \Cref{tab:point-counts}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}cccccccl@{}}
+    \toprule
+    $q$ & $i \bmod q$ & $a \bmod q$ & $\#\widetilde{E}(\F_q)$ & $a_v$ & $\disc \bmod 5$ & $\tr^2/\det \bmod 5$ & Affine fiber sizes $(x = 0,\dots,q-1)$ \\
+    \midrule
+    $5$  & $2, 3$ & $1$  & $10$ & $-4$ & $1$ & --- & $2,2,1,2,2$ \\
+    $17$ & $4$    & $4$  & $24$ & $-6$ & $3$ & $3$ & $2,2,2,0,2,0,2,2,0,2,2,2,1,0,2,0,2$ \\
+    $17$ & $13$   & $15$ & $13$ & $5$  & $2$ & $0$ & $2,0,0,0,2,0,2,2,2,0,0,0,0,0,0,2,0$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Point counts and residual Frobenius invariants of $E : y^2 + xy = x^3 + 1 + 5i$ at the split primes above $5$ and $17$. Here $\disc = a_v^2 - 4q$ is the discriminant of the Frobenius characteristic polynomial $T^2 - a_v T + q$.}
+  \label{tab:point-counts}
+\end{table}
+
+\begin{lemma}[Residually distinguished ordinarity at $v_1, v_2 \mid 5$]\label{lem:curve-ordinary}
+At both places $v_1, v_2 \mid 5$, the curve $E$ has ordinary good reduction with $a_v = -4 \equiv 1 \pmod 5$.
+The representation $\rho_0|_{D_v}$ fits into a short exact sequence
+\[
+  0 \longrightarrow \Q_5(\delta_{v,1}) \longrightarrow \rho_0|_{D_v} \longrightarrow \Q_5(\delta_{v,2}) \longrightarrow 0,
+\]
+where $\delta_{v,1}$ is unramified (filtration jump~$0$, Hodge--Tate label~$0$), $\delta_{v,2}|_{I_v} = \chi_\cyc^{-1}|_{I_v}$ (filtration jump~$1$, Hodge--Tate label~$-1$), and $\bar\delta_{v,1}|_{I_v} = 1 \neq \bar\chi_\cyc^{-1}|_{I_v} = \bar\delta_{v,2}|_{I_v}$.
+In particular, $\bar\rho$ is nearly ordinary and residually distinguished (already on inertia) at both $v_1$ and $v_2$.
+\end{lemma}
+
+\begin{proof}
+At both $v \mid 5$, we have $a \equiv 1 \pmod v$ and $a_v = -4 \not\equiv 0 \pmod 5$, so $E$ has ordinary good reduction.
+The connected--\'etale exact sequence of the $5$-divisible group $E[5^\infty]$ over $\Z_5$ exhibits $V_5 E$ as an extension of an unramified character (action on the \'etale quotient $T_5(\widetilde{E})$) by a character agreeing with $\chi_\cyc$ on inertia (action on the formal group $\widehat{E}$, which is isomorphic over $\Z_5^{\ur}$ to $\widehat{\mathbb{G}}_m$).
+Dualizing gives the exact sequence for $\rho_0 = (V_5 E)^\vee$ with unramified subline $\delta_{v,1}$ (filtration jump~$0$) and quotient $\delta_{v,2}$ with inertia restriction $\chi_\cyc^{-1}$ (filtration jump~$1$).
+Modulo~$5$, $\bar\chi_\cyc|_{I_v}$ has order $4$, so $\bar\delta_{v,1}|_{I_v} \neq \bar\delta_{v,2}|_{I_v}$.
+\end{proof}
+
+We fix once and for all these residual special lines $\bar L_{v_1}, \bar L_{v_2}$ at $v_1, v_2$.
+
+\subsection{Residual image, non-descent, and local invariants at bad primes}\label{subsec:residual-props}
+
+\begin{proposition}[Residual properties of $\bar\rho$]\label{prop:residual-props}
+The residual representation $\bar\rho : G_{K,S} \to \GL_2(\F_5)$ satisfies:
+\begin{enumerate}
+  \item \textup{(Large image.)} $\bar\rho(G_{K,S}) \supseteq \SL_2(\F_5)$.
+  Consequently, $\bar\rho$ is absolutely irreducible, and every continuous characteristic-zero lift $r : G_{K,S} \to \GL_2(L)$ of $\bar\rho$ is absolutely irreducible with non-solvable (in particular, non-dihedral) projective image.
+  \item \textup{(No projective descent to $\Q$.)} No continuous lift $r : G_{K,S} \to \GL_2(L)$ of $\bar\rho$ admits a character twist descending to $\Q$, nor does $\Proj(r)$ descend to $\Q$.
+  \item \textup{(Strong irreducibility of regular geometric lifts.)} Every regular geometric lift $r : G_{K,S} \to \GL_2(L)$ of $\bar\rho$ remains absolutely irreducible upon restriction to every finite extension of~$K$, and its trace-zero adjoint $\Ad^0 r$ is strongly irreducible.
+  \item \textup{(Local vanishing at bad primes.)} For every bad prime $w \in \{w_2, w_{13}, w_{4853089}\}$, we have
+  \[
+    H^0(K_w, \Ad^0 \rho_0) = 0 \qquad \text{and} \qquad H^0(K_w, (\Ad^0 \rho_0)^\vee(1)) = 0.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Part~(i).}
+Consider the bad prime $w_{13} = (3 + 2i)$ above~$13$, at which $i \equiv 5 \pmod{w_{13}}$ and $\ord_{w_{13}}(a) = 1$, $\ord_{w_{13}}(1 + 432a) = 0$, hence $\ord_{w_{13}}(\Delta) = 1$.
+Modulo $w_{13}$, the equation~\eqref{eq:E-def} becomes $y^2 + xy = x^3$, whose tangent cone $y(y + x) = 0$ at the node $(0,0)$ splits over $\F_{13}$.
+Thus $E$ has split multiplicative reduction at $w_{13}$ with Tate parameter $q_E \in K_{w_{13}}^\times$ satisfying $\ord_{w_{13}}(q_E) = \ord_{w_{13}}(\Delta) = 1$.
+Adjoining $\mu_5$ to $K_{w_{13}} = \Q_{13}$ yields an unramified extension (since $5 \nmid 13$), so $\ord(q_E) = 1$ remains prime to~$5$ and adjoining $q_E^{1/5}$ gives a totally ramified cyclic extension of degree~$5$.
+By Tate uniformization, the inertia group $I_{w_{13}}$ acts on $\bar\rho$ through a non-trivial unipotent element $u_1 \in \SL_2(\F_5)$ of order~$5$.
+
+Any $\overline{\F}_5$-line fixed by $u_1$ is its unique eigenline, which is defined over $\F_5$.
+On the other hand, at the good prime $w_{17}$ above $17$ with $i \equiv 4 \pmod{17}$, \Cref{tab:point-counts} shows that the geometric Frobenius $\Phi_{w_{17}}$ acts on $\rho_0 \simeq H^1_\et(E_{\overline{K}}, \Q_5)$ with characteristic polynomial $T^2 - a_{w_{17}} T + 17 = T^2 + 6T + 17$ (since $\det \rho_0(\Phi_{w_{17}}) = \chi_\cyc^{-1}(\Phi_{w_{17}}) = 17$), whose mod-$5$ discriminant is $36 - 68 \equiv 3 \pmod 5$, a non-square in $\F_5$.
+Thus $\bar\rho(\Phi_{w_{17}})$ fixes no $\F_5$-line.
+In particular, $\bar\rho$ has no global $\overline{\F}_5$-invariant line (proving absolute irreducibility), and conjugating $u_1$ by $\bar\rho(\Phi_{w_{17}})$ yields a second order-$5$ unipotent element $u_2 \in \bar\rho(G_{K,S}) \cap \SL_2(\F_5)$ whose fixed line differs from that of $u_1$.
+In a basis consisting of these two distinct $\F_5$-lines, the powers of $u_1$ and $u_2$ comprise all upper and lower elementary unipotent matrices $\begin{psmallmatrix} 1 & t \\ 0 & 1 \end{psmallmatrix}$ and $\begin{psmallmatrix} 1 & 0 \\ t & 1 \end{psmallmatrix}$ ($t \in \F_5$), which generate all of $\SL_2(\F_5)$.
+
+For any continuous lift $r : G_{K,S} \to \GL_2(L)$ (with stable $\OO_L$-lattice reducing to $\bar\rho$), reducing matrices modulo $\mm_L$ maps the projective image of $r$ onto a subgroup containing $\PSL_2(\F_5) \simeq A_5$, which is non-solvable.
+Since every subgroup of a dihedral group is solvable, $\Proj(r)$ cannot be dihedral (or solvable).
+
+\medskip\noindent
+\emph{Part~(ii).}
+At the two conjugate good primes $w_{17}$ ($i \equiv 4$) and $w'_{17}$ ($i \equiv 13$) above~$17$, geometric Frobenius acts on $\rho_0 \simeq H^1_\et(E_{\overline{K}}, \Q_5)$ with trace $a_w$ and determinant $17$, so \Cref{tab:point-counts} gives the projective invariants
+\[
+  \frac{(\tr \bar\rho(\Phi_{w_{17}}))^2}{\det \bar\rho(\Phi_{w_{17}})} \equiv \frac{(-6)^2}{17} \equiv 3 \pmod 5, \qquad
+  \frac{(\tr \bar\rho(\Phi_{w'_{17}}))^2}{\det \bar\rho(\Phi_{w'_{17}})} \equiv \frac{5^2}{17} \equiv 0 \pmod 5.
+\]
+If $\Proj(r)$ descended to $G_\Q$ (which is necessary for any character twist $\chi \otimes r$ to descend to $\Q$), then the conjugate representations $r$ and $r^c$ would be projectively isomorphic, so the characteristic-zero values of $(\tr r(\Phi_w))^2/\det r(\Phi_w)$ at the conjugate unramified places $w_{17}$ and $w'_{17}$ would agree, contradicting their distinct reductions modulo~$5$.
+
+\medskip\noindent
+\emph{Part~(iii).}
+Let $r : G_{K,S} \to \GL_2(L)$ be a regular geometric lift of $\bar\rho$, and let $\overline{G} \subset \PGL_2(\Qpbar)$ be the Zariski closure of $\Proj(r)(G_{K,S})$, with identity component $\overline{G}^\circ$.
+If $\overline{G}^\circ$ had a non-trivial unipotent radical $U$, then $U \trianglelefteq \overline{G}$ would have a unique fixed point on $\PP^1$ stabilized by all of $\overline{G}$, contradicting absolute irreducibility of $r$.
+If $\overline{G}^\circ$ were a one-dimensional torus, then $\overline{G}$ would lie in its normalizer in $\PGL_2$ (which is solvable), contradicting part~(i).
+If $\overline{G}^\circ = 1$, then $\Proj(r)$ would have finite image, so after a finite extension of $K$, $r$ would act by scalars, forcing its two Hodge--Tate weights at $v_1$ to be equal and contradicting regularity.
+Hence $\overline{G}^\circ = \PGL_2$, which implies that $r$ and $\Ad^0 r$ remain absolutely irreducible after restriction to every finite extension of~$K$.
+
+\medskip\noindent
+\emph{Part~(iv).}
+At each $w \in \{w_2, w_{13}, w_{4853089}\}$, $E$ has multiplicative reduction of type $\mathrm{I}_1$ ($\ord_w(\Delta) = 1$), so over the unramified quadratic extension of $K_w$ (where the reduction becomes split multiplicative), $V_5 E$ is a non-split Tate extension of $\Q_5$ by $\Q_5(1)$ (up to an unramified quadratic twist).
+Dualizing, $\rho_0|_{D_w}$ is (up to an unramified quadratic twist) a non-split extension $0 \to \Q_5 \to \rho_0|_{D_w} \to \Q_5(-1) \to 0$ with non-trivial unipotent inertia action.
+Hence on $B = \Ad^0 \rho_0$, the inertia-invariant subspace $B^{I_w}$ is the one-dimensional strictly upper-triangular line $\Hom(\Q_5(-1), \Q_5) \simeq \Q_5(1)$, on which arithmetic Frobenius acts by $q_w \neq 1$ (where $q_w = N(w) \in \{2, 13, 4853089\}$).
+Using the trace pairing $B \simeq B^\vee$, the inertia-invariant subspace $(B^\vee(1))^{I_w}$ is isomorphic to $\Q_5(2)$, on which arithmetic Frobenius acts by $q_w^2 \neq 1$.
+Therefore $H^0(K_w, B) = 0$ and $H^0(K_w, B^\vee(1)) = 0$.
+\end{proof}
