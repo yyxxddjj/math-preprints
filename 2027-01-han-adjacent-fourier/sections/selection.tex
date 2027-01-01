@@ -1,0 +1,279 @@
+\section{Entropy after selecting part of a Fourier sample}\label{sec:selection}
+
+We prove \Cref{prop:selection}. Think of the elements of $A$ as marked
+points of $S$. In each round we keep half the marks in expectation.
+If the surviving coordinates were chosen by an independent fair mask,
+the surviving marks would retain at least half their entropy given the
+mask. We will thin the unmarked coordinates faster, at the cost of
+revealing some information about the marks. At the end we want a
+surviving mark usually to be the only point of the remaining sample.
+Its entropy can then be estimated using just the singleton bound in
+\eqref{eq:small}.
+
+\subsection{A restriction in both directions}
+
+Consider a sign $g$ and a sample from its squared Fourier coefficients.
+To fix input $i$, let $T$ be the current sample with $i$ removed, and put
+\[
+ a=\wh g(T),\qquad b=\wh g(T+i),\qquad
+ q=\frac{b^2}{a^2+b^2},\qquad
+ L_\sigma=\frac{(a+\sigma b)^2}{a^2+b^2}\quad(\sigma=\pm1).
+\]
+Draw $\sigma$ with probability $L_\sigma/2$, restrict $g$ to $x_i=\sigma$,
+and take $T$ as the new sample. Zero denominators may be assigned an
+arbitrary fair transition, as they are never encountered on paths of
+positive probability. The transition depends on $T$ alone once $g,i$
+are fixed. The joint mass of $(T,\sigma)$ is $(a+\sigma b)^2/2$.
+It follows that $\sigma$ is fair and the conditional sample has the
+Fourier law of the restriction.
+
+\begin{lemma}\label{lem:batch}
+Fix any list of distinct inputs and perform these transitions in order,
+starting from a Fourier sample $U$ of $g$. Let $U'$ be the final sample,
+$D=|U|-|U'|$, and $Z$ the product of the successive $L_\sigma$.
+Then
+\begin{equation}\label{eq:batch}
+ \E\left[\ind_{\{U'\ne\varnothing\}}Z^{1/6}5^{-5D/6}\right]
+ \le\Pr[U\ne\varnothing].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Write $W$ for the sum of the successive $q$'s. Going forward,
+condition on $U$ and all assignments so far. The expected value of
+the next factor is
+$\tfrac12(L_+^2+L_-^2)=1+4q(1-q)\le e^{4q}$. Iterating yields
+\[
+ \E[\ind_{\{U\ne\varnothing\}} Z e^{-4W}]\le\Pr[U\ne\varnothing].
+\]
+
+Now condition on all assignments and $U'$, and restore the deleted
+membership bits in reverse order. Just before restoring a bit, the
+sample $T$ just after its deletion is known, as is the function $g$
+just before that deletion. Given the earlier assignments, the two
+possible samples $T,T+i$ had masses $a^2,b^2$. They gave the observed
+assignment the same likelihood. They also give all subsequent observations
+the same likelihood because they pass to the same state. Thus the
+conditional probability of restoring a hit is still $q$, which is
+known before the bit is restored. For its indicator $J$ we have
+$\E[5^{-J}\mid\text{reverse history}]=1-4q/5\le e^{-4q/5}$. Consequently
+\[
+ \E[\ind_{\{U'\ne\varnothing\}}5^{-D} e^{4W/5}]
+ \le\Pr[U'\ne\varnothing].
+\]
+Apply H\"older with weights $1/6$ and $5/6$. The factors involving $W$
+cancel, and $U'\subseteq U$ gives \eqref{eq:batch}.
+\end{proof}
+
+\subsection{Two laws for the masks}
+
+We can assume $I>0$. Partition the event $r>0$ by rounding $s,r$ up
+to powers of two $d,\ell$, respectively. In a fixed group of probability
+$m>0$,
+\[
+ d/2<s\le d,\qquad \ell/2<r\le\ell\le d,\qquad m\le\Pr[s>0]\le I.
+\]
+Choose a constant $B\ge2$ later. Let
+\[
+ D_0=\max(1,\ell^2/d),\qquad
+ K=2^{\lceil\log_2(B\sqrt{d/D_0})\rceil},\qquad
+ T_*=D_0 K,\qquad h_*=\log_2 T_* .
+\]
+All three scales are powers of two. The first $\log_2 D_0$ rounds
+reduce the expected counts to at most $d/D_0$ points and $\ell/D_0$
+marks. At this point the square of the latter bound is at most the
+former. The next $\log_2 K$ rounds isolate marks using different
+retention rates. In particular
+\begin{equation}\label{eq:scale}
+ B\max(\sqrt d,\ell)\le T_*<2B\max(\sqrt d,\ell),\qquad
+ K\ell\le 2Bd.
+\end{equation}
+
+Under the reference law $\PP$, draw the original pair $(S,A)$
+without conditioning. Under the comparison law $\QQ$, condition the
+pair on the fixed group. In each round select a subset of the remaining
+inputs (the mask) by independent coin flips with the following probabilities.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& $\PP$, all inputs & $\QQ$, marked & $\QQ$, unmarked\\
+\midrule
+First $\log_2 D_0$ rounds & $1/2$ & $1/2$ & $1/2$\\
+Last $\log_2 K$ rounds & $1/8$ & $1/2$ & $1/8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Apply the transitions of \Cref{lem:batch} to all discarded inputs in
+increasing order, using the same rule under both laws. The public record
+$Y_j$ consists of all masks and assignments through round $j$, with
+$Y_0$ empty. Write $g_j$ for the resulting restriction and $S_j,A_j$
+for the projections of $S,A$ onto the remaining inputs. Let their sizes
+be $s_j,r_j$, respectively. At $j=0$ these are the original objects.
+
+Let $t_j$ be the survival probability of a coordinate through round $j$
+under $\PP$. Thus $t_0=1$ and $t_{h_*}=1/(D_0 K^3)$. Under $\PP$ the
+masks ignore the sample, so conditionally on $Y_j$ the law of $S_j$
+is the Fourier law of $g_j$, and $\E_\PP s_j=t_j I$. Under $\QQ$,
+conditioning on $(S,A)$, survival events are independent across inputs
+since the assignments never change the marks on surviving inputs. Hence
+\begin{equation}\label{eq:sizes}
+ \E_\QQ r_j=2^{-j}\E_\QQ r,\qquad
+ \E_\QQ s_j\le 2^{-j}\ell+t_j d.
+\end{equation}
+
+On the full history $(S,A,Y_j)$ the density $\Lambda_j=d\QQ/d\PP$ satisfies
+\begin{equation}\label{eq:density}
+ \Lambda_j\le m^{-1}e^{B_j},\qquad
+ B_j=(\ln4)\!\sum_{\log_2 D_0<k\le j}r_k,\qquad
+ \E_\QQ B_j\le(\ln4)\ell/D_0 .
+\end{equation}
+Indeed, only a surviving mark in the second stage increases a mask
+likelihood, by a factor four. The assignment kernels cancel.
+We will use the following consequence twice. For any nonnegative random
+variable $U$ on this history with $\E_\PP U\le I$, and any event $E$
+on which $U>0$ almost surely under $\QQ$,
+\begin{equation}\label{eq:change}
+ \int_E\ln U\,d\QQ\le 1+\ln(I/m)+\E_\QQ B_j .
+\end{equation}
+On $E$, $\QQ$-almost surely, write $\ln U=\ln(I \Lambda_j)+\ln(U/(I \Lambda_j))$.
+Bound the first term by the nonnegative $\ln(I/m)+B_j$ and the second
+by $U/(I \Lambda_j)$, whose integral under $\QQ$ is at most one.
+Both bounds are nonnegative, so their integrals can be taken over the
+whole space. Using $I$ in this
+comparison matters for a sign that is nearly constant.
+
+\subsection{The cost of the public record}
+
+Set $\mathcal H_j=H_\QQ(A_j\mid Y_j)$ and
+$F=1+\ell/D_0+\ln(I/m)$. We claim that
+\begin{equation}\label{eq:round}
+ \tfrac12\mathcal H_{j-1}\le\mathcal H_j+
+ C\big(\E_\QQ s_{j-1}+F\big).
+\end{equation}
+We use the elementary fact that the information an observation gives
+about hidden data is at most the expected relative entropy of its
+conditional law from any fixed comparison law. The difference is the
+relative entropy of the marginal observation from the comparison law.
+This also holds conditionally, allowing the comparison law to depend
+on the information already public.
+
+\paragraph{Revealing the mask.}
+Given $Y_{j-1}$, generate a candidate set $C_j$ by independent fair
+coins, independently of all hidden data. Keep every candidate in
+the first stage. In the second stage keep every marked candidate
+and independently keep each other candidate with probability $1/4$.
+This generates the prescribed mask $M_j$ under $\QQ$, with
+$A_j=A_{j-1}\cap C_j$. The candidate set is an auxiliary device and
+is omitted from $Y_j$ and \eqref{eq:density}.
+
+By the chain rule,
+$H_\QQ(A_j\mid Y_{j-1},C_j)\ge\mathcal H_{j-1}/2$.
+Indeed, expand the membership bits of $A_{j-1}$ at the positions
+in $C_j$, in order. Conditioning each on \emph{all} earlier membership
+bits of $A_{j-1}$ can only reduce it, and each term then appears with
+probability $1/2$. Revealing $M_j$ as well costs nothing in the first
+stage. In the second stage compare to independently keeping each
+candidate with probability $1/4$. Given $C_j,A_j$ this costs
+$r_j\ln4$ in relative entropy, since those $r_j$ candidates are forced
+to survive. Dropping $C_j$ from the conditioning can only increase
+entropy. We conclude that
+\[
+ H_\QQ(A_j\mid Y_{j-1},M_j)\ge
+ \tfrac12\mathcal H_{j-1}-(\ln4)\E_\QQ r_j.
+\]
+
+\paragraph{Revealing the assignments.}
+First distinguish whether $r_j>0$, at cost at most $\ln 2$. If $r_j=0$
+the set is known. On $E=\{r_j>0\}$ the information
+revealed about $A_j$ is at most that revealed about $(S,A)$,
+given the previous record, mask and event. For fixed such data the
+density of the assignments relative to independent fair signs is the
+product $Z$ from \Cref{lem:batch} for this round. The event is already
+determined before drawing the signs. Thus the additional cost, weighted
+by $\QQ(E)$, is at most $\E_\QQ[\ind_E\ln Z]$.
+
+Let $D=s_{j-1}-s_j$ and set $U=\ind_{\{s_j>0\}}Z^{1/6}5^{-5D/6}$.
+Under $\PP$, conditional on $Y_{j-1},M_j$, we may apply \Cref{lem:batch}.
+Averaging yields $\E_\PP U\le\PP(s_{j-1}>0)\le I$.
+On $E$ we have $\ln Z=5D\ln 5+6\ln U$. Hence \eqref{eq:change}
+bounds the assignment cost by $C(\E_\QQ s_{j-1}+F)$, including the
+initial binary distinction. Together with the mask estimate this proves
+\eqref{eq:round}.
+
+Multiply \eqref{eq:round} by $2^j$ and sum. In \eqref{eq:sizes} the
+terms $2^jt_{j-1}$ equal two in the first stage and decrease geometrically
+after the first round of the second stage. Therefore
+\begin{equation}\label{eq:iterate}
+ H_\QQ(A)\le T_*\mathcal H_{h_*}
+   + C\big(d(1+\ln D_0)+\ell h_*+T_*F\big).
+\end{equation}
+
+\subsection{The last round and the group label}
+
+Write $h=h_*$ for this paragraph. Given $Y_h$, distinguish three cases
+at a cost of at most $\ln3$. If $r_h=0$, nothing remains to describe.
+If $r_h>0$ and $s_h=1$, then $A_h=S_h$. Use the singleton probabilities
+$p_{g_h}(\{i\})=\wh{g_h}(\{i\})^2$ as a subprobability distribution.
+The expected negative log of such a distribution bounds entropy by
+normalization and nonnegativity of relative entropy. To bound this
+cost, put $U=p_{g_h}(S_h)^{-1/2}$ on $s_h=1$ and zero elsewhere,
+ignoring null histories. Absolute continuity guarantees positive
+denominators. The reference law and \eqref{eq:small} give
+\[
+ \E_\PP U=\E_\PP\sum_i|\wh{g_h}(\{i\})|
+ \le \E_\PP I(g_h)=t_h I.
+\]
+By \eqref{eq:change} the contribution from this case, with its
+probability included, is at most $C F$.
+
+In the last case $r_h>0$ and $s_h\ge2$. Use the weights $(2n)^{-|a|}$
+for nonempty sets $a$, which sum to at most $e^{1/2}-1<1$.
+Given $S,A$ and survival of a particular mark, the probability that
+any other point of $S$ survives is at most
+\[
+ \frac{\ell}{T_*}+\frac{d}{D_0K^3}\le B^{-1}+B^{-2}.
+\]
+Here $K\ge B\sqrt{d/D_0}$ and $D_0\le d$. Sum over marks, each
+surviving with probability $1/T_*$. This proves
+\begin{equation}\label{eq:terminal}
+ T_*\mathcal H_{h_*}\le C T_*F+
+    (B^{-1}+B^{-2})\ln(2n)\,\E_\QQ r.
+\end{equation}
+
+\begin{proof}[Completion of the proof of \Cref{prop:selection}]
+Fix $B$ so that $B^{-1}+B^{-2}\le\eps$.
+In \eqref{eq:iterate} and \eqref{eq:terminal}, $T_*\ell/D_0=K\ell\le 2Bd$.
+We also have
+\[
+ T_*(1+\ln d)+\ell h_*\le C_B d(1+\ln D_0).
+\]
+Indeed $T_*<2B\sqrt{dD_0}$ and $\ell\le T_*$. Split
+$\ln d=\ln D_0+\ln(d/D_0)$ and use the boundedness of
+$u^{-1/2}\ln u$ on $u\ge1$. To sum the remaining logarithm over groups,
+write
+\[
+ \ln(I/m)\le 3\ln d+\lp\frac{I}{m d^3}.
+\]
+The positive part, multiplied by $m T_*$, is at most
+$T_*I/(e d^3)\le 2BI/(e d^2)$ by $x\lp(y/x)\le y/e$.
+There are $1+\log_2 d$ possible $\ell$ for each dyadic $d$,
+so these terms sum to $O_B(I)$. All the terms of order $d(1+\ln D_0)$
+average to at most $C_B(I+\E[s\lp(r^2/s)])$ because $d<2s$ and
+$D_0\le\max(1,4r^2/s)$.
+
+It remains to account for the group label. Given $r>0$, encode
+$(d,\ell)$ using probabilities proportional to $d^{-2}$ on all
+dyadic pairs $\ell\le d$. The normalizing sum is finite, so the cost,
+weighted by $\Pr[r>0]$, is $O(\E s)$. For the binary distinction
+$r>0$, let $a\le1/2$ be the minority output probability. Then
+$\Pr[r>0]\le\Pr[s>0]=4a(1-a)$, so its binary entropy is
+$O(a\ln(1/a))$. This is $O(I)$ as well. In fact, for uniform input $x$,
+the chain rule and independence give
+\[
+ a\ln(1/a)\le H(f(x))
+ =\sum_{i=1}^n\cI(f(x);x_i\mid x_1,\ldots,x_{i-1})
+ \le\sum_{i=1}^n\cI(f(x);x_i\mid x_{-i})=(\ln2)I,
+\]
+where $\cI$ denotes mutual information. The last equality holds
+because, given the other inputs, the output is either fixed or a fair
+bit. Combining the label and within-group bounds gives \eqref{eq:selection}.
+\end{proof}

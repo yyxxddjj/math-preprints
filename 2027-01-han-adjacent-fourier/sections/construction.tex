@@ -1,0 +1,389 @@
+\section{A monotone construction with transitive symmetry}\label{sec:construction}
+
+We prove \Cref{thm:example}. Fix $p,h,\Gamma$ as in the theorem, put
+$N=|\Gamma|$ and set $\lambda=-\ln(1-p)$. We have
+$n\le N\le n^{h+1}$. The lower bound follows from transitivity, and
+a group element is determined by its values on any $h+1$ distinct
+points. Constants in this section may depend on $p,h$.
+
+We take the OR of $N$ copies of one monotone function, each of expectation
+about $\lambda/N$. Our first task is to design a copy whose Fourier
+coefficients have many of the desired pairs. We next identify which
+coefficients survive the OR and deduce the lower bound from an
+approximation on just these frequencies. The last two subsections
+prove the approximation and the entropy estimate.
+
+\subsection{A monotone address table}
+
+Take the largest positive multiple $m$ of four for which
+$\binom{m}{3m/4}\le n/8$, and put
+\[
+ \ell=3m/4,\qquad B=\binom m\ell,\qquad M=\lfloor B/2\rfloor .
+\]
+Here and below $n$ is sufficiently large. The ratio
+$\binom{m+4}{\ell+3}/\binom m\ell$ is bounded by an absolute constant,
+so $M\asymp B\asymp n$. By Stirling's formula,
+\begin{equation}\label{eq:address-size}
+ \log_2 n=m h_2(3/4)+O(\log_2 m),\qquad
+ h_2(t)=-t\log_2 t-(1-t)\log_2(1-t).
+\end{equation}
+Choosing a layer above the middle makes its upper tail comparable to
+the layer itself. We will also use $h_2(3/4)>1/2$.
+
+On $m$ address bits $y$ and $M$ data bits $x$, define a zero-one
+function $g(y,x)$. If the number of positive address bits exceeds $\ell$,
+output one. Below $\ell$, output zero. At $M$ distinct addresses on
+layer $\ell$ output $(1+x_j)/2$, using each $j$ once. At the remaining
+$B-M$ addresses on that layer output constants in $\{0,1\}$.
+Distinct addresses on the layer are incomparable, so $g$ is monotone
+for any choice of the constants. Its mean $\rho$ satisfies
+\begin{equation}\label{eq:rho}
+ \tfrac12 M2^{-m}\le \rho\le
+ 2^{-m}\sum_{k=\ell}^m\binom mk\le\tfrac32 B2^{-m},
+\end{equation}
+since consecutive terms of the sum decrease by a factor at least three.
+
+\begin{lemma}\label{lem:address}
+One can choose the constants and a family $\mathcal T$ of at least
+$c2^m$ subsets of the address bits such that
+\[
+ c\sqrt M\,2^{-m}\le|\wh g(T)|\le C\sqrt M\,2^{-m}
+ \qquad (T\in\mathcal T).
+\]
+For every address frequency $T$ and data bit $j$,
+$|\wh g(T+j)|=2^{-m-1}$. Every coefficient involving at least two
+data bits is zero.
+\end{lemma}
+\begin{proof}
+Choose the constants independently and uniformly. For fixed $T$,
+$Y=2^m\wh g(T)$ is a deterministic number plus half a sum of
+$B-M$ independent fair signs. Thus $\E Y^2\ge M/4$ and
+$\E Y^4\le3(\E Y^2)^2$, by expanding the fourth power.
+Cauchy--Schwarz on the event $Y^2\ge\E Y^2/4$ gives it probability
+at least $3/16$. By averaging, fix the constants so that at least
+this fraction of all $T$ have $|Y|\ge\sqrt M/4$.
+By Parseval, $\sum_{T\subseteq[m]}\wh g(T)^2\le\rho$.
+By \eqref{eq:rho}, at most an $O(C^{-2})$ fraction exceed
+$C\sqrt M\,2^{-m}$ in magnitude. Take $C$ sufficiently large.
+
+The coefficient of $x_j$ as a function of $y$ is half the indicator of
+a single address. Its Fourier coefficients all have magnitude $2^{-m-1}$.
+The table is affine in the data bits, proving the last assertion.
+\end{proof}
+
+\subsection{Placing the copies}
+
+Use $r$ additional bits for an AND gate and $a$ more for a threshold,
+where
+\[
+ r=\left\lfloor\log_2(N\rho/\lambda)\right\rfloor,\qquad
+ \delta=2^{-r},\qquad a=\lceil\log_2 n\rceil.
+\]
+Equations \eqref{eq:address-size} and \eqref{eq:rho} give
+$\log_2(n\rho)=(2h_2(3/4)-1)m+O(\log_2 m)$, so
+$r\asymp m\asymp\ln n$. To tune the mean, take
+$v=2^{-a}\lceil 2^a\lambda/(N\delta\rho)\rceil$.
+Since $\lambda/(N\delta\rho)\in(1/2,1]$, we have $1/2<v\le1$.
+The top $v2^a$ binary strings in numerical order form such a monotone
+event of probability $v$, with positive signs representing ones.
+
+The AND, threshold and address bits together form a control set $U$
+of size $u=r+a+m=O(\ln n)$. We choose $U$ so that
+\begin{equation}\label{eq:overlap}
+ |\gamma U\cap\gamma' U|\le b\qquad(\gamma\ne\gamma'\text{ in }\Gamma)
+\end{equation}
+for a constant $b$ depending only on $h$. Draw a uniform $u$-subset.
+For a nonidentity $\pi\in\Gamma$, at most $h$ of the edges
+$x\mapsto\pi x$ are loops. If $|U\cap\pi U|\ge h+4k$, the edges
+contained in $U$ include $k$ vertex-disjoint nonloops, since choosing an
+edge discards at most four directed edges incident to its endpoints.
+There are at most $n^k$ choices for these edges, each contained in $U$
+with probability at most $(u/n)^{2k}$. Taking $k=h+2$ gives
+$N(u^2/n)^k=o(1)$. Apply the union bound and take
+$\pi=\gamma^{-1}\gamma'$ to get \eqref{eq:overlap} with $b=h+4k$.
+
+Place the $M$ data bits at arbitrary distinct positions outside $U$.
+Let $W$ be the product of the AND, the threshold and $g$, and let
+$W_\gamma$ denote the copy obtained by relabeling positions by $\gamma$.
+Use subscripts $\gamma$ for all the corresponding sets of positions.
+The control set $U_\gamma$ consists of the AND bits $G_\gamma$,
+the threshold bits and the address bits. Write $\mathcal X_\gamma$
+for the data positions. Define
+\begin{equation}\label{eq:or}
+ Z=\sum_{\gamma\in\Gamma}W_\gamma,\qquad
+ f=2\ind_{\{Z>0\}}-1,\qquad
+ \tau=\E W_\gamma=\delta v\rho,\qquad N\tau=\lambda+o(1).
+\end{equation}
+This sign is monotone and $\Gamma$-invariant. Let $E_\gamma$ be the
+event that both gates pass and the address has at least $\ell$ positive
+bits. Importantly, $E_\gamma$ uses only $U_\gamma$. We have
+\begin{equation}\label{eq:envelope}
+ W_\gamma\le\ind_{E_\gamma},\qquad
+ \Pr(E_\gamma)\le C/N,\qquad
+ \delta 2^{-m}\asymp 1/(NM).
+\end{equation}
+The data of one copy may include controls or data of many others.
+
+\subsection{The coefficients that yield the lower bound}
+
+For each $\gamma$, take any $J\subseteq G_\gamma$ of size at least
+$r/3$ and any relabeled frequency $T\in\mathcal T_\gamma$ from
+\Cref{lem:address}. Use the empty frequency on the threshold bits.
+Form the pairs
+\[
+ P=J\cup T,\qquad S=P+i,\quad i\in\mathcal X_\gamma .
+\]
+Write $\mathcal F_\gamma$ for the set of all their endpoints.
+Each frequency in this set is contained in $U_\gamma$ together with
+at most one data position. It contains at least $r/3>b+1$ positions
+of $G_\gamma$. By \eqref{eq:overlap} it cannot be in the Fourier
+support of any other copy, or in any other $\mathcal F_{\gamma'}$.
+Within one copy each child identifies its unique data position and
+its parent. Each parent occurs in exactly $M$ pairs.
+
+Set $a_\gamma(R)=2e^{-\lambda}\wh W_\gamma(R)$ and
+$t=e^{-\lambda}\delta v2^{-m}\asymp1/(NM)$. Every Fourier coefficient
+of the AND is $\delta$, and the threshold has mean $v$. Thus
+\Cref{lem:address} gives
+\begin{equation}\label{eq:ideal}
+ c_0\sqrt M\, t\le |a_\gamma(P)|\le C_0\sqrt M\,t,
+ \qquad |a_\gamma(S)|=t .
+\end{equation}
+At least half the subsets of $G_\gamma$ have size at least $r/3$.
+If there are $K$ pairs in total, then
+\begin{equation}\label{eq:total}
+ K t^2\asymp N\,2^r2^m M t^2\asymp 1.
+\end{equation}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,
+  point/.style={draw=Ink,very thick,rounded corners=2pt,fill=Ink!4,
+               inner sep=5pt,minimum width=2cm},
+  branch/.style={draw=Pine,thick,->}]
+  \node[point] (p) at (0,1.42) {$P=J\cup T$};
+  \node[point] (a) at (-3.55,0) {$P+i_1$};
+  \node[point] (b) at (-1.05,0) {$P+i_2$};
+  \node at (1.25,0) {$\cdots$};
+  \node[point] (d) at (3.55,0) {$P+i_M$};
+  \foreach \v in {a,b,d} \draw[branch] (p.south) -- (\v.north);
+  \node[anchor=west,text=Ink] at (1.35,1.42) {\small squared size $\asymp M t^2$};
+  \node[text=Ink] at (0,-0.69) {\small $M$ distinct children, each of squared size $t^2$};
+\end{tikzpicture}
+\caption{The target coefficients in one copy. The set $J$ identifies
+the copy and $T$ indexes an address frequency. The squared size of the
+parent is comparable to the sum for all its children. A large error
+at the parent can therefore account for discarding all $M$ pairs.}\label{fig:pairs}
+\end{figure}
+
+The factor $e^{-\lambda}$ in the target is the limiting probability
+that no other copy fires. We justify the following approximation below.
+
+\begin{proposition}\label{prop:approx}
+The function in \eqref{eq:or} satisfies $\Pr[Z=0]=e^{-\lambda}+o(1)$,
+$H(f)=O(\ln n)$, and
+\begin{equation}\label{eq:approx}
+ \sum_{\gamma\in\Gamma}\ \sum_{R\in\mathcal F_\gamma}
+       |\wh f(R)-a_\gamma(R)|^2=o(1).
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Proof of \Cref{thm:example} assuming \Cref{prop:approx}]
+Discard a pair if its parent error exceeds $c_0\sqrt M\,t/2$ or its
+child error exceeds $t/2$. As illustrated in \Cref{fig:pairs}, the number
+discarded times $t^2$ is at most $\max(4/c_0^2,4)$ times the sum in
+\eqref{eq:approx}. Indeed a bad parent costs at least $c_0^2 M t^2/4$
+in that sum, and a bad child at least $t^2/4$. The endpoints of the
+two types are disjoint. By \eqref{eq:total}, the surviving children
+therefore have total true mass bounded below by a positive constant.
+On each surviving pair,
+\[
+ |\wh f(S)|\in[t/2,3t/2],\qquad R_i(S)\asymp\sqrt M\asymp\sqrt n,
+ \qquad r/3\le |S|\le u+1 .
+\]
+These children give $I(f)=\Omega(\ln n)$ and, since their individual
+masses are $O((NM)^{-2})$, also $H(f)=\Omega(\ln n)$.
+
+Flipping a control bit changes $W_\gamma$ with probability at most
+$2\tau$, since at least one of the two endpoints must have value one.
+Summing over data bits of this copy gives exactly $\delta v M2^{-m}$,
+as each bit is read at just one address. A change in the OR requires
+a change in some copy. Thus
+\[
+ I(f)\le N(2u\tau+\delta v M2^{-m})=O(\ln n).
+\]
+The entire collection of surviving pairs is invariant under relabeling
+by $\Gamma$, including the conditions on the errors. Transitivity
+therefore gives the same surviving child mass for each deleted
+coordinate, at least $c/n$. Since $I_i=I/n>0$, division gives
+\eqref{eq:window}. The probability and entropy upper bound follow
+from \Cref{prop:approx}.
+\end{proof}
+
+\subsection{Conditioning on a copy}
+
+For small $\lambda$ one could first approximate $f$ by $2Z-1$.
+Indeed, for different copies $\gamma,\beta$,
+$\Pr(E_\gamma\cap E_\beta)\le2^b\Pr(E_\gamma)\Pr(E_\beta)$ by
+conditioning on their common controls. Thus
+\[
+ \|f-(2Z-1)\|_2^2\le4\E[Z(Z-1)]=O_h((N\tau)^2),
+\]
+since $\Pr(E_\gamma)\le C\tau$ with $C$ absolute. For a prescribed
+output probability the quadratic error need not be small enough.
+Instead, we estimate the effect of the other copies on each
+$\mathcal F_\gamma$.
+
+For $\mathcal A\subseteq\Gamma$ let $B_{\mathcal A}$ be the indicator
+that none of the copies in $\mathcal A$ fires. Fix $\gamma\notin\mathcal A$.
+The following bound is uniform even for atypical values of the controls.
+
+\begin{lemma}\label{lem:quiet}
+Suppose $\gamma\notin\mathcal A$. Fix arbitrary values on any subset of $U_\gamma$ and on at most one
+additional position. For every unfixed $i$, under this conditioning,
+\begin{equation}\label{eq:flip}
+ \Pr[B_{\mathcal A}(x)\ne B_{\mathcal A}(x^{\oplus i})]
+ \le C u/n .
+\end{equation}
+In particular, the conditioning changes the mean of $B_{\mathcal A}$
+by at most $C u^2/n$.
+\end{lemma}
+\begin{proof}
+By transitivity, each position belongs to $Nu/n$ control sets.
+For a copy $\beta\in\mathcal A$ having $i$ as a control, a change
+requires $E_\beta$ at one of the two endpoints. At most $b+2$
+controls of $\beta$ are specified, including the value at $i$,
+so each endpoint has probability at most $2^{b+2}\Pr(E_\beta)=O(1/N)$
+of satisfying the event. For a copy using $i$ as data, the AND must
+pass and the address must be the unique one reading $i$. This costs
+at most $2^{b+1}\delta 2^{-m}=O(1/(Nn))$ under the conditioning.
+Summing over copies proves \eqref{eq:flip}. Reveal the prescribed
+positions one at a time. At each step the two conditional means for
+the next bit differ by at most the bound in \eqref{eq:flip}, by coupling
+all remaining bits identically. There are at most $u+1$ steps.
+\end{proof}
+
+Given $U_\gamma$ (meaning the inputs on that set), $W_\gamma$ is
+constant or depends on just one further bit. Reveal that bit if needed.
+The last assertion of \Cref{lem:quiet}, multiplied by the now known
+$W_\gamma$ and averaged, yields
+\[
+ \left|\E B_{\mathcal A\cup\{\gamma\}}-(1-\tau)\E B_{\mathcal A}\right|
+ =\left|\E[W_\gamma(B_{\mathcal A}-\E B_{\mathcal A})]\right|
+ \le C\tau u^2/n.
+\]
+Adding the copies in any order gives
+$|\Pr[Z=0]-(1-\tau)^N|\le CN\tau u^2/n=o(1)$.
+In particular, $\Pr[Z=0]\to e^{-\lambda}$.
+
+Now write $B_\gamma=B_{\Gamma\setminus\{\gamma\}}$.
+Removing one copy changes the probability of no occurrence by at most
+$\tau$. Thus, under any conditioning allowed in \Cref{lem:quiet},
+the conditional mean of $B_\gamma$ differs from $e^{-\lambda}$
+by at most some $\eps_n=o(1)$, uniformly in the copy and assignment.
+Write
+\begin{equation}\label{eq:decomp}
+ f=1-2B_\gamma+2e^{-\lambda}W_\gamma+2F_\gamma,\qquad
+ F_\gamma=W_\gamma(B_\gamma-e^{-\lambda}).
+\end{equation}
+We bound the coefficients of $F_\gamma$ on the controls and on the
+controls plus a single data bit. Given $U_\gamma$, we have
+\[
+ |\E[F_\gamma\mid U_\gamma]|\le\eps_n\ind_{E_\gamma}.
+\]
+If the address reads data bit $j$, the same bound holds for
+$|\E[x_j F_\gamma\mid U_\gamma]|$, by first giving the value of $x_j$.
+For every other data position $i$, condition also on the bit read,
+if any. Now $W_\gamma$ is fixed, and the conditional mean of $x_i B_\gamma$
+is half the difference of the two conditional means of $B_\gamma$
+at $x_i=\pm1$. By \eqref{eq:flip},
+\[
+ |\E[x_i F_\gamma\mid U_\gamma]|\le C(u/n)\ind_{E_\gamma}
+\]
+for these positions. The sharper bound is needed because there can be
+$M$ such positions for each control assignment. Parseval on the
+control bits and \eqref{eq:envelope} give
+\begin{equation}\label{eq:projection}
+ \sum_{T\subseteq U_\gamma}
+ \left(\wh F_\gamma(T)^2+
+     \sum_{i\in\mathcal X_\gamma}\wh F_\gamma(T+i)^2\right)
+ \le \frac{C}{N}\left(\eps_n^2+\frac{u^2}{n}\right)=o(1/N).
+\end{equation}
+Indeed the coefficients on the left are precisely those of the
+conditional means just bounded, and at most one data bit per assignment
+uses the weaker estimate.
+
+\subsection{The remaining frequencies and the entropy}
+
+It remains to control $B_\gamma$ on $\mathcal F_\gamma$.
+Each other copy can supply at most $b+1$ of the $G_\gamma$ positions
+in any one of its Fourier coefficients. We will approximate $B_\gamma$
+by a sum of products of few copies. The same approximation for the
+full OR will control its entropy.
+
+\begin{lemma}\label{lem:tail}
+Let $Z_{\mathcal A}=\sum_{\beta\in\mathcal A}W_\beta$.
+For some $c_1>0$, uniformly over $\mathcal A\subseteq\Gamma$ and
+integers $1\le d\le c_1\ln n$,
+\[
+ \E\left(B_{\mathcal A}-\sum_{k=0}^d(-1)^k
+                      \binom{Z_{\mathcal A}}{k}\right)^2\le C^d/d!.
+\]
+\end{lemma}
+\begin{proof}
+First replace the count by $Y=\sum_{\beta\in\Gamma}\ind_{E_\beta}$,
+which dominates $Z_{\mathcal A}$. After fixing all controls of $k$
+distinct copies, at most $kNu^2/n$ other copies have controls meeting
+the fixed positions. Each such event $E_\beta$ has conditional probability
+at most $2^{bk}C/N$, by \eqref{eq:overlap}. The remaining events
+have their original probabilities. For $0\le k<2c_1\ln n$ the sum
+of these conditional probabilities is at most
+$C(1+ku^2 2^{bk}/n)\le C'$ if $c_1$ is sufficiently small.
+Thus, summing the joint probabilities of ordered tuples of distinct
+events one position at a time,
+\[
+ \E\binom{Z_{\mathcal A}}j\le \E\binom Yj\le (C')^j/j!
+ \qquad(0\le j\le 2c_1\ln n).
+\]
+Only control events were conditioned on in this count.
+
+At a positive integer $z$ the absolute value of the truncated alternating
+sum is $\binom{z-1}d$, and at zero it gives the correct value one.
+For every nonnegative integer $z$,
+$\binom zd^2\le 4^{2d}\sum_{j=d}^{2d}\binom zj$ by classifying two
+$d$-subsets by their union. The stated estimate follows by taking
+expectations and increasing $C$.
+\end{proof}
+
+\begin{proof}[Completion of the proof of \Cref{prop:approx}]
+Choose $D=\lfloor c_2\ln n\rfloor$ with $0<c_2\le c_1$ small enough
+that $D(b+1)<r/3$. Apply \Cref{lem:tail} without copy $\gamma$.
+Every term in the approximation is a linear combination of products
+of at most $D$ other copies. Multiplying characters takes symmetric
+differences of frequencies, so no frequency of those products contains
+$r/3$ or more positions from $G_\gamma$. Thus
+\[
+ \sum_{R\in\mathcal F_\gamma}\wh B_\gamma(R)^2
+ \le C^D/D!=n^{-\omega(1)} .
+\]
+The factorial beats every fixed power of $n$ since $D\asymp\ln n$.
+All target frequencies are nonempty. Combining this estimate with
+\eqref{eq:decomp} and \eqref{eq:projection} and summing over $N\le n^{h+1}$
+copies proves \eqref{eq:approx}.
+
+For the entropy bound, let $\mathcal L_d$ be the union of the
+Fourier supports of all products of at most $d$ distinct copies,
+including the empty product. Each copy
+has support size at most $2^u(1+M)$, so $|\mathcal L_d|\le n^{C'd}$
+for $d\ge1$. Applying \Cref{lem:tail} to $f=1-2B_\Gamma$ and using
+Parseval gives
+\[
+ \Pr[S\notin\mathcal L_d]\le 4C^d/d!\qquad(1\le d\le D).
+\]
+Record the first $d\in\{1,\ldots,D\}$ for which $S\in\mathcal L_d$,
+using $D+1$ if there is none. This index has entropy at most
+$\ln(D+1)$ and expectation at most $1+4\sum_{d\ge1}C^d/d!=O(1)$,
+by nesting. Conditional on an index $d\le D$, the sample has entropy
+at most $C'd\ln n$. The exceptional index contributes at most
+$(4C^D/D!)n\ln2=o(1)$. The entropy chain rule now gives $H(f)=O(\ln n)$.
+\end{proof}

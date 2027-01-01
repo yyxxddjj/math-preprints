@@ -1,0 +1,196 @@
+\section{The moment bound}\label{sec:upper}
+
+\momentbound*
+
+We first control the number of pairs with a large ratio. We then
+apply a weighted version of \eqref{eq:cs}. Throughout this section
+write $s=|S|$, $L=\ln n$, and take $n$ sufficiently large. Define
+$\lp x=\max(0,\ln x)$ for $x>0$ and $\lp 0=0$.
+
+\subsection{Charging a set chosen from the sample}
+
+Here is the main entropy estimate, proved in \Cref{sec:selection}.
+A random set $A\subseteq S$ may be specified by an arbitrary conditional
+distribution given $S$. In particular its choice can use every coefficient
+of $f$.
+
+\begin{proposition}[Entropy of a selected subset]\label{prop:selection}
+Let $S$ be a Fourier sample of a Boolean sign on $n$ variables and let
+$A\subseteq S$ be random. Write $r=|A|$. For each $\eps>0$ there is a
+constant $C_\eps$ such that
+\begin{equation}\label{eq:selection}
+ H(A)\le C_\eps\left(I+\E\left[s\,\lp\frac{r^2}{s}\right]\right)
+              +\eps\ln(2n)\,\E r .
+\end{equation}
+The term in brackets is zero for $s=0$.
+\end{proposition}
+
+The last term would be too costly if we sought a bound on $H(S)$
+itself. For our application, each selected bit contributes at least
+a fixed multiple of $\ln n$ on the other side of the inequality.
+
+\begin{lemma}\label{lem:charge}
+For any random $A\subseteq S$,
+\[
+ \E\sum_{i\in A}\ln(1+R_i(S)^2)\le H(A)+I.
+\]
+\end{lemma}
+\begin{proof}
+Let $X_i=\ind_{\{i\in S\}}$ and set
+$q_i=\Pr[X_i=1\mid X_1,\ldots,X_{i-1}]$.
+For each fixed $a\subseteq[n]$, the product
+$W_a=\prod_{i\in a} X_i/q_i$ has expectation at most one. Indeed,
+each successive factor has conditional mean one if $q_i>0$, and
+we take it to be zero if $q_i=0$. On $A=a$ all factors have numerator
+one almost surely. Jensen's inequality gives
+\[
+ \E[\ln W_a\mid A=a]\le\ln\frac{1}{\Pr[A=a]}
+\]
+for each $a$ of positive probability. Averaging gives
+$\E\sum_{i\in A}\ln(1/q_i)\le H(A)$.
+
+Given all membership bits except $X_i$, the quantity $q_i$ is known.
+If a hit is possible, its conditional probability is
+$1/(1+R_i(S)^2)$ with the ratio evaluated at the set containing $i$.
+Hence
+\[
+ \E\sum_{i\in S} q_i(1+R_i(S)^2)\le\sum_i\E q_i=I.
+\]
+The inequality allows for a hit of conditional probability zero.
+Split the desired logarithm as $\ln(1/q_i)+\ln(q_i(1+R_i^2))$
+and bound the second term by $q_i(1+R_i^2)$.
+\end{proof}
+
+Set
+\[
+ A_*(S)=\{i\in S:R_i(S)\ge n^{1/4}\},\qquad
+ w(s)=\frac{1}{1+\lp(s/L^2)}.
+\]
+The weight will allow a single application of H\"older's inequality
+over all large degrees.
+
+\begin{corollary}\label{cor:count}
+We have $\E[w(s)|A_*(S)|]\le C I/L$ for an absolute constant $C$.
+\end{corollary}
+\begin{proof}
+For any $A\subseteq A_*(S)$, the left side of \Cref{lem:charge} is
+at least $(L/2)\E r$. Apply \Cref{prop:selection} with $\eps=1/16$
+and use $\ln(2n)\le2L$ to obtain
+\begin{equation}\label{eq:firstabsorb}
+ L\E r\le C_0\left(I+\E\left[s\,\lp(r^2/s)\right]\right).
+\end{equation}
+When $r>0$, factor $r^2/s=(rL/s)^2(s/L^2)$. For any $\eta>0$,
+$2\lp u\le\eta u+C_\eta$, so
+\[
+ s\,\lp(r^2/s)\le \eta r L+C'_\eta\,s/w(s).
+\]
+Choose $A=A_*(S)$ with probability $w(s)$ given $S$, and $A=\varnothing$
+otherwise. The left side in the last display vanishes when we choose
+the empty set. Thus its expectation is at most $\eta L\E r+C'_\eta I$.
+Taking $\eta=1/(2C_0)$ in \eqref{eq:firstabsorb} proves the claim.
+\end{proof}
+
+\subsection{Low degrees and the sum over parents}
+
+For a function $g$ on the cube, let $T_\rho$ be the Fourier multiplier
+$\rho^{|U|}$ at $U$. The special case of hypercontractivity we use
+(cf.~\cite[Chapter~9]{OD}) is
+$\|T_{1/\sqrt3}g\|_2\le\|g\|_{4/3}$. For completeness,
+$\|a+xb\|_4^2\le a^2+3b^2$ for a uniform sign $x$, by expansion.
+Applying this pointwise in the last bit and then using the triangle
+inequality in $L^2$ gives
+$\|u+xv\|_4^2\le\|u\|_4^2+3\|v\|_4^2$. Induction gives
+$\|T_{1/\sqrt3}g\|_4\le\|g\|_2$, and duality gives the stated bound.
+
+The derivative $\partial_i f=(f^+-f^-)/2$ has absolute value equal to
+the indicator of an event of probability $I_i$. Its Fourier coefficients
+are $\wh f(T+i)$. Consequently
+\begin{equation}\label{eq:small}
+ \sum_{S\ni i}3^{-(|S|-1)}p_S\le I_i^{3/2},
+ \qquad |\wh f(\{i\})|=|\E\partial_i f|\le I_i.
+\end{equation}
+
+\begin{proof}[Proof of \Cref{thm:moments}]
+Put $\beta=\alpha/2$. We work with $0<\beta<1$, first omitting singleton
+children. Each summand before normalization is $p_S^{1-\beta}p_{S-i}^\beta$.
+For any collection $\mathcal D$ of pairs as in \eqref{eq:cs} and positive
+weights $v(S)$, H\"older's inequality gives
+\begin{equation}\label{eq:holder}
+ \sum_{\mathcal D}p_S^{1-\beta}p_{S-i}^\beta
+ \le\left(\sum_{\mathcal D}v(S)p_S\right)^{1-\beta}
+    \left(\sum_{\mathcal D}v(S)^{-(1-\beta)/\beta}p_{S-i}\right)^\beta .
+\end{equation}
+
+\paragraph{Large influences and small ratios.}
+For fixed $i$, take $v=1$. The two sums on the right are at most $I_i$
+and $1-I_i$. For $I_i\ge n^{-1/2}$ this bounds the contribution by
+$n^{\beta/2}I_i$. The pairs for which $R_i<n^{1/4}$ also contribute at
+most $n^{\beta/2}I$ in total. We may now restrict to $I_i<n^{-1/2}$
+and $i\in A_*(S)$.
+
+\paragraph{Small children.}
+Put $a=1/(8\ln 3)$. For $2\le s\le aL$, \eqref{eq:small} gives
+\[
+ \sum_{\mathcal D}p_S
+ \le 3^{aL}\sum_{i:I_i<n^{-1/2}} I_i^{3/2}
+ \le n^{-1/8}I.
+\]
+Each nonempty parent $T$ occurs at most $n-|T|$ times, once for each
+possible $i\notin T$. Hence $\sum_{\mathcal D}p_{S-i}\le n I$.
+By \eqref{eq:holder} with $v=1$, the contribution is at most
+$n^{\beta-(1-\beta)/8}I$.
+
+\paragraph{Large children.}
+For $s>aL$ use $v(S)=w(s)$. By \Cref{cor:count} the first sum in
+\eqref{eq:holder} is $O(I/L)$. Writing $k=(1-\beta)/\beta$, we have
+\[
+ w(s)^{-k}\le C_\beta\frac{s-1}{L}\qquad(s>aL).
+\]
+Indeed, for $s\le L^2$ the left side is one, and for $s>L^2$ use
+$(1+\ln u)^k\le C_k u$ with $u=s/L^2$. The second sum in
+\eqref{eq:holder} is therefore at most
+\[
+ \frac{C_\beta}{L}\sum_{T\ne\varnothing}(n-|T|)|T|p_T
+ \le C_\beta n I/L.
+\]
+Combining the two sums gives $O_\beta(n^\beta I/L)$.
+The preceding contributions are smaller for fixed $0<\beta<1$.
+
+Finally, when $\alpha\le1$, the singleton contribution is at most
+\[
+ |\wh f(\varnothing)|^\alpha\sum_i|\wh f(\{i\})|^{2-\alpha}
+ \le\sum_i|\wh f(\{i\})|\le I
+\]
+by \eqref{eq:small}. Divide by $I$ and enlarge the constant for
+the finitely many smaller dimensions.
+\end{proof}
+
+\subsection{The two endpoints}
+
+The restriction on $\alpha$ for the full moment is necessary.
+For the sign that is negative at just one point, every coordinate has
+$I_i=|\wh f(\{i\})|=2^{1-n}$ and $\wh f(\varnothing)=1-I_i$.
+The singleton term alone contributes $I_i^{1-\alpha}(1-I_i)^\alpha$
+to $Q_{i,\alpha}$, exponentially large for fixed $\alpha>1$.
+
+With singletons removed, the minimum and the average have different
+orders of growth at $\alpha=2$. Write $Q_{i,2}^*=\E[\ind_{\{|S|\ge2\}} R_i^2\mid i\in S]$.
+Cancellation of $p_S$ on its support gives
+\begin{equation}\label{eq:endpoint}
+ \sum_{i:I_i>0} I_i Q_{i,2}^*
+ =\sum_{T\ne\varnothing}p_T\,|\{i\notin T:p_{T+i}>0\}|.
+\end{equation}
+For the minimum, if $I_i\ge n^{-1/2}$ for some $i$, that coordinate
+has $Q_{i,2}^*\le 1/I_i\le\sqrt n$. Otherwise the low-degree estimate
+above gives $\Pr[1\le s\le aL]\le n^{-1/8} I$ by the same sum
+including $s=1$. Hence $\Pr[s>0]\le n^{-1/8} I+I/(aL)$, and
+\eqref{eq:endpoint} gives a minimum of $O(n/L)$ by averaging.
+This order is attained by \Cref{thm:example}.
+
+For the average, take $f(x)=x_1$ except that its value at the
+all-positive input is reversed. Then, with $\delta=2^{1-n}$,
+$\wh f(T)=\ind_{\{T=\{1\}\}}-\delta$. All coefficients are nonzero
+for $n\ge2$, and $I_1=1-\delta$, $I_i=\delta$ for $i>1$.
+The term $T=\{1\}$ in \eqref{eq:endpoint} alone gives a weighted
+average of at least $(n-1)(1-\delta)^2/(1+(n-2)\delta)$.
+This is of order $n$, matching the upper bound $n\Pr[s>0]/I\le n$.

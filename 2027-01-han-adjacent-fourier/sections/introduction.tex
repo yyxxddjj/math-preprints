@@ -1,0 +1,208 @@
+\section{Introduction}\label{sec:intro}
+
+Fixing one input of a Boolean function combines its Fourier coefficients
+in pairs. How large can the sum of the absolute products in these pairs
+be relative to the influence of the input, if we may choose which input to fix?
+
+Let $f:\bits^n\to\bits$ and take the uniform measure on the cube.
+Write $\chi_S(x)=\prod_{j\in S}x_j$, $\wh f(S)=\E[f(x)\chi_S(x)]$,
+and $T+i=T\cup\{i\}$, $S-i=S\setminus\{i\}$. The influence of $i$ is
+\[
+ I_i=I_i(f)=\Pr[f(x)\ne f(x^{\oplus i})]
+     =\sum_{S\ni i}\wh f(S)^2,\qquad I=I(f)=\sum_i I_i,
+\]
+where $x^{\oplus i}$ flips coordinate $i$. For $I_i>0$ put
+\begin{equation}\label{eq:han}
+ Q_i(f)=\frac{1}{I_i}\sum_{T\subseteq[n]\setminus\{i\}}
+          |\wh f(T)\wh f(T+i)|.
+\end{equation}
+Han~\cite[Question~3.1, (3.18)]{Han} asked whether every Boolean function
+has a coordinate for which the numerator is at most a universal constant
+times $I_i$. At an irrelevant coordinate both sides vanish. We therefore
+take the minimum over relevant coordinates, or equivalently delete
+irrelevant inputs before minimizing. Our extremal quantity is
+\[
+ M(n)=\max_{f:\bits^n\to\bits,\,I(f)>0}\ \min_{i:I_i>0} Q_i(f).
+\]
+
+To see the role of the minimum, let $f^\pm$ denote the restrictions
+$x_i=\pm1$. Their coefficients at $T$ are $a\pm b$, where
+$a=\wh f(T)$ and $b=\wh f(T+i)$. Thus
+\begin{equation}\label{eq:split}
+ Q_i(f)=\frac{\sum_T|\wh{f^+}(T)^2-\wh{f^-}(T)^2|}
+                   {\sum_T(\wh{f^+}(T)-\wh{f^-}(T))^2}.
+\end{equation}
+Gonz\'alez, MacManus and Pereyra~\cite[Proposition~5.1 and Section~5.2]{GMP}
+give monotone examples in which this quotient is arbitrarily large
+at one split and bounded at another. Shmalo~\cite[Theorems~1.1 and~4.1]{Read}
+computed the quotient for regular alternating read-once formulas.
+For every depth $k$ he constructed a monotone formula on at most
+$2\cdot 7^{k-1}$ variables with $Q_i\ge k$ for \emph{every} coordinate.
+This answers Han's question in the negative. We determine the magnitude
+of the failure.
+
+\begin{theorem}\label{thm:main}
+There are absolute constants $c,C>0$ such that, for all sufficiently large $n$,
+\[
+ c\,\frac{\sqrt n}{\ln n}\ \le\ M(n)\ \le\ C\,\frac{\sqrt n}{\ln n}.
+\]
+The upper bound also holds with the minimum replaced by the average
+$\sum_{i:I_i>0}(I_i/I) Q_i(f)$. For each such $n$, some monotone function
+invariant under cyclic shifts attains the lower bound at every coordinate.
+\end{theorem}
+
+\subsection{The distribution of adjacent coefficients}
+
+Let $S$ be a \emph{Fourier sample}, with $\Pr[S=U]=p_U=\wh f(U)^2$.
+Parseval's identity gives $\sum_U p_U=1$, and
+$\Pr[i\in S]=I_i$, $\E|S|=I$. For $I_i>0$ and $\alpha>0$ define
+\[
+ R_i(S)=\frac{|\wh f(S-i)|}{|\wh f(S)|},
+ \qquad Q_{i,\alpha}(f)=\E[R_i(S)^\alpha\mid i\in S].
+\]
+We evaluate $R_i$ only for $i\in S$ with $p_S>0$. In particular $Q_{i,1}=Q_i$.
+The following two results give the upper and lower bounds in a common form.
+We use natural logarithms for entropy, so $H(f)=H(S)=\sum_{p_U>0}p_U\ln(1/p_U)$.
+
+\begin{restatable}[Moment bound]{theorem}{momentbound}\label{thm:moments}
+For every fixed $0<\alpha\le1$, every $n\ge2$ and every nonconstant
+Boolean function on $n$ inputs,
+\begin{equation}\label{eq:moment}
+ \frac{1}{I}\E\sum_{i\in S} R_i(S)^\alpha
+ =\sum_{i:I_i>0}\frac{I_i}{I} Q_{i,\alpha}(f)
+ \le C_\alpha\frac{n^{\alpha/2}}{\ln n}.
+\end{equation}
+For fixed $0<\alpha<2$ the same upper bound holds for
+$I^{-1}\E[\ind_{\{|S|\ge2\}}\sum_{i\in S}R_i(S)^\alpha]$.
+\end{restatable}
+
+\begin{theorem}[Simultaneous lower bound]\label{thm:example}
+Fix $0<p<1$ and a nonnegative integer $h$. For all sufficiently large
+$n$, let $\Gamma$ be any transitive permutation group on $[n]$ in which
+each nonidentity element fixes at most $h$ points. There is a monotone
+$\Gamma$-invariant sign $f$ with
+\[
+ \Pr[f=1]=p+o(1),\qquad H(f)\asymp I(f)\asymp\ln n,
+\]
+such that every $i\in[n]$ satisfies
+\begin{equation}\label{eq:window}
+ \Pr\left[c\sqrt n\le R_i(S)\le C\sqrt n,\quad
+              c\ln n\le |S|\le C\ln n\given i\in S\right]\ge\frac{c}{\ln n}.
+\end{equation}
+The positive constants and the error bound depend only on $p,h$.
+\end{theorem}
+
+\begin{proof}[Proof of \Cref{thm:main} from \Cref{thm:moments,thm:example}]
+The minimum is at most the weighted average in \eqref{eq:moment}.
+For the reverse bound take $p=1/2$ and the cyclic group, for which $h=0$.
+All influences are equal and positive. Restricting the conditional
+expectation to \eqref{eq:window} gives
+$Q_{i,\alpha}\ge c^{1+\alpha} n^{\alpha/2}/\ln n$ simultaneously for all $i$.
+Taking $\alpha=1$ proves the theorem.
+\end{proof}
+
+In particular the same sequence attains the sharp order for each fixed
+$0<\alpha\le1$. The lower bound persists after deleting the singleton
+terms. A second choice of symmetry, for $n=q+1$ with $q$ a prime power,
+is $\mathrm{PGL}_2(\mathbb F_q)$ acting on the projective line. A fractional
+linear transformation taking three distinct points to $\infty,0,1$ is
+uniquely determined by prescribing its pole, zero and scale. Thus the
+action is triply transitive and we may take $h=2$.
+
+\subsection{Where the logarithm comes from}
+
+Call $S-i$ the parent of $S$ along direction $i$. For a collection
+$\mathcal D$ of pairs $(S,i)$ with $i\in S$ and $p_S>0$, Cauchy--Schwarz gives
+\begin{equation}\label{eq:cs}
+ \sum_{\mathcal D}p_S R_i(S)
+ \le \left(\sum_{\mathcal D}p_S\right)^{1/2}
+      \left(\sum_{\mathcal D}p_{S-i}\right)^{1/2}.
+\end{equation}
+Once singleton children are removed, the first sum is at most $I$ and
+the second at most $n I$, since a nonempty parent occurs at most $n$ times.
+For children of size at least a constant times $\ln n$, counting the
+size of the parent improves the second estimate to $O(n I/\ln n)$.
+This saves only half the required power of the logarithm.
+
+\paragraph{The other half.}
+Large contributions require $R_i$ to be large. If $R_i\ge n^{1/4}$, then
+given all the other membership bits of $S$, the probability that $i$
+is present is at most $n^{-1/2}$. Each such occurrence carries at least
+$\frac12\ln n$ units of information. We show that for $|S|\le(\ln n)^2$
+the expected number of these occurrences is $O(I/\ln n)$, giving the
+missing factor in \eqref{eq:cs}. Above this degree we can afford a slowly
+increasing loss, since the parents are larger still. At low degrees we
+use hypercontractivity on derivatives of small support.
+
+The difficulty is that the set of coordinates with large ratios is
+chosen using the entire sample. We bound the entropy of such a selection
+by successively restricting the function. A selected coordinate survives
+each round with probability $1/2$. After an initial stage, the other
+coordinates survive with probability only $1/8$. This isolates a selected
+coordinate before its identity has been lost. Both the surviving set of
+variables and the values assigned to the other variables can reveal which
+coordinates were selected. We bound the first loss by comparing the two
+retention probabilities, and the second by analyzing the same sequence
+of restrictions in both directions.
+
+\paragraph{A parent with many children.}
+To approach equality in \eqref{eq:cs}, we want each parent to have
+$\Theta(n)$ children whose coefficients have roughly equal magnitude.
+An address table achieves this by reading one of $\Theta(n)$ different
+data bits. Random constants on unused addresses produce parent coefficients
+of the required size. We place all addresses on an upper layer of the
+cube so that the table extends monotonically. A single table favors its
+data bits. Taking the OR of rare copies over a transitive group distributes
+the favorable pairs evenly. The copies share many variables, but their
+small sets of control bits can be arranged to have bounded pairwise
+intersections. This allows us to estimate the coefficients of the OR.
+
+\subsection{Relation to Fourier entropy}
+
+The Fourier entropy--influence (FEI) conjecture of Friedgut and
+Kalai~\cite[Section~5]{FK}, in the sign convention of
+\cite[p.~5]{Open}, asks whether $H(f)\le C I(f)$ for an absolute $C$.
+Fixing $x_i$ decreases total influence by $I_i$ on average. An entropy
+decrease of $O(I_i)$ at some relevant coordinate of every nonconstant
+function would therefore prove FEI by induction. Han proposed
+\eqref{eq:han} as a sufficient estimate for this step. The distinction
+is between a first moment and a logarithmic cost. On the event in
+\eqref{eq:window} the logarithmic cost is of order $\ln n$.
+A probability of order $1/\ln n$ suffices for our moment lower bound. In fact our
+examples satisfy FEI with a constant depending only on $p,h$.
+
+The general entropy bounds illustrate the distinction. Subadditivity
+bounds $H(f)$ by the sum of the binary entropies of the $I_i$
+\cite[first inequality in Claim~4.1]{KMS}, giving the scale
+$I+\sum_{i:I_i>0}I_i\ln(1/I_i)$ in \cite[Theorem~1]{Han}.
+Kelman, Kindler, Lifshitz, Minzer and Safra~\cite[Theorem~1.3]{KKLMS}
+bound low-degree entropy with a factor logarithmic in the degree
+in their degree-weighted sum. Even a factor $\ln\ln n$ on degrees
+of order $\ln n$ would lose sharpness in \eqref{eq:cs}.
+Our entropy estimate applies directly to a subset of a Fourier sample.
+
+For decision trees, O'Donnell, Wright and Zhou~\cite[Theorem~3]{OWZ}
+proved FEI in the read-once case. For read-$k$ trees, Wan, Wright and
+Wu~\cite[Theorem~1.1]{WWW} obtained the constant $9k$ in bits, which
+Shalev~\cite[Theorem~9]{Shalev} improved to $O(\sqrt k)$.
+The protocol viewpoint in~\cite{WWW} encodes a spectral sample using a
+computing tree. Our restrictions are chosen without a computing tree.
+For formulas, O'Donnell and Tan~\cite[Theorem~3]{OT} prove FEI for
+read-once formulas over bounded-arity gates, covering Shmalo's examples.
+Shmalo also bounds the conditional entropy of a spectral bit given all
+other bits, called its \emph{erasure entropy}, at each relevant leaf of
+a read-once AND--OR formula~\cite[Theorem~4.3]{Good}. His hidden-coordinate
+construction~\cite[Proposition~5]{Hidden} uses a single exceptional address
+to make this entropy large relative to one influence.
+
+There is a further distinction concerning symmetry. Shmalo's reduction
+to triply transitive functions~\cite[Theorem~1.1 and Corollary~1.2]{Triple}
+uses odd signs of logarithmic influence. For an odd sign all even-degree
+coefficients vanish, so $Q_i=0$ at every relevant coordinate.
+Our construction permits asymptotic balance while retaining both parities.
+
+We prove the moment bound in \Cref{sec:upper}, deferring the entropy
+estimate to \Cref{sec:selection}. The construction occupies
+\Cref{sec:construction}. In \Cref{sec:log} we use the erasure-entropy
+criterion of~\cite{Step,Forms} to specify precisely which uniformity
+as $\alpha$ tends to zero would be equivalent to FEI.
