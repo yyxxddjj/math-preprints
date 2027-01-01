@@ -1,0 +1,283 @@
+\section{Classical Counterexamples over Totally Real Fields and at Tame Bad Primes}\label{sec:counterexamples}
+
+This section proves \Cref{thm:totally-real-counterexamples,thm:tame-zero-counterexample} using only classical tools (modularity of elliptic curves over $\Q$, explicit eta-quotients, solvable base change and descent, and Hida's control theorems).
+Nothing in this section uses OpenAI's arithmetic tensor curve preprints.
+All finite arithmetic checks (discriminants, point counts, $q$-expansions, and Hecke matrices) are reproduced in the accompanying script \texttt{verify.py}.
+
+\thmtotallyrealce*
+
+\subsection{A Sextic Galois Field and the Parallel Weight-\texorpdfstring{$2$}{2} Counterexample}\label{subsec:ce-sextic}
+
+We first prove \Cref{thm:totally-real-counterexamples}\ref{item:ce-sextic}.
+
+\paragraph{Step 1: The totally real sextic field $F$ and the elliptic curve $E$.}
+Consider the cubic polynomial
+\[
+  g(X) = X^3 - 10X + 5.
+\]
+Its discriminant is $\disc(g) = 4000 - 675 = 3325 = 5^2 \cdot 7 \cdot 19 > 0$, which is not a square in $\Q$.
+Hence $g$ has three real roots and Galois group $S_3$, and its splitting field $F/\Q$ is a totally real $S_3$-Galois extension with solvable chain $\Q \subset \Q(\sqrt{133}) \subset F$.
+Since $g$ is $5$-Eisenstein, any root $\alpha$ generates a totally ramified cubic extension $\Q_5(\alpha)/\Q_5$ satisfying $\alpha^3 = 5(2\alpha - 1)$.
+Because the unit $2\alpha - 1 \equiv -1 \pmod{\alpha}$ is a cube in $\F_5^\times$, Hensel's lemma implies that $2\alpha - 1$ is a cube in $\Q_5(\alpha)$, so $\Q_5(\alpha) = \Q_5(\sqrt[3]{5})$.
+Its local Galois closure is $\Q_5(\sqrt[3]{5}, \mu_3)$ of degree~$6$ (adding the unramified quadratic extension $\Q_5(\mu_3)$), with ramification index $e = 3$ and residue degree $f = 2$.
+Because $[F : \Q] = 6$ equals the local degree, $5$ has a \emph{unique} prime $\qq$ in $F$, with $e(\qq/5) = 3$, $f(\qq/5) = 2$, and $\Norm(\qq) = 25$.
+Evaluating $g(x) \bmod 11$ for $x = 0, 1, \dots, 10$ gives $5, 7, 4, 2, 7, 3, 7, 3, 8, 6, 3$, so $g$ is irreducible mod~$11$ and $11 \nmid 3325$; hence $11$ is inert in $F_0 = \Q(\alpha)$ and splits in $F$ into two unramified primes $v_1, v_2$ of residue degree $f_v = 3$.
+Also $2, 127 \nmid 3325$ are unramified in $F$.
+
+Next, let $E/\Q$ be the elliptic curve
+\[
+  E : y^2 = x^3 + 25x + 25.
+\]
+Its discriminant and invariants are $\Delta_E = -16(4 \cdot 25^3 + 27 \cdot 25^2) = -16 \cdot 5^4 \cdot 127$, $c_4 = -1200$, and $j(E) = 172800/127$.
+At $p = 11$, counting affine points $y^2 \equiv x^3 + 25x + 25 \pmod{11}$ gives $2, 1, 2, 1, 1$ points for $x = 0, 5, 7, 8, 9$ (and $0$ otherwise), so $\#E(\F_{11}) = 8$ and $a_{11}(E) = 4 \not\equiv 0 \pmod{11}$; thus $E$ has good ordinary reduction at~$11$.
+At $r = 127$, we have $v_{127}(\Delta_E) = 1$ and $127 \nmid c_4$, so $E$ has multiplicative reduction at~$127$ (and hence no CM).
+At $r = 5$, adjoin $\pi = \sqrt[3]{5}$ and substitute $x = \pi^2 X$, $y = \pi^3 Y$ to obtain
+\[
+  Y^2 = X^3 + \pi^2 X + 1,
+\]
+which has good reduction over $\Q_5(\pi)$ with smooth special fiber $\widetilde{E} : Y^2 = X^3 + 1$ over $\F_5$.
+A generator $\tau$ of $\Gal(\Q_5(\pi, \mu_3)/\Q_5(\mu_3))$ sends $\pi \mapsto \zeta_3 \pi$ and therefore acts on $\widetilde{E}$ via $(X, Y) \mapsto (\zeta_3^{\pm 2} X, Y)$ of exact order~$3$.
+Because the $11$-power torsion of a good-reduction model forms a finite \'etale group scheme whose strict Henselization identifies with the special fiber, and the difference of a nontrivial automorphism fixing the origin from the identity is a nonzero isogeny with finite kernel, $\tau$ acts faithfully of order~$3$ on the $11$-adic Tate module $V_{11}(E)$.
+Since $\det V_{11}(E)$ is unramified at~$5$, the inertia characters of $V_{11}(E)|_{I_5}$ are $\zeta_3, \zeta_3^{-1}$ (wild inertia is trivial), and arithmetic Frobenius $\Phi_5$ satisfies $\Phi_5 \tau \Phi_5^{-1} = \tau^5$, hence swaps the two inertia eigenlines.
+(As a numerical sanity check, counting points on $Y^2 = X^3 + 1$ over $\F_{25}$ gives $36$ points and trace $25 + 1 - 36 = -10$, matching \Cref{thm:totally-real-counterexamples}\ref{item:ce-sextic}.)
+
+By modularity of elliptic curves over $\Q$~\cite[Theorem~A]{BCDT01}, $E$ corresponds to a rational weight-$2$ cuspidal newform $f$ of level $N = N(E)$ (whose prime divisors lie in $\{2, 5, 127\}$) and trivial Nebentypus, with $11$-adic Galois representation $V_{11}(E)$ in the arithmetic Frobenius normalization.
+
+\paragraph{Step 2: An $11$-ordinary family over $\Q$ with rigid inertia at $5$ and strong irreducibility.}
+Stabilize $f$ at the unique $11$-adic unit root of $X^2 - 4X + 11$, and by~\cite[\S1, (C1), (C2), and (Gal)]{Hid11} choose a reduced irreducible component $\Spec(I)$ of Hida's $11$-ordinary cuspidal Hecke algebra of tame level $N$ and fixed branch character $\psi = \omega^2$ (trivial on $(\Z/N\Z)^\times$, so $\psi_2 = \psi\omega^{-2} = 1$) passing through this stabilization.
+For each integer $n \ge 1$, choose a Dirichlet character $\eps_n : (\Z/11^{n+1}\Z)^\times \to \mu_{11^\infty}$ of exact order $11^n$ that is trivial on $\mu_{10} \subset \Z_{11}^\times$, and put $m := n + 1$.
+Since $I$ is finite integral and dominant over $W[[x]]$, there is an arithmetic point $P_n \in \Spec(I)(\Qpbar)$ above $1 + x = 12^2 \eps_n(12)$ corresponding to a weight-$2$ ordinary eigenform $f_{P_n}$ of level $N \cdot 11^m$, finite central character $\eps_n$, and $U_{11}$-eigenvalue $b_n := a_{11}(f_{P_n}) \in \OO_{\Qpbar}^\times$.
+
+Let $\pi^0_{n, 11}$ be the unitary local component at~$11$ of the primitive automorphic representation of $f_{P_n}$, with central character $\omega_\pi$.
+Its conductor exponent satisfies $m = a(\omega_\pi) \le a(\pi^0_{n, 11}) \le m$, so $f_{P_n}$ is already new at~$11$.
+Since $b_n \neq 0$, Loeffler--Weinstein~\cite[Table~1 and \S2.3]{LW10} rules out supercuspidal representations and ramified Steinberg twists (both have $U_{11} = 0$), while an unramified Steinberg twist has unramified central character (impossible since $a(\omega_\pi) = m \ge 2$).
+Hence $\pi^0_{n, 11}$ is a normalized principal series $\alpha_n \boxplus \beta_n$ with $\alpha_n$ unramified, $a(\beta_n) = m$, and $\sqrt{11}\,\alpha_n(11) = b_n$ (see also~\cite[p.~237]{Gha05}).
+
+Let $\rho_n : G_\Q \to \GL_2(\Qpbar)$ be the $11$-adic representation at $P_n$.
+Because $I$ is a finite integral domain over the complete local ring $W[[x]]$, $I$ is a local ring, and the integral trace $t(g) \in I$ and determinant $d(g) = (t(g)^2 - t(g^2))/2 \in I$ have reductions modulo $\mm_I$ agreeing on every $g \in G_\Q$ with those of $E[11]$ (which lie in $\F_{11}$).
+We deduce two rigid local properties valid for \emph{every} $n \ge 1$:
+\begin{itemize}
+  \item \emph{Exact order-$3$ inertia at $5$:} The wild inertia $P_5$ is pro-$5$, whereas the kernel of reduction modulo $\mm_I$ on a stable lattice is pro-$11$; hence $\rho_n(P_5)$ is a finite $5$-group whose eigenvalues reduce to $1$ mod $\mm_I$, forcing $\rho_n(P_5) = \{1\}$. For a tame inertia generator $\tau \in I_5$, the relation $\Phi_5 \tau \Phi_5^{-1} = \tau^5$ forces its eigenvalues to be permuted by $z \mapsto z^5$, so they lie in $\mu_{24}$; since $11 \nmid 24$, reduction injects on $\mu_{24}$, and the residual characteristic polynomial $T^2 + T + 1 \in \F_{11}[T]$ locks the eigenvalues of $\rho_n(\tau)$ to $\zeta_3, \zeta_3^{-1}$. Thus $\rho_n(I_5)$ has exact order~$3$, monodromy vanishes, and $\Phi_5$ swaps the two inertia eigenlines; in particular, $\rho_n|_{G_{\Q_5}}$ is absolutely irreducible.
+
+  \item \emph{Nontrivial unipotent inertia at $127$ and strong irreducibility:} Over at most the unramified quadratic extension of $\Q_{127}$, $E$ is a Tate curve with $v_{127}(q_E) = -v_{127}(j(E)) = 1$~\cite[Appendix~C, Theorem~14.1]{Sil09}, so $I_{127}$ acts on $E[11]$ with trivial wild inertia and contains an element $u \in I_{127}$ acting as $1 + N$ with $N \neq 0$, $N^2 = 0$.
+  In an $\F_{11}$-basis of $E[11]$ where $N = \left(\begin{smallmatrix} 0 & 1 \\ 0 & 0 \end{smallmatrix}\right)$, the matrix $B := \bar{\rho}_E(\tau)$ has characteristic polynomial $T^2 + T + 1$, which is irreducible over $\F_{11}$ (as $3 \nmid 10$), so $B$ fixes no $\F_{11}$-line and hence $B_{21} \neq 0$.
+  Therefore
+  \[
+    \overline{t(u\tau) - t(\tau)} = \tr(N B) = B_{21} \neq 0 \quad\text{in }\F_{11},
+  \]
+  which implies $\rho_n(u) \neq 1$ for every $n \ge 1$.
+  Meanwhile, wild inertia at $127$ acts trivially on $\rho_n$ (as above), and tame inertia eigenvalues lie in $\mu_{127^2 - 1}$ with $11 \nmid 127^2 - 1$ ($127 \equiv 6 \pmod{11}$), so both eigenvalues of $\rho_n(u)$ equal~$1$.
+  Thus $\rho_n(u)$ is nontrivial unipotent for every $n$.
+  If $H \triangleleft G_\Q$ is any open normal subgroup, then $u^k \in H$ for some $k \ge 1$; in characteristic zero, $\rho_n(u^k)$ is still nontrivial unipotent and fixes a unique line $L$.
+  Any $H$-invariant line would therefore equal $L$, forcing $L$ to be $G_\Q$-invariant by normality of $H$, contradicting irreducibility of $\rho_n|_{G_{\Q_5}}$.
+  Hence $\rho_n|_{G_E}$ is absolutely irreducible for \emph{every} finite extension $E/\Q$ and every $n \ge 1$.
+\end{itemize}
+
+\paragraph{Step 3: Fixing the central character and applying solvable base change.}
+Since $p = 11$ is odd, there is a unique $11$-power-order Dirichlet character $\nu_n$ unramified outside $11$ with $\nu_n^2 = \eps_n^{-1}$.
+Set $g_n := f_{P_n} \otimes \nu_n$ (taking the primitive newform) and $R_n := \rho_n \otimes \nu_n$.
+Then $g_n$ has weight~$2$, trivial finite central character, and $\det R_n = \chi_{\cyc}$.
+Because $\nu_n$ is unramified at $5$, $R_n|_{I_5}$ still has order~$3$ with characters $\zeta_3, \zeta_3^{-1}$ swapped by $\Phi_5$.
+Thus for every arithmetic Frobenius lift $\Phi \in G_{\Q_5}$, $R_n(\Phi)$ is anti-diagonal in an inertia eigenbasis with $\det R_n(\Phi) = 5$, yielding
+\begin{equation}\label{eq:phi5-square-wt2}
+  \tr R_n(\Phi) = 0 \qquad\text{and}\qquad R_n(\Phi)^2 = -5 I_2.
+\end{equation}
+
+Let $\pi_n$ be the unitary cuspidal automorphic representation of $\GL_2(\mathbb{A}_\Q)$ attached to $g_n$.
+In the geometric Frobenius convention of Barnet-Lamb--Gee--Geraghty--Taylor~\cite[pp.~8--9 and 31--35]{BLGGT14}, $r_{11,\iota}(\pi_n) = R_n^\vee$ forms a totally odd polarized representation with multiplier $\mu = \chi_{\cyc}^{-1}$ (from the alternating determinant pairing on $\GL_2 = \GSp_2$).
+Since $F/\Q$ is a solvable Galois extension of totally real fields and $R_n|_{G_F}$ is irreducible (Step~2), \cite[Lemma~2.2.2]{BLGGT14} yields a regular algebraic polarized cuspidal automorphic representation $\Pi_n$ of $\GL_2(\mathbb{A}_F)$ satisfying $r_{11,\iota}(\Pi_n) \simeq R_n^\vee|_{G_F}$, with trivial central character (checked at good primes via determinants) and parallel weight~$2$ (Hodge--Tate weights $\{0, 1\}$ at every embedding by~\cite[Theorem~2.1.1(3)]{BLGGT14}).
+
+We determine the local components of $\Pi_n$ at all places using \emph{only} \cite[Theorem~2.1.1(2)]{BLGGT14} (never invoking the Iwahori hypothesis of Theorem~2.1.1(4) at $11$):
+\begin{itemize}
+  \item \emph{At every place $w \nmid 11$ of $F$:} applying \cite[Theorem~2.1.1(2)]{BLGGT14} to $\Pi_n$ and $\pi_n$ yields
+  \[
+    \rec_{F_w}(\Pi_{n, w} \otimes |\det|_w^{-1/2}) \simeq \rec_{\Q_\ell}(\pi_{n, \ell} \otimes |\det|_\ell^{-1/2})|_{W_{F_w}}
+  \]
+  (Frobenius-semisimplified Weil--Deligne parameters, which commute with restriction, and the $|\det|^{-1/2}$ twists match via $|N_{F_w/\Q_\ell}(x)|_\ell = |x|_w$).
+  In particular, at $\qq \mid 5$, since $e(\qq/5) = 3$, the image of $I_{F_\qq}$ in the tame inertia quotient $\prod_{\ell \neq 5} \Z_\ell(1)$ of $I_{\Q_5}$ is the unique closed subgroup of index~$3$, which kills the order-$3$ inertia of $R_n|_{I_5}$.
+  Moreover, since $\Gal(F_\qq/\Q_5) \simeq S_3$ and any lift $\Phi \in G_{\Q_5}$ of arithmetic Frobenius maps to a transposition in $S_3$, we have $\Phi^2 \in G_{F_\qq}$, so any arithmetic Frobenius lift $\Psi \in G_{F_\qq}$ equals $\Phi^2$ modulo $I_{F_\qq}$.
+  By~\eqref{eq:phi5-square-wt2}, $R_n|_{G_{F_\qq}}$ is unramified and $R_n(\Psi) = -5 I_2$.
+  Hence $\Pi_{n, \qq}$ is an unramified principal series (spherical, with Satake ratio $1 \neq 25^{\pm 1}$, so irreducible and non-square-integrable), with Hecke polynomial $(T + 5)^2$, eigenvalue $a(\qq, \Pi_n) = -10$, and both roots equal to $-5 \in \Z_{11}^\times$.
+
+  \item \emph{At every place $v \mid 11$ of $F$:} fix an auxiliary prime $13$ and an embedding $\iota' : \overline{\Q}_{13} \xrightarrow{\sim} \C$.
+  By the previous bullet, $\Pi_n$ and $\pi_n$ have compatible local parameters at almost all places, so comparing $13$-adic traces at good primes outside $11 \cdot 13$ via \cite[Theorem~2.1.1(2)]{BLGGT14} and Chebotarev density gives $r_{13,\iota'}(\Pi_n) \simeq r_{13,\iota'}(\pi_n)|_{G_F}$ (the restriction to a finite-index normal subgroup remains semisimple).
+  Applying \cite[Theorem~2.1.1(2)]{BLGGT14} at $v \mid 11$ in the $13$-adic realization now gives the exact Weil--Deligne restriction formula at $v \mid 11$.
+\end{itemize}
+
+\paragraph{Step 4: Explicit nearly ordinary vectors at $v \mid 11$, fixed tame data, and a single component $\II$.}
+Let $\widetilde{\nu}_n$ be the finite-order id\`ele class character corresponding to $\nu_n$, normalized so that $\widetilde{\nu}_{n,\ell}(\ell) = \nu_n(\ell)$ for $\ell \neq 11$, hence $\widetilde{\nu}_{n,11}|_{\Z_{11}^\times} = \nu_n^{-1}$ and $\widetilde{\nu}_{n,11}(11) = 1$.
+For each $v \mid 11$, set $L := F_v$ (unramified cubic over $\Q_{11}$, $q_v = 11^3$), $\varpi := 11$, $N_v := N_{L/\Q_{11}}$, $\xi_v := \widetilde{\nu}_{n,11} \circ N_v$, $\alpha := \alpha_n \circ N_v$, and $\beta := \beta_n \circ N_v$.
+Then $\Pi_{n,v} \simeq (\alpha \xi_v) \boxplus (\beta \xi_v)$ with $\alpha$ unramified and $\beta|_{\OO_L^\times} = \xi_v^{-2}|_{\OO_L^\times}$.
+Because $L/\Q_{11}$ is unramified of degree~$3$, the norm $N_v$ acts on $1 + 11^j \Z_{11}$ ($j \ge 1$) by cubing---an automorphism at every layer---and preserves principal unit layers; hence $\xi_v$, $\xi_v^{-1}$, and $\xi_v^2$ all have conductor exponent $m = n + 1$ and are trivial on $\mu_{q_v - 1}$.
+
+Set $U_m := K_0(\varpi^m) \subset \GL_2(\OO_L)$.
+In the normalized induction $\alpha \boxplus \beta$, define the vector $h$ supported on $B U_m$ by
+\[
+  h\!\left(\begin{pmatrix} a & b \\ 0 & d \end{pmatrix} k\right)
+  = |a/d|_L^{1/2}\,\alpha(a)\beta(d)\beta(k_{22}) \qquad (k \in U_m),
+\]
+which is well defined on $B \cap U_m$ since $\alpha|_{\OO_L^\times} = 1$, and spans the $1$-dimensional new-line for $k_{22} \equiv 1 \pmod{\varpi^m}$ with $h(1) = 1$.
+Now set $h^\xi(g) := \xi_v(\det g) h(g) \in (\alpha\xi_v) \boxplus (\beta\xi_v)$.
+For $k = \left(\begin{smallmatrix} a & b \\ c & d \end{smallmatrix}\right) \in U_m$, since $c \equiv 0 \pmod{\varpi^m}$ and $\beta(d) = \xi_v(d)^{-2}$,
+\[
+  h^\xi(g k) = \xi_v(\det k)\beta(d) h^\xi(g) = \xi_v(a)\xi_v(d)^{-1} h^\xi(g).
+\]
+This is precisely the $1$-dimensional nebentypus line of~\cite[p.~130 and eq.~(14), p.~146]{Hid16} with ordered diagonal characters $(\eps_{P,1,v}, \eps_{P,2,v}) = (\xi_v|_{\OO_L^\times}, \xi_v^{-1}|_{\OO_L^\times})$ and quotient character $\eps_{P,v}^- = \xi_v^2|_{\OO_L^\times}$ of conductor exponent $m = n + 1$ (note that the usual untwisted conductor exponent of $\Pi_{n,v}$ is $2m$, whose newvector has $U_\varpi = 0$; the nearly ordinary vector lives at the smaller double-character level $m$, cf.~\cite[\S\S1.5--1.6, Lemma~1.4 and eqs.~(21)--(23)]{BDJ20}).
+Under the Hecke double coset $U_m \left(\begin{smallmatrix} \varpi & 0 \\ 0 & 1 \end{smallmatrix}\right) U_m = \coprod_{z \in \OO_L/\varpi} \left(\begin{smallmatrix} \varpi & z \\ 0 & 1 \end{smallmatrix}\right) U_m$, every representative has determinant $\varpi$ and lower-right entry~$1$, and Hida's character extension takes value~$1$ on $\varpi$; evaluating at $g = 1$ yields the $U_\varpi$-eigenvalue
+\[
+  a(\varpi, h^\xi) = q_v^{1/2}\,\alpha(\varpi)\xi_v(\varpi) = \bigl(\sqrt{11}\,\alpha_n(11)\bigr)^3 = b_n^3 \in \OO_{\Qpbar}^\times,
+\]
+with integrality normalization~$1$ at parallel weight $\kappa = (0, \mathbf{1})$~\cite[p.~148]{Hid16}.
+
+Outside $11$, the only possible bad places of $\Pi_n$ lie above $2$ and $127$ (since $7, 19$ are unramified for $\pi_n$, and $\qq \mid 5$ is spherical).
+Because $2$ and $127$ are unramified in $F$, the Artin conductors at places above $2$ and $127$ stay bounded independently of $n$ (indeed, the kernel of $\bar{\rho}_E$ on wild inertia at $2$ or $127$ acts trivially on every $\rho_n$, bounding the Swan conductor uniformly).
+Hence there are only finitely many possibilities for the minimal tame level ideal $\nn$ (coprime to $11\qq$) and the tame characters at places dividing $\nn$.
+Passing to an infinite subsequence of $n$, we fix $\nn$ and the tame data.
+Taking the pure tensor of $h^\xi$ at $v \mid 11$, the fixed tame minimal vectors, and holomorphic lowest-weight vectors at $\infty$, we obtain classical nearly ordinary Hecke eigenforms of parallel weight $\kappa = (0, \mathbf{1})$, fixed central character $\eps_+ = 1$, tame level $\nn$, and $11$-level $\prod_{v \mid 11} \pp_v^{n+1}$.
+By Hida's control theorem~\cite[(C1)--(C2), pp.~150--151]{Hid16}, the specialization homomorphism from the big nearly ordinary algebra $h = h^{\nord}(\nn, \eps_+; W)$ at the arithmetic weight $\lambda_n([u]) = \xi_n(u)\mathcal{N}(u)$ surjects onto the classical nearly ordinary algebra, yielding a classical arithmetic point $P_n \in \Spec(h)(\Qpbar)$.
+Because the orders $11^n$ of $\xi_n$ are distinct, the points $P_n$ are pairwise distinct.
+Since $h$ is torsion-free of finite rank over the Noetherian ring $\Lambda$, $\Spec(h)$ has only finitely many reduced irreducible components, so an infinite subsequence $A$ lies on a single reduced irreducible component $\Spec(\II)$.
+If $\II$ had CM, its generic quadratic self-twist would specialize to a nontrivial quadratic self-twist of every $R_n|_{G_F}$ ($P_n \in A$) by~\cite[\S1.13]{Hid16}, contradicting Step~2.
+Thus $\II, A, \qq$ satisfy all assertions of \Cref{thm:totally-real-counterexamples}\ref{item:ce-sextic}. \qed
+
+\subsection{Parallel Weight \texorpdfstring{$4$}{4} and Tame Level One over a Cubic Field}\label{subsec:ce-cubic}
+
+We now prove \Cref{thm:totally-real-counterexamples}\ref{item:ce-cubic} and~\ref{item:ce-split}.
+
+\paragraph{Step 1: An explicit weight-$4$ newform of level $25$ with exact order-$3$ inertia at $5$.}
+Consider the five eta-quotients
+\[
+  A_i(z) := \eta(z)^{4 - i}\,\eta(5z)^4\,\eta(25z)^i \qquad (0 \le i \le 4).
+\]
+By the transformation and cusp-order formulas for eta-quotients~\cite[Theorems~1.2 and~1.4]{AAHOS20}, the two congruence sums are $24(i + 1)$ and $24(5 - i)$, the character is given by the square $5^{4 + 2i}$ (hence trivial), and at cusps of denominators $1, 5, 25$ the orders of vanishing are $5 - i, 1, i + 1 > 0$.
+Thus $A_0, \dots, A_4 \in S_4(\Gamma_0(25))$, with leading terms $A_i(z) = q^{i+1} + O(q^{i+2})$, so they are linearly independent.
+By Martin's dimension formulas~\cite[Propositions~12 and~15]{Mar03},
+\[
+  \dim S_4(\Gamma_0(1)) = 0, \quad
+  \dim S_4(\Gamma_0(5)) = \dim S_4(\Gamma_1(5)) = 1, \quad
+  \dim S_4(\Gamma_0(25)) = 5,
+\]
+so $\{A_0, \dots, A_4\}$ is a basis of $S_4(\Gamma_0(25))$, while $S_4(\Gamma_0(5)) = \C A_0$ (with $a_5(A_0) = -5$) and the oldspace in $S_4(\Gamma_0(25))$ is spanned by $A_0(z)$ and $A_4(z) = A_0(5z)$.
+
+Computing the action of $T_2$ via $a_n(T_2 f) = a_{2n}(f) + 8 a_{n/2}(f)$ on the triangular basis $\{A_0, \dots, A_4\}$ (verified in \texttt{verify.py} up to $q^{50}$, well beyond the Sturm bound~$10$) yields the matrix
+\[
+  T_2 = \begin{pmatrix}
+    -4 & 1 & 0 & 0 & 0 \\
+    0 & 4 & -2 & 1 & 0 \\
+    0 & 10 & -4 & 2 & 0 \\
+    0 & 25 & -10 & 4 & 0 \\
+    0 & 0 & 0 & 5 & -4
+  \end{pmatrix},
+  \qquad \det(t I - T_2) = (t + 4)^2(t - 4)(t - 1)(t + 1).
+\]
+The two oldforms have $T_2$-eigenvalue $-4$.
+Because $T_2$ is self-adjoint on $S_4(\Gamma_0(25))$ and commutes with all Hecke operators, the $1$-dimensional eigenspaces for $a_2 = -1$ and $a_2 = +1$ lie in $S_4^{\new}(\Gamma_0(25))$ and give normalized newforms
+\[
+  f_- = A_0 + 3 A_1 - 15 A_3 - 25 A_4,
+  \qquad f_+ = A_0 + 5 A_1 + 20 A_2 + 25 A_3 + 25 A_4,
+\]
+with $q$-expansions
+\[
+  f_-(z) = q - q^2 - 7q^3 - 7q^4 + 7q^6 - 6q^7 + 15q^8 + 22q^9 - 43q^{11} + \cdots
+\]
+and $a_{11}(f_-) = -43 \equiv 1 \pmod{11}$, so $f_-$ is $11$-ordinary.
+(Moreover, $f_+ = f_- \otimes (\frac{\cdot}{5})$: conjugating $\Gamma_0(25)$ by $B_t = \left(\begin{smallmatrix} 1 & t/5 \\ 0 & 1 \end{smallmatrix}\right)$ maps $\gamma \in \Gamma_0(25)$ to $B_t \gamma B_{-s} \in \Gamma_0(25)$ for $s \equiv d^2 t \pmod 5$, so twisting $f_-$ by $(\frac{\cdot}{5})$ stays in $S_4(\Gamma_0(25))$ and matches $f_+$ on the first five coefficients.)
+
+We determine the $5$-adic inertia of $f_-$ directly from the exact integral congruence
+\[
+  f_- \equiv A_0 - A_4 = A_0(z) - A_0(5z) \pmod{3}.
+\]
+For every prime $\ell \nmid 15$, $a_\ell(f_-) \equiv a_\ell(A_0) \pmod 3$, and both forms have weight~$4$ and trivial character.
+Comparing $3$-adic Galois representations on stable lattices, Chebotarev density and continuity of traces show that $\rho_{f_-, 3}(g)$ and $\rho_{A_0, 3}(g)$ have identical residual characteristic polynomials for every $g \in G_\Q$.
+Now $A_0 \in S_4^{\new}(\Gamma_0(5))$ has conductor exponent~$1$, trivial central character, and $a_5(A_0) = -5 \neq 0$.
+At $5$, a principal series with unramified central character has even conductor exponent, a supercuspidal representation has conductor exponent $\ge 2$, and a ramified Steinberg twist has $a_5 = 0$~\cite[\S2.2--2.3]{LW10}; hence $A_0$ is an unramified Steinberg twist at~$5$, so $\rho_{A_0, 3}|_{I_5}$ is unipotent.
+Therefore every $s \in I_5$ acts on $\rho_{f_-, 3}$ with residual characteristic polynomial $(X - 1)^2 \bmod 3$.
+Since wild inertia $P_5$ is pro-$5$ and the reduction kernel is pro-$3$, $\rho_{f_-, 3}(P_5) = \{1\}$.
+For a tame inertia generator $\tau \in I_5$, conjugation by $\Phi_5$ forces the eigenvalues $\lambda, \lambda^{-1}$ of $\rho_{f_-, 3}(\tau)$ to satisfy $\lambda^{24} = 1$; combining with $\lambda \equiv 1 \pmod{\mm_3}$ forces $\lambda^3 = 1$.
+If $\lambda = 1$, then the finite Weil--Deligne inertia of $f_-$ at~$5$ would be trivial, so $\pi_{f_-, 5}$ would be spherical (conductor exponent~$0$) or an unramified Steinberg twist (conductor exponent~$1$), both contradicting the primitive conductor exponent~$2$ of $f_- \in S_4^{\new}(\Gamma_0(25))$.
+Hence $\{\lambda, \lambda^{-1}\} = \{\zeta_3, \zeta_3^{-1}\}$ are distinct, monodromy vanishes, and $\rho_{f_-, 3}(I_5)$ has exact order~$3$.
+Applying \cite[Theorem~2.1.1(2)]{BLGGT14} at both coefficient primes $3$ and $11$ shows that $\rho_{f_-, 11}|_{I_5}$ likewise has exact order~$3$, trivial wild inertia, zero monodromy, and characters $\zeta_3, \zeta_3^{-1}$ swapped by $\Phi_5$.
+
+\paragraph{Step 2: Weight-$4$ ordinary family, cubic descent via $F/F_0$, and tame level~$1$.}
+Take the $11$-ordinary stabilization of $f_-$ and choose a reduced irreducible component $\Spec(I)$ of Hida's $11$-ordinary Hecke algebra of tame level $25$ and branch character $\psi = \omega^4$.
+For each $n \ge 1$, pick an arithmetic point $P_n$ at $1 + x = 12^4 \eps_n(12)$ (with $\eps_n$ of order $11^n$, trivial on $\mu_{10}$), twist by the unique $11$-power character $\nu_n$ with $\nu_n^2 = \eps_n^{-1}$, and let $R_n := \rho_n \otimes \nu_n$ be the resulting $11$-adic representation of weight~$4$ and determinant $\chi_{\cyc}^3$.
+Exactly as in \Cref{subsec:ce-sextic} (using $11 \nmid 24$ and the residual characteristic polynomial $T^2 + T + 1 \bmod 11$ of $\tau$), every $R_n$ is unramified outside $\{5, 11\}$, has exact order-$3$ inertia at~$5$, and satisfies
+\begin{equation}\label{eq:phi5-square-wt4}
+  \tr R_n(\Phi) = 0 \qquad\text{and}\qquad R_n(\Phi)^2 = -125 I_2
+\end{equation}
+for every arithmetic Frobenius lift $\Phi \in G_{\Q_5}$.
+Moreover, every $R_n$ has \emph{no} nontrivial quadratic self-twist: any such twist $\eta$ would be unramified outside $\{5, 11\}$, trivial at~$11$ (because ordinary sub/quotient characters have distinct Hodge--Tate weights), and unramified at~$5$ (since a ramified quadratic character at~$5$ sends $\tau \mapsto -1$ and would change the inertia order from~$3$ to~$6$); hence $\eta = 1$ since $\Q$ has no everywhere unramified quadratic extension.
+By \Cref{lem:big-image}, $R_n|_{G_E}$ is absolutely irreducible for every finite extension $E/\Q$.
+
+Let $F_0 = \Q(\alpha)$ ($\alpha^3 - 10\alpha + 5 = 0$) and let $F$ be its $S_3$-splitting field.
+Then $F/\Q$ is solvable Galois and $F/F_0$ is cyclic quadratic Galois.
+In the convention of~\cite[pp.~8--9 and 31--35]{BLGGT14}, set $r := R_n^\vee$ with multiplier $\mu := \det r = \chi_{\cyc}^{-3}$; if $B$ is the alternating determinant pairing, then $\langle x, y \rangle_v := B(x, r(c_v)y)$ is symmetric because $c_v^2 = 1$ and $\mu(c_v) = -1$, giving a totally odd polarization.
+Applying \cite[Lemma~2.2.2]{BLGGT14} forward along $F/\Q$ and then backward along $F/F_0$ (both valid since $r|_{G_F}$ is irreducible) yields a regular algebraic polarized cuspidal automorphic representation $\Pi_{n,0}$ of $\GL_2(\mathbb{A}_{F_0})$ with $r_{11,\iota}(\Pi_{n,0}) \simeq R_n^\vee|_{G_{F_0}}$, parallel weight~$4$ ($\kappa = (0, 3\mathbf{1})$), and fixed algebraic central character $\eps_+ = \|\cdot\|^{-2}$ (trivial finite part).
+
+Let $\qq_0$ be the unique prime of $F_0$ above $5$ ($e(\qq_0/5) = 3$, $f(\qq_0/5) = 1$, $\Norm(\qq_0) = 5$), and let $\pp$ be the unique prime of $F_0$ above $11$ (inert, $f(\pp/11) = 3$).
+\begin{itemize}
+  \item \emph{Unramified everywhere outside $\pp$:} Every rational prime $\ell \notin \{5, 11\}$ is unramified for $R_n$, hence also for $\Pi_{n,0}$. At $\qq_0 \mid 5$, $e(\qq_0/5) = 3$ annihilates the order-$3$ inertia of $R_n|_{I_5}$, and since $f(\qq_0/5) = 1$, an arithmetic Frobenius lift $\Phi_0 \in G_{F_{0, \qq_0}}$ is itself an arithmetic Frobenius lift in $G_{\Q_5}$.
+  By~\eqref{eq:phi5-square-wt4} and \cite[Theorem~2.1.1(2)]{BLGGT14}, $\Pi_{n,0,\qq_0}$ is an unramified principal series (root ratio $-1 \neq 5^{\pm 1}$) with Hecke polynomial
+  \begin{equation}\label{eq:cubic-hecke-poly}
+    H_{\qq_0}(T) = T^2 + 125, \qquad a(\qq_0, \Pi_{n,0}) = 0, \qquad \{\alpha_{\qq_0, n}, \beta_{\qq_0, n}\} = \{\pm 5\sqrt{-5}\} \subset \OO_{\Qpbar}^\times.
+  \end{equation}
+  In particular, the tame level of $\Pi_{n,0}$ is $\nn = (1)$.
+
+  \item \emph{Local comparison at $\pp \mid 11$ and single component $\II$:} Using auxiliary coefficient prime~$13$ and \cite[Theorem~2.1.1(2)]{BLGGT14} exactly as in \Cref{subsec:ce-sextic}, $\Pi_{n,0,\pp}$ is the unramified cubic base change of $\pi_{n, 11}$ twisted by $\xi = \widetilde{\nu}_{n,11} \circ N_{(F_0)_\pp/\Q_{11}}$.
+  With arithmetic normalization $\pi = \pi^u \otimes |\det|^{-1}$ (so the unramified character value at~$11$ before twisting is $b_n / 11^{1/2}$, where $b_n = a_{11}(f_{P_n}) \in \OO_{\Qpbar}^\times$), the double-coset computation of \Cref{subsec:ce-sextic} gives a $1$-dimensional nebentypus line at level $K_0(11^{n+1})$ with ordered diagonal characters $(\xi, \xi^{-1})$ (conductor exponent $m = n + 1$ for $\xi, \xi^{-1}, \xi^2$) and $U_{11}$-eigenvalue
+  \[
+    q_\pp^{1/2} (b_n / 11^{1/2})^3 \xi(11) = b_n^3 \in \OO_{\Qpbar}^\times.
+  \]
+  Because $\pp$ is the unique prime of $F_0$ above $11$, Hida's single-place algebra~\cite[\S\S1.9--1.10, pp.~114--115]{Hid14ConM} coincides with the full fixed-central-character nearly ordinary algebra of tame level $\nn = (1)$~\cite[(C1)--(C2), pp.~150--151]{Hid16}; the arithmetic point coordinates in~\cite[p.~115]{Hid14ConM} ($P_{14}([u]) = \eps_1(u)^{-1} u^{\kappa_1} = \xi(u)^{-1}$) and~\cite[p.~150]{Hid16} ($P_G([u]) = \eps_2(u)^{-1} u^{\kappa_2} = \xi(u) N(u)^3$) are interchanged by the continuous involution $[u] \mapsto N(u)^3 [u]^{-1}$ of $W[[\Gamma]]$.
+  Hida's conditions \textup{(W)} and \textup{(L)} of~\cite[p.~122]{Hid14ConM} hold with $[\kappa] = 3$, $\kappa_2 - \kappa_1 = 3\mathbf{1}$, $\nn = \nn' = (1)$, and $r_0 = r_0' = 0$.
+  Since the orders $11^n$ are distinct and the Hecke algebra has finitely many irreducible components, an infinite subsequence $A_{\bc}$ lies on a single reduced irreducible component $\Spec(\II)$ of tame level~$(1)$.
+
+  \item \emph{No CM arithmetic point anywhere on $\II$ (including no weight-$1$ points):} Because the fixed central character $\eps_+ = \|\cdot\|^{-2}$ fixes the weight sum $[\kappa] = \kappa_{1,\sigma} + \kappa_{2,\sigma} = 3$ (odd) at every embedding $\sigma$, every classical arithmetic point $Q$ on $\II$ with $k(Q) \ge 1$ has classical weight $k_\sigma = \kappa_{2,\sigma} - \kappa_{1,\sigma} + 1 = 4 - 2\kappa_{1,\sigma} \equiv 0 \pmod{2}$, hence $k_\sigma \ge 2$ at every $\sigma$. Thus no classical weight-$1$ (or partial weight-$1$) point exists anywhere on $\II$, and every classical arithmetic point with $k(Q) \ge 1$ is regular. Suppose $Q$ were any classical arithmetic point on $\II$ with CM by a quadratic extension $M/F_0$ (necessarily CM by \Cref{lem:big-image}(iii)), with quadratic character $\eta_{M/F_0}$.
+  Because $\nn = (1)$, $R_Q$ is unramified at every finite place $v \neq \pp$, so $\eta_{M/F_0}$ is unramified outside $\pp$.
+  At $\pp$, the ordinary subcharacter and quotient character of $R_Q|_{G_{F_{0,\pp}}}$ have distinct Hodge--Tate weights, so the finite-order self-twist $\eta_{M/F_0}$ must fix each character individually and is therefore trivial on $G_{F_{0,\pp}}$.
+  Hence $\eta_{M/F_0}$ is trivial at all finite places of $F_0$ and equals the sign character at all three real places of $F_0$, yielding $\eta_{M/F_0}(-1) = (-1)^3 = -1$ on the principal id\`ele $-1$, contradicting global Artin reciprocity.
+\end{itemize}
+
+By~\eqref{eq:cubic-hecke-poly}, for every pointwise choice of root $\alpha_{\qq_0, P} \in \{\pm 5\sqrt{-5}\}$ ($P \in A_{\bc}$), $M_{A_{\bc}}^{(\qq_0)}(\FF) = K(\sqrt{-5})$ has degree~$2$ over $K$ (since $\Q(\sqrt{-5})$ ramifies at $5$ while $K = \Q(\mu_{11^\infty})$ is unramified at $5$), and $[K(a(\qq_0, f_P)) : K] = 1$.
+Since $\nn = (1)$, no point on $\II$ is square-integrable at $\qq_0$, and no regular arithmetic point on $\II$ has CM.
+This proves \Cref{thm:totally-real-counterexamples}\ref{item:ce-cubic}.
+
+\paragraph{Step 3: The completely split variant.}
+For \Cref{thm:totally-real-counterexamples}\ref{item:ce-split}, replace $g(X)$ by $g_2(X) = X^3 - 30X + 30$.
+Then $\disc(g_2) = 83700 = 2^2 \cdot 3^3 \cdot 5^2 \cdot 31 > 0$ is not a square, $g_2(X) \equiv (X-2)(X-3)(X-6) \pmod{11}$ splits completely mod~$11$, and $g_2$ is $5$-Eisenstein with $\alpha^3 = 5 \cdot 6(\alpha - 1)$ where $6(\alpha - 1) \equiv -6 \equiv -1 \pmod{\alpha}$, so the $5$-adic local field $\Q_5(\alpha) = \Q_5(\sqrt[3]{5})$ and its splitting field $\Q_5(\sqrt[3]{5}, \mu_3)$ are identical to those of $g(X)$.
+Thus $p = 11$ splits completely in both the cubic field $F_0'$ and its sextic Galois closure $F'$, while $5$ remains totally ramified of index~$3$.
+Repeating the construction of \Cref{subsec:ce-sextic} (or Step~2 above, where no prime other than $5$ and $11$ ramifies for $R_n$) yields non-CM components over $F_0'$ and $F'$ with $p = 11$ completely split and constant Hecke polynomial at $\qq \mid 5$.
+(In the weight-$2$ variant where $2$ ramifies in $F'$, the kernel of $\bar{\rho}_E$ on wild inertia at $2$ is an open subgroup of $P_2$ acting trivially on every $\rho_n$, so its intersection with $P_{F'_w}$ still uniformly bounds the Swan conductors at $w \mid 2$.)
+This completes the proof of \Cref{thm:totally-real-counterexamples}. \qed
+
+\subsection{A Primitive Zero-Eigenvalue Counterexample at a Tame Bad Prime over \texorpdfstring{$\Q$}{Q}}\label{subsec:tame-zero-proof}
+
+\thmtamezero*
+
+\begin{proof}
+Consider Ramanujan's cusp form $\Delta(z) = q \prod_{n \ge 1} (1 - q^n)^{24} \in S_{12}(\SL_2(\Z))$.
+Direct expansion through $q^{11}$ (checked in \texttt{verify.py}) gives $a_{11}(\Delta) = 534612 \equiv 1 \pmod{11}$, so $\Delta$ is $11$-ordinary.
+Take its $11$-ordinary stabilization at the unique $11$-adic unit root of $X^2 - 534612 X + 11^{11}$, and pick a reduced irreducible component $\Spec(I_0)$ of Hida's tame-level-$1$, branch-character $\psi = \omega^{12}$ ordinary Hecke algebra passing through it.
+For every $n \ge 1$, let $P_n$ be an arithmetic point of weight $12$ and $11$-power character $\eps_n$ of order $11^n$ on $I_0$, with corresponding primitive weight-$12$ newform $f_n$ (which is already new at $11$ since $a(\eps_n) = n + 1$, and unramified at every prime $\neq 11$).
+
+Let $\eta = (\frac{\cdot}{5})$ be the quadratic Dirichlet character of conductor~$5$, and form the twisted newforms $g_n := f_n \otimes \eta$.
+Because $\eta^2 = 1$ and $\eta(11) = 1$, each $g_n$ has weight $12$, the same finite central character $\eps_n$, and the same $11$-adic unit $U_{11}$-eigenvalue as $f_n$.
+At $\ell = 5$, $\pi_{f_n, 5}$ is an unramified principal series $\alpha \boxplus \beta$; twisting by $\eta$ yields the principal series $(\alpha\eta_5) \boxplus (\beta\eta_5)$ in which \emph{both} inducing characters have conductor exponent~$1$.
+By~\cite[Table~1 and \S2.3]{LW10}, the primitive $5$-conductor of $g_n$ is $5^{1+1} = 25$ and its $U_5$-eigenvalue is $a_5(g_n) = 0$.
+Thus every $g_n$ defines a weight-$12$ arithmetic point on Hida's $11$-ordinary Hecke algebra of tame level $N = 25$ and branch character $\psi = \omega^{12}$.
+Because the $\eps_n$ are distinct and the algebra has finitely many irreducible components, an infinite subsequence lies on a single reduced irreducible component $\Spec(\II)$.
+
+In the $1$-variable domain $\II$ (finite integral over $\Lambda = W[[T]]$), every nonzero element $b \in \II$ satisfies $(b) \cap \Lambda \neq 0$, and a nonzero bounded power series in $\Lambda$ has only finitely many zeros in the open unit disk; hence any element of $\II$ vanishing on the infinite subsequence vanishes identically on $\II$.
+In particular, $U_5 \equiv 0$ on $\II$, and for every $i \in I_5$ and $g \in G_\Q$, the relation $t(i g) - \eta(i) t(g) = 0$ holds on the subsequence and hence identically on $\II$.
+At every classical arithmetic point $P$ of weight $k \ge 2$ on $\II$, the representation $R_P$ is absolutely irreducible (its matrix image spans $M_2$), so nondegeneracy of the trace pairing implies $R_P(i) = \eta(i) I_2$ for all $i \in I_5$.
+Thus monodromy at $5$ vanishes and $R_P \otimes \eta$ is unramified at~$5$, so $\pi_{P, 5}$ is a principal series (never square-integrable).
+Finally, if $R_P \simeq R_P \otimes \nu$ for a quadratic character $\nu$, then comparing traces on $i \in I_5$ gives $2\eta(i) = 2\nu(i)\eta(i)$, so $\nu$ is unramified at~$5$; since $\nu$ is also unramified outside $\{5, 11\}$ and trivial at~$11$ by the distinct Hodge--Tate weights of the ordinary filtration, we conclude $\nu = 1$.
+Thus $\II$ is non-CM, no classical specialization is square-integrable at $5$, yet $U_5 \equiv 0$, so $M_{H,A}^{(5)}(\FF) = K$.
+\end{proof}
+
+\begin{remark}[Oldforms and CM theta-series phrasing]\label{rem:cm-oldform}
+The counterexample in \Cref{thm:tame-zero-counterexample} is primitive of conductor~$25$ at $5$ and cannot be eliminated by restricting to newforms.
+Separately, we record a subtle terminology distinction regarding the phrase ``CM theta series'' in \cite[Conjecture~3.4]{Hid11}.
+If one reads ``$f_P$ is a CM theta series'' literally as requiring the oldform $f_P$ itself to equal a single ideal sum $\sum_{\mathfrak{a}} \lambda(\mathfrak{a}) q^{\Norm(\mathfrak{a})}$ (rather than having a CM primitive source / Galois self-twist), then even at a \emph{good} prime $\ell = 7$ one can construct an oldform component of tame level $N = 12$ at $p = 5$ (lifting weight-$5$ CM newforms of $\Q(i)$ via $f_m(q) + \alpha_m f_m(q^3)$ with $\alpha_m^2 = -\det R_{f_m}(\Phi_3) \neq 0$) whose specializations all have $a_3 \neq 0$ (hence cannot be single ideal sums of $\Q(i)$, since $3$ is inert in $\Q(i)$) while $M_{H,A}^{(7)}(\FF)$ is finite over $K$.
+Throughout this paper, we follow the standard Galois/primitive meaning of CM from~\cite[\S1, (CM1)--(CM3)]{Hid11}, under which \Cref{thm:rational-horizontal} gives the exact equivalence for every $\ell \neq p$.
+\end{remark}
