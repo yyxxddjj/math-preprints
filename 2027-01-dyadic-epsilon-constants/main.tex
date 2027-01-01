@@ -1,0 +1,1037 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem,needspace}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz-cd}
+\definecolor{wine}{RGB}{116,36,46}
+\definecolor{pine}{RGB}{18,91,65}
+\definecolor{ink}{RGB}{21,61,109}
+\usepackage[colorlinks=true,linkcolor=wine,citecolor=pine,urlcolor=ink,
+ hypertexnames=false,bookmarksnumbered=true,bookmarksopen=true,
+ pdftitle={The local-global principle for equivariant epsilon constants at the prime two},
+ pdfauthor={Kun He and Wenjie Jian}]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\usepackage{thmtools,thm-restate}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlist[enumerate]{label=\textup{(\roman*)},ref=\textup{(\roman*)},leftmargin=2.1em,itemsep=.25em}
+\setlength{\emergencystretch}{1.2em}
+\allowdisplaybreaks[2]
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Qb}{\overline{\mathbb Q}_p}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\K}{\mathcal K_p}
+\newcommand{\Rep}{\mathcal R}
+\newcommand{\ab}{\mathrm{ab}}
+\newcommand{\nr}{\mathrm{nr}}
+\newcommand{\loc}{\mathrm{loc}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\globalclass}[2]{T\Omega^{\loc}(#1/#2,1)}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\ind}{ind}
+\DeclareMathOperator{\res}{res}
+\DeclareMathOperator{\quot}{quot}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\Res}{Res}
+\DeclareMathOperator{\Irr}{Irr}
+\DeclareMathOperator{\Cl}{Cl}
+\DeclareMathOperator{\Det}{Det}
+\newcommand{\atcpart}[1]{\href{https://github.com/openai/math/blob/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/#1/paper.pdf}{Part~#1}}
+\newcommand{\paperoff}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\journaldoi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+
+\makeatletter
+\renewcommand{\@maketitle}{%
+  \begin{center}
+    {\LARGE\@title\par}
+    \vskip 1.2em
+    {\large\lineskip .5em\begin{tabular}[t]{c}\@author\end{tabular}\par}
+  \end{center}\par}
+\makeatother
+\title{The local--global principle for equivariant\\epsilon constants at the prime two}
+\author{Kun He\thanks{Renmin University of China. \texttt{hekun2023@ruc.edu.cn}.}
+\and Wenjie Jian\thanks{Beijing Institute of Technology. \texttt{1120233310@bit.edu.cn}.}}
+\date{}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Breuning proved that the local equivariant epsilon constant conjecture
+implies the $p$-component of the global conjecture and established the
+converse for odd primes. We prove the converse at two over every finite
+extension of $\Q_2$. For any prime $p$, it suffices to test totally real
+Galois extensions whose base has a unique place above $p$ and whose group
+is a direct product of a $p$-group and a cyclic group of order prime to $p$.
+We realize each local extension with such a group as a completion so that
+all irreducible characters of the decomposition group extend to the global
+group. The construction permits the exceptional doubling in Grunwald--Wang.
+The integral group logarithm on the kernel of abelianization gives
+injectivity of induction on relative $K$-groups for these realizations.
+The known global abelian case over $\Q$ also yields a short proof of local
+vanishing for all abelian extensions of $\Q_2$.
+Combining the converse with the global comparison in our companion
+preprint gives Breuning's local conjecture at every prime.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+A global formula for epsilon constants can lose local information twice.
+Several places can contribute to the same class, and induction from a
+decomposition group can kill a nonzero class even when there is only one
+contributing place. We show how to choose a global extension in which
+both losses are avoided.
+
+Fix a prime $p$ and write $\K(G)=K_0(\Z_p[G],\Q_p[G])$ for a finite
+group $G$. Let $L/k$ be a finite Galois extension of number fields with group $G$.
+For each $v\mid p$ choose one place $w$ of $L$ over $v$, and identify
+$G_w\le G$ with $\Gal(L_w/k_v)$. Breuning's formula is
+\begin{equation}\label{eq:sum}
+  \globalclass{L}{k}_p=\sum_{v\mid p}\ind_{G_w}^G R_{L_w/k_v}
+       \qquad\text{in }\K(G).
+\end{equation}
+Here the left side is the $p$-component of the global class of Bley and
+Burns~\cite{BB03}, in the notation of
+Breuning and Burns~\cite[Theorem~5.2 and Remark~5.4]{BB07}.
+For a finite Galois extension $M/F$ of $p$-adic fields, $R_{M/F}$ is the local
+class of Breuning~\cite{Br04}. It compares Galois Gauss sums with a
+cohomological term, an unramified term and an Euler factor correction.
+We follow \cite[Conjectures 16 and 18, Theorem~19]{BD} and
+\cite[Theorem~5.1 and (5.1)]{JN}.
+
+Call a group \emph{direct $p$-elementary} if it is isomorphic to $P\times C$
+with $P$ a finite $p$-group and $C$ cyclic of order prime to $p$. Either
+factor may be trivial.
+
+\begin{theorem}\label{thm:main}
+For each prime $p$ the following assertions are equivalent.
+\begin{enumerate}
+\item\label{it:local} For every finite extension $F/\Q_p$ and every finite
+Galois extension $M/F$, one has $R_{M/F}=0$.
+\item\label{it:global} For every finite Galois extension $L/k$ of number
+fields, one has $\globalclass{L}{k}_p=0$.
+\item\label{it:test} The equality $\globalclass{L}{k}_p=0$ holds for every
+finite Galois extension $L/k$ of totally real number fields for which $k$
+has exactly one place above $p$ and $\Gal(L/k)$ is direct $p$-elementary.
+\end{enumerate}
+\end{theorem}
+
+Breuning's Theorems 4.1 and 4.3, as recorded in
+\cite[Theorem~19]{BD} and \cite[p.~2]{Ni}, give \eqref{eq:sum} for every
+prime and the implication \ref{it:global}$\Rightarrow$\ref{it:local}
+for odd primes. The new direction here is
+\ref{it:test}$\Rightarrow$\ref{it:local}, including at two.
+The place condition in \ref{it:test} is on $k$. Several places of $L$
+may lie above that place. The ground field varies with the local problem.
+
+\subsection{Two obstructions}
+
+Suppose first that $k$ has just one place $v$ above $p$, with $k_v=F$.
+One might try to find $L/k$ with completion $M/F$ and global group
+$\Gal(M/F)$. Already for $k=\Q$ and $M$ the unramified extension of
+$\Q_2$ of degree eight, this is impossible. A faithful local character
+$\chi$ takes a uniformizer to a primitive eighth root of unity, up to
+inversion. The exceptional element in the Grunwald--Wang theorem is
+$16$, and $\chi(16)=-1$. Thus $\chi$ extends to a global character of
+order sixteen but cannot extend with order eight
+\cite[Appendix~A]{Conrad}. See also \cite[Remark~2]{BD}.
+This is an obstruction to prescribing the extension. The local class
+in this example vanishes by tame ramification.
+
+Enlarging the group introduces the second difficulty, noted in
+\cite[after (5.1)]{JN}. We illustrate it on the relative group itself.
+
+\begin{example}\label{ex:fusion}
+Take $p=2$. Embed $A=\langle r\rangle$ of order four into the dihedral group $D$ of
+order eight as the rotations. Write $\chi(r)=\iota$ with $\iota^2=-1$.
+In the character coordinates $\one,\chi,\chi^2,\chi^3$ the tuple
+\[
+                         (1,\iota,1,-\iota)
+\]
+comes from a unit of $\Q_2[A]$ by Galois equivariance. The coefficient of
+the identity is $1/2$ by Fourier inversion. Its class in
+$\K(A)=\Q_2[A]^\times/\Z_2[A]^\times$ is therefore nonzero.
+Its square is represented by $r^2$. In every restricted $D$-representation
+the multiplicities of $\chi$ and $\chi^3$ agree, since a reflection inverts
+$r$. Thus induction to $\K(D)$ kills the class by the determinant formula
+\eqref{eq:operations} below.
+\end{example}
+
+\subsection{Keeping all the characters}
+
+Our choice of the larger group is governed by the following criterion.
+For any finite group $G$, write $\Rep(G)$ for its group of virtual
+characters over $\Qb$.
+
+\begin{theorem}\label{thm:inject}
+Let $i:P\hookrightarrow W$ be an inclusion of finite $p$-groups such that
+$i^*:\Rep(W)\to\Rep(P)$ is surjective. For every cyclic group $C$ of
+order prime to $p$, the map
+\[
+    (i\times\id_C)_*:\K(P\times C)\longrightarrow\K(W\times C)
+\]
+induced by extension of scalars is injective.
+\end{theorem}
+
+Surjectivity here is integral. It implies two different separation properties.
+No two conjugacy classes of $P$ merge in $W$, and $P^{\ab}\to W^{\ab}$
+is injective. The first property controls a lattice in the module of
+conjugacy classes. The second lets us remove the abelian part of a
+determinant before applying the group logarithm. In particular the proof
+retains information at roots of unity.
+
+To arrange the hypothesis, we globalize one irreducible representation
+of $P$ at a time. Each is induced from a line, and the inducing field can
+be built by a tower of cyclic extensions of degree $p$. Only the character
+at the top can require the exceptional doubling. At two this still gives
+a representation with finite $2$-group image. Taking the joint image of
+all the representations gives a single global group in which every
+irreducible character of $P$ extends. It is important that a different
+tower may be used for each character.
+
+\paragraph{Related work.}
+The problem of extending local representations into a given finite group
+was considered by Khare and Prasad~\cite[\S3]{KP}. For supersolvable groups, Harpaz and Wittenberg
+\cite[Theorem~B and its corollary]{HW} reduce the Grunwald problem to
+the Brauer--Manin obstruction. Their corollary on arbitrary local
+prescriptions excludes the places above $p$ for a nontrivial $p$-group.
+In the arithmetic tensor curve series, OpenAI uses a single completion
+and the possible doubling of a finite character in
+\cite[Lemmas 64.5--64.6]{ATCB}, and totally real towers of cyclic
+extensions in \cite[Lemma~66.4]{ATCT}. We need joint control of the
+global image and of the restriction of its characters. We use the
+determinant descent of \cite[Theorem~7.7]{ATCA} to pass from elementary
+sections to an arbitrary finite group.
+
+There are many direct vanishing results for local classes.
+For example, \cite[Theorem~1]{BD} treats small degrees over $\Q_p$,
+\cite[Theorem~1]{BC16} treats certain weakly ramified abelian extensions
+at odd primes, and \cite[Propositions 5.2--5.3]{JN} exploits the structure
+of particular integral group rings. Our result relates the universal
+vanishing assertions. It also supplies a way to transfer a putative
+counterexample to a single totally real extension.
+
+\section{Reduction to elementary sections}\label{sec:assembly}
+
+We separate the arithmetic of constructing a global extension from the
+algebra of detecting the class. We write $\res$ for restriction of scalars
+to a subgroup and $\quot$ for the map induced by a quotient of groups.
+A \emph{section} of $G$ means a quotient $H/N$ with $N\unlhd H\le G$. We include $N=H$, so the trivial quotient
+also occurs.
+
+\begin{proposition}\label{prop:globalize}
+Let $k$ be totally real, let $v\mid p$ and put $F=k_v$. Suppose that
+$M/F$ is Galois with group $P\times C$ as in \cref{thm:inject}.
+There is a totally real finite Galois extension $L/k$ with a place $w\mid v$
+such that $L_w=M$ over $F$ and
+\[
+ \Gal(L/k)=W\times C,\qquad
+     \Gal(L_w/F)\hookrightarrow\Gal(L/k)
+       \quad\text{is}\quad i\times\id_C
+\]
+under suitable identifications. Here $W$ is a $p$-group and every
+absolutely irreducible representation of $P$ extends to $W$.
+\end{proposition}
+
+\begin{proposition}\label{prop:detect}
+For any finite group $G$, the map
+\[
+   \K(G)\ \longrightarrow\
+   \prod_{\substack{N\unlhd H\le G\\ H/N\ \text{direct }p\text{-elementary}}}
+       \K(H/N),\qquad
+   a\ \longmapsto\ \bigl(\quot_{H/N}^H\res_H^G a\bigr)_{H,N}
+\]
+is injective.
+\end{proposition}
+
+The contribution from a section is itself a local class. For
+$G=\Gal(M/F)$ and $N\unlhd H\le G$, the formula is
+\begin{equation}\label{eq:compat}
+    \quot^H_{H/N}\res_H^G R_{M/F}=R_{M^N/M^H}.
+\end{equation}
+The quotient identity is \cite[Theorem~5.1(i)]{JN}. We verify the
+restriction identity in \cref{sec:restriction}. Our argument needs the
+equality of classes even when the original class is nonzero.
+
+\begin{proof}[Proof of \cref{thm:main} assuming the stated ingredients]
+The implication \ref{it:local}$\Rightarrow$\ref{it:global} follows from
+\eqref{eq:sum}, and \ref{it:global} implies \ref{it:test}.
+Assume \ref{it:test}. First let $M/F$ have direct $p$-elementary group.
+Choose a totally real $k$ having a single place $v$ over $p$ with $k_v=F$,
+as in \cref{lem:field} below. Apply \cref{prop:globalize}. Since the sum
+in \eqref{eq:sum} has just one term, we obtain
+\begin{equation}\label{eq:single}
+         0=\globalclass{L}{k}_p=(i\times\id_C)_*R_{M/F}.
+\end{equation}
+The character restriction is surjective, so \cref{thm:inject} gives
+$R_{M/F}=0$.
+
+For a general $M/F$, apply this conclusion to $M^N/M^H$ for every direct
+$p$-elementary section of $\Gal(M/F)$. The base $M^H$ is again finite
+over $\Q_p$. By \eqref{eq:compat}, every coordinate of $R_{M/F}$ in
+\cref{prop:detect} vanishes. This proves \ref{it:local}.
+\end{proof}
+
+This proof gives a statement about recovering classes independent of
+their definition. For a collection $a_{M/F}\in\K(\Gal(M/F))$ compatible
+with isomorphisms and satisfying \eqref{eq:compat} with $a$ in place of
+$R$, form the sums on the right of \eqref{eq:sum}.
+
+\begin{corollary}\label{cor:recover}
+The family of sums indexed by the extensions in \cref{thm:main}\ref{it:test}
+determines the entire collection. For a fixed $M/F$, one sum for each
+pair $(H,N)$ in \cref{prop:detect} suffices. The associated base fields $k$ can be
+taken to satisfy $[k:\Q]\le [M:\Q_p]$.
+\end{corollary}
+\begin{proof}
+For $H/N$ use \cref{prop:globalize} over a field with unique completion
+$M^H$ above $p$. Its degree is $[M^H:\Q_p]$. The analogue of
+\eqref{eq:single} and injectivity recover $a_{M^N/M^H}$, and
+\cref{prop:detect} gives uniqueness. No torsion or ramification assumption
+on the collection enters the argument.
+\end{proof}
+
+\subsection{Application to leading terms}\label{sec:application}
+The vanishing input that suffices for the local conjecture can also be
+expressed without a choice of local representatives.
+
+\begin{corollary}\label{cor:leading}
+Fix $p$. Suppose that for every $L/k$ in \cref{thm:main}\ref{it:test},
+with $G=\Gal(L/k)$, one has
+\begin{equation}\label{eq:input}
+       \psi_G^* T\Omega(L/k,0)=T\Omega(L/k,1)
+       \quad\text{in }K_0(\Z[G],\R[G])
+\end{equation}
+with the duality involution $\psi_G^*$ of \cite[\S2.1.4]{BB07}.
+Then $R_{M/F}=0$ for all
+finite Galois extensions of $p$-adic fields. In particular, simultaneous
+vanishing of the two leading term classes for all finite Galois extensions
+of number fields implies the local conjecture at every prime.
+\end{corollary}
+\begin{proof}
+By \cite[Theorem~5.2 and Remark~5.4]{BB07}, the difference of the two
+sides of \eqref{eq:input} is $\globalclass{L}{k}$. This class is rational
+and has the components in \eqref{eq:sum}, as in
+\cite[(9.1)--(9.2)]{JNS}. Its vanishing gives \ref{it:test}.
+Apply \cref{thm:main}.
+\end{proof}
+
+The equivalence in \cref{thm:main} does not use \eqref{eq:input}.
+The functional equation identifies the difference. Its vanishing is
+the additional arithmetic input in \cref{cor:leading}.
+
+\begin{corollary}[Local epsilon constants at all primes]\label{cor:all}
+For every prime $p$, every finite extension $F/\Q_p$ and every
+finite Galois extension $M/F$, one has $R_{M/F}=0$.
+\end{corollary}
+\begin{proof}
+The comparison in \cite[Theorem~1.1 and Corollary~5.1]{HJ}
+gives $\globalclass{L}{k}=0$ for all finite Galois extensions $L/k$
+of number fields. In particular, its $p$-component vanishes for
+the totally real extensions in \cref{thm:main}\ref{it:test}.
+The implication \ref{it:test}$\Rightarrow$\ref{it:local} of that
+theorem proves the claim.
+\end{proof}
+
+Only this last application invokes the global vanishing theorem of
+\cite{HJ}. That theorem uses the signed Artin orientation
+\cite[Theorems~1.1--1.2]{ATCA} and the result on Leopoldt's conjecture
+cited there. Its proof does not use the local converse proved here.
+
+\section{Globalizing the representations together}\label{sec:globalize}
+
+We first choose the ground field. The rest of the construction works
+over any totally real field with a marked place over $p$.
+
+\begin{lemma}\label{lem:field}
+For every finite $F/\Q_p$ there is a totally real number field $k$ with
+$k\otimes_{\Q}\Q_p\simeq F$.
+\end{lemma}
+\begin{proof}
+Let $h$ be the minimal polynomial of a primitive element of $F/\Q_p$,
+and let $n=\deg h$. Monic polynomials sufficiently close to $h$ over
+$\Q_p$ are irreducible and generate $F$ by Krasner's lemma
+\cite[Proposition~7.61]{ANT}. At the real place take a neighborhood of
+$\prod_{j=1}^n(X-j)$ in which all roots remain real and distinct.
+Weak approximation on the $n$ coefficients gives a monic $g\in\Q[X]$
+satisfying both requirements. Irreducibility over $\Q_p$ implies
+irreducibility over $\Q$, and $k=\Q[X]/(g)$ has the required properties.
+\end{proof}
+
+\subsection{Characters and the exceptional case}
+
+Write $\Gamma_K$ for the absolute Galois group of a field $K$. All
+representations below are continuous with finite image, over $\Qb$.
+We use the character form of the Grunwald--Wang theorem, identifying
+finite groups of roots of unity with their complex counterparts.
+
+\begin{lemma}\label{lem:wang}
+Let $k$ be totally real, $v\mid p$, and let $\lambda$ be a one-dimensional
+character of $\Gamma_{k_v}$ of order $n$. There is a character $\widetilde\lambda$
+of $\Gamma_k$ restricting to $\lambda$, trivial at every real place,
+of order $n$ or $2n$. One can take order $n$ if $p$ is odd or if
+$8\nmid n$.
+\end{lemma}
+\begin{proof}
+Prescribe $\lambda$ at $v$ and the trivial character at every real
+place, and let $S$ consist of these places. By
+\cite[Definition~A.1 and Proposition~A.3]{Conrad} the order can be
+taken to be $n$ unless the special case holds and a product of local
+values is nontrivial. In that event order $2n$ suffices. The special
+case requires $8\mid n$ and $S_k\subseteq S$ for a certain set $S_k$
+of dyadic places. The product is over $S_k$. If $p$ is odd, this
+inclusion forces $S_k=\varnothing$, in which case the product is one.
+\end{proof}
+
+In particular a degree-$p$ cyclic step always globalizes with the same
+degree. At the end of a tower a character of $p$-power order still
+globalizes with $p$-power order. A character of order prime to $p$ can
+always be kept at its original order. These three statements have
+different uses below.
+
+\subsection{An application over the rational field}
+
+Before treating nonabelian groups, we give a direct application of
+the character construction to an established global vanishing theorem.
+
+\begin{corollary}\label{cor:abelian}
+For every prime $p$, if $M/\Q_p$ is finite abelian, then $R_{M/F}=0$
+for every intermediate field $F$.
+\end{corollary}
+\begin{proof}
+Decompose $\Gal(M/\Q_p)$ into cyclic factors. Regard the projections
+from $\Gamma_{\Q_p}$ as finite characters and extend each of them over
+$\Q$ by \cref{lem:wang}. The field $L$ cut out by their joint kernel
+is abelian over $\Q$. At the chosen place above $p$ the local kernel
+is exactly $\Gamma_M$, even if a character has doubled in order.
+Put $G=\Gal(L/\Q)$ and $A=\Gal(M/\Q_p)\le G$.
+By \cite[Corollary~1.3]{BB10} both leading term classes for $L/\Q$
+vanish. Hence \cite[Theorem~5.2]{BB07} and \eqref{eq:sum} give
+$\ind_A^G R_{M/\Q_p}=0$.
+
+For a finite abelian group $B$ one has
+$\K(B)=\Q_p[B]^\times/\Z_p[B]^\times$. If an element of
+$\Q_p[A]^\times$ maps to $\Z_p[G]^\times$, both it and its inverse
+have integral coefficients in the group basis. Thus induction is
+injective here and $R_{M/\Q_p}=0$. Restriction to $\Gal(M/F)$ gives
+the assertion by \cref{prop:restriction}.
+\end{proof}
+
+For odd $p$ the assertion over $\Q_p$ is due to Breuning
+\cite[\S3.2]{BD}. The point of the argument at two is that an
+enlargement of an abelian group causes no loss under induction.
+For the relation with local epsilon isomorphisms see
+\cite[Proposition~7.1.4]{BC17} and the rank-one results of
+\cite[Theorem~2.13]{Ven} and \cite[Theorem~3.11]{Nak}.
+The proof here uses only the global abelian case and the sum formula
+for the assertion over $\Q_p$. For nonabelian groups we will arrange the hypothesis of \cref{thm:inject}.
+
+\subsection{A single irreducible representation}
+
+Fix an embedding at $v$ and write $D=\Gamma_F\subset\Gamma_k$ for the
+corresponding decomposition group, where $F=k_v$. Let
+$x:D\twoheadrightarrow P$ be a finite $p$-group quotient.
+We keep this embedding of $D$ fixed even when the inducing field varies.
+This will let us intersect the kernels of the resulting representations
+on the same local group.
+
+\Needspace{6\baselineskip}
+\begin{lemma}\label{lem:one}
+For every absolutely irreducible representation $\rho$ of $P$ there is
+a representation $\sigma_\rho$ of $\Gamma_k$ with finite $p$-group
+image such that
+\[
+          \Res_D^{\Gamma_k}\sigma_\rho\simeq \rho\circ x .
+\]
+It can be chosen trivial on all real decomposition groups.
+\end{lemma}
+\begin{proof}
+By monomiality of finite $p$-groups, in the form of
+\cite[Lemma~7.5]{ATCA}, write $\rho=\Ind_U^P\lambda$ with $\lambda$
+a linear character of $U$. Choose a chain
+\[
+          P=P_0>P_1>\cdots>P_j=U,\qquad
+          P_{a+1}\lhd P_a,\qquad [P_a:P_{a+1}]=p .
+\]
+Such a chain is obtained by passing to a maximal subgroup containing
+$U$ at each stage. Maximal subgroups of finite $p$-groups are normal of
+index $p$, by the normalizer condition. Put $D_a=x^{-1}(P_a)$.
+
+\paragraph{The fields.}
+Starting from $H_0=\Gamma_k$, construct a chain of open subgroups such
+that for every $a$
+\begin{equation}\label{eq:tower}
+       H_a=\Gamma_{k_a},\qquad
+       D\cap H_a=D_a,\qquad
+       \Gamma_k=D H_a,
+\end{equation}
+where $k_a$ is totally real. In particular $D_a$ is the decomposition
+group at the marked place of $k_a$, and that place is the unique one
+above $v$ by the double coset description of places.
+Given $H_a$ with $a<j$, choose a faithful character of
+$P_a/P_{a+1}$ and pull it back to $D_a$.
+By \cref{lem:wang} it extends to a character of $H_a$ of order $p$,
+trivial at all real places of $k_a$. Let $H_{a+1}$ be its kernel.
+The new field $k_{a+1}$ is totally real. The kernel on $D_a$ is
+$D_{a+1}$, and surjectivity of the local character onto the global
+image gives $H_a=D_aH_{a+1}$. This proves \eqref{eq:tower} by induction.
+
+\paragraph{The character and induction.}
+Apply \cref{lem:wang} to $\lambda\circ x|_{D_j}$ over $k_j$, obtaining
+a character $\widetilde\lambda$ of $H_j$ of $p$-power order. Set
+\[
+                      \sigma_\rho=\Ind_{H_j}^{\Gamma_k}\widetilde\lambda.
+\]
+The single double coset in \eqref{eq:tower} gives
+\[
+   \Res_D^{\Gamma_k}\sigma_\rho
+     \simeq\Ind_{D_j}^{D}(\lambda\circ x|_{D_j})
+     \simeq(\Ind_U^P\lambda)\circ x .
+\]
+The last isomorphism identifies the cosets by $x$.
+Complex conjugation at a real place of $k$ fixes every coset of $H_j$
+because $k_j$ is totally real. On each summand it acts through a real
+decomposition group of $k_j$, on which $\widetilde\lambda$ is trivial.
+
+To check the image, induce one step at a time. If $B\lhd A$ has index
+$p$ and a representation of $B$ has finite $p$-group image, its
+induction restricted to $B$ is a sum of $p$ conjugate representations.
+The image of $B$ embeds in a product of $p$ finite $p$-groups and the
+quotient of the full image by this subgroup has order dividing $p$.
+Transitivity of induction proves the claim. The same argument includes
+$j=0$, when we just use the character from \cref{lem:wang}.
+\end{proof}
+
+\subsection{The common extension}
+
+\begin{proof}[Proof of \cref{prop:globalize}]
+Write the given quotient as
+$(x,y):D\twoheadrightarrow P\times C$ with kernel $\Gamma_M$.
+Make the construction of \cref{lem:one} for every $\rho\in\Irr(P)$,
+always with the same $D$ and $x$. Let
+\[
+          s=(\sigma_\rho)_\rho,\qquad W=s(\Gamma_k).
+\]
+This is a finite $p$-group. On $D$ one has
+\[
+      \ker(s|_D)=\bigcap_{\rho\in\Irr(P)}\ker(\rho\circ x)=\ker x,
+\]
+since the regular representation is faithful. Thus $s|_D=i\circ x$
+for an injection $i:P\hookrightarrow W$. The coordinate representation
+of $W$ at $\rho$ restricts along $i$ to a representation isomorphic to
+$\rho$. No compatibility between the choices of extensions of distinct
+characters is needed.
+
+Identify $C$ with the roots of unity of order dividing $|C|$.
+By \cref{lem:wang}, $y$ extends to $\widetilde y:\Gamma_k\to C$ trivial
+at the real places. The image of $(s,\widetilde y)$ is all of $W\times C$.
+Indeed it projects onto both factors, and their orders are coprime.
+Let $L$ be the fixed field of its kernel. This field is totally real,
+and the restriction to $D$ is $(i\times\id_C)\circ(x,y)$. Its kernel
+is exactly $\Gamma_M$, proving the assertion about the completion.
+
+In particular we never have to impose disjointness on the fields used
+for different $\rho$. Even when a top character doubles in order, the
+local kernel is unchanged.
+\end{proof}
+
+The proof gives an explicit bound on the size of the global group.
+In fact, let $\mathcal S$ contain one character in each
+$\Gamma_{\Q_p}$-orbit on $\Irr(P)$. We may use just the coordinates
+in $\mathcal S$ to define $s$. Conjugate representations have the
+same kernel, and applying a coefficient automorphism to an extension
+extends the conjugate character. For each $\rho\in\mathcal S$ fix the
+inducing data $(U_\rho,\lambda_\rho)$ above,
+put $d_\rho=\dim\rho$ and let $n_\rho$ be the order of $\lambda_\rho$.
+Write $b_2=2$ and $b_p=1$ for odd $p$. Then
+\begin{equation}\label{eq:degree}
+    [L:k]\le |C|\prod_{\rho\in\mathcal S}
+       (b_p n_\rho)^{d_\rho}\,p^{(d_\rho-1)/(p-1)} .
+\end{equation}
+Indeed one induction step replaces an upper bound $u$ for the order
+of the image by $p u^p$. Starting at $b_p n_\rho$ and iterating $j$
+times with $p^j=d_\rho$ gives the indicated factor. The product bounds
+the order of the joint image.
+
+\section{Injectivity of induction on relative groups}\label{sec:inject}
+
+We now prove \cref{thm:inject}. First we recall the determinant
+coordinates on relative groups. We then isolate the part of an integral
+determinant on which the group logarithm has no kernel.
+
+\subsection{Coordinates and the two directions of functoriality}
+
+For a finite group $G$, let $\mathcal D_A(G)$ be the group of determinant
+functions of invertible matrices over $A[G]$, for $A\subseteq\Qb$ a
+coefficient ring. On an actual representation $V$, evaluate the matrix
+on $V$ and take the determinant of the resulting block matrix. This rule
+takes direct sums to products and extends to $\Rep(G)$.
+We denote the determinant function of a single unit $u$ by $\Det(u)$.
+
+We use the presentation
+\begin{equation}\label{eq:detpres}
+ \K(G)=
+ \Hom_{\Gamma_{\Q_p}}\bigl(\Rep(G),\Qb^\times\bigr)
+                   \big/\mathcal D_{\Z_p}(G).
+\end{equation}
+Indeed, Swan's injectivity and the relative exact sequence identify
+$\K(G)$ with the cokernel of $K_1(\Z_p[G])\to K_1(\Q_p[G])$
+\cite[\S3.4, (3.3)--(3.5)]{JN}. The reduced norm identifies the latter
+group with the central units of $\Q_p[G]$ \cite[\S2.1.1]{BB07}.
+After splitting these are the equivariant tuples on $\Irr(G)$, and
+the image from the integral ring consists of integral determinants.
+By \cite[(3.5)]{JN}, the torsion subgroup corresponds exactly to tuples
+of valuation zero in every coordinate. All these descriptions use
+absolute characters, even for nontrivial Schur indices.
+
+For $i:H\hookrightarrow G$ and a table $f$ on $H$, put
+$i_*f=f\circ i^*$. For a table $a$ on $G$ and a quotient $G/N$,
+the three maps in these coordinates are
+\begin{equation}\label{eq:operations}
+\begin{aligned}
+  (\ind_H^G f)(V)&=f(\Res_H^G V),\\
+  (\res_H^G a)(U)&=a(\Ind_H^G U),\\
+  (\quot^G_{G/N} a)(V_0)&=a(\operatorname{Inf}_{G/N}^G V_0).
+\end{aligned}
+\end{equation}
+Thus $\ind_H^G f=i_*f$. The formulas follow by evaluation of a matrix
+after extension or restriction of scalars
+\cite[\S6, (21), (23), (25)]{BW}. For instance, restricting scalars
+on a free $G$-module and testing with the right module $U^\vee$ uses
+$U^\vee\otimes_{\Qb[H]}\Qb[G]\simeq(\Ind_H^G U)^\vee$.
+These formulas apply to split representatives as well.
+
+\subsection{The kernel of abelianization}
+
+Let $E/\Q_p$ be finite unramified, let $\OO$ be its ring of integers,
+and write $\varphi$ for the lift of $x\mapsto x^p$ on the residue
+field. For a finite $p$-group $B$ let $\OO[\Cl(B)]$ be the free
+$\OO$-module on the conjugacy classes of $B$, and let
+$\pi_B:\OO[B]\to\OO[\Cl(B)]$ send $g$ to $[g]$. Define
+\begin{align*}
+ J_B&=\ker\bigl(\OO[B]\longrightarrow\OO[B^{\ab}]\bigr),\\
+ \mathcal L_B&=\ker\bigl(\OO[\Cl(B)]\longrightarrow\OO[B^{\ab}]\bigr)
+              =\pi_B(J_B),\\
+ \mathcal U_B&=\Det(1+J_B).
+\end{align*}
+Every element of $1+J_B$ is a unit. In fact the augmentation ideal
+modulo $p$ is nilpotent for a finite $p$-group. This follows by induction
+on $|B|$, passing to the quotient by a central element $z$ of order $p$
+and using $(z-1)^p=0$ in the residue group algebra. Completeness then
+gives the unit criterion by reduction.
+
+We use the integral group logarithm in the form proved by
+Chinburg, Pappas and Taylor \cite[Theorems 1.2(a), 1.4(a), 3.16 and (3.9)]{CPT}.
+There are an exact sequence and an isomorphism of abelian groups
+\begin{equation}\label{eq:cpt}
+\begin{gathered}
+  1\longrightarrow \mathcal U_B\longrightarrow\mathcal D_\OO(B)
+     \longrightarrow \OO[B^{\ab}]^\times\longrightarrow 1,\\
+  \ell_B:\mathcal U_B\xrightarrow{\ \sim\ }\mathcal L_B,\qquad
+  \ell_B(\Det u)=(1-p^{-1}\Psi)\pi_B(\log u),
+       \qquad \Psi(c[g])=\varphi(c)[g^p].
+\end{gathered}
+\end{equation}
+The right-hand map in the sequence is restriction of the determinant to
+the linear characters, viewed as evaluation of the ordinary determinant
+over the abelian group ring. The ring $\OO$ is a torsion-free
+$p$-adically complete domain with the displayed Frobenius lift.
+In the notation of \cite[(3.2)]{CPT}, $\ell_B$ is $\nu/p$ restricted
+to the abelianization kernel. The series for $\log u$ converges in $E[B]$ by the nilpotence
+just used. We extend $\pi_B$ and $\Psi$ to coefficients in $E$ before
+applying the integrality assertion of \eqref{eq:cpt}. All these maps are natural in $B$ since the ring maps
+preserve powers, commute with $\varphi$ on coefficients and send a class
+representative to a representative of its image class.
+
+\begin{lemma}\label{lem:saturation}
+Under the hypothesis of \cref{thm:inject}, $P^{\ab}\to W^{\ab}$ is
+injective and $i_*:\mathcal L_P\to\mathcal L_W$ is injective with
+torsion-free cokernel.
+\end{lemma}
+\begin{proof}
+Every linear character of $P$ lifts to a virtual character of $W$.
+Taking its virtual determinant, the ratio of the determinants of its
+positive and negative parts, yields a linear character of $W$ extending
+the given character. This proves the assertion for the abelianizations.
+
+If two elements of $P$ become conjugate in $W$, all restricted characters
+agree on them. Surjectivity and separation by irreducible characters make
+them conjugate in $P$. Thus the map $[g]\mapsto[i(g)]$ embeds the basis
+of $\OO[\Cl(P)]$ into that of $\OO[\Cl(W)]$.
+Suppose $z\in\mathcal L_W$ and $mz=i_*b$ with $m>0$ an integer and
+$b\in\mathcal L_P$. Coefficients outside the image of this basis must
+vanish, so $z=i_*a$ for $a\in\OO[\Cl(P)]$. Then $ma=b$, and projecting
+to the torsion-free module $\OO[P^{\ab}]$ gives $a\in\mathcal L_P$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzcd}[column sep=5.1em,row sep=2.1em]
+ \mathcal U_P \arrow[r,"\ell_P","\sim"']\arrow[d,hook,"i_*"']&
+ \mathcal L_P\arrow[d,hook,"i_*"]\arrow[r,hook]&
+ \OO[\Cl(P)]\arrow[d,hook,"{[g]\mapsto[i(g)]}"]\\
+ \mathcal U_W \arrow[r,"\ell_W","\sim"']&
+ \mathcal L_W\arrow[r,hook]&\OO[\Cl(W)]
+\end{tikzcd}
+\caption{The diagram uses the same unramified coefficient ring in both
+rows. The right vertical arrow includes a subset of the basis. The middle
+arrow has torsion-free cokernel by \cref{lem:saturation}, and the two
+logarithm isomorphisms transfer this property to the left arrow.}
+\label{fig:saturation}
+\end{figure}
+
+This argument concerns $\mathcal U_B$. For all integral determinants the
+analogous assertion about the cokernel fails even for $C_p\subset C_{p^2}$.
+A generator of $C_{p^2}$ has order $p$ modulo the units of the smaller
+group ring, although every linear character of $C_p$ extends.
+
+\subsection{From integral powers to an integral determinant}
+
+\begin{lemma}\label{lem:pullback}
+Assume $i$ satisfies the hypothesis of \cref{thm:inject}. Let
+$f:\Rep(P)\to\Qb^\times$ be multiplicative on sums and equivariant over
+$E$. Suppose $f^m\in\mathcal D_\OO(P)$ for some positive integer $m$
+and $i_*f\in\mathcal D_\OO(W)$. Then $f\in\mathcal D_\OO(P)$.
+\end{lemma}
+\begin{proof}
+The values of $f$ on the linear characters are the evaluations of a
+unique $a\in E[P^{\ab}]^\times$, by Fourier inversion and equivariance.
+Write $j:P^{\ab}\hookrightarrow W^{\ab}$ for the map of
+\cref{lem:saturation}. The evaluations of $j(a)$ on all linear characters
+of $W$ are those of $i_*f$. By \eqref{eq:cpt} this gives
+$j(a)\in\OO[W^{\ab}]^\times$. Comparing coefficients in the group basis,
+first for $j(a)$ and then for $j(a)^{-1}$, gives
+$a\in\OO[P^{\ab}]^\times$.
+
+Lift $a$ to $d\in\mathcal D_\OO(P)$ by \eqref{eq:cpt} and replace $f$
+by $f/d$. Both hypotheses persist, and now $f$ is one on all linear
+characters. Thus $f^m\in\mathcal U_P$ and $i_*f\in\mathcal U_W$.
+By naturality in \cref{fig:saturation},
+\begin{equation}\label{eq:mpower}
+    m\,\ell_W(i_*f)=i_*\ell_P(f^m).
+\end{equation}
+By \cref{lem:saturation}, $\ell_W(i_*f)$ belongs to
+$i_*\mathcal L_P$. Hence $i_*f=i_*d_0$ for some $d_0\in\mathcal U_P$,
+using both surjectivity of $\ell_P$ and injectivity of $\ell_W$.
+Finally $i^*:\Rep(W)\to\Rep(P)$ is onto, so $f=d_0$.
+\end{proof}
+
+In \eqref{eq:mpower} the logarithm was taken only of integral
+determinants in the indicated kernels. In particular no logarithm of
+the unknown table $f$ was used.
+
+\begin{proof}[Proof of \cref{thm:inject}]
+Represent a class in the kernel by a table $f$ as in \eqref{eq:detpres}
+for $P\times C$. Its pushforward is an integral determinant.
+The restriction on virtual characters for the two products is surjective
+by tensoring with each irreducible character of $C$. Every value of
+the pushforward has valuation zero, since an integral matrix and its
+inverse preserve a direct sum of stable lattices. Surjectivity gives
+the same assertion for every value of $f$. By
+\eqref{eq:detpres} and the torsion description following it, there is
+an integer $m>0$ such that $f^m\in\mathcal D_{\Z_p}(P\times C)$.
+
+Choose one $\tau$ in each Frobenius orbit on $\Irr(C)$.
+Put $E_\tau=\Q_p(\tau(C))$ and $\OO_\tau=\Z_p[\tau(C)]$.
+Since $p\nmid|C|$, these are unramified fields and their rings of integers.
+Evaluation gives
+\begin{equation}\label{eq:cyclic}
+      \Z_p[C]\simeq\prod_{\tau}\OO_\tau .
+\end{equation}
+Indeed $X^{|C|}-1$ has separable reduction, and Hensel lifting its
+irreducible factors gives exactly these orbits. For each representative
+let $f_\tau(V)=f(V\otimes\tau)$ on $P$. This table is equivariant over
+$E_\tau$. Evaluating the matrices for $f^m$ and $(i\times\id_C)_*f$
+at $\tau$ shows that $f_\tau^m$ and $i_*f_\tau$ are integral determinants
+over $\OO_\tau$. By \cref{lem:pullback} so is $f_\tau$.
+
+Choose realizing matrices of the same size by adjoining identity blocks.
+Combine them by \eqref{eq:cyclic} over $\Z_p[P\times C]$. Their
+determinant agrees with $f$ on the chosen components and hence on every
+component by Galois equivariance. This proves the injectivity.
+\end{proof}
+
+\begin{example}\label{ex:q8}
+For the quaternion group $Q_8$ at two, take the table which is one on
+the four linear characters and $-1$ on the unique irreducible character
+$\rho$ of degree two. This equivariant table has zero logarithm in
+every coordinate. Its class is nonzero, since an integral determinant
+with these values would have order two in the torsion-free group
+$\mathcal U_{Q_8}$. Even the identities
+\[
+       f(V\otimes V')=f(V)^{\dim V'} f(V')^{\dim V}
+\]
+hold. Tensoring $\rho$ by a line preserves $\rho$, and
+$\rho\otimes\rho$ is the sum of the four lines.
+This table and the one in \cref{ex:fusion} illustrate the algebra of
+relative classes. Neither construction uses a local field extension.
+\end{example}
+
+\section{Detection by sections of a finite group}\label{sec:descent}
+
+We prove \cref{prop:detect}. It is a useful consequence of the following
+determinant criterion. We state the part we use, including the allowance
+on coefficients.
+
+\begin{theorem}[{\cite[Theorem~7.7]{ATCA}}]\label{thm:external}
+Let $G$ be finite and let $f:\Rep(G)\to\Qb^\times$ be a
+$\Gamma_{\Q_p}$-equivariant homomorphism. Write $f_H=f\circ\Ind_H^G$.
+Suppose that both of the following hold, allowing a finite unramified
+extension of $\Q_p$ with ring of integers $\OO$ in each test.
+\begin{enumerate}
+\item For each $H\le G$ there is an $a_H\in\OO[H^{\ab}]^\times$ with
+$f_H(\eta)=\eta(a_H)$ for every linear character $\eta$ of $H$.
+\item For each direct $p$-elementary $H\le G$ the whole table $f_H$
+belongs to $\mathcal D_\OO(H)$.
+\end{enumerate}
+Then $f$ is the determinant of a unit of $\Z_p[G]$.
+\end{theorem}
+
+The criterion belongs to finite group ring theory. Its proof in
+\cite[\S7.6]{ATCA} uses two forms of Brauer induction and the fixed
+point theorem \cite[Theorem~1.5]{CPT}. It is independent of the
+results on special values in that preprint. The first test is
+simultaneous on all lines of a subgroup. To obtain it we use quotients
+as well as restrictions.
+
+\begin{proof}[Proof of \cref{prop:detect}]
+Let $f$ represent a class in the kernel. For a direct $p$-elementary
+subgroup $H$ take $N=1$. By \eqref{eq:operations} we have
+$f_H\in\mathcal D_{\Z_p}(H)$, giving the second test.
+
+Now fix an arbitrary $H$ and write $H^{\ab}=B\times A$ with $B$ its
+$p$-part and $A$ of order prime to $p$. Choose a finite unramified
+extension $E/\Q_p$ containing all $|A|$-th roots of unity and let
+$\OO$ be its integer ring. For each $\tau\in\Irr(A)$, use the
+quotient of $H$ given by
+\[
+                H\longrightarrow B\times (A/\ker\tau).
+\]
+This is a direct $p$-elementary section. The image of the restricted
+class vanishes there, so the table on its characters comes from a
+single unit of $\Z_p[B\times (A/\ker\tau)]$ by commutativity.
+Evaluating that unit at $\tau$ gives $b_\tau\in\OO[B]^\times$ with
+\[
+                  \eta(b_\tau)=f_H(\eta\otimes\tau)
+                        \quad(\eta\in\Irr(B)),
+\]
+where characters on the right are inflated to $H$.
+Since $|A|$ is invertible in $\OO$, the elements
+\[
+ e_\tau=|A|^{-1}\sum_{a\in A}\tau(a)^{-1}a\in\OO[A]
+\]
+are orthogonal idempotents of sum one. The single unit
+$a_H=\sum_\tau b_\tau e_\tau$ has the required values on all linear
+characters of $H$. This gives the first test, so \cref{thm:external}
+and \eqref{eq:detpres} prove that the original class was zero.
+\end{proof}
+
+\section{Restriction of the local class}\label{sec:restriction}
+
+We finish the verification of \eqref{eq:compat}. The implication from
+vanishing over a field to vanishing over an intermediate field, as
+in \cite[Proposition~20]{BD}, alone would not identify the coordinates
+of the map in \cref{prop:detect}. We record the equality with the
+normalizations needed here.
+
+\begin{proposition}\label{prop:restriction}
+Let $M/F$ be a finite Galois extension of $p$-adic fields with group
+$G$. For every subgroup $H\le G$, put $F'=M^H$. Then
+\[
+                       \res_H^G R_{M/F}=R_{M/F'}.
+\]
+\end{proposition}
+
+\begin{proof}
+Use the conventions of \cite[\S\S3.1--3.2]{BD} and
+\cite[pp.~1--2]{Ni}. In the relative group with second ring
+$\Qb[G]$, the class is
+\begin{equation}\label{eq:four}
+             R_{M/F}=T_{M/F}+C_{M/F}+U_{M/F}
+                          -\widehat\partial_G(m_{M/F}).
+\end{equation}
+Here $\widehat\partial_G$ is the boundary after identifying the
+split $K_1$ with the units of the center by determinants. The total
+class lies in $\K(G)_{\rm tors}$ by \cite[Theorem~5.1(iii)]{JN}.
+The map from $\K(H)$ to the split relative group is injective by
+\eqref{eq:detpres}, since the same integral determinants occur in
+the two presentations. Thus it suffices to compare the four terms
+over $\Qb$.
+
+\paragraph{Gauss sums.}
+At a character $\chi$ of $G$ the representative for $T_{M/F}$ is the
+Galois Gauss sum over $\Q_p$ of $\Ind_{\Gamma_F}^{\Gamma_{\Q_p}}\chi$,
+with inflation understood and a fixed embedding for the algebraic
+values. By \eqref{eq:operations} the coordinate at an $H$-character
+$\eta$ after restriction is obtained by using $\Ind_H^G\eta$.
+Induction in stages gives precisely
+$\Ind_{\Gamma_{F'}}^{\Gamma_{\Q_p}}\eta$. Thus the two Gauss sum
+terms agree.
+
+\paragraph{The cohomological term.}
+Choose a full projective $\Z_p[G]$-lattice $\mathcal A$ in the integers
+of $M$ deep enough for the exponential to be an isomorphism onto its
+image $X$. One may scale a normal basis lattice by a sufficiently high
+power of $p$. Then $X$ is open of finite index in $\OO_M^\times$
+and is cohomologically trivial since it is isomorphic to $\mathcal A$.
+The lattice stays projective on restriction, since
+$\Z_p[G]$ is free over $\Z_p[H]$. Use this same $\mathcal A$ on both
+sides. The formula is
+\[
+   C_{M/F}=E_G(X)_p-[\mathcal A,\rho_M,\mathcal H_M],\qquad
+   \mathcal H_M=\bigoplus_{\sigma:M\hookrightarrow\Qb}\Z_p,\qquad
+   \rho_M(a\otimes t)=(\sigma(a)t)_\sigma .
+\]
+The embeddings are all $\Q_p$-embeddings, so restriction gives the
+second triple for $F'$ without any change of indexing.
+
+For $E_G(X)$ one uses the two middle terms in degrees zero and one
+of a two-extension
+\[
+      0\longrightarrow M^\times/X\longrightarrow A^0
+       \longrightarrow A^1\longrightarrow\Z\longrightarrow 0
+\]
+representing the image of the local fundamental class.
+The rational identification from degree zero to degree one is the
+normalized valuation $v_M$. In the older Euler characteristic
+convention the map from odd to even cohomology is $v_M^{-1}$,
+as in \cite[\S2.2, (1)]{BC16}. We use the projective resolution convention
+of \cite[\S3.1]{BD} on both sides. The change of extension convention
+discussed in \cite[Remark~5.4]{BB07} would negate both fundamental
+classes in the comparison below.
+
+Restriction of the fundamental class is the fundamental class for
+$M/F'$ \cite[III, Lemma~2.7, (31)]{CFT}. Indeed restriction multiplies
+the local invariant by $[F':F]$, taking $1/|G|$ to $1/|H|$.
+Projection to $M^\times/X$ commutes with this operation.
+Consequently the restricted extension and the one for $H$ represent
+the same Yoneda class. They are connected by a chain of extension maps
+that are the identity on the two ends. On the middle complexes these
+maps are quasi-isomorphisms preserving the identified cohomology.
+The valuation is still $v_M$ in both cases. A bounded projective
+replacement for the perfect complex and the rational splittings used to
+compute the refined Euler characteristic restrict to such choices for
+$H$. Its defining triple therefore restricts to the triple for the same
+trivialized complex over $H$. Passing to the $p$-component gives the
+required equality of the $E$-terms.
+
+\paragraph{The unramified term.}
+We use the characterization of Breuning's $U_{M/F}$ recalled in
+\cite[p.~358, (56) and the preceding paragraph]{BC17}. It becomes
+zero upon extension of the integral coefficients to the integers of
+the maximal tame extension of $\Q_p$. A split representative $u$ satisfies
+\[
+ \frac{\omega\bigl(u(\omega^{-1}\chi)\bigr)}{u(\chi)}
+     =\det\bigl(\Ind_{\Gamma_F}^{\Gamma_{\Q_p}}\chi\bigr)(\omega^{\nr})
+         \qquad(\omega\in\Gamma_{\Q_p}).
+\]
+Here $\omega^{\nr}$ is the component in the abelianized group acting
+as $\omega$ on the maximal unramified extension and trivially on the
+$p$-power roots of unity. Determinants of induced representations
+factor through the abelianization. The two conditions determine the
+class uniquely. Restriction commutes with the tame scalar extension.
+For the second condition take $u_H(\eta)=u(\Ind_H^G\eta)$ and use
+commutation of character induction with $\omega$ and induction in
+stages as for the Gauss sums. Both conditions hold over $F'$, which
+proves the assertion for $U$.
+
+\paragraph{The Euler correction.}
+Let $I$ be inertia, $\Phi$ a lift of arithmetic Frobenius, $q$ the
+cardinality of the residue field of $F$, and $f=|G/I|$.
+On a representation $V$ the multiplicative evaluation of the central
+element in \cite[(11)]{BD} is
+\begin{equation}\label{eq:euler}
+     m_{M/F}(V)=
+      f^{\dim V^G}
+       \frac{\det(1-q^{-1}\Phi\mid V^I)}
+            {\det{}'(1-\Phi^{-1}\mid V^I)} .
+\end{equation}
+The prime means the product of the nonzero eigenvalues. To check the
+formula it suffices to consider an irreducible $V$. Either $V^I=0$ or
+$V$ factors through the cyclic quotient $G/I$ and is one-dimensional.
+Replacing zero factors by one in the latter case gives exactly
+\eqref{eq:euler}.
+
+Let $V=\Ind_H^G U$ and set $d=[G:HI]$, $I'=H\cap I$.
+The residue cardinality and relative residue degree for $M/F'$ are
+$q^d$ and $f/d$. Let $\Phi'\in H$ have image $\Phi^d I$ in $G/I$.
+Taking $I$-invariants in the induced representation gives
+\[
+  V^I\simeq \Ind_{HI/I}^{G/I} U^{I'},
+                   \qquad HI/I\simeq H/I'.
+\]
+Indeed the $I$-orbits on $G/H$ correspond to $G/HI$, and over the
+identity orbit the invariants are determined by the value in $U^{I'}$.
+Thus $\Phi$ cycles $d$ copies of $U^{I'}$ with return map $\Phi'$.
+For either sign,
+\begin{equation}\label{eq:cycle}
+ \det(1-z\Phi^{\pm1}\mid V^I)
+       =\det(1-z^d(\Phi')^{\pm1}\mid U^{I'}).
+\end{equation}
+For example, each eigenline of the return map of eigenvalue $c$
+contributes $1-cz^d$ on the corresponding cycle.
+
+Set $z=q^{-1}$ for the numerator. For the denominator put
+$r=\dim U^H=\dim V^G$, divide the negative-sign identity in
+\eqref{eq:cycle} by $(1-z)^r$, and take $z=1$. All Frobenius actions
+here have finite order. Since $(1-z^d)/(1-z)$ takes the value $d$,
+we obtain
+\[
+ \det{}'(1-\Phi^{-1}\mid V^I)
+      =d^r\det{}'(1-(\Phi')^{-1}\mid U^{I'}).
+\]
+The prefactor in \eqref{eq:euler} therefore changes from $f^r$ to
+$(f/d)^r$, as required. We have proved
+$m_{M/F}(\Ind_H^G U)=m_{M/F'}(U)$. This proves the last compatibility
+by \eqref{eq:operations} and completes the proof.
+\end{proof}
+
+Combining \cref{prop:restriction} with the quotient formula in
+\cite[Theorem~5.1(i)]{JN} proves \eqref{eq:compat}, and hence
+completes the proof of \cref{thm:main}.
+
+\section{Concluding remarks}\label{sec:end}
+
+For a fixed local extension, \cref{cor:recover} and \eqref{eq:degree}
+bound the number of global classes needed and the degrees of the
+extensions used to recover it. The bound uses a product over
+Galois orbits of irreducible representations. The proof of \cref{thm:inject}
+uses only surjectivity on virtual characters. It would be useful to
+determine how small a global image can be obtained under that weaker
+requirement, especially when the local group has many linear characters.
+
+The reduction concerns the finite group rings and the class in
+\eqref{eq:four}. It makes no assertion about epsilon isomorphisms for
+general $p$-adic representations or about passage to infinite towers.
+
+\section*{Use of artificial intelligence}
+AI systems were used extensively to develop the arguments, search the
+literature, draft the manuscript and review the proofs in separate
+contexts. These checks do not constitute independent human peer review
+or a formal verification of the paper.
+
+\small
+\let\fullbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{%
+  \fullbibliography{#1}%
+  \setlength{\itemsep}{1pt plus .4pt}%
+  \setlength{\parsep}{0pt}}
+\bibliographystyle{alpha}
+\bibliography{refs}
+\end{document}
