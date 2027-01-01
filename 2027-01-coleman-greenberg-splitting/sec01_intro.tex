@@ -1,0 +1,260 @@
+\section{Introduction}\label{sec:intro}
+
+Let $f = \sum_{n=1}^{\infty} a_n(f) q^n$ be a normalized primitive (new) cuspidal eigenform of weight $k \ge 2$, level $N \ge 1$, and finite-order Nebentypus character $\chi$.
+Let $K_f = \Q(\{a_n(f)\}_{n \ge 1}) \subset \C$ be its Hecke field, choose a prime number $p$, and fix a single prime ideal $\mathfrak{p} \mid p$ of $K_f$ with completion $K_{f,\mathfrak{p}}$.
+Attached to $(f, \mathfrak{p})$ is a continuous two-dimensional $p$-adic Galois representation
+\[
+  \rho_{f,\mathfrak{p}} \colon G_{\Q} = \Gal(\Qbar/\Q) \longrightarrow \GL_2(K_{f,\mathfrak{p}}).
+\]
+When $f$ is \emph{ordinary} at $\mathfrak{p}$---meaning that $a_p(f)$ is a unit in the ring of integers of $K_{f,\mathfrak{p}}$---results of Mazur--Wiles and Wiles~\cite{Wil88} imply that the restriction of $\rho_{f,\mathfrak{p}}$ to a decomposition group $G_{\Qp} \subset G_{\Q}$ is reducible, admitting an invariant line and hence taking upper-triangular form.
+If $f$ has \emph{complex multiplication} (CM), meaning that $f$ is induced from a Hecke character of an imaginary quadratic field $K$, then ordinarity at $\mathfrak{p}$ forces $p$ to split in $K$, and $\rho_{f,\mathfrak{p}}|_{G_{\Qp}}$ decomposes as the direct sum of two characters.
+
+In the late 1990s, Ralph Greenberg asked whether this local splitting phenomenon characterizes CM forms.
+
+\begin{problem}[Greenberg; see {\cite[Question~1 and (1.2)]{GV04}}, {\cite[\S1.1, (CG)]{CWE22}}]\label{prob:greenberg}
+Let $f$ be a normalized primitive cuspidal eigenform of weight $k \ge 2$, and let $\mathfrak{p} \mid p$ be a prime of $K_f$ at which $f$ is ordinary.
+Does $\rho_{f,\mathfrak{p}}|_{G_{\Qp}}$ split as a direct sum of two characters if and only if $f$ has complex multiplication?
+\end{problem}
+
+Independently, Robert Coleman~\cite[p.~232, Remark~2]{Col96} posed a rigid-analytic counterpart: writing $\theta = q\,\frac{d}{dq}$, can a non-CM classical cusp form of weight $k \ge 2$ lie in the image of $\theta^{k-1}$ on overconvergent $p$-adic modular forms of weight $2-k$?
+Through the $p$-adic local-global compatibility theorems of Breuil and Emerton~\cite[Theorems~1.1.3, 4.3.3, and~4.4.8]{BE10}, Coleman's question for critical $p$-stabilizations of ordinary newforms is equivalent to \Cref{prob:greenberg}; together they are widely known as the \emph{Coleman--Greenberg conjecture}.
+
+Despite substantial progress over three decades, \Cref{prob:greenberg} has remained open in general for any fixed classical form of weight $k \ge 3$ at a pre-specified prime $\mathfrak{p} \mid p$.
+In weight $k = 2$, Serre~\cite{Ser89} settled the case $K_f = \Q$, $p \nmid N$ via Serre--Tate deformation theory; Emerton~\cite{Eme97} and Ghate~\cite{Gha04} treated higher-degree Hecke fields assuming simultaneous splitting at \emph{all} primes $\mathfrak{p} \mid p$ of $K_f$; and Zhao~\cite{Zha14}, building on Hida's local indecomposability theorem for abelian varieties with real multiplication~\cite{Hid13}, resolved weight $k = 2$ at a single prime $\mathfrak{p} \mid p$ (as well as parallel weight-$2$ Hilbert modular forms when $[F:\Q]$ is odd or a finite local component is square-integrable).
+In higher weight $k \ge 3$, Emerton~\cite{Eme97} deduced the totally $p$-split case conditionally on a $p$-adic variational Hodge conjecture.
+Moving along Hida families, Ghate and Vatsal~\cite{GV04} proved that under oddness, $p$-distinguishedness, and residual irreducibility over $\Q(\sqrt{(-1)^{(p-1)/2}p})$, the Coleman--Greenberg conjecture holds for all but finitely many classical specializations of a single Hida family; Balasubramanyam, Ghate, and Vatsal~\cite{BGV13} established an analogous generic result for ordinary Hilbert modular families when $p$ is odd and splits completely in $F$, testing simultaneous splitting at all places above $p$.
+More recently, Castella and Wang-Erickson~\cite{CWE22} (for CM congruence classes with vanishing class group quotient, including non-classical $p$-adic weights) and Maksoud~\cite{Mak26} (for exceptional Eisenstein congruence classes under strong splitness) obtained deformation-theoretic results, while Baker~\cite[Corollary~82.16 and Remark~82.17]{Bak26} verified local non-splitting (conditional on comparison inputs (C1)--(C3)) for the single weight-$4$ newform \texttt{14.4.a.a} at twenty-one ordinary primes $11 \le p \le 101$ via companion-form computations.
+
+Each of these methods encounters a structural barrier when asked to decide a \emph{single} classical eigenform of arbitrary weight $k \ge 2$ at a \emph{single} pre-specified coefficient prime $\mathfrak{p} \mid p$ (including $p = 2$, $p \mid N$, and residually reducible or non-$p$-distinguished cases): Serre--Tate and Hida's abelian-variety methods are inherently tied to weight~$2$; Hida-family specialization methods leave an undetermined finite (or Zariski-small) exceptional set; and deformation-theoretic arguments require residual hypotheses and class-group control.
+
+In this paper, we resolve the Coleman--Greenberg conjecture for all classical modular forms of weight $k \ge 2$ at every prime $p$ and every single prime $\mathfrak{p} \mid p$, prove a sharp single-place analogue for Hilbert modular forms over arbitrary totally real fields, determine the full classical cusp space kernel of Coleman's map, and establish the CM support of the cuspidal bi-ordinary complexes of Castella and Wang-Erickson~\cite{CWE25} in all weights $k \ge 2$.
+Our proof relies on the simultaneous realization and $p$-adic period genericity theorems established in OpenAI's \emph{The Arithmetic Tensor Curve} preprints~\cite{ATC-I,ATC-XIII,ATC-XXIX} (pinned to GitHub commit \texttt{a2bbc6fd79ca}); we use those results as literature inputs without reproving them.
+
+\subsection{Main Results}\label{subsec:results}
+
+Our first main theorem settles \Cref{prob:greenberg} in full generality for classical modular forms over $\Q$, and establishes a stronger local indecomposability statement without assuming ordinarity.
+
+\begin{restatable}[Coleman--Greenberg conjecture and local indecomposability over $\Q$]{theorem}{thmmainQ}\label{thm:main-Q}
+Let $f$ be a normalized primitive cuspidal eigenform of weight $k \ge 2$, level $N \ge 1$, and arbitrary finite-order Nebentypus character $\chi$.
+Let $p$ be any prime (allowing $p = 2$ and $p \mid N$), and let $\mathfrak{p} \mid p$ be any prime of the Hecke field $K_f$.
+\begin{enumerate}
+  \item\label{item:Q-non-cm} If $f$ does not have complex multiplication, then $\rho_{f,\mathfrak{p}}|_{G_{\Qp}} \otimes_{K_{f,\mathfrak{p}}} \Qpbar$ is indecomposable; that is, it cannot be written as a direct sum of two one-dimensional representations of $G_{\Qp}$ over $\Qpbar$.
+  No ordinarity, residual irreducibility, or $p$-distinguishedness hypothesis is required.
+  \item\label{item:Q-ord} If $f$ is ordinary at $\mathfrak{p}$, then the following are equivalent:
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item $\rho_{f,\mathfrak{p}}|_{G_{\Qp}}$ splits as a direct sum of two characters over $K_{f,\mathfrak{p}}$;
+    \item $\rho_{f,\mathfrak{p}}|_{G_{\Qp}} \otimes_{K_{f,\mathfrak{p}}} \Qpbar$ splits as a direct sum of two characters over $\Qpbar$;
+    \item $\rho_{f,\mathfrak{p}}|_{I_{\Qp}} \otimes_{K_{f,\mathfrak{p}}} \Qpbar$ splits on the inertia group $I_{\Qp}$;
+    \item $f$ has complex multiplication.
+  \end{enumerate}
+\end{enumerate}
+\end{restatable}
+
+Two remarks clarify the sharpness of \Cref{thm:main-Q}.
+First, the weight hypothesis $k \ge 2$ is sharp: for $k = 1$, Deligne and Serre~\cite{DS74} proved that $\rho_{f,\mathfrak{p}}$ has finite image, so $\rho_{f,\mathfrak{p}}|_{G_{\Qp}}$ is always semisimple over $\Qpbar$ even for non-CM forms of projective type $A_4$, $S_4$, or $A_5$.
+Second, part~\ref{item:Q-non-cm} is strictly stronger than the ordinary case: for example, if $p \mid N$ and $f$ is the twist of a non-CM $p$-ordinary newform by a ramified Dirichlet character of $p$-power conductor, then $a_p(f) = 0$ so $f$ is not ordinary, yet $\rho_{f,\mathfrak{p}}|_{G_{\Qp}}$ is reducible; part~\ref{item:Q-non-cm} still rules out local splitting.
+
+Over an arbitrary totally real number field $F$, testing a \emph{single} place $v \mid p$ without requiring $p$ to split in $F$ reveals an exact arithmetic threshold governed by the sums of labeled de Rham filtration jumps (equivalently, labeled Hodge--Tate weights).
+
+\begin{restatable}[Single-place indecomposability for Hilbert modular forms and sharp boundary]{theorem}{thmhilbert}\label{thm:hilbert}
+Let $F$ be a totally real number field, let $\pi$ be a regular algebraic cuspidal automorphic representation of $\GL_2(\A_F)$ without complex multiplication, let $p$ be any prime (including $p = 2$), and fix an isomorphism $\iota \colon \Qpbar \xrightarrow{\sim} \C$ and a single place $v \mid p$ of $F$.
+Write $\rho_{\pi,\iota} \colon G_F \to \GL_2(\Qpbar)$ for the associated $p$-adic Galois representation.
+\begin{enumerate}
+  \item\label{item:hilb-sum} If $\rho_{\pi,\iota}|_{G_{F_v}} \cong \eta_1 \oplus \eta_2$ splits as a direct sum of two characters over $\Qpbar$, and $h_{\sigma,i} \in \Z$ denotes the de Rham filtration jump of $\eta_i$ at $\sigma \colon F_v \hookrightarrow \Qpbar$, then
+  \begin{equation}\label{eq:hilb-sum-intro}
+    \sum_{\sigma \colon F_v \hookrightarrow \Qpbar} h_{\sigma,1}
+    \;=\;
+    \sum_{\sigma \colon F_v \hookrightarrow \Qpbar} h_{\sigma,2}.
+  \end{equation}
+  \item\label{item:hilb-ord} In particular, whenever $\rho_{\pi,\iota}|_{G_{F_v}}$ is reducible with semisimplification $\eta_1 \oplus \eta_2$ satisfying $\sum_{\sigma} h_{\sigma,1} \neq \sum_{\sigma} h_{\sigma,2}$---for instance, for any ordinary or nearly ordinary filtration whose larger jump belongs to the same character at every $\sigma$, including every parallel weight $k \ge 2$ ordinary representation---both $\rho_{\pi,\iota}|_{G_{F_v}}$ and its inertia restriction $\rho_{\pi,\iota}|_{I_{F_v}}$ are indecomposable over $\Qpbar$.
+  No assumption is made that $p$ splits in $F$, that $[F:\Q]$ is odd, or that $\pi$ has a finite square-integrable local component.
+  \item\label{item:hilb-sharp} Condition~\eqref{eq:hilb-sum-intro} cannot be removed: for the non-CM elliptic curve $E \colon y^2 + xy = x^3 + 2$ over $\Q$, the real quadratic field $F = \Q(\sqrt{3})$, and the inert prime $p = 7$, the base-change representation $H^1_{\et}(E_{\Qbar}, \Q_7)|_{G_F} \otimes_{\Q_7} \overline{\Q}_7$ (in fact already after extending coefficients to $K = F_v \cong \Q_{49}$, attached to the parallel weight-$2$ base-change Hilbert modular form of $E$) splits over $G_{F_v}$ into two characters with labeled jumps $(1,0)$ and $(0,1)$.
+\end{enumerate}
+\end{restatable}
+
+Combining \Cref{thm:main-Q} with the $p$-adic local-global compatibility of Breuil and Emerton~\cite{BE10} and a prime-to-$p$ logarithmic de Rham trace argument resolves Coleman's $\theta^{k-1}$-preimage problem for all ordinary newforms (clarifying the weight-$2$ Steinberg exception) and determines the exact kernel of Coleman's map on the full classical cusp space at level $\Gamma_1(N) \cap \Gamma_0(p)$.
+
+\begin{restatable}[Coleman's $\theta^{k-1}$-preimages and the classical cusp space kernel]{theorem}{thmcoleman}\label{thm:coleman}
+Let $p$ be any prime (including $p = 2, 3$) and let $k \ge 2$ be an integer.
+\begin{enumerate}
+  \item\label{item:col-new} Let $f$ be a normalized primitive cuspidal eigenform of weight $k$ and level $N \ge 1$ with Nebentypus $\chi = \chi^{(p)}\chi_p$ (factored into its prime-to-$p$ and $p$-parts), ordinary at a prime $\mathfrak{p} \mid p$ of $K_f$, and set $L = K_{f,\mathfrak{p}}$.
+  Define
+  \[
+    f^\sharp :=
+    \begin{cases}
+      f(z) - u f(pz) & \text{if } p \nmid N,\\
+      f | W_{p^a}    & \text{if } p^a \Vert N \text{ with } a \ge 1,
+    \end{cases}
+  \]
+  where $u \in \OO_L^\times$ is the unit root of $X^2 - a_p(f)X + p^{k-1}\chi(p)$ when $p \nmid N$, and $W_{p^a}$ is Atkin's operator as in~\cite[\S4.1]{BE10} when $p^a \Vert N$.
+  Then the following conditions are equivalent:
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item there exists an overconvergent modular form $g$ of weight $2-k$ (lying in $H^0(W_1, \omega^{2-k}) \otimes_{\Qp} L$ if $p \nmid N$, or in $H^0(W_1(p^a), \omega^{2-k}) \otimes_{\Qp} L$ if $p^a \Vert N$, using auxiliary level invariants as in~\cite[Theorems~4.3.3 and~4.4.8]{BE10} when $N < 4$) such that $f^\sharp = \theta^{k-1}(g)$;
+    \item $\rho_{f,\mathfrak{p}}|_{G_{\Qp}}$ splits as a direct sum of two characters;
+    \item $f$ has complex multiplication.
+  \end{enumerate}
+  In the weight-$2$ Steinberg case ($k = 2$, $p \Vert N$, $\chi_p = 1$), $f | W_p$ has slope $0$ rather than critical slope $1$, and all three conditions fail simultaneously.
+  \item\label{item:col-kernel} Let $N \ge 1$ be any integer with $p \nmid N$, and let $M_{2-k}^\dagger(\Gamma_1(N))_{\Qpbar}$ be the space of overconvergent modular forms of weight $2-k$ and tame level $N$ over $\Qpbar$ (using auxiliary level invariants when $N < 4$).
+  Then
+  \[
+    S_k^{\cl}\bigl(\Gamma_1(N) \cap \Gamma_0(p)\bigr)_{\Qpbar}
+    \;\cap\;
+    \theta^{k-1}\!\left(M_{2-k}^\dagger(\Gamma_1(N))_{\Qpbar}\right)
+    \;=\;
+    \bigoplus_{f} \Span_{\Qpbar}\!\left\{ f^{\crit}(q^d) : d \mid (N/M_f) \right\},
+  \]
+  where $f$ runs over all normalized $p$-ordinary CM newforms of weight $k$ and level $M_f \mid N$, and $f^{\crit}(z) = f(z) - u_f f(pz)$ is the critical $p$-stabilization of~$f$.
+\end{enumerate}
+\end{restatable}
+
+Finally, we answer Question~1.2.1 of Castella and Wang-Erickson~\cite{CWE25} on the cuspidal bi-ordinary complexes $\SBO_k^\bullet$ and $\SBO_\Lambda^\bullet$ in characteristic zero for all weights $k \ge 2$, including the weight-$2$ specialization.
+
+\begin{restatable}[CM support of the cuspidal bi-ordinary complex for all $k \ge 2$]{theorem}{thmbiordinary}\label{thm:biordinary}
+Let $p \ge 5$ and $N \ge 5$ with $p \nmid N$, and let $\Lambda = \Zp[[\Zp^\times]]$ with weight-$k$ specialization $\varphi_k \colon \Lambda \to \Zp$, $[z] \mapsto z^{k-1}$.
+Let $\SBO_k^\bullet$ ($k \ge 3$) and $\SBO_\Lambda^\bullet$ denote the cuspidal bi-ordinary complexes of Castella and Wang-Erickson~\cite[Definition~5.1.1]{CWE25}.
+\begin{enumerate}
+  \item\label{item:bo-k3} For every integer $k \ge 3$, $H^0(\SBO_k^\bullet) \otimes_{\Zp} \Qpbar$ identifies canonically with the CM span of \Cref{thm:coleman}\ref{item:col-kernel}.
+  In particular, the $\Zp$-torsion-free module $H^0(\SBO_k^\bullet)$ embeds into this rational CM subspace.
+  \item\label{item:bo-k2} For every integer $k \ge 2$ (including $k = 2$), set $\SBO_{\Lambda,k}^\bullet := \SBO_\Lambda^\bullet \otimes_{\Lambda,\varphi_k} \Zp$.
+  Then the second projection induces a Hecke-equivariant injection
+  \[
+    H^0(\SBO_{\Lambda,k}^\bullet) \otimes_{\Zp} \Qpbar
+    \;\hookrightarrow\;
+    S_k^{\ord}\bigl(\Gamma_1(N) \cap \Gamma_0(p); \Qpbar\bigr)
+  \]
+  whose image lies entirely in the span of the CM cuspidal prime-to-$Np$ Hecke eigensystems.
+\end{enumerate}
+\end{restatable}
+
+As we explain in \Cref{rem:cwe-lemma}, the proof of \Cref{thm:biordinary}\ref{item:bo-k2} is deliberately independent of the critical control theorem~\cite[Theorem~4.1.3]{CWE25} and of~\cite[Lemma~4.2.3(1)]{CWE25}: the sequence $b_n = p n^2$ ($n \ge 3$) satisfies every first-order congruence of~\cite[Lemma~4.2.3(1)]{CWE25} in the verified versions (\texttt{arXiv:2406.08460v2}, p.~42, and \texttt{CG2.pdf}, p.~41) yet admits no $\Lambda$-adic interpolation.
+Our proof of \Cref{thm:biordinary}\ref{item:bo-k2} uses only the ordinary Hida theory of~\cite[\S2.6, \S\S3.4--3.5]{CWE25} and \Cref{thm:main-Q}.
+
+\subsection{Technical Overview}\label{subsec:overview}
+
+The proofs of \Cref{thm:main-Q,thm:hilbert,thm:coleman,thm:biordinary} rest on four modular mechanisms whose logical architecture is summarized in \Cref{fig:roadmap}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.85cm and 0.95cm,
+    inputbox/.style={draw=DarkBlue!70, rounded corners=3pt, fill=DarkBlue!6, align=center, inner sep=5pt, font=\footnotesize, minimum width=3.2cm},
+    corebox/.style={draw=DarkRed!75, rounded corners=3pt, fill=DarkRed!6, align=center, inner sep=5pt, font=\footnotesize, minimum width=3.3cm},
+    appbox/.style={draw=ForestGreen!75, rounded corners=3pt, fill=ForestGreen!6, align=center, inner sep=5pt, font=\footnotesize, minimum width=3.25cm},
+    arr/.style={-{Latex[length=2.2mm]}, thick, color=black!75}
+  ]
+    % Row 1: Inputs
+    \node[inputbox] (atc) {ATC Simultaneous Realization\\\& $p$-adic Period Genericity\\{\scriptsize(\cite{ATC-I,ATC-XIII,ATC-XXIX})}};
+    \node[inputbox, right=of atc] (hodge) {Weak Admissibility \&\\Automorphic Galois Reps\\{\scriptsize(\cite{BC09,BLGGT14,NT23})}};
+    \node[inputbox, right=of hodge] (be) {Overconvergent Forms \&\\Ordinary Hida Theory\\{\scriptsize(\cite{Col96,BE10,CWE25})}};
+
+    % Row 2: Core engine
+    \node[corebox, below=of atc] (trans) {\textbf{\Cref{thm:transversality}}\\Single-Embedding\\Transversality};
+    \node[corebox, below=of hodge] (slope) {\textbf{\Cref{prop:slope-criterion}}\\Hodge-Sum Criterion\\+ Inertia Indecom.};
+
+    % Row 3: Main Splitting Theorems
+    \node[appbox, below=of trans] (thmQ) {\textbf{\Cref{thm:main-Q}}\\Coleman--Greenberg\\over $\Q$ (all $p, k \ge 2$)};
+    \node[appbox, below=of slope] (thmH) {\textbf{\Cref{thm:hilbert}}\\Hilbert Single-Place\\+ Sharp Example};
+
+    % Row 4: Coleman & Bi-ordinary
+    \node[appbox, below=of be, yshift=-0.1cm] (thmC) {\textbf{\Cref{thm:coleman}}\\$\theta^{k-1}$-Preimages \&\\Classical Cusp Kernel};
+    \node[appbox, below=of thmC, yshift=-0.5cm] (thmB) {\textbf{\Cref{thm:biordinary}}\\Bi-Ordinary Complex\\($k \ge 3$ and $k = 2$)};
+
+    \draw[arr] (atc) -- (trans);
+    \draw[arr] (trans) -- (slope);
+    \draw[arr] (hodge) -- (slope);
+    \draw[arr] (slope) -- (thmQ);
+    \draw[arr] (slope) -- (thmH);
+    \draw[arr] (be) -- (thmC);
+    \draw[arr] (thmC) -- (thmB);
+    % Route from thmQ cleanly below thmH to thmB, and via the corridor between col 2 and col 3 up to thmC
+    \coordinate (bus) at ($(thmQ.south)+(0,-0.45)$);
+    \coordinate (colgap) at ($(thmH.east)!0.5!(thmB.west)$);
+    \draw[arr] (thmQ.south) -- (bus) -| (colgap) |- (thmC.west);
+    \draw[arr] (thmQ.south) -- (bus) -| ($(thmB.south)+(0,-0.45)$) -- (thmB.south);
+  \end{tikzpicture}
+  \caption{Dependency architecture of the paper. Blue nodes denote literature inputs; red nodes form the single-embedding $p$-adic transversality engine (\Cref{sec:genericity,sec:splitting}); green nodes are the main theorems (\Cref{sec:splitting,sec:coleman,sec:biordinary}). The independent proof of \Cref{thm:biordinary}\ref{item:bo-k2} feeds directly from \Cref{thm:main-Q} and ordinary Hida theory without passing through critical control.}
+  \label{fig:roadmap}
+\end{figure}
+
+\paragraph{1. Single-embedding transversality from $p$-adic period genericity.}
+Suppose $X$ is a pure geometric $p$-adic representation of $G_F$ over a finite extension $E/\Qp$ that remains absolutely irreducible over every finite extension of $F$ (\emph{strongly absolutely irreducible}).
+To test a \emph{single} embedding $\sigma_0 \colon F \hookrightarrow \Qpbar$ and a \emph{single} coefficient embedding $\iota_0 \colon E \hookrightarrow \Qpbar$, we cannot work naively over $\Q$ on the full Weil restriction without losing track of the individual summand.
+Instead, using \cite[Theorem~9.2]{ATC-XXIX} we realize $\Res_{E/\Qp} X$ inside a semisimple pure rational object $V \in \MM(F)$, split $\End_{\MM(F)}(V) \otimes_{\Q} \Qbar$ by primitive orthogonal idempotents to pick out an algebraic projector $e$ cutting out $X_{\iota_0}$ (even if it occurs with multiplicity), and induce $V$ to $W = \Ind_F^\Q V \in \MM(\Q)$ as a module over the permutation Artin algebra $A_F = H^0(\Spec F)$.
+On a finite tensor stage containing $W$, $A_F$, the Galois closure $A_{F^{\mathrm{nc}}}$, and the Kummer extension $K(p)$, the algebraic embedding idempotents $a_0 \in \omega_p(A_F)$ and $b_{\sigma_0} \in D(A_F)_{\Qbar}$ satisfy $J(a_0) = b_{\sigma_0}$ identically on the geometric connected component $Z_*$ of the comparison torsor $Z = \Isom_{\Qbar}^\otimes(\omega_p, D_{\Qbar})$.
+If a nonzero $\Qbar$-rational Hodge subspace $H \subset b_{\sigma_0} e D(W)_{\Qbar}$ lies in $J_0(S_{\Qpbar})$ for a proper $\Qbar$-subspace $S \subsetneq a_0 e \omega_p(W)_{\Qbar}$ preserved by the connected Weil torus $T_p$ and the monodromy translations $\exp N(s)$, then the $p$-adic period genericity theorem \cite[Proposition~50.3]{ATC-XXIX} supplies $t \in T_p(\Qpbar)$ and $s \in \omega_p(T)_{\Qpbar}$ such that $J_{\mathrm{gen}} = J_0 t \exp N(s)$ is $\Qbar$-generic on $Z_*$.
+Since $t \exp N(s)$ preserves $S_{\Qpbar}$, the closed wedge-product condition $H \subset J(S)$ holds at $J_{\mathrm{gen}}$, hence on all of $Z_*$, hence at $g J_0$ for all $g \in G^\circ(\Qpbar)$.
+Zariski density of the Galois image (\cite[Theorem~22.3]{ATC-XXIX}) and strong absolute irreducibility make $G^\circ(\Qpbar)$ act irreducibly on the single $(b_{\sigma_0}, e)$-component, forcing the $G^\circ$-span of $H_{\Qpbar}$ to be the whole component and contradicting $S \subsetneq a_0 e \omega_p(W)$ (\Cref{thm:transversality}).
+
+\paragraph{2. Slope separation via weak admissibility.}
+If a two-dimensional strongly absolutely irreducible pure geometric representation $X$ splits locally over $G_{F_v}$ as $\eta_1 \oplus \eta_2$, both characters are de Rham, hence become crystalline over a common finite Galois extension $L/\Qp$ splitting $A_F$.
+Weak admissibility ($t_N = t_H$, \cite[Theorem~9.3.4]{BC09}) computes the $p$-adic valuation of the scalar eigenvalue $\lambda_i$ of $\varphi^{f_L}$ on $D_{\mathrm{cris},L}(\eta_i)$ as
+\[
+  v_p(\lambda_i) \;=\; \frac{f_L}{[F_v:\Qp]} \sum_{\sigma \colon F_v \hookrightarrow \Qpbar} h_{\sigma, i}.
+\]
+Whenever the two sums differ, we have $\lambda_1 \neq \lambda_2$ and there exists $\sigma_0$ with $h_{\sigma_0,1} \neq h_{\sigma_0,2}$.
+Then the unique one-dimensional middle Hodge line at $\sigma_0$ coincides with the image under $J_0$ of one of the two distinct $\varphi^{f_L}$-eigenlines, which are algebraic local Weil eigenspaces preserved by $T_p$ (with $N = 0$), directly contradicting \Cref{thm:transversality} (\Cref{prop:slope-criterion}).
+For $F = \Q$ there is only one embedding and $|h_1 - h_2| = k - 1 \ge 1$, giving \Cref{thm:main-Q}\ref{item:Q-non-cm} immediately; the converse CM direction follows cleanly from the self-twist intertwiner $B$ ($B^2 = c I$) without assuming $p > 2$ or $p \nmid N$.
+For totally real $F$, Newton--Thorne~\cite[Example~2.29 and Theorem~5.4]{NT23} supplies strong absolute irreducibility, and the explicit curve $E \colon y^2 + xy = x^3 + 2$ over $\Q(\sqrt{3})$ at $p = 7$ demonstrates that equal Hodge sums genuinely allow local splitting.
+
+\paragraph{3. Logarithmic de Rham trace descent for Coleman's kernel.}
+To upgrade \Cref{thm:coleman}\ref{item:col-new} (single newforms) to \Cref{thm:coleman}\ref{item:col-kernel} (arbitrary classical cusp forms on $\Gamma_1(N) \cap \Gamma_0(p)$ with $p \nmid N$), we first use $U_p$-stability and boundedness of overconvergent $q$-expansions (\cite[Lemma~6.3]{Col96}) to rule out $p$-newforms (of slope $(k-2)/2 < k-1$) and all slopes $< k-1$, isolating the critical oldspace $V_f^{\crit} = \Span\{f^{\crit}(q^d) : d \mid N/M_f\}$ of each ordinary newform $f$ of level $M_f \mid N$.
+For each $d \mid (N/M_f)$, since $\gcd(d, p) = 1$, the degeneracy map $\pi_d \colon X_1(N; q) \to X_1(M_f; q)$ preserves the strict neighborhood $W_1$ and induces an isomorphism $\pi_d^* \Omega^1(\log C_{M_f}) \xrightarrow{\sim} \Omega^1(\log C_N)$ in characteristic zero.
+We construct an explicit trace map $\Tr_{\pi_d}$ on logarithmic de Rham complexes commuting with the Gauss--Manin connection $\nabla$, which by~\cite[Lemma~4.2.1]{BE10} preserves $\theta^{k-1}$-images.
+Over $\C$, $(\pi_d)_*$ is a nonzero rational multiple of the Petersson adjoint of $\pi_d^*$, so positive definiteness makes the joint trace map injective on $V_f^{\crit}$; algebraic base change transfers injectivity to $\Qpbar$, descending any nonzero kernel vector to the unique critical line $\Qpbar f^{\crit}$ at newform level $M_f$.
+
+\paragraph{4. Ordinary-side trace identities for the weight-$2$ bi-ordinary specialization.}
+In $\SBO_\Lambda^\bullet = [M_\Lambda^{\ao} \oplus S_\Lambda^{\toord} \to M_\Lambda^{\crit}]$, the differentials are $\Lambda$-duals of the natural surjections $C \twoheadrightarrow B_a, B_t$ from the critical Hecke algebra onto the finite flat (hence finite projective) anti-ordinary and cuspidal twist-ordinary Hecke algebras.
+Because $B_a$ and $B_t$ are $\Lambda$-projective, each surjection splits as a $\Lambda$-module map, so the dual maps remain injective after \emph{arbitrary} specialization $\varphi_k$---without invoking flatness or control of $C$.
+On the cuspidal twist-ordinary side, Hida control and Coleman's small-slope classicality (\cite[Theorem~6.1]{Col96}) ensure that all weight-$k$ ($k \ge 2$) forms are classical ordinary cusp forms (including weight-$2$ Steinberg forms when $k = 2$).
+Any non-CM support produces a joint eigenvector yielding a classical weight-$k$ cuspidal eigenform $f$ (with underlying newform $f_0$) together with a weight-$(2-k)$ algebra homomorphism $\lambda \colon A = \TT_\Lambda^{\ord} \to \Qpbar$ satisfying $\lambda(T_\ell) = \ell^{1-k} a_\ell(f_0)$.
+Passing to the compact Hausdorff quotient $A \twoheadrightarrow A' \subset \prod_{h} \OO_h$ over all classical ordinary eigenforms $h$ of weights $m \ge 3$ (both cuspidal and Eisenstein, noting both Eisenstein characters are unramified at $p$ on $\Gamma_1(N) \cap \Gamma_0(p)$), Weierstrass preparation shows $\ker(A \to A')$ is nilpotent, so $\lambda$ factors continuously through $A'$.
+Chebotarev approximation transports the universal inertia identity $(\rho_h(i) - \chi_{\mathrm{cyc}}(i)^{m-1}I)(\rho_h(j) - I) = 0$ to $R = \rho_f \otimes \chi_{\mathrm{cyc}}^{1-k}$, where Burnside's theorem yields $(R(i) - \chi_{\mathrm{cyc}}(i)^{1-k} I)(R(j) - I) = 0$.
+Since $R$ already has a trivial ordinary $I_p$-subline from weight-$k$ ordinarity and $\chi_{\mathrm{cyc}}^{1-k} \neq 1$ for $k \ge 2$, this opposite relation splits $R|_{I_p}$ and hence $\rho_f|_{G_{\Qp}}$, contradicting \Cref{thm:main-Q}.
+
+\subsection{Comparison with Prior Work and Scope Boundaries}\label{subsec:related}
+
+\Cref{tab:comparison} summarizes the precise relationship between our main theorems and prior literature on the Coleman--Greenberg conjecture and local indecomposability.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{2.55cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{2.65cm}@{}}
+    \toprule
+    \textbf{Reference} & \textbf{Base field $F$} & \textbf{Weights $k$} & \textbf{Primes $p$ / places} & \textbf{Forms covered} & \textbf{Extra hypotheses} \\
+    \midrule
+    Serre~\cite{Ser89} & $\Q$ & $k = 2$ & $p \nmid N$ & $K_f = \Q$ & Ordinary \\
+    Emerton~\cite{Eme97}, Ghate~\cite{Gha04} & $\Q$ & $k = 2$ ($k>2$ cond.) & All $\mathfrak{p} \mid p$ at once & All newforms & Totally $p$-split \\
+    Ghate--Vatsal~\cite{GV04} & $\Q$ & All $k \ge 2$ & Odd $p$, single $\mathfrak{p}$ & Cofinite in Hida family & $p$-dist., res.\ irred. \\
+    BGV~\cite{BGV13} & Totally real & Parallel $k \ge 2$ & Odd $p$ split in $F$, all $v \mid p$ & Outside Zariski-small set & $p$-dist., res.\ irred. \\
+    Zhao~\cite{Zha14} & Totally real & Parallel $k = 2$ & Single $v \mid p$, single $\mathfrak{p}$ & Nearly $p$-ordinary & $[F:\Q]$ odd or $\exists\,\pi_u$ sq.-int. \\
+    CWE~\cite{CWE22} & $\Q$ & All $p$-adic weights & Single $\mathfrak{p}$ & Fixed CM residual class & $X(\psi)=0$, res.\ hyp. \\
+    Maksoud~\cite{Mak26} & $\Q$ & All $p$-adic weights & Single $\mathfrak{p}$ & Exc.\ Eisenstein class & $\chi^2=1$, $A_K'=0$, str.\ split \\
+    Baker~\cite{Bak26} & $\Q$ & $k = 4$ & $21$ primes $11 \le p \le 101$ & Newform \texttt{14.4.a.a} & Inputs (C1)--(C3) \\
+    \midrule
+    \textbf{This paper} & $\Q$ \& totally real & \textbf{All classical $k \ge 2$} & \textbf{All $p$ (incl.\ $p=2$), single $v \mid p$, single $\mathfrak{p}$} & \textbf{Every fixed non-CM classical form} & \textbf{No ord.\ over $\Q$; unequal Hodge sums over $F$} \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Comparison of scope with previous results on the Coleman--Greenberg conjecture and local indecomposability. Our results are restricted to characteristic-zero classical forms and use OpenAI's arithmetic tensor curve comparison theorems~\cite{ATC-I,ATC-XIII,ATC-XXIX} as literature inputs; non-classical $p$-adic weights treated in~\cite{CWE22,Mak26} are not covered here.}
+  \label{tab:comparison}
+\end{table}
+
+We highlight the exact scope boundaries of our results:
+\begin{itemize}
+  \item \emph{Upstream literature inputs.} \Cref{thm:transversality} (and consequently \Cref{thm:main-Q,thm:hilbert,thm:coleman,thm:biordinary}) invokes~\cite[\S2.3]{ATC-I}, \cite[Proposition~2.1 and Theorem~2.5]{ATC-XIII}, and~\cite[Theorems~9.2, 22.3, and~43.1, Proposition~37.2, \S42.4, Lemma~43.2, and Proposition~50.3]{ATC-XXIX} from OpenAI's December 30, 2026 preprints (pinned to GitHub commit \texttt{a2bbc6fd79ca59f967fa6599169d1e688ca75185}).
+  We verify that all hypotheses of those theorems are satisfied in our applications, but we do not independently reprove them.
+  \item \emph{Classical characteristic-zero scope.} We work exclusively with characteristic-zero classical eigenforms of weight $k \ge 2$.
+  We do not treat mod-$p$ local splitting (companion forms modulo $p$), non-classical $p$-adic weights in Hida or Coleman families (as studied in~\cite{CWE22,Mak26}), deformations over non-reduced Hecke algebras, arbitrary higher $p$-power oldspaces in Coleman's kernel, or the existence of an integral CM eigenbasis for the $\Zp$-lattice $H^0(\SBO_k^\bullet)$.
+  \item \emph{Hilbert equal-Hodge-sum locus.} Over a totally real field $F \neq \Q$ with $[F_v : \Qp] > 1$, our criterion requires $\sum_\sigma h_{\sigma,1} \neq \sum_\sigma h_{\sigma,2}$.
+  \Cref{thm:hilbert}\ref{item:hilb-sharp} shows that equal-sum local splitting does occur for non-CM supersingular base-change forms.
+\end{itemize}
+
+\subsection{Organization}\label{subsec:org}
+
+\Cref{sec:prelim} sets our notation, sign conventions, and exact statements of the literature inputs.
+\Cref{sec:genericity} proves the single-embedding transversality theorem (\Cref{thm:transversality}) and its corollaries for semistable non-crystalline and simple-spectrum crystalline representations.
+\Cref{sec:splitting} establishes the Hodge-sum criterion (\Cref{prop:slope-criterion}), deduces \Cref{thm:main-Q} and \Cref{thm:hilbert}\ref{item:hilb-sum}--\ref{item:hilb-ord}, and verifies the explicit boundary example proving \Cref{thm:hilbert}\ref{item:hilb-sharp}.
+\Cref{sec:coleman} proves \Cref{thm:coleman}, separating the weight-$2$ Steinberg case and constructing the logarithmic de Rham trace descent for oldforms.
+\Cref{sec:biordinary} proves \Cref{thm:biordinary}, records the counterexample to~\cite[Lemma~4.2.3(1)]{CWE25} (\Cref{rem:cwe-lemma}), and gives the independent ordinary-side trace proof for all specializations $k \ge 2$.
+\Cref{sec:concluding} closes with open problems, acknowledgments, and an AI usage disclosure.
