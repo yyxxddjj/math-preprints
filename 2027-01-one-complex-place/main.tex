@@ -1,0 +1,258 @@
+% Compile with latexmk -pdf main.tex.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\allowdisplaybreaks
+\usepackage{enumitem,booktabs,array,needspace}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[dvipsnames]{xcolor}
+\definecolor{DarkRed}{rgb}{.49,.10,.12}
+\definecolor{DarkBlue}{rgb}{.06,.19,.43}
+\definecolor{CiteGreen}{rgb}{.05,.32,.23}
+\usepackage[colorlinks,linkcolor=DarkRed,citecolor=CiteGreen,urlcolor=DarkBlue,
+hypertexnames=false,bookmarksopen,bookmarksnumbered,pdfauthor={Kun He and Wenjie Jian},
+pdftitle={Ray class fields from one absolute value},
+pdfsubject={Stark derivatives and the elliptic gamma function}]{hyperref}
+\usepackage[capitalize,nameinlink,noabbrev]{cleveref}
+\usepackage{thmtools,thm-restate}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\setlist[enumerate]{label=\textup{(\roman*)},leftmargin=2em,topsep=4pt,itemsep=3pt}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\F}{\mathbb F}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\fa}{\mathfrak a}
+\newcommand{\fb}{\mathfrak b}
+\newcommand{\ff}{\mathfrak f}
+\newcommand{\fq}{\mathfrak q}
+\newcommand{\fm}{\mathfrak m}
+\newcommand{\fp}{\mathfrak p}
+\newcommand{\N}{\mathrm N}
+\newcommand{\Bcal}{\mathcal B}
+\newcommand{\Ubar}{\overline U}
+\newcommand{\Gk}{\Gamma_k}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\Cone}{Cone}
+\DeclareMathOperator{\fib}{fib}
+\DeclareMathOperator{\Cl}{Cl}
+\newcommand{\zder}[1]{\zeta_{\ff}'(#1,0)}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\hexagon}[1]{\href{https://hexagonmath.org/#1}{Hexagon #1}}
+\newcommand{\atcpaper}[1]{\href{https://raw.githubusercontent.com/openai/math/a2bbc6fd79ca59f967fa6599169d1e688ca75185/preprints/The-arithmetic-tensor-curve-December-30-2026/#1/paper.pdf}{Paper #1}}
+\title{Ray class fields from one absolute value\\[3pt]
+\large Stark derivatives and the elliptic gamma function}
+\author{Kun He\thanks{Renmin University of China. \href{mailto:hekun2023@ruc.edu.cn}{\texttt{hekun2023@ruc.edu.cn}}.}
+\and Wenjie Jian\thanks{Beijing Institute of Technology. \href{mailto:1120233310@bit.edu.cn}{\texttt{1120233310@bit.edu.cn}}.}}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fix a nonreal embedding of a number field $k$ with one complex place and $r$ real places.
+We construct a cofinal family of narrow ray class fields from one positive real value per modulus and at most $\max(0,r-1)$ fixed square roots.
+The input is an exponential of a single partial zeta derivative.
+We use OpenAI's signed Artin value theorem to realize it as $X=Y\overline Y$ for a unit $Y$ with prescribed logarithms.
+An inertia generator $\iota$ at a carefully chosen prime moves $Y$ and fixes $\overline Y$.
+The quotient $X/\iota(X)$ generates, even over $\Q$, the largest subfield $K$ on which all real conjugations agree, and $\Q(X)=(K\overline K)\cap\R$.
+For a complex cubic field, the squared modulus of one suitably smoothed elliptic gamma value of Bergeron, Charollois and Garc\'ia suffices.
+We give a terminating recognition procedure and a noncyclotomic example proved separately by the class number formula.
+\end{abstract}
+
+\section{Introduction}
+
+A complex absolute value can be a poor substitute for a class field generator.
+Suppose a unit $Y$ generates an abelian extension of a number field $k\subset\C$.
+Knowing $Y\overline Y$ leaves its argument undetermined.
+There is a second difficulty. For a nonreal embedding of $k$, complex conjugation need not preserve the field containing $Y$.
+Even the field obtained by adjoining $Y\overline Y$ to $k$ can fail to be normal over $k$.
+
+This problem occurs in the rank-one Stark approach to explicit class field theory.
+For a field with one complex place, Dasgupta \cite[Theorem~1.5 and the discussion following its proof]{Das} describes how the conjectural Stark units in a family of extensions, together with square roots accounting for real signs, generate the maximal abelian extension.
+The analytic formulas specify absolute values.
+For complex cubic fields there is a particularly concrete source of such values.
+The limit formula of Bergeron, Charollois and Garc\'ia \cite[Theorem~3.2]{BCG} expresses a smoothed partial zeta derivative as the logarithm of a squared elliptic gamma modulus.
+Their conjecture also prescribes the complex value and its Galois action.
+
+We show that the absolute value alone carries enough information for field generation if we may enlarge the modulus.
+Our construction produces a primitive element by dividing the input by one of its conjugates.
+We first state the construction and then explain how to select this conjugate using only the field already in hand.
+
+\subsection{The fields and the input}
+
+Fix a nonreal embedding of a field $k$ of signature $(r,1)$ and put $d=r+2$.
+All fields are viewed in $\overline{\Q}\subset\C$.
+Write $c$ for ordinary complex conjugation and $\overline K=cK$ for a conjugate field.
+For a nonzero integral ideal $\ff$, let $H$ be the ray class field for $\ff$ and all real places.
+Use arithmetic Frobenius to identify
+\[
+ G=\Cl^+_{\ff}(k)=\Gal(H/k),\qquad N=|G|.
+\]
+For $b\in G$, let $\zeta_\ff(b,s)$ sum $(\N\fb)^{-s}$ over nonzero integral ideals $\fb$ prime to $\ff$ in the class $b$, initially for $\Re s>1$.
+Write $1$ for the identity class.
+Let $c_i\in G$ be conjugation above the $i$th real place, with $c_i=1$ if it splits. Put
+\[
+ C=\langle c_i:1\le i\le r\rangle,\qquad
+ C_0=\langle c_i c_j:1\le i,j\le r\rangle,\qquad K=H^{C_0}.
+\]
+Empty generating sets give the trivial group.
+Thus $K$ is the largest intermediate field on which the $c_i$ act identically.
+For each $i$ fix $d_i\in k^\times$ negative at precisely the $i$th real place, using weak approximation.
+Use the explicit integer
+\begin{equation}\label{eq:W}
+ W=W(dN),\qquad W(D)=\operatorname{lcm}\{m\ge 1:\varphi(m)\mid D\}.
+\end{equation}
+It is a multiple of the number of roots of unity in every field of degree $D$.
+One can restrict to $m\le 2D^2$ since $\varphi(m)^2/m\ge 1/2$ by the prime-power formula.
+
+\begin{theorem}\label{thm:main}
+For every modulus of $k$ one can effectively choose a multiple with finite part $\ff$ and all real places, and a prime $\fq\mid\ff$ of local degree one, with the following properties.
+The number
+\begin{equation}\label{eq:X}
+ X=\exp\bigl(-NW\zder{1}\bigr)
+\end{equation}
+is a positive algebraic unit. Put $E=k(X)$. Then
+\begin{equation}\label{eq:fields}
+ E=K\overline K,\qquad \Q(X)=(K\overline K)\cap\R,\qquad [E:\Q(X)]=2 .
+\end{equation}
+For any prime $\fp$ of $E$ over $\fq$, form the group of $k$-automorphisms of $E$ preserving $\fp$ and acting trivially on its residue field.
+This is a nontrivial cyclic group independent of $\fp$.
+For every generator $\iota$ of this group,
+\begin{equation}\label{eq:A}
+ A=\frac{X}{\iota(X)},\qquad \Q(A)=K,\qquad
+ H=K(\sqrt{d_1},\dots,\sqrt{d_{\max(0,r-1)}}).
+\end{equation}
+The square roots are omitted for $r\le 1$. We have $[H:K]=2^{\max(0,r-1)}$.
+All assertions hold with $X$ replaced by any positive integral power of $X$.
+\end{theorem}
+
+The integer $W$ is a convenient uniform bound on denominators.
+There is a more flexible normalization.
+Call a prime ideal $\fa$ a smoothing prime if $a=\N\fa$ is a rational prime with $a>dN+1$ and $a\nmid6\N\ff$.
+Denote its ray class by $g_\fa$.
+
+\begin{theorem}\label{thm:smooth}
+For the same $\ff,\fq$ and every smoothing prime $\fa$, \Cref{thm:main} holds with input
+\begin{equation}\label{eq:smooth}
+ X_\fa=\exp\left(N\bigl(\zder{g_\fa}-a\zder{1}\bigr)\right).
+\end{equation}
+One can effectively choose $\fa$ with $g_\fa=1$ and $a\equiv 1\pmod{NW}$. For every such choice the assertions also hold for $X_\fa^{1/N}$.
+\end{theorem}
+
+\begin{corollary}\label{cor:gamma}
+Let $k$ be a complex cubic field. After the enlargement above, let $\Gamma_{\fa,h}(\ff)$ be the smoothed elliptic gamma value of \cite[Definition~2.3]{BCG} for the identity ideal, with any admissible $h$.
+For every smoothing prime one may take $X_\fa=|\Gamma_{\fa,h}(\ff)|^{2N}$.
+For a smoothing prime satisfying the two extra conditions in \Cref{thm:smooth}, put $V=|\Gamma_{\fa,h}(\ff)|^2$.
+Then
+\[
+ \Q(V)=(H\overline H)\cap\R,\qquad
+ H=\Q\left(\frac{V}{\iota(V)}\right),
+\]
+where $\iota$ is computed inside $k(V)$ as in \Cref{thm:main}.
+\end{corollary}
+
+The extra conditions simply arrange $V=X^{(a-1)/(NW)}$.
+No choice of a complex argument is involved.
+For general $\fa$ our proof first takes the indicated power.
+In either case a single squared modulus is sufficient as input.
+We make no assertion that the complex gamma value lies in $H$.
+The enlargement is part of the statement. An arbitrary abelian extension specified by a quotient of the original ray class group is recovered by taking a fixed field, as detailed in \Cref{sec:effective}.
+
+\subsection{Proof strategy}
+
+To see the mechanism, suppose $H/k$ is quadratic and a prime $\fq$ ramifies in $H$ but inertia at $\fq$ fixes $\overline H$.
+If its nontrivial action on $H$ exchanges $u$ and $u^{-1}$, then on $V=u\bar u$ we obtain
+\[
+                     \frac{V}{\iota(V)}=u^2 .
+\]
+For $|u|\ne 1$ this already generates $H/k$.
+The example in \Cref{sec:example} realizes this situation with $u=y^{-5}$ and $[k(V):k]=8$.
+For a larger group there are three issues.
+
+\paragraph{Separating the two factors.}
+We choose a rational prime unramified in $k$ and allow ramification at just one prime $\fq$ above it, of local degree one.
+Absolute inertia there fixes \emph{every} conjugate $gH$ for which $g$ does not fix $k$ pointwise.
+This gives a quotient in $K$.
+It also lets us compute its absolute stabilizer, and then the stabilizer of the product itself.
+In this order the argument works before we know whether inertia even preserves $k(X)$.
+
+\paragraph{Keeping enough characters.}
+Quotienting by an inertia action kills part of the logarithmic vector.
+In addition, omitting Euler factors can change a simple zero into a multiple zero.
+We arrange that the characters odd at every real place and ramified at every finite prime in the modulus generate the full character group of $G/C_0$.
+The proof counts two exceptional restrictions per prime in a coset of the character group.
+It requires neither a cyclic ray class group nor independence of the local restrictions.
+
+\paragraph{Obtaining a unit with a prescribed exponent.}
+We use OpenAI's signed Artin value theorem \cite[Theorem~1.1]{ATCA} at zero, separately for each contributing character.
+A local determinant calculation bounds the denominator by the dual of a group of roots of unity.
+Fourier inversion then gives a unit $Y\in H$ satisfying $X=Y\overline Y$ and the corresponding identities at all translates.
+The proof uses no integral compatibility between different characters.
+The explicit exponent allows recognition from approximations using a degree bound and an a priori bound for every conjugate.
+
+\subsection{Relation to earlier work}
+
+The sign decomposition used here goes back to the method of Dasgupta and Kakde \cite[Lemma~2.5]{DK} for totally real fields and its extension by Dasgupta \cite[Lemmas~1.7--1.9]{Das} to one complex place.
+In particular, the use of a faithful character to prove generation by a full unit in a cyclic extension is already in \cite[Lemma~1.7]{Das}.
+Roset and Xu \cite[Theorem~1.7]{RX} use derivatives of $p$-adic zeta functions over totally real fields.
+For imaginary quadratic fields, Jung, Koo and Shin \cite[Theorem~B]{JKS} give a construction using Weber values.
+Our result concerns the precise field carried by one real absolute value, including the case of a nonnormal compositum.
+
+Computations over complex cubic fields include Dasgupta's example \cite[Proposition~5.5.3]{thesis} and the family studied by Dummit, Tangedal and van Wamelen \cite[Theorem~1]{DTW}.
+Gray \cite[Theorem~A]{Gray} and Zhang \cite[Proposition~5.3]{Zhang} study independence of the admissible parameter, with different hypotheses on the smoothing prime.
+Zhang proves a unit comparison under the integral rank-one Stark conjecture \cite[Proposition~5.5]{Zhang} and obtains it for cyclotomic extensions under additional support hypotheses \cite[Corollary~D]{Zhang}.
+His Corollary~3.13 gives generation by the Stark unit for totally imaginary cyclic cyclotomic extensions subject to a nonsplitting condition.
+The prime $\fq$ in our construction forces different ramification at primes above the same rational prime, even in degree three.
+In higher degrees we use partial zeta derivatives throughout. The higher elliptic gamma expressions of Morain \cite[Main Conjecture~11]{Morain} are a separate question.
+
+Several recent preprints address more general special-value formulations.
+Howe, Huffman, Kohlmeyer and Kruer \cite[Theorem~1]{HHKK} and Tang \cite[Theorem~1.1]{Tang} construct normal generators of signed ray class fields using, respectively, marked values of a meromorphic function and division values of an entire function.
+Xu \cite[Theorem~A]{Xu} gives a description of maximal abelian extensions using a function of two variables.
+Our question is how much of the class field survives in the absolute values supplied by the Stark regulator and the elliptic gamma limit formula.
+
+\input{separation}
+\input{values}
+\input{computation}
+\input{cubic}
+\section{Further questions}\label{sec:questions}
+The enlargement in \Cref{thm:main} ensures that a specified family of characters survives both truncation and the inertia quotient.
+At a fixed level one can test the larger family described in \Cref{rem:smaller}.
+It would be useful to bound the smallest admissible enlargement in terms of the field and the original modulus, and to replace the exhaustive recognition in \Cref{sec:effective} by an efficient certified procedure.
+
+For the cubic construction, the argument gives an algebraic quotient and leaves the phase of the original elliptic gamma value undetermined.
+Even in \Cref{prop:example}, bounding the difference from a proposed complex unit does not prove equality.
+A formula for that phase would provide information beyond the field identities proved here.
+
+\section*{Use of artificial intelligence}
+AI systems contributed substantially to the mathematical arguments, literature searches, proof checks, numerical verification and writing of this paper.
+The signed Artin value theorem is invoked from the preprint \cite{ATCA}.
+The computations in the appendix check the example only.
+The manuscript has not undergone independent human peer review or formal verification.
+
+\bibliographystyle{alpha}
+\bibliography{refs}
+\clearpage
+\appendix
+\input{verification}
+\end{document}

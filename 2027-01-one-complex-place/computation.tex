@@ -1,0 +1,135 @@
+\section{Effective recognition and reciprocity}\label{sec:effective}
+
+We separate the algebraic and analytic parts of the construction.
+An approximation to an unspecified algebraic number need not come with a stopping rule for exact recognition.
+Here one can bound both the degree and the size of all conjugates before approximating the input.
+
+\subsection{Ray data without a class field equation}
+
+We start with a defining equation for $k$, a specified nonreal embedding and a modulus.
+Integral bases, ideals, residue rings and signs at real places can be computed by finite lattice and polynomial arithmetic.
+For example, an order lies in the ring of integers, which lies in the trace dual of the order.
+Enumerating the finite quotient and testing integrality gives the full ring.
+
+For clarity, the principal ideal and unit computations also have terminating searches.
+By the unit theorem \cite[Theorems~5.1 and 5.9]{ANT}, enumeration of units with interleaved refinements of interval determinants finds a full-rank independent system of logarithms.
+Use coordinates $n_v\log|x|_v$ at infinity with ordinary moduli and $n_v=[k_v:\R]$.
+For a generator of an integral ideal $\fb$, subtract $(n_v\log(\N\fb)/d)_v$ and translate by this system into a bounded parallelepiped in the sum-zero hyperplane.
+This bounds every embedding of a possible reduced generator effectively.
+There are only finitely many integral lattice points within these bounds, and equality of principal ideals is exact.
+For the unit ideal the same enumeration supplies representatives modulo the independent units, including torsion.
+Minkowski's bound \cite[Theorem~4.3]{ANT} now supplies ideal class representatives.
+Using the exact sequence
+\[
+ \OO_k^\times\longrightarrow
+       (\OO_k/\ff)^\times\times\{\pm1\}^{r}
+       \longrightarrow G\longrightarrow\Cl(k)\longrightarrow 1
+\]
+and choosing representatives prime to $\ff$ by approximation gives a finite presentation of $G$.
+In particular one may lift generators of $\Cl(k)$ and evaluate their relations by the residue and sign data of principal generators.
+Reduction of the modulus gives the needed maps of ray groups.
+Thus the tests in \Cref{prop:level} and the search for $\fa$ require no equation for $H$.
+
+\subsection{Identifying a single input}\label{sec:recognition}
+
+Write $X$ for either input in \Cref{thm:main,thm:smooth}, or the permitted root $X_\fa^{1/N}$.
+For the unit $Y$ of \Cref{prop:log} put $X_b=|bY|^2$.
+For the permitted root use the unit for \eqref{eq:X} raised to $(a-1)/(NW)$, so $m_\chi=(a-1)/N$.
+The indices $b$ translate the ray classes in \eqref{eq:logunit}. We make no assumption that $G$ acts on $k(X)$ or that the $X_b$ are conjugates of $X$.
+Choose a rational $B>1$ larger than every $X_b$ using the uniform bound in \Cref{sec:analysis}.
+There is no need to identify any other $X_b$.
+
+Every embedding of $H$ extending the chosen embedding of $k$ is obtained by an element of $G$.
+Those extending the conjugate embedding are their complex conjugates.
+At every embedding over a real place we have $|Y|=1$ by the inversion relation.
+Thus every conjugate of either $Y$ or $cY$ has modulus less than $\sqrt B$, and every conjugate of $X$ has modulus less than $B$.
+Since $X\in H\overline H$ we have the bounds
+\begin{equation}\label{eq:recognition}
+ [\Q(X):\Q]\le D_0=(dN)^2,\qquad
+ \max_j|a_j|\le (1+B)^{D_0}
+\end{equation}
+for the coefficients $a_j$ of its monic minimal polynomial, by elementary symmetric functions.
+For an additional positive integer power $n$, use the same degree bound and replace $B$ by $B^n$.
+
+Enumerate the monic integral polynomials within \eqref{eq:recognition}.
+Isolate and deduplicate their real roots by exact polynomial arithmetic.
+Refine an enclosing interval for the one input until only one candidate remains.
+This terminates because the list is finite, the actual root belongs to it, and distinct roots are separated by a positive distance.
+The argument proves computability. The size of this enumeration makes it unsuitable as a practical complexity bound.
+
+\subsection{Uniform bounds and certified evaluation}\label{sec:analysis}
+
+The evaluation of \eqref{eq:logunit} can be carried out using ideal sums on absolutely convergent lines.
+For each active $\chi$ let $\xi$ be the primitive character inducing $\chi^{-1}$ and put $Q_\xi=|\disc k|\N\ff_\xi$, where $\ff_\xi$ is the finite conductor.
+It is obtained by testing factorization through smaller ray groups.
+Set
+\[
+ \Gamma_{\R}(s)=\pi^{-s/2}\Gamma(s/2),\quad
+ \Gamma_{\C}(s)=2(2\pi)^{-s}\Gamma(s),\quad
+ \Lambda_\xi(s)=Q_\xi^{s/2}\Gamma_{\R}(s+1)^r\Gamma_{\C}(s)L(\xi,s).
+\]
+Each real place is odd, and $\Gamma_{\C}(s)=\Gamma_{\R}(s)\Gamma_{\R}(s+1)$.
+The primitive functional equation and strip bound \cite[(2.1)--(2.3), Lemma~2.1]{Zaman} give an entire function with
+\[
+        \Lambda_\xi(s)=w_\xi\Lambda_{\bar\xi}(1-s),\qquad
+        |w_\xi|=1,\qquad L'(\xi,0)=\tfrac12\Lambda_\xi(0).
+\]
+The last identity uses $\Gamma_{\R}(1)=1$ and the residue $2$ of $\Gamma_\C$ at zero.
+
+For $u\in\{-1,0,1,2\}$ and rational $T>0$ write
+\[
+ J_\xi(u,T)=\frac{1}{2\pi i}\int_{\Re z=3}
+            \frac{e^{z^2}T^z}{z}\Lambda_\xi(u+z)\,dz .
+\]
+For $u=0,2$, shifting to $\Re z=-3$, using the functional equation and replacing $z$ by $-z$ gives
+\begin{equation}\label{eq:contour}
+ \Lambda_\xi(u)=J_\xi(u,T)+w_\xi J_{\bar\xi}(1-u,T^{-1}).
+\end{equation}
+The Gaussian kills the horizontal integrals by the strip bound in the middle and absolute convergence and reflection on the two sides.
+For $\sigma=u+3\ge2$ the integrand on $z=3+it$, including $1/(2\pi)$, is bounded in absolute value by $C_\xi(u,T)e^{-t^2}$, where
+\[
+ C_\xi(u,T)=\frac{e^9 T^3}{6\pi}\,Q_\xi^{\sigma/2}
+ \Gamma_{\R}(\sigma+1)^r\Gamma_{\C}(\sigma)\zeta(\sigma)^d .
+\]
+This follows from Euler's integral for $\Gamma$ and the bound $\zeta_k(\sigma)\le\zeta(\sigma)^d$ on the Euler product.
+In particular $|J_\xi(u,T)|\le\sqrt\pi C_\xi(u,T)$.
+With $C_*$ defined by replacing $Q_\xi$ by $|\disc k|\N\ff$, and $\omega$ the number of primes dividing $\ff$, we obtain from \eqref{eq:euler}, \eqref{eq:logunit} and \eqref{eq:contour}
+\begin{equation}\label{eq:bound}
+ |\log X_b|\le \frac{\sqrt\pi}{2}\,N M 2^\omega
+                   \bigl(C_*(0,1)+C_*(1,1)\bigr),
+\end{equation}
+where one may use $M=W$ in \eqref{eq:X} and $M=a+1$ for both smoothed choices.
+An upper rational approximation to the exponential of this bound gives $B$.
+
+For evaluation, the Gaussian tail outside $[-R,R]$ is at most $e^{-R^2}/R$ for $R>0$.
+The absolute tail of the ideal series past norm $J$ is at most $J^{-1/2}\zeta(\sigma-1/2)^d$, by comparison term by term.
+Both estimates can be used in the displayed integrand bound.
+On a compact interval, mesh integration with a derivative bound then suffices.
+The finite ideal sum differentiates termwise, and for the gamma derivatives one can use
+$\int_0^\infty x^{b-1}e^{-x}|\log x|\,dx$ for real part $b>0$.
+This bound and the gamma integrals themselves are effective by splitting at $1$, integrating the power and logarithmic bounds at zero and using an integer-power exponential tail at infinity.
+
+One can even obtain $w_\xi$ from \eqref{eq:contour}.
+Compute the nonzero $\Lambda_\xi(2)$ by absolute convergence.
+For $T=2^{-j}$ the bound on $J_\xi(2,T)$ tends to zero.
+Increase $j$ until this bound is less than a positive lower bound for $|\Lambda_\xi(2)|$.
+Then $J_{\bar\xi}(-1,T^{-1})\ne0$, and \eqref{eq:contour} at $2$ determines $w_\xi$ to any precision.
+Using it at $0$ finishes the computation.
+Alternatively, in degree three one can evaluate the single gamma product directly as in \Cref{sec:cubic}.
+
+\subsection{Finite operations in the recognized field}
+
+Form the embedded compositum $E=k(X)$ using root isolation.
+Factor $\fq$ there and find all $k$-automorphisms by finding the roots in $E$ of the minimal polynomial of $X$ over $k$.
+For instance, because the polynomial is monic integral, bounds for the roots under every embedding give a finite search in $\OO_E$.
+Test preservation of one prime $\fp$ and equality on its residue field using an integral basis.
+By \Cref{prop:extract}, any generator of the resulting group yields $A$.
+After adjoining the prescribed square roots, the resulting field is $H$.
+
+For a prime $v\nmid\ff$ choose a prime of $H$ above it.
+Among the $k$-automorphisms preserving this prime there is a unique one inducing the $(\N v)$-power map on residues, since inertia is trivial.
+It is independent of the chosen prime by abelianity.
+Multiplication gives the Artin labels of arbitrary ideals prime to $\ff$.
+For a target quotient of the original ray group, compose the reduction map with that quotient and solve the linear fixed-space equations for the kernel.
+If $b_1,\ldots,b_j$ is a $k$-basis of the fixed field, testing $\sum_i t^{i-1}b_i$ for successive nonnegative integers $t$ gives a primitive element.
+Each pair of distinct embeddings excludes only finitely many $t$.

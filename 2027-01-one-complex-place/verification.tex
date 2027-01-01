@@ -1,0 +1,116 @@
+\section{Exact and interval checks for the cubic example}\label{app:units}
+
+We give the finite checks behind \Cref{prop:example} and an independent evaluation of the product.
+The files \texttt{exact.py} and \texttt{gamma\_balls.py} implement the two calculations.
+The first uses only integer and rational arithmetic. It also verifies \eqref{eq:minimal} by a polynomial norm and checks the traces of $U,U^2,U^4$ from \eqref{eq:explicit} after clearing denominators modulo the two quartics involving $t_1$.
+
+\subsection{Two unit tests}
+
+For $z=x+bt+ct^2$ the three traces of $z,tz,t^2z$ form the column
+\[
+ \begin{pmatrix}A\\ B\\ C\end{pmatrix}
+ =\begin{pmatrix}3&0&2\\0&2&3\\2&3&2\end{pmatrix}
+    \begin{pmatrix}x\\b\\c\end{pmatrix},\qquad
+ \begin{pmatrix}x\\b\\c\end{pmatrix}
+ =\frac1{23}\begin{pmatrix}5&-6&4\\-6&-2&9\\4&9&-6\end{pmatrix}
+     \begin{pmatrix}A\\B\\C\end{pmatrix}.
+\]
+Thus each box of integral traces can be enumerated by testing divisibility of the three numerators by $23$.
+Compute the norm of each retained element as the determinant of multiplication in the power basis.
+\Cref{tab:units} records the tests.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Bounds on $(|A|,|B|,|C|)$ & Test on $z$ & Integral triples & Survivors\\
+\midrule
+$(3,3,4)$ & $\N z=1$, real interval & 19 & $1,t$\\
+$(6,7,7)$ & $\N(z^2-4)=-19$ & 125 & $\pm t^2,\ \pm(t^2+t-2)$\\
+\bottomrule
+\end{tabular}
+\caption{The third column counts triples giving integral power-basis coefficients before the tests. In the first row the interval is $[1,t_0]$ at the real embedding.}
+\label{tab:units}
+\end{table}
+
+If $z$ is a positive unit with real value in $[1,t_0]$, then $|z|\le1$ in the chosen complex embedding.
+For $j=0,1,2$, the absolute trace of $t^jz$ is at most $t_0^{j+1}+2t_0^{-j/2}$, giving the first box.
+For each candidate in that row, substitute $1.3247<t_0<1.3248$ term by term and keep those intervals meeting $[1,1.3248]$.
+The two survivors are the endpoints themselves.
+This proves that $t$ generates the positive unit group.
+
+The kernel of the relative norm on units has rank one, since the norm image contains $t^2$.
+If $y$ is not a generator modulo torsion, then $y=\pm v^j$ for some relative norm-one unit $v$ and $j\ge2$.
+Put $z=v+v^{-1}\in\OO_k$.
+At the real embedding its absolute value is at most two, since $v$ has modulus one above that place.
+In the chosen complex embedding $|y|-|y|^{-1}\le|t|^2<1$ gives $1<|y|<2$.
+Thus $1<|v|<\sqrt2$ and $|z|\le\sqrt2+1/\sqrt2<2.2$.
+The bounds $2t_0^i+4.4t_0^{-i/2}$ on the traces for $i=0,1,2$ give the second box.
+
+Since $v$ generates $L$ over $k$, $\fq$ divides the relative order discriminant $(z^2-4)$.
+Conversely $(y-y^{-1})/(v-v^{-1})$ is, up to sign, a sum of powers of $v$ invariant under $v\mapsto v^{-1}$, hence belongs to $\OO_k$.
+Squaring gives $(z^2-4)\mid(t^4-4)$.
+The norm is negative by the real embedding, so it is $-19$.
+The survivors in the second row are precisely $\pm(y+y^{-1})$ and $\pm(y^2+y^{-2})$.
+Solving the corresponding quadratics gives no root of modulus strictly between $1$ and $|y|$.
+This proves the assertion about the relative units.
+
+\subsection{Orientation and the product}\label{app:product}
+
+Take $h=-3+2t+4t^2$ and $\lambda=19h$.
+We have $h\equiv1\bmod\fq$.
+Modulo $11$, the cubic is $(T-6)(T^2+6T+2)$, and $h$ is four times the second factor and nonzero at $T=6$.
+Thus $\lambda/11$ generates $\fa^{-1}\fq/\fq$.
+The ordered basis $(19,t-6,t^2+2)$ spans $\fq$ by its index and has positive real determinant $19\,\Im(t)|t_0-t|^2$.
+Since $6$ has order nine modulo $19$, the generator with real value below one is $\eps=t^{-9}$.
+In the displayed basis take the two rows and three columns
+\[
+ \begin{array}{ll}
+ a_0=(114,-47,22), & b_0=(-38,15,-7),\\
+ \alpha=(0,7,15)^{\mathsf t}, & \beta=(0,22,47)^{\mathsf t},\\
+ \multicolumn{2}{l}{\gamma=a_0\times b_0=(-1,-38,-76)^{\mathsf t}=-\lambda.}
+ \end{array}
+\]
+Multiplication by $t^9$ gives $b_0(x)=a_0(t^9x)$.
+The pairing matrix on $\alpha,\beta$ is the identity and $\det(\alpha,\beta,\gamma)=1$.
+For $\delta=\alpha,\beta$, respectively, the quantities
+$|\gamma|^2\Im(\delta/\gamma)/\Im t$ are
+\[
+ -57+57t_0-38/t_0,\qquad -190+209t_0-114/t_0 .
+\]
+The rational interval above gives the required negative and positive signs.
+
+Set
+\[
+ P=e^{-2\pi i\alpha/\gamma},\qquad Q=e^{2\pi i\beta/\gamma},\qquad
+ W_0=e^{-2\pi i/19}.
+\]
+The two cones in \eqref{eq:cones} have representatives $l\alpha-m\beta$ and $-m\alpha+l\beta$ for $l>0,\ m\ge0$.
+Their factors are $1-P^l Q^m W_0$ and $1-P^m Q^l/W_0$.
+Expanding their logarithms in absolutely convergent series gives
+\[
+ F(P,Q,W_0)=\sum_{j\ge1}
+          \frac{(Q/W_0)^j-(PW_0)^j}{j(1-P^j)(1-Q^j)} .
+\]
+Since $\fa^{-1}\fq=\fq+\Z\gamma/11$, the same calculation in the enlarged lattice replaces $P,Q,W_0$ by their eleventh powers.
+Thus the value in \eqref{eq:cones} equals
+\[
+           \exp\bigl(F(P^{11},Q^{11},W_0^{11})-11F(P,Q,W_0)\bigr).
+\]
+
+For $\rho=\max(|P|,|Q|)<1$ the absolute tail after $m$ terms is at most
+\[
+ \frac{2\rho^{m+1}}{(m+1)(1-\rho)(1-\rho^{m+1})^2},
+\]
+by bounding the denominators for $j\ge m+1$ and summing a geometric series.
+We summed $56\,000$ terms for the eleventh powers and $610\,000$ for the original arguments using 560-bit ball arithmetic.
+The respective tails are below $10^{-119}$ and $1.36\cdot10^{-118}$.
+The resulting squared modulus lies in
+\[
+           (0.0260185153577771348155,\ 0.0260185153577771348156).
+\]
+Its difference from $R^{-5}$ is bounded in modulus by $1.23\cdot10^{-118}$.
+The complex product differs from $y^{-5}$ by less than $4.29\cdot10^{-118}$.
+The first comparison checks an exact identity already proved by the class number formula.
+The second is only a bound and leaves the proposed equality of complex numbers open.
